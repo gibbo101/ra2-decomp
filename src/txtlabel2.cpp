@@ -319,41 +319,201 @@ char const * DAT_00844DBC = "WOLOptions.shp";
 char const * DAT_00844DC0 = "WOLOptions.PAL";
 char const * DAT_00844DC4 = "WOLSoundOptions.shp";
 char const * DAT_00844DC8 = "WOLSoundOptions.PAL";
-bool DAT_00B0FC90;
-bool DAT_00B0FC91;
-bool DAT_00B0FC92;
-bool DAT_00B0FC93;
-bool DAT_00B0FC94;
-SHPStruct * DAT_00B0FC80;
-SHPStruct * DAT_00B0FC84;
-SHPStruct * DAT_00B0FC88;
-SHPStruct * DAT_00B0FC8C;
 PaletteClass * DAT_00B0FB64;
 PaletteClass * DAT_00B0FB6C;
 PaletteClass * DAT_00B0FB5C;
 PaletteClass * DAT_00B0FB74;
-PaletteClass * DAT_00B0FBC8;
-PaletteClass * DAT_00B0FBD0;
-PaletteClass * DAT_00B0FBD8;
 ConvertClass * DAT_00B0FB68;
 ConvertClass * DAT_00B0FB70;
 ConvertClass * DAT_00B0FB60;
 ConvertClass * DAT_00B0FB78;
-ConvertClass * DAT_00B0FBCC;
-ConvertClass * DAT_00B0FBD4;
-ConvertClass * DAT_00B0FBDC;
-bool DAT_00B0FBE0;
-bool DAT_00B0FC0C;
-bool DAT_00B0FC95;
-bool DAT_00B0FC96;
-bool DAT_00B0FC97;
-bool DAT_00B0FC98;
-bool DAT_00B0FC99;
-bool DAT_00B0FC9A;
-bool DAT_00B0FC9B;
-bool DAT_00B0FC9C;
-bool DAT_00B0FC9D;
-bool DAT_00B0FC9E;
+
+// Keep the interface art globals together. VC6 emits explicitly zeroed
+// definitions in declaration order after the uninitialized globals.
+PaletteClass * DAT_00B0FB9C = NULL;
+ConvertClass * DAT_00B0FBA0 = NULL;
+PaletteClass * DAT_00B0FBA4 = NULL;
+ConvertClass * DAT_00B0FBA8 = NULL;
+bool DAT_00B0FBAC = false;
+
+PaletteClass * DAT_00B0FBB0 = NULL;
+ConvertClass * DAT_00B0FBB4 = NULL;
+
+PaletteClass * DAT_00B0FBBC = NULL;
+ConvertClass * DAT_00B0FBC0 = NULL;
+
+PaletteClass * DAT_00B0FBC8 = NULL;
+ConvertClass * DAT_00B0FBCC = NULL;
+PaletteClass * DAT_00B0FBD0 = NULL;
+ConvertClass * DAT_00B0FBD4 = NULL;
+PaletteClass * DAT_00B0FBD8 = NULL;
+ConvertClass * DAT_00B0FBDC = NULL;
+
+bool DAT_00B0FBE0 = false;
+PaletteClass * DAT_00B0FBE4 = NULL;
+ConvertClass * DAT_00B0FBE8 = NULL;
+PaletteClass * DAT_00B0FBEC = NULL;
+ConvertClass * DAT_00B0FBF0 = NULL;
+PaletteClass * DAT_00B0FBF4 = NULL;
+ConvertClass * DAT_00B0FBF8 = NULL;
+PaletteClass * DAT_00B0FBFC = NULL;
+ConvertClass * DAT_00B0FC00 = NULL;
+PaletteClass * DAT_00B0FC04 = NULL;
+ConvertClass * DAT_00B0FC08 = NULL;
+bool DAT_00B0FC0C = false;
+
+Rect * DAT_00B0FC10 = NULL;
+Rect * DAT_00B0FC14 = NULL;
+Rect * DAT_00B0FC18 = NULL;
+Rect * DAT_00B0FC1C = NULL;
+Rect * DAT_00B0FC20 = NULL;
+Rect * DAT_00B0FC24 = NULL;
+Rect * DAT_00B0FC28 = NULL;
+Rect * DAT_00B0FC2C = NULL;
+
+Rect * DAT_00B0FC30 = NULL;
+Rect * DAT_00B0FC34 = NULL;
+Rect * DAT_00B0FC38 = NULL;
+Rect * DAT_00B0FC3C = NULL;
+Rect * DAT_00B0FC40 = NULL;
+Rect * DAT_00B0FC44 = NULL;
+Rect * DAT_00B0FC48 = NULL;
+Rect * DAT_00B0FC4C = NULL;
+Rect * DAT_00B0FC50 = NULL;
+Rect * DAT_00B0FC54 = NULL;
+Rect * DAT_00B0FC58 = NULL;
+Rect * DAT_00B0FC5C = NULL;
+Rect * DAT_00B0FC60 = NULL;
+Rect * DAT_00B0FC64 = NULL;
+Rect * DAT_00B0FC68 = NULL;
+Rect * DAT_00B0FC6C = NULL;
+
+bool DAT_00B0FC70 = false;
+bool DAT_00B0FC71 = false;
+bool DAT_00B0FC72 = false;
+bool DAT_00B0FC73 = false;
+
+PaletteClass * DAT_00B0FC74 = NULL;
+ConvertClass * DAT_00B0FC78 = NULL;
+bool DAT_00B0FC7C = false;
+bool DAT_00B0FC7D = false;
+
+SHPStruct * DAT_00B0FC80 = NULL;
+SHPStruct * DAT_00B0FC84 = NULL;
+SHPStruct * DAT_00B0FC88 = NULL;
+SHPStruct * DAT_00B0FC8C = NULL;
+
+bool DAT_00B0FC90 = false;
+bool DAT_00B0FC91 = false;
+bool DAT_00B0FC92 = false;
+bool DAT_00B0FC93 = false;
+bool DAT_00B0FC94 = false;
+
+bool DAT_00B0FC95 = false;
+bool DAT_00B0FC96 = false;
+bool DAT_00B0FC97 = false;
+bool DAT_00B0FC98 = false;
+bool DAT_00B0FC99 = false;
+bool DAT_00B0FC9A = false;
+bool DAT_00B0FC9B = false;
+bool DAT_00B0FC9C = false;
+bool DAT_00B0FC9D = false;
+bool DAT_00B0FC9E = false;
+
+bool DAT_00B0FC9F = false;
+bool DAT_00B0FCA0 = false;
+bool DAT_00B0FCA1 = false;
+bool DAT_00B0FCA2 = false;
+bool DAT_00B0FCA3 = false;
+bool DAT_00B0FCA4 = false;
+bool DAT_00B0FCA5 = false;
+bool DAT_00B0FCA6 = false;
+bool DAT_00B0FCA7 = false;
+bool DAT_00B0FCA8 = false;
+bool DAT_00B0FCA9 = false;
+bool DAT_00B0FCAA = false;
+bool DAT_00B0FCAB = false;
+bool DAT_00B0FCAC = false;
+bool DAT_00B0FCAD = false;
+bool DAT_00B0FCAE = false;
+
+PaletteClass * DAT_00B0FCB0 = NULL;
+ConvertClass * DAT_00B0FCB4 = NULL;
+PaletteClass * DAT_00B0FCB8 = NULL;
+ConvertClass * DAT_00B0FCBC = NULL;
+PaletteClass * DAT_00B0FCC0 = NULL;
+ConvertClass * DAT_00B0FCC4 = NULL;
+
+bool DAT_00B0FCCA = false;
+bool DAT_00B0FCCB = false;
+bool DAT_00B0FCCC = false;
+bool DAT_00B0FCCD = false;
+bool DAT_00B0FCCE = false;
+PaletteClass * DAT_00B0FCD0 = NULL;
+ConvertClass * DAT_00B0FCD4 = NULL;
+
+bool DAT_00B0FCD8 = false;
+bool DAT_00B0FCD9 = false;
+PaletteClass * DAT_00B0FCDC = NULL;
+ConvertClass * DAT_00B0FCE0 = NULL;
+
+bool DAT_00B0FCE4 = false;
+bool DAT_00B0FCE5 = false;
+PaletteClass * DAT_00B0FCE8 = NULL;
+ConvertClass * DAT_00B0FCEC = NULL;
+
+bool DAT_00B0FCF0 = false;
+bool DAT_00B0FCF1 = false;
+PaletteClass * DAT_00B0FCF4 = NULL;
+ConvertClass * DAT_00B0FCF8 = NULL;
+
+bool DAT_00B0FCFC = false;
+bool DAT_00B0FCFD = false;
+PaletteClass * DAT_00B0FD00 = NULL;
+ConvertClass * DAT_00B0FD04 = NULL;
+
+bool DAT_00B0FD08 = false;
+bool DAT_00B0FD09 = false;
+PaletteClass * DAT_00B0FD0C = NULL;
+ConvertClass * DAT_00B0FD10 = NULL;
+
+bool DAT_00B0FD14 = false;
+bool DAT_00B0FD15 = false;
+PaletteClass * DAT_00B0FD18 = NULL;
+ConvertClass * DAT_00B0FD1C = NULL;
+
+bool DAT_00B0FD20 = false;
+bool DAT_00B0FD21 = false;
+PaletteClass * NewNickPalette = NULL;
+ConvertClass * NewNickConverter = NULL;
+
+bool DAT_00B0FD2C = false;
+bool DAT_00B0FD2D = false;
+PaletteClass * BuddyListPalette = NULL;
+ConvertClass * BuddyListConverter = NULL;
+
+bool DAT_00B0FD38 = false;
+bool DAT_00B0FD39 = false;
+PaletteClass * QuickMatchPalette = NULL;
+ConvertClass * QuickMatchConverter = NULL;
+
+bool DAT_00B0FD44 = false;
+bool DAT_00B0FD45 = false;
+PaletteClass * AutoLoginQueryPalette = NULL;
+ConvertClass * AutoLoginQueryConverter = NULL;
+
+bool DAT_00B0FD50 = false;
+bool DAT_00B0FD51 = false;
+PaletteClass * WOLOptionsPalette = NULL;
+ConvertClass * WOLOptionsConverter = NULL;
+
+bool DAT_00B0FD5C = false;
+bool DAT_00B0FD5D = false;
+PaletteClass * WOLSoundOptionsPalette = NULL;
+ConvertClass * WOLSoundOptionsConverter = NULL;
+
+int DAT_00B0FD68 = 0;
+
 namespace OwnerDraw { SHPStruct * SmallButtonAnimShape; }
 SHPStruct * DAT_00B0F9DC;
 SHPStruct * DAT_00B0FAC0;
@@ -364,42 +524,16 @@ SHPStruct * DAT_00B0FA74;
 SHPStruct * DAT_00B0FA38;
 SHPStruct * DAT_00B0FAE8;
 SHPStruct * DAT_00B0FA54;
-Rect * DAT_00B0FC10;
-Rect * DAT_00B0FC14;
-Rect * DAT_00B0FC18;
-Rect * DAT_00B0FC1C;
-Rect * DAT_00B0FC20;
-Rect * DAT_00B0FC24;
-Rect * DAT_00B0FC28;
-Rect * DAT_00B0FC2C;
 void __fastcall Uncache_Shape(char const * name);
-Rect * DAT_00B0FC30;
-Rect * DAT_00B0FC34;
-Rect * DAT_00B0FC38;
-Rect * DAT_00B0FC3C;
-Rect * DAT_00B0FC40;
-Rect * DAT_00B0FC44;
-Rect * DAT_00B0FC48;
-Rect * DAT_00B0FC4C;
-Rect * DAT_00B0FC50;
-Rect * DAT_00B0FC54;
-Rect * DAT_00B0FC58;
-Rect * DAT_00B0FC5C;
-Rect * DAT_00B0FC60;
-Rect * DAT_00B0FC64;
-Rect * DAT_00B0FC68;
-Rect * DAT_00B0FC6C;
 
 PaletteClass * DAT_00B0FB7C;
 PaletteClass * DAT_00B0FB84;
 PaletteClass * DAT_00B0FB8C;
 PaletteClass * DAT_00B0FB94;
-PaletteClass * DAT_00B0FB9C;
 ConvertClass * DAT_00B0FB80;
 ConvertClass * DAT_00B0FB88;
 ConvertClass * DAT_00B0FB90;
 ConvertClass * DAT_00B0FB98;
-ConvertClass * DAT_00B0FBA0;
 
 void FUN_0072AF10(void);
 void Load_Interface_Art(void);
@@ -779,7 +913,6 @@ ConvertClass * FUN_0072B520(void)
 }
 
 namespace Game { extern int ObserverMode; }
-int DAT_00B0FD68;
 
 void FUN_0072B870(void);
 
@@ -863,11 +996,7 @@ void FUN_0072B870(void)
 	}
 }
 
-bool DAT_00B0FD5D;
-bool DAT_00B0FD5C;
 SHPStruct * DAT_00B0FB54;
-PaletteClass * WOLSoundOptionsPalette;
-ConvertClass * WOLSoundOptionsConverter;
 
 void FUN_0072B9E0(void);
 void Load_Side_Animation_Palette(void);
@@ -952,11 +1081,7 @@ void FUN_0072BA80(void)
 	}
 }
 
-bool DAT_00B0FD51;
-bool DAT_00B0FD50;
 SHPStruct * DAT_00B0FB2C;
-PaletteClass * WOLOptionsPalette;
-ConvertClass * WOLOptionsConverter;
 
 void FUN_0072BBC0(void);
 void FUN_0072BBF0(void);
@@ -1041,11 +1166,7 @@ void FUN_0072BC60(void)
 	}
 }
 
-bool DAT_00B0FD45;
-bool DAT_00B0FD44;
 SHPStruct * DAT_00B0FA98;
-PaletteClass * AutoLoginQueryPalette;
-ConvertClass * AutoLoginQueryConverter;
 
 void FUN_0072BDA0(void);
 void FUN_0072BDD0(void);
@@ -1130,11 +1251,7 @@ void FUN_0072BE40(void)
 	}
 }
 
-bool DAT_00B0FD39;
-bool DAT_00B0FD38;
 SHPStruct * DAT_00B0FA9C;
-PaletteClass * QuickMatchPalette;
-ConvertClass * QuickMatchConverter;
 
 void FUN_0072BF80(void);
 void FUN_0072BFB0(void);
@@ -1219,11 +1336,7 @@ void FUN_0072C020(void)
 	}
 }
 
-bool DAT_00B0FD2D;
-bool DAT_00B0FD2C;
 SHPStruct * DAT_00B0FA4C;
-PaletteClass * BuddyListPalette;
-ConvertClass * BuddyListConverter;
 
 void FUN_0072C160(void);
 void FUN_0072C190(void);
@@ -1308,11 +1421,7 @@ void FUN_0072C200(void)
 	}
 }
 
-bool DAT_00B0FD21;
-bool DAT_00B0FD20;
 SHPStruct * DAT_00B0FA30;
-PaletteClass * NewNickPalette;
-ConvertClass * NewNickConverter;
 
 void FUN_0072C340(void);
 void FUN_0072C370(void);
@@ -1397,11 +1506,7 @@ void FUN_0072C3E0(void)
 	}
 }
 
-bool DAT_00B0FD15;
-bool DAT_00B0FD14;
 SHPStruct * DAT_00B0FA64;
-PaletteClass * DAT_00B0FD18;
-ConvertClass * DAT_00B0FD1C;
 
 void FUN_0072C520(void);
 void FUN_0072C550(void);
@@ -1486,11 +1591,7 @@ void FUN_0072C5C0(void)
 	}
 }
 
-bool DAT_00B0FD09;
-bool DAT_00B0FD08;
 SHPStruct * DAT_00B0FB0C;
-PaletteClass * DAT_00B0FD0C;
-ConvertClass * DAT_00B0FD10;
 
 void FUN_0072C700(void);
 void FUN_0072C730(void);
@@ -1575,11 +1676,7 @@ void FUN_0072C7A0(void)
 	}
 }
 
-bool DAT_00B0FCFD;
-bool DAT_00B0FCFC;
 SHPStruct * DAT_00B0F9E8;
-PaletteClass * DAT_00B0FD00;
-ConvertClass * DAT_00B0FD04;
 
 void FUN_0072C8E0(void);
 void FUN_0072C910(void);
@@ -1664,11 +1761,7 @@ void FUN_0072C980(void)
 	}
 }
 
-bool DAT_00B0FCF0;
-bool DAT_00B0FCF1;
 SHPStruct * DAT_00B0FA60;
-PaletteClass * DAT_00B0FCF4;
-ConvertClass * DAT_00B0FCF8;
 
 void FUN_0072CAC0(void);
 void FUN_0072CAF0(void);
@@ -1752,11 +1845,7 @@ void FUN_0072CB60(void)
 		DAT_00B0FCF8 = NULL;
 	}
 }
-bool DAT_00B0FC73;
-bool DAT_00B0FC7C;
 SHPStruct * DAT_00B0FAD0;
-PaletteClass * DAT_00B0FC74;
-ConvertClass * DAT_00B0FC78;
 
 void FUN_0072CC90(void);
 void FUN_0072CCB0(void);
@@ -1838,11 +1927,7 @@ void FUN_0072CD20(void)
 		DAT_00B0FC78 = NULL;
 	}
 }
-bool DAT_00B0FCE4;
-bool DAT_00B0FCE5;
 SHPStruct * DAT_00B0FAAC;
-PaletteClass * DAT_00B0FCE8;
-ConvertClass * DAT_00B0FCEC;
 
 void FUN_0072CE60(void);
 void FUN_0072CE90(void);
@@ -1926,11 +2011,7 @@ void FUN_0072CF00(void)
 		DAT_00B0FCEC = NULL;
 	}
 }
-bool DAT_00B0FCD8;
-bool DAT_00B0FCD9;
 SHPStruct * DAT_00B0FA18;
-PaletteClass * DAT_00B0FCDC;
-ConvertClass * DAT_00B0FCE0;
 
 void FUN_0072D040(void);
 void FUN_0072D070(void);
@@ -2014,11 +2095,7 @@ void FUN_0072D0E0(void)
 		DAT_00B0FCE0 = NULL;
 	}
 }
-bool DAT_00B0FCCD;
-bool DAT_00B0FCCE;
 SHPStruct * DAT_00B0FAB8;
-PaletteClass * DAT_00B0FCD0;
-ConvertClass * DAT_00B0FCD4;
 
 void FUN_0072D220(void);
 void FUN_0072D250(void);
@@ -2103,15 +2180,9 @@ void FUN_0072D2C0(void)
 	}
 }
 
-bool DAT_00B0FBAC;
-bool DAT_00B0FC70;
-bool DAT_00B0FC71;
-bool DAT_00B0FC72;
 SHPStruct * DAT_00B0FB34;
 SHPStruct * DAT_00B0FB00;
 SHPStruct * DAT_00B0FB30;
-PaletteClass * DAT_00B0FBA4;
-ConvertClass * DAT_00B0FBA8;
 
 void __fastcall FUN_0072D460(int index);
 
@@ -2251,10 +2322,7 @@ void FUN_0072D6F0(void)
 }
 
 bool DAT_00B0FBB8;
-bool DAT_00B0FC7D;
 SHPStruct * DAT_00B0FB1C;
-PaletteClass * DAT_00B0FBB0;
-ConvertClass * DAT_00B0FBB4;
 
 void __fastcall FUN_0072D830(int index);
 
@@ -2342,19 +2410,8 @@ void __fastcall FUN_0072D830(int index)
 SHPStruct * DAT_00B0FB48;
 bool DAT_00B0FCC8;
 SHPStruct * DAT_00B0FB10;
-bool DAT_00B0FCCA;
 SHPStruct * DAT_00B0F9F8;
-bool DAT_00B0FCCB;
 SHPStruct * DAT_00B0FA6C;
-bool DAT_00B0FCCC;
-PaletteClass * DAT_00B0FBBC;
-ConvertClass * DAT_00B0FBC0;
-PaletteClass * DAT_00B0FCB0;
-ConvertClass * DAT_00B0FCB4;
-PaletteClass * DAT_00B0FCB8;
-ConvertClass * DAT_00B0FCBC;
-PaletteClass * DAT_00B0FCC0;
-ConvertClass * DAT_00B0FCC4;
 
 // FUNCTION: GAMEMD 0x0072D8D0
 void __fastcall FUN_0072D8D0(int index)
@@ -3009,16 +3066,6 @@ void FUN_0072F140(void)
 }
 
 #include "scenario.h"
-PaletteClass * DAT_00B0FBE4;
-ConvertClass * DAT_00B0FBE8;
-PaletteClass * DAT_00B0FBEC;
-ConvertClass * DAT_00B0FBF0;
-PaletteClass * DAT_00B0FBF4;
-ConvertClass * DAT_00B0FBF8;
-PaletteClass * DAT_00B0FBFC;
-ConvertClass * DAT_00B0FC00;
-PaletteClass * DAT_00B0FC04;
-ConvertClass * DAT_00B0FC08;
 void __fastcall Layout_Sidebar_Art(int width, int height);
 void FUN_0072FA10(void);
 void FUN_0072FBC0(void);
@@ -3149,22 +3196,6 @@ ConvertClass * FUN_0072F530(void)
 	return DAT_00B0FBF0;
 }
 
-bool DAT_00B0FC9F;
-bool DAT_00B0FCA0;
-bool DAT_00B0FCA1;
-bool DAT_00B0FCA2;
-bool DAT_00B0FCA3;
-bool DAT_00B0FCA4;
-bool DAT_00B0FCA5;
-bool DAT_00B0FCA6;
-bool DAT_00B0FCA7;
-bool DAT_00B0FCA8;
-bool DAT_00B0FCA9;
-bool DAT_00B0FCAA;
-bool DAT_00B0FCAB;
-bool DAT_00B0FCAC;
-bool DAT_00B0FCAD;
-bool DAT_00B0FCAE;
 SHPStruct * RadarFrameShape;
 SHPStruct * DAT_00B0FA00;
 SHPStruct * DAT_00B0FA3C;
