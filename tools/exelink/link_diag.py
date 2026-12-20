@@ -434,7 +434,7 @@ def stage_retail_inputs(objects, objdir, out, placement):
     objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail, placement=placement)
     objects = native_comdats.stage(objects, objdir, out, rows)
     objects = native_bss.stage(objects, objdir, out, placement)
-    objects = native_fastmath.stage(objects, out)
+    objects = native_fastmath.stage(objects, out, placement, read_retail)
     return objects
 
 
