@@ -55,7 +55,7 @@
 // SYNTHETIC: GAMEMD 0x005BEC80 SYMBOL
 // _$E42
 
-bool DAT_00ABF35C;
+bool MovieStreamsSuspended;
 extern AudioAttribs * AudioGroupAttribs1;
 extern AudioAttribs * AudioGroupAttribs2;
 
@@ -272,26 +272,26 @@ bool Has_Ingame_Movies(void)
 // FUNCTION: GAMEMD 0x005BF530
 void Movie_Audio_Resume(void)
 {
-	if (DAT_00ABF35C) {
+	if (MovieStreamsSuspended) {
 		AudioStreamerUnlockAllStreams();
 		AudioStreamerResumeAllStreams();
 		AudioStreamerFadeInAllStreams();
 		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x4000);
 		Theme_Resume();
-		DAT_00ABF35C = false;
+		MovieStreamsSuspended = false;
 	}
 }
 
 // FUNCTION: GAMEMD 0x005BF580
 void Movie_Audio_Suspend(void)
 {
-	if (!DAT_00ABF35C) {
+	if (!MovieStreamsSuspended) {
 		Theme_Suspend();
 		AudioStreamerLockAllStreams();
 		AudioStreamerPauseAllStreams();
 		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x2000);
 		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x2000);
-		DAT_00ABF35C = true;
+		MovieStreamsSuspended = true;
 	}
 }

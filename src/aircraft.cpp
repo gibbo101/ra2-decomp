@@ -2476,8 +2476,8 @@ void AircraftClass::Scatter(Coord const & , bool, bool )
 	Enter_Idle_Mode();
 }
 
-bool DAT_00889ECC;
-bool DAT_00889ECD;
+bool GuardRearmAtZeroAmmo;
+bool GuardRearmBelowHalfAmmo;
 
 // FUNCTION: GAMEMD 0x0041A5C0
 int AircraftClass::Do_MISSION_GUARD(void)
@@ -2504,9 +2504,9 @@ int AircraftClass::Do_MISSION_GUARD(void)
 	}
 
 	bool rearm;
-	if (DAT_00889ECC) {
+	if (GuardRearmAtZeroAmmo) {
 		rearm = (Ammo == 0 && Is_Weapon_Equipped());
-	} else if (DAT_00889ECD) {
+	} else if (GuardRearmBelowHalfAmmo) {
 		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo / 2);
 	} else {
 		rearm = (Is_Weapon_Equipped() && Ammo < Class->MaxAmmo);

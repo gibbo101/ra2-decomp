@@ -56,7 +56,7 @@ extern "C" const CLSID CLSID_SpawnManagerClass;
 // _$E113
 // SYNTHETIC: GAMEMD 0x006B6C50 SYMBOL
 // _$E111
-DynamicVectorClass<SpawnManagerClass *> SpawnManagers;
+DynamicVectorClass<SpawnManagerClass *> SpawnManagerList;
 
 // FUNCTION: GAMEMD 0x006B6C90
 SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass const * type, int number, int regen, int reload) :
@@ -93,7 +93,7 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass cons
 	NewTarget = 0;
 	Status = 0;
 	SpawnTimer = 0;
-	SpawnManagers.Add(this);
+	SpawnManagerList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006B6EA0
@@ -110,7 +110,7 @@ SpawnManagerClass::SpawnManagerClass(void) :
 	NewTarget = 0;
 	Status = 0;
 	SpawnTimer = 0;
-	SpawnManagers.Add(this);
+	SpawnManagerList.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006B6FA0
@@ -132,7 +132,7 @@ SpawnManagerClass::~SpawnManagerClass(void)
 		delete SpawnedNodes[index];
 	}
 	SpawnedNodes.Delete_All();
-	SpawnManagers.Delete(this);
+	SpawnManagerList.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x006B7100

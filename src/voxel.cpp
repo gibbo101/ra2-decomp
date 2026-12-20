@@ -51,7 +51,7 @@ int SomeNumbers[17] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8, 9, 10, 11, 12 };
 
 Matrix3D ScreenSlopeMatrices[RAMP_COUNT];
 
-Matrix3D VoxelSlopeMatrices[RAMP_COUNT];
+Matrix3D SlopeMatrices[RAMP_COUNT];
 
 Quaternion ScreenSlopeQuaternions[RAMP_COUNT];
 
@@ -185,27 +185,27 @@ void Init_Voxel_Matrices(void)
 		direction_vec = tilt_matrix * direction_vec;
 	}
 
-	VoxelSlopeMatrices[0].Make_Identity();
+	SlopeMatrices[0].Make_Identity();
 
-	VoxelSlopeMatrices[1] = Matrix3D(3 * pi / 2, slope_diag_angle);
-	VoxelSlopeMatrices[2] = Matrix3D(pi, slope_diag_angle);
-	VoxelSlopeMatrices[3] = Matrix3D(pi / 2, slope_diag_angle);
-	VoxelSlopeMatrices[4] = Matrix3D(0.0, slope_diag_angle);
+	SlopeMatrices[1] = Matrix3D(3 * pi / 2, slope_diag_angle);
+	SlopeMatrices[2] = Matrix3D(pi, slope_diag_angle);
+	SlopeMatrices[3] = Matrix3D(pi / 2, slope_diag_angle);
+	SlopeMatrices[4] = Matrix3D(0.0, slope_diag_angle);
 
-	VoxelSlopeMatrices[5] = Matrix3D(5 * pi / 4, slope_angle);
-	VoxelSlopeMatrices[6] = Matrix3D(3 * pi / 4, slope_angle);
-	VoxelSlopeMatrices[7] = Matrix3D(pi / 4, slope_angle);
-	VoxelSlopeMatrices[8] = Matrix3D(7 * pi / 4, slope_angle);
+	SlopeMatrices[5] = Matrix3D(5 * pi / 4, slope_angle);
+	SlopeMatrices[6] = Matrix3D(3 * pi / 4, slope_angle);
+	SlopeMatrices[7] = Matrix3D(pi / 4, slope_angle);
+	SlopeMatrices[8] = Matrix3D(7 * pi / 4, slope_angle);
 
-	VoxelSlopeMatrices[9] = Matrix3D(5 * pi / 4, slope_angle);
-	VoxelSlopeMatrices[10] = Matrix3D(3 * pi / 4, slope_angle);
-	VoxelSlopeMatrices[11] = Matrix3D(pi / 4, slope_angle);
-	VoxelSlopeMatrices[12] = Matrix3D(7 * pi / 4, slope_angle);
+	SlopeMatrices[9] = Matrix3D(5 * pi / 4, slope_angle);
+	SlopeMatrices[10] = Matrix3D(3 * pi / 4, slope_angle);
+	SlopeMatrices[11] = Matrix3D(pi / 4, slope_angle);
+	SlopeMatrices[12] = Matrix3D(7 * pi / 4, slope_angle);
 
-	VoxelSlopeMatrices[13] = Matrix3D(5 * pi / 4, slope_diag_angle);
-	VoxelSlopeMatrices[14] = Matrix3D(3 * pi / 4, slope_diag_angle);
-	VoxelSlopeMatrices[15] = Matrix3D(pi / 4, slope_diag_angle);
-	VoxelSlopeMatrices[16] = Matrix3D(7 * pi / 4, slope_diag_angle);
+	SlopeMatrices[13] = Matrix3D(5 * pi / 4, slope_diag_angle);
+	SlopeMatrices[14] = Matrix3D(3 * pi / 4, slope_diag_angle);
+	SlopeMatrices[15] = Matrix3D(pi / 4, slope_diag_angle);
+	SlopeMatrices[16] = Matrix3D(7 * pi / 4, slope_diag_angle);
 
 	SlopeQuaternions[0].Make_Identity();
 
@@ -229,10 +229,10 @@ void Init_Voxel_Matrices(void)
 	SlopeQuaternions[15] = Axis_To_Quat(north_east, slope_diag_angle);
 	SlopeQuaternions[16] = Axis_To_Quat(south_east, slope_diag_angle);
 
-	VoxelSlopeMatrices[17].Make_Identity();
-	VoxelSlopeMatrices[18].Make_Identity();
-	VoxelSlopeMatrices[19].Make_Identity();
-	VoxelSlopeMatrices[20].Make_Identity();
+	SlopeMatrices[17].Make_Identity();
+	SlopeMatrices[18].Make_Identity();
+	SlopeMatrices[19].Make_Identity();
+	SlopeMatrices[20].Make_Identity();
 
 	SlopeQuaternions[17].Make_Identity();
 	SlopeQuaternions[18].Make_Identity();
@@ -271,7 +271,7 @@ void Get_Screen_Slope_Matrix(int ramp, Matrix3D & matrix)
 // FUNCTION: GAMEMD 0x007559B0
 Matrix3D Get_Slope_Matrix(int ramp)
 {
-	return(VoxelSlopeMatrices[ramp]);
+	return(SlopeMatrices[ramp]);
 }
 
 // FUNCTION: GAMEMD 0x007559D0
@@ -290,7 +290,7 @@ Matrix3D Get_Slope_Transition_Matrix(int oldramp, int newramp, double time)
 	if (oldramp != newramp) {
 		return(Build_Matrix3D(Slerp(SlopeQuaternions[oldramp], SlopeQuaternions[newramp], time)));
 	} else {
-		return(VoxelSlopeMatrices[newramp]);
+		return(SlopeMatrices[newramp]);
 	}
 }
 

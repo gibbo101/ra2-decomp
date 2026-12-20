@@ -71,7 +71,7 @@ bool Reconnect_Null_Modem(void);
 bool Dial_Modem(SerialSettingsType *settings, bool reconnect);
 bool Answer_Modem(SerialSettingsType *settings, bool reconnect);
 static char DialString[CWAITSTRBUF_MAX + PhoneEntryClass::PHONE_MAX_NUM - 1];
-SerialSettingsType *CurrentSerialConfig;
+SerialSettingsType *DialSettings;
 
 
 static int Test_Null_Modem(void);
@@ -508,7 +508,7 @@ bool Reconnect_Modem(void)
 			if ((modemstatus & WinModemClass::CD_SET)) {
 				status = Reconnect_Null_Modem();
 			} else {
-				status = Dial_Modem(CurrentSerialConfig, true);
+				status = Dial_Modem(DialSettings, true);
 			}
 			break;
 
@@ -517,7 +517,7 @@ bool Reconnect_Modem(void)
 			if ((modemstatus & WinModemClass::CD_SET)) {
 				status = Reconnect_Null_Modem();
 			} else {
-				status = Answer_Modem(CurrentSerialConfig, true);
+				status = Answer_Modem(DialSettings, true);
 			}
 			break;
 	}
@@ -662,7 +662,7 @@ bool Dial_Modem(SerialSettingsType *settings, bool reconnect)
 
 	Session.ModemService = false;
 
-	CurrentSerialConfig = settings;
+	DialSettings = settings;
 
 	modemstatus = NullModem.Get_Modem_Status();
 
@@ -819,7 +819,7 @@ bool Answer_Modem(SerialSettingsType *settings, bool reconnect)
 
 	Session.ModemService = false;
 
-	CurrentSerialConfig = settings;
+	DialSettings = settings;
 
 	modemstatus = NullModem.Get_Modem_Status();
 

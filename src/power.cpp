@@ -59,8 +59,8 @@
 #undef LoadString
 #include "stringtable.h"
 
-extern int DAT_00B0B504;
-bool DAT_00AC4E78;
+extern int SidebarCameoAreaHeight;
+bool PowerPipShapeNeedsDelete;
 #include "_tooltip.h"
 #include "cctooltip.h"
 
@@ -110,16 +110,16 @@ void PowerClass::One_Time(void)
 void PowerClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", DAT_00AC4E78);
+	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", PowerPipShapeNeedsDelete);
 }
 
 // FUNCTION: GAMEMD 0x0063F7E0
 void PowerClass::DisposeOfArt(void)
 {
 	BASECLASS::DisposeOfArt();
-	if (DAT_00AC4E78) {
+	if (PowerPipShapeNeedsDelete) {
 		delete [] (char *)PowerPipShape;
-		DAT_00AC4E78 = false;
+		PowerPipShapeNeedsDelete = false;
 	}
 }
 
@@ -169,7 +169,7 @@ int PowerClass::Update_Delay(void)
 // FUNCTION: GAMEMD 0x0063F940
 int PowerClass::Max_Power_Height(void)
 {
-	return((DAT_00B0B504 + 3) / 3);
+	return((SidebarCameoAreaHeight + 3) / 3);
 }
 
 // FUNCTION: GAMEMD 0x0063F960
@@ -432,7 +432,7 @@ void PowerClass::Reposition_Sidebar(void)
 		}
 		tt.Region.Y = SidebarRect.Y + yoff;
 		tt.Region.Width = 8;
-		tt.Region.Height = DAT_00B0B504;
+		tt.Region.Height = SidebarCameoAreaHeight;
 		ToolTips->Remove(tt.ID);
 		ToolTips->Add(&tt);
 	}

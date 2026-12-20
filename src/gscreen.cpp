@@ -62,7 +62,7 @@ extern bool Debug_Map;
 // SYNTHETIC: GAMEMD 0x004F4010 SYMBOL
 // _$E2
 
-GadgetClass * GScreenClass::Buttons = NULL;
+GadgetClass * GScreenClass::Buttons;
 
 #include "texture3d.h"
 
@@ -71,7 +71,7 @@ extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
 extern Texture3D * DAT_008A0E08;
 extern Texture3D * DAT_008A0E0C;
 extern Texture3DCache * DAT_008A0E10;
-extern bool DAT_00A9FA94;
+extern bool SuppressVisibleSurfaceUpdate;
 
 // SYNTHETIC: GAMEMD 0x004F4200 SYMBOL
 // _$E41
@@ -274,9 +274,9 @@ void GScreenClass::Blit_Display(void)
 		DAT_008A0DF8->EndScene();
 	}
 
-	if (!DAT_00A9FA94) {
+	if (!SuppressVisibleSurfaceUpdate) {
 		Update_Visible_Surface(false, CompositeSurface, NULL);
-		DAT_00A9FA94 = false;
+		SuppressVisibleSurfaceUpdate = false;
 	}
 }
 

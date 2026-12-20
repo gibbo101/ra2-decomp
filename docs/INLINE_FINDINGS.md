@@ -326,7 +326,7 @@ Weight of M1 (declprobe var sweeps into globals.h after 8 removals): Print_CRCs 
 ### Landed
 M1, with:
 - globals.h: five unreferenced externs removed (Debug_Create_Maps, Debug_SpeedBuild, Debug_Inert, Debug_Quiet, Debug_Cheat; no reference in src/, include/ or data/).
-- startup.cpp: `DAT_00B0BCF0` and `DAT_00B0BCF4` moved from the top of the file to just above Emergency_Exit 0x006BEC60, their only user.
+- In startup.cpp, the definitions of `DAT_00B0BCF0` and `DAT_00B0BCF4` moved just above `Emergency_Exit` (0x006BEC60). Now named `StartupMouseShapes` and `HasAllocatedMouseCursorShapes`, they are also used by `Init_Mouse` in init.cpp when `Init_Game` sets the cursor.
 - unit.cpp keeps its `& 2` helper, called as `::Is_Object(TarCom)`.
 
 REMATCH's `Is_Foot_Object` row (0x004D6AA0) is resolved. Gate: `nice -n 19 uv run tools/checkall.py` exited 0: "19347 of 19347 functions match (3813223 of 3813223 bytes), 6 reconstructed", 10 class warnings.

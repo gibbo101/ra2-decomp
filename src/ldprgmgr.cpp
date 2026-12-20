@@ -65,26 +65,26 @@ void __fastcall FUN_0072B3E0(int side);
 void __fastcall FUN_0072B530(int country);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 
-LoadProgressMgr * LoadProgressMgr::CurrentManager;
+LoadProgressMgr * LoadProgressMgr::Instance;
 
 // FUNCTION: GAMEMD 0x00552A40
 LoadProgressMgr * LoadProgressMgr::Create(void)
 {
-	if (CurrentManager == NULL) {
+	if (Instance == NULL) {
 		LoadProgressMgr * manager = new LoadProgressMgr;
-		CurrentManager = manager;
+		Instance = manager;
 	}
-	return CurrentManager;
+	return Instance;
 }
 
 // FUNCTION: GAMEMD 0x00552AA0
 void LoadProgressMgr::Destroy(void)
 {
-	if (CurrentManager != NULL) {
-		CurrentManager->FUN_00554370();
-		operator delete(CurrentManager);
+	if (Instance != NULL) {
+		Instance->FUN_00554370();
+		operator delete(Instance);
 	}
-	CurrentManager = NULL;
+	Instance = NULL;
 }
 
 // FUNCTION: GAMEMD 0x00552AD0

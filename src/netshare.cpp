@@ -55,10 +55,28 @@
 #include "tiprequest.h"
 #include "swap.h"
 
-IChat * g_pChat;
-HouseClass * ObserverHouse;
-INetUtil * g_pNetUtil;
-IDownload * g_pDownload;
+IChat * g_pChat = NULL;
+INetUtil * g_pNetUtil = NULL;
+IDownload * g_pDownload = NULL;
+
+int IsColorChangePending = 0;
+
+wchar_t const * DAT_00AC117C = NULL;
+wchar_t const * DAT_00AC1180 = NULL;
+wchar_t const * DAT_00AC1184 = NULL;
+wchar_t const * DAT_00AC1188 = NULL;
+wchar_t const * DAT_00AC118C = NULL;
+wchar_t const * DAT_00AC1190 = NULL;
+wchar_t const * DAT_00AC1194 = NULL;
+
+HouseClass * ObserverHouse = NULL;
+NodeNameType * LobbyOpenEntry = NULL;
+NodeNameType * LobbyClosedEntry = NULL;
+NodeNameType * LobbyEasyAIEntry = NULL;
+NodeNameType * LobbyNormalAIEntry = NULL;
+NodeNameType * LobbyHardAIEntry = NULL;
+NodeNameType * LobbyWaitingEntry = NULL;
+NodeNameType * LobbyObserverEntry = NULL;
 
 int DAT_008316A4 = -1;
 
@@ -603,13 +621,13 @@ void __fastcall DisplayGameopts(HWND window, BOOL initialize)
 // FUNCTION: GAMEMD 0x005E32D0
 void PumpGameopts(bool force, bool now)
 {
-	static int _last_pump_time;
-	static bool _need_to_pump;
-	static bool _last_short_game;
-	static bool _last_sw_allowed;
-	static bool _last_build_off_ally;
-	static bool _last_mcv_redeploy;
-	static bool _last_crates;
+	static int _last_pump_time = 0;
+	static bool _need_to_pump = false;
+	static bool _last_short_game = false;
+	static bool _last_sw_allowed = false;
+	static bool _last_build_off_ally = false;
+	static bool _last_mcv_redeploy = false;
+	static bool _last_crates = false;
 	static int _last_game_speed = -1;
 	static int _last_credits = -1;
 	static int _last_unit_count = -1;
@@ -803,7 +821,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 	}
 }
 
-bool DAT_00AC11C2;
+bool DAT_00AC11C2 = false;
 int __fastcall Net2GetAccept(char * who);
 void __fastcall Net2SetAccept(char * who, int status);
 
@@ -938,11 +956,11 @@ bool DecodePubGameopt(char * options, char * name)
 	static int _last_credits = -1;
 	static int _last_unit_count = -1;
 	static int _last_difficulty = 1;
-	static bool _last_short_game;
-	static bool _last_sw_allowed;
-	static bool _last_build_off_ally;
-	static bool _last_mcv_redeploy;
-	static bool _last_crates;
+	static bool _last_short_game = false;
+	static bool _last_sw_allowed = false;
+	static bool _last_build_off_ally = false;
+	static bool _last_mcv_redeploy = false;
+	static bool _last_crates = false;
 
 	bool do_decode = false;
 	char old_ai[84];
@@ -1783,10 +1801,10 @@ int RandomMapWaypointCount(int index)
 	return(0);
 }
 
-HWND DAT_00AC0D40;
-int DAT_00AC0D30;
-int DAT_00AC10E0;
-wchar_t DAT_00AC0EC8[256];
+HWND ScenarioDialogHandle;
+int LastPreviewedScenarioIndex;
+int SavedScenarioIndex;
+wchar_t SavedScenarioDescription[256];
 void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -1797,7 +1815,7 @@ void FUN_0072D170(void);
 // FUNCTION: GAMEMD 0x005E66D0
 int Get_Selected_Scenario_Row(void)
 {
-	return(SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0));
+	return(SendDlgItemMessage(ScenarioDialogHandle, 0x553, LB_GETCURSEL, 0, 0));
 }
 
 bool Net2Callback(void);
@@ -1805,24 +1823,24 @@ bool ModemHostCallback(void);
 
 static inline void Save_Scenario_Name(void)
 {
-	HWND list = DAT_00AC0D40;
-	int sel = SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0);
+	HWND list = ScenarioDialogHandle;
+	int sel = SendDlgItemMessage(ScenarioDialogHandle, 0x553, LB_GETCURSEL, 0, 0);
 	if (sel != -1) {
 		MultiMission * title = (MultiMission *)SendDlgItemMessage(list, 0x553, LB_GETITEMDATA, sel, 0);
 		if (title != NULL) {
-			wcscpy(DAT_00AC0EC8, title->Description());
+			wcscpy(SavedScenarioDescription, title->Description());
 			return;
 		}
 	}
-	DAT_00AC0EC8[0] = 0;
+	SavedScenarioDescription[0] = 0;
 }
 
 // FUNCTION: GAMEMD 0x005E66F0
 bool Scenario_Select_Callback(void)
 {
-	int index = SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0);
+	int index = SendDlgItemMessage(ScenarioDialogHandle, 0x553, LB_GETCURSEL, 0, 0);
 	if (index != -1) {
-		MultiMission * data = (MultiMission *)SendDlgItemMessage(DAT_00AC0D40, 0x553, 0x199, index, 0);
+		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioDialogHandle, 0x553, 0x199, index, 0);
 		int found = -1;
 		for (int i = 0; i < Session.Scenarios.Count(); i++) {
 			if (data == Session.Scenarios[i]) {
@@ -1830,23 +1848,23 @@ bool Scenario_Select_Callback(void)
 				break;
 			}
 		}
-		if (found != -1 && found != DAT_00AC0D30) {
+		if (found != -1 && found != LastPreviewedScenarioIndex) {
 			Set_Scenario_Info_From_Index(found);
 			if (Session.Scenarios[found]->Is_Random_Map()) {
 				delete MultiplayerMapPreview;
 				MultiplayerMapPreview = new MapPreviewClass;
 				MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 				if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-					Update_Network_Dialog_Preview(DAT_00AC0D40);
+					Update_Network_Dialog_Preview(ScenarioDialogHandle);
 				}
-				InvalidateRect(DAT_00AC0D40, NULL, FALSE);
+				InvalidateRect(ScenarioDialogHandle, NULL, FALSE);
 				FUN_0058BB30();
 			} else {
-				Update_Network_Dialog_Preview(DAT_00AC0D40);
+				Update_Network_Dialog_Preview(ScenarioDialogHandle);
 			}
-			DAT_00AC0D30 = found;
-			Session.Options.ScenarioIndex = DAT_00AC10E0;
-			Set_Scenario_Info_From_Index(DAT_00AC10E0);
+			LastPreviewedScenarioIndex = found;
+			Session.Options.ScenarioIndex = SavedScenarioIndex;
+			Set_Scenario_Info_From_Index(SavedScenarioIndex);
 		}
 	}
 	Save_Scenario_Name();
@@ -1868,17 +1886,17 @@ int Scenario_Dialog(HWND top)
 {
 	Darken_Surface(NULL, true);
 	FUN_0072D120();
-	DAT_00AC0D40 = WS_Create_Dialog(ProgramInstance, 0x6b, top, Scenario_DlgProc, FALSE);
-	UI::RegisterWindow(DAT_00AC0D40, 0x6b);
-	SendMessage(DAT_00AC0D40, 0x4a9, 0, 1);
-	ShowWindow(DAT_00AC0D40, SW_NORMAL);
-	int result = WS_Wait_Dialog(DAT_00AC0D40, Scenario_Select_Callback, 0, 1, 1);
+	ScenarioDialogHandle = WS_Create_Dialog(ProgramInstance, 0x6b, top, Scenario_DlgProc, FALSE);
+	UI::RegisterWindow(ScenarioDialogHandle, 0x6b);
+	SendMessage(ScenarioDialogHandle, 0x4a9, 0, 1);
+	ShowWindow(ScenarioDialogHandle, SW_NORMAL);
+	int result = WS_Wait_Dialog(ScenarioDialogHandle, Scenario_Select_Callback, 0, 1, 1);
 	FUN_0072D170();
 	return(result);
 }
 
-bool DAT_00AC11C8;
-bool DAT_00AC11C9;
+bool DAT_00AC11C8 = false;
+bool DAT_00AC11C9 = false;
 int DAT_008316FC = -1;
 bool FUN_00608070(HWND dialog);
 namespace OwnerDraw { void __fastcall Paint(HWND window); }
@@ -1975,8 +1993,8 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 				Select_Scenario_Index(window, scenario);
 				Set_Scenario_Info_From_Index(scenario);
 				if (!MultiplayerMapPreview->Get_Preview_Surface()) Update_Network_Dialog_Preview(window);
-				Session.Options.ScenarioIndex = DAT_00AC10E0;
-				Set_Scenario_Info_From_Index(DAT_00AC10E0);
+				Session.Options.ScenarioIndex = SavedScenarioIndex;
+				Set_Scenario_Info_From_Index(SavedScenarioIndex);
 				bool accepted = FUN_005E7160(window);
 				Darken_Surface(NULL, true);
 				if (accepted) break;
@@ -2000,7 +2018,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 							mode->vt_entry_10();
 							Populate_Scenario_List(window, mode);
 							Enable_Random_Scenario(window, mode);
-							Select_Scenario_By_Name(window, DAT_00AC0EC8);
+							Select_Scenario_By_Name(window, SavedScenarioDescription);
 							Save_Scenario_Name();
 							DAT_00AC11C9 = false;
 						} else {
@@ -2045,8 +2063,8 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 		if (Session.Options.ScenarioIndex != -1) {
 			Select_Scenario_Index(window, Session.Options.ScenarioIndex);
 		}
-		DAT_00AC10E0 = Session.Options.ScenarioIndex;
-		DAT_00AC0D30 = -1;
+		SavedScenarioIndex = Session.Options.ScenarioIndex;
+		LastPreviewedScenarioIndex = -1;
 		DAT_00AC11C8 = false;
 		break;
 	}
@@ -2093,19 +2111,19 @@ static inline int Find_Map_Index(MultiMission * data)
 bool FUN_005E7160(HWND dialog)
 {
 	int index = -1;
-	int selected = SendDlgItemMessage(DAT_00AC0D40, 0x553, LB_GETCURSEL, 0, 0);
+	int selected = SendDlgItemMessage(ScenarioDialogHandle, 0x553, LB_GETCURSEL, 0, 0);
 	if (selected != -1) {
-		MultiMission * data = (MultiMission *)SendDlgItemMessage(DAT_00AC0D40, 0x553, 0x199, selected, 0);
+		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioDialogHandle, 0x553, 0x199, selected, 0);
 		index = Find_Map_Index(data);
 	}
 	if (index == -1) {
 		return(false);
 	}
 
-	HWND list = DAT_00AC0D40;
+	HWND list = ScenarioDialogHandle;
 	MultiplayerGameMode * previous = Session.MPGameMode;
 	MultiplayerGameMode * mode = NULL;
-	int modeindex = SendDlgItemMessage(DAT_00AC0D40, 0x6eb, LB_GETCURSEL, 0, 0);
+	int modeindex = SendDlgItemMessage(ScenarioDialogHandle, 0x6eb, LB_GETCURSEL, 0, 0);
 	if (modeindex != -1) {
 		mode = (MultiplayerGameMode *)SendDlgItemMessage(list, 0x6eb, 0x199, modeindex, 0);
 	}
@@ -2714,21 +2732,6 @@ int __fastcall Is_Local_Name(wchar_t const * name)
 	return(wcscmp(name, Narrow_To_Wide(Session.Handle)) == 0);
 }
 
-wchar_t const * DAT_00AC117C;
-wchar_t const * DAT_00AC1180;
-wchar_t const * DAT_00AC1184;
-wchar_t const * DAT_00AC1188;
-wchar_t const * DAT_00AC118C;
-wchar_t const * DAT_00AC1190;
-wchar_t const * DAT_00AC1194;
-NodeNameType * LobbyOpenEntry;
-NodeNameType * LobbyClosedEntry;
-NodeNameType * LobbyEasyAIEntry;
-NodeNameType * LobbyNormalAIEntry;
-NodeNameType * LobbyHardAIEntry;
-NodeNameType * LobbyWaitingEntry;
-NodeNameType * LobbyObserverEntry;
-
 // FUNCTION: GAMEMD 0x005E87A0
 void Init_Lobby_Entries(void)
 {
@@ -2780,12 +2783,12 @@ void Init_Lobby_Entries(void)
 
 
 
-wchar_t DAT_00AC0D44[170];
-wchar_t DAT_00AC0B94[170];
-char DAT_00AC0AC8[4 * MAX_PLAYERS + 1];
-char DAT_00AC0AEC[4 * MAX_PLAYERS + 1];
-char DAT_00AC0EA4[4 * MAX_PLAYERS + 1];
-char DAT_00AC0B10[4 * MAX_PLAYERS + 1];
+wchar_t PreviousLobbyNameList[170];
+wchar_t LobbyNameList[170];
+char PreviousLobbyColorList[4 * MAX_PLAYERS + 1];
+char LobbyColorList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyCountryList[4 * MAX_PLAYERS + 1];
+char LobbyCountryList[4 * MAX_PLAYERS + 1];
 
 // FUNCTION: GAMEMD 0x005E8A20
 void FUN_005E8A20(void)
@@ -2837,10 +2840,10 @@ void Fill_Slots(void)
 // FUNCTION: GAMEMD 0x005E8B40
 void Clear_Slot_Lists(void)
 {
-	DAT_00AC0AC8[0] = 0;
-	DAT_00AC0AEC[0] = 0;
-	DAT_00AC0EA4[0] = 0;
-	DAT_00AC0B10[0] = 0;
+	PreviousLobbyColorList[0] = 0;
+	LobbyColorList[0] = 0;
+	PreviousLobbyCountryList[0] = 0;
+	LobbyCountryList[0] = 0;
 }
 
 // FUNCTION: GAMEMD 0x005E8B60
@@ -2849,8 +2852,8 @@ void Reset_Slots(void)
 	Fill_Slots();
 	Session.LocalSlot = -1;
 	Session.Options.FUN_0069B540();
-	DAT_00AC0D44[0] = 0;
-	DAT_00AC0B94[0] = 0;
+	PreviousLobbyNameList[0] = 0;
+	LobbyNameList[0] = 0;
 }
 
 // FUNCTION: GAMEMD 0x005E8BF0
@@ -3505,10 +3508,10 @@ void __fastcall FUN_005EACD0(char * buffer);
 void __fastcall FUN_005EAEE0(HWND dialog);
 void __fastcall FUN_005EADA0(HWND dialog);
 void __fastcall FUN_005EAE40(HWND dialog);
-char DAT_00AC0B6C[4 * MAX_PLAYERS + 1];
-char DAT_00AC0A9C[4 * MAX_PLAYERS + 1];
-char DAT_00AC0B48[4 * MAX_PLAYERS + 1];
-char DAT_00AC0278[4 * MAX_PLAYERS + 1];
+char LobbyStartPositionList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyStartPositionList[4 * MAX_PLAYERS + 1];
+char LobbyAllianceList[4 * MAX_PLAYERS + 1];
+char PreviousLobbyAllianceList[4 * MAX_PLAYERS + 1];
 int __fastcall FUN_004E3320(int index);
 Surface * __fastcall FUN_004E3560(int index);
 int __fastcall FUN_005EA920(int index);
@@ -3687,14 +3690,14 @@ static inline void Update_Country_Combos(HWND dialog)
 
 static inline bool Country_List_Changed(void)
 {
-	strcpy(DAT_00AC0EA4, DAT_00AC0B10);
-	DAT_00AC0B10[0] = '\0';
+	strcpy(PreviousLobbyCountryList, LobbyCountryList);
+	LobbyCountryList[0] = '\0';
 	for (int i = 0; i < 8; i++) {
 		char text[4];
 		sprintf(text, "%d,", FUN_005EA920(i));
-		strcat(DAT_00AC0B10, text);
+		strcat(LobbyCountryList, text);
 	}
-	return(strcmp(DAT_00AC0EA4, DAT_00AC0B10) != 0);
+	return(strcmp(PreviousLobbyCountryList, LobbyCountryList) != 0);
 }
 
 // FUNCTION: GAMEMD 0x005EA3E0
@@ -3720,9 +3723,9 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 		Session.MPGameMode->vt_entry_78(dialog);
 	}
 	FUN_005EA2A0(dialog);
-	wcscpy(DAT_00AC0D44, DAT_00AC0B94);
-	FUN_005E8DC0(DAT_00AC0B94);
-	if (wcscmp(DAT_00AC0D44, DAT_00AC0B94) != 0) {
+	wcscpy(PreviousLobbyNameList, LobbyNameList);
+	FUN_005E8DC0(LobbyNameList);
+	if (wcscmp(PreviousLobbyNameList, LobbyNameList) != 0) {
 		Refill_Slot_Combos(dialog);
 		if (Session.Type == GAME_INTERNET) {
 			Store_Slot_Pings();
@@ -3732,19 +3735,19 @@ void __fastcall FUN_005EA3E0(HWND dialog, bool full)
 	if (Country_List_Changed()) {
 		Update_Country_Combos(dialog);
 	}
-	strcpy(DAT_00AC0AC8, DAT_00AC0AEC);
-	FUN_005EAB30(DAT_00AC0AEC);
-	if (strcmp(DAT_00AC0AC8, DAT_00AC0AEC) != 0) {
+	strcpy(PreviousLobbyColorList, LobbyColorList);
+	FUN_005EAB30(LobbyColorList);
+	if (strcmp(PreviousLobbyColorList, LobbyColorList) != 0) {
 		FUN_005EAEE0(dialog);
 	}
-	strcpy(DAT_00AC0A9C, DAT_00AC0B6C);
-	FUN_005EAC00(DAT_00AC0B6C);
-	if (strcmp(DAT_00AC0A9C, DAT_00AC0B6C) != 0) {
+	strcpy(PreviousLobbyStartPositionList, LobbyStartPositionList);
+	FUN_005EAC00(LobbyStartPositionList);
+	if (strcmp(PreviousLobbyStartPositionList, LobbyStartPositionList) != 0) {
 		FUN_005EADA0(dialog);
 	}
-	strcpy(DAT_00AC0278, DAT_00AC0B48);
-	FUN_005EACD0(DAT_00AC0B48);
-	if (strcmp(DAT_00AC0278, DAT_00AC0B48) != 0) {
+	strcpy(PreviousLobbyAllianceList, LobbyAllianceList);
+	FUN_005EACD0(LobbyAllianceList);
+	if (strcmp(PreviousLobbyAllianceList, LobbyAllianceList) != 0) {
 		FUN_005EAE40(dialog);
 	}
 }
@@ -4376,7 +4379,7 @@ void __fastcall FUN_005EC290(HWND dialog, int start)
 }
 
 int DAT_00831700 = 8;
-int DAT_00AC11CC;
+int DAT_00AC11CC = 0;
 
 // FUNCTION: GAMEMD 0x005EC3A0
 void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
@@ -5388,8 +5391,6 @@ void __fastcall FUN_005EE9D0(bool arg)
 
 // TEMPLATE: GAMEMD 0x005EF0B0
 // ??0?$VectorClass@PBVMultiMission@@@@QAE@HPBQBVMultiMission@@@Z
-
-int IsColorChangePending;
 
 const COLORREF ColorUser       = RGB(240, 240, 0);
 const COLORREF ColorPriv       = RGB(128, 128, 255);

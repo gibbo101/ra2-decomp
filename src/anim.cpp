@@ -608,9 +608,9 @@ bool AnimClass::Mark(MarkType mark)
 // FUNCTION: GAMEMD 0x004238D0
 Cell const * AnimClass::Occupy_List(bool) const
 {
-	static Cell _empty_cells[] = {REFRESH_EOL};
+	static Cell _simple[] = {REFRESH_EOL};
 
-	return(_empty_cells);
+	return(_simple);
 }
 
 // SYNTHETIC: GAMEMD 0x00423920 SYMBOL

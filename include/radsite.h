@@ -11,7 +11,7 @@
 class RadSiteClass;
 
 EXTERN_C const CLSID CLSID_RadSiteClass;
-extern DynamicVectorClass<RadSiteClass *> RadSites;
+extern DynamicVectorClass<RadSiteClass *> TrackedRadSites;
 
 struct TintStruct
 {

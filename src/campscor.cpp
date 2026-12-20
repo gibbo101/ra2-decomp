@@ -50,7 +50,7 @@
 // SYNTHETIC: GAMEMD 0x0046D310 SYMBOL
 // _$E49
 
-int DAT_0089E050;
+int CampaignScoreTime;
 char * CampScoreHostPCX = "wolhost.pcx";
 char * CampScoreAcceptPCX = "wolacpt.pcx";
 int DAT_0081B1E8 = -1;
@@ -61,7 +61,7 @@ int DAT_0081B1E8 = -1;
 CampaignScoreClass::CampaignScoreClass(void)
 {
 	Field4 = 0;
-	DAT_0089E050 = 0;
+	CampaignScoreTime = 0;
 	DAT_0081B1E8 = -1;
 }
 
@@ -87,14 +87,14 @@ void __fastcall FUN_0046D360(wchar_t * buffer, int seconds)
 
 bool __fastcall FUN_005E93F0(NodeNameType * slot);
 bool __fastcall Is_AI_Entry(NodeNameType * slot);
-bool DAT_0089E000[8];
+bool PlayerReadyFlags[8];
 
 // FUNCTION: GAMEMD 0x0046D400
 void __fastcall FUN_0046D400(int count)
 {
-	memset(DAT_0089E000, 1, 8);
+	memset(PlayerReadyFlags, 1, 8);
 	if (count > 0) {
-		memset(DAT_0089E000, 0, count);
+		memset(PlayerReadyFlags, 0, count);
 	}
 }
 
@@ -103,7 +103,7 @@ void FUN_0046D430(void)
 {
 	for (int i = 0; i < 8; i++) {
 		if (FUN_005E93F0(Session.Slots[i])) {
-			DAT_0089E000[i] = false;
+			PlayerReadyFlags[i] = false;
 		}
 	}
 }
@@ -113,7 +113,7 @@ bool FUN_0046D460(void)
 {
 	int i;
 	for (i = 0; i < 8; i++) {
-		if (!DAT_0089E000[i]) {
+		if (!PlayerReadyFlags[i]) {
 			break;
 		}
 	}
@@ -123,13 +123,13 @@ bool FUN_0046D460(void)
 // FUNCTION: GAMEMD 0x0046D480
 void __fastcall Set_Flag(int index, bool value)
 {
-	DAT_0089E000[index] = value;
+	PlayerReadyFlags[index] = value;
 }
 
 // FUNCTION: GAMEMD 0x0046D490
 bool __fastcall Get_Flag(int index)
 {
-	return DAT_0089E000[index];
+	return PlayerReadyFlags[index];
 }
 
 extern NodeNameType * LobbyOpenEntry;
@@ -366,7 +366,7 @@ void CampaignScoreClass::FUN_0046DA70(void)
 	}
 }
 
-extern MPlayerScoreType * DAT_0089DF80[];
+extern MPlayerScoreType * CampaignScoreRows[];
 
 int __cdecl Score_Compare(void const * a, void const * b);
 
@@ -375,10 +375,10 @@ void FUN_0046DC50(void)
 {
 	int count = Session.NumScores;
 	for (int i = 0; i < count; i++) {
-		DAT_0089DF80[i] = &Session.Score[i];
+		CampaignScoreRows[i] = &Session.Score[i];
 	}
 	if (count > 1) {
-		qsort(DAT_0089DF80, count, 4, Score_Compare);
+		qsort(CampaignScoreRows, count, 4, Score_Compare);
 	}
 }
 
@@ -542,12 +542,12 @@ static int DAT_0081B1EC[8][6] = {
 	{ 0x782, 0x784, 0x786, 0x788, 0x78a, 0x70b },
 };
 
-bool DAT_0089E05C;
-bool DAT_0089E05D;
-bool DAT_0089E04C;
-bool DAT_0089E0A0;
-bool DAT_0089E0A1;
-bool DAT_0089E0A2;
+bool LocalPlayerReady;
+bool HasNextMission;
+bool AdvanceToNextMission;
+bool DifficultyTimerPending;
+bool DifficultyUpdatePending;
+bool DifficultyControlInitialized;
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -662,8 +662,8 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	int * result = (int *)GetWindowLong(window, DWL_USER);
 	switch (message) {
 		case 0x497:
-			DAT_0089E0A2 = false;
-			if (DAT_0089E05D) {
+			DifficultyControlInitialized = false;
+			if (HasNextMission) {
 				for (i = 0; i < 8; i++) {
 					Session.Options.AISlots.Countries[i] = Session.Options.AISlots.Colors[i] = -1;
 				}
@@ -714,40 +714,40 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			SetTimer(window, 1, 20000, NULL);
 		case WM_INITDIALOG:
 			_Set_Text(window, 0x77e, Session.Options.ScenarioDescription);
-			FUN_0046D360(text, DAT_0089E050 / 60);
+			FUN_0046D360(text, CampaignScoreTime / 60);
 			_Set_Text(window, 0x3ea, text);
 			FUN_0046D400(0);
 			FUN_0046D430();
 			for (i = 0; i < Session.NumScores; i++) {
-				ColorScheme * scheme = ColorSchemes[DAT_0089DF80[i]->Scheme];
+				ColorScheme * scheme = ColorSchemes[CampaignScoreRows[i]->Scheme];
 				RGBClass rgb = scheme->HSV;
 				COLORREF color = RGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
 				int id = DAT_0081B1EC[i][0];
-				wchar_t * name = DAT_0089DF80[i]->Name;
+				wchar_t * name = CampaignScoreRows[i]->Name;
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x4b2, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][1];
-				FUN_0046DA20(window, id, DAT_0089DF80[i]->Kills[0]);
+				FUN_0046DA20(window, id, CampaignScoreRows[i]->Kills[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][2];
-				FUN_0046DA20(window, id, DAT_0089DF80[i]->Lost[0]);
+				FUN_0046DA20(window, id, CampaignScoreRows[i]->Lost[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][3];
-				FUN_0046DA20(window, id, DAT_0089DF80[i]->Built[0]);
+				FUN_0046DA20(window, id, CampaignScoreRows[i]->Built[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][4];
-				FUN_0046DA20(window, id, DAT_0089DF80[i]->Score[0]);
+				FUN_0046DA20(window, id, CampaignScoreRows[i]->Score[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				bool found = false;
 				int j;
 				for (j = 0; j < 8; j++) {
-					if (wcscmp(Session.Slots[j]->Name, DAT_0089DF80[i]->Name) == 0) {
+					if (wcscmp(Session.Slots[j]->Name, CampaignScoreRows[i]->Name) == 0) {
 						found = true;
 						break;
 					}
@@ -771,14 +771,14 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				}
 			}
 			FUN_005E2EF0(window, Session.MPGameMode);
-			if (DAT_0089E05D) {
+			if (HasNextMission) {
 				FUN_0060CBA0(window);
 				Set_Skirmish_Dialog_Text(window);
 				Load_Random_Map_Preview(window);
 			} else {
 				FUN_0060CC00(window);
 			}
-			DAT_0089E05C = false;
+			LocalPlayerReady = false;
 			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
 			return(0);
 
@@ -793,7 +793,7 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 				case 0x5c0:
 					*result = 2;
-					DAT_0089E04C = false;
+					AdvanceToNextMission = false;
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 						_Send_To_Players((NetCommandType)0x24);
 					}
@@ -837,13 +837,13 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 				case 0x6d1:
 					FUN_0046DD70(window, false);
-					if (DAT_0089E0A1 && Is_Host()) {
+					if (DifficultyUpdatePending && Is_Host()) {
 						FUN_0046D4A0();
 					}
-					if (!DAT_0089E05C) {
+					if (!LocalPlayerReady) {
 						for (i = 0; i < Session.NumScores; i++) {
 							int id = DAT_0081B1EC[i][5];
-							if (wcscmp(Session.Players[0]->Name, DAT_0089DF80[i]->Name) == 0) {
+							if (wcscmp(Session.Players[0]->Name, CampaignScoreRows[i]->Name) == 0) {
 								wchar_t const * ready = StringTable::LoadString("TXT_READY", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x542);
 								_Set_Text(window, id, ready);
 								break;
@@ -851,13 +851,13 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						}
 						_Enable_Item(window, 0x6d1, FALSE);
 						*result = 1;
-						DAT_0089E05C = true;
+						LocalPlayerReady = true;
 						InvalidateRect(window, NULL, FALSE);
 						return(0);
 					}
 					for (i = 0; i < Session.NumScores; i++) {
 						int id = DAT_0081B1EC[i][5];
-						if (wcscmp(Session.Players[0]->Name, DAT_0089DF80[i]->Name) == 0) {
+						if (wcscmp(Session.Players[0]->Name, CampaignScoreRows[i]->Name) == 0) {
 							wchar_t const * waiting = StringTable::LoadString("TXT_WAITING", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x553);
 							_Set_Text(window, id, waiting);
 							break;
@@ -866,7 +866,7 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					_Set_Text(window, 0x6d1, StringTable::LoadString("GUI:Continue", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x558));
 					_Enable_Item(window, 0x5c0, TRUE);
 					*result = 1;
-					DAT_0089E05C = false;
+					LocalPlayerReady = false;
 					InvalidateRect(window, NULL, FALSE);
 					return(0);
 			}
@@ -874,28 +874,28 @@ BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_HSCROLL:
 			if (lparam == (LPARAM)GetDlgItem(window, 0x732)) {
-				if (DAT_0089E0A2) {
+				if (DifficultyControlInitialized) {
 					Options.CampDifficulty = SendDlgItemMessage(window, 0x732, 0x400, 0, 0);
 				} else {
-					DAT_0089E0A2 = true;
+					DifficultyControlInitialized = true;
 				}
-				if (!DAT_0089E0A0) {
+				if (!DifficultyTimerPending) {
 					FUN_0046D4A0();
 					FUN_0046D430();
 					_Refresh_Dialog(window);
 					SetTimer(window, 0, 500, NULL);
-					DAT_0089E0A0 = true;
+					DifficultyTimerPending = true;
 					return(0);
 				}
-				DAT_0089E0A1 = true;
+				DifficultyUpdatePending = true;
 			}
 			break;
 
 		case WM_TIMER:
 			if (wparam == 0) {
 				KillTimer(window, 0);
-				DAT_0089E0A0 = false;
-				if (DAT_0089E0A1) {
+				DifficultyTimerPending = false;
+				if (DifficultyUpdatePending) {
 					FUN_0046D4A0();
 					FUN_0046D430();
 					_Refresh_Dialog(window);
@@ -1100,7 +1100,7 @@ void __fastcall FUN_0046FA20(HWND dialog)
 			}
 			HWND item = GetDlgItem(dialog, id);
 			if (item != NULL) {
-				if (DAT_0089E000[i]) {
+				if (PlayerReadyFlags[i]) {
 					if (i == 0) {
 						FUN_00603D30(item, first);
 					} else {
@@ -1134,7 +1134,7 @@ void __fastcall FUN_0046FB50(HWND dialog)
 			if (other != NULL) {
 				EnableWindow(other, 1);
 			}
-		} else if (DAT_0089E000[Session.LocalSlot]) {
+		} else if (PlayerReadyFlags[Session.LocalSlot]) {
 			EnableWindow(item, 0);
 		} else {
 			EnableWindow(item, 1);
@@ -1158,9 +1158,9 @@ bool Campaign_Score_Service(void)
 	return false;
 }
 
-int DAT_0089E054;
-int DAT_0089E058;
-wchar_t DAT_0089E060[32];
+int CampaignScoreCount;
+int CampaignReadyCount;
+wchar_t CampaignTitle[32];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall FUN_0072D300(int side);
 void FUN_0072D350(void);
@@ -1177,16 +1177,16 @@ namespace UI {
 // FUNCTION: GAMEMD 0x0046FC00
 void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, bool a7, int a8, wchar_t const * name)
 {
-	DAT_0089E054 = list.Count();
-	DAT_0089E05D = a7;
-	DAT_0089E058 = 0;
-	DAT_0089E050 = a6;
+	CampaignScoreCount = list.Count();
+	HasNextMission = a7;
+	CampaignReadyCount = 0;
+	CampaignScoreTime = a6;
 	DAT_0081B1E8 = a8;
 	bool requested = false;
-	wcscpy(DAT_0089E060, name);
+	wcscpy(CampaignTitle, name);
 	FUN_0046D400(8);
-	for (int i = 0; i < DAT_0089E054; i++) {
-		DAT_0089DF80[i] = list[i];
+	for (int i = 0; i < CampaignScoreCount; i++) {
+		CampaignScoreRows[i] = list[i];
 	}
 	FUN_0046DA70();
 	FUN_0046DC50();
@@ -1204,7 +1204,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		while (result == 0 || result == 1) {
 			Windows_Message_Handler();
 			if (result == 1) {
-				if (DAT_0089E05C) {
+				if (LocalPlayerReady) {
 					Set_Flag(Session.LocalSlot, true);
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 						if (Is_Host() && a7) {
@@ -1221,17 +1221,17 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				}
 				if (Is_Host() && FUN_0046D460()) {
 					if (!a7) {
-						DAT_0089E04C = false;
+						AdvanceToNextMission = false;
 						break;
 					}
 					_Send_To_Players((NetCommandType)0x34);
 					Session.MPGameMode->vt_entry_68();
 					Session.Assign_Random_Choices();
-					DAT_0089E058++;
+					CampaignReadyCount++;
 					FUN_0046D4A0();
 				}
 				if (!a7) {
-					DAT_0089E04C = false;
+					AdvanceToNextMission = false;
 					break;
 				}
 				result = 0;
@@ -1251,7 +1251,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			if (Session.GPacket.Command == 0x26) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(DAT_0089DF80[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
 						int id = DAT_0081B1EC[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_READY", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x628));
 						break;
@@ -1268,14 +1268,14 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					_Send_To_Players((NetCommandType)0x34);
 					Session.MPGameMode->vt_entry_68();
 					Session.Assign_Random_Choices();
-					DAT_0089E058++;
+					CampaignReadyCount++;
 					FUN_0046D4A0();
 				}
 				continue;
 			} else if (Session.GPacket.Command == 0x23) {
-				DAT_0089E058++;
-				if (DAT_0089E058 == Session.NumScores) {
-					DAT_0089E04C = true;
+				CampaignReadyCount++;
+				if (CampaignReadyCount == Session.NumScores) {
+					AdvanceToNextMission = true;
 					_Send_To_Players((NetCommandType)0x31);
 					break;
 				}
@@ -1284,7 +1284,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			} else if (Session.GPacket.Command == 0x24) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(DAT_0089DF80[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
 						int id = DAT_0081B1EC[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_ABORTED", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x653));
 						break;
@@ -1313,7 +1313,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			} else if (Session.GPacket.Command == 0x25) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(DAT_0089DF80[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
 						int id = DAT_0081B1EC[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_WAITING", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x677));
 						break;
@@ -1327,7 +1327,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				}
 				continue;
 			} else if (Session.GPacket.Command == 0x31) {
-				DAT_0089E04C = true;
+				AdvanceToNextMission = true;
 				break;
 			} else if (Session.GPacket.Command == NET_MESSAGE) {
 				if (Session.GPacket.Message.NameCRC == Compute_Name_CRC_W(Session.GameName)) {
@@ -1337,7 +1337,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			} else if (Session.GPacket.Command == 0x32) {
 				if (FUN_0046D650()) {
 					FUN_0046DD70(dialog, true);
-					DAT_0089E05C = false;
+					LocalPlayerReady = false;
 					FUN_0046D430();
 					_Refresh_Dialog();
 				}
@@ -1350,7 +1350,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				if (FUN_0046D8B0()) {
 					FUN_0046D4A0();
 					FUN_0046DD70(dialog, true);
-					DAT_0089E05C = false;
+					LocalPlayerReady = false;
 					FUN_0046D430();
 					_Refresh_Dialog();
 				}
@@ -1358,7 +1358,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			}
 
 			if (Is_Host() && FUN_0046D460() && a7) {
-				DAT_0089E04C = true;
+				AdvanceToNextMission = true;
 				_Send_To_Players((NetCommandType)0x31);
 				break;
 			}
@@ -1373,10 +1373,10 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	FUN_0072D350();
 }
 
-extern MPlayerScoreType * DAT_0089DFE0[];
-int DAT_0089E008;
-int DAT_0089E020;
-int DAT_0089DFD4;
+extern MPlayerScoreType * CampaignFinalScores[];
+int CampaignDifficulty;
+int CampaignFinalScoreCount;
+int CampaignTotalTime;
 
 class CampaignEndScoreClass
 {
@@ -1389,9 +1389,9 @@ class CampaignEndScoreClass
 // FUNCTION: GAMEMD 0x00470C00
 CampaignEndScoreClass::CampaignEndScoreClass(void)
 {
-	DAT_0089E008 = -1;
-	DAT_0089E020 = 0;
-	DAT_0089DFD4 = 0;
+	CampaignDifficulty = -1;
+	CampaignFinalScoreCount = 0;
+	CampaignTotalTime = 0;
 }
 
 // FUNCTION: GAMEMD 0x00470C30
@@ -1433,8 +1433,8 @@ namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
 void __fastcall FUN_00607FD0(HWND window);
-wchar_t DAT_0089E0A4[32];
-int DAT_0089DFC0;
+wchar_t CampaignFinalTitle[32];
+int CampaignScoreNumber;
 
 // FUNCTION: GAMEMD 0x00470D30
 int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -1451,68 +1451,68 @@ int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 		case WM_INITDIALOG:
 			text[0] = 0;
 			item = GetDlgItem(window, 0x733);
-			SendMessage(item, 0x4b2, 0, (LPARAM)DAT_0089E0A4);
-			swprintf(text, StringTable::LoadString("GUI:CampaignLabel", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x700), DAT_0089DFC0);
+			SendMessage(item, 0x4b2, 0, (LPARAM)CampaignFinalTitle);
+			swprintf(text, StringTable::LoadString("GUI:CampaignLabel", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x700), CampaignScoreNumber);
 			item = GetDlgItem(window, 0x735);
 			SendMessage(item, 0x4b2, 0, (LPARAM)text);
-			if (DAT_0089E008 == 0) {
+			if (CampaignDifficulty == 0) {
 				swprintf(text, StringTable::LoadString("GUI:DifficultyString", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x704), StringTable::LoadString("TXT_DIFFICULTY_EASY", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x704));
-			} else if (DAT_0089E008 == 1) {
+			} else if (CampaignDifficulty == 1) {
 				swprintf(text, StringTable::LoadString("GUI:DifficultyString", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x706), StringTable::LoadString("TXT_DIFFICULTY_MEDIUM", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x706));
-			} else if (DAT_0089E008 == 2) {
+			} else if (CampaignDifficulty == 2) {
 				swprintf(text, StringTable::LoadString("GUI:DifficultyString", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x708), StringTable::LoadString("TXT_DIFFICULTY_BRUTAL", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x708));
 			} else {
 				swprintf(text, StringTable::LoadString("GUI:Blank", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x70a));
 			}
 			item = GetDlgItem(window, 0x732);
 			SendMessage(item, 0x4b2, 0, (LPARAM)text);
-			FUN_00470C90(text, DAT_0089DFD4 / 60);
+			FUN_00470C90(text, CampaignTotalTime / 60);
 			item = GetDlgItem(window, 0x3ea);
 			SendMessage(item, 0x4b2, 0, (LPARAM)text);
-			for (i = 0; i < DAT_0089E020; i++) {
-				ColorScheme * scheme = ColorSchemes[DAT_0089DFE0[i]->Scheme];
+			for (i = 0; i < CampaignFinalScoreCount; i++) {
+				ColorScheme * scheme = ColorSchemes[CampaignFinalScores[i]->Scheme];
 				RGBClass rgb = scheme->HSV;
 				COLORREF color = RGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
 				int id = DAT_0081B1EC[i][0];
-				wchar_t * name = DAT_0089DFE0[i]->Name;
+				wchar_t * name = CampaignFinalScores[i]->Name;
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x4b2, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][1];
-				FUN_00470C40(window, id, DAT_0089DFE0[i]->Kills[0]);
+				FUN_00470C40(window, id, CampaignFinalScores[i]->Kills[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][2];
-				FUN_00470C40(window, id, DAT_0089DFE0[i]->Lost[0]);
+				FUN_00470C40(window, id, CampaignFinalScores[i]->Lost[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][3];
-				FUN_00470C40(window, id, DAT_0089DFE0[i]->Built[0]);
+				FUN_00470C40(window, id, CampaignFinalScores[i]->Built[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = DAT_0081B1EC[i][4];
-				FUN_00470C40(window, id, DAT_0089DFE0[i]->Score[0]);
+				FUN_00470C40(window, id, CampaignFinalScores[i]->Score[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				if (i == 0) {
-					name = DAT_0089DFE0[0]->Name;
+					name = CampaignFinalScores[0]->Name;
 					item = GetDlgItem(window, 0x73a);
 					SendMessage(item, 0x4b2, 0, (LPARAM)name);
 					item = GetDlgItem(window, 0x73a);
 					SendMessage(item, 0x498, 0, color);
-					swprintf(text, L"%d", DAT_0089DFE0[0]->Score[0]);
+					swprintf(text, L"%d", CampaignFinalScores[0]->Score[0]);
 					item = GetDlgItem(window, 0x73b);
 					SendMessage(item, 0x4b2, 0, (LPARAM)text);
 					item = GetDlgItem(window, 0x73b);
 					SendMessage(item, 0x498, 0, color);
 				} else if (i == 1) {
-					name = DAT_0089DFE0[1]->Name;
+					name = CampaignFinalScores[1]->Name;
 					item = GetDlgItem(window, 0x739);
 					SendMessage(item, 0x4b2, 0, (LPARAM)name);
 					item = GetDlgItem(window, 0x739);
 					SendMessage(item, 0x498, 0, color);
-					swprintf(text, L"%d", DAT_0089DFE0[1]->Score[0]);
+					swprintf(text, L"%d", CampaignFinalScores[1]->Score[0]);
 					item = GetDlgItem(window, 0x738);
 					SendMessage(item, 0x4b2, 0, (LPARAM)text);
 					item = GetDlgItem(window, 0x738);
@@ -1559,9 +1559,9 @@ int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 // FUNCTION: GAMEMD 0x00471400
 void FUN_00471400(void)
 {
-	int count = DAT_0089E020;
+	int count = CampaignFinalScoreCount;
 	if (count > 1) {
-		qsort(DAT_0089DFE0, count, 4, Score_Compare);
+		qsort(CampaignFinalScores, count, 4, Score_Compare);
 	}
 }
 
@@ -1569,24 +1569,24 @@ void __fastcall FUN_0072D300(int side);
 void __fastcall FUN_0072D730(int side);
 void FUN_0072D780(void);
 void FUN_0072D350(void);
-extern wchar_t DAT_0089E0A4[];
-extern int DAT_0089DFC0;
+extern wchar_t CampaignFinalTitle[];
+extern int CampaignScoreNumber;
 int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x00471420
 void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, int a7, int a8, wchar_t const * name)
 {
-	DAT_0089E020 = list.Count();
-	wcscpy(DAT_0089E0A4, name);
-	for (int i = 0; i < DAT_0089E020; i++) {
-		DAT_0089DFE0[i] = list[i];
+	CampaignFinalScoreCount = list.Count();
+	wcscpy(CampaignFinalTitle, name);
+	for (int i = 0; i < CampaignFinalScoreCount; i++) {
+		CampaignFinalScores[i] = list[i];
 	}
-	if (DAT_0089E020 > 1) {
-		qsort(DAT_0089DFE0, DAT_0089E020, 4, Score_Compare);
+	if (CampaignFinalScoreCount > 1) {
+		qsort(CampaignFinalScores, CampaignFinalScoreCount, 4, Score_Compare);
 	}
-	DAT_0089DFC0 = a8;
-	DAT_0089E008 = a7;
-	DAT_0089DFD4 = a6;
+	CampaignScoreNumber = a8;
+	CampaignDifficulty = a7;
+	CampaignTotalTime = a6;
 	int side = Scen->PlayerSideIndex;
 	FUN_0072D300(side);
 	FUN_0072D730(side);
@@ -1602,6 +1602,6 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 // SYNTHETIC: GAMEMD 0x00471520
 // ??_GCampaignEndScoreClass@@UAEPAXI@Z
 
-MPlayerScoreType * DAT_0089DF80[MAX_MULTI_NAMES];
+MPlayerScoreType * CampaignScoreRows[MAX_MULTI_NAMES];
 
-MPlayerScoreType * DAT_0089DFE0[MAX_MULTI_NAMES];
+MPlayerScoreType * CampaignFinalScores[MAX_MULTI_NAMES];

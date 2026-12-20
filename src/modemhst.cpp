@@ -89,7 +89,7 @@ void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 // SYNTHETIC: GAMEMD 0x005B77C0 SYMBOL
 // _$E41
 
-ModemHost * ActiveModemHost;
+ModemHost * _ModemHost;
 
 BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -120,7 +120,7 @@ bool ModemHost::Dialog(void)
 		TheirName[0] = '\0';
 		TheirColor = -1;
 		TheirHouse = HOUSE_NONE;
-		ActiveModemHost = this;
+		_ModemHost = this;
 
 		CheatCheck = RulesClass::Get_Rule_Unique_ID();
 		RulesClass::Load_Art_INI();
@@ -152,7 +152,7 @@ bool ModemHost::Dialog(void)
 		}
 
 		UI::EndDialog(_Dialog);
-		ActiveModemHost = NULL;
+		_ModemHost = NULL;
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
 		}
@@ -1469,9 +1469,9 @@ bool ModemHost::StartGame(bool load_game)
 // FUNCTION: GAMEMD 0x005BB260
 bool ModemHostCallback(void)
 {
-	if (ActiveModemHost != NULL) {
-		ActiveModemHost->Send(false);
-		ActiveModemHost->Receive(true);
+	if (_ModemHost != NULL) {
+		_ModemHost->Send(false);
+		_ModemHost->Receive(true);
 	}
 	Call_Back();
 	return(false);

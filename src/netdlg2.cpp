@@ -55,23 +55,19 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 
 bool Net2ReadyToGo(int load_game);
 
-int CurGame;
+int _netresponse = 0;
+int CurGame = 0;
+JoinStateType JoinState = JOIN_NOTHING;
+bool Net2GameStarted = false;
+bool JoinAsObserver = false;
 
-int _netresponse;
-
-JoinStateType JoinState;
+int RulesID = 0;
+int ArtID = 0;
+int AIID = 0;
 
 char * Net2HostPCX = "wolhost.pcx";
 char * Net2AcceptPCX = "wolacpt.pcx";
 bool Net2IsGameListActive = true;
-
-bool Net2GameStarted = false;
-
-int RulesID;
-
-int ArtID;
-
-int AIID;
 
 // SYNTHETIC: GAMEMD 0x005DACF0 SYMBOL
 // _$E9
@@ -148,7 +144,7 @@ void FUN_005E8A20(void);
 
 // SYNTHETIC: GAMEMD 0x005DAEE0 SYMBOL
 // _$E126
-CDTimerClass<SystemTimerClass> DAT_00AC0230;
+CDTimerClass<SystemTimerClass> JoinTimeout;
 
 // SYNTHETIC: GAMEMD 0x005DAF10 SYMBOL
 // _$E124
@@ -691,7 +687,6 @@ namespace Game { extern int ObserverMode; }
 BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool __fastcall Set_Scenario_Info_From_Index(int slot);
 extern int DAT_008316A4;
-bool DAT_00AC0269;
 extern int MessageLoopCount;
 int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_min, unsigned int filter_max, unsigned int remove);
 void __cdecl DebugString(char const * format, ...);
@@ -769,7 +764,7 @@ bool Net2Remote_Connect(void)
 				}
 				Net2ServiceGameList();
 
-				if (!DAT_00AC0230 && JoinState == JOIN_WAIT_CONFIRM) {
+				if (!JoinTimeout && JoinState == JOIN_WAIT_CONFIRM) {
 					DebugString("Timing out LAN join request!\n");
 					Unjoin_Game(CurGame);
 					JoinState = JOIN_NOTHING;
@@ -984,7 +979,7 @@ bool Net2Remote_Connect(void)
 				who->Slot.Unknown77 = 1;
 				who->Slot.SpectatorFlag = 0;
 				DAT_008316A4 = 7;
-				if (DAT_00AC0269) {
+				if (JoinAsObserver) {
 					DAT_008316A4 = 0;
 					who->Slot.SpectatorFlag = -1;
 				} else if (who->Get_Country() == -3) {
@@ -1349,8 +1344,6 @@ WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 
-extern bool DAT_00AC0269;
-
 // FUNCTION: GAMEMD 0x005DDBD0
 BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -1478,7 +1471,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 		case 0x6cc:
 			_netresponse = LOWORD(wparam);
-			DAT_00AC0269 = (Game::ObserverMode == 1);
+			JoinAsObserver = (Game::ObserverMode == 1);
 			return(0);
 
 		case 0x6cd:
@@ -2089,7 +2082,7 @@ int __fastcall Request_To_Join(int index, char flag)
 
 	Ipx.Send_Global_Message(&packet, sizeof(GlobalPacketType), 1, &(Session.Games[index]->Address));
 
-	DAT_00AC0230 = 600;
+	JoinTimeout = 600;
 	return(true);
 }
 

@@ -407,7 +407,7 @@ DynamicVectorClass<AbstractTypeClass *> AbstractTypes;
 // _$E317
 // SYNTHETIC: GAMEMD 0x004E7BE0 SYMBOL
 // _$E324
-DynamicVectorClass<BuildingClass *> DAT_008B41E0;
+DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 
 // SYNTHETIC: GAMEMD 0x004E7C20 SYMBOL
 // _$E322
@@ -528,15 +528,15 @@ RGBClass WhiteColor(255,255,255);
 
 // SYNTHETIC: GAMEMD 0x004E8180 SYMBOL
 // _$E417
-RGBClass DAT_00A8EAE4(255,0,0);
+RGBClass Standard_Red_Color(255,0,0);
 
 // SYNTHETIC: GAMEMD 0x004E81A0 SYMBOL
 // _$E420
-RGBClass DAT_00A83EC8(0,255,0);
+RGBClass Standard_Green_Color(0,255,0);
 
 // SYNTHETIC: GAMEMD 0x004E81C0 SYMBOL
 // _$E423
-RGBClass DAT_00A8E8C4(0,0,255);
+RGBClass Standard_Blue_Color(0,0,255);
 
 // SYNTHETIC: GAMEMD 0x004E81E0 SYMBOL
 // _$E426
@@ -1589,7 +1589,7 @@ bool _special_dialog_flag = true;
 int LogicTriggerID;
 
 bool ScoresPresent;
-int DAT_00A8EC90;
+HousesType Whom;
 
 bool drag_select_aborted = false;
 

@@ -3,10 +3,11 @@
 
 from bisect import bisect_left
 from collections import Counter, defaultdict
+import json
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
+from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
 from data_layout import normal_name
 from hybrid import Retail
@@ -31,50 +32,107 @@ def dense(ranges, size, alignment, exact_padding=False):
             and (not exact_padding or alignment_gap(cursor, size, alignment)))
 
 
-def order_globals_storage(raw, entries):
-    """Restore the queue and scenario runs in the existing Globals contribution."""
-    size = 0x1DAD35
+def globals_references(obj, bindings, code):
+    """Locate Globals' local initializers by their non-relocated instructions."""
+    from crt_ident import candidates, runs
+
+    seen = set()
+    for section in obj.sections:
+        local = []
+        for rel in section.relocs:
+            symbol = obj.by_index.get(rel.symbol)
+            if symbol is None:
+                return None
+            name = normal_name(symbol.name)
+            if name in bindings:
+                local.append((rel, name))
+        if not local:
+            continue
+        if not section.is_code:
+            return None
+        mask = bytearray(len(section.data))
+        for rel in section.relocs:
+            i = rel.offset
+            if (rel.type not in (REL_DIR32, REL_REL32) or i + 4 > len(mask)
+                    or any(mask[i:i + 4])):
+                return None
+            mask[i:i + 4] = b"\x01" * 4
+        part = {"size": len(mask), "data": section.data, "mask": mask}
+        part["runs"] = runs(part)
+        matches = candidates(part, code)
+        if len(matches) != 1:
+            return None
+        for rel, name in local:
+            if rel.type != REL_DIR32:
+                return None
+            addend, = struct.unpack_from("<I", section.data, rel.offset)
+            operand, = struct.unpack_from("<I", code, matches[0] + rel.offset)
+            if ((operand - addend) & 0xffffffff) != bindings[name][0]:
+                return None
+            seen.add(name)
+    return seen
+
+
+def order_globals_storage(raw, entries, retail, starts):
+    """Verify Globals against its initializers, the flag run and adjacent BSS."""
     obj = CoffObject(raw)
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    if len(blocks) != 1 or len(blocks[0].data) != size or section_alignment(raw, blocks[0].number) != 8:
-        return raw
+    if len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8 or len(entries) != 165:
+        return None
+    block, = blocks
+    size = len(block.data)
     offsets = {normal_name(s.name): s.value for s in obj.symbols
-               if s.section == blocks[0].number and s.name != ".bss"}
-    slots = {va: (offsets.get(name), width) for va, width, name in entries}
-    anchors = {
-        0x008B4100: (0x40, 8), 0x00A8EB18: (0x1DAA94, 4),
-        0x008B41F8: (0x150, 1884176), 0x00A80240: (0x1CC198, 136), 0x00A802C8: (0x1CC220, 14736),
-        0x00A83C58: (0x1CFBB0, 16), 0x00A83C68: (0x1CFBC0, 24),
-        0x00A83C80: (0x1CFBD8, 24), 0x00A83C98: (0x1CFBF0, 24),
-        0x00A83CB8: (0x1CFC08, 24), 0x00A83CD0: (0x1CFC20, 4),
-        0x00A83ED0: (0x1CFC28, 29452), 0x00A8B238: (0x1D7180, 12508),
-        0x00A8E7B0: (0x1DA718, 276), 0x00A8E9A8: (0x1DA918, 24),
-        0x00A8E9C0: (0x1DA930, 176), 0x00A8EA70: (0x1DA9E0, 116),
-        0x00A8EB60: (0x1DAAD0, 184), 0x00A8ECE0: (0x1DAC38, 72),
-        0x00A8E958: (0x1CC190, 8), 0x00A8ED40: (0x1DAC98, 24),
+               if s.section == block.number and s.name != ".bss"}
+    slots = {name: (va, width) for va, width, name in entries}
+    if (len(slots) != len(entries) or slots.keys() != offsets.keys()
+            or any(n.startswith("?DAT_") and not n.startswith(f"?DAT_{va:08X}@@")
+                   for n, (va, _) in slots.items())):
+        return None
+
+    ordered = sorted(entries)
+    begin = ordered[0][0]
+    end = ordered[-1][0] + ordered[-1][1]
+    start, length, _, backed = retail.by_name[".data"]
+    if (end - begin != size or begin < start + backed or end > start + length
+            or starts[bisect_left(starts, begin):bisect_left(starts, end)] != [v for v, _, _ in ordered]
+            or not next_aligned_block(end, starts)):
+        return None
+
+    # Accept only the recorded widths whose alignment gaps follow the two RGB
+    # slots, SidebarRedraws, GameActive and ScoresPresent.
+    gaps = [v - va - w for (va, w, _), (v, _, _) in zip(ordered, ordered[1:]) if v != va + w]
+    if (sorted(gaps) != [3, 4, 4, 4, 7]
+            or not dense([(offsets[n], w) for _, w, n in ordered], size, 8, exact_padding=True)):
+        return None
+    tail = ordered[-47:]
+    if (tail[0][2] != "_LEVEL_LEPTON_H" or sum(w for _, w, _ in tail) != end - tail[0][0]
+            or any(va - offsets[n] != begin for va, _, n in tail)):
+        return None
+
+    text, length, _, _ = retail.by_name[".text"]
+    seen = globals_references(obj, slots, retail.fill(text, length))
+    if seen is None or len(seen) != 89 or "_LEVEL_LEPTON_H" not in seen:
+        return None
+    # The two profiling counters and VQA config have no initializer of
+    # their own. Each lies between two independently verified operands.
+    neighbors = {
+        "?PathCount@@3HA": ("?Teams@", 8, "?Units@"),
+        "?AnimControl@@3U_VQAConfig@@A": ("?Houses@", 136, "?OutList@"),
+        "?SidebarRedraws@@3HA": ("?TechnoTypes@", 4, "_RAD_45"),
     }
-    if (len(entries) != len(slots) or len(slots) != 165 or any(k is None for k, _ in slots.values())
-            or any(slots.get(va) != pair for va, pair in anchors.items())
-            or not dense(slots.values(), size, 8, exact_padding=True)):
-        return raw
-
-    # From LEVEL_LEPTON_H to the last flag VC6 emits the CD sequence intact.
-    # Require a single displacement for every slot, including alignment.
-    start, end = 0xA8ED58, 0xA8EDDD
-    tail = [(va, offset, width) for va, (offset, width) in slots.items() if va >= start]
-    if (len(tail) != 47 or sum(w for _, _, w in tail) != end - start
-            or any(va - offset != end - size for va, offset, _ in tail)):
-        return raw
-
-    bindings = {name: (va, 1 if name.endswith("@@3_NA") else width)
-                for va, width, name in entries}
-    # The address-named storage is unreferenced in the CD.
-    inferred = {f"?DAT_{va:08X}@@3PAEA": (va, w) for va, w in
-                ((0x8B4170, 8), (0xA83CB0, 8), (0xA83CD7, 2), (0xA83E28, 8))}
-    if (not inferred.items() <= bindings.items()
-            or any(obj.by_index[r.symbol].name in inferred for s in obj.sections for r in s.relocs)):
-        return raw
-    return reorder(raw, bindings, (0x008B40C8, end, size))
+    for (_, _, left), (_, width, name), (_, _, right) in zip(ordered, ordered[1:], ordered[2:]):
+        if name in neighbors:
+            before, expected, after = neighbors.pop(name)
+            if (width != expected or left not in seen or right not in seen
+                    or not left.startswith(before) or not right.startswith(after)):
+                return None
+    if neighbors:
+        return None
+    buffers = {n for n in slots if n.startswith("?DAT_") and n.endswith("@@3PAEA")}
+    if sorted(slots[n][1] for n in buffers) != [2, 8, 8, 8] or seen & buffers:
+        return None
+    bindings = {n: (va, 1 if n.endswith("@@3_NA") else w) for va, w, n in ordered}
+    return checked_reorder(raw, bindings, (begin, end, size), (), keep_size=True)
 
 
 def alignment_gap(cursor, offset, maximum):
@@ -113,7 +171,7 @@ def folded_bss_label(raw, obj, section):
 
 
 def retained_atl_bss(objects, placement):
-    """Keep the two unreferenced ATL definitions immediately before _pModule under /OPT:REF."""
+    """Keep only the ATL definitions needed to place _pModule under /OPT:REF."""
     inputs = [path for path in objects if path.name == "init.obj"]
     if len(inputs) != 1 or not placement:
         return ()
@@ -121,11 +179,13 @@ def retained_atl_bss(objects, placement):
                      if kind == "bss" and owner == "init.obj")
     # Only _pModule is referenced in the CD. The gap after the last ordinary
     # global must account for both preceding selectany contributions exactly.
-    *unused, module = ATL_BSS
+    create, libid, module = ATL_BSS
     if len(entries) < 2 or entries[-1][1:] != (ATL_BSS[module], module):
         return ()
     start, width, _ = entries[-2]
-    if entries[-1][0] - (start + width) != sum(ATL_BSS[name] for name in unused):
+    end = start + width
+    guid = entries[-1][0] - ATL_BSS[libid]
+    if guid - end != ATL_BSS[create]:
         return ()
     raw = inputs[0].read_bytes()
     obj = CoffObject(raw)
@@ -133,7 +193,14 @@ def retained_atl_bss(objects, placement):
     labels = independent_bss(raw, obj, folded)
     if [name for name in labels if name in ATL_BSS] != list(ATL_BSS):
         return ()
-    return tuple(unused)
+    # With an eight-byte aligned GUID, LINK can supply the first DWORD
+    # as padding. Omit the unreferenced flag only if the GUID stays put.
+    align = {name: section_alignment(raw, s.number) for name, s in zip(labels, folded)}
+    if end % align[create] or guid % align[libid] or entries[-1][0] % align[module]:
+        return ()
+    if alignment_gap(end, guid, align[libid]):
+        return (libid,)
+    return create, libid
 
 
 def independent_bss(raw, obj, sections):
@@ -159,7 +226,7 @@ GEOMETRY_SLOTS = (
 
 
 # Separate the object widths from the trailing alignment counted in placement.
-GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12, _SecondRectNone=16)
+GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12)
 GEOMETRY_PADDED = {"_CELL_NONE", "_COORD_NONE", "_CELL_CENTER_COORD"}
 
 
@@ -310,36 +377,25 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, compile
 # The level height, Keyboard and Logic start eight bytes apart in both games
 # (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
 KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
-WARHEAD_EXTENT = (0x00887480, 0x00887504, 136)
 KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
 
 
-def order_keyboard_block(raw, owner, entries):
-    """Reorder only the verified shapes between Keyboard and WinFix."""
+def align_keyboard(raw):
+    """Accept only the single uninitialised Keyboard pointer, possibly already aligned."""
     from coffgen import set_alignment
 
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     if len(sections) != 1:
-        return raw
+        return None
     section, = sections
-    size = len(section.data)
-    offsets = {normal_name(s.name): s.value for s in obj.symbols
-               if s.section == section.number and s.name != ".bss"}
-    bindings = {name: (va, width) for va, width, name in entries}
-    if offsets.keys() != bindings.keys() or len(entries) != len(bindings):
-        return raw
-    if owner == "_keyboar.obj":
-        if (offsets == {KEYBOARD: 0} and bindings == {KEYBOARD: (0x0087F770, 4)}
-                and size == 4 and section.flags == 0xC0300080 and not section.relocs
-                and not struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
-            return set_alignment(raw, section.number, 8)
-        return raw
-    if section.flags != 0xC0400080:
-        return raw
-    if owner == "_warhead.obj" and size == WARHEAD_EXTENT[2] and len(entries) == 14:
-        return reorder(raw, bindings, WARHEAD_EXTENT, keep_size=True)
-    return raw
+    labels = [(normal_name(s.name), s.value, s.storage, s.type) for s in obj.symbols
+              if s.section == section.number and s.name != ".bss"]
+    if (labels != [(KEYBOARD, 0, STORAGE_EXTERNAL, 0)] or len(section.data) != 4
+            or section.flags not in (0xC0300080, 0xC0400080) or section.relocs
+            or struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
+        return None
+    return set_alignment(raw, section.number, 8)
 
 
 def verify_dialog_span(objects, out):
@@ -365,28 +421,60 @@ def verify_dialog_span(objects, out):
             raise ValueError(f"unexpected dialog storage in {path.name}")
 
 
-def stage_keyboard_span(objects, out, by_owner):
-    """Stage Keyboard and Warhead together, keeping the VC6 tail before Weapon."""
-    if ([f.name for f in objects if f.name in KEYBOARD_SPAN] != list(KEYBOARD_SPAN)
-            or (0x0087F768, 4, "_LEVEL_LEPTON_H") not in by_owner.get("_isotile.obj", ())
-            or (0x0087F778, 24, "?Logic@@3VLogicClass@@A") not in by_owner.get("_logic.obj", ())):
+def stage_keyboard_span(objects, out, by_owner, starts, retail):
+    """Verify both contributions before staging either one."""
+    span = [p for p in objects if p.name in KEYBOARD_SPAN]
+    keyboard = by_owner.get("_keyboar.obj", ())
+    if tuple(p.name for p in span) != KEYBOARD_SPAN or len(keyboard) != 1:
         return objects
-    # The last Warhead definition ends four bytes before Weapon. VC6's
-    # full section occupies exactly the space LINK would otherwise pad.
-    begin, end, size = WARHEAD_EXTENT
-    boundary = begin + size
-    neighbours = [(owner, va) for owner, entries in by_owner.items()
-                  for va, width, _ in entries if width > 0 and va <= boundary and va + width > end]
-    if neighbours != [("_weapon.obj", boundary)]:
+    key, _, _, warhead, _ = span
+    address, width, name = keyboard[0]
+    start, size, _, backed = retail.by_name[".data"]
+    if (width, name) != (4, KEYBOARD) or address % 8 or address - 8 < start + backed:
+        return objects
+    neighbours = sorted((va, w, n, owner) for owner, slots in by_owner.items() for va, w, n in slots
+                        if w > 0 and va < address + 8 + 24 and va + w > address - 8)
+    if neighbours != [(address - 8, 4, "_LEVEL_LEPTON_H", "_isotile.obj"),
+                      (address, width, name, key.name),
+                      (address + 8, 24, "?Logic@@3VLogicClass@@A", "_logic.obj")]:
+        return objects
+
+    # The mixed geometry packer verifies both orders. Keep VC6's tail
+    # only when it fills the gap up to Weapon's first definition.
+    entries = by_owner.get(warhead.name, ())
+    geometry = tuple((n, w) for _, w, n in sorted(entries) if n in GEOMETRY_WIDTHS)
+    other = [(w, n) for _, w, n in entries if n not in GEOMETRY_WIDTHS]
+    if (geometry != GEOMETRY_WITHOUT_RECT
+            or other != [(24, "?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A")]):
+        return objects
+    raw = warhead.read_bytes()
+    extent = compiled_extent(raw, entries, starts, start + backed)
+    if not extent:
+        return objects
+    begin, end, length = extent
+    boundary = (end + 7) & -8
+    if (not address + 8 + 24 <= begin < boundary <= start + size
+            or not next_aligned_block(end, starts) or begin + length not in (end, boundary)):
+        return objects
+    if not any(va == boundary and w > 0 for va, w, _ in by_owner.get("_weapon.obj", ())):
+        return objects
+    if any(va < boundary and va + w > begin for owner, slots in by_owner.items()
+           if owner != warhead.name for va, w, _ in slots if w > 0):
+        return objects
+
+    bindings = {n: (va, w) for va, w, n in entries}
+    ordered = checked_reorder(raw, bindings, extent, (), keep_size=True)
+    original = key.read_bytes()
+    aligned = align_keyboard(original)
+    if ordered is None or aligned is None:
         return objects
     pending = {}
-    for path in objects:
-        if path.name in ("_keyboar.obj", "_warhead.obj"):
-            raw = path.read_bytes()
-            updated = order_keyboard_block(raw, path.name, by_owner.get(path.name, ()))
-            if updated == raw:
-                return objects
-            pending[path] = updated
+    if original != aligned:
+        pending[key] = aligned
+    if raw != ordered:
+        pending[warhead] = ordered
+    if not pending:
+        return objects
     directory = out / "retail-keyboard"
     directory.mkdir(parents=True, exist_ok=True)
     for path, raw in pending.items():
@@ -429,19 +517,6 @@ def block_entries(raw, entries, extent):
     if any(separate[name, size] != 1 for size, name in outside):
         return []
     return inside
-
-
-def paired_extents(objects, staged, directory):
-    """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
-    pair = {"tab.obj", "tactical.obj"}
-    indices = [i for i, path in enumerate(objects) if path.name in pair]
-    changed = [i for i in indices if staged[i] != objects[i] and staged[i].is_relative_to(directory)]
-    if len(indices) == len(changed) == 2 and {objects[i].name for i in changed} == pair:
-        return staged
-    # An unrecognized input on either side must leave subsequent objects in place.
-    for i in changed:
-        staged[i] = objects[i]
-    return staged
 
 
 # The early pointer owners, dialog split and WOL definitions distinguish
@@ -647,6 +722,16 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
             return None
         if any(retail.fill(begin, zero_fill - begin)):
             return None
+    # Accept an exact-length mixed block, even with symbols out of order, once
+    # both packings and the immediate neighbour are proven.
+    if (starts is not None and not reserved and not compiled_widths and begin >= zero_fill
+            and len(sections) == 1 and len(slots) == len(entries) > len(GEOMETRY_SLOTS)
+            and size == end - begin and end % 4 == 0 and next_aligned_block(end, starts, 4)):
+        geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
+        if (geometry == [n for n, _ in GEOMETRY_SLOTS]
+                and starts[bisect_left(starts, begin):bisect_left(starts, end)] == [va for va, _, _ in slots]
+                and matches_packing(obj, block, slots, begin, end, ())):
+            return begin, end, size
     # A four-byte-aligned neighbour can follow a shorter mixed block.
     # An adjacent folded literal also supplies a verified boundary.
     literal_tail = any(va == end and n in literals for va, _, n in entries)
@@ -674,8 +759,9 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
                 or not text_supports_slots(retail, slots, reserved, obj)):
             return None
     if size == end - begin and not reserved:
-        # Fully aligned single sections already work without an extent.
-        if len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
+        # A block crossing into zero fill still needs its verified extent
+        # in ordinary_block, even when VC6 already emitted the right size.
+        if begin >= zero_fill and len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
             return None
         return begin, end, size
 
@@ -684,12 +770,6 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     expected = [n for n, _ in (GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT)]
     if (reserved or starts is None) and geometry != expected:
         return None
-    # _vanim defines a second empty Rect at the usual position after RAD_90.
-    # Its header rectangle leads the block. Check both widths in the packer.
-    if "_SecondRectNone" in geometry:
-        if slots[0][2] != "_RECT_NONE":
-            return None
-        expected = ["_RECT_NONE", "_RAD_90", "_SecondRectNone", *expected[2:]]
     if len(geometry) == len(slots) and (not literal_tail or len(geometry) == 1):
         return None
     if not geometry:
@@ -750,56 +830,73 @@ def owner_draw_references(obj, slots):
 
 
 def leading_layouts(objects, by_owner, starts, retail, complete):
-    """A first symbol need not be the start of its object's contribution."""
+    """OwnerDraw has an unnamed span before its first label."""
+    paths = [p for p in objects if p.name == "ownrdraw.obj"]
+    slots = sorted(by_owner.get("ownrdraw.obj", ()))
+    if not complete or len(paths) != 1 or not slots:
+        return {}
+    path, = paths
+    raw = path.read_bytes()
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
+    folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
+    if (len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8
+            or len(independent_bss(raw, obj, folded)) != len(folded)):
+        return {}
+    block, = blocks
+    end = slots[-1][0] + slots[-1][1]
+    begin = max((v + w for v, w, _ in by_owner.get("ovrlight.obj", ())), default=None)
+    after = min((v for v, _, _ in by_owner.get("palette.obj", ())), default=None)
+    start, length, _, backed = retail.by_name[".data"]
+    if (begin is None or after != ((end + 7) & -8) or not next_aligned_block(end, starts)
+            or begin % 8 or not start + backed <= begin < slots[0][0] < end <= start + length):
+        return {}
+    gaps = [(begin, slots[0][0])]
+    gaps.extend((v + w, a) for (v, w, _), (a, _, _) in zip(slots, slots[1:])
+                if a > v + w and not alignment_gap(v + w, a, 8))
+    refs = owner_draw_references(obj, slots)
+    if (refs is None or any(not 8 <= hi - lo < 16 for lo, hi in gaps)
+            or not matches_packing(obj, block, slots, begin, end, gaps)
+            or not text_supports_slots(retail, refs, gaps, obj)):
+        return {}
+    return {path: ((begin, end, len(block.data)), tuple(gaps))}
+
+
+def audio_layouts(audio, player, by_owner, starts, retail):
+    """Keep both compiled lengths. Only Audio's symbols still need ordering."""
+    fields = sorted(by_owner.get("audio.obj", ()))
+    slots = sorted(by_owner.get("audplay.obj", ()))
+    if (len(fields) < 2 or len(slots) != 7 or slots[0][2] != "_thread"
+            or slots[-1][1:] != (4, "_threadCreated")):
+        return {}
+    first = fields[0][0]
+    last = fields[-1][0] + fields[-1][1]
+    thread = slots[0][0]
+    end = slots[-1][0] + slots[-1][1]
+    after = min((v for v, _, _ in by_owner.get("audtimer.obj", ())), default=None)
+    start, length, _, backed = retail.by_name[".data"]
+    if (not start + backed <= last < thread < end <= start + length
+            or thread - last != 8 or not next_aligned_block(last, starts, 16)
+            or after != ((end + 7) & -8) or not next_aligned_block(end, starts)):
+        return {}
+
+    # VC6's packing of Audio ends at the thread, eight bytes past the
+    # last named CD field. Require the space to be unused before retaining it.
+    gap = ((last, thread),)
     layouts = {}
-    for owner, previous, following in (("audplay.obj", "audio.obj", "audtimer.obj"),
-                                       ("ownrdraw.obj", "ovrlight.obj", "palette.obj")):
-        paths = [p for p in objects if p.name == owner]
-        slots = sorted(by_owner.get(owner, ()))
-        audio = owner == "audplay.obj"
-        if len(paths) != 1 or not slots or (not audio and not complete):
-            continue
-        path, = paths
+    for path, entries, begin, limit, gaps in ((audio, fields, first, thread, gap),
+                                              (player, slots, thread, end, ())):
         raw = path.read_bytes()
         obj = CoffObject(raw)
-        sections = [s for s in obj.sections if s.name == ".bss" and s.data]
-        blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
-        folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
-        if (len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8
-                or len(independent_bss(raw, obj, folded)) != len(folded)):
-            continue
-        block, = blocks
-        size = len(block.data)
-        end = slots[-1][0] + slots[-1][1]
-        begin = max((v + w for v, w, _ in by_owner.get(previous, ())), default=None)
-        if complete:
-            after = min((v for v, _, _ in by_owner.get(following, ())), default=None)
-            if begin is None or after != ((end + 7) & -8) or not next_aligned_block(end, starts):
-                continue
-        elif begin is None:
-            # AudPlay's int tail and unchanged COFF length locate the start even in isolation.
-            begin = end - size
-        start, length, _, backed = retail.by_name[".data"]
-        if begin % 8 or not start + backed <= begin < slots[0][0] < end <= start + length:
-            continue
-        gaps = [(begin, slots[0][0])]
-        gaps.extend((v + w, a) for (v, w, _), (a, _, _) in zip(slots, slots[1:])
-                    if a > v + w and not alignment_gap(v + w, a, 8))
-        # Each hole spans one eight-byte boundary, plus any trailing padding.
-        if any(not 8 <= hi - lo < 16 for lo, hi in gaps):
-            continue
-        refs = slots
-        if audio:
-            if (slots[0][2] != "_thread" or slots[-1][1:] != (4, "_threadCreated")
-                    or end - begin != size or len(gaps) != 1):
-                continue
-        else:
-            refs = owner_draw_references(obj, slots)
-            if refs is None:
-                continue
-        if (matches_packing(obj, block, slots, begin, end, gaps)
-                and text_supports_slots(retail, refs, gaps, obj)):
-            layouts[path] = (begin, end, size), tuple(gaps)
+        blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+        if (len(blocks) != 1 or len(blocks[0].data) != limit - begin
+                or section_alignment(raw, blocks[0].number) != 8
+                or not matches_packing(obj, blocks[0], entries, begin, limit, gaps)):
+            return {}
+        layouts[path] = (begin, limit, limit - begin), gaps
+        if path == player and not text_supports_slots(retail, slots, gap, obj):
+            return {}
     return layouts
 
 
@@ -810,13 +907,52 @@ REQUIRED = {name + ".obj" for name in (
     "techno txtlabel2 unittype gdlgsupp").split()}
 
 
+def byte_guard(obj, name):
+    """Require direct byte loads and stores of a VC6 local-static guard."""
+    definitions = [s for s in obj.symbols if s.name == name and s.section > 0]
+    if len(definitions) != 1:
+        return False
+    symbol, = definitions
+    if symbol.storage != CLASS_STATIC or symbol.type or obj.sections[symbol.section - 1].name != ".bss":
+        return False
+    operations = set()
+    for section in obj.sections:
+        if section.name.startswith(".debug$"):
+            continue
+        for r in section.relocs:
+            if r.symbol != symbol.index:
+                continue
+            i = r.offset
+            # mov r8, [disp32] or mov [disp32], r8, with no addend.
+            if (not section.is_code or r.type != REL_DIR32 or i < 2
+                    or section.data[i - 1] & 0xC7 != 5 or section.data[i:i + 4] != bytes(4)):
+                return False
+            operations.add(section.data[i - 2])
+    return operations == {0x8A, 0x88}
+
+
+def field_widths(raw, entries):
+    """Separate byte fields from padding counted in their placement slots."""
+    fields = []
+    obj = None
+    for va, width, name in entries:
+        if 1 < width <= 8:
+            if name.endswith(("@@3_NA", "@@2_NA", "@@3EA", "@4EA")):
+                width = 1
+            elif name.startswith("_$S") and name[3:].isdigit():
+                if obj is None:
+                    obj = CoffObject(raw)
+                if byte_guard(obj, name):
+                    width = 1
+        fields.append((va, width, name))
+    return fields
+
+
 def complete_block(raw, entries, owner, retail, *, starts=(), symbols=None):
     """Use placement widths except for typed objects followed by alignment."""
+    fields = field_widths(raw, entries)
     bindings = {}
-    for va, width, name in entries:
-        if (name.endswith("@@3_NA") or (owner == "init.obj" and name.endswith("@@3EA"))
-                or va in (0xB07BB1, 0xB0B519)):
-            width = 1
+    for va, width, name in fields:
         if name in bindings:
             raise ValueError(f"duplicate BSS symbol in {owner}")
         bindings[name] = va, width
@@ -824,13 +960,12 @@ def complete_block(raw, entries, owner, retail, *, starts=(), symbols=None):
         raise ValueError(f"missing BSS layout in {owner}")
     start, _, _, backed = retail.by_name[".data"]
     widths = dialog_widths(raw, bindings, retail.fill) if owner == "gdlgsupp.obj" else None
-    fields = [(va, width, name) for name, (va, width) in bindings.items()]
     gaps = interior_spans(entries)
     if gaps and (symbols is None or spans_occupied(gaps, symbols)):
         raise ValueError(f"unverified BSS gap in {owner}")
     # Preserve padding in placement except where Init's final byte
     # determines the alignment of the following ATL contributions.
-    mapped = entries if gaps and owner != "init.obj" else fields
+    mapped = entries if gaps and ATL_BSS.keys().isdisjoint(bindings) else fields
     extent = compiled_extent(raw, mapped, starts, start + backed, retail=retail,
                              reserved=gaps, compiled_widths=widths)
     if extent is None:
@@ -851,6 +986,10 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
         return None
     begin = block_start(bindings, reserved)
     end = extent[1] if reserved else max(va + width for va, width, _ in entries)
+    # Tab and Tactical now fit independently. Reject stale objects instead
+    # of moving their shared boundary to compensate for either size.
+    if owner in ("tab.obj", "tactical.obj") and extent and extent[2] != end - begin:
+        return None
     start, size, _, backed = retail.by_name[".data"]
     if (not start <= begin < end <= start + size
             or any(va < end and va + w > begin and src != owner for va, w, _, src in rows)
@@ -893,6 +1032,16 @@ def stage(objects, objdir, out, placement):
             if counts[path.name] > 1 and path.name in by_owner and path not in extents:
                 if any(s.name == ".bss" and s.data for s in CoffObject(path.read_bytes()).sections):
                     candidates[path.name].append(path)
+    audio = {}
+    if complete and ("audplay.obj" in by_owner or counts["audplay.obj"]):
+        sources = candidates["audio.obj"] if counts["audio.obj"] > 1 else [
+            p for p in objects if p.name == "audio.obj"]
+        players = [p for p in objects if p.name == "audplay.obj"]
+        if len(sources) == len(players) == 1 and objects.index(sources[0]) < objects.index(players[0]):
+            audio = audio_layouts(sources[0], players[0], by_owner, starts, retail)
+        if not audio:
+            raise ValueError("unverified Audio / AudPlay layout")
+        extents.update(audio)
     staged = list(objects)
     for i, path in enumerate(objects):
         owner = path.name
@@ -907,20 +1056,20 @@ def stage(objects, objdir, out, placement):
             continue
         raw = path.read_bytes()
         if complete and owner == "wonline.obj":
-            ordered = native_wol_bss.order(raw, entries)
+            ordered = native_wol_bss.order(raw, entries, placement.get("pieces", ()), retail)
+            if ordered == raw:
+                continue
         elif complete and owner == "globals.obj":
-            start, size, _, backed = retail.by_name[".data"]
-            if start + backed > 0x8B40C8 or start + size < 0xA8EDE0:
-                raise ValueError("Globals storage outside zero fill")
-            ordered = order_globals_storage(raw, entries)
+            ordered = order_globals_storage(raw, entries, retail, starts)
+            if ordered == raw:
+                continue
         elif complete and owner in REQUIRED:
             ordered = complete_block(raw, entries, owner, retail, starts=starts,
                                      symbols=placement["symbols"])
         else:
             extent, gaps = extents.get(path, (None, ()))
-            if (complete or extent) and owner in ("logic.obj", "mainloop.obj", "scenario.obj"):
-                entries = [(va, 1 if name.endswith(("@@3_NA", "@@2_NA", "@4EA")) else width, name)
-                           for va, width, name in entries]
+            if complete or extent:
+                entries = field_widths(raw, entries)
             keep = fits_before_next_block(extent, gaps, starts)
             # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if not extent and owner not in geometry and owner != "_warhead.obj":
@@ -942,6 +1091,11 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
+            if path in audio:
+                if ordered is None or (owner == "audplay.obj" and ordered != raw):
+                    raise ValueError(f"unexpected audio layout in {owner}")
+                if ordered == raw:
+                    continue
             if complete and owner in geometry:
                 if not keep or len(entries) != len(GEOMETRY_SLOTS):
                     raise ValueError(f"unexpected geometry layout in {owner}")
@@ -958,42 +1112,84 @@ def stage(objects, objdir, out, placement):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(ordered)
         staged[i] = target
-    staged = paired_extents(objects, staged, out / "retail-bss")
     if complete:
         verify_dialog_span(staged, out)
-        return stage_keyboard_span(staged, out, by_owner)
+        return stage_keyboard_span(staged, out, by_owner, starts, retail)
     return staged
 
 
+DIALOG_STARTS = "?GameDialogStartEntries@@3PAUGDNameEntry@@A"
+DIALOG_TEAMS = "?GameDialogTeamEntries@@3PAUGDLetterEntry@@A"
+DIALOG_COLORS = "?GameDialogColors@@3PAUGDColorEntry@@A"
+DIALOG_STRIDE = 12
+STORE_EAX = b"\xA3"
+STORE_IMMEDIATE = b"\xC7\x05"
+DIALOG_STORES = {
+    DIALOG_STARTS: (STORE_IMMEDIATE,) * 9,
+    DIALOG_COLORS: (STORE_EAX,) * 9,
+    DIALOG_TEAMS: (STORE_EAX,) * 4 + (STORE_IMMEDIATE,),
+}
+
+
+def dialog_tables(entries):
+    """The ninth start and color records reuse geometry after startup."""
+    # The five team records have four bytes of trailing alignment.
+    widths = {name: len(ops) * DIALOG_STRIDE for name, ops in DIALOG_STORES.items()}
+    widths[DIALOG_TEAMS] += 4
+    shared = 8 * DIALOG_STRIDE
+    expected = {name for name, _ in GEOMETRY_SLOTS} | widths.keys()
+    if (entries.keys() != expected
+            or entries[DIALOG_STARTS][1] != shared or entries[DIALOG_COLORS][1] != shared
+            or entries[DIALOG_TEAMS][1] != widths[DIALOG_TEAMS]):
+        raise ValueError("unexpected gdlgsupp buffer inventory")
+    aliases = {name: (va, size) for name, (va, size) in entries.items()
+               if any(entries[key][0] < va < entries[key][0] + width for key, width in widths.items())}
+    rect = entries[DIALOG_STARTS][0] + shared
+    angle = entries[DIALOG_COLORS][0] + shared
+    if aliases != {"_RECT_NONE": (rect, 16), "_RAD_45": (angle, 8), "_PIXELS_PER_LEPTON": (angle + 8, 8)}:
+        raise ValueError("unexpected gdlgsupp startup aliases")
+    return widths
+
+
+def dialog_initializers(ctors, manifest):
+    """Locate the grouped text contribution and the bounds of each startup function."""
+    names = {s.name for s in ctors}
+    rows = [(r["sym"], int(r["addr"], 16), int(r["len"], 16)) for r in manifest
+            if r["tu"] == "src/gdlgsupp.cpp" and r["sym"] in names]
+    if not names or len(rows) != len(ctors) or {n for n, _, _ in rows} != names or len(names) != len(ctors):
+        raise ValueError("unexpected gdlgsupp initializer inventory")
+    offsets = {s.name: s.value for s in ctors}
+    bases = {address - offsets[name] for name, address, _ in rows}
+    if len(bases) != 1:
+        raise ValueError("inconsistent gdlgsupp initializer addresses")
+    start, = bases
+    ranges = sorted((offsets[name], offsets[name] + size) for name, _, size in rows)
+    if any(lo >= hi or (i and ranges[i - 1][1] > lo) for i, (lo, hi) in enumerate(ranges)):
+        raise ValueError("invalid gdlgsupp initializer boundaries")
+    return start, ranges
+
+
 def dialog_widths(raw, entries, retail):
-    """Check that the two nine-entry dialog tables only overlap startup geometry."""
+    """Prove the table extents and the lifetime of the overlapping startup data."""
     from place_reconstructed import Object
     obj = Object(raw)
     block, = [s for s in obj.coff.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
-             "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
-             "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-    start, size = 0x4E3110, 416
-    if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):
-        raise ValueError("unexpected gdlgsupp buffer inventory")
-    by_id = {s.index: s for s in obj.coff.symbols}
-    geometry = {i: normal_name(t.name) for i, t in by_id.items()
-                if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in spans}
-    aliases = {n: (v, w) for n, (v, w) in entries.items()
-               if any(a < v < a + width for a, _, width in spans.values())}
-    if (aliases != {"_RECT_NONE": (0x8B3F90, 16), "_RAD_45": (0x8B4098, 8),
-                    "_PIXELS_PER_LEPTON": (0x8B40A0, 8)}
-            or not aliases.keys() <= set(geometry.values()) or len(geometry) != 14
+    widths = dialog_tables(entries)
+    by_id = obj.coff.by_index
+    geometry = {t.index: normal_name(t.name) for t in obj.coff.symbols
+                if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in widths}
+    if (len(geometry) != len(GEOMETRY_SLOTS) or set(geometry.values()) != entries.keys() - widths.keys()
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
         raise ValueError("unexpected gdlgsupp startup definitions")
     crt, = [sec for sec in obj.coff.sections if sec.name == ".CRT$XCU"]
     ctors = [by_id[r.symbol] for r in crt.relocs]
-    if len(ctors) != 14 or any(not x.name.startswith("_$E") for x in ctors):
+    if len(ctors) != len(GEOMETRY_SLOTS) or any(not x.name.startswith("_$E") for x in ctors):
         raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
-    # The CD writes the ninth start label and Gray abbreviation over the geometry after
-    # startup; both stores must be present before that reuse. Other links keep them separate.
-    verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start)
+    start, ranges = dialog_initializers(ctors, json.loads(paths.MANIFEST.read_text()))
+    if text <= 0 or ranges[-1][1] > len(obj.coff.sections[text - 1].data):
+        raise ValueError("invalid gdlgsupp initializer section")
+    verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start, ranges[-1][1], entries)
     # Verify every operand against the actual startup code, including the
     # instruction addressing mode. A later reference would make sharing unsafe.
     direct = {bytes.fromhex(k) for k in ("dd1d", "dd05", "dc25", "dc0d", "dc35", "c705", "51a1", "db05")}
@@ -1005,7 +1201,8 @@ def dialog_widths(raw, entries, retail):
             if r.symbol not in geometry:
                 continue
             a = r.offset
-            if sec.name != ".text" or sec.number != text or r.type != 6 or not 2 <= a <= 0x205:
+            if (sec.name != ".text" or sec.number != text or r.type != REL_DIR32
+                    or not any(lo + 2 <= a and a + 4 <= hi for lo, hi in ranges)):
                 raise ValueError("escaping gdlgsupp initializer")
             target, width = entries[geometry[r.symbol]]
             addend, = struct.unpack_from("<I", sec.data, a)
@@ -1016,22 +1213,29 @@ def dialog_widths(raw, entries, retail):
             seen.append(r.symbol)
     if len(seen) != 31 or set(seen) != geometry.keys():
         raise ValueError("incomplete gdlgsupp startup references")
-    return {n: width for n, (_, _, width) in spans.items()}
+    return widths
 
 
-def verify_dialog_stores(section, symbols, retail, start):
-    stores = {
-        0x4E4FA2: ("?DAT_008B3F30@@3PAUGDNameEntry@@A", b"\xC7\x05", 0x8B3F90),
-        0x4E44AF: ("?DAT_008B4038@@3PAUGDColorEntry@@A", b"\xA3", 0x8B4098),
-    }
+def verify_dialog_stores(section, symbols, retail, start, startup_end, entries):
+    """Match every label pointer store, including the two that reuse geometry."""
+    seen = Counter()
     for r in section.relocs:
-        va = start + r.offset
-        if va not in stores:
+        table = normal_name(symbols[r.symbol].name)
+        if table not in DIALOG_STORES:
             continue
-        table, op, address = stores.pop(va)
-        if (r.type != 6 or normal_name(symbols[r.symbol].name) != table
-                or section.data[r.offset - len(op):r.offset + 4] != op + struct.pack("<I", 8 * 12)
-                or retail(va - len(op), len(op) + 4) != op + struct.pack("<I", address)):
-            raise ValueError("unverified ninth dialog entry")
-    if stores:
-        raise ValueError("missing ninth dialog entry")
+        a = r.offset
+        op = section.data[a - 2:a]
+        if op.endswith(STORE_EAX):
+            op = STORE_EAX
+        elif op != STORE_IMMEDIATE:
+            continue
+        i = seen[table]
+        target = entries[table][0] + i * DIALOG_STRIDE
+        if (r.type != REL_DIR32 or a - len(op) < startup_end or i >= len(DIALOG_STORES[table])
+                or op != DIALOG_STORES[table][i]
+                or section.data[a:a + 4] != struct.pack("<I", i * DIALOG_STRIDE)
+                or retail(start + a - len(op), len(op) + 4) != op + struct.pack("<I", target)):
+            raise ValueError("unverified dialog entry store")
+        seen[table] += 1
+    if any(seen[name] != len(ops) for name, ops in DIALOG_STORES.items()):
+        raise ValueError("missing dialog entry store")

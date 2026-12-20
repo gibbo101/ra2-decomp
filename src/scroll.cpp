@@ -301,7 +301,7 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 		bool player_scrolled = false;
 
 		static DirType dir;
-		static Dir256 dir256;
+		static Dir256 direction;
 
 		if (Inertia || at_screen_edge) {
 			if (at_screen_edge) {
@@ -332,10 +332,10 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 				}
 
 				dir = Direction(Point2D((VisibleRect.Width / 2), (VisibleRect.Height / 2)), Point2D(altx, alty));
-				dir256 = dir.As_Dir256();
+				direction = dir.As_Dir256();
 			}
 
-			int control = Dir_Facing(dir256);
+			int control = Dir_Facing(direction);
 
 			static int _rate[9] = {
 				0x00E0*2,
@@ -360,7 +360,7 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 				rate = Bound(rate + 1, 4, (int)(sizeof(_rate) / sizeof(_rate[0])) - 1);
 			}
 
-			FacingType facing = Dir_Facing(dir256);
+			FacingType facing = Dir_Facing(direction);
 
 			int distance = 1;
 

@@ -8,7 +8,7 @@
 #include "geometry.h"
 #include "_rules.h"
 
-RulesClass * Rule;
+RulesClass * Rule = NULL;
 
 CCINIClass * RuleINI;
 

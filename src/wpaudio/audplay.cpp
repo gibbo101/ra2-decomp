@@ -105,13 +105,13 @@ static int __fastcall streamNextFrame(AudioChannel * channel);
 static int __fastcall streamSampleDone(AudioChannel * channel);
 static int __fastcall streamStop(AudioChannel * channel);
 
-static StreamThread thread;
-static HANDLE threadHandle;
-static DWORD threadId;
-static CRITICAL_SECTION streamLock;
-static ListHead streams;
-static int initialized;
-static int threadCreated;
+static StreamThread thread = {0};
+static HANDLE threadHandle = NULL;
+static DWORD threadId = 0;
+static CRITICAL_SECTION streamLock = {0};
+static ListHead streams = {0};
+static int initialized = 0;
+static int threadCreated = 0;
 
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 

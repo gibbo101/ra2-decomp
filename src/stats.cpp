@@ -46,7 +46,7 @@
 // _$E41
 
 bool GameTimerInUse;
-int GameEndTime;
+int GameEndTime = 0;
 void * PacketLater = NULL;
 
 struct PacketEntry {

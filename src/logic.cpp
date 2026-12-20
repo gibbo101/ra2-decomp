@@ -46,7 +46,7 @@
 #include <math.h>
 #include "geometry.h"
 
-ULONG COMRefCount;
+ULONG COMRefCount = 0;
 
 // SYNTHETIC: GAMEMD 0x0055AD30 SYMBOL
 // _$E2
@@ -229,8 +229,8 @@ void LogicClass::AI(void)
 	LaserDrawClass::Update_All();
 	IonStormClass::AI();
 
-	for (index = RadSites.Count() - 1; index >= 0; index--) {
-		RadSites[index]->AI();
+	for (index = TrackedRadSites.Count() - 1; index >= 0; index--) {
+		TrackedRadSites[index]->AI();
 	}
 
 	LightSourceClass::Process_Lighting(6);

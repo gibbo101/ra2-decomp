@@ -50,7 +50,7 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x004C1D70 SYMBOL
 // _$E42
-DynamicVectorClass<EBolt *> EBoltArray;
+DynamicVectorClass<EBolt *> ActiveBoltList;
 
 #include "ccrand.h"
 
@@ -218,8 +218,8 @@ void EBolt::Draw(void)
 // FUNCTION: GAMEMD 0x004C2830
 void EBolt::FUN_004C2830(void)
 {
-	for (int i = EBoltArray.Count() - 1; i >= 0; i--) {
-		EBolt * bolt = EBoltArray[i];
+	for (int i = ActiveBoltList.Count() - 1; i >= 0; i--) {
+		EBolt * bolt = ActiveBoltList[i];
 		if (bolt->Owner != NULL) {
 			Coord source = bolt->Owner->Fire_Coord(bolt->WeaponSlot, Coord(0, 0, 0));
 			if (source != COORD_NONE) {
@@ -228,7 +228,7 @@ void EBolt::FUN_004C2830(void)
 		}
 		bolt->Draw();
 		if (bolt->Lifetime == 0) {
-			EBoltArray.Delete(bolt);
+			ActiveBoltList.Delete(bolt);
 			delete bolt;
 		}
 	}
@@ -237,10 +237,10 @@ void EBolt::FUN_004C2830(void)
 // FUNCTION: GAMEMD 0x004C29E0
 void __fastcall FUN_004C29E0(void)
 {
-	for (int i = 0; i < EBoltArray.Count(); i++) {
-		delete EBoltArray[i];
+	for (int i = 0; i < ActiveBoltList.Count(); i++) {
+		delete ActiveBoltList[i];
 	}
-	EBoltArray.Clear();
+	ActiveBoltList.Clear();
 }
 
 // FUNCTION: GAMEMD 0x004C2A60
@@ -250,7 +250,7 @@ void EBolt::Fire(Coord start, Coord end, int zadjust)
 	Point2 = end;
 	unknown_18 = zadjust;
 	Random = NonCriticalRandomNumber(0, 0x100);
-	EBoltArray.Add(this);
+	ActiveBoltList.Add(this);
 	new ParticleSystemClass(Rule->DefaultSparkSystem, end, NULL, NULL, COORD_NONE, NULL);
 }
 

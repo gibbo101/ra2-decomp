@@ -71,7 +71,7 @@ struct RouterMessageType {
 };
 #pragma pack(pop)
 
-RouterMessageType RouterMessage;
+RouterMessageType LobbyMessageBuffer;
 
 
 // SYNTHETIC: GAMEMD 0x00663800 SYMBOL
@@ -288,16 +288,16 @@ void OwnerTalkClass::Handle_Router_Messages(void)
 	unsigned short product_id;
 
 	if (Frame > 0) {
-		while (Ipx.Get_Lobby_Message(&RouterMessage, &length, &address, &product_id)) {
-			if (RouterMessage.Command != 5) {
-				DebugString("Got spurious message %d from the router\n", RouterMessage.Command);
+		while (Ipx.Get_Lobby_Message(&LobbyMessageBuffer, &length, &address, &product_id)) {
+			if (LobbyMessageBuffer.Command != 5) {
+				DebugString("Got spurious message %d from the router\n", LobbyMessageBuffer.Command);
 			} else {
 				DebugString("Received change of address notification.\n");
-				int id = RouterMessage.ID;
+				int id = LobbyMessageBuffer.ID;
 				NetNumType net;
 				NetNodeType node;
 				memset(node, 0, sizeof(node));
-				*(unsigned long *)node = RouterMessage.Address;
+				*(unsigned long *)node = LobbyMessageBuffer.Address;
 				IPXAddressClass new_address;
 				new_address.Set_Address(net, node, 0);
 				OutList.Add(EventClass(PlayerPtr->HeapID, new_address, id));

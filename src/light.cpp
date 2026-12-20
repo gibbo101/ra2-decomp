@@ -194,12 +194,12 @@ void LightSourceClass::Recalculate_Affected_Cells(bool defer)
 // FUNCTION: GAMEMD 0x00554D50
 void LightSourceClass::Process_Lighting(int time_budget_ms, bool force)
 {
-	static unsigned _update_frames = 0;
+	static unsigned _update_frames;
 
 	double update_start_time = MillisecondTimer;
 
 	static unsigned _update_interval = 50;
-	static unsigned _last_update_frame = 0;
+	static unsigned _last_update_frame;
 	static int _pending_index = 0;
 	static int _pending_remaining = 0;
 	static bool _commit_ready = false;

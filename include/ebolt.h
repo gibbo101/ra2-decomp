@@ -31,4 +31,4 @@ class EBolt
 		static void FUN_004C2830(void);
 };
 
-extern DynamicVectorClass<EBolt *> EBoltArray;
+extern DynamicVectorClass<EBolt *> ActiveBoltList;

@@ -20,8 +20,8 @@ extern WinsockInterfaceClass * PacketTransport;
 // SYNTHETIC: GAMEMD 0x007B17B0 SYMBOL
 // _$E2
 
-int DAT_00B780A0;
-bool DAT_00B7809C;
+int SimulatedPacketLoss = 0;
+bool PacketLossWarningIssued;
 extern void Add_CRC(unsigned int *crc, unsigned int val);
 extern "C" int __stdcall EnumProtocolsA(int *protocols, void *buffer, unsigned long *len);
 struct PROTOCOL_INFOA { DWORD dwServiceFlags; int iAddressFamily; int iMaxSockAddr; int iMinSockAddr; int iSocketType; int iProtocol; int dwMessageSize; char *lpProtocol; };
@@ -210,8 +210,8 @@ bool WinsockInterfaceClass::Init(void)
 		return(true);
 	}
 
-	if (DAT_00B780A0 > 0 && !DAT_00B7809C) {
-		DAT_00B7809C = true;
+	if (SimulatedPacketLoss > 0 && !PacketLossWarningIssued) {
+		PacketLossWarningIssued = true;
 		MessageBox(MainWindow, "Warning - Packet Loss Simulation mode enabled", "Note", MB_OK);
 	}
 
@@ -547,13 +547,13 @@ bool WinsockInterfaceClass::Get_Host_Name(char *name, int len)
 // FUNCTION: GAMEMD 0x007B2720
 void __fastcall FUN_007B2720(int value)
 {
-	DAT_00B780A0 = value;
+	SimulatedPacketLoss = value;
 }
 
 // FUNCTION: GAMEMD 0x007B2730
 int __cdecl FUN_007B2730(void)
 {
-	return DAT_00B780A0;
+	return SimulatedPacketLoss;
 }
 
 // FUNCTION: GAMEMD 0x007B2740
