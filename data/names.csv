@@ -1191,8 +1191,8 @@ address,name,symbol,evidence
 0x00B7616C,DAT_00B7616C,?DAT_00B7616C@@3PAEA,Inferred extent between the latency tooltip and g_LastChannelLocaleRequestTime. No known references. Base RA2 has the same 0x210 spacing from g_PingTooltip to g_LastChannelLocaleRequestTime.
 0x00B7617C,g_LastChannelLocaleRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) locale-queue throttle = TibSun L1175-1225; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
 0x00B76180,g_LastWDTUserTeamRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) team-queue throttle = TibSun L1127-1170; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
-0x00B73BD8,g_WDT_NodWinEmphasisSounds,,"Init_WDT_Sounds: 1st clear, takes _sound_names[0..2] = TibSun L10523/10533; Deinit 1st; static-init order 1st of 8"
-0x00B736F8,g_WDT_GDIWinEmphasisSounds,,"Init_WDT_Sounds 2nd clear, names[6..8]; Deinit 2nd; static-init 2nd"
+0x00B73BD8,g_WDT_NodWinMatchSoundList,?g_WDT_NodWinMatchSoundList@@3V?$ArrayList@VWstring@@@@A,"Inferred name. Join_WOL_Lobby selects this sound list for a local match win with Session.House == 1. TibSun calls it g_WDT_NodWinEmphasisSounds. Init_WDT_Sounds: 1st clear, takes _sound_names[0..2] = TibSun L10523/10533; Deinit 1st; static-init order 1st of 8"
+0x00B736F8,g_WDT_GDIWinMatchSoundList,?g_WDT_GDIWinMatchSoundList@@3V?$ArrayList@VWstring@@@@A,"Inferred name. Join_WOL_Lobby selects this sound list for a local match win with Session.House == 0. TibSun calls it g_WDT_GDIWinEmphasisSounds. Init_WDT_Sounds 2nd clear, names[6..8]; Deinit 2nd; static-init 2nd"
 0x00B76B00,g_WDT_NodLoseEmphasisSounds,,"Init_WDT_Sounds 3rd clear, names[3..5]; Deinit 3rd; static-init 3rd"
 0x00B76510,g_WDT_GDILoseEmphasisSounds,,"Init_WDT_Sounds 4th clear, names[9..11]; Deinit 4th; static-init 4th"
 0x00B77E50,g_LanguageCode,,Get_WDT_State_Silent 0x00786270 'X = value & 0xFF' = TS 4904 g_LanguageCode = value & 0xFF; Initialize_Wonline (Login_WOL head) same; FUN_00786EF0 ban-URL '_%d' arg = TS 5047 langcode; NewLogin consent URL = TS 5661; FUN_00797640 (Request_WDT_Server_List) RequestServerList(X | sku) = TS 10266

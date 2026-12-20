@@ -182,11 +182,11 @@ ArrayList<Wstring> g_PendingLocaleRequestQueue;
 
 // FUNCTION: GAMEMD 0x0077C5E0
 // FUNCTION: GAMEMD 0x0077C600
-ArrayList<Wstring> g_WDT_NodWinEmphasisSounds;
+ArrayList<Wstring> g_WDT_NodWinMatchSoundList;
 
 // FUNCTION: GAMEMD 0x0077C640
 // FUNCTION: GAMEMD 0x0077C660
-ArrayList<Wstring> g_WDT_GDIWinEmphasisSounds;
+ArrayList<Wstring> g_WDT_GDIWinMatchSoundList;
 
 // FUNCTION: GAMEMD 0x0077C6A0
 // FUNCTION: GAMEMD 0x0077C6C0
@@ -7039,9 +7039,9 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 		Wstring name = Narrow_Text(Session.Score[Session.Winner].Name);
 		if (strnicmp(name.get(), Session.Handle, sizeof(Session.Handle)) == 0) {
 			if (Session.House == 0) {
-				Play_WDT_Sound(g_WDT_GDIWinEmphasisSounds);
+				Play_WDT_Sound(g_WDT_GDIWinMatchSoundList);
 			} else if (Session.House == 1) {
-				Play_WDT_Sound(g_WDT_NodWinEmphasisSounds);
+				Play_WDT_Sound(g_WDT_NodWinMatchSoundList);
 			}
 		} else if (Session.House == 0) {
 			Play_WDT_Sound(g_WDT_GDILoseEmphasisSounds);
@@ -13243,8 +13243,8 @@ void Init_WDT_Sounds(void)
 	_sound_names[14].set("00-W031.V00");
 	_sound_names[15].set("00-W029.V00");
 
-	g_WDT_NodWinEmphasisSounds.clear();
-	g_WDT_GDIWinEmphasisSounds.clear();
+	g_WDT_NodWinMatchSoundList.clear();
+	g_WDT_GDIWinMatchSoundList.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
 	g_WDT_GDILoseEmphasisSounds.clear();
 	g_WDT_NodTerritoryWinSounds.clear();
@@ -13252,15 +13252,15 @@ void Init_WDT_Sounds(void)
 	g_WDT_NodTerritoryLoseSounds.clear();
 	g_WDT_GDITerritoryLoseSounds.clear();
 
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[0]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[1]);
-	g_WDT_NodWinEmphasisSounds.addHead(_sound_names[2]);
+	g_WDT_NodWinMatchSoundList.addHead(_sound_names[0]);
+	g_WDT_NodWinMatchSoundList.addHead(_sound_names[1]);
+	g_WDT_NodWinMatchSoundList.addHead(_sound_names[2]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[6]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[7]);
-	g_WDT_GDIWinEmphasisSounds.addHead(_sound_names[8]);
+	g_WDT_GDIWinMatchSoundList.addHead(_sound_names[6]);
+	g_WDT_GDIWinMatchSoundList.addHead(_sound_names[7]);
+	g_WDT_GDIWinMatchSoundList.addHead(_sound_names[8]);
 	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
 	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
 	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
@@ -13278,8 +13278,8 @@ void Init_WDT_Sounds(void)
 // FUNCTION: GAMEMD 0x00798140
 void Deinit_WDT_Sounds(void)
 {
-	g_WDT_NodWinEmphasisSounds.clear();
-	g_WDT_GDIWinEmphasisSounds.clear();
+	g_WDT_NodWinMatchSoundList.clear();
+	g_WDT_GDIWinMatchSoundList.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
 	g_WDT_GDILoseEmphasisSounds.clear();
 	g_WDT_NodTerritoryWinSounds.clear();
