@@ -54,9 +54,9 @@ VoxelRenderStruct VoxelRenderData[64];
 // _$E27
 VoxelShadowRenderStruct VoxelShadowRenderData[64];
 
-int VoxelRenderDataCount;
+int VoxelRenderDataCount = 0;
 
-int VoxelShadowRenderDataCount;
+int VoxelShadowRenderDataCount = 0;
 
 RGBStruct VoxelRGBColors[VOXEL_PALETTE_SIZE];
 unsigned char VoxelPaletteTranslateTable[MAX_PALETTE_LOOKUP_ENTRIES][VOXEL_PALETTE_SIZE];

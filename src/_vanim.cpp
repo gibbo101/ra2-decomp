@@ -10,7 +10,7 @@
 #include "geometry.h"
 
 class CCToolTip;
-CCToolTip * ToolTips;
+CCToolTip * ToolTips = NULL;
 
 // SYNTHETIC: GAMEMD 0x0040EC10 SYMBOL
 // _$E2

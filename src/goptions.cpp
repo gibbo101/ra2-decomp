@@ -335,8 +335,8 @@ int Abort_Dialog(void)
 	return rc;
 }
 
-int DAT_00A8EE7C;
-int DAT_00A8EE80;
+int AbortLeaveResult;
+int AbortRestartResult;
 extern void __fastcall FUN_00603E40(HWND dialog, int value);
 
 // FUNCTION: GAMEMD 0x004F18B0
@@ -361,11 +361,11 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 					break;
 
 				case 0x6C9:
-					*retval = DAT_00A8EE7C;
+					*retval = AbortLeaveResult;
 					break;
 
 				case 0x712:
-					*retval = DAT_00A8EE80;
+					*retval = AbortRestartResult;
 					break;
 			}
 		}
@@ -374,12 +374,12 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	case 0x497:
 		leave = GetDlgItem(window, 0x6C9);
 		SendMessage(leave, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Leave", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x223));
-		DAT_00A8EE7C = 2;
+		AbortLeaveResult = 2;
 		restart = GetDlgItem(window, 0x712);
-		DAT_00A8EE80 = 0;
+		AbortRestartResult = 0;
 		if (Session.Type == GAME_NORMAL) {
 			SendMessage(restart, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Restart", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x22E));
-			DAT_00A8EE80 = 5;
+			AbortRestartResult = 5;
 		} else if (Session.Type == GAME_SKIRMISH) {
 			ShowWindow(restart, SW_HIDE);
 		} else if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
@@ -390,15 +390,15 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 				}
 			}
 			if (humans >= 2 && !PlayerPtr->IsDefeated) {
-				DAT_00A8EE7C = 3;
+				AbortLeaveResult = 3;
 				SendMessage(restart, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Observe", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x24A));
-				DAT_00A8EE80 = 4;
+				AbortRestartResult = 4;
 			} else {
 				ShowWindow(restart, SW_HIDE);
 			}
 		}
-		FUN_00603E40(leave, DAT_00A8EE7C);
-		FUN_00603E40(restart, DAT_00A8EE80);
+		FUN_00603E40(leave, AbortLeaveResult);
+		FUN_00603E40(restart, AbortRestartResult);
 		break;
 	}
 	return FALSE;
