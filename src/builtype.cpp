@@ -1987,10 +1987,7 @@ int BuildingTypeClass::SizeHeight[BSIZE_COUNT] = {
 	0
 };
 
-BSurface * CloakingSurface;
-
-void const * BuildingTypeClass::BuildingZShape;
-
-void const * BuildingTypeClass::PowerOffShapes;
-
-void const * BuildingTypeClass::WrenchShapes;
+BSurface * CloakingSurface = NULL;
+void const * BuildingTypeClass::PowerOffShapes = NULL;
+void const * BuildingTypeClass::WrenchShapes = NULL;
+void const * BuildingTypeClass::BuildingZShape = NULL;
