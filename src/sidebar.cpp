@@ -61,7 +61,6 @@
 #include <cmath>
 
 int DAT_0083F8C0 = 2;
-bool SidebarClass::IsToBlitSidebar = false;
 
 // SYNTHETIC: GAMEMD 0x006A4A00 SYMBOL
 // _$E2
@@ -171,6 +170,74 @@ struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
 };
 
+ShapeSet const * SidebarClass::SidebarMiddleShape = NULL;
+ShapeSet const * SidebarClass::SidebarBottomShape = NULL;
+void * DAT_00B0B474 = NULL;
+void * DAT_00B0B478 = NULL;
+void * DAT_00B0B47C = NULL;
+void * DAT_00B0B480 = NULL;
+void * FileSystem::GCLOCK2_SHP = NULL;
+
+bool DAT_00B0B488 = false;
+bool DAT_00B0B489 = false;
+bool DAT_00B0B48A = false;
+bool DAT_00B0B48B = false;
+bool DAT_00B0B48C = false;
+bool DAT_00B0B48D = false;
+bool DAT_00B0B48E = false;
+bool DAT_00B0B48F = false;
+
+void * DAT_00B0B490 = NULL;
+void * DAT_00B0B494 = NULL;
+void * DAT_00B0B498 = NULL;
+void * DAT_00B0B49C = NULL;
+void * DAT_00B0B4A0 = NULL;
+void * DAT_00B0B4A4 = NULL;
+void * DAT_00B0B4A8 = NULL;
+void * DAT_00B0B4AC = NULL;
+void * DAT_00B0B4B0 = NULL;
+void * DAT_00B0B4B4 = NULL;
+void * DAT_00B0B4B8 = NULL;
+void * DAT_00B0B4BC = NULL;
+void * DAT_00B0B4C0 = NULL;
+void * DAT_00B0B4C4 = NULL;
+void * DAT_00B0B4C8 = NULL;
+
+bool DAT_00B0B4CC = false;
+bool DAT_00B0B4CD = false;
+bool DAT_00B0B4CE = false;
+bool DAT_00B0B4CF = false;
+bool DAT_00B0B4D0 = false;
+bool DAT_00B0B4D1 = false;
+bool DAT_00B0B4D2 = false;
+bool DAT_00B0B4D3 = false;
+bool DAT_00B0B4D4 = false;
+bool DAT_00B0B4D5 = false;
+bool DAT_00B0B4D6 = false;
+bool DAT_00B0B4D7 = false;
+bool DAT_00B0B4D8 = false;
+bool DAT_00B0B4D9 = false;
+bool DAT_00B0B4DA = false;
+
+int SidebarRepairX = 0;
+int SidebarRepairY = 0;
+int SidebarPowerOffsetX = 0;
+int SidebarFirstTabX = 0;
+int SidebarTabY = 0;
+int SidebarTabSpacing = 0;
+int SidebarCameoOriginX = 0;
+int SidebarCameoOriginY = 0;
+int SidebarCameoColumnWidth = 0;
+int SidebarCameoRowHeight = 0;
+int SidebarCameoAreaHeight = 0;
+int SidebarUpgradeX = 0;
+int SidebarScrollButtonY = 0;
+int SidebarWaypointOffsetX = 0;
+int SidebarScrollStep = 0;
+
+bool SidebarClass::IsToBlitSidebar = false;
+bool SidebarClass::IsToEraseSidebarMouse = false;
+
 // FUNCTION: GAMEMD 0x006A5000
 void SidebarClass::One_Time(void)
 {
@@ -198,14 +265,6 @@ void SidebarClass::Init_Clear(void)
 	unknown_53A0 = 0;
 	Activate(false);
 }
-
-int SidebarRepairY;
-int SidebarPowerOffsetX;
-int SidebarTabY;
-int SidebarTabSpacing;
-int SidebarCameoOriginY;
-int SidebarCameoColumnWidth;
-int SidebarCameoRowHeight;
 
 // FUNCTION: GAMEMD 0x006A5090
 void SidebarClass::FUN_006A5090(void)
@@ -243,10 +302,6 @@ void SidebarClass::FUN_006A5090(void)
 
 namespace Unsorted { }
 extern HouseClass * ObserverHouse;
-int SidebarRepairX;
-int SidebarFirstTabX;
-int SidebarCameoOriginX;
-int SidebarCameoAreaHeight;
 
 inline HouseClass * Nth_Valid_House(int n)
 {
@@ -317,10 +372,6 @@ Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
 extern Rect __fastcall FUN_0072AD90(void);
 extern const int SidebarWidth;
 extern const int DAT_007F5BFC;
-extern int SidebarUpgradeX;
-extern int SidebarScrollButtonY;
-extern int SidebarWaypointOffsetX;
-extern int SidebarScrollStep;
 
 // FUNCTION: GAMEMD 0x006A5130
 void SidebarClass::FUN_006A5130(bool full)
@@ -490,42 +541,6 @@ void SidebarClass::Init_IO(void)
 	}
 }
 
-void * DAT_00B0B490;
-bool DAT_00B0B4CC = false;
-void * DAT_00B0B494;
-bool DAT_00B0B4CD = false;
-void * DAT_00B0B498;
-bool DAT_00B0B4CE = false;
-void * DAT_00B0B49C;
-bool DAT_00B0B4CF = false;
-void * DAT_00B0B4A0;
-bool DAT_00B0B4D0 = false;
-void * DAT_00B0B4A4;
-bool DAT_00B0B4D1 = false;
-void * DAT_00B0B4A8;
-bool DAT_00B0B4D2 = false;
-void * DAT_00B0B4AC;
-bool DAT_00B0B4D3 = false;
-void * DAT_00B0B4B0;
-bool DAT_00B0B4D4 = false;
-void * DAT_00B0B4B4;
-bool DAT_00B0B4D5 = false;
-void * DAT_00B0B4B8;
-bool DAT_00B0B4D6 = false;
-void * DAT_00B0B4BC;
-bool DAT_00B0B4D7 = false;
-void * DAT_00B0B4C0;
-bool DAT_00B0B4D8 = false;
-void * DAT_00B0B4C4;
-bool DAT_00B0B4D9 = false;
-void * DAT_00B0B4C8;
-bool DAT_00B0B4DA = false;
-void * DAT_00B0B474;
-bool DAT_00B0B488 = false;
-bool DAT_00B0B489 = false;
-bool DAT_00B0B48A = false;
-bool DAT_00B0B48B = false;
-bool DAT_00B0B48F = false;
 extern ConvertClass * ObserverSidebarDrawer;
 
 PaletteClass * __fastcall FUN_0072F4A0(void);
@@ -598,14 +613,6 @@ void SidebarClass::Init_For_House(void)
 	DAT_00B0B4C4 = FileSystem::LoadWholeFileEx("RUSI.SHP", DAT_00B0B4D9);
 	DAT_00B0B4C8 = FileSystem::LoadWholeFileEx("YRII.SHP", DAT_00B0B4DA);
 }
-
-void * DAT_00B0B478;
-
-void * DAT_00B0B47C;
-void * DAT_00B0B480;
-bool DAT_00B0B48C = false;
-bool DAT_00B0B48D = false;
-bool DAT_00B0B48E = false;
 
 // FUNCTION: GAMEMD 0x006A5BF0
 void SidebarClass::DisposeOfArt(void)
@@ -1565,7 +1572,6 @@ void SidebarClass::StripClass::Flag_To_Redraw(void)
 
 unsigned short DAT_00B07BC4[66];
 
-int SidebarScrollStep;
 void __fastcall FUN_00734250(BuildingClass * building);
 
 // FUNCTION: GAMEMD 0x006A8B30
@@ -2712,11 +2718,6 @@ int SidebarClass::FUN_006ABD10(void)
 	return -1;
 }
 
-
-int SidebarUpgradeX;
-int SidebarScrollButtonY;
-int SidebarWaypointOffsetX;
-
 #include "bitfont.h"
 
 // FUNCTION: GAMEMD 0x006ABD30
@@ -2995,13 +2996,6 @@ void SidebarClass::StripClass::FUN_006AC740(int id, int frames)
 // SYNTHETIC: GAMEMD 0x006AC890
 // ??_EBuildType@StripClass@SidebarClass@@QAEPAXI@Z
 
-bool SidebarClass::IsToEraseSidebarMouse = false;
-
-ShapeSet const * SidebarClass::SidebarBottomShape = NULL;
-
-ShapeSet const * SidebarClass::SidebarMiddleShape = NULL;
-
 ShapeSet const * SidebarClass::SidebarShape = NULL;
 
 void const * FileSystem::DARKEN_SHP;
-void * FileSystem::GCLOCK2_SHP;
