@@ -19,6 +19,7 @@
 #include "draw.h"
 #include "dsaudio.h"
 #include "dsurface.h"
+#include "filesystem.h"
 #include "goptions.h"
 #include "houstype.h"
 #include "keyboard.h"
@@ -781,7 +782,7 @@ void ScoreClass::Animate_Cursor(int pos, int ypos)
 }
 
 // SYNTHETIC: GAMEMD 0x00690150 SYMBOL
-// _$E98
+// _$E101
 // FUNCTION: GAMEMD 0x00690160
 void ScoreClass::Call_Back_Delay(int time)
 {
@@ -937,8 +938,6 @@ ScoreFontClass::~ScoreFontClass(void)
 		}
 	}
 }
-
-#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x00690640
 void ScoreFontClass::Load_Sounds(void)
