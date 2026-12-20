@@ -87,8 +87,8 @@ const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 600, true},
 };
 
-int DAT_00B04D88;
-int DAT_00B04DD8;
+int RadarEventWriteIndex;
+int RadarEventRecallCursor;
 void Remember_Radar_Event_Cell(Cell const & cell);
 
 // SYNTHETIC: GAMEMD 0x0065F9B0 SYMBOL
@@ -103,7 +103,7 @@ Cell LastRadarEventCell(0,0);
 
 // SYNTHETIC: GAMEMD 0x0065FA60 SYMBOL
 // _$E119
-Cell DAT_00B04D48[8];
+Cell RadarEventCells[8];
 
 // FUNCTION: GAMEMD 0x0065FA70
 bool RadarEventClass::Create(RadarEventType event, Cell cell)
@@ -474,19 +474,19 @@ void Clear_Radar_Events(void)
 // FUNCTION: GAMEMD 0x00660B80
 void Remember_Radar_Event_Cell(Cell const & cell)
 {
-	DAT_00B04D88 = (DAT_00B04D88 + 1) % 8;
-	DAT_00B04D48[DAT_00B04D88] = cell;
-	DAT_00B04DD8 = DAT_00B04D88;
+	RadarEventWriteIndex = (RadarEventWriteIndex + 1) % 8;
+	RadarEventCells[RadarEventWriteIndex] = cell;
+	RadarEventRecallCursor = RadarEventWriteIndex;
 }
 
 // FUNCTION: GAMEMD 0x00660BB0
 Cell Recall_Radar_Event_Cell(void)
 {
-	if (DAT_00B04D88 == -1) {
+	if (RadarEventWriteIndex == -1) {
 		return(CELL_NONE);
 	}
-	DAT_00B04DD8 = DAT_00B04D88;
-	return(DAT_00B04D48[DAT_00B04D88]);
+	RadarEventRecallCursor = RadarEventWriteIndex;
+	return(RadarEventCells[RadarEventWriteIndex]);
 }
 
 // TEMPLATE: GAMEMD 0x00660C80
@@ -532,25 +532,25 @@ Cell Recall_Radar_Event_Cell(void)
 // FUNCTION: GAMEMD 0x00660BE0
 Cell Recall_Previous_Radar_Event_Cell(void)
 {
-	if (DAT_00B04D88 == -1) return CELL_NONE;
-	int previous = DAT_00B04DD8 - 1;
+	if (RadarEventWriteIndex == -1) return CELL_NONE;
+	int previous = RadarEventRecallCursor - 1;
 	if (previous < 0) previous += 8;
-	if (DAT_00B04D48[previous] == CELL_NONE) {
-		Cell result = DAT_00B04D48[DAT_00B04D88];
-		DAT_00B04DD8 = DAT_00B04D88;
+	if (RadarEventCells[previous] == CELL_NONE) {
+		Cell result = RadarEventCells[RadarEventWriteIndex];
+		RadarEventRecallCursor = RadarEventWriteIndex;
 		return result;
 	}
-	Cell result = DAT_00B04D48[previous];
-	DAT_00B04DD8 = previous;
+	Cell result = RadarEventCells[previous];
+	RadarEventRecallCursor = previous;
 	return result;
 }
 
 // FUNCTION: GAMEMD 0x00660C50
 void Reset_Radar_Event_Cells(void)
 {
-	DAT_00B04D88 = -1;
-	DAT_00B04DD8 = -1;
+	RadarEventWriteIndex = -1;
+	RadarEventRecallCursor = -1;
 	for (int i = 0; i < 8; i++) {
-		DAT_00B04D48[i] = CELL_NONE;
+		RadarEventCells[i] = CELL_NONE;
 	}
 }
