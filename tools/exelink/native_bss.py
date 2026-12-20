@@ -968,7 +968,7 @@ def stage(objects, objdir, out, placement):
 
 DIALOG_STARTS = "?GameDialogStartEntries@@3PAUGDNameEntry@@A"
 DIALOG_TEAMS = "?GameDialogTeamEntries@@3PAUGDLetterEntry@@A"
-DIALOG_COLORS = "?GameDialogColorEntries@@3PAUGDColorEntry@@A"
+DIALOG_COLORS = "?GameDialogColors@@3PAUGDColorEntry@@A"
 DIALOG_STRIDE = 12
 STORE_EAX = b"\xA3"
 STORE_IMMEDIATE = b"\xC7\x05"
