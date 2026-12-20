@@ -548,8 +548,8 @@ void SessionOptionsClass::Read(CCINIClass & ini, char const * section, int defau
 }
 
 #include "_rand.h"
-int ScenarioInputUnlockFrame;
-bool DAT_00B07788;
+int ScenarioInputUnlockFrame = 0;
+bool SessionPortSettingsRead;
 
 // FUNCTION: GAMEMD 0x006980C0
 void SessionClass::Read_MultiPlayer_Settings(void)
@@ -574,12 +574,12 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 
 	CCFileClass file("RA2MD.INI");
 
-	if (!DAT_00B07788) {
+	if (!SessionPortSettingsRead) {
 		PortBase = RA2MDINI.Get_Int("MultiPlayer", "PortBase", 0x4E2);
 		ForcePortBase = RA2MDINI.Get_Int("MultiPlayer", "ForcePortBase", 0);
 		FirewallHelper.Port =
 			RA2MDINI.Get_Int("MultiPlayer", "PortPool", NonCriticalRandomNumber(0, 0x8000) + 0x1000);
-		DAT_00B07788 = true;
+		SessionPortSettingsRead = true;
 		FirewallHelper.Read_Settings();
 	}
 	Session.SendDelay = RA2MDINI.Get_Bool("MultiPlayer", "SendDelay", false);

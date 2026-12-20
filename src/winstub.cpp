@@ -82,7 +82,8 @@ void Audio_Focus_Lose(void);
 void Audio_Focus_Regain(void);
 
 extern Mouse * MouseCursor;
-bool DAT_00B73560;
+bool _MouseCaptured = false;
+bool _MouseWheel = false;
 int DAT_00849E68 = 1;
 ThemeType OldTheme = THEME_NONE;
 
@@ -96,8 +97,8 @@ void Focus_Loss(void)
 	Pause_Ingame_Movie(true);
 	Audio_Focus_Lose();
 	if (MouseCursor) {
-		DAT_00B73560 = MouseCursor->Is_Captured();
-		DebugString("Focus_Loss(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
+		_MouseCaptured = MouseCursor->Is_Captured();
+		DebugString("Focus_Loss(): _MouseCaptured = %s\n", _MouseCaptured ? "true" : "false");
 		MouseCursor->Release_Mouse();
 	}
 }
@@ -108,8 +109,8 @@ void Focus_Restore(void)
 {
 	DebugString("Focus_Restore()\n");
 	Audio_Focus_Regain();
-	DebugString("Focus_Restore(): _MouseCaptured = %s\n", DAT_00B73560 ? "true" : "false");
-	if (MouseCursor && DAT_00B73560 == true && !Debug_Map) {
+	DebugString("Focus_Restore(): _MouseCaptured = %s\n", _MouseCaptured ? "true" : "false");
+	if (MouseCursor && _MouseCaptured == true && !Debug_Map) {
 		MouseCursor->Capture_Mouse();
 	}
 	if (!WindowedMode) {
@@ -157,9 +158,13 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #ifndef GET_WHEEL_DELTA_WPARAM
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
-bool _MouseWheel;
 extern bool DAT_00A8ED81;
-int IMEResult;
+namespace OwnerDraw {
+	int IMECompositionStringLength = 0;
+	int IMECompositionCursorPos = 0;
+	int IMEComposing = 0;
+}
+int IMEResult = 0;
 wchar_t IMEResultString[257];
 extern Mouse * MouseCursor;
 
@@ -388,9 +393,6 @@ extern "C" unsigned int __cdecl _mbsnccnt(const unsigned char * string, unsigned
 
 namespace OwnerDraw {
 	wchar_t IMECompositionString[257];
-	int IMECompositionStringLength;
-	int IMECompositionCursorPos;
-	int IMEComposing;
 	void CancelIMEComposition(void);
 	void UpdateIMECompositionString(void);
 }

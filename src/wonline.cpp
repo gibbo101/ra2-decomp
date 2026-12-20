@@ -16976,8 +16976,8 @@ inline HRESULT CDownloadEventSink::OnQueryResume(void)
 
 char g_GameServerHost[128];
 
-// VC6 emits these zero-initialized globals in declaration order. Keep
-// the forward declarations near their users to preserve code generation.
+// Lobby, channel and squad request state.
+
 int g_LadderPos = 0;
 int DAT_00B77D70 = 0;
 int g_LastChatListTime = 0;
@@ -17015,7 +17015,7 @@ int DAT_00B77E18 = 0;
 int DAT_00B77E1C = 0;
 int DAT_00B77E20 = 0;
 
-unsigned char DAT_00B77E24[2] = { 0 };  // Inferred storage with no known references.
+unsigned char DAT_00B77E24[2] = { 0 };  // No code references this storage.
 
 bool g_StartGameRunning = false;
 bool g_StartGameReceived = false;

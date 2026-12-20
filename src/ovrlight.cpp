@@ -113,7 +113,7 @@ void SpotLightClass::One_Time(void)
 {
 	int i;
 	int j;
-	static bool _one_time = false;
+	static bool _one_time;
 	if (!_one_time) {
 		for (i = 0; i < 64; i++) {
 			if (SpotLightSurfaces[i] == 0) SpotLightSurfaces[i] = new BSurface(256,128,1);

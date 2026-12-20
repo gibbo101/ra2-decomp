@@ -228,17 +228,17 @@ void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 namespace Game { extern bool bVideoBackBuffer; }
 extern int AudioAllowed;
-extern ShapeSet const * DAT_00B0BCF0;
-extern bool DAT_00B0BCF4;
+extern ShapeSet const * StartupMouseShapes;
+extern bool HasAllocatedMouseCursorShapes;
 
 static bool Bootstrap(void);
 static void Init_Mouse(void)
 {
-	DAT_00B0BCF0 = Load_Mouse_Shapes(DAT_00B0BCF4);
-	if (DAT_00B0BCF0 != NULL) {
+	StartupMouseShapes = Load_Mouse_Shapes(HasAllocatedMouseCursorShapes);
+	if (StartupMouseShapes != NULL) {
 		MouseCursor->Hide_Mouse();
 		Point2D point = Point2D(0, 0);
-		MouseCursor->Set_Cursor(point, DAT_00B0BCF0, 0);
+		MouseCursor->Set_Cursor(point, StartupMouseShapes, 0);
 	}
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Call_Back();
@@ -2479,8 +2479,6 @@ bool Init_Bulk_Data(void)
 	return(Init_One_Time_Systems());
 }
 
-extern int DAT_00A8EC90;
-
 // FUNCTION: GAMEMD 0x005318C0
 bool Save_Recording_Values(CCFileClass & file)
 {
@@ -2489,7 +2487,7 @@ bool Save_Recording_Values(CCFileClass & file)
 	file.Write(&Seed, sizeof(Seed));
 	file.Write(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Write(Scen->ScenarioName, sizeof(Scen->ScenarioName));
-	file.Write(&DAT_00A8EC90, sizeof(DAT_00A8EC90));
+	file.Write(&Whom, sizeof(Whom));
 	file.Write(&Special, 4);
 	file.Write(&Options, sizeof(OptionsClass));
 	return(true);
@@ -2502,7 +2500,7 @@ bool Load_Recording_Values(CCFileClass & file)
 	file.Read(&Seed, sizeof(Seed));
 	file.Read(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Read(Scen->ScenarioName, sizeof(Scen->ScenarioName));
-	file.Read(&DAT_00A8EC90, sizeof(DAT_00A8EC90));
+	file.Read(&Whom, sizeof(Whom));
 	file.Read(&Special, 4);
 	file.Read(&Options, sizeof(OptionsClass));
 	DebugString("Loaded recording values for scenario : %s\n", Scen->ScenarioName);
@@ -4547,8 +4545,8 @@ void Delete_All_Objects(void)
 		delete Scripts[0];
 	}
 	Process_Deferred_Deletion();
-	while (RadSites.Count()) {
-		delete RadSites[0];
+	while (TrackedRadSites.Count()) {
+		delete TrackedRadSites[0];
 	}
 	Process_Deferred_Deletion();
 	while (LightSources.Count()) {
@@ -4579,8 +4577,8 @@ void Delete_All_Objects(void)
 		delete Airstrikes[0];
 	}
 	Process_Deferred_Deletion();
-	while (SpawnManagers.Count()) {
-		delete SpawnManagers[0];
+	while (SpawnManagerList.Count()) {
+		delete SpawnManagerList[0];
 	}
 	Process_Deferred_Deletion();
 	while (Bombs.Count()) {

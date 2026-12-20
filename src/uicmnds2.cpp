@@ -38,6 +38,19 @@ class StringTable
 		static void Unload(void);
 };
 
+int StringTable::MaxLabelLen = 0;
+int DAT_00B1CF60 = 0;
+char * StringTable::FileName = NULL;
+int StringTable::LabelCount = 0;
+int StringTable::ValueCount = 0;
+CSFLabel * StringTable::Labels = NULL;
+wchar_t ** StringTable::Values = NULL;
+char ** StringTable::ExtraValues = NULL;
+int StringTable::IsLoaded = 0;
+int DAT_00B1CF84 = 0;
+CSFString * StringTable::LastLoadedString = NULL;
+void * DAT_00B1CF8C = NULL;
+
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 
@@ -178,14 +191,12 @@ int __fastcall StringTable::LoadFile(char const * filename)
 	return 1;
 }
 
-void * DAT_00B1CF8C;
-
-// Two narrow buffers and one double-length wide buffer.
+// Three narrow buffers and one double-length wide buffer.
 // Only the first and last are referenced.
-char DAT_00B1BF38[0x1000];
-char DAT_00B11EA0[0x1000];
-char DAT_00B12EA8[0x1000];
-wchar_t DAT_00B17F24[0x1000 * 2];
+char ReadBuffer[0x1000];
+char UnusedTextBuffer1[0x1000];
+char UnusedTextBuffer2[0x1000];
+wchar_t WideTextBuffer[0x1000 * 2];
 
 static void Decode_String(wchar_t *string)
 {
@@ -217,10 +228,10 @@ int __fastcall StringTable::ReadFile(char const *name)
 		file.Read(&count, 4);
 		file.Read(&length, 4);
 		if (length != 0) {
-			file.Read(DAT_00B1BF38, length);
+			file.Read(ReadBuffer, length);
 		}
-		DAT_00B1BF38[length] = 0;
-		strcpy(Labels[label].Name, DAT_00B1BF38);
+		ReadBuffer[length] = 0;
+		strcpy(Labels[label].Name, ReadBuffer);
 		if (length > MaxLabelLen) {
 			MaxLabelLen = length;
 		}
@@ -233,15 +244,15 @@ int __fastcall StringTable::ReadFile(char const *name)
 			}
 			file.Read(&length, 4);
 			if (length != 0) {
-				file.Read(DAT_00B17F24, length * 2);
+				file.Read(WideTextBuffer, length * 2);
 			}
-			DAT_00B17F24[length] = 0;
-			Decode_String(DAT_00B17F24);
+			WideTextBuffer[length] = 0;
+			Decode_String(WideTextBuffer);
 			{
-				wchar_t *in = DAT_00B17F24;
+				wchar_t *in = WideTextBuffer;
 				wchar_t previous = 0;
 				int line_start = 1;
-				wchar_t *out = DAT_00B17F24;
+				wchar_t *out = WideTextBuffer;
 				for (wchar_t c = *in++; c != 0; c = *in++) {
 					if (c == ' ') {
 						if (previous == c || line_start) {
@@ -266,17 +277,17 @@ int __fastcall StringTable::ReadFile(char const *name)
 				}
 				*out = 0;
 			}
-			Values[string_index + index] = (wchar_t *)::operator new((wcslen(DAT_00B17F24) + 1) * sizeof(wchar_t));
-			wcscpy(Values[string_index + index], DAT_00B17F24);
+			Values[string_index + index] = (wchar_t *)::operator new((wcslen(WideTextBuffer) + 1) * sizeof(wchar_t));
+			wcscpy(Values[string_index + index], WideTextBuffer);
 			if (id == CSF_EXVALUE_SIGNATURE) {
 				file.Read(&length, 4);
 				if (length != 0) {
-					file.Read(DAT_00B1BF38, length);
+					file.Read(ReadBuffer, length);
 				}
-				DAT_00B1BF38[length] = 0;
+				ReadBuffer[length] = 0;
 				if (length != 0) {
 					ExtraValues[string_index + index] = (char *)::operator new(length + 1);
-					strcpy(ExtraValues[string_index + index], DAT_00B1BF38);
+					strcpy(ExtraValues[string_index + index], ReadBuffer);
 				}
 			}
 		}
@@ -373,9 +384,6 @@ int Is_Language_English(void)
 	return stricmp(letter, "e") == 0;
 }
 
-int DAT_00B1CF84;
-int DAT_00B1CF60;
-
 // FUNCTION: GAMEMD 0x00734F50
 void __fastcall FUN_00734F50(int value)
 {
@@ -448,10 +456,10 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int max)
 	*dest = 0;
 }
 
-char DAT_00B0FE94[8][0x400];
-wchar_t DAT_00B13F24[8][0x400];
-int DAT_00B1CF90;
-int DAT_00B1CF94;
+char WideToNarrowTextBuffers[8][0x400];
+wchar_t NarrowToWideTextBuffers[8][0x400];
+int DAT_00B1CF90 = 0;
+int DAT_00B1CF94 = 0;
 
 // FUNCTION: GAMEMD 0x007350C0
 char * __fastcall FUN_007350C0(wchar_t const * text)
@@ -459,7 +467,7 @@ char * __fastcall FUN_007350C0(wchar_t const * text)
 	if (!text) {
 		return NULL;
 	}
-	char * buffer = DAT_00B0FE94[DAT_00B1CF90];
+	char * buffer = WideToNarrowTextBuffers[DAT_00B1CF90];
 	WideToCharString(buffer, text, 0x400);
 	buffer[0x3FF] = 0;
 	DAT_00B1CF90 = (DAT_00B1CF90 + 1) & 7;
@@ -472,7 +480,7 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 	if (!text) {
 		return NULL;
 	}
-	wchar_t * buffer = DAT_00B13F24[DAT_00B1CF94];
+	wchar_t * buffer = NarrowToWideTextBuffers[DAT_00B1CF94];
 	FUN_00735060(buffer, text, 0x400);
 	buffer[0x3FF] = 0;
 	DAT_00B1CF94 = (DAT_00B1CF94 + 1) & 7;
@@ -480,12 +488,3 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 }
 
 CSFLanguages StringTable::Language = CSF_UNKNOWN;
-int StringTable::MaxLabelLen;
-char * StringTable::FileName;
-int StringTable::LabelCount;
-int StringTable::ValueCount;
-CSFLabel * StringTable::Labels;
-wchar_t ** StringTable::Values;
-char ** StringTable::ExtraValues;
-int StringTable::IsLoaded;
-CSFString * StringTable::LastLoadedString;

@@ -529,7 +529,7 @@ void VQAClass::Play_VQA_Frame(int frame_number)
 // FUNCTION: GAMEMD 0x00759C30
 bool VQAClass::Advance_Frame(bool & finished)
 {
-	static bool _state = false;
+	static bool _state;
 	finished = false;
 
 	if (!IsAdvanceReady) {

@@ -75,7 +75,15 @@ extern bool AllowVoice;
 #include "stringtable.h"
 
 typedef DynamicVectorClass<TechnoClass *> TechnoList;
-TechnoList * DAT_00B0FE6C;
+bool DAT_00B0FE58 = false;
+BuildingClass * DAT_00B0FE5C = NULL;
+BuildingClass * DAT_00B0FE60 = NULL;
+bool DAT_00B0FE64 = false;
+namespace Unsorted { bool TypeSelecting = false; }
+unsigned TypeSelectKeyTime = 0;
+TechnoList * DAT_00B0FE6C = NULL;
+int DAT_00B0FE70 = 0;
+
 extern HouseClass * PlayerPtr;
 extern QueueClass<EventClass, 128> OutList;
 
@@ -546,9 +554,7 @@ void __fastcall Command_Planning_Mode_Off(bool flag)
 	}
 }
 
-bool DAT_00B0FE58;
-bool DAT_00B0FE64;
-namespace Unsorted { int NavCycleMode; }
+namespace Unsorted { int NavCycleMode = 0; }
 
 // FUNCTION: GAMEMD 0x00731A90
 bool FUN_00731A90(void)
@@ -669,8 +675,6 @@ wchar_t * __fastcall FUN_00731D10(wchar_t * buffer)
 	return wcscpy(buffer, StringTable::LoadString("MSG:SelAcrossScreen", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x3f5));
 }
 
-
-extern bool DAT_00B0FE64;
 unsigned char __fastcall Is_Techno(ObjectClass * object);
 bool __fastcall Is_Owned_Active(TechnoClass * techno, int unused);
 bool __fastcall Is_Selectable_Combatant(TechnoClass * techno, int unused);
@@ -945,8 +949,6 @@ bool __fastcall Is_Player_Alive_Unit_Of(TechnoClass * techno, char const * name)
 	return techno && techno->IsActive && Player_Owned(techno) && techno->Is_Type_Named(name);
 }
 
-namespace Unsorted { bool TypeSelecting; }
-unsigned TypeSelectKeyTime;
 void __fastcall FUN_00732950(void);
 
 typedef DynamicVectorClass<char const *> NameList;
@@ -1303,8 +1305,7 @@ int __fastcall FUN_00733990(int value)
 	return value == 1 ? 2 : 0;
 }
 
-int DAT_00B0FE70;
-char DAT_00B0FD70[100];
+char LastTypeID[100];
 char * __fastcall Pick_Type_By_Cost(TechnoList * items, char const * preferred, int limit, int * best);
 int __fastcall FUN_00733C60(TechnoClass * techno, char const * name);
 
@@ -1320,7 +1321,7 @@ void __fastcall FUN_007339B0(bool redraw)
 		FUN_006DA740(TacticalMap);
 		type = Pick_Type_By_Cost(DAT_00B0FE6C, NULL, INT_MAX, &cost);
 	} else {
-		type = Pick_Type_By_Cost(DAT_00B0FE6C, DAT_00B0FD70, DAT_00B0FE70, &cost);
+		type = Pick_Type_By_Cost(DAT_00B0FE6C, LastTypeID, DAT_00B0FE70, &cost);
 		if (redraw) FUN_006DA740(TacticalMap);
 	}
 	TechnoList * list = DAT_00B0FE6C;
@@ -1340,7 +1341,7 @@ void __fastcall FUN_007339B0(bool redraw)
 	FUN_00731D90(text, name);
 	FUN_00730A90(text, 240);
 	DAT_00B0FE70 = cost;
-	strcpy(DAT_00B0FD70, type);
+	strcpy(LastTypeID, type);
 	if (type) delete [] type;
 	int remaining = all->Count();
 	Unsorted::NavCycleMode = 0;
@@ -1465,9 +1466,6 @@ void FUN_00734210(void)
 	LastRadarEventRecallTime = timeGetTime() - 0x641;
 	LastCheerFrame = -100;
 }
-
-BuildingClass * DAT_00B0FE5C;
-BuildingClass * DAT_00B0FE60;
 
 // FUNCTION: GAMEMD 0x00734250
 void __fastcall FUN_00734250(BuildingClass * building)

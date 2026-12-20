@@ -17,20 +17,13 @@
 #include "swap.h"
 #include <math.h>
 
-LPDIRECTDRAWCLIPPER DSurface::Clipper;
-
 // SYNTHETIC: GAMEMD 0x004BA390 SYMBOL
 // _$E2
 
 extern LPDIRECTDRAW DirectDrawObject;
-namespace Game { bool bDirect3DIsUseable; }
 extern bool WindowedMode;
 extern bool GameInFocus;
 namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
-LPDIRECTDRAW2 DAT_008A0E00;
-LPDIRECT3D2 DAT_008A0DF4;
-LPDIRECT3DDEVICE2 DAT_008A0DF8;
-LPDIRECT3DVIEWPORT2 DAT_008A0DFC;
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
 EXTERN_C const GUID IID_IDirect3D2;
@@ -38,10 +31,6 @@ EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 #include "texture3d.h"
 
-Texture3D * DAT_008A0E04;
-Texture3D * DAT_008A0E08;
-Texture3D * DAT_008A0E0C;
-Texture3DCache * DAT_008A0E10;
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
 void __cdecl DebugString(const char * string, ...);
@@ -56,6 +45,21 @@ int DSurface::GreenLeft = 0;
 unsigned short DSurface::HalfbrightMask = 0;
 unsigned short DSurface::QuarterbrightMask = 0;
 unsigned short DSurface::EighthbrightMask = 0;
+DDPIXELFORMAT DSurface::PixelFormat;
+bool DSurface::AllowStretchBlits = false;
+
+LPDIRECTDRAWCLIPPER DSurface::Clipper = NULL;
+LPDIRECT3D2 DAT_008A0DF4 = NULL;
+LPDIRECT3DDEVICE2 DAT_008A0DF8 = NULL;
+LPDIRECT3DVIEWPORT2 DAT_008A0DFC = NULL;
+LPDIRECTDRAW2 DAT_008A0E00 = NULL;
+Texture3D * DAT_008A0E04 = NULL;
+Texture3D * DAT_008A0E08 = NULL;
+Texture3D * DAT_008A0E0C = NULL;
+Texture3DCache * DAT_008A0E10 = NULL;
+
+bool DirectDrawWrap::DoSmth = false;
+namespace Game { bool bDirect3DIsUseable = false; }
 
 // SYNTHETIC: GAMEMD 0x004BA3B0 SYMBOL
 // _$E5
@@ -3142,10 +3146,5 @@ void FUN_004C19B0(void)
 
 int DSurface::PrimaryColorMode = -1;
 bool DSurface::AllowHWFill = true;
-bool DSurface::AllowStretchBlits;
-DDPIXELFORMAT DSurface::PixelFormat;
-
 
 bool DSurface::OverlappedVideoBlits = true;
-
-bool DirectDrawWrap::DoSmth;

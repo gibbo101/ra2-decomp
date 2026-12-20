@@ -5,54 +5,45 @@
 
 #include "always.h"
 #include "_vanim.h"
+#include "geometry.h"
 #include "vanim.h"
 #include "vector.h"
-#include "geometry.h"
 
-class CCToolTip;
-CCToolTip * ToolTips;
-
-// SYNTHETIC: GAMEMD 0x0040EC10 SYMBOL
-// _$E2
 // SYNTHETIC: GAMEMD 0x0040EC30 SYMBOL
-// _$E5
+// _$E2
 // SYNTHETIC: GAMEMD 0x0040EC60 SYMBOL
-// _$E8
+// _$E5
 // SYNTHETIC: GAMEMD 0x0040EC80 SYMBOL
-// _$E11
+// _$E8
 // SYNTHETIC: GAMEMD 0x0040ECA0 SYMBOL
-// _$E14
+// _$E11
 // SYNTHETIC: GAMEMD 0x0040ECC0 SYMBOL
-// _$E17
+// _$E14
 // SYNTHETIC: GAMEMD 0x0040ECE0 SYMBOL
-// _$E20
+// _$E17
 // SYNTHETIC: GAMEMD 0x0040ED00 SYMBOL
-// _$E23
+// _$E20
 // SYNTHETIC: GAMEMD 0x0040ED40 SYMBOL
-// _$E26
+// _$E23
 // SYNTHETIC: GAMEMD 0x0040ED70 SYMBOL
-// _$E29
+// _$E26
 // SYNTHETIC: GAMEMD 0x0040EDA0 SYMBOL
-// _$E32
+// _$E29
 // SYNTHETIC: GAMEMD 0x0040EDD0 SYMBOL
-// _$E35
+// _$E32
 // SYNTHETIC: GAMEMD 0x0040EDE0 SYMBOL
-// _$E38
-
+// _$E35
 // SYNTHETIC: GAMEMD 0x0040EE00 SYMBOL
-// _$E41
-
-const Rect SecondRectNone(0, 0, 0, 0);
-
+// _$E38
 // SYNTHETIC: GAMEMD 0x0040EE20 SYMBOL
-// _$E44
+// _$E41
 
 DynamicVectorClass<VoxelAnimClass *> VoxelAnims;
 
 // SYNTHETIC: GAMEMD 0x0040EE40 SYMBOL
-// _$E49
+// _$E46
 // SYNTHETIC: GAMEMD 0x0040EE80 SYMBOL
-// _$E47
+// _$E44
 
 // TEMPLATE: GAMEMD 0x0040EEC0
 // ?Clear@?$DynamicVectorClass@PAVVoxelAnimClass@@@@UAEXXZ
