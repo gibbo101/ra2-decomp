@@ -4545,8 +4545,8 @@ void Delete_All_Objects(void)
 		delete Scripts[0];
 	}
 	Process_Deferred_Deletion();
-	while (RadSites.Count()) {
-		delete RadSites[0];
+	while (TrackedRadSites.Count()) {
+		delete TrackedRadSites[0];
 	}
 	Process_Deferred_Deletion();
 	while (LightSources.Count()) {

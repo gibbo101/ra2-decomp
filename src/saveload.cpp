@@ -644,7 +644,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, RadSites);
+	res = Save_Vector(stream, TrackedRadSites);
 	if (FAILED(res)) {
 		return(false);
 	}
