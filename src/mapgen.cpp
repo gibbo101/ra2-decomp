@@ -143,16 +143,16 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 extern int FUN_00734FD0(void);
-int DAT_00ABED0C;
-int DAT_00ABDFD0;
-int DAT_00ABDFD4;
-int DAT_00ABEC90;
-int DAT_00ABECD0;
-Cell DAT_00ABE304[8];
-Point2D DAT_00ABE328[8];
+int StartCellCount;
+int StartPointYMin;
+int StartPointXMin;
+int StartingPositionWidth;
+int StartingPositionHeight;
+Cell StartingPointCells[8];
+Point2D StartLocations[8];
 
-extern int DAT_00ABED40[];
-extern int DAT_00ABED18[];
+extern int MapSeedCitiesMin[];
+extern int MapSeedAccessibilityMin[];
 static float const _waterfall_chance = 0.25f;
 
 namespace MapSize {
@@ -207,31 +207,31 @@ extern bool Debug_Map;
 // FUNCTION: GAMEMD 0x0058B7D0
 int FUN_0058B7D0(void)
 {
-	return DAT_00ABED0C;
+	return StartCellCount;
 }
 
 // FUNCTION: GAMEMD 0x0058B7E0
 int FUN_0058B7E0(void)
 {
-	return DAT_00ABDFD4;
+	return StartPointXMin;
 }
 
 // FUNCTION: GAMEMD 0x0058B7F0
 int FUN_0058B7F0(void)
 {
-	return DAT_00ABDFD0;
+	return StartPointYMin;
 }
 
 // FUNCTION: GAMEMD 0x0058B800
 int FUN_0058B800(void)
 {
-	return DAT_00ABEC90;
+	return StartingPositionWidth;
 }
 
 // FUNCTION: GAMEMD 0x0058B810
 int FUN_0058B810(void)
 {
-	return DAT_00ABECD0;
+	return StartingPositionHeight;
 }
 
 Point2D FUN_0058BB00(int index);
@@ -240,7 +240,7 @@ void FUN_0058BB30(void);
 // FUNCTION: GAMEMD 0x0058B820
 void FUN_0058B820(void)
 {
-	DAT_00ABED0C = 0;
+	StartCellCount = 0;
 	if (Scen == NULL || TacticalMap == NULL) {
 		return;
 	}
@@ -252,9 +252,9 @@ void FUN_0058B820(void)
 		int x;
 		int y;
 		TacticalMap->Lepton_To_Map_Pixel(cell->Center_Coord().X, cell->Center_Coord().Y, x, y);
-		DAT_00ABE304[DAT_00ABED0C] = Scen->Get_Waypoint_Cell(i);
-		DAT_00ABE328[DAT_00ABED0C] = Point2D(x / 60, y / 30);
-		DAT_00ABED0C++;
+		StartingPointCells[StartCellCount] = Scen->Get_Waypoint_Cell(i);
+		StartLocations[StartCellCount] = Point2D(x / 60, y / 30);
+		StartCellCount++;
 	}
 
 	Map.Reset_Iterator();
@@ -276,10 +276,10 @@ void FUN_0058B820(void)
 			if (py > maxy) maxy = py;
 		}
 	}
-	DAT_00ABDFD0 = miny;
-	DAT_00ABDFD4 = minx;
-	DAT_00ABEC90 = maxx - minx;
-	DAT_00ABECD0 = maxy - miny;
+	StartPointYMin = miny;
+	StartPointXMin = minx;
+	StartingPositionWidth = maxx - minx;
+	StartingPositionHeight = maxy - miny;
 
 	FUN_0058BB30();
 }
@@ -287,8 +287,8 @@ void FUN_0058B820(void)
 // FUNCTION: GAMEMD 0x0058BB00
 Point2D FUN_0058BB00(int index)
 {
-	if (index >= 0 && index < DAT_00ABED0C) {
-		return DAT_00ABE328[index];
+	if (index >= 0 && index < StartCellCount) {
+		return StartLocations[index];
 	}
 	return Point2D(0, 0);
 }
@@ -297,22 +297,22 @@ Point2D FUN_0058BB00(int index)
 void FUN_0058BB30(void)
 {
 	if (Scen != NULL) {
-		Scen->NumberStartingPoints = DAT_00ABED0C;
+		Scen->NumberStartingPoints = StartCellCount;
 		for (int j = 0; j < Scen->NumberStartingPoints; j++) {
 			Scen->StartingPoints[j] = FUN_0058BB00(j);
-			Scen->HouseHomeCells[j] = DAT_00ABE304[j];
+			Scen->HouseHomeCells[j] = StartingPointCells[j];
 		}
-		Scen->StartX = DAT_00ABDFD4;
-		Scen->StartY = DAT_00ABDFD0;
-		Scen->Width = DAT_00ABEC90;
-		Scen->Height = DAT_00ABECD0;
+		Scen->StartX = StartPointXMin;
+		Scen->StartY = StartPointYMin;
+		Scen->Width = StartingPositionWidth;
+		Scen->Height = StartingPositionHeight;
 	}
 }
 
 // FUNCTION: GAMEMD 0x0058BC20
 void FUN_0058BC20(void)
 {
-	DAT_00ABED0C = 0;
+	StartCellCount = 0;
 }
 
 DynamicVectorClass<MapRegionClass *> MapRegionClass::MapRegions;
@@ -3275,33 +3275,33 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						DAT_0082B030 = true;
 					}
 					RandomMapGen.SeedData.Get_Settings(window);
-					DAT_00ABED0C = 0;
+					StartCellCount = 0;
 					int i;
 					for (i = 0; i < FACING_COUNT; i++) {
-						DAT_00ABE304[i] = CELL_NONE;
-						DAT_00ABE328[i] = Point2D(0, 0);
+						StartingPointCells[i] = CELL_NONE;
+						StartLocations[i] = Point2D(0, 0);
 					}
-					DAT_00ABDFD4 = 0;
-					DAT_00ABDFD0 = 0;
-					DAT_00ABEC90 = 0;
-					DAT_00ABECD0 = 0;
+					StartPointXMin = 0;
+					StartPointYMin = 0;
+					StartingPositionWidth = 0;
+					StartingPositionHeight = 0;
 					if (Scen != NULL) {
-						Scen->NumberStartingPoints = DAT_00ABED0C;
+						Scen->NumberStartingPoints = StartCellCount;
 						for (i = 0; i < Scen->NumberStartingPoints; i++) {
 							Point2D point;
-							if (i >= 0 && i < DAT_00ABED0C) {
-								point = DAT_00ABE328[i];
+							if (i >= 0 && i < StartCellCount) {
+								point = StartLocations[i];
 							} else {
 								point.X = 0;
 								point.Y = 0;
 							}
 							Scen->StartingPoints[i] = point;
-							Scen->HouseHomeCells[i] = DAT_00ABE304[i];
+							Scen->HouseHomeCells[i] = StartingPointCells[i];
 						}
-						Scen->StartX = DAT_00ABDFD4;
-						Scen->StartY = DAT_00ABDFD0;
-						Scen->Width = DAT_00ABEC90;
-						Scen->Height = DAT_00ABECD0;
+						Scen->StartX = StartPointXMin;
+						Scen->StartY = StartPointYMin;
+						Scen->Width = StartingPositionWidth;
+						Scen->Height = StartingPositionHeight;
 					}
 					EnableWindow(GetDlgItem(window, 0x405), false);
 					EnableWindow(GetDlgItem(window, 0x3EA), false);
@@ -3548,7 +3548,7 @@ done:
 // FUNCTION: GAMEMD 0x00596E50
 void MapSeedClass::Set_Settings(HWND dialog)
 {
-	static char seed_text[24];
+	static char seed_number[24];
 	HWND handle;
 	LRESULT item;
 	int i;
@@ -3611,8 +3611,8 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
 	handle = GetDlgItem(dialog, 0x3FB);
-	sprintf(seed_text, "%d", Seed);
-	SendMessageA(handle, 0x4B4, 0, (LPARAM)seed_text);
+	sprintf(seed_number, "%d", Seed);
+	SendMessageA(handle, 0x4B4, 0, (LPARAM)seed_number);
 
 	handle = GetDlgItem(dialog, 0x3EB);
 	int players = NumPlayers;
@@ -3626,8 +3626,8 @@ void MapSeedClass::Randomize(int map_type)
 {
 	WaterAmount = Sim_Random_Pick(DAT_0082B0A8[map_type], DAT_0082B0BC[map_type]);
 	Hills = Sim_Random_Pick(DAT_0082B10C[map_type], DAT_0082B120[map_type]);
-	Cities = Sim_Random_Pick(DAT_00ABED40[map_type], DAT_0082B0F8[map_type]);
-	Accessibility = Sim_Random_Pick(DAT_00ABED18[map_type], DAT_0082B0D0[map_type]);
+	Cities = Sim_Random_Pick(MapSeedCitiesMin[map_type], DAT_0082B0F8[map_type]);
+	Accessibility = Sim_Random_Pick(MapSeedAccessibilityMin[map_type], DAT_0082B0D0[map_type]);
 	Cliffs = Sim_Random_Pick(DAT_0082B080[map_type], DAT_0082B094[map_type]);
 	Tiberium = Resources * 20;
 	TiberiumLayout = Sim_Random_Pick(0, 100);
@@ -9190,6 +9190,6 @@ void Init_Dirt_Roads(void)
 // SYNTHETIC: GAMEMD 0x005AC290
 // ??_GMapRegionClass@@QAEPAXI@Z
 
-int DAT_00ABED18[5] = {0, 0, 0, 0, 0};
+int MapSeedAccessibilityMin[5];
 
-int DAT_00ABED40[5] = {0, 0, 0, 0, 0};
+int MapSeedCitiesMin[5] = {0, 0, 0, 0, 0};

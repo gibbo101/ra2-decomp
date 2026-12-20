@@ -629,7 +629,7 @@ address,name,source
 0x008A0208,DiskLasers,names.csv
 0x00A8ED9C,UserInputLocked,names.csv
 0x00ABC5F8,KamikazeInstance,names.csv
-0x00ABC9BC,LoadProgressMgr::Instance,names.csv
+0x00ABC9BC,LoadProgressMgr::CurrentManager,names.csv
 0x00ABCB78,LineTrailArray,names.csv
 0x00ABDC50,InvalidCell,names.csv
 0x00AC4910,Parasites,names.csv
@@ -638,3 +638,4 @@ address,name,source
 0x00B0B880,SpawnManagers,names.csv
 0x00B0CD48,ZPixelsPerLepton,names.csv
 0x00B0EC60,Temporals,names.csv
+0x00B1CF98,UnitClass::Draw_It::ore_gather_shape,names.csv

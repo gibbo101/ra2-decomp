@@ -53,8 +53,8 @@ VQHandle * CurrentVQ;
 // SYNTHETIC: GAMEMD 0x005BF7B0 SYMBOL
 // _$E45
 
-int MovieInt1 = 0;
-MovieHandle * CurrentMovieHandle;
+int MovieConfigFlag2;
+MovieHandle * ActiveMovieHandle;
 namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie(void); }
 
 extern int FUN_00407000(void);
@@ -162,7 +162,7 @@ VQHandle * Movie_Create(char const * name, Surface * surface, Rect rect1, Rect r
 			flags |= VQACF_PLAY_FROM_MIXFILE;
 		}
 
-		if (MovieInt1 == 1) {
+		if (MovieConfigFlag2 == 1) {
 			flags |= VQACF_2;
 		}
 
@@ -408,9 +408,9 @@ void VQMovieHandle::Pause(bool pause)
 // FUNCTION: GAMEMD 0x005C02C0
 void VQMovieHandle::Stop(void)
 {
-	CurrentMovieHandle = this;
+	ActiveMovieHandle = this;
 	Movie_Play(Player, true, THEME_NONE, false);
-	CurrentMovieHandle = NULL;
+	ActiveMovieHandle = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005C02E0
@@ -495,9 +495,9 @@ void BinkMovieHandle::Pause(bool pause)
 // FUNCTION: GAMEMD 0x005C0550
 void BinkMovieHandle::Stop(void)
 {
-	CurrentMovieHandle = this;
+	ActiveMovieHandle = this;
 	((BinkHandle *)Player)->FUN_00432C70();
-	CurrentMovieHandle = NULL;
+	ActiveMovieHandle = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005C0570
@@ -626,14 +626,14 @@ MovieHandle * __fastcall OwnerDraw_InitMovieHandle(char const * name, Surface * 
 // FUNCTION: GAMEMD 0x005C0980
 bool __fastcall Game::IsMoviePlaying(void)
 {
-	return(CurrentVQ != NULL || CurrentMovieHandle != NULL);
+	return(CurrentVQ != NULL || ActiveMovieHandle != NULL);
 }
 
 // FUNCTION: GAMEMD 0x005C09A0
 void __fastcall Game::BlitMovie(void)
 {
-	if (CurrentMovieHandle != NULL) {
-		CurrentMovieHandle->Blit();
+	if (ActiveMovieHandle != NULL) {
+		ActiveMovieHandle->Blit();
 	}
 }
 

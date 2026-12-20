@@ -33,7 +33,7 @@ class LoadProgressMgr : public INoticeSink
 		void Load_Mixes(void);
 		void Draw(void);
 
-		static LoadProgressMgr * Instance;
+		static LoadProgressMgr * CurrentManager;
 
 		MixFileClass * LoadMix;
 		MixFileClass * LoadMDMix;

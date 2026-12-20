@@ -65,4 +65,4 @@
 
 MouseClass Map;
 
-IGameMapPtr GameMap;
+IGameMapPtr GameMapInterfacePtr;
