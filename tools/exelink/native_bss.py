@@ -217,7 +217,7 @@ GEOMETRY_SLOTS = (
 
 
 # Separate the object widths from the trailing alignment counted in placement.
-GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12, _SecondRectNone=16)
+GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12)
 GEOMETRY_PADDED = {"_CELL_NONE", "_COORD_NONE", "_CELL_CENTER_COORD"}
 
 
@@ -743,12 +743,6 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     expected = [n for n, _ in (GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT)]
     if (reserved or starts is None) and geometry != expected:
         return None
-    # _vanim defines a second empty Rect at the usual position after RAD_90.
-    # Its header rectangle leads the block. Check both widths in the packer.
-    if "_SecondRectNone" in geometry:
-        if slots[0][2] != "_RECT_NONE":
-            return None
-        expected = ["_RECT_NONE", "_RAD_90", "_SecondRectNone", *expected[2:]]
     if len(geometry) == len(slots) and (not literal_tail or len(geometry) == 1):
         return None
     if not geometry:

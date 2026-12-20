@@ -758,27 +758,23 @@ class NativeBSSTests(unittest.TestCase):
                 self.assertIsNone(compiled_extent(bad, rows, starts, begin))
             self.assertIsNone(compiled_extent(raw, rows, starts + [boundary], begin))
 
-    def test_second_empty_rectangle_must_fill_the_normal_geometry_slot(self):
-        from native_bss import GEOMETRY_SLOTS, compiled_extent
+    def test_tooltip_and_voxel_animations_have_separate_rectangles(self):
+        from native_bss import GEOMETRY_SLOTS, compiled_extent, reorder
 
-        # _vanim has the header rectangle at the start, followed by ToolTips.
-        base = 0x900000
-        fields = [("_RECT_NONE", 16), ("_tips", 4), ("_RAD_90", 8), ("_SecondRectNone", 16),
-                  ("_anims", 24), ("_CELL_NONE", 4), *GEOMETRY_SLOTS[3:]]
-        offsets = [32, 72, 16, 88, 48, 76, 128, 8, 152, 112, 24, 0, 80, 136, 160, 104, 164]
-        target = [0, 16, 24, 32, 48, 72, 80, 88, 96, 104, 120, 128, 136, 144, 156, 160, 168]
-        raw = self.group_fixture({n: (o,) for (n, _), o in zip(fields, offsets)}, 168)
+        # _tooltip has a header rectangle and one pointer. LINK aligns _vanim.
+        tips = self.group_fixture({"_RECT_NONE": (0,), "_tips": (16,)}, 20)
+        start = 0x900000
+        self.assertEqual(reorder(tips, {"_RECT_NONE": (start, 16), "_tips": (start + 16, 4)}), tips)
+
+        base = start + 24
+        fields = [*GEOMETRY_SLOTS[:2], ("_anims", 24), ("_CELL_NONE", 4), *GEOMETRY_SLOTS[3:]]
+        offsets = [16, 32, 48, 72, 112, 8, 136, 96, 24, 0, 80, 120, 144, 88, 148]
+        target = [0, 8, 24, 48, 56, 64, 72, 80, 96, 104, 112, 120, 132, 136, 144]
+        raw = self.group_fixture({n: (o,) for (n, _), o in zip(fields, offsets)}, 152)
         rows = [(base + o, width, n) for (n, width), o in zip(fields, target)]
-        self.assertEqual(compiled_extent(raw, rows, [base + 176], base), (base, base + 172, 168))
-        for index in (0, 3):
-            bad = rows.copy()
-            va, _, name = bad[index]
-            bad[index] = (va, 12, name)
-            self.assertIsNone(compiled_extent(raw, bad, [base + 176], base))
-        # Swapping the equal-sized rectangles preserves packing but changes their roles.
-        rows[0] = (base, 16, "_SecondRectNone")
-        rows[3] = (base + 32, 16, "_RECT_NONE")
-        self.assertIsNone(compiled_extent(raw, rows, [base + 176], base))
+        self.assertEqual(compiled_extent(raw, rows, [base + 152], base), (base, base + 148, 152))
+        rows[1] = (base + 8, 12, "_RECT_NONE")
+        self.assertIsNone(compiled_extent(raw, rows, [base + 152], base))
 
     def test_compiled_extent_needs_matching_lengths_and_one_aligned_neighbour(self):
         from native_bss import compiled_extent, ordinary_block
