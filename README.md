@@ -40,6 +40,8 @@ https://bytematch.dev/gibbo101/ra2-decomp
 
 ## Getting started
 
+On Linux x86-64, you can also run the [toolchain and checker in Docker](docker/README.md).
+
 1. Run `tools/setup_toolchain.sh`. It fetches Visual C++ 6.0 with Service Pack 3, sets it
    up under Wine, and clones the OpenTS TibSun archive (whose headers the build falls back
    on) into `reference/tibsun`. It also clones [YRpp](https://github.com/Phobos-developers/YRpp)
