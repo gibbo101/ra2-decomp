@@ -12624,7 +12624,7 @@ address,name,result,size,source,symbol
 0x0068FB10,ScoreClass::Count_Up_Print,MATCH,147,src/score.cpp,?Count_Up_Print@ScoreClass@@AAE?AV?$TRect@H@@PAVSurface@@PAGHHHH@Z
 0x0068FBB0,ScoreClass::Input_Name,MATCH,1060,src/score.cpp,?Input_Name@ScoreClass@@AAEXQADHH@Z
 0x0068FFE0,ScoreClass::Animate_Cursor,MATCH,355,src/score.cpp,?Animate_Cursor@ScoreClass@@AAEXHH@Z
-0x00690150,_$E98,MATCH,1,src/score.cpp,_$E98
+0x00690150,_$E101,MATCH,1,src/score.cpp,_$E101
 0x00690160,ScoreClass::Call_Back_Delay,MATCH,512,src/score.cpp,?Call_Back_Delay@ScoreClass@@AAEXH@Z
 0x00690360,ScoreClass::Animate_Score_Objs,MATCH,153,src/score.cpp,?Animate_Score_Objs@ScoreClass@@AAEXXZ
 0x00690400,ScoreClass::Draw,MATCH,187,src/score.cpp,?Draw@ScoreClass@@AAEXXZ
