@@ -46,7 +46,7 @@
 #include <math.h>
 #include "geometry.h"
 
-ULONG COMRefCount;
+ULONG COMRefCount = 0;
 
 // SYNTHETIC: GAMEMD 0x0055AD30 SYMBOL
 // _$E2

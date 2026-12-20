@@ -621,7 +621,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, SpawnManagers);
+	res = Save_Vector(stream, SpawnManagerList);
 	if (FAILED(res)) {
 		return(false);
 	}
