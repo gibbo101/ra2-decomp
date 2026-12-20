@@ -58,7 +58,7 @@ class WinasmOrderTests(unittest.TestCase):
                      else "src/winasm.asm", "address": 0} for key in winasm_order.MMX_ENTRIES]
             with (patch.object(winasm_order.paths, "RETAIL", original),
                   patch.object(winasm_order, "Retail"),
-                  patch.object(winasm_order, "TRAILING_ASSEMBLER_FILL", {}),
+                  patch.object(winasm_order, "COLOUR_ENDS", {}),
                   patch.object(winasm_order, "align_code", side_effect=lambda raw, *args: raw)):
                 inputs = winasm_order.stage([original, rebuilt], root, root / "out", rows)
             first, middle, last = inputs
@@ -143,6 +143,36 @@ class WinasmOrderTests(unittest.TestCase):
         raw = grouped_object(b"\xc3").replace(b"_routine", b"__Int3\0\0")
         self.assertEqual(align_code(raw, "__Int3", 0, 16, lambda a, n: b"\xc3"), raw)
 
+    def test_plain_alignment_needs_adjacent_inputs_and_linker_padding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            a, b = [root / "src" / name for name in ("a.obj", "b.obj")]
+            writer = ObjectWriter()
+            writer.add_code_comdat(["first"], 6, align=4)
+            a.write_bytes(writer.build())
+            writer = ObjectWriter()
+            writer.add_code_comdat(["second"], 15, align=4)
+            writer.add_code_comdat(["third"], 3, align=1)
+            b.write_bytes(writer.build())
+            rows = {"first": {"source": "src/a.asm", "address": 0x100},
+                    "second": {"source": "src/b.asm", "address": 0x110},
+                    "third": {"source": "src/b.asm", "address": 0x120}}
+
+            def gaps(inputs, fill=b"\xcc"):
+                return list(winasm_order.plain_code_alignments(inputs, root, rows, lambda a, n: fill * n))
+
+            self.assertEqual(gaps([a, b]), [("second", 16), ("third", 16)])
+            self.assertEqual(gaps([a, root / "other.obj", b]), [("third", 16)])
+            with self.assertRaisesRegex(ValueError, "unexpected code padding"):
+                gaps([a, b], b"\x90")
+            rows["first"]["address"] = 0x108  # The existing four-byte alignment suffices.
+            self.assertEqual(gaps([a, b]), [("third", 16)])
+            rows["first"]["address"] = 0xf0  # A paragraph cannot account for this gap.
+            self.assertEqual(gaps([a, b]), [("third", 16)])
+            del rows["second"]
+            self.assertEqual(gaps([a, b]), [])
+
     def test_discards_proved_trailing_masm_alignment_nop(self):
         writer = ObjectWriter()
         fill = bytes.fromhex("8da42400000000")
@@ -152,10 +182,15 @@ class WinasmOrderTests(unittest.TestCase):
         def read_retail(address, size):
             return retail[address:address + size]
 
-        staged = align_code(writer.build(), "_routine", 0, 16, read_retail, 1, fill)
+        staged = align_code(writer.build(), "_routine", 0, 16, read_retail, 1, 8)
         self.assertEqual(CoffObject(staged).sections[0].data, b"\xc3")
+        wrong = writer.build().replace(fill, b"\x90" * len(fill))
         with self.assertRaisesRegex(ValueError, "unproved assembler fill"):
-            align_code(writer.build(), "_routine", 0, 16, read_retail, 1, b"\x90" * len(fill))
+            align_code(wrong, "_routine", 0, 16, read_retail, 1, 8)
+        with self.assertRaisesRegex(ValueError, "unproved assembler fill"):
+            align_code(writer.build(), "_routine", 0, 16, lambda a, n: b"\xc3" + fill, 1, 8)
+        with self.assertRaisesRegex(ValueError, "invalid code extent"):
+            align_code(writer.build(), "_routine", 0, 16, read_retail, 9)
 
     def test_rejects_a_mismatched_contribution(self):
         writer = ObjectWriter()

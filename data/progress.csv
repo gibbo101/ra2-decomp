@@ -7918,7 +7918,7 @@ address,name,result,size,source,symbol
 0x0055FA30,Mode_Prompt_Dialog,MATCH,108,src/mainopt.cpp,?Mode_Prompt_Dialog@@YI_NXZ
 0x0055FAA0,Apply_Game_Settings,MATCH,476,src/mainopt.cpp,?Apply_Game_Settings@@YIXPAUHWND__@@@Z
 0x0055FC80,Main_Options_Dialog,MATCH,292,src/mainopt.cpp,?Main_Options_Dialog@@YIXXZ
-0x0055FDB0,FUN_0055FDB0,MATCH,1744,src/mainopt.cpp,?FUN_0055FDB0@@YGHPAUHWND__@@IIJ@Z
+0x0055FDB0,Main_Options_Dialog_Proc,MATCH,1744,src/mainopt.cpp,?Main_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z
 0x00560480,IPX_Options_Proc,MATCH,1897,src/mainopt.cpp,?IPX_Options_Proc@@YGHPAUHWND__@@IIJ@Z
 0x00560BF0,Change_Display_Mode,MATCH,1418,src/mainopt.cpp,?Change_Display_Mode@@YI_NHH@Z
 0x00561180,Test_Display_Mode_Dialog,MATCH,460,src/mainopt.cpp,?Test_Display_Mode_Dialog@@YI_NHH@Z

@@ -79,20 +79,20 @@ ShapeButtonClass CommandBarStatics::ButtonA;
 // _$E123
 ShapeButtonClass CommandBarStatics::ButtonB;
 
-void * DAT_00B0C148[25];
-bool DAT_00B0CBDC[25];
+void * CommandButtonShapes[25];
+bool CommandButtonShapeAllocated[25];
 extern char const * DAT_008427D0[11];
 int DAT_008427CC = -1;
-int DAT_00B0CB78[25];
+int CommandButtonSlots[25];
 
 // FUNCTION: GAMEMD 0x006CFC80
 void __fastcall Free_Button_Shape(int index)
 {
-	if (DAT_00B0CBDC[index]) {
-		delete DAT_00B0C148[index];
-		DAT_00B0CBDC[index] = false;
+	if (CommandButtonShapeAllocated[index]) {
+		delete CommandButtonShapes[index];
+		CommandButtonShapeAllocated[index] = false;
 	}
-	DAT_00B0C148[index] = NULL;
+	CommandButtonShapes[index] = NULL;
 }
 
 // FUNCTION: GAMEMD 0x006CFCC0
@@ -109,19 +109,19 @@ int __fastcall FUN_006CFCC0(char const * name)
 // FUNCTION: GAMEMD 0x006CFD20
 void __fastcall FUN_006CFD20(int button, int slot)
 {
-	DAT_00B0CB78[button] = slot;
+	CommandButtonSlots[button] = slot;
 }
 
 // FUNCTION: GAMEMD 0x006CFD30
 int TabClass::Get_Command_Position(int button)
 {
-	return DAT_00B0CB78[button];
+	return CommandButtonSlots[button];
 }
 
 // FUNCTION: GAMEMD 0x006CFD40
 ShapeButtonClass * TabClass::Get_Button(int button)
 {
-	int slot = DAT_00B0CB78[button];
+	int slot = CommandButtonSlots[button];
 	if (slot < 0 || slot >= 25) {
 		return NULL;
 	}
@@ -153,7 +153,7 @@ bool __fastcall FUN_0072F430(void);
 Rect TabClass::Get_Button_Rect(int button)
 {
 	Rect r = *DAT_00B0FC68;
-	return Rect(DAT_00B0CB78[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
+	return Rect(CommandButtonSlots[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
 }
 
 // FUNCTION: GAMEMD 0x006CFDB0
@@ -244,8 +244,8 @@ void TabClass::Init_For_House(void)
 	BASECLASS::Init_For_House();
 	Load_Button_Shapes();
 
-	DAT_00B0CD38 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Width();
-	DAT_00B0CB50 = ((ShapeSet const *)DAT_00B0C148[0])->Get_Height();
+	DAT_00B0CD38 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Width();
+	DAT_00B0CB50 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Height();
 
 	Rect r = *DAT_00B0FC68;
 	DAT_00B0CC2C = DAT_00B0FC6C->X - DAT_00B0CB54 * r.Width;
@@ -443,9 +443,9 @@ extern int DAT_00B0F9E4;
 void TabClass::Draw_It(bool complete)
 {
 	static Point2D last_spot(0, 0);
-	static bool mouse_inside;
+	static bool mouse_inside = false;
 	static Surface *drawn_on[4];
-	static int drawn_count;
+	static int drawn_count = 0;
 	bool redraw = complete || IsToRedraw;
 	if (!redraw) {
 		for (int slot = 0; slot < 25; slot++) {
@@ -571,8 +571,8 @@ void __cdecl Load_Button_Shapes(void)
 	for (int i = 0; i < 25; i++) {
 		char name[256];
 		sprintf(name, "Button%02d.SHP", i);
-		DAT_00B0C148[i] = FileSystem::LoadWholeFileEx(name, loaded);
-		DAT_00B0CBDC[i] = loaded;
+		CommandButtonShapes[i] = FileSystem::LoadWholeFileEx(name, loaded);
+		CommandButtonShapeAllocated[i] = loaded;
 	}
 }
 
@@ -580,11 +580,11 @@ void __cdecl Load_Button_Shapes(void)
 void __cdecl Free_Button_Shapes(void)
 {
 	for (int i = 0; i < 25; i++) {
-		if (DAT_00B0CBDC[i]) {
-			delete DAT_00B0C148[i];
-			DAT_00B0CBDC[i] = false;
+		if (CommandButtonShapeAllocated[i]) {
+			delete CommandButtonShapes[i];
+			CommandButtonShapeAllocated[i] = false;
 		}
-		DAT_00B0C148[i] = NULL;
+		CommandButtonShapes[i] = NULL;
 	}
 }
 
@@ -614,7 +614,7 @@ void TabClass::Setup_Command_Buttons(void)
 			if (r.X + r.Width <= limit) {
 				Init_Shape_Button(button, 0xD6 + i, 5);
 				button->Set_Position(r.X, r.Y);
-				button->Set_Shape((ShapeSet const *)DAT_00B0C148[i], 0, 0);
+				button->Set_Shape((ShapeSet const *)CommandButtonShapes[i], 0, 0);
 			}
 		}
 	}

@@ -8270,7 +8270,7 @@ address,size,symbol,source,sha256
 0x0055FA30,108,?Mode_Prompt_Dialog@@YI_NXZ,src/mainopt.cpp,01c771ed0d5378a63209b9dcd3973eb36b2f53aef73e9e48011da2489eae3e32
 0x0055FAA0,476,?Apply_Game_Settings@@YIXPAUHWND__@@@Z,src/mainopt.cpp,6c43c683ebeedfe40d4ee3a22556094616f7a88309aa3164c257947df650e035
 0x0055FC80,292,?Main_Options_Dialog@@YIXXZ,src/mainopt.cpp,eedfc57b41d392427ce13805763a5853fcbfca28696a4cba2f4b2ee6c149726c
-0x0055FDB0,1744,?FUN_0055FDB0@@YGHPAUHWND__@@IIJ@Z,src/mainopt.cpp,7bfac7ca839109db90c315d5ab1ffa7dea7c18897358459841135249df83a47d
+0x0055FDB0,1744,?Main_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,src/mainopt.cpp,7bfac7ca839109db90c315d5ab1ffa7dea7c18897358459841135249df83a47d
 0x00560480,1897,?IPX_Options_Proc@@YGHPAUHWND__@@IIJ@Z,src/mainopt.cpp,f3d0f8c08876b6dd7030afcf6e563f261a60bbdc51eba5b8241c0cf3929f8682
 0x00560BF0,1418,?Change_Display_Mode@@YI_NHH@Z,src/mainopt.cpp,1bad1be4670a239c3af7dc4fcb1e35272d810bda20c7574d0dd8910d5f09e3d3
 0x00561180,460,?Test_Display_Mode_Dialog@@YI_NHH@Z,src/mainopt.cpp,d4244434daccf20ae16986784945a79386a91ea969e42b9f4d3e2322c068517b

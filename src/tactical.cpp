@@ -3162,14 +3162,14 @@ void Tactical::Draw_Radial_Indicators(void)
 		if (pending->GetRadialIndicatorRange() > 0) {
 			Cell zone = Map.ZoneCell;
 			Coord center = Map[zone].Cell_Coord();
-			static RGBClass black(0, 0, 0);
+			static RGBClass building_black(0, 0, 0);
 			static int pulse = 0;
 			static int direction = 1;
 			pulse += direction * 10;
 			if (pulse >= 100) direction = -1;
 			else if (pulse <= 0) direction = 1;
 			RGBClass color = pending->House->RemapColorRGB;
-			color.Adjust(pulse, black);
+			color.Adjust(pulse, building_black);
 			int range = pending->GetRadialIndicatorRange();
 			DrawRadialIndicator(center, color, (float)range, false, true, false, true);
 			int nearest = INT_MAX;
