@@ -34,7 +34,7 @@ address,name,symbol,evidence
 0x00AA056C,IPXConnClass::PacketLen,?PacketLen@IPXConnClass@@1HA,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F529 points here.
 0x00AA0578,IPXConnClass::SendHeader,?SendHeader@IPXConnClass@@1PAUIPXHeaderType@@A,ipxconn.cpp defines this static member. The matched ipxconn.cpp operand at 0x0053F514 points here.
 0x00ABF3FC,MovieInt1,?MovieInt1@@3HA,movies.cpp defines this global. The matched movies.cpp operand at 0x005BFB8A points here.
-0x00B04E9C,RouterMessage,?RouterMessage@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
+0x00B04E9C,LobbyMessageBuffer,?LobbyMessageBuffer@@3URouterMessageType@@A,rocket2.cpp defines this global. The matched rocket2.cpp operand at 0x0066410C points here. All 5 references agree.
 0x00B1D144,UnitTypeClass::SmallVisceroidShapes,?SmallVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x0074749D points here.
 0x00B1D148,UnitTypeClass::LargeVisceroidShapes,?LargeVisceroidShapes@UnitTypeClass@@2PBXB,unittype.cpp defines this static member. The matched unittype.cpp operand at 0x007474A7 points here.
 0x00B1D4E0,Voxel256Array,?Voxel256Array@@3PAEA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BD4 points here.
@@ -43,6 +43,7 @@ address,name,symbol,evidence
 0x00B2FB74,VPLRemapStart,?VPLRemapStart@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BA2 points here.
 0x00B43178,VPLUnused,?VPLUnused@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BBB points here.
 0x00B4317C,VPLRemapEnd,?VPLRemapEnd@@3HA,voxdrsys.cpp defines this global. The matched voxdrsys.cpp operand at 0x00753BAC points here.
+0x00B73590,DefaultSection,?DefaultSection@@3VWstring@@A,The persona settings code uses this Wstring initialized to _Default_ as the INI section for reading and saving defaults.
 0x00B73554,UnusedWindow,?UnusedWindow@@3PAUHWND__@@A,winstub.cpp defines this global. The matched display.cpp operand at 0x004AE6B1 points here. Both references agree.
 0x00B78160,AllowNegativeY,?AllowNegativeY@@3_NA,wwmous.cpp defines this global. The matched wwmous.cpp operand at 0x007B9DC0 points here.
 0x0089E9F0,StoppingCoordAbs,?StoppingCoordAbs@@3QBVCoord@@B,Initializer 0x0048E480 writes all five infantry stopping coordinates. InfantryClass::Read_INI indexes the same array at +0x1B2 and +0x1B9.
@@ -401,7 +402,7 @@ address,name,symbol,evidence
 0x007E98D0,CLSID_TemporalClass,,read by TemporalClass::GetClassID
 0x00AC4910,Parasites,,YRpp ParasiteClass::Array; initialiser _$E25 0x00629190, atexit stub _$E23 0x006291D0
 0x007E98A0,CLSID_ParasiteClass,,read by ParasiteClass::GetClassID
-0x00B0B880,SpawnManagers,,YRpp SpawnManagerClass::Array; initialiser _$E36 0x006B6C10 and atexit stub 0x006B6C50
+0x00B0B880,SpawnManagerList,?SpawnManagerList@@3V?$DynamicVectorClass@PAVSpawnManagerClass@@@@A,YRpp SpawnManagerClass::Array; initialiser _$E36 0x006B6C10 and atexit stub 0x006B6C50
 0x007E98B0,CLSID_BombClass,,read by BombClass::GetClassID
 0x00B72760,WorldDominationTour::WDTGameOptionList,,read by Conflict::Init_Game_Options 0x007660F0 (Clear, then Add of each game option)
 0x004381D0,BlowPipe::Key,,"called for BF.Key in 0x00632DC0 PKPipe::Put, matched with TibSun source; byte-identical to 0x00438300 BlowStraw::Key"
@@ -600,21 +601,21 @@ address,name,symbol,evidence
 0x00B0B4D8,SidebarLATIShapeAllocated,?DAT_00B0B4D8@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for LATI.SHP at 0x006A5B9E. DisposeOfArt clears it at 0x006A5E33.
 0x00B0B4D9,SidebarRUSIShapeAllocated,?DAT_00B0B4D9@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for RUSI.SHP at 0x006A5BB2. DisposeOfArt clears it at 0x006A5E50.
 0x00B0B4DA,SidebarYRIIShapeAllocated,?DAT_00B0B4DA@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for YRII.SHP at 0x006A5BC6. DisposeOfArt clears it at 0x006A5E89.
-0x00B0B4DC,SidebarRepairX,?DAT_00B0B4DC@@3HA,The sidebar layout code sets this value at 0x006A52AE. Init_IO uses it as the Repair button X coordinate at 0x006A533F.
-0x00B0B4E0,SidebarRepairY,?DAT_00B0B4E0@@3HA,The sidebar layout code sets this value at 0x006A50C7. Init_IO uses it as the Repair button Y coordinate at 0x006A533A.
-0x00B0B4E4,SidebarPowerOffsetX,?DAT_00B0B4E4@@3HA,The sidebar layout code sets this value at 0x006A50A7. Init_IO uses it as the horizontal offset from Repair to Power at 0x006A53AE.
-0x00B0B4E8,SidebarFirstTabX,?DAT_00B0B4E8@@3HA,The sidebar layout code sets this value at 0x006A52B3. Init_IO uses it as the first tab button X coordinate at 0x006A5423.
-0x00B0B4EC,SidebarTabY,?DAT_00B0B4EC@@3HA,The sidebar layout code sets this value at 0x006A50CF. Init_IO uses it as the common Y coordinate of the tabs at 0x006A5437.
-0x00B0B4F0,SidebarTabSpacing,?DAT_00B0B4F0@@3HA,The sidebar layout code sets this value at 0x006A50B1. Init_IO uses it as the horizontal step between tab buttons at 0x006A541E.
-0x00B0B4F4,SidebarCameoOriginX,?DAT_00B0B4F4@@3HA,The sidebar layout code sets this value at 0x006A5295. Init_IO uses it as the cameo strip X origin at 0x006A54FD.
-0x00B0B4F8,SidebarCameoOriginY,?DAT_00B0B4F8@@3HA,The sidebar layout code sets this value at 0x006A50D7. Init_IO uses it as the cameo strip Y origin at 0x006A5507.
-0x00B0B4FC,SidebarCameoColumnWidth,?DAT_00B0B4FC@@3HA,The sidebar layout code sets this value at 0x006A50BB. Cameos_Width uses it as the spacing between cameo columns at 0x006A8081.
-0x00B0B500,SidebarCameoRowHeight,?DAT_00B0B500@@3HA,The sidebar layout code sets this value at 0x006A51F7. Cameos_Height uses it as the spacing between cameo rows at 0x006A8091.
-0x00B0B504,SidebarCameoAreaHeight,?DAT_00B0B504@@3HA,The sidebar layout code sets this value at 0x006A5244. Init_IO uses it as the visible cameo rectangle height at 0x006A5511.
-0x00B0B508,SidebarUpgradeX,?DAT_00B0B508@@3HA,The sidebar layout code sets this value at 0x006A52A8. Reposition_Sidebar uses it as the Upgrade button X coordinate at 0x006ABEB2.
-0x00B0B50C,SidebarScrollButtonY,?DAT_00B0B50C@@3HA,The sidebar layout code sets this value at 0x006A525A. Reposition_Sidebar uses it as the Y coordinate of both scroll buttons at 0x006ABEAC.
-0x00B0B510,SidebarWaypointOffsetX,?DAT_00B0B510@@3HA,The sidebar layout code sets this value at 0x006A5250. Reposition_Sidebar uses it as the horizontal offset from Upgrade to Waypoint at 0x006ABEE5.
-0x00B0B514,SidebarScrollStep,?DAT_00B0B514@@3HA,The sidebar layout code sets this value at 0x006A5289. StripClass::AI uses it as the step added to or subtracted from Slid during scrolling at 0x006A8C35.
+0x00B0B4DC,SidebarRepairX,?SidebarRepairX@@3HA,The sidebar layout code sets this value at 0x006A52AE. Init_IO uses it as the Repair button X coordinate at 0x006A533F.
+0x00B0B4E0,SidebarRepairY,?SidebarRepairY@@3HA,The sidebar layout code sets this value at 0x006A50C7. Init_IO uses it as the Repair button Y coordinate at 0x006A533A.
+0x00B0B4E4,SidebarPowerOffsetX,?SidebarPowerOffsetX@@3HA,The sidebar layout code sets this value at 0x006A50A7. Init_IO uses it as the horizontal offset from Repair to Power at 0x006A53AE.
+0x00B0B4E8,SidebarFirstTabX,?SidebarFirstTabX@@3HA,The sidebar layout code sets this value at 0x006A52B3. Init_IO uses it as the first tab button X coordinate at 0x006A5423.
+0x00B0B4EC,SidebarTabY,?SidebarTabY@@3HA,The sidebar layout code sets this value at 0x006A50CF. Init_IO uses it as the common Y coordinate of the tabs at 0x006A5437.
+0x00B0B4F0,SidebarTabSpacing,?SidebarTabSpacing@@3HA,The sidebar layout code sets this value at 0x006A50B1. Init_IO uses it as the horizontal step between tab buttons at 0x006A541E.
+0x00B0B4F4,SidebarCameoOriginX,?SidebarCameoOriginX@@3HA,The sidebar layout code sets this value at 0x006A5295. Init_IO uses it as the cameo strip X origin at 0x006A54FD.
+0x00B0B4F8,SidebarCameoOriginY,?SidebarCameoOriginY@@3HA,The sidebar layout code sets this value at 0x006A50D7. Init_IO uses it as the cameo strip Y origin at 0x006A5507.
+0x00B0B4FC,SidebarCameoColumnWidth,?SidebarCameoColumnWidth@@3HA,The sidebar layout code sets this value at 0x006A50BB. Cameos_Width uses it as the spacing between cameo columns at 0x006A8081.
+0x00B0B500,SidebarCameoRowHeight,?SidebarCameoRowHeight@@3HA,The sidebar layout code sets this value at 0x006A51F7. Cameos_Height uses it as the spacing between cameo rows at 0x006A8091.
+0x00B0B504,SidebarCameoAreaHeight,?SidebarCameoAreaHeight@@3HA,The sidebar layout code sets this value at 0x006A5244. Init_IO uses it as the visible cameo rectangle height at 0x006A5511.
+0x00B0B508,SidebarUpgradeX,?SidebarUpgradeX@@3HA,The sidebar layout code sets this value at 0x006A52A8. Reposition_Sidebar uses it as the Upgrade button X coordinate at 0x006ABEB2.
+0x00B0B50C,SidebarScrollButtonY,?SidebarScrollButtonY@@3HA,The sidebar layout code sets this value at 0x006A525A. Reposition_Sidebar uses it as the Y coordinate of both scroll buttons at 0x006ABEAC.
+0x00B0B510,SidebarWaypointOffsetX,?SidebarWaypointOffsetX@@3HA,The sidebar layout code sets this value at 0x006A5250. Reposition_Sidebar uses it as the horizontal offset from Upgrade to Waypoint at 0x006ABEE5.
+0x00B0B514,SidebarScrollStep,?SidebarScrollStep@@3HA,The sidebar layout code sets this value at 0x006A5289. StripClass::AI uses it as the step added to or subtracted from Slid during scrolling at 0x006A8C35.
 0x00B0B518,SidebarClass::IsToBlitSidebar,,"Matched Blit_Sidebar 0x006A70E0 reads at 0x006A7143, clears at 0x006A7166 and sets at 0x006A723A; TibSun sidebar.cpp static flag"
 0x008A0DE8,DSurface::HalfbrightMask,?HalfbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 127 at +0x354. DSurface::Blend_Pixel reads it at +0x35.
 0x008A0DEA,DSurface::QuarterbrightMask,?QuarterbrightMask@DSurface@@1GA,DSurface::Create_Primary at 0x004BA770 stores the mask for RGB 63 at +0x392. DSurface::Blend_Pixel reads it at +0x1E and +0x5B.
@@ -1549,7 +1550,7 @@ address,name,symbol,evidence
 0x00B0F1A0,Events,?Events@@3V?$DynamicVectorClass@PAVTEventClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E77 in src/tevent.cpp initializes it
 0x008B3DC0,Feet,?Feet@@3V?$DynamicVectorClass@PAVFootClass@@@@A,42 references across 4 translation units agree on this base; matched initializer _$E186 in src/foot.cpp initializes it
 0x00884D90,ExpandMix,?ExpandMix@@3V?$DynamicVectorClass@PAVMixFileClass@@@@A,40 references across 2 translation units agree on this base; matched initializer _$E2 in src/_mixfile.cpp initializes it
-0x008A0E88,EBoltArray,?EBoltArray@@3V?$DynamicVectorClass@PAVEBolt@@@@A,Matched initializer _$E93 in src/ebolt.cpp initializes it; 39 references in 5 matched functions agree
+0x008A0E88,ActiveBoltList,?ActiveBoltList@@3V?$DynamicVectorClass@PAVEBolt@@@@A,Matched initializer _$E93 in src/ebolt.cpp initializes it; 39 references in 5 matched functions agree
 0x0089ECF8,ConvertClass::Drawers,?Drawers@ConvertClass@@2V?$DynamicVectorClass@PAVConvertClass@@@@A,Matched initializer _$E26 in src/convert.cpp initializes it; src/convert.cpp .bss places all 3 referenced symbols at one offset from the exe's; 37 references in 6 matched functions agree
 0x00AA0118,IonBlastClass::IonBlasts,?IonBlasts@IonBlastClass@@2V?$DynamicVectorClass@PAVIonBlastClass@@@@A,Matched initializer _$E133 in src/ionblast.cpp initializes it; 35 references in 7 matched functions agree
 0x00AC1418,ObjectTypeClass::ObjectTypes,?ObjectTypes@ObjectTypeClass@@2V?$DynamicVectorClass@PAVObjectTypeClass@@@@A,Matched initializer _$E90 in src/objtype.cpp initializes it; 35 references in 6 matched functions agree

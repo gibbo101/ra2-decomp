@@ -59,7 +59,7 @@
 #undef LoadString
 #include "stringtable.h"
 
-extern int DAT_00B0B504;
+extern int SidebarCameoAreaHeight;
 bool DAT_00AC4E78;
 #include "_tooltip.h"
 #include "cctooltip.h"
@@ -169,7 +169,7 @@ int PowerClass::Update_Delay(void)
 // FUNCTION: GAMEMD 0x0063F940
 int PowerClass::Max_Power_Height(void)
 {
-	return((DAT_00B0B504 + 3) / 3);
+	return((SidebarCameoAreaHeight + 3) / 3);
 }
 
 // FUNCTION: GAMEMD 0x0063F960
@@ -432,7 +432,7 @@ void PowerClass::Reposition_Sidebar(void)
 		}
 		tt.Region.Y = SidebarRect.Y + yoff;
 		tt.Region.Width = 8;
-		tt.Region.Height = DAT_00B0B504;
+		tt.Region.Height = SidebarCameoAreaHeight;
 		ToolTips->Remove(tt.ID);
 		ToolTips->Add(&tt);
 	}

@@ -544,6 +544,28 @@ class NativeBSSTests(unittest.TestCase):
         image.fill = lambda _, n: bytes(n - 1) + b"X"
         self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 8, retail=image))
 
+    def test_equal_size_crossing_retains_extent_for_owner_checks(self):
+        from native_bss import compiled_extent, ordinary_block
+
+        base = 0x900000
+        raw = self.group_fixture({"_RECT_NONE": (0,), "_left": (16,), "_right": (20,)}, 24)
+        rows = [(base, 4, "_left"), (base + 4, 4, "_right"), (base + 8, 16, "_RECT_NONE")]
+        image = SimpleNamespace(by_name={".data": (base, 0x1000, 0, 8)}, fill=lambda _, n: bytes(n))
+        extent = compiled_extent(raw, rows, [base + 24], base + 8, retail=image)
+        self.assertEqual(extent, (base, base + 24, 24))
+
+        def stage(symbols):
+            return ordinary_block(raw, rows, "audio.obj", extent, (), True, image, [], symbols)
+
+        ordered = stage([])
+        self.assertIsNotNone(ordered)
+        self.assertNotEqual(ordered, raw)
+        self.assertEqual(len(CoffObject(ordered).sections[0].data), 24)
+        self.assertIsNone(stage([(".data", base + 4, 4, "_other", "data", "other.obj")]))
+        image.fill = lambda _, n: bytes(n - 1) + b"X"
+        self.assertIsNone(compiled_extent(raw, rows, [base + 24], base + 8, retail=image))
+        self.assertIsNone(stage([]))
+
     def test_duplicate_basename_requires_one_contributor_and_a_known_boundary(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -648,7 +670,7 @@ class NativeBSSTests(unittest.TestCase):
     def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
         from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
 
-        # SpawnManagers follows the bridge height in VC6 and precedes the level height on CD.
+        # The first vector follows the bridge height in VC6 and precedes the level height on CD.
         # Weapons follows the slope angle in VC6 and precedes the bridge height on CD.
         for slots, offsets, target, extra, size, span in (
             (GEOMETRY_SLOTS, [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 152],

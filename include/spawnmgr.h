@@ -70,4 +70,4 @@ class SpawnManagerClass : public AbstractClass
 		int CountDockedSpawns(void);
 };
 
-extern DynamicVectorClass<SpawnManagerClass *> SpawnManagers;
+extern DynamicVectorClass<SpawnManagerClass *> SpawnManagerList;

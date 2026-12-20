@@ -4579,8 +4579,8 @@ void Delete_All_Objects(void)
 		delete Airstrikes[0];
 	}
 	Process_Deferred_Deletion();
-	while (SpawnManagers.Count()) {
-		delete SpawnManagers[0];
+	while (SpawnManagerList.Count()) {
+		delete SpawnManagerList[0];
 	}
 	Process_Deferred_Deletion();
 	while (Bombs.Count()) {

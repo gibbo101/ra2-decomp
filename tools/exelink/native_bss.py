@@ -674,8 +674,9 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
                 or not text_supports_slots(retail, slots, reserved, obj)):
             return None
     if size == end - begin and not reserved:
-        # Fully aligned single sections already work without an extent.
-        if len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
+        # A block crossing into zero fill still needs its verified extent
+        # in ordinary_block, even when VC6 already emitted the right size.
+        if begin >= zero_fill and len(sections) == 1 and end % 8 == 0 and len(slots) == len(entries):
             return None
         return begin, end, size
 
