@@ -2434,6 +2434,22 @@ address,name,symbol,evidence
 0x00ABF098,RECT_NONE,src/modemhst.cpp::_RECT_NONE,Matched initializer _$E48 in src/modemhst.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF0B0,CELL_LEPTON_DIAG,src/modemhst.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/modemhst.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF108,LEVEL_LEPTON_H,src/modemhst.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/modemhst.cpp initializes it; 4 references in 4 matched functions agree
+0x00ABF110,MonoWindowTextColor,?MonoWindowTextColor@@3HA,Inferred. Mono_Window_Create (0x005BC530) saves COLOR_WINDOWTEXT here and the debug page uses it for text.
+0x00ABF114,DebugStreams,?DebugStreams@@3PAPAUAudioStreamer@@A,Inferred. Start_Debug_Stream stores up to five streams here. Stop_Debug_Stream removes the last one.
+0x00ABF128,MonoBackgroundColor,?MonoBackgroundColor@@3HA,Inferred. Mono_Window_Create (0x005BC530) saves COLOR_BTNFACE here and the debug page uses it as the background.
+0x00ABF198,MonoAudioController,?MonoAudioController@@3UAudioController@@A,Inferred. Init_Debug_Audio points DebugAudioControl at this controller and calls Init.
+0x00ABF1C8,MonoFontMetrics,?MonoFontMetrics@@3UtagTEXTMETRICA@@A,Inferred. Mono_Window_Create (0x005BC530) gets text metrics for the debug font. DebugPoint::Cell_Origin uses them for the cell size.
+0x00ABF21C,DebugNKeyToggle,?DebugNKeyToggle@@3HA,Inferred. The N key handler at 0x005BC6E0 toggles this integer. Its purpose beyond the toggle is unknown.
+0x00ABF220,DebugVoxIndex,?DebugVoxIndex@@3HA,Inferred. The debug window at 0x005BC6E0 cycles through VoxArray indices for VoxClass::PlayIndex.
+0x00ABF224,DebugAudioControl,?DebugAudioControl@@3PAUAudioController@@A,Inferred. Init_Debug_Audio caches a pointer to MonoAudioController here. The debug window uses it to stop or play the test sound.
+0x00ABF228,DebugStreamCount,?DebugStreamCount@@3HA,Inferred. Start_Debug_Stream increments this after successful playback and Stop_Debug_Stream decrements it before stopping the last stream.
+0x00ABF22C,DebugVoxPriority,?DebugVoxPriority@@3HA,Inferred. Keys 1 to 4 set the third argument to VoxClass::PlayIndex at 0x005BC6E0. PlayIndex defaults that argument to the voice priority.
+0x00ABF23A,MonoWindowVisible,?MonoWindowVisible@@3_NA,Inferred. The debug window show and hide functions set and clear this flag next to ShowWindow.
+0x00ABF23C,CurrentMonoPage,?CurrentMonoPage@@3PAUDebugPage@@A,Inferred. Mono_Window_Init selects MonoPages[0] here. Debug_Window_Select_Page replaces it with the requested page.
+0x00ABF240,MonoWindow,?MonoWindow@@3PAUHWND__@@A,Inferred. Mono_Window_Create (0x005BC530) stores the dialog handle returned by CreateDialogParamA for resource 248.
+0x00ABF244,MonoFont,?MonoFont@@3PAXA,Inferred. Mono_Window_Create (0x005BC530) saves the result of CreateFontIndirect for drawing the debug page.
+0x00AC0230,JoinTimeout,?JoinTimeout@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Inferred. The LAN join request at 0x005DF410 sets this timer to 600. Net2Remote_Connect (0x005DC350) checks for expiration while waiting for confirmation.
+0x00AC0269,JoinAsObserver,?JoinAsObserver@@3_NA,Inferred. The game list dialog at 0x005DDBD0 saves the observer selection here. Net2Remote_Connect (0x005DC350) sets the spectator flag if selected.
 0x00ABF138,RECT_NONE,src/motlib.cpp::_RECT_NONE,Matched initializer _$E41 in src/motlib.cpp initializes it; 4 references in 1 matched function agree
 0x00ABF150,CELL_LEPTON_DIAG,src/motlib.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/motlib.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABF218,LEVEL_LEPTON_H,src/motlib.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/motlib.cpp initializes it; 4 references in 4 matched functions agree
