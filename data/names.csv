@@ -363,7 +363,7 @@ address,name,symbol,evidence
 0x00ABFC90,_ModelessDialogs,,initialiser 0x005D4C50 stores vtable 0x007EEC8C (DynamicVectorClass<HWND__ *>); 4-byte dialog loop in 0x005D4D50
 0x00ABFCB8,_Accelerators,,initialiser 0x005D4CD0 stores vtable 0x007EECCC (DynamicVectorClass<AcceleratorTracker>); 8-byte loop in 0x005D4D50
 0x00ABFD34,Message_Intercept_Handler,,TibSun msgloop.cpp; 0x005D4D50 calls through it with ECX = &msg
-0x00ABC5F8,KamikazeInstance,,YRpp Kamikaze::Instance; constructed by _$E74 0x0054E260, destroyed by _$E72 0x0054E2D0 with no $S guard, so a plain global
+0x00ABC5F8,KamikazeTargetManager,,Inferred. SpawnManager assigns aircraft and targets through Add. The manager stores their cells in Nodes and updates them in the logic loop (YRpp Kamikaze::Instance). Constructed at 0x0054E260.
 0x00889FB8,Airstrikes,,YRpp AirstrikeClass::Array; AirstrikeClass's constructors and destructor add and remove themselves through it
 0x007E98E0,CLSID_AirstrikeClass,,read by AirstrikeClass::GetClassID
 0x00AA1020,IsometricTileTypeClass::CliffSet,?CliffSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Retail Read_Control_File at 0x00545150 reads General/CliffSet at 0x00545725; its result is stored in normal-frame slot 0xF8 at 0x00545739; setid is compared to that slot at 0x00545DF0; and heap ID is stored at 0x00AA1020 by 0x00545DF9. Existing native src/isotype.cpp and include/isotype.h corroborate the static member.
@@ -381,7 +381,7 @@ address,name,symbol,evidence
 0x007C9BFD,atoi,_atoi,YRpp CRT::atoi and existing MultiMission CD-list parser call at 0x0069A5B5 agree; retail routine calls known atol at 0x007C9B72
 0x00ABDFB8,RMGGaussian,?RMGGaussian@@3VNormalDistribution@@A,"Matched initializer 0x0058B780 establishes HasSpare, Spare and Random_Fraction callback at 0x00ABDFB8+0/8/12/16"
 0x00AA0738,IsometricTileTypeClass::WaterSet,?WaterSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Existing matched Seed_Land 0x0059A6C0 uses WaterSet at offsets 0x21 and0x7b independently of new Seed_Lake
-0x00B04A60,RadBeamArray,?RadBeamArray@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Existing canonical static initializer 0x00659090 and Allocate0x00659110 independently identify this array and its member offsets
+0x00B04A60,TrackedRadBeamList,?TrackedRadBeamList@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Inferred. RadBeam::Allocate at 0x00659110 registers new beams here. RadBeam::Update_All walks this vector and removes expired beams. Initializer at 0x00659090.
 0x00ABC7F8,LaserDrawClass::FUN_005509F0::_offsets,src/laser.cpp::_?_offsets@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
 0x00B0EAA8,TechnoClass::Fire_At::_spray_offsets,src/techno.cpp::_?_spray_offsets@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4PAVCoord@@A,Retail initializes all eight Coord triples at 0x006FDFBE-0x006FE087; 0x006FE110-0x006FE11A indexes the table with a 12-byte stride.
 0x00A8EF78,HouseClass::Where_To_Place_Building::scan_offsets,src/house.cpp::_?scan_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506742-0x005067FC; the initial placement reads X at 0x00506914. Values and use match scan_offsets in TibSun house.cpp.
@@ -395,11 +395,11 @@ address,name,symbol,evidence
 0x007ED76C,MapGeneratorClass::Get_Spread_Score::_step_weight,_?_step_weight@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB,Existing matched Get_Spread_Score at 0x0059D480 references this exact float constant; binding is restricted to its decorated local symbol.
 0x007E3A98,BuildingLightClass::Detection_Radius::_scale,_?_scale@?1??Detection_Radius@BuildingLightClass@@QBEHXZ@4NB,Existing matched Detection_Radius at 0x00436DA0 references this exact double at offset 0xC5.
 0x00842930,Tactical::Draw_Rally_Points::_pattern,_?_pattern@?1??Draw_Rally_Points@Tactical@@QAEX_N@Z@4PA_NA,Complete original and compiled 16-byte rally-point dash pattern agree; separate from WaypointLinePattern at 0x00842940.
-0x0089C668,Bombs,,DynamicVectorClass<BombClass *> built by _$E150 0x00438550; separate from BombListClass's instance at 0x0087F5D8
+0x0089C668,AllBombObjects,,Inferred. BombClass registers each new bomb here and removes it on destruction. The vector initialized at 0x00438550 is separate from BombListClass::Bombs in the instance at 0x0087F5D8.
 0x00B0B5F0,SlaveManagers,,YRpp SlaveManagerClass::Array; _$E80 0x006AF120 builds it with vtable 0x007F315C (DynamicVectorClass<SlaveManagerClass *>)
-0x00B0EC60,Temporals,,YRpp TemporalClass::Array; TemporalClass's constructors and destructor add and remove themselves through it
+0x00B0EC60,GameTemporalRegistry,,Inferred. TemporalClass registers its instances here and removes them on destruction. The same vector is saved by Save_Vector and cleared by Delete_All_Objects (YRpp TemporalClass::Array).
 0x007E98D0,CLSID_TemporalClass,,read by TemporalClass::GetClassID
-0x00AC4910,Parasites,,YRpp ParasiteClass::Array; initialiser _$E25 0x00629190, atexit stub _$E23 0x006291D0
+0x00AC4910,LiveParasites,,Inferred. The ParasiteClass constructors register instances and the destructor removes them. The vector is initialized at 0x00629190 (YRpp ParasiteClass::Array).
 0x007E98A0,CLSID_ParasiteClass,,read by ParasiteClass::GetClassID
 0x00B0B880,SpawnManagers,,YRpp SpawnManagerClass::Array; initialiser _$E36 0x006B6C10 and atexit stub 0x006B6C50
 0x007E98B0,CLSID_BombClass,,read by BombClass::GetClassID
@@ -441,7 +441,7 @@ address,name,symbol,evidence
 0x00A83CB0,DAT_00A83CB0,?DAT_00A83CB0@@3PAEA,Inferred extent between HouseTypes and SuperWeapons. No known references.
 0x00A83CB8,SuperWeapons,,"TibSun globals.cpp vector; built by initialiser 0x004E78E0 with atexit stub 0x004E7920 as a plain global, matched; SuperClass ctor 0x006CAF90 adds to it"
 0x00A83D50,ShowTimers,,"plain global vector built by initialiser 0x004E7960 with atexit stub 0x004E79A0, matched in globals.cpp"
-0x008A0208,DiskLasers,,"YRpp DiskLaserClass::Array; walked by 0x007258D0 Detach_This_From_All, matched"
+0x008A0208,InGameDiskLasers,,Inferred. DiskLaserClass registers and removes instances here. The logic loop calls AI on each one and Detach_This_From_All at 0x007258D0 walks the same vector (YRpp DiskLaserClass::Array).
 0x00A8ED78,GasSystem,,"TibSun globals.cpp ParticleSystemClass pointer; cleared by 0x007258D0 Detach_This_From_All, matched with TibSun source"
 0x007CB9B8,wcstol,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 0; called by 0x007B7D80, matched"
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
@@ -454,7 +454,7 @@ address,name,symbol,evidence
 0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
 0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
 0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
-0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
+0x00ABCB78,AllLineTrails,,Inferred. LineTrail registers each instance here until its destructor removes it. LineTrail::Process_All walks this vector (YRpp LineTrail::Array).
 0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
@@ -724,7 +724,7 @@ address,name,symbol,evidence
 0x005D36A0,Message_Box_Proc,,"same function as Red Alert 2 1.006 0x005B48C0 (compiled from src/msgbox.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x005D3760,Message_Box_On_WM_COMMAND,,"same function as Red Alert 2 1.006 0x005B4980 (compiled from src/msgbox.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x0065F710,Restate_Mission_Dialog_Proc,,"same function as Red Alert 2 1.006 0x0063B270 (compiled from src/restate.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x00B04CA0,RestateText,,"same global as Red Alert 2 1.006 0x00AB66E8 (inferred: referenced by matched src/restate.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
+0x00B04CA0,CurrentMissionBriefing,,Inferred. Restate_Mission at 0x0065F520 stores the localized briefing or its error string here for the dialog procedure. The corresponding RA2 1.006 global is at 0x00AB66E8.
 0x00839710,MissionININame,,"same global as Red Alert 2 1.006 0x007EE578 (inferred: referenced by matched src/restate.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
 0x00839714,BriefingKey,,"same global as Red Alert 2 1.006 0x007EE57C (inferred: referenced by matched src/restate.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x007C89EC,GetFileVersionInfoSizeA,,"same function as Red Alert 2 1.006 0x00781BF0 (inferred: referenced by matched src/version.cpp (1 reference), which RedAlert2 rebuilds byte for byte"

@@ -59,7 +59,7 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x0071A3B0 SYMBOL
 // _$E42
-DynamicVectorClass<TemporalClass *> Temporals;
+DynamicVectorClass<TemporalClass *> GameTemporalRegistry;
 
 // SYNTHETIC: GAMEMD 0x0071A3D0 SYMBOL
 // _$E90
@@ -70,7 +70,7 @@ TemporalClass::TemporalClass(void) :
 	BASECLASS(),
 	LifeTimer()
 {
-	Temporals.Add(this);
+	GameTemporalRegistry.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x0071A4E0
@@ -83,7 +83,7 @@ TemporalClass::TemporalClass(TechnoClass * owner) :
 	LifeTimer = CDTimerClass<FrameTimerClass>();
 	NextTemporal = NULL;
 	PrevTemporal = NULL;
-	Temporals.Add(this);
+	GameTemporalRegistry.Add(this);
 	WarpRemaining = 0;
 	WarpPerStep = 0;
 	unknown_pointer_38 = NULL;
@@ -100,7 +100,7 @@ TemporalClass::TemporalClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x0071A5D0
 TemporalClass::~TemporalClass(void)
 {
-	Temporals.Delete(this);
+	GameTemporalRegistry.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x0071A650

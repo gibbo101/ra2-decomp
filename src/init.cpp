@@ -4474,7 +4474,7 @@ class BeaconManagerClass;
 extern BeaconManagerClass BeaconManager;
 
 extern DynamicVectorClass<AirstrikeClass *> Airstrikes;
-extern DynamicVectorClass<BombClass *> Bombs;
+extern DynamicVectorClass<BombClass *> AllBombObjects;
 
 // FUNCTION: GAMEMD 0x00534450
 void Delete_All_Objects(void)
@@ -4563,16 +4563,16 @@ void Delete_All_Objects(void)
 		delete CaptureManagerArray[0];
 	}
 	Process_Deferred_Deletion();
-	while (DiskLasers.Count()) {
-		delete DiskLasers[0];
+	while (InGameDiskLasers.Count()) {
+		delete InGameDiskLasers[0];
 	}
 	Process_Deferred_Deletion();
-	while (Parasites.Count()) {
-		delete Parasites[0];
+	while (LiveParasites.Count()) {
+		delete LiveParasites[0];
 	}
 	Process_Deferred_Deletion();
-	while (Temporals.Count()) {
-		delete Temporals[0];
+	while (GameTemporalRegistry.Count()) {
+		delete GameTemporalRegistry[0];
 	}
 	Process_Deferred_Deletion();
 	while (Airstrikes.Count()) {
@@ -4583,8 +4583,8 @@ void Delete_All_Objects(void)
 		delete SpawnManagers[0];
 	}
 	Process_Deferred_Deletion();
-	while (Bombs.Count()) {
-		delete Bombs[0];
+	while (AllBombObjects.Count()) {
+		delete AllBombObjects[0];
 	}
 	Process_Deferred_Deletion();
 	while (SpotLights.Count()) {
