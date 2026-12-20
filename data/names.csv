@@ -2730,7 +2730,11 @@ address,name,symbol,evidence
 0x00B0FDF8,CELL_LEPTON_DIAG,src/uicmnds.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E23 in src/uicmnds.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FE50,LEVEL_LEPTON_H,src/uicmnds.cpp::_LEVEL_LEPTON_H,Matched initializer _$E23 in src/uicmnds.cpp initializes it; 4 references in 4 matched functions agree
 0x00B11E98,CELL_LEPTON_DIAG,src/uicmnds2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/uicmnds2.cpp initializes it; 4 references in 4 matched functions agree
-0x00B11EA0,DAT_00B11EA0,?DAT_00B11EA0@@3PADA,Inferred 4096-byte text buffer between the double at 0x00B11E98 and 0x00B12EA0. Generals GameTextManager has three equal narrow buffers. No direct references in YR.
+0x00B0FE94,WideToNarrowTextBuffers,?WideToNarrowTextBuffers@@3PAY0EAA@DA,Inferred. The conversion at 0x007350C0 rotates through eight narrow buffers passed to WideToCharString.
+0x00B13F24,NarrowToWideTextBuffers,?NarrowToWideTextBuffers@@3PAY0EAA@GA,Inferred. Narrow_To_Wide at 0x00735120 rotates through eight wide buffers.
+0x00B17F24,WideTextBuffer,?WideTextBuffer@@3PAGA,Inferred. StringTable::ReadFile decodes the wide CSF value here before copying it to Values.
+0x00B1BF38,ReadBuffer,?ReadBuffer@@3PADA,Inferred. StringTable::ReadFile uses this buffer for both label names and extra strings.
+0x00B11EA0,UnusedTextBuffer1,?UnusedTextBuffer1@@3PADA,Inferred 4096-byte text buffer between the double at 0x00B11E98 and 0x00B12EA0. Generals GameTextManager has three equal narrow buffers. No direct references in YR.
 0x00B13EB0,LoadFile::csf_name,src/uicmnds2.cpp::_?csf_name@?1??LoadFile@StringTable@@SIHPBD@Z@4PADA,StringTable::LoadFile uses this address for the filename copy and extension and both reads. The next mapped object starts 104 bytes later.
 0x00B1CF5C,LEVEL_LEPTON_H,src/uicmnds2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/uicmnds2.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FE80,RECT_NONE,src/uicmnds2.cpp::_RECT_NONE,Matched initializer _$E41 in src/uicmnds2.cpp initializes it; 4 references in 1 matched function agree
@@ -4598,7 +4602,7 @@ address,name,symbol,evidence
 0x00B0FDF0,CELL_NONE,src/uicmnds.cpp::_CELL_NONE,Matched initializer _$E35 in src/uicmnds.cpp initializes it; 2 references in 1 matched function agree
 0x00B1CF50,LEPTONS_PER_PIXEL,src/uicmnds2.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/uicmnds2.cpp initializes it; 2 references in 2 matched functions agree
 0x00B12EA0,RAD_60,src/uicmnds2.cpp::_RAD_60,Matched initializer _$E14 in src/uicmnds2.cpp initializes it; 2 references in 2 matched functions agree
-0x00B12EA8,DAT_00B12EA8,?DAT_00B12EA8@@3PADA,Inferred 4096-byte text buffer between the double at 0x00B12EA0 and 0x00B13EA8. Generals GameTextManager has three equal narrow buffers. No direct references in YR.
+0x00B12EA8,UnusedTextBuffer2,?UnusedTextBuffer2@@3PADA,Inferred 4096-byte text buffer between the double at 0x00B12EA0 and 0x00B13EA8. Generals GameTextManager has three equal narrow buffers. No direct references in YR.
 0x00B0FE78,RAD_90,src/uicmnds2.cpp::_RAD_90,Matched initializer _$E17 in src/uicmnds2.cpp initializes it; 2 references in 2 matched functions agree
 0x00B0FE90,CELL_NONE,src/uicmnds2.cpp::_CELL_NONE,Matched initializer _$E32 in src/uicmnds2.cpp initializes it; 2 references in 1 matched function agree
 0x00B1D0B0,LEPTONS_PER_PIXEL,src/unit.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/unit.cpp initializes it; 2 references in 2 matched functions agree
