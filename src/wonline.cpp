@@ -170,7 +170,7 @@ Dictionary<Wstring, int> g_WDTTeams HASH_ARG;
 
 // FUNCTION: GAMEMD 0x0077C350
 // FUNCTION: GAMEMD 0x0077C370
-ArrayList<Wstring> g_WDTTeamLookupQueue;
+ArrayList<Wstring> g_PendingWDTTeamLookupList;
 
 // FUNCTION: GAMEMD 0x0077C3B0
 // FUNCTION: GAMEMD 0x0077C450
@@ -194,7 +194,7 @@ ArrayList<Wstring> g_WDT_NodLoseEmphasisSounds;
 
 // FUNCTION: GAMEMD 0x0077C700
 // FUNCTION: GAMEMD 0x0077C720
-ArrayList<Wstring> g_WDT_GDILoseEmphasisSounds;
+ArrayList<Wstring> g_WDT_GDILostMatchSoundNames;
 
 // FUNCTION: GAMEMD 0x0077C760
 // FUNCTION: GAMEMD 0x0077C780
@@ -202,7 +202,7 @@ ArrayList<Wstring> g_WDT_NodTerritoryWinSounds;
 
 // FUNCTION: GAMEMD 0x0077C7C0
 // FUNCTION: GAMEMD 0x0077C7E0
-ArrayList<Wstring> g_WDT_GDITerritoryWinSounds;
+ArrayList<Wstring> g_WDT_GDITerritoryCaptureAudio;
 
 // FUNCTION: GAMEMD 0x0077C820
 // FUNCTION: GAMEMD 0x0077C840
@@ -218,7 +218,7 @@ ArrayList<Wstring> g_BuddyList;
 
 // FUNCTION: GAMEMD 0x0077C940
 // FUNCTION: GAMEMD 0x0077C960
-ArrayList<Wstring> g_BuddyRequests;
+ArrayList<Wstring> g_BuddyRefreshNames;
 
 // FUNCTION: GAMEMD 0x0077C9A0
 // FUNCTION: GAMEMD 0x0077C9C0
@@ -226,7 +226,7 @@ ArrayList<Wstring> g_BuddyAddQueue;
 
 // FUNCTION: GAMEMD 0x0077CA00
 // FUNCTION: GAMEMD 0x0077CA20
-Wstring g_BuddyFindName;
+Wstring g_ActiveBuddyRefreshHandle;
 
 // FUNCTION: GAMEMD 0x0077CA30
 // FUNCTION: GAMEMD 0x0077CA50
@@ -1404,20 +1404,20 @@ bool WOL_Wait_Callback(void)
 		}
 	}
 	WS_Top_Window_ID();
-	if (g_WDTTeamLookupQueue.length() > 200) {
-		g_WDTTeamLookupQueue.clear();
+	if (g_PendingWDTTeamLookupList.length() > 200) {
+		g_PendingWDTTeamLookupList.clear();
 	}
-	if (g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 2 && g_WDTTeamLookupQueue.length() > 65 ||
-		g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 3 && g_WDTTeamLookupQueue.length() > 10 ||
-		g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 15 && g_WDTTeamLookupQueue.length() > 0) {
+	if (g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 2 && g_PendingWDTTeamLookupList.length() > 65 ||
+		g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 3 && g_PendingWDTTeamLookupList.length() > 10 ||
+		g_LastWDTUserTeamRequestTime < (unsigned)time(0) - 15 && g_PendingWDTTeamLookupList.length() > 0) {
 		User * list = NULL;
 		User * last_user = NULL;
 		for (int i = 0; i < 10; i++) {
-			if (g_WDTTeamLookupQueue.length() > 0) {
+			if (g_PendingWDTTeamLookupList.length() > 0) {
 				User * new_user = new User;
 				memset(new_user, 0, sizeof(User));
 				Wstring name;
-				g_WDTTeamLookupQueue.removeTail(name);
+				g_PendingWDTTeamLookupList.removeTail(name);
 				char * rawName = name.get();
 				if (strlen(rawName) > 9) rawName[9] = '\0';
 				strcpy((char *)new_user->name, rawName);
@@ -1522,7 +1522,7 @@ void Reset_WOL_Globals(void)
 	g_UserChannels.clear();
 	g_GameChannelCache.clear();
 	g_UserList.clear();
-	g_WDTTeamLookupQueue.clear();
+	g_PendingWDTTeamLookupList.clear();
 	g_WDTTeams.clear();
 	g_PendingLocaleRequestQueue.clear();
 	g_UserLocales.clear();
@@ -1533,7 +1533,7 @@ void Reset_WOL_Globals(void)
 	g_WDTLadderDict.clear();
 	DAT_00B76608.clear();
 	g_BuddyList.clear();
-	g_BuddyRequests.clear();
+	g_BuddyRefreshNames.clear();
 	g_BuddyStatus.clear();
 	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 		int sku = 0x2300;
@@ -4486,15 +4486,15 @@ public:
 				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 					Wstring name;
 					bool found = false;
-					for (i = 0; i < g_WDTTeamLookupQueue.length(); i++) {
-						g_WDTTeamLookupQueue.get(name, i);
+					for (i = 0; i < g_PendingWDTTeamLookupList.length(); i++) {
+						g_PendingWDTTeamLookupList.get(name, i);
 						if (name == ladder_name) {
 							found = true;
 							break;
 						}
 					}
 					if (!found) {
-						g_WDTTeamLookupQueue.addHead(ladder_name);
+						g_PendingWDTTeamLookupList.addHead(ladder_name);
 					}
 				}
 				if (!g_UserLocales.contains(ladder_name)) {
@@ -4733,7 +4733,7 @@ public:
 
 			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 				if (!g_WDTTeams.contains(ladder_name)) {
-					g_WDTTeamLookupQueue.addHead(ladder_name);
+					g_PendingWDTTeamLookupList.addHead(ladder_name);
 				}
 			}
 
@@ -5472,8 +5472,8 @@ public:
 		HWND find_dialog = WS_Find_Dialog(0xCF);
 		WolEntryState status = WOL_ENTRY_STATE_NONE;
 
-		if (g_BuddyFindName.length() != 0) {
-			g_BuddyStatus.getValue(g_BuddyFindName, status);
+		if (g_ActiveBuddyRefreshHandle.length() != 0) {
+			g_BuddyStatus.getValue(g_ActiveBuddyRefreshHandle, status);
 
 			char name[64];
 			name[0] = 0;
@@ -5496,8 +5496,8 @@ public:
 					}
 				}
 
-				if (g_BuddyFindName.length() > 0)
-					DAT_00B76608.add(g_BuddyFindName, *channel);
+				if (g_ActiveBuddyRefreshHandle.length() > 0)
+					DAT_00B76608.add(g_ActiveBuddyRefreshHandle, *channel);
 
 				strcpy(name, (char *)channel->name);
 				if (!strncmp(name, DAT_0084A214, 7)) {
@@ -5510,8 +5510,8 @@ public:
 						sprintf(name, "%s %d", g_Lobbies[remainder], division + 1);
 				}
 			} else {
-				if (g_BuddyFindName.length() > 0) {
-					DAT_00B76608.remove(g_BuddyFindName);
+				if (g_ActiveBuddyRefreshHandle.length() > 0) {
+					DAT_00B76608.remove(g_ActiveBuddyRefreshHandle);
 				}
 
 				if (result == 0x40131) {
@@ -5523,9 +5523,9 @@ public:
 				}
 			}
 
-			if (g_BuddyFindName.length() > 0) {
-				g_BuddyStatus.add(g_BuddyFindName, status);
-				g_BuddyFindName.clear();
+			if (g_ActiveBuddyRefreshHandle.length() > 0) {
+				g_BuddyStatus.add(g_ActiveBuddyRefreshHandle, status);
+				g_ActiveBuddyRefreshHandle.clear();
 				HWND dialog = WS_Find_Dialog(0x116);
 				if (dialog) Refresh_Buddy_List(dialog);
 			}
@@ -5753,15 +5753,15 @@ public:
 				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 					Wstring temp;
 					bool found = false;
-					for (int m = 0; m < g_WDTTeamLookupQueue.length(); m++) {
-						g_WDTTeamLookupQueue.get(temp, m);
+					for (int m = 0; m < g_PendingWDTTeamLookupList.length(); m++) {
+						g_PendingWDTTeamLookupList.get(temp, m);
 						if (temp == name) {
 							found = true;
 							break;
 						}
 					}
 					if (!found) {
-						g_WDTTeamLookupQueue.addHead(name);
+						g_PendingWDTTeamLookupList.addHead(name);
 					}
 				}
 
@@ -7044,7 +7044,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 				Play_WDT_Sound(g_WDT_NodWinMatchSoundList);
 			}
 		} else if (Session.House == 0) {
-			Play_WDT_Sound(g_WDT_GDILoseEmphasisSounds);
+			Play_WDT_Sound(g_WDT_GDILostMatchSoundNames);
 		}
 	}
 
@@ -11174,7 +11174,7 @@ void __fastcall Close_Wonline_Wait(unsigned int mask)
 
 #include "wsproto.h"
 
-int WestwoodOnline_PingTimes[MAX_PLAYERS];
+int WestwoodOnline_PlayerPingTimes[MAX_PLAYERS];
 extern WinsockInterfaceClass * PacketTransport;
 User g_OwnerUser;
 bool __fastcall User_Is_Channel_Owner(Wstring & name);
@@ -11203,7 +11203,7 @@ void __fastcall User_List_To_Session_Players(User * unused)
 			if (ping < 0) {
 				ping = 0;
 			}
-			WestwoodOnline_PingTimes[Session.NumPlayers] = ping;
+			WestwoodOnline_PlayerPingTimes[Session.NumPlayers] = ping;
 			Session.NumPlayers++;
 		}
 	}
@@ -12056,8 +12056,8 @@ void Start_Game_Now(void)
 
 	int worst = 0;
 	for (int q = 0; q < 8; q++) {
-		if (WestwoodOnline_PingTimes[q] > worst) {
-			worst = WestwoodOnline_PingTimes[q];
+		if (WestwoodOnline_PlayerPingTimes[q] > worst) {
+			worst = WestwoodOnline_PlayerPingTimes[q];
 		}
 	}
 	if (Session.UsePacketRouter) {
@@ -12803,7 +12803,7 @@ void FUN_00796DE0(void)
 	net[0] = 10;
 	who->Address.Set_Address(netnum, net, 0);
 	Session.Players.Add(who);
-	WestwoodOnline_PingTimes[Session.NumPlayers] = 100;
+	WestwoodOnline_PlayerPingTimes[Session.NumPlayers] = 100;
 	Session.NumPlayers++;
 }
 
@@ -12826,7 +12826,7 @@ void FUN_00796ED0(void)
 	net[0] = 10;
 	who->Address.Set_Address(netnum, net, 0);
 	Session.Players.Add(who);
-	WestwoodOnline_PingTimes[Session.NumPlayers] = 100;
+	WestwoodOnline_PlayerPingTimes[Session.NumPlayers] = 100;
 	Session.NumPlayers++;
 }
 
@@ -12849,7 +12849,7 @@ void Add_Test_Player_Potato_Too(void)
 	net[0] = 10;
 	who->Address.Set_Address(netnum, net, 0);
 	Session.Players.Add(who);
-	WestwoodOnline_PingTimes[Session.NumPlayers] = 100;
+	WestwoodOnline_PlayerPingTimes[Session.NumPlayers] = 100;
 	Session.NumPlayers++;
 	Session.HostAddress = who->Address;
 }
@@ -12967,8 +12967,8 @@ void FUN_007970D0(void)
 	}
 	int worst = 0;
 	for (int q = 0; q < Session.Players.Count(); q++) {
-		if (WestwoodOnline_PingTimes[q] > worst) {
-			worst = WestwoodOnline_PingTimes[q];
+		if (WestwoodOnline_PlayerPingTimes[q] > worst) {
+			worst = WestwoodOnline_PlayerPingTimes[q];
 		}
 	}
 	Session.LatencyFudge = 1;
@@ -13246,9 +13246,9 @@ void Init_WDT_Sounds(void)
 	g_WDT_NodWinMatchSoundList.clear();
 	g_WDT_GDIVictoryVoiceLines.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
-	g_WDT_GDILoseEmphasisSounds.clear();
+	g_WDT_GDILostMatchSoundNames.clear();
 	g_WDT_NodTerritoryWinSounds.clear();
-	g_WDT_GDITerritoryWinSounds.clear();
+	g_WDT_GDITerritoryCaptureAudio.clear();
 	g_WDTNodLoseTerritoryAudioFiles.clear();
 	g_WDT_GDITerritoryLoseSounds.clear();
 
@@ -13261,12 +13261,12 @@ void Init_WDT_Sounds(void)
 	g_WDT_GDIVictoryVoiceLines.addHead(_sound_names[6]);
 	g_WDT_GDIVictoryVoiceLines.addHead(_sound_names[7]);
 	g_WDT_GDIVictoryVoiceLines.addHead(_sound_names[8]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[9]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[10]);
-	g_WDT_GDILoseEmphasisSounds.addHead(_sound_names[11]);
+	g_WDT_GDILostMatchSoundNames.addHead(_sound_names[9]);
+	g_WDT_GDILostMatchSoundNames.addHead(_sound_names[10]);
+	g_WDT_GDILostMatchSoundNames.addHead(_sound_names[11]);
 	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
 	g_WDTNodLoseTerritoryAudioFiles.addHead(_sound_names[13]);
-	g_WDT_GDITerritoryWinSounds.addHead(_sound_names[14]);
+	g_WDT_GDITerritoryCaptureAudio.addHead(_sound_names[14]);
 	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
 
 	g_WDTSoundsInited = 1;
@@ -13281,9 +13281,9 @@ void Deinit_WDT_Sounds(void)
 	g_WDT_NodWinMatchSoundList.clear();
 	g_WDT_GDIVictoryVoiceLines.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
-	g_WDT_GDILoseEmphasisSounds.clear();
+	g_WDT_GDILostMatchSoundNames.clear();
 	g_WDT_NodTerritoryWinSounds.clear();
-	g_WDT_GDITerritoryWinSounds.clear();
+	g_WDT_GDITerritoryCaptureAudio.clear();
 	g_WDTNodLoseTerritoryAudioFiles.clear();
 	g_WDT_GDITerritoryLoseSounds.clear();
 	g_WDTSoundsInited = 0;
@@ -14807,20 +14807,20 @@ void __fastcall Update_Buddy_Profile(HWND dialog)
 // FUNCTION: GAMEMD 0x0079C3A0
 void Request_Next_Buddy_Find(void)
 {
-	if (g_BuddyFindName.length() > 0) {
+	if (g_ActiveBuddyRefreshHandle.length() > 0) {
 		if ((unsigned int)(time(NULL) - g_BuddyFindTime) < 5) {
 			return;
 		}
-		g_BuddyFindName.clear();
+		g_ActiveBuddyRefreshHandle.clear();
 	}
-	if (g_BuddyRequests.length() == 0) {
+	if (g_BuddyRefreshNames.length() == 0) {
 		return;
 	}
-	g_BuddyRequests.removeHead(g_BuddyFindName);
+	g_BuddyRefreshNames.removeHead(g_ActiveBuddyRefreshHandle);
 	g_BuddyFindTime = time(NULL);
 	User user;
 	memset(&user, 0, sizeof(user));
-	strcpy((char *)user.name, g_BuddyFindName.get());
+	strcpy((char *)user.name, g_ActiveBuddyRefreshHandle.get());
 	g_pChat->RequestFind(&user);
 }
 
@@ -14857,7 +14857,7 @@ void __fastcall Add_Buddy_Name(Wstring * name)
 	}
 	Wstring entry(*name);
 	g_BuddyList.addTail(entry);
-	g_BuddyRequests.addTail(entry);
+	g_BuddyRefreshNames.addTail(entry);
 	g_BuddyAddQueue.addTail(entry);
 	Request_Next_Buddy_Find();
 }
@@ -14875,7 +14875,7 @@ void __fastcall Add_Buddy(Wstring * name)
 	if (Is_Valid_New_Buddy(name)) {
 		Wstring entry(*name);
 		g_BuddyList.addTail(entry);
-		g_BuddyRequests.addTail(entry);
+		g_BuddyRefreshNames.addTail(entry);
 		g_BuddyAddQueue.addTail(entry);
 		Request_Next_Buddy_Find();
 	}
@@ -14912,11 +14912,11 @@ void Refresh_Buddy_Status(void)
 		SetEvent(g_WOLServiceEvents[5]);
 		return;
 	}
-	g_BuddyRequests.clear();
+	g_BuddyRefreshNames.clear();
 	for (int i = 0; i < g_BuddyList.length(); i++) {
 		Wstring node;
 		g_BuddyList.get(node, i);
-		g_BuddyRequests.addTail(node);
+		g_BuddyRefreshNames.addTail(node);
 	}
 	Request_Next_Buddy_Find();
 }
@@ -14961,7 +14961,7 @@ int __fastcall FUN_00623F60(HWND listbox, int index, WideWstring * text);
 void FUN_0079D4E0(void)
 {
 	g_BuddyList.clear();
-	g_BuddyRequests.clear();
+	g_BuddyRefreshNames.clear();
 	g_BuddyStatus.clear();
 	DAT_00B76608.clear();
 	g_pChat->RequestBuddyList();

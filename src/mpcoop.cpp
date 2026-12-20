@@ -1564,7 +1564,7 @@ extern int WestwoodOnline_Tournament;
 extern unsigned char DAT_00A8F900;
 extern Wstring g_NickName;
 extern char WestwoodOnline_LoginName[];
-extern int WestwoodOnline_PingTimes[];
+extern int WestwoodOnline_PlayerPingTimes[];
 extern char WestwoodOnline_Clan1_Players[];
 extern char WestwoodOnline_Clan2_Players[];
 #include "ownertalk.h"
@@ -1660,8 +1660,8 @@ void MPCooperative::vt_entry_AC(void)
 	}
 	int worst = 0;
 	for (int p = 0; p < Session.Players.Count(); p++) {
-		if (WestwoodOnline_PingTimes[p] > worst) {
-			worst = WestwoodOnline_PingTimes[p];
+		if (WestwoodOnline_PlayerPingTimes[p] > worst) {
+			worst = WestwoodOnline_PlayerPingTimes[p];
 		}
 	}
 	Session.LatencyFudge = 1;
