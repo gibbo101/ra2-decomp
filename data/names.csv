@@ -2463,6 +2463,16 @@ address,name,symbol,evidence
 0x00AC01C0,CELL_LEPTON_DIAG,src/netdlg2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E27 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC0258,LEVEL_LEPTON_H,src/netdlg2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/netdlg2.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC0268,Net2GameStarted,?Net2GameStarted@@3_NA,Net2Remote_Connect clears the byte at 0x005DC3B3. MPlayer_Host_Dialog_Proc sets it at 0x005DE83F when starting the game and tests it before accepting slot changes. TibSun netdlg2.cpp names the same flag.
+0x00AC0278,PreviousLobbyAllianceList,?PreviousLobbyAllianceList@@3PADA,0x005EA3E0 saves this copy of the lobby alliances before 0x005EACD0 rebuilds the list for comparison.
+0x00AC0A9C,PreviousLobbyStartPositionList,?PreviousLobbyStartPositionList@@3PADA,0x005EA3E0 saves this copy of the lobby starting positions before 0x005EAC00 rebuilds the list for comparison.
+0x00AC0AC8,PreviousLobbyColorList,?PreviousLobbyColorList@@3PADA,0x005EA3E0 saves this copy of the lobby colors before 0x005EAB30 rebuilds the list for comparison.
+0x00AC0AEC,LobbyColorList,?LobbyColorList@@3PADA,0x005EAB30 writes the comma-separated lobby colors here for the change check in 0x005EA3E0.
+0x00AC0B10,LobbyCountryList,?LobbyCountryList@@3PADA,Country_List_Changed writes the comma-separated lobby countries here for the change check in 0x005EA3E0.
+0x00AC0B48,LobbyAllianceList,?LobbyAllianceList@@3PADA,0x005EACD0 writes the comma-separated lobby alliances here for the change check in 0x005EA3E0.
+0x00AC0B6C,LobbyStartPositionList,?LobbyStartPositionList@@3PADA,0x005EAC00 writes the comma-separated lobby starting positions here for the change check in 0x005EA3E0.
+0x00AC0B94,LobbyNameList,?LobbyNameList@@3PAGA,0x005E8DC0 writes the comma-separated lobby slot names here for the change check in 0x005EA3E0.
+0x00AC0D44,PreviousLobbyNameList,?PreviousLobbyNameList@@3PAGA,0x005EA3E0 saves this copy of the lobby slot names before 0x005E8DC0 rebuilds the list for comparison.
+0x00AC0EA4,PreviousLobbyCountryList,?PreviousLobbyCountryList@@3PADA,0x005EA3E0 saves this copy of the lobby countries before Country_List_Changed rebuilds the list for comparison.
 0x00AC0B38,RECT_NONE,src/netshare.cpp::_RECT_NONE,Matched initializer _$E45 in src/netshare.cpp initializes it; 4 references in 1 matched function agree
 0x00AC0CE8,CELL_LEPTON_DIAG,src/netshare.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/netshare.cpp initializes it; 4 references in 4 matched functions agree
 0x00AC1168,LEVEL_LEPTON_H,src/netshare.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/netshare.cpp initializes it; 4 references in 4 matched functions agree
@@ -2723,6 +2733,18 @@ address,name,symbol,evidence
 0x00B0F960,RECT_NONE,src/txtlabel.cpp::_RECT_NONE,Matched initializer _$E2 in src/txtlabel.cpp initializes it; 4 references in 1 matched function agree
 0x00B0F978,CELL_LEPTON_DIAG,src/txtlabel.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E28 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0F9D0,LEVEL_LEPTON_H,src/txtlabel.cpp::_LEVEL_LEPTON_H,Matched initializer _$E46 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
+0x00B0FD24,NewNickPalette,?NewNickPalette@@3PAVPaletteClass@@A,0x0072C370 passes this address as the PaletteClass output of FUN_0072ADE0 for NewNick2.PAL.
+0x00B0FD28,NewNickConverter,?NewNickConverter@@3PAVConvertClass@@A,0x0072C370 passes this address as the ConvertClass output of FUN_0072ADE0 for NewNick2.PAL.
+0x00B0FD30,BuddyListPalette,?BuddyListPalette@@3PAVPaletteClass@@A,0x0072C190 passes this address as the PaletteClass output of FUN_0072ADE0 for BuddyList.PAL.
+0x00B0FD34,BuddyListConverter,?BuddyListConverter@@3PAVConvertClass@@A,0x0072C190 passes this address as the ConvertClass output of FUN_0072ADE0 for BuddyList.PAL.
+0x00B0FD3C,QuickMatchPalette,?QuickMatchPalette@@3PAVPaletteClass@@A,0x0072BFB0 passes this address as the PaletteClass output of FUN_0072ADE0 for quickmatch.PAL.
+0x00B0FD40,QuickMatchConverter,?QuickMatchConverter@@3PAVConvertClass@@A,0x0072BFB0 passes this address as the ConvertClass output of FUN_0072ADE0 for quickmatch.PAL.
+0x00B0FD48,AutoLoginQueryPalette,?AutoLoginQueryPalette@@3PAVPaletteClass@@A,0x0072BDD0 passes this address as the PaletteClass output of FUN_0072ADE0 for AutoLoginQuery.PAL.
+0x00B0FD4C,AutoLoginQueryConverter,?AutoLoginQueryConverter@@3PAVConvertClass@@A,0x0072BDD0 passes this address as the ConvertClass output of FUN_0072ADE0 for AutoLoginQuery.PAL.
+0x00B0FD54,WOLOptionsPalette,?WOLOptionsPalette@@3PAVPaletteClass@@A,0x0072BBF0 passes this address as the PaletteClass output of FUN_0072ADE0 for WOLOptions.PAL.
+0x00B0FD58,WOLOptionsConverter,?WOLOptionsConverter@@3PAVConvertClass@@A,0x0072BBF0 passes this address as the ConvertClass output of FUN_0072ADE0 for WOLOptions.PAL.
+0x00B0FD60,WOLSoundOptionsPalette,?WOLSoundOptionsPalette@@3PAVPaletteClass@@A,0x0072BA10 passes this address as the PaletteClass output of FUN_0072ADE0 for WOLSoundOptions.PAL.
+0x00B0FD64,WOLSoundOptionsConverter,?WOLSoundOptionsConverter@@3PAVConvertClass@@A,0x0072BA10 passes this address as the ConvertClass output of FUN_0072ADE0 for WOLSoundOptions.PAL.
 0x00B0FA08,RECT_NONE,src/txtlabel2.cpp::_RECT_NONE,Matched initializer _$E41 in src/txtlabel2.cpp initializes it; 4 references in 1 matched function agree
 0x00B0FA28,CELL_LEPTON_DIAG,src/txtlabel2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/txtlabel2.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FB58,LEVEL_LEPTON_H,src/txtlabel2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/txtlabel2.cpp initializes it; 4 references in 4 matched functions agree
