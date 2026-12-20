@@ -633,7 +633,7 @@ address,name,source
 0x00ABCB78,LineTrailArray,names.csv
 0x00ABDC50,InvalidCell,names.csv
 0x00AC4910,Parasites,names.csv
-0x00B04BD0,RadSites,names.csv
+0x00B04BD0,TrackedRadSites,names.csv
 0x00B0B5F0,SlaveManagers,names.csv
 0x00B0B880,SpawnManagers,names.csv
 0x00B0CD48,ZPixelsPerLepton,names.csv

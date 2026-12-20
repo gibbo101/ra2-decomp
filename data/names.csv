@@ -102,7 +102,7 @@ address,name,symbol,evidence
 0x00721270,ThemeClass::GetID,,YRpp ThemeClass::GetID
 0x0065ADC0,RadioClass::HasFreeLink,?HasFreeLink@RadioClass@@QBE_NXZ,no-argument overload; checked in the disassembly by the batch 8 header merge
 0x0065ADF0,RadioClass::HasFreeLink,?HasFreeLink@RadioClass@@QBE_NPBVTechnoClass@@@Z,TechnoClass overload; checked in the disassembly by the batch 8 header merge
-0x00B04BD0,RadSites,,YRpp RadSiteClass::Array; its initialiser and atexit stub are 0x0065B160 and 0x0065B1A0
+0x00B04BD0,TrackedRadSites,?TrackedRadSites@@3V?$DynamicVectorClass@PAVRadSiteClass@@@@A,Inferred. The logic loop calls AI on each registered site (YRpp RadSiteClass::Array). Initializer at 0x0065B160 and atexit stub at 0x0065B1A0.
 0x007E98C0,CLSID_RadSiteClass,,read by RadSiteClass::GetClassID at 0x0065B480
 0x007258D0,Detach_This_From_All,,YRpp AbstractClass::AnnounceExpiredPointer; fastcall with the object in ecx and the bool in dl
 0x004739F0,CCFileClass::CCFileClass,??0CCFileClass@@QAE@PBD@Z,YRpp CCFileClass::CCFileClass; the char const * overload
@@ -2636,6 +2636,8 @@ address,name,symbol,evidence
 0x00B0BDC0,RECT_NONE,src/stbuffer.cpp::_RECT_NONE,Matched initializer _$E2 in src/stbuffer.cpp initializes it; 4 references in 1 matched function agree
 0x00B0BED8,RECT_NONE,src/stlscore.cpp::_RECT_NONE,Matched initializer _$E2 in src/stlscore.cpp initializes it; 4 references in 1 matched function agree
 0x00B0BEF0,CELL_LEPTON_DIAG,src/stlscore.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E6 in src/stlscore.cpp initializes it; 4 references in 4 matched functions agree
+0x00B0BF28,SinglePlayerScoreScreenSound,?SinglePlayerScoreScreenSound@@3UAudioController@@A,Inferred. Score_Dialog_Proc at 0x006C8FF0 initializes this controller and plays Rule->ScoreAnimSound through it on message 0x4EC.
+0x00B0BF64,SinglePlayerScoreScreenSoundReady,?SinglePlayerScoreScreenSoundReady@@3HA,Inferred. Score_Dialog_Proc sets this flag after Init and tests and clears it during WM_DESTROY.
 0x00B0BF60,LEVEL_LEPTON_H,src/stlscore.cpp::_LEVEL_LEPTON_H,Matched initializer _$E24 in src/stlscore.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0BF78,CELL_LEPTON_DIAG,src/storage.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/storage.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0BFD0,LEVEL_LEPTON_H,src/storage.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/storage.cpp initializes it; 4 references in 4 matched functions agree
