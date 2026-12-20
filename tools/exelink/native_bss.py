@@ -3,6 +3,7 @@
 
 from bisect import bisect_left
 from collections import Counter, defaultdict
+import json
 import struct
 
 from coff import CoffObject, STORAGE_EXTERNAL
@@ -1019,35 +1020,78 @@ def stage(objects, objdir, out, placement):
     return staged
 
 
+DIALOG_STARTS = "?GameDialogStartEntries@@3PAUGDNameEntry@@A"
+DIALOG_TEAMS = "?GameDialogTeamEntries@@3PAUGDLetterEntry@@A"
+DIALOG_COLORS = "?GameDialogColors@@3PAUGDColorEntry@@A"
+DIALOG_STRIDE = 12
+STORE_EAX = b"\xA3"
+STORE_IMMEDIATE = b"\xC7\x05"
+DIALOG_STORES = {
+    DIALOG_STARTS: (STORE_IMMEDIATE,) * 9,
+    DIALOG_COLORS: (STORE_EAX,) * 9,
+    DIALOG_TEAMS: (STORE_EAX,) * 4 + (STORE_IMMEDIATE,),
+}
+
+
+def dialog_tables(entries):
+    """The ninth start and color records reuse geometry after startup."""
+    # The five team records have four bytes of trailing alignment.
+    widths = {name: len(ops) * DIALOG_STRIDE for name, ops in DIALOG_STORES.items()}
+    widths[DIALOG_TEAMS] += 4
+    shared = 8 * DIALOG_STRIDE
+    expected = {name for name, _ in GEOMETRY_SLOTS} | widths.keys()
+    if (entries.keys() != expected
+            or entries[DIALOG_STARTS][1] != shared or entries[DIALOG_COLORS][1] != shared
+            or entries[DIALOG_TEAMS][1] != widths[DIALOG_TEAMS]):
+        raise ValueError("unexpected gdlgsupp buffer inventory")
+    aliases = {name: (va, size) for name, (va, size) in entries.items()
+               if any(entries[key][0] < va < entries[key][0] + width for key, width in widths.items())}
+    rect = entries[DIALOG_STARTS][0] + shared
+    angle = entries[DIALOG_COLORS][0] + shared
+    if aliases != {"_RECT_NONE": (rect, 16), "_RAD_45": (angle, 8), "_PIXELS_PER_LEPTON": (angle + 8, 8)}:
+        raise ValueError("unexpected gdlgsupp startup aliases")
+    return widths
+
+
+def dialog_initializers(ctors, manifest):
+    """Locate the grouped text contribution and the bounds of each startup function."""
+    names = {s.name for s in ctors}
+    rows = [(r["sym"], int(r["addr"], 16), int(r["len"], 16)) for r in manifest
+            if r["tu"] == "src/gdlgsupp.cpp" and r["sym"] in names]
+    if not names or len(rows) != len(ctors) or {n for n, _, _ in rows} != names or len(names) != len(ctors):
+        raise ValueError("unexpected gdlgsupp initializer inventory")
+    offsets = {s.name: s.value for s in ctors}
+    bases = {address - offsets[name] for name, address, _ in rows}
+    if len(bases) != 1:
+        raise ValueError("inconsistent gdlgsupp initializer addresses")
+    start, = bases
+    ranges = sorted((offsets[name], offsets[name] + size) for name, _, size in rows)
+    if any(lo >= hi or (i and ranges[i - 1][1] > lo) for i, (lo, hi) in enumerate(ranges)):
+        raise ValueError("invalid gdlgsupp initializer boundaries")
+    return start, ranges
+
+
 def dialog_widths(raw, entries, retail):
-    """Check that the two nine-entry dialog tables only overlap startup geometry."""
+    """Prove the table extents and the lifetime of the overlapping startup data."""
     from place_reconstructed import Object
     obj = Object(raw)
     block, = [s for s in obj.coff.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
-    spans = {"?DAT_008B3F30@@3PAUGDNameEntry@@A": (0x8B3F30, 96, 108),
-             "?DAT_008B3FC0@@3PAUGDLetterEntry@@A": (0x8B3FC0, 64, 64),
-             "?DAT_008B4038@@3PAUGDColorEntry@@A": (0x8B4038, 96, 108)}
-    start, size = 0x4E3110, 416
-    if len(block.data) != size or any(entries.get(n) != (v, w) for n, (v, w, _) in spans.items()):
-        raise ValueError("unexpected gdlgsupp buffer inventory")
-    by_id = {s.index: s for s in obj.coff.symbols}
-    geometry = {i: normal_name(t.name) for i, t in by_id.items()
-                if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in spans}
-    aliases = {n: (v, w) for n, (v, w) in entries.items()
-               if any(a < v < a + width for a, _, width in spans.values())}
-    if (aliases != {"_RECT_NONE": (0x8B3F90, 16), "_RAD_45": (0x8B4098, 8),
-                    "_PIXELS_PER_LEPTON": (0x8B40A0, 8)}
-            or not aliases.keys() <= set(geometry.values()) or len(geometry) != 14
+    widths = dialog_tables(entries)
+    by_id = obj.coff.by_index
+    geometry = {t.index: normal_name(t.name) for t in obj.coff.symbols
+                if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in widths}
+    if (len(geometry) != len(GEOMETRY_SLOTS) or set(geometry.values()) != entries.keys() - widths.keys()
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
         raise ValueError("unexpected gdlgsupp startup definitions")
     crt, = [sec for sec in obj.coff.sections if sec.name == ".CRT$XCU"]
     ctors = [by_id[r.symbol] for r in crt.relocs]
-    if len(ctors) != 14 or any(not x.name.startswith("_$E") for x in ctors):
+    if len(ctors) != len(GEOMETRY_SLOTS) or any(not x.name.startswith("_$E") for x in ctors):
         raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
-    # The CD writes the ninth start label and Gray abbreviation over the geometry after
-    # startup; both stores must be present before that reuse. Other links keep them separate.
-    verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start)
+    start, ranges = dialog_initializers(ctors, json.loads(paths.MANIFEST.read_text()))
+    if text <= 0 or ranges[-1][1] > len(obj.coff.sections[text - 1].data):
+        raise ValueError("invalid gdlgsupp initializer section")
+    verify_dialog_stores(obj.coff.sections[text - 1], by_id, retail, start, ranges[-1][1], entries)
     # Verify every operand against the actual startup code, including the
     # instruction addressing mode. A later reference would make sharing unsafe.
     direct = {bytes.fromhex(k) for k in ("dd1d", "dd05", "dc25", "dc0d", "dc35", "c705", "51a1", "db05")}
@@ -1059,7 +1103,8 @@ def dialog_widths(raw, entries, retail):
             if r.symbol not in geometry:
                 continue
             a = r.offset
-            if sec.name != ".text" or sec.number != text or r.type != 6 or not 2 <= a <= 0x205:
+            if (sec.name != ".text" or sec.number != text or r.type != REL_DIR32
+                    or not any(lo + 2 <= a and a + 4 <= hi for lo, hi in ranges)):
                 raise ValueError("escaping gdlgsupp initializer")
             target, width = entries[geometry[r.symbol]]
             addend, = struct.unpack_from("<I", sec.data, a)
@@ -1070,22 +1115,29 @@ def dialog_widths(raw, entries, retail):
             seen.append(r.symbol)
     if len(seen) != 31 or set(seen) != geometry.keys():
         raise ValueError("incomplete gdlgsupp startup references")
-    return {n: width for n, (_, _, width) in spans.items()}
+    return widths
 
 
-def verify_dialog_stores(section, symbols, retail, start):
-    stores = {
-        0x4E4FA2: ("?DAT_008B3F30@@3PAUGDNameEntry@@A", b"\xC7\x05", 0x8B3F90),
-        0x4E44AF: ("?DAT_008B4038@@3PAUGDColorEntry@@A", b"\xA3", 0x8B4098),
-    }
+def verify_dialog_stores(section, symbols, retail, start, startup_end, entries):
+    """Match every label pointer store, including the two that reuse geometry."""
+    seen = Counter()
     for r in section.relocs:
-        va = start + r.offset
-        if va not in stores:
+        table = normal_name(symbols[r.symbol].name)
+        if table not in DIALOG_STORES:
             continue
-        table, op, address = stores.pop(va)
-        if (r.type != 6 or normal_name(symbols[r.symbol].name) != table
-                or section.data[r.offset - len(op):r.offset + 4] != op + struct.pack("<I", 8 * 12)
-                or retail(va - len(op), len(op) + 4) != op + struct.pack("<I", address)):
-            raise ValueError("unverified ninth dialog entry")
-    if stores:
-        raise ValueError("missing ninth dialog entry")
+        a = r.offset
+        op = section.data[a - 2:a]
+        if op.endswith(STORE_EAX):
+            op = STORE_EAX
+        elif op != STORE_IMMEDIATE:
+            continue
+        i = seen[table]
+        target = entries[table][0] + i * DIALOG_STRIDE
+        if (r.type != REL_DIR32 or a - len(op) < startup_end or i >= len(DIALOG_STORES[table])
+                or op != DIALOG_STORES[table][i]
+                or section.data[a:a + 4] != struct.pack("<I", i * DIALOG_STRIDE)
+                or retail(start + a - len(op), len(op) + 4) != op + struct.pack("<I", target)):
+            raise ValueError("unverified dialog entry store")
+        seen[table] += 1
+    if any(seen[name] != len(ops) for name, ops in DIALOG_STORES.items()):
+        raise ValueError("missing dialog entry store")
