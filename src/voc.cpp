@@ -40,8 +40,8 @@ struct SoundNode : ListNode
 };
 
 
-extern ListHead DAT_00B1D320;
-extern AudioMemoryPool * DAT_00B1D3A4;
+extern ListHead Audio_Static_Sound_List;
+extern AudioMemoryPool * Audio_Static_Sound_Pool;
 extern int Audio_Static_Sound_Count;
 extern int Audio_Static_Sound_Maximum;
 
@@ -60,11 +60,11 @@ float DAT_008464B8 = 20.0f;
 int DAT_008464BC = 0x20;
 int DAT_008464C0 = 10;
 int DAT_008464C4 = 5;
-int DAT_00B1D3B0;
-ListHead DAT_00B1D320;
-AudioMemoryPool * DAT_00B1D3A4;
-int Audio_Static_Sound_Count;
-int Audio_Static_Sound_Maximum;
+ListHead Audio_Static_Sound_List;
+AudioMemoryPool * Audio_Static_Sound_Pool;
+int Audio_Static_Sound_Count = 0;
+int Audio_Static_Sound_Maximum = 0;
+int DefaultSoundControl = 0;
 
 DynamicVectorClass<VocClass *> VocArray;
 
@@ -168,7 +168,7 @@ bool VocClass::Read_INI(INIClass & ini)
 
 	ini.Get_String(Name(), "Control", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
-	int control = DAT_00B1D3B0;
+	int control = DefaultSoundControl;
 	if (token != NULL) {
 		control = 0;
 		while (token != NULL) {
@@ -416,7 +416,7 @@ void * VocClass::PlayIndexAtPos(int voc, Coord const & coord, int flag)
 		return NULL;
 	}
 
-	SoundNode * node = (SoundNode *)MemoryPoolGetItem(DAT_00B1D3A4);
+	SoundNode * node = (SoundNode *)MemoryPoolGetItem(Audio_Static_Sound_Pool);
 	if (node == NULL) {
 		return NULL;
 	}
@@ -427,7 +427,7 @@ void * VocClass::PlayIndexAtPos(int voc, Coord const & coord, int flag)
 	node->Position = coord;
 	node->Flag = flag;
 	void * event = PlayAt(voc, node->Position, &node->Controller);
-	ListNodeInsert(&DAT_00B1D320, node);
+	ListNodeInsert(&Audio_Static_Sound_List, node);
 	Audio_Static_Sound_Count++;
 	if (Audio_Static_Sound_Count > Audio_Static_Sound_Maximum) {
 		Audio_Static_Sound_Maximum = Audio_Static_Sound_Count;
@@ -438,7 +438,7 @@ void * VocClass::PlayIndexAtPos(int voc, Coord const & coord, int flag)
 // FUNCTION: GAMEMD 0x00750EC0
 void Sound_Service(void)
 {
-	SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
 		SoundNode * next = (SoundNode *)ListNextItem(node);
 		if (node->Retired == 0) {
@@ -448,7 +448,7 @@ void Sound_Service(void)
 			VocEvent * type = node->Controller.GetEventType();
 			if (type == NULL || !type->Audio_Event_Type_Loops_Forever()) {
 				ListNodeRemove(node);
-				MemoryPoolReturnItem(DAT_00B1D3A4, node);
+				MemoryPoolReturnItem(Audio_Static_Sound_Pool, node);
 				Audio_Static_Sound_Count--;
 			}
 		}
@@ -459,7 +459,7 @@ void Sound_Service(void)
 // FUNCTION: GAMEMD 0x00750F40
 void __fastcall FUN_00750F40(Coord const * coord, int mask)
 {
-	SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
 		if ((node->Flag & mask) && node->Position == *coord) {
 			node->Controller.End();
@@ -471,12 +471,12 @@ void __fastcall FUN_00750F40(Coord const * coord, int mask)
 // FUNCTION: GAMEMD 0x00750FA0
 void Sound_Clear_Static(void)
 {
-	SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
 		SoundNode * next = (SoundNode *)ListNextItem(node);
 		node->Controller.Stop();
 		ListNodeRemove(node);
-		MemoryPoolReturnItem(DAT_00B1D3A4, node);
+		MemoryPoolReturnItem(Audio_Static_Sound_Pool, node);
 		Audio_Static_Sound_Count--;
 		node = next;
 	}
@@ -510,7 +510,7 @@ void SoundNode::Resume(void)
 // FUNCTION: GAMEMD 0x00751040
 void Sound_Pause_All(void)
 {
-	SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
 		node->Retired++;
 		AudioEvent * event = node->Controller.GetEvent();
@@ -524,7 +524,7 @@ void Sound_Pause_All(void)
 // FUNCTION: GAMEMD 0x00751080
 void Sound_Resume_All(void)
 {
-	SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
 		node->Resume();
 		node = (SoundNode *)ListNextItem(node);
@@ -537,8 +537,8 @@ void FUN_007510D0(INIClass & ini)
 	char buffer[2048];
 	char name[32];
 
-	ListInit(&DAT_00B1D320);
-	DAT_00B1D3A4 = MemoryPoolCreate(200, 60);
+	ListInit(&Audio_Static_Sound_List);
+	Audio_Static_Sound_Pool = MemoryPoolCreate(200, 60);
 	Audio_Static_Sound_Count = 0;
 	Audio_Static_Sound_Maximum = 0;
 
@@ -552,9 +552,9 @@ void FUN_007510D0(INIClass & ini)
 		ini.Get_String("Defaults", "Control", "", buffer, sizeof(buffer));
 		char * token = strtok(buffer, " \t\n");
 		if (token != NULL) {
-			DAT_00B1D3B0 = 0;
+			DefaultSoundControl = 0;
 			while (token != NULL) {
-				Audio_Control_Apply_Keyword(&DAT_00B1D3B0, token);
+				Audio_Control_Apply_Keyword(&DefaultSoundControl, token);
 				token = strtok(NULL, " \t\n");
 			}
 		}
@@ -600,10 +600,10 @@ void Free_Vocs(void)
 		}
 	}
 
-	if (DAT_00B1D3A4 != NULL) {
+	if (Audio_Static_Sound_Pool != NULL) {
 		Sound_Clear_Static();
-		MemoryPoolDestroy(DAT_00B1D3A4);
-		DAT_00B1D3A4 = NULL;
+		MemoryPoolDestroy(Audio_Static_Sound_Pool);
+		Audio_Static_Sound_Pool = NULL;
 	}
 }
 
@@ -673,10 +673,10 @@ char const * VocClass::Name(void)
 // FUNCTION: GAMEMD 0x00751620
 HRESULT __fastcall Voc_Static_Save(IStream * stream)
 {
-	int count = ListCountItems(&DAT_00B1D320);
+	int count = ListCountItems(&Audio_Static_Sound_List);
 	HRESULT result = stream->Write(&count, sizeof(count), NULL);
 	if (SUCCEEDED(result)) {
-		SoundNode * node = (SoundNode *)ListFirstItem(&DAT_00B1D320);
+		SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 		while (node) {
 			struct VocStaticRecord {
 				int Index;
