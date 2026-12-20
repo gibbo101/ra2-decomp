@@ -74,12 +74,12 @@ void __cdecl Process_Mouse_Unthreaded(void);
 void AudioLoseFocus(void);
 void AudioRegainFocus(void);
 
-AudioIDXData * AudioIDX;
-AudioDevice * AudioMainDevice;
-int AudioEnabled;
-int AudioFocusLocks;
-MixFileClass * AudioMix;
-MixFileClass * ScoresMix;
+AudioIDXData * AudioIDX = NULL;
+AudioDevice * AudioMainDevice = NULL;
+int AudioEnabled = 0;
+int AudioFocusLocks = 0;
+MixFileClass * AudioMix = NULL;
+MixFileClass * ScoresMix = NULL;
 AudioAttribs AudioMasterData;
 AudioAttribs AudioScoreData;
 AudioAttribs AudioVoiceData;
@@ -88,16 +88,16 @@ AudioAttribs AudioCompData;
 AudioAttribs AudioFadeData;
 AudioAttribs AudioGroupData2;
 AudioAttribs AudioGroupData1;
-AudioAttribs * Audio_Global_Levels;
-AudioAttribs * AudioVoiceAttribs;
-AudioAttribs * AudioScoreAttribs;
-AudioAttribs * AudioSoundAttribs;
-AudioAttribs * DAT_0087E74C;
-AudioAttribs * AudioGroupAttribs2;
-AudioAttribs * AudioFadeAttribs;
-AudioAttribs * AudioGroupAttribs1;
-int AudioServiceBusy;
-TimeStamp AudioServiceLast;
+AudioAttribs * Audio_Global_Levels = NULL;
+AudioAttribs * AudioVoiceAttribs = NULL;
+AudioAttribs * AudioScoreAttribs = NULL;
+AudioAttribs * AudioSoundAttribs = NULL;
+AudioAttribs * DAT_0087E74C = NULL;
+AudioAttribs * AudioGroupAttribs2 = NULL;
+AudioAttribs * AudioFadeAttribs = NULL;
+AudioAttribs * AudioGroupAttribs1 = NULL;
+int AudioServiceBusy = 0;
+TimeStamp AudioServiceLast = 0;
 
 // FUNCTION: GAMEMD 0x00406B10
 int __fastcall FUN_00406B10(int enable)

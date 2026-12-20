@@ -1104,24 +1104,59 @@ class NativeBSSTests(unittest.TestCase):
             path.write_bytes(self.group_fixture(offsets, cursor, reader=buffer))
             self.assertFalse(layouts(owners))
 
-    def test_audplay_leaves_trailing_int_padding_to_link(self):
-        # The leading eight bytes have no symbol. Placement includes
-        # four bytes of alignment in the final int before AudTimer.
+    def test_audio_keeps_its_length_and_audplay_passes_through(self):
         base = 0x900000
-        rows = [(base + 8, 128, "_thread"), (base + 136, 4, "_threadHandle"),
-                (base + 140, 4, "_threadId"), (base + 144, 24, "_streamLock"),
-                (base + 168, 12, "_streams"), (base + 180, 4, "_initialized"),
-                (base + 184, 8, "_threadCreated")]
-        offsets = [32, 168, 164, 0, 176, 160, 24]
-        raw = self.group_fixture({n: (off,) for (_, _, n), off in zip(rows, offsets)}, 188)
-        expected = self.group_fixture({n: (va - base,) for va, _, n in rows}, 188)
-        self.assertNotEqual(expected, raw)
-        self.assertEqual(self.partial_stage("audplay.obj", raw, rows), expected)
-        self.assertEqual(self.partial_stage("audplay.obj", raw, rows[:-1]), raw)
-        self.assertEqual(self.partial_stage("audplay.obj", raw, rows, code=b""), raw)
-        for kind in ("bss", "global"):
-            conflict = (".data", base + 7, 1, "_other", kind, "other.obj")
-            self.assertEqual(self.partial_stage("audplay.obj", raw, rows, extra=[conflict]), raw)
+        thread = base + 32
+        fields = [(base, 8, "_a"), (base + 8, 8, "_b"), (base + 16, 4, "_c"), (base + 20, 4, "_d")]
+        # VC6 needs two four-byte alignment gaps in Audio. CD order packs
+        # its fields together, leaving eight bytes before the thread.
+        raw = self.group_fixture({"_a": (8,), "_b": (24,), "_c": (0,), "_d": (16,)}, 32)
+        expected = self.group_fixture({n: (va - base,) for va, _, n in fields}, 32)
+        rows = [(thread, 128, "_thread"), (thread + 128, 4, "_threadHandle"),
+                (thread + 132, 4, "_threadId"), (thread + 136, 24, "_streamLock"),
+                (thread + 160, 12, "_streams"), (thread + 172, 4, "_initialized"),
+                (thread + 176, 8, "_threadCreated")]
+        offsets = {n: (v - thread,) for v, _, n in rows}
+        player = self.group_fixture(offsets, 180)
+        code = b"".join(struct.pack("<I", v) for v, _, _ in rows)
+        symbols = [(".data", va, w, n, "bss", owner) for owner, entries in (
+            ("audio.obj", fields), ("audplay.obj", rows), ("audtimer.obj", [(thread + 184, 8, "_timer")]))
+                   for va, w, n in entries]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            audio, play = root / "audio.obj", root / "audplay.obj"
+            audio.write_bytes(raw)
+            play.write_bytes(player)
+            files = SimpleNamespace(RETAIL=audio, TOTALS=play)
+            image = SimpleNamespace(by_name={".data": (base, 512, 0, 0), ".text": (0, len(code), 0, len(code))},
+                                    fill=lambda va, size: code[va:va + size])
+
+            def run(entries=symbols):
+                with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
+                      patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
+                      patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
+                    return stage([audio, play], root, root / "out", {"symbols": entries})
+
+            ordered, untouched = run()
+            self.assertEqual(ordered.read_bytes(), expected)
+            self.assertEqual(untouched, play)
+            self.assertFalse((root / "out/retail-bss/audplay.obj").exists())
+            self.assertRaises(ValueError, run, symbols[:-1])
+            for kind in ("global", "bss"):
+                self.assertRaises(ValueError, run, symbols + [(".data", thread - 1, 1, "_other", kind, "x.obj")])
+            image.fill = lambda va, size: bytes(size)
+            self.assertRaises(ValueError, run)
+            image.fill = lambda va, size: code[va:va + size]
+            audio.write_bytes(self.group_fixture({n: (va - base,) for va, _, n in fields}, 24))
+            self.assertRaises(ValueError, run)
+            audio.write_bytes(raw)
+            offsets["_threadHandle"], offsets["_threadId"] = offsets["_threadId"], offsets["_threadHandle"]
+            play.write_bytes(self.group_fixture(offsets, 180))
+            self.assertRaises(ValueError, run)
+            stale = [32, 168, 164, 0, 176, 160, 24]
+            play.write_bytes(self.group_fixture({n: (off,) for (_, _, n), off in zip(rows, stale)}, 188))
+            self.assertRaises(ValueError, run)
+            self.assertEqual(self.partial_stage("audplay.obj", player, rows), player)
 
     def test_leading_span_checks_file_bytes_before_the_first_label(self):
         with TemporaryDirectory() as tmp:
