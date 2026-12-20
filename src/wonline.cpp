@@ -134,7 +134,7 @@ ArrayList<Channel> g_UserChannels;
 
 // FUNCTION: GAMEMD 0x0077B980
 // FUNCTION: GAMEMD 0x0077B9A0
-ArrayList<Channel> g_GameChannelList;
+ArrayList<Channel> g_GameChannelCache;
 
 // FUNCTION: GAMEMD 0x0077B9C0
 // FUNCTION: GAMEMD 0x0077B9E0
@@ -178,7 +178,7 @@ Dictionary<Wstring, int> g_UserLocales HASH_ARG;
 
 // FUNCTION: GAMEMD 0x0077C580
 // FUNCTION: GAMEMD 0x0077C5A0
-ArrayList<Wstring> g_UserLocaleLookupQueue;
+ArrayList<Wstring> g_PendingLocaleRequestQueue;
 
 // FUNCTION: GAMEMD 0x0077C5E0
 // FUNCTION: GAMEMD 0x0077C600
@@ -1435,20 +1435,20 @@ bool WOL_Wait_Callback(void)
 		}
 		g_LastWDTUserTeamRequestTime = time(0);
 	}
-	if (g_UserLocaleLookupQueue.length() > 200) {
-		g_UserLocaleLookupQueue.clear();
+	if (g_PendingLocaleRequestQueue.length() > 200) {
+		g_PendingLocaleRequestQueue.clear();
 	}
-	if (g_LastChannelLocaleRequestTime < (unsigned)time(0) - 2 && g_UserLocaleLookupQueue.length() > 65 ||
-		g_LastChannelLocaleRequestTime < (unsigned)time(0) - 3 && g_UserLocaleLookupQueue.length() > 10 ||
-		g_LastChannelLocaleRequestTime < (unsigned)time(0) - 15 && g_UserLocaleLookupQueue.length() > 0) {
+	if (g_LastChannelLocaleRequestTime < (unsigned)time(0) - 2 && g_PendingLocaleRequestQueue.length() > 65 ||
+		g_LastChannelLocaleRequestTime < (unsigned)time(0) - 3 && g_PendingLocaleRequestQueue.length() > 10 ||
+		g_LastChannelLocaleRequestTime < (unsigned)time(0) - 15 && g_PendingLocaleRequestQueue.length() > 0) {
 		User * list = NULL;
 		User * last_user = NULL;
 		for (int i = 0; i < 10; i++) {
-			if (g_UserLocaleLookupQueue.length() > 0) {
+			if (g_PendingLocaleRequestQueue.length() > 0) {
 				User * new_user = new User;
 				memset(new_user, 0, sizeof(User));
 				Wstring name;
-				g_UserLocaleLookupQueue.removeTail(name);
+				g_PendingLocaleRequestQueue.removeTail(name);
 				char * rawName = name.get();
 				if (strlen(rawName) > 9) rawName[9] = '\0';
 				strcpy((char *)new_user->name, rawName);
@@ -1520,11 +1520,11 @@ void Reset_WOL_Globals(void)
 {
 	DAT_00B75E48 = FUN_00778710();
 	g_UserChannels.clear();
-	g_GameChannelList.clear();
+	g_GameChannelCache.clear();
 	g_UserList.clear();
 	g_WDTTeamLookupQueue.clear();
 	g_WDTTeams.clear();
-	g_UserLocaleLookupQueue.clear();
+	g_PendingLocaleRequestQueue.clear();
 	g_UserLocales.clear();
 	g_NextWDTStatePollTime = time(NULL) + 86400;
 	g_LastChannelLocaleRequestTime = 0;
@@ -1739,8 +1739,8 @@ WideWstring __fastcall Game_List_Row_Text(HWND list, int index)
 	Channel chan;
 	memset(&chan, 0, sizeof(chan));
 	int item = SendMessage(list, LB_GETITEMDATA, index, 0);
-	if (item >= 0 && item < g_GameChannelList.length()) {
-		g_GameChannelList.get(chan, item);
+	if (item >= 0 && item < g_GameChannelCache.length()) {
+		g_GameChannelCache.get(chan, item);
 		Wstring name((char *)chan.name);
 		name.truncate((char)0x27);
 		User user;
@@ -1901,9 +1901,9 @@ void __fastcall FUN_007813E0(SortEntry * entries, bool descending)
 {
 	Channel chan;
 	memset(&chan, 0, sizeof(chan));
-	int count = g_GameChannelList.length();
+	int count = g_GameChannelCache.length();
 	for (int i = 0; i < count; i++) {
-		g_GameChannelList.get(chan, i);
+		g_GameChannelCache.get(chan, i);
 		entries[i].Pad = i;
 		entries[i].Key = chan.latency;
 	}
@@ -1956,7 +1956,7 @@ void FUN_00781480(void)
 	DAT_00B77E74 = 1;
 	SendMessage(list, 0x184, 0, 0);
 	int filter = DAT_00B77E44;
-	int count = g_GameChannelList.length();
+	int count = g_GameChannelCache.length();
 	int passes = 1;
 	if (filter == 2 || filter == 3 || filter == 8 || filter == 9 || filter == 10 || filter == 11 || filter == 6 || filter == 7 || filter == 4 || filter == 5 || filter == 12 || filter == 13) {
 		passes = 2;
@@ -1967,20 +1967,20 @@ void FUN_00781480(void)
 		DAT_00B77E44 = 0;
 	}
 	if (DAT_00B77E44 == 0xF) {
-		int n = g_GameChannelList.length();
+		int n = g_GameChannelCache.length();
 		memset(&chan, 0, sizeof(chan));
 		for (int i = 0; i < n; i++) {
-			g_GameChannelList.get(chan, i);
+			g_GameChannelCache.get(chan, i);
 			int ping = chan.latency;
 			entries[i].Pad = i;
 			entries[i].Key = ping;
 		}
 		qsort(entries, n, 8, (CompareFn)FUN_007813B0);
 	} else {
-		int n = g_GameChannelList.length();
+		int n = g_GameChannelCache.length();
 		memset(&chan, 0, sizeof(chan));
 		for (int i = 0; i < n; i++) {
-			g_GameChannelList.get(chan, i);
+			g_GameChannelCache.get(chan, i);
 			int ping = chan.latency;
 			entries[i].Pad = i;
 			entries[i].Key = ping;
@@ -2003,7 +2003,7 @@ void FUN_00781480(void)
 				} else {
 					idx = count - 1 - j;
 				}
-				g_GameChannelList.get(chan, idx);
+				g_GameChannelCache.get(chan, idx);
 				if (Is_Channel_Flag_11(&chan) || Is_Channel_Flag_12(&chan)) {
 					continue;
 				}
@@ -4317,10 +4317,10 @@ public:
 						break;
 					}
 				}
-				for (i = 0; i < g_GameChannelList.length(); i++) {
-					g_GameChannelList.getPointer(&chan, i);
+				for (i = 0; i < g_GameChannelCache.length(); i++) {
+					g_GameChannelCache.getPointer(&chan, i);
 					if (strcmp((char *)s_TempChannel.name, (char *)chan->name) == 0) {
-						g_GameChannelList.remove(i);
+						g_GameChannelCache.remove(i);
 						break;
 					}
 				}
@@ -4406,10 +4406,10 @@ public:
 					int index = SendMessage(list, LB_GETCURSEL, 0, 0);
 					if (index != LB_ERR) {
 						index = SendMessage(list, LB_GETITEMDATA, index, 0);
-						if (index >= 0 && index < g_GameChannelList.length()) {
+						if (index >= 0 && index < g_GameChannelCache.length()) {
 							Channel choice;
 							memset(&choice, 0, sizeof(choice));
-							g_GameChannelList.get(choice, index);
+							g_GameChannelCache.get(choice, index);
 							join = FUN_0079BA60(&choice, false, false);
 							observe = FUN_0079BA60(&choice, false, true);
 						}
@@ -4500,15 +4500,15 @@ public:
 				if (!g_UserLocales.contains(ladder_name)) {
 					Wstring name;
 					bool found = false;
-					for (i = 0; i < g_UserLocaleLookupQueue.length(); i++) {
-						g_UserLocaleLookupQueue.get(name, i);
+					for (i = 0; i < g_PendingLocaleRequestQueue.length(); i++) {
+						g_PendingLocaleRequestQueue.get(name, i);
 						if (name == ladder_name) {
 							found = true;
 							break;
 						}
 					}
 					if (!found) {
-						g_UserLocaleLookupQueue.addHead(ladder_name);
+						g_PendingLocaleRequestQueue.addHead(ladder_name);
 					}
 				}
 				if (!g_ActiveLadder->contains(ladder_name)) {
@@ -4738,7 +4738,7 @@ public:
 			}
 
 			if (!g_UserLocales.contains(ladder_name)) {
-				g_UserLocaleLookupQueue.addHead(ladder_name);
+				g_PendingLocaleRequestQueue.addHead(ladder_name);
 			}
 
 			if (!g_ActiveLadder->contains(ladder_name) && user_count < 100) {
@@ -5490,7 +5490,7 @@ public:
 					status = (WolEntryState)5;
 					Wstring lookup_name((char *)channel->name);
 					Channel game;
-					if (Find_Channel(&lookup_name, &g_GameChannelList, &game)) {
+					if (Find_Channel(&lookup_name, &g_GameChannelCache, &game)) {
 						if (Is_Channel_Flag_12(&game)) status = (WolEntryState)8;
 						else if (Is_Channel_Flag_11(&game)) status = (WolEntryState)7;
 					}
@@ -5710,13 +5710,13 @@ public:
 				DebugString("clearing game list\n");
 				Channel chan;
 				memset(&chan, 0, sizeof(chan));
-				for (int i = 0; i < g_GameChannelList.length(); i++) {
-					g_GameChannelList.get(chan, i);
+				for (int i = 0; i < g_GameChannelCache.length(); i++) {
+					g_GameChannelCache.get(chan, i);
 					if (chan.latency != -1) {
 						pinged.addTail(chan);
 					}
 				}
-				g_GameChannelList.clear();
+				g_GameChannelCache.clear();
 			}
 		}
 
@@ -5726,8 +5726,8 @@ public:
 			} else if (result == 0x4013B) {
 				if (channels->latency != -1) {
 					Channel * game = NULL;
-					for (int j = 0; j < g_GameChannelList.length(); j++) {
-						g_GameChannelList.getPointer(&game, j);
+					for (int j = 0; j < g_GameChannelCache.length(); j++) {
+						g_GameChannelCache.getPointer(&game, j);
 						if (game && strcmp((char *)game->name, (char *)channels->name) == 0) {
 							DebugString("Setting ping %d for %s\n", channels->latency, channels->name);
 							game->latency = channels->latency;
@@ -5736,7 +5736,7 @@ public:
 					}
 				}
 			} else {
-				g_GameChannelList.addTail(*channels);
+				g_GameChannelCache.addTail(*channels);
 				for (int k = 0; k < pinged.length(); k++) {
 					Channel old;
 					pinged.get(old, k);
@@ -5768,15 +5768,15 @@ public:
 				if (!g_UserLocales.contains(name)) {
 					Wstring temp;
 					bool found = false;
-					for (int n = 0; n < g_UserLocaleLookupQueue.length(); n++) {
-						g_UserLocaleLookupQueue.get(temp, n);
+					for (int n = 0; n < g_PendingLocaleRequestQueue.length(); n++) {
+						g_PendingLocaleRequestQueue.get(temp, n);
 						if (temp == name) {
 							found = true;
 							break;
 						}
 					}
 					if (!found) {
-						g_UserLocaleLookupQueue.addHead(name);
+						g_PendingLocaleRequestQueue.addHead(name);
 					}
 				}
 
@@ -6887,7 +6887,7 @@ int Login_WOL(void)
 	memset(&g_CurrentChannel, 0, sizeof(g_CurrentChannel));
 	memset(&s_TempChannel, 0, sizeof(s_TempChannel));
 	g_UserChannels.clear();
-	g_GameChannelList.clear();
+	g_GameChannelCache.clear();
 	g_UserList.clear();
 	g_ChannelCount = 0;
 	result = 0;
@@ -8452,10 +8452,10 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					int extra = -1;
 					if (index != -1) {
 						extra = SendMessage(list, LB_GETITEMDATA, index, 0);
-						if (extra >= 0 && extra < g_GameChannelList.length()) {
+						if (extra >= 0 && extra < g_GameChannelCache.length()) {
 							Channel chan;
 							memset(&chan, 0, sizeof(chan));
-							g_GameChannelList.get(chan, extra);
+							g_GameChannelCache.get(chan, extra);
 							joined = FUN_0079BA60(&chan, extra != DAT_0084A23C, Game::ObserverMode != 0);
 							if (joined) {
 								EnableWindow(GetDlgItem(window, 0x62B), FALSE);
@@ -8588,10 +8588,10 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					bool joinable = false;
 					if (index != -1) {
 						extra = SendMessage((HWND)lparam, LB_GETITEMDATA, index, 0);
-						if (extra >= 0 && extra < g_GameChannelList.length()) {
+						if (extra >= 0 && extra < g_GameChannelCache.length()) {
 							Channel chan;
 							memset(&chan, 0, sizeof(chan));
-							g_GameChannelList.get(chan, extra);
+							g_GameChannelCache.get(chan, extra);
 							if (DAT_0084A240 == -1) {
 								g_LastSelectedGameName[0] = 0;
 							}
@@ -13999,7 +13999,7 @@ void Clear_Channel_State(void)
 	memset(&g_CurrentChannel, 0, 0x10C);
 	memset(&s_TempChannel, 0, 0x10C);
 	DAT_0084A210 = 1;
-	g_GameChannelList.setEmpty();
+	g_GameChannelCache.setEmpty();
 	g_UserList.setEmpty();
 	g_ChannelCount = 0;
 }
@@ -14537,7 +14537,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 
 			if (found) {
 				Wstring game_name((char *)game.name);
-				found = Find_Channel(&game_name, &g_GameChannelList, &game);
+				found = Find_Channel(&game_name, &g_GameChannelCache, &game);
 			}
 
 			if (found) {
@@ -14711,7 +14711,7 @@ bool Can_Join_Selected_Buddy(void)
 	}
 	Wstring game_name((char *)channel.name);
 	Channel game;
-	if (!Find_Channel(&game_name, &g_GameChannelList, &game)) {
+	if (!Find_Channel(&game_name, &g_GameChannelCache, &game)) {
 		return false;
 	}
 	return(FUN_0079BA60(&game, false, Game::ObserverMode != 0));
@@ -15605,14 +15605,14 @@ int FUN_0079F140(bool first_time)
 						case 5: {
 							Wstring name((char *)chan.name);
 							Channel other;
-							bool found = Find_Channel(&name, &g_GameChannelList, &other);
+							bool found = Find_Channel(&name, &g_GameChannelCache, &other);
 							if (!found) {
 								bool refreshed = FUN_0077F710(0, true);
 								if (!refreshed) {
 									DebugString("Buddy List Guest Get Channel List failed\n");
 									SetEvent(g_WaitEventHandles[5]);
 								}
-								found = refreshed ? Find_Channel(&name, &g_GameChannelList, &other) : false;
+								found = refreshed ? Find_Channel(&name, &g_GameChannelCache, &other) : false;
 							}
 							if (!found) {
 								DebugString("Buddy List Guest Find Channel by name failed\n");
@@ -16344,8 +16344,8 @@ bool Start_Match(void)
 					}
 					Channel channel;
 					memset(&channel, 0, sizeof(channel));
-					for (int i = 0; i < g_GameChannelList.length(); i++) {
-						g_GameChannelList.get(channel, i);
+					for (int i = 0; i < g_GameChannelCache.length(); i++) {
+						g_GameChannelCache.get(channel, i);
 						if (stricmp((char *)channel.name, game_name.get()) == 0) {
 							if (FUN_00789960(&channel, false)) {
 								PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchJoinedGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70E3), first);
