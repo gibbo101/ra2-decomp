@@ -1632,6 +1632,13 @@ address,name,symbol,evidence
 0x008B3E8C,GadgetClass::LastList,?LastList@GadgetClass@@1PAV1@A,7 references across 2 translation units agree on this base
 0x008B3E90,GadgetClass::Focused,?Focused@GadgetClass@@1PAV1@A,Set_Focus stores this at 0x004E19C6. Clear_Focus compares this with the slot at 0x004E19D0 and clears it on equality. Has_Focus reads the same slot at 0x004E19F0.
 0x008205D4,DSurface::AllowHWFill,?AllowHWFill@DSurface@@2_NA,7 references across 2 translation units agree on this base
+0x00B04874,ShowQueueTiming,?ShowQueueTiming@@3HA,Inferred. Generate_Process_Time_Event displays the processing ticks and frames in the mono window when this flag is set.
+0x00B04878,TournamentPingTimeout,?TournamentPingTimeout@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when either tournament ping limit is exceeded. Wait_For_Players then returns 9 instead of RC_CANCEL.
+0x00B04884,PingMissCount5,?PingMissCount5@@3HA,Inferred. Reconnect_Dialog_Proc increments this counter once per dialog after more than five timer ticks without a ping reply. Reset_Ping_Counters clears it.
+0x00B04888,PingMissCount10,?PingMissCount10@@3HA,Inferred. Reconnect_Dialog_Proc increments this counter once per dialog after more than ten timer ticks without a ping reply. Reset_Ping_Counters clears it.
+0x00B0488C,PingMissCounted5,?PingMissCounted5@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when it increments PingMissCount5 to prevent counting it again until reset.
+0x00B0488D,PingMissCounted10,?PingMissCounted10@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when it increments PingMissCount10 to prevent counting it again until reset.
+0x00B04890,ReconnectPingTicks,?ReconnectPingTicks@@3HA,Inferred. Reconnect_Dialog_Proc clears this counter on dialog initialization and increments it on each Internet ping timer tick.
 0x00B0487C,SentFrameSyncCount,?SentFrameSyncCount@@3HA,7 references across 2 translation units agree on this base
 0x00884D88,MillisecondTimer,?MillisecondTimer@@3VMillisecondTimerClass@@A,6 references across 2 translation units agree on this base; matched initializer _$E2 in src/_milsectmr.cpp initializes it
 0x0081C8EC,FindFileHandle,?FindFileHandle@@3PAXA,Its 4 initial bytes in src/cdfile.cpp equal the exe's here; 6 references in 3 matched functions agree

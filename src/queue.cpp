@@ -129,16 +129,27 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00646C70 SYMBOL
 // _$E49
-unsigned int LatestFramesCRC[256];
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
 namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
 #include "mission.h"
+
+bool WasMouseCaptured = false;
+unsigned int LatestFramesCRC[256] = {0};
+int ShowQueueTiming = 0;
+unsigned char TournamentPingTimeout = 0;
+int SentFrameSyncCount = 0;
+namespace Game { unsigned char EnableMPSyncDebug = 0; }
+int PingMissCount5 = 0;
+int PingMissCount10 = 0;
+unsigned char PingMissCounted5 = 0;
+unsigned char PingMissCounted10 = 0;
+int ReconnectPingTicks = 0;
+bool WasTacticalActive = false;
+int ReconnectDisplayedTime = 0;
+
 int ReconnectResult;
-bool WasMouseCaptured;
-bool WasTacticalActive;
 HWND ReconnectDialog;
-int ReconnectDisplayedTime;
 long DAT_00AFA418;
 
 
@@ -374,7 +385,6 @@ bool Queue_Exit(void)
 }
 
 unsigned int CurrentFrameCRC;
-extern unsigned int LatestFramesCRC[256];
 
 int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClass *net, CDTimerClass<FrameTimerClass> *skip_crc, FrameSyncStruct *their);
 void __fastcall Clean_DoList(ConnManClass *net);
@@ -386,7 +396,6 @@ void __fastcall Print_CRCs(EventClass *ev);
 void __fastcall Write_Sync_File(int index, EventClass *ev);
 void __fastcall Emergency_Exit(void);
 void __fastcall Exit_Process(int code);
-namespace Game { unsigned char EnableMPSyncDebug; }
 
 static void Queue_AI_Normal(void);
 static void Queue_Playback(void);
@@ -431,7 +440,6 @@ void __fastcall Send_FrameSync(ConnManClass *net, int cmd_count);
 
 DebugPage * __fastcall FUN_005BC450(int index);
 void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...);
-int DAT_00B04874;
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Load_Interface_Art(void);
@@ -445,14 +453,13 @@ void Reset_Ping_Counters(void);
 int __fastcall Send_Packets(ConnManClass *net, char *multi_packet_buf, int multi_packet_max, int max_ahead, int my_sent);
 RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int resend_delta, int dialog_time, int timeout, char *multi_packet_buf, int my_sent, FrameSyncStruct *their);
 extern unsigned short SentCommandCount;
-int SentFrameSyncCount;
 void __fastcall Clean_DoList(ConnManClass *net);
 static inline void Stop_Game(bool is_cancelled)
 {
 	Session.LoadGame = 0;
 	Session.EmergencySave = 0;
 	GameActive = false;
-	if (DAT_00B04874) {
+	if (ShowQueueTiming) {
 		Mono_Window_Hide();
 	}
 	if (Session.Type == GAME_INTERNET) {
@@ -621,7 +628,7 @@ static void Generate_Process_Time_Event(ConnManClass *net)
 	}
 	net->Set_Timing(resp_time + 10, -1, MAX(120, (resp_time * 8) + 15), false);
 
-	if (DAT_00B04874) {
+	if (ShowQueueTiming) {
 		Mono_Window_Show();
 		DebugPage * page = FUN_005BC450(4);
 		page->Set_Cursor(0, 23);
@@ -649,7 +656,7 @@ static int Process_Send_Period(ConnManClass *net)
 {
 	if (Frame != (int)(((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate)) {
 		net->Service();
-		if (DAT_00B04874) {
+		if (ShowQueueTiming) {
 			Mono_Window_Hide();
 		}
 		return(0);
@@ -798,7 +805,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 	if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
 		if (!Process_Send_Period(net)) {
-			if (DAT_00B04874) {
+			if (ShowQueueTiming) {
 				Mono_Window_Hide();
 			}
 			return;
@@ -812,7 +819,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 	}
 
 	if (Frame == 0) {
-		if (DAT_00B04874) {
+		if (ShowQueueTiming) {
 			Mono_Window_Hide();
 		}
 		return;
@@ -871,7 +878,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 	Clean_DoList(net);
 
-	if (DAT_00B04874) {
+	if (ShowQueueTiming) {
 		Mono_Window_Hide();
 	}
 }
@@ -883,7 +890,6 @@ static void Check_Mirror(void)
 }
 
 unsigned short SentCommandCount;
-extern int SentFrameSyncCount;
 
 int __fastcall Process_Receive_Packet(ConnManClass *net, char *multi_packet_buf, int id, int packetlen, FrameSyncStruct *their, BasicTimerClass<SystemTimerClass> *timer);
 static int Breakup_Receive_Packet(void * buf, int bufsize);
@@ -1117,7 +1123,6 @@ int __fastcall Handle_Timeout(ConnManClass *net, FrameSyncStruct *their);
 extern int g_PingsSent;
 extern int g_PingsReceived;
 void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index);
-extern unsigned char DAT_00B04878;
 void Send_Port_Unreachable(void);
 #define WAIT_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Queue.CPP", line)
 
@@ -1407,7 +1412,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				if (Session.Type == GAME_INTERNET) {
 					Ipx.Global_Channel_Set_FieldC8();
 				}
-				if (!DAT_00B04878) {
+				if (!TournamentPingTimeout) {
 					Send_Port_Unreachable();
 					return RC_CANCEL;
 				}
@@ -1860,12 +1865,6 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 	return(RC_NORMAL);
 }
 
-int DAT_00B04884;
-int DAT_00B04888;
-unsigned char DAT_00B0488C;
-unsigned char DAT_00B0488D;
-unsigned char DAT_00B04878;
-
 void __fastcall Draw_Sync_Bars(HWND window);
 
 static int Connection_Index(int player)
@@ -2015,17 +2014,15 @@ void __fastcall Cast_Kick_Vote(int kicker, int kickee)
 // FUNCTION: GAMEMD 0x0064AE30
 void Reset_Ping_Counters(void)
 {
-	DAT_00B04884 = 0;
-	DAT_00B04888 = 0;
-	DAT_00B0488C = 0;
-	DAT_00B0488D = 0;
-	DAT_00B04878 = 0;
+	PingMissCount5 = 0;
+	PingMissCount10 = 0;
+	PingMissCounted5 = 0;
+	PingMissCounted10 = 0;
+	TournamentPingTimeout = 0;
 }
 
 extern unsigned char DAT_00A8F900;
 void __fastcall Destroy_Connection(int id, int error);
-
-int DAT_00B04890;
 extern char g_GameServerHost[];
 
 // FUNCTION: GAMEMD 0x0064AE50
@@ -2098,18 +2095,18 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 					g_pNetUtil->RequestPing(g_GameServerHost, 1000, &handle);
 					g_PingsSent++;
 				}
-				DAT_00B04890++;
+				ReconnectPingTicks++;
 				if (WestwoodOnline_Tournament) {
-					if (!DAT_00B0488C && DAT_00B04890 > 5 && !g_PingsReceived) {
-						DAT_00B0488C = 1;
-						DAT_00B04884++;
+					if (!PingMissCounted5 && ReconnectPingTicks > 5 && !g_PingsReceived) {
+						PingMissCounted5 = 1;
+						PingMissCount5++;
 					}
-					else if (!DAT_00B0488D && DAT_00B04890 > 10 && !g_PingsReceived) {
-						DAT_00B0488D = 1;
-						DAT_00B04888++;
+					else if (!PingMissCounted10 && ReconnectPingTicks > 10 && !g_PingsReceived) {
+						PingMissCounted10 = 1;
+						PingMissCount10++;
 					}
-					if (DAT_00B04884 > 5 || DAT_00B04888 > 2) {
-						DAT_00B04878 = 1;
+					if (PingMissCount5 > 5 || PingMissCount10 > 2) {
+						TournamentPingTimeout = 1;
 						*rc = IDCANCEL;
 						return(FALSE);
 					}
@@ -2154,10 +2151,10 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			if (Session.Type == GAME_INTERNET) {
 				g_PingsSent = 0;
 				g_PingsReceived = 0;
-				DAT_00B0488C = 0;
-				DAT_00B0488D = 0;
-				DAT_00B04890 = 0;
-				DAT_00B04878 = 0;
+				PingMissCounted5 = 0;
+				PingMissCounted10 = 0;
+				ReconnectPingTicks = 0;
+				TournamentPingTimeout = 0;
 				SetTimer(window, 1, 1000, NULL);
 			}
 			MouseCursor->Show_Mouse();
@@ -2171,7 +2168,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 // FUNCTION: GAMEMD 0x0064B240
 void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct * their, bool error)
 {
-	static int last_kick_time;
+	static int last_kick_time = 0;
 	bool spamkick = false;
 	if (time(NULL) - last_kick_time >= 60) {
 		last_kick_time = time(NULL);
@@ -3894,7 +3891,6 @@ static void Queue_Playback(void)
 
 
 
-namespace Game { extern unsigned char EnableMPSyncDebug; }
 int DAT_00AFA26C;
 
 // FUNCTION: GAMEMD 0x00650A90
