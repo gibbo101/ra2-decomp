@@ -320,8 +320,8 @@ char const * DAT_00844DC0 = "WOLOptions.PAL";
 char const * DAT_00844DC4 = "WOLSoundOptions.shp";
 char const * DAT_00844DC8 = "WOLSoundOptions.PAL";
 
-// Keep the interface art globals together. VC6 emits explicitly zeroed
-// definitions in declaration order after the uninitialized globals.
+// Palette and converter pairs for the dialog and button interface art.
+
 PaletteClass * DialogNPalette = NULL;
 ConvertClass * DialogNConverter = NULL;
 PaletteClass * DialogPalette = NULL;
