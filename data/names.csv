@@ -1767,6 +1767,10 @@ address,name,symbol,evidence
 0x007D2A74,close,_close,"OLDNAMES alias of __close, which data/library.csv places here (LIBCMT close.obj); 1 reference agrees"
 0x007E102C,__imp__InitCommonControls@0,__imp__InitCommonControls@0,"COMCTL32 import slot of ordinal 17, the only unnamed one; COMCTL32.LIB imports InitCommonControls by ordinal and the thunk at 0x007C8A16 jumps through this slot"
 0x008A3A08,ExceptionText,src/facing.cpp::_ExceptionText,YRpp names this address Unsorted::except_txt_content; 43 references in 3 matched functions agree
+0x00889ECC,GuardRearmAtZeroAmmo,?GuardRearmAtZeroAmmo@@3_NA,AircraftClass::Do_MISSION_GUARD checks for an equipped weapon and zero ammo when this flag is set.
+0x00889ECD,GuardRearmBelowHalfAmmo,?GuardRearmBelowHalfAmmo@@3_NA,The second rearm branch in AircraftClass::Do_MISSION_GUARD compares Ammo with Class->MaxAmmo / 2.
+0x00ABF35C,MovieStreamsSuspended,?MovieStreamsSuspended@@3_NA,Movie_Audio_Suspend sets this after pausing the streams. Movie_Audio_Resume checks and clears it.
+0x00AC4E78,PowerPipShapeNeedsDelete,?PowerPipShapeNeedsDelete@@3_NA,PowerClass::Init_For_House passes this flag to LoadWholeFileEx for POWERP.SHP. DisposeOfArt checks it before deleting PowerPipShape and clears it.
 0x00ABF3F4,CurrentVQ,?CurrentVQ@@3PAUVQHandle@@A,data/names.csv already identifies this address as CurrentVQAMovie; 21 references in 10 matched functions agree
 0x00B72D28,g_Dialogs,?g_Dialogs@@3PAUWSDialogStruct@@A,data/names.csv already identifies this address as DialogStack; 16 references in 7 matched functions agree
 0x00B72F50,g_DialogCount,?g_DialogCount@@3HA,data/names.csv already identifies this address as DialogStackCount; 14 references in 7 matched functions agree

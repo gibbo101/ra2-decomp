@@ -60,7 +60,7 @@
 #include "stringtable.h"
 
 extern int DAT_00B0B504;
-bool DAT_00AC4E78;
+bool PowerPipShapeNeedsDelete;
 #include "_tooltip.h"
 #include "cctooltip.h"
 
@@ -110,16 +110,16 @@ void PowerClass::One_Time(void)
 void PowerClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
-	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", DAT_00AC4E78);
+	PowerPipShape = FileSystem::LoadWholeFileEx("POWERP.SHP", PowerPipShapeNeedsDelete);
 }
 
 // FUNCTION: GAMEMD 0x0063F7E0
 void PowerClass::DisposeOfArt(void)
 {
 	BASECLASS::DisposeOfArt();
-	if (DAT_00AC4E78) {
+	if (PowerPipShapeNeedsDelete) {
 		delete [] (char *)PowerPipShape;
-		DAT_00AC4E78 = false;
+		PowerPipShapeNeedsDelete = false;
 	}
 }
 
