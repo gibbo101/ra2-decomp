@@ -19,6 +19,7 @@
 #include "draw.h"
 #include "dsaudio.h"
 #include "dsurface.h"
+#include "filesystem.h"
 #include "goptions.h"
 #include "houstype.h"
 #include "keyboard.h"
@@ -47,7 +48,7 @@
 
 // SYNTHETIC: GAMEMD 0x0068CB10 SYMBOL
 // _$E2
-bool StillUpdating;
+bool StillUpdating = false;
 
 // SYNTHETIC: GAMEMD 0x0068CB30 SYMBOL
 // _$E5
@@ -76,17 +77,10 @@ bool StillUpdating;
 // SYNTHETIC: GAMEMD 0x0068CD00 SYMBOL
 // _$E41
 
-int score_font_count;
-
 int FUN_00407000(void);
 
 
 void __cdecl DebugString(char const * format, ...);
-
-struct ScoreTextSoundStruct {
-	void * mSound;
-	bool mAllocated;
-} text_sounds[3];
 
 void Play_Movie(char const *name, ThemeType theme, bool clrscrn_after,
 	bool stretch, bool clrscrn_before, bool fullscreen);
@@ -788,7 +782,7 @@ void ScoreClass::Animate_Cursor(int pos, int ypos)
 }
 
 // SYNTHETIC: GAMEMD 0x00690150 SYMBOL
-// _$E98
+// _$E101
 // FUNCTION: GAMEMD 0x00690160
 void ScoreClass::Call_Back_Delay(int time)
 {
@@ -898,6 +892,13 @@ void ScoreClass::DoSound(const char * name, int volume)
 	}
 }
 
+int score_font_count = 0;
+
+struct ScoreTextSoundStruct {
+	void * mSound;
+	bool mAllocated;
+} text_sounds[3] = {0};
+
 // FUNCTION: GAMEMD 0x00690580
 ScoreFontClass::ScoreFontClass(void) :
 	Width(0),
@@ -937,8 +938,6 @@ ScoreFontClass::~ScoreFontClass(void)
 		}
 	}
 }
-
-#include "filesystem.h"
 
 // FUNCTION: GAMEMD 0x00690640
 void ScoreFontClass::Load_Sounds(void)

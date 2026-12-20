@@ -141,7 +141,7 @@ void CreditClass::Graphic_Logic(bool forced)
 // FUNCTION: GAMEMD 0x004A2600
 void CreditClass::AI(bool forced)
 {
-	static int _last = 0;
+	static int _last;
 
 	_last = Frame;
 

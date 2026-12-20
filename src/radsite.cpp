@@ -48,7 +48,7 @@
 // _$E43
 
 
-DynamicVectorClass<RadSiteClass *> RadSites;
+DynamicVectorClass<RadSiteClass *> TrackedRadSites;
 
 // SYNTHETIC: GAMEMD 0x0065B160 SYMBOL
 // _$E96
@@ -72,7 +72,7 @@ RadSiteClass::RadSiteClass(void) :
 	RadDuration(0),
 	RadTimeLeft(0)
 {
-	RadSites.Add(this);
+	TrackedRadSites.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x0065B2A0
@@ -93,7 +93,7 @@ RadSiteClass::~RadSiteClass(void)
 		delete LightSource;
 		LightSource = NULL;
 	}
-	RadSites.Delete(this);
+	TrackedRadSites.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x0065B3A0

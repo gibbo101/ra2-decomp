@@ -6,7 +6,8 @@ Each .cpp is compiled as tools/check.py compiles it (the fixed flags, the header
 directory it prepares) plus /Gy, which puts every function in its own COMDAT so /ORDER can place it at its
 address; it changes how the code is packaged, not the code. Each archived .asm is assembled the
 same way as the checker does, split where data/asm_objects.csv says the original began a new object
-at one of its routines, and then comdatize.py marks its .text a COMDAT for the same reason. An archive
+at one of its routines. The retail text profile keeps MASM code in ordinary sections.
+Other profiles mark all code for function ordering. An archive
 routine that src/ra2asm/ rebuilds as the original has it is retired from the archive's object, so the
 rebuilt one is the only definition. Complete public data blocks can likewise be replaced by
 the corresponding YR module. Writes
@@ -83,7 +84,7 @@ def main(argv=None):
     grouping.add_argument("--group-text", nargs="?", const="*", metavar="FILE",
                     help="group ordinary functions in the listed C++ sources (omit FILE for all)")
     grouping.add_argument("--retail-text", action="store_true",
-                          help="group all C++ sources and retain CodeView for sources with local scalar constants")
+                          help="group all C++ sources, retain selected CodeView data and keep plain MASM code")
     ap.add_argument("--codeview", action="store_true",
                     help="retain VC6 /Z7 debug information in an isolated C++ object profile")
     ap.add_argument("--jobs", type=int, default=4)
@@ -99,11 +100,11 @@ def main(argv=None):
     todo = list(dict.fromkeys(p.resolve() for p in args.only)) if args.only else all_sources
     index_path = objdir / "objects.json"
     previous = json.loads(index_path.read_text()) if args.only and index_path.is_file() else {}
-    # A missing or legacy index cannot tell us which exports were retired.
-    # Refresh cached assembly once, including any interrupted MASM output.
+    # Refresh cached assembly if an old index predates retirement tracking
+    # or the retail profile still has /ORDER keys on every MASM section.
     cached_asm = [src for src in all_sources if args.only and src.suffix == ".asm" and src not in todo
                   and (objdir / src.relative_to(paths.ROOT).with_suffix(".obj")).is_file()]
-    if "reconstructed_exports" not in previous:
+    if "reconstructed_exports" not in previous or previous.get("plain_asm", False) != args.retail_text:
         todo.extend(cached_asm)
         cached_asm = []
     headers = check.prepare_headers(None)
@@ -140,7 +141,7 @@ def main(argv=None):
     finally:
         shutil.rmtree(headers, ignore_errors=True)
     routines = set().union(*rebuilt.values())
-    for src, obj in assembled:   # MASM writes one plain .text; make it a COMDAT /ORDER can place
+    for src, obj in assembled:
         data = obj.read_bytes()
         boundaries = starts.get(src.relative_to(paths.ROOT).as_posix(), ())
         if check.is_reconstructed(src):
@@ -151,7 +152,9 @@ def main(argv=None):
             owner = src.relative_to(paths.ROOT / "src").as_posix()
             if owner in rebuilt:
                 data = retire_data(data, rebuilt[owner])
-        obj.write_bytes(comdatize.ungroup_retired(comdatize.comdatize(data)[0]))
+        if not args.retail_text:
+            data, _ = comdatize.comdatize(data)
+        obj.write_bytes(comdatize.ungroup_retired(data))
     objects = []
     for src in all_sources:
         rel = src.relative_to(paths.ROOT)
@@ -159,6 +162,8 @@ def main(argv=None):
             objects.append({"source": rel.as_posix(), "object": rel.with_suffix(".obj").as_posix()})
     index = {"objects": objects, "success": not failed and len(objects) == len(all_sources)}
     index["reconstructed_exports"] = rebuilt
+    if args.retail_text:
+        index["plain_asm"] = True
     index_path.write_text(json.dumps(index, indent=1) + "\n")
     print(f"{len(objects)} objects in {objdir}; {len(failed)} sources failed")
     for rel, tail in failed:

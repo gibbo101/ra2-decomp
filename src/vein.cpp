@@ -51,7 +51,7 @@
 // _$E2
 static bool * GlobalGrowthState = NULL;
 
-void const * VeinholeMonsterClass::MonsterShape = NULL;
+void const * VeinholeMonsterClass::MonsterShape;
 
 inline VeinholeLogic::VeinholeLogic(bool) :
 	GrowthCount(0),

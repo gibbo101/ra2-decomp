@@ -145,6 +145,20 @@ class ComdatizeTests(unittest.TestCase):
         self.assertEqual(symbols["_first"][2:5], (0, 1, coffgen.CLASS_EXTERNAL))
         self.assertEqual(struct.unpack_from("<H", out, 2)[0], 1)
 
+    def test_retirement_needs_no_comdat_on_plain_assembly(self):
+        raw = comdatize.retire(two_routine_object(), {"_second"})
+        out = comdatize.ungroup_retired(raw)
+        self.assertEqual(struct.unpack_from("<H", out, 2)[0], 1)
+        self.assertFalse(struct.unpack_from("<I", out, 56)[0] & coffgen.SCN_LNK_COMDAT)
+        self.assertEqual([name for _, name, _, _, storage, _ in coffgen.read_symbols(out)
+                          if storage == coffgen.CLASS_EXTERNAL], ["_first"])
+
+    def test_retirement_refuses_a_live_public_in_the_same_section(self):
+        raw = two_routine_object()
+        raw, _ = coffgen.rename_symbols(raw, {"_second": "$retired$_second"}, retarget=False)
+        with self.assertRaisesRegex(ValueError, "private retired"):
+            comdatize.ungroup_retired(raw)
+
     def test_retiring_a_routine_another_one_refers_to_is_refused(self):
         with self.assertRaises(ValueError):
             comdatize.retire(two_routine_object(), {"_first"})

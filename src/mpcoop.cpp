@@ -68,7 +68,7 @@ void PumpGameopts(bool force, bool now);
 void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
-extern bool DAT_0089E04C;
+extern bool AdvanceToNextMission;
 int __fastcall Get_Selected_Scenario_Row(void);
 int __fastcall Coop_House_From_Name(char const * name);
 #include "dbgprint.h"
@@ -83,7 +83,7 @@ HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
-int DAT_00ABF460[8];
+int UsedPlayerColors[8];
 void __fastcall FUN_005EBC00(HWND dialog, int count);
 int __fastcall FUN_004E37D0(int index);
 void __fastcall FUN_004E3F70(HWND dialog, int slot, int value);
@@ -723,11 +723,11 @@ bool MPCooperative::vt_entry_60(void)
 void Init_Coop_Player_Colors(void)
 {
 	for (int k = 0; k < 8; k++) {
-		DAT_00ABF460[k] = -2;
+		UsedPlayerColors[k] = -2;
 	}
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
-		DAT_00ABF460[i] = Session.Players[i]->Get_Color_Or_Random();
+		UsedPlayerColors[i] = Session.Players[i]->Get_Color_Or_Random();
 	}
 }
 
@@ -753,7 +753,7 @@ bool MPCooperative::vt_entry_64(void)
 		for (int j = 0; j < 8; j++) {
 			if (j < count) {
 				Lists[j].Add(RandomHumanCountryIndex());
-				Lists2[j].Add(DAT_00ABF460[j]);
+				Lists2[j].Add(UsedPlayerColors[j]);
 			} else {
 				Lists[j].Add(RandomAICountryIndex());
 				int pick;
@@ -763,14 +763,14 @@ bool MPCooperative::vt_entry_64(void)
 					taken = false;
 					if (pick != -2) {
 						for (int index = 0; index < 8; index++) {
-							if (DAT_00ABF460[index] == pick) {
+							if (UsedPlayerColors[index] == pick) {
 								taken = true;
 								break;
 							}
 						}
 					}
 				} while (taken);
-				DAT_00ABF460[j] = pick;
+				UsedPlayerColors[j] = pick;
 				Lists2[j].Add(pick);
 			}
 			sprintf(piece, ",%d,%d", Lists[j][k], Lists2[j][k]);
@@ -1491,8 +1491,8 @@ bool MPCooperative::vt_entry_A8(void)
 		stats[0] = NULL;
 		stats.Delete_Index(0);
 	}
-	bool result = DAT_0089E04C;
-	DAT_0089E04C = false;
+	bool result = AdvanceToNextMission;
+	AdvanceToNextMission = false;
 	return(result);
 }
 

@@ -2182,7 +2182,7 @@ BuildingClass * CellClass::Get_Gate(void) const
 // FUNCTION: GAMEMD 0x004814F0
 int CellClass::Clear_Icon(IsometricTileType type, int seq_length) const
 {
-	static bool _init = false;
+	static bool _init;
 	static int _small_pattern[16] = { 0, 1, 2, 3, 3, 2, 1, 0, 2, 3, 0, 1, 1, 0, 3, 2 };
 	static int _large_pattern[64];
 	static Point2DStruct _adjacent_icon[8] = {

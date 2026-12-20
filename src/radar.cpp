@@ -9,7 +9,6 @@
 #include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
-#include "mixfile.h"
 #include "_mixfile.h"
 #include "_rect.h"
 #include "_rules.h"
@@ -33,6 +32,7 @@
 #include "init.h"
 #include "language\language.h"
 #include "lightcon.h"
+#include "mixfile.h"
 #include "movies.h"
 #include "revent.h"
 #include "rules.h"
@@ -93,8 +93,8 @@ void __fastcall Set_Frame_Rate_Limit(int value);
 RadarClass::RTacticalClass RadarClass::RadarButton;
 
 struct RadarStatics {
-	static ShapeButtonClass DAT_00B04978;
-	static ShapeButtonClass DAT_00B04910;
+	static ShapeButtonClass BriefingButton;
+	static ShapeButtonClass OptionsButton;
 };
 
 // SYNTHETIC: GAMEMD 0x006528C0 SYMBOL
@@ -105,7 +105,7 @@ Rect BriefingButtonRect;
 // _$E160
 // SYNTHETIC: GAMEMD 0x006528F0 SYMBOL
 // _$E158
-ShapeButtonClass RadarStatics::DAT_00B04978;
+ShapeButtonClass RadarStatics::BriefingButton;
 
 // SYNTHETIC: GAMEMD 0x00652910 SYMBOL
 // _$E163
@@ -115,7 +115,7 @@ Rect OptionsButtonRect;
 // _$E168
 // SYNTHETIC: GAMEMD 0x00652940 SYMBOL
 // _$E166
-ShapeButtonClass RadarStatics::DAT_00B04910;
+ShapeButtonClass RadarStatics::OptionsButton;
 
 VoxType __fastcall Vox_From_Name(char const * name);
 
@@ -186,8 +186,8 @@ class SHPStruct;
 extern SHPStruct * RadarAnimShape;
 char const * BriefingButtonShapeName = "DIPLOBTN.SHP";
 char const * OptionsButtonShapeName = "OPTBTN.SHP";
-void * BriefingButtonShape;
-void * OptionsButtonShape;
+void * BriefingButtonShape = NULL;
+void * OptionsButtonShape = NULL;
 bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
 
@@ -273,11 +273,11 @@ void RadarClass::Init_Clear(void)
 void RadarClass::Set_Buttons(bool on)
 {
 	if (on) {
-		Add_A_Button(RadarStatics::DAT_00B04978);
-		Add_A_Button(RadarStatics::DAT_00B04910);
+		Add_A_Button(RadarStatics::BriefingButton);
+		Add_A_Button(RadarStatics::OptionsButton);
 	} else {
-		Remove_A_Button(RadarStatics::DAT_00B04978);
-		Remove_A_Button(RadarStatics::DAT_00B04910);
+		Remove_A_Button(RadarStatics::BriefingButton);
+		Remove_A_Button(RadarStatics::OptionsButton);
 	}
 }
 
@@ -324,25 +324,25 @@ void RadarClass::Init_IO(void)
 	BASECLASS::Init_IO();
 
 	if (!Debug_Map) {
-		RadarStatics::DAT_00B04978.ID = 242;
-		RadarStatics::DAT_00B04978.DrawOnSidebar = true;
-		RadarStatics::DAT_00B04978.ShapeDrawer = SidebarDrawer;
-		RadarStatics::DAT_00B04978.IsOn = false;
-		RadarStatics::DAT_00B04978.IsToggleType = 0;
-		RadarStatics::DAT_00B04978.Set_Flags(5);
-		RadarStatics::DAT_00B04978.Set_Position(BriefingButtonRect.X, BriefingButtonRect.Y);
-		RadarStatics::DAT_00B04978.Set_Shape((ShapeSet const *)BriefingButtonShape, 0, 0);
-		RadarStatics::DAT_00B04978.Flag_To_Redraw();
+		RadarStatics::BriefingButton.ID = 242;
+		RadarStatics::BriefingButton.DrawOnSidebar = true;
+		RadarStatics::BriefingButton.ShapeDrawer = SidebarDrawer;
+		RadarStatics::BriefingButton.IsOn = false;
+		RadarStatics::BriefingButton.IsToggleType = 0;
+		RadarStatics::BriefingButton.Set_Flags(5);
+		RadarStatics::BriefingButton.Set_Position(BriefingButtonRect.X, BriefingButtonRect.Y);
+		RadarStatics::BriefingButton.Set_Shape((ShapeSet const *)BriefingButtonShape, 0, 0);
+		RadarStatics::BriefingButton.Flag_To_Redraw();
 
-		RadarStatics::DAT_00B04910.ShapeDrawer = SidebarDrawer;
-		RadarStatics::DAT_00B04910.ID = 243;
-		RadarStatics::DAT_00B04910.DrawOnSidebar = true;
-		RadarStatics::DAT_00B04910.IsOn = false;
-		RadarStatics::DAT_00B04910.IsToggleType = 0;
-		RadarStatics::DAT_00B04910.Set_Flags(5);
-		RadarStatics::DAT_00B04910.Set_Position(OptionsButtonRect.X, OptionsButtonRect.Y);
-		RadarStatics::DAT_00B04910.Set_Shape((ShapeSet const *)OptionsButtonShape, 0, 0);
-		RadarStatics::DAT_00B04910.Flag_To_Redraw();
+		RadarStatics::OptionsButton.ShapeDrawer = SidebarDrawer;
+		RadarStatics::OptionsButton.ID = 243;
+		RadarStatics::OptionsButton.DrawOnSidebar = true;
+		RadarStatics::OptionsButton.IsOn = false;
+		RadarStatics::OptionsButton.IsToggleType = 0;
+		RadarStatics::OptionsButton.Set_Flags(5);
+		RadarStatics::OptionsButton.Set_Position(OptionsButtonRect.X, OptionsButtonRect.Y);
+		RadarStatics::OptionsButton.Set_Shape((ShapeSet const *)OptionsButtonShape, 0, 0);
+		RadarStatics::OptionsButton.Flag_To_Redraw();
 	}
 }
 
@@ -366,8 +366,8 @@ void RadarClass::Draw_It(bool forced)
 	if (IsToRedraw) {
 		ShapeSet const * frame_shape = (ShapeSet const *)RadarFrameShape;
 		Draw_Shape(*SidebarSurface, *SidebarDrawer, frame_shape, 0, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
-		RadarStatics::DAT_00B04978.Draw_Me(true);
-		RadarStatics::DAT_00B04910.Draw_Me(true);
+		RadarStatics::BriefingButton.Draw_Me(true);
+		RadarStatics::OptionsButton.Draw_Me(true);
 	}
 
 	if (RadarState != RSTATE_ACTIVE) {
@@ -452,12 +452,12 @@ void RadarClass::Draw_It(bool forced)
 		SidebarClass::Power.Draw_Me(true);
 	}
 
-	if (RadarStatics::DAT_00B04978.IsDrawn) {
+	if (RadarStatics::BriefingButton.IsDrawn) {
 		LastDrawRect = Union(LastDrawRect, BriefingButtonRect);
 		SidebarClass::IsToBlitSidebar = true;
 	}
 
-	if (RadarStatics::DAT_00B04910.IsDrawn) {
+	if (RadarStatics::OptionsButton.IsDrawn) {
 		LastDrawRect = Union(LastDrawRect, OptionsButtonRect);
 		SidebarClass::IsToBlitSidebar = true;
 	}
@@ -794,13 +794,13 @@ void RadarClass::Reposition_Sidebar(void)
 
 	int offset = Options.IsSidebarOnRight ? TacticalRect.Width : 0;
 
-	RadarStatics::DAT_00B04978.DrawOffset.X = -offset;
-	RadarStatics::DAT_00B04978.Set_Position(BriefingButtonRect.X + offset, BriefingButtonRect.Y);
-	RadarStatics::DAT_00B04978.Flag_To_Redraw();
+	RadarStatics::BriefingButton.DrawOffset.X = -offset;
+	RadarStatics::BriefingButton.Set_Position(BriefingButtonRect.X + offset, BriefingButtonRect.Y);
+	RadarStatics::BriefingButton.Flag_To_Redraw();
 
-	RadarStatics::DAT_00B04910.DrawOffset.X = -offset;
-	RadarStatics::DAT_00B04910.Set_Position(OptionsButtonRect.X + offset, OptionsButtonRect.Y);
-	RadarStatics::DAT_00B04910.Flag_To_Redraw();
+	RadarStatics::OptionsButton.DrawOffset.X = -offset;
+	RadarStatics::OptionsButton.Set_Position(OptionsButtonRect.X + offset, OptionsButtonRect.Y);
+	RadarStatics::OptionsButton.Flag_To_Redraw();
 
 	RadarButton.Set_Position(RadHeight + offset, RadOffX);
 	RadarButton.Flag_To_Redraw();
@@ -811,19 +811,19 @@ void RadarClass::Reposition_Sidebar(void)
 	if (Session.Type != GAME_NORMAL) {
 		tip.Text = (int)"Tip:DiplomacyButton";
 	}
-	tip.Region.X = RadarStatics::DAT_00B04978.X;
-	tip.Region.Y = RadarStatics::DAT_00B04978.Y;
-	tip.Region.Width = RadarStatics::DAT_00B04978.Width;
-	tip.Region.Height = RadarStatics::DAT_00B04978.Height;
+	tip.Region.X = RadarStatics::BriefingButton.X;
+	tip.Region.Y = RadarStatics::BriefingButton.Y;
+	tip.Region.Width = RadarStatics::BriefingButton.Width;
+	tip.Region.Height = RadarStatics::BriefingButton.Height;
 	ToolTips->Remove(242);
 	ToolTips->Add(&tip);
 
 	tip.ID = 243;
 	tip.Text = (int)"Tip:OptionsButton";
-	tip.Region.X = RadarStatics::DAT_00B04910.X;
-	tip.Region.Y = RadarStatics::DAT_00B04910.Y;
-	tip.Region.Width = RadarStatics::DAT_00B04910.Width;
-	tip.Region.Height = RadarStatics::DAT_00B04910.Height;
+	tip.Region.X = RadarStatics::OptionsButton.X;
+	tip.Region.Y = RadarStatics::OptionsButton.Y;
+	tip.Region.Width = RadarStatics::OptionsButton.Width;
+	tip.Region.Height = RadarStatics::OptionsButton.Height;
 	ToolTips->Remove(243);
 	ToolTips->Add(&tip);
 

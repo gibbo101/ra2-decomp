@@ -35,7 +35,10 @@ class WolBssTests(unittest.TestCase):
         import struct
         from coff import CoffObject
         from coffgen import ObjectWriter, read_symbols, REL_DIR32
-        from native_wol_bss import BEGIN, END, OLE, order
+        from functools import partial
+        from types import SimpleNamespace
+        import native_wol_bss
+        from native_wol_bss import OLE
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB73A24: OLE, 0xB73A28: "?DAT_00B73A28@@3PADA", 0xB73CF4: "?DAT_00B73CF4@@3PADA",
@@ -71,8 +74,20 @@ class WolBssTests(unittest.TestCase):
         writer.sections.append((".bss", 0xC0400080, bytes(18468), list(offsets), False))
         for _, size, name in commons:
             writer.add_common(name, size)
-        readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(commons)]
-        writer.sections.append((".text", 0x60500020, bytes(16), ["_read"], False, readers))
+        inferred = {0xB73A24, 0xB73A28, 0xB73CF4, *storage}
+        read = commons + [row for row in regular if row[0] not in inferred and row[0] != 0xB77E18]
+        readers = [(4 * i, name, REL_DIR32) for i, (_, _, name) in enumerate(read)]
+        # Exercise a negative addend in the first COMMON reference.
+        code = struct.pack("<i", -4) + bytes(4 * (len(readers) - 1))
+        writer.sections.append((".text", 0x60500020, code, ["_read"], False, readers))
+        linked = b"".join(struct.pack("<I", va - (4 if i == 0 else 0))
+                          for i, (va, _, _) in enumerate(read)) + struct.pack("<I", 0xB77E18)
+        base = 0x401000
+        image = SimpleNamespace(by_name={".text": (base, len(linked), 0, len(linked)),
+                                         ".data": (0xB70000, 0x10000, 0, 0)},
+                                fill=lambda va, size: linked[va - base:va - base + size])
+        pieces = [(".text", base, len(code), "project", "_read")]
+        order = partial(native_wol_bss.order, pieces=pieces, retail=image)
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", raw, 40, 0)
@@ -83,26 +98,59 @@ class WolBssTests(unittest.TestCase):
         ordered = order(raw, entries)
         obj = CoffObject(ordered)
         self.assertEqual(len(obj.sections), 2)
-        self.assertEqual(len(obj.sections[0].data), END - BEGIN)
+        self.assertEqual(len(obj.sections[0].data), 0xB77EAC - 0xB73680)
         self.assertEqual(obj.sections[1].relocs, CoffObject(raw).sections[1].relocs)
-        for rel, (_, size, name) in zip(obj.sections[1].relocs, commons, strict=True):
+        for rel, (_, size, name) in zip(obj.sections[1].relocs[:4], commons, strict=True):
             sym = obj.by_index[rel.symbol]
             self.assertEqual((sym.name, sym.section, sym.value), (name, 0, size))
         self.assertEqual(order(ordered, entries), ordered)
-        self.assertEqual(order(raw, entries[:-1]), raw)
+        self.assertIsNone(order(raw, entries[:-1]))
         va, size, name = entries[-1]
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
-            self.assertEqual(order(raw, entries[:-1] + [bad]), raw)
+            self.assertIsNone(order(raw, entries[:-1] + [bad]))
 
         # A real reference would invalidate the inferred allocation.
         indices = {name: i for i, name, *_ in read_symbols(raw)}
         relocations, = struct.unpack_from("<I", raw, 20 + 40 + 24)
-        for va in (0xB73A24, 0xB73A28, 0xB73CF4, *storage):
+        for va in inferred:
             altered = bytearray(raw)
             struct.pack_into("<I", altered, relocations + 4, indices[names[va]])
-            self.assertEqual(order(bytes(altered), entries), bytes(altered))
+            self.assertIsNone(order(bytes(altered), entries))
 
         # Keep the symbol inventory and count, but overlap an inferred definition.
         moved = [(0xB73818 if va == 0xB73A20 else va, w, n) for va, w, n in entries]
         self.assertNotEqual(moved, entries)
-        self.assertEqual(order(raw, moved), raw)
+        self.assertIsNone(order(raw, moved))
+
+        # Changing a reference while preserving both slot widths must fail.
+        left, right = regular[3:5]
+        self.assertEqual(left[1], right[1])
+        swapped = [(va, w, {left[2]: right[2], right[2]: left[2]}.get(n, n)) for va, w, n in entries]
+        self.assertIsNone(order(raw, swapped))
+
+        # A different operand, a missing function or a displaced function
+        # must not authorize staging even when the layout still packs.
+        altered = bytearray(raw)
+        struct.pack_into("<H", altered, relocations + 8, 0)
+        self.assertIsNone(order(bytes(altered), entries))
+        self.assertIsNone(order(raw, entries, pieces=[]))
+        self.assertIsNone(order(raw, entries, pieces=[(".text", base + 4, len(code), "project", "_read")]))
+
+        damaged = SimpleNamespace(by_name=image.by_name, fill=lambda va, size: bytes(4) + linked[4:])
+        self.assertIsNone(order(raw, entries, retail=damaged))
+
+        # The same layout can move as a unit. Update the address-based
+        # placeholder names and the matching code operands along with it.
+        delta = 0x1000
+        shifted = [(va + delta, w, n.replace(f"DAT_{va:08X}", f"DAT_{va + delta:08X}"))
+                   for va, w, n in entries]
+        shifted_raw = raw
+        expected = ordered
+        for (_, _, old), (_, _, new) in zip(entries, shifted, strict=True):
+            if old != new:
+                shifted_raw = shifted_raw.replace(old.encode(), new.encode())
+                expected = expected.replace(old.encode(), new.encode())
+        relocated = b"".join(struct.pack("<I", operand + delta)
+                             for operand, in struct.iter_unpack("<I", linked))
+        moved_image = SimpleNamespace(by_name=image.by_name, fill=lambda va, size: relocated)
+        self.assertEqual(order(shifted_raw, shifted, retail=moved_image), expected)

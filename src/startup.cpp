@@ -349,8 +349,8 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 extern CCINIClass UIMDINI, RA2MDINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
-HANDLE DAT_00B0BCE8;
-DWORD DAT_00B0BCEC;
+HANDLE AutoPlayMutex = NULL;
+DWORD dwRegisterTiberianSun;
 namespace Unsorted { HANDLE AppMutex; }
 #include "stringtable.h"
 namespace CopyProtection { void ShutDown(void); }
@@ -549,7 +549,7 @@ static bool RegisterClasses(void)
 	REGISTER_CLASS(FoggedObjectClass, CLSID_FoggedObjectClass);
 	REGISTER_CLASS(AlphaShapeClass, CLSID_AlphaShapeClass);
 
-	RegisterActiveObject((IUnknown *)&ApplicationInstance, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &DAT_00B0BCEC);
+	RegisterActiveObject((IUnknown *)&ApplicationInstance, CLSID_TiberianSun, ACTIVEOBJECT_WEAK, &dwRegisterTiberianSun);
 
 	if (failed) {
 		Wide_Message_Box(NULL, START_TEXT("TXT_PREPARECOM_FAILED", 0x652), START_TEXT("TXT_SHORT_TITLE", 0x652), MB_ICONEXCLAMATION);
@@ -697,26 +697,26 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	} else {
 		DebugString("Create AppMutex okay.\n");
 		do {
-			DAT_00B0BCE8 = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
-			if (DAT_00B0BCE8 != NULL) {
+			AutoPlayMutex = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+			if (AutoPlayMutex != NULL) {
 				DebugString("Waiting for Autoplay to quit!\n");
-				if (::WaitForSingleObject(DAT_00B0BCE8, 30000) == WAIT_FAILED) {
+				if (::WaitForSingleObject(AutoPlayMutex, 30000) == WAIT_FAILED) {
 					DebugString("Failed waiting for AutoPlayMutex\n");
-					::CloseHandle(DAT_00B0BCE8);
-					DAT_00B0BCE8 = NULL;
+					::CloseHandle(AutoPlayMutex);
+					AutoPlayMutex = NULL;
 				}
 			}
-			if (DAT_00B0BCE8 == NULL) {
-				DAT_00B0BCE8 = CreateMutex(NULL, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+			if (AutoPlayMutex == NULL) {
+				AutoPlayMutex = CreateMutex(NULL, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
 				if (GetLastError() == ERROR_ALREADY_EXISTS) {
-					CloseHandle(DAT_00B0BCE8);
-					DAT_00B0BCE8 = NULL;
+					CloseHandle(AutoPlayMutex);
+					AutoPlayMutex = NULL;
 					Sleep(2500);
 				} else {
 					DebugString("Create AutoPlayMutex.\n");
 				}
 			}
-		} while (DAT_00B0BCE8 == NULL);
+		} while (AutoPlayMutex == NULL);
 		DebugString("Got AutoPlayMutex okay.\n");
 	}
 	_controlfp(_RC_CHOP, MCW_RC);
@@ -1360,14 +1360,14 @@ void __cdecl Prog_End(void)
 	}
 	RegisteredClasses.Clear();
 
-	RevokeActiveObject(DAT_00B0BCEC, NULL);
+	RevokeActiveObject(dwRegisterTiberianSun, NULL);
 
 	if (LanguageResources != NULL) {
 		FreeLibrary(LanguageResources);
 	}
-	if (DAT_00B0BCE8 != NULL) {
-		CloseHandle(DAT_00B0BCE8);
-		DAT_00B0BCE8 = NULL;
+	if (AutoPlayMutex != NULL) {
+		CloseHandle(AutoPlayMutex);
+		AutoPlayMutex = NULL;
 	}
 	if (Unsorted::AppMutex != NULL) {
 		CloseHandle(Unsorted::AppMutex);
@@ -1388,8 +1388,8 @@ void Exit_Process(int code)
 	exit(code);
 }
 
-ShapeSet const * DAT_00B0BCF0;
-bool DAT_00B0BCF4;
+ShapeSet const * StartupMouseShapes;
+bool HasAllocatedMouseCursorShapes;
 
 // FUNCTION: GAMEMD 0x006BEC60
 void Emergency_Exit(void)
@@ -1420,11 +1420,11 @@ void Emergency_Exit(void)
 	}
 	MouseCursor = NULL;
 
-	if (DAT_00B0BCF4) {
-		if (DAT_00B0BCF0) {
-			delete [] reinterpret_cast<SHPReference const *>(DAT_00B0BCF0);
+	if (HasAllocatedMouseCursorShapes) {
+		if (StartupMouseShapes) {
+			delete [] reinterpret_cast<SHPReference const *>(StartupMouseShapes);
 		}
-		DAT_00B0BCF4 = false;
+		HasAllocatedMouseCursorShapes = false;
 	}
 
 	PostQuitMessage(EXIT_SUCCESS);

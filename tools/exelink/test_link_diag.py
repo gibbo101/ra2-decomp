@@ -201,7 +201,7 @@ class LinkDiagTests(unittest.TestCase):
                   patch("hybrid.Retail") as retail,
                   patch("native_sdk_guids.stage", return_value=archives) as stage,
                   patch.object(link_diag, "stage_retail_inputs", return_value=[]) as inputs,
-                  patch.object(link_diag, "stage_retail_data", return_value=([], ["_Int3"])) as data,
+                  patch.object(link_diag, "stage_retail_data", return_value=[]) as data,
                   patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch("native_resources.build", return_value=out / "resources.obj"),
                   patch("native_crt.stage", return_value=([runtime], [thunks])) as crt):
@@ -210,8 +210,8 @@ class LinkDiagTests(unittest.TestCase):
                                           keep_manifest=False)
             inputs.assert_called_once()
             data.assert_called_once()
-            self.assertIn(f'"/ORDER:@{link_diag.wine_path(out / "winasm.order")}"', args)
-            self.assertEqual((out / "winasm.order").read_text(), "_Int3\n")
+            self.assertFalse(any("/ORDER:" in arg for arg in args))
+            self.assertFalse((out / "winasm.order").exists())
             self.assertEqual(crt.call_args.args[0], {"schema": 1})
             self.assertEqual(crt.call_args.args[2:], ([out / "thunks.lib"], out / "native-crt"))
             self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
@@ -231,7 +231,7 @@ class LinkDiagTests(unittest.TestCase):
                   patch.object(link_diag.paths, "LIBDIR", out),
                   patch.object(link_diag.paths, "dxguid_override", return_value=None),
                   patch.object(link_diag, "stage_retail_inputs", return_value=[vqa]),
-                  patch.object(link_diag, "stage_retail_data", return_value=([vqa], [])),
+                  patch.object(link_diag, "stage_retail_data", return_value=[vqa]),
                   patch.object(link_diag, "project_rows", return_value=[]),
                   patch("native_crt_common.common_definitions", return_value=b"commons"),
                   patch("native_crt.stage_program_tail", return_value=[vqa]),
@@ -253,7 +253,7 @@ class LinkDiagTests(unittest.TestCase):
                   patch.object(link_diag.paths, "LIBDIR", out),
                   patch.object(link_diag, "sdk_libraries", return_value=((), True)),
                   patch.object(link_diag, "stage_retail_inputs", return_value=[vqa]),
-                  patch.object(link_diag, "stage_retail_data", return_value=([vqa], [])),
+                  patch.object(link_diag, "stage_retail_data", return_value=[vqa]),
                   patch.object(link_diag, "project_rows", return_value=[]),
                   patch("native_crt_common.common_definitions", return_value=b"commons"),
                   patch("native_crt.stage") as crt):
@@ -297,7 +297,7 @@ class LinkDiagTests(unittest.TestCase):
                       patch.object(link_diag.paths, "LIBDIR", out),
                       patch.object(link_diag.paths, "dxguid_override", return_value=None),
                       patch.object(link_diag, "stage_retail_inputs", return_value=[]),
-                      patch.object(link_diag, "stage_retail_data", return_value=([], [])),
+                      patch.object(link_diag, "stage_retail_data", return_value=[]),
                       patch.object(link_diag, "project_rows", return_value=[]),
                       patch.object(link_diag, "manifest_includes", return_value=['"/INCLUDE:_game"']),
                       patch("native_crt_common.common_definitions", return_value=commons),
@@ -425,13 +425,52 @@ class LinkDiagTests(unittest.TestCase):
             original = [left, right, data]
 
             def order(offset, size):
-                rows = [(".data", 0x100, 8, "first", "global", data.name),
-                        (".data", 0x100 + offset, size, "second", "global", data.name)]
+                rows = [(".data", 0xfc, 4, "prev", "global", left.name),
+                        (".data", 0x100, 8, "first", "global", data.name),
+                        (".data", 0x100 + offset, size, "second", "global", data.name),
+                        (".data", 0x114, 4, "next", "global", right.name)]
                 return link_diag.insert_data_objects(root, original, {left, right}, {"symbols": rows})
 
             self.assertEqual(order(8, 8), [left, data, right])
             for offset, size in [(4, 12), (12, 4), (8, 4), (8, 0)]:
                 self.assertEqual(order(offset, size), original)
+
+    def test_data_only_inference_requires_one_consistent_gap(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, mid, right, data, other = [root / (n + ".obj") for n in ("a", "b", "c", "x", "y")]
+            writer = ObjectWriter()
+            writer.sections.extend([(".data", 0xC0300040, b"abcd", ["_x"], False),
+                                    (".bss", 0xC0300080, bytes(4), ["_b"], False)])
+            data.write_bytes(writer.build())
+            storage = [(".data", 100, 4, "_a", "global", left.name),
+                       (".data", 104, 4, "_x", "global", data.name),
+                       (".data", 108, 4, "_c", "global", right.name)]
+
+            def order(before, after, objects, extra=()):
+                rows = storage + [(".data", 200, 4, "_prev", "bss", before.name),
+                                  (".data", 204, 4, "_b", "bss", data.name),
+                                  (".data", 208, 4, "_next", "bss", after.name)]
+                return link_diag.insert_data_objects(root, objects, {left, mid, right},
+                                                     {"symbols": rows + list(extra)})
+
+            original = [left, mid, right, data]
+            expected = [left, mid, data, right]
+            self.assertEqual(order(mid, right, original), expected)
+            self.assertEqual(order(mid, right, expected), expected)
+            for before, after in ((left, right), (right, mid), (other, right)):
+                self.assertEqual(order(before, after, original), original)
+            for endpoint in (left, mid, right, data):
+                duplicate = original + [root / "sub" / endpoint.name]
+                self.assertEqual(order(mid, right, duplicate), duplicate)
+            conflict = [(".rdata", 300, 4, "_p", "global", mid.name),
+                        (".rdata", 304, 4, "_y", "global", other.name),
+                        (".rdata", 308, 4, "_q", "global", right.name)]
+            self.assertEqual(order(mid, right, original + [other], conflict), original + [other])
+            storage[0] = (".rdata", 100, 4, "_a", "global", left.name)
+            self.assertEqual(order(mid, right, original), original)
 
     def test_data_layout_needs_a_placement(self):
         with tempfile.TemporaryDirectory() as tmp:

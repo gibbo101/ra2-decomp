@@ -227,7 +227,7 @@ CRCEngine Object_CRCs(void)
 
 extern bool UserInputLocked;
 extern const int SidebarWidth;
-extern DynamicVectorClass<BuildingClass *> DAT_008B41E0;
+extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 bool __fastcall Prep_For_Side(int side);
 Rect __fastcall Get_Title_Screen_Area(void);
 void __cdecl DebugString(char const * format, ...);
@@ -559,11 +559,11 @@ bool Put_All(IStream * stream, int save_net)
 	}
 
 	{
-	int count = DAT_008B41E0.Count();
+	int count = SecretLaboratoryVector.Count();
 	res = stream->Write(&count, sizeof(count), NULL);
 	if (SUCCEEDED(res)) {
 		for (int i = 0; i < count; i++) {
-			BuildingClass * ptr = DAT_008B41E0[i];
+			BuildingClass * ptr = SecretLaboratoryVector[i];
 			res = stream->Write(&ptr, sizeof(ptr), NULL);
 			if (FAILED(res)) {
 				break;
@@ -621,7 +621,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, SpawnManagers);
+	res = Save_Vector(stream, SpawnManagerList);
 	if (FAILED(res)) {
 		return(false);
 	}
@@ -644,7 +644,7 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, RadSites);
+	res = Save_Vector(stream, TrackedRadSites);
 	if (FAILED(res)) {
 		return(false);
 	}
@@ -984,7 +984,7 @@ bool Get_All(IStream * stream, bool save_net)
 	{
 		int count;
 		BuildingClass * ptr;
-		DAT_008B41E0.Clear();
+		SecretLaboratoryVector.Clear();
 		res = stream->Read(&count, sizeof(count), NULL);
 		if (SUCCEEDED(res) && count > 0) {
 			for (i = 0; i < count; i++) {
@@ -992,10 +992,10 @@ bool Get_All(IStream * stream, bool save_net)
 				if (FAILED(res)) {
 					break;
 				}
-				DAT_008B41E0.Add(ptr);
+				SecretLaboratoryVector.Add(ptr);
 			}
 			for (i = 0; i < count; i++) {
-				Swizzle_Pointer(&DAT_008B41E0[i]);
+				Swizzle_Pointer(&SecretLaboratoryVector[i]);
 			}
 		}
 	}

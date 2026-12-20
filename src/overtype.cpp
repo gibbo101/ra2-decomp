@@ -24,10 +24,8 @@
 #include "data.h"
 #include "dbgprint.h"
 #include "draw.h"
-#include "dsurface.h"
 #include "findmake.h"
 #include "init.h"
-#include "mixfile.h"
 #include "resource.h"
 #include "scenario.h"
 #include "shapeset.h"
@@ -135,8 +133,10 @@ Cell const * OverlayTypeClass::Occupy_List(bool) const
 }
 
 // SYNTHETIC: GAMEMD 0x005FE520 SYMBOL
-// _$E123
+// _$E104
 
+#include "dsurface.h"
+#include "mixfile.h"
 #include "filesystem.h"
 
 void FUN_005F9710(char * name);

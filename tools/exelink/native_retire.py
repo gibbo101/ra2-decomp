@@ -15,6 +15,27 @@ def discard(raw, retired):
     return _discard(obj, retired)
 
 
+def discard_assembly(raw, retired):
+    """Remove the isolated MASM runs that retire() has made file-local."""
+    obj = Object(raw)
+    code = {s.number for s in obj.coff.sections if s.is_code}
+    if not retired <= code or any(s.section in retired and s.storage == CLASS_EXTERNAL
+                                  for s in obj.coff.symbols):
+        raise ValueError("expected private retired assembly code")
+    return _discard(obj, retired)
+
+
+def split_assembly(raw, separate):
+    """Separate whole MASM code sections. Both halves must be self-contained."""
+    obj = Object(raw)
+    all_sections = {s.number for s in obj.coff.sections}
+    code = {s.number for s in obj.coff.sections if s.is_code and s.data}
+    if not separate or not separate < code:
+        raise ValueError("expected a proper subset of assembly code")
+    # _discard remaps symbol indices and refuses cross-part relocations.
+    return _discard(obj, separate), _discard(Object(raw), all_sections - separate)
+
+
 def retire_data(raw, names):
     """Leave the archive's callers referring to the reconstructed public definitions."""
     obj = Object(raw)

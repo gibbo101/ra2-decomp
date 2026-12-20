@@ -126,8 +126,8 @@ namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name)
 // _$E231
 LayerClass DisplayClass::Layer[LAYER_COUNT];
 
-void const * DisplayClass::ShadowShapes;
-void const * DisplayClass::PlacementShapes;
+void const * DisplayClass::ShadowShapes = NULL;
+void const * DisplayClass::PlacementShapes = NULL;
 void const * DAT_008A0418;
 
 // SYNTHETIC: GAMEMD 0x004A86E0 SYMBOL

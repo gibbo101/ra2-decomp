@@ -63,8 +63,8 @@ void __fastcall StreamerThreadFlush(void);
 
 static char ExceptionText[EH_BUFFER_SIZE];
 unsigned int ExceptionReturnStack;
-unsigned int ExceptionReturnAddress;
-unsigned int ExceptionReturnFrame;
+unsigned int ExceptionReturnAddress = 0;
+unsigned int ExceptionReturnFrame = 0;
 int ExceptionRecursions = -1;
 bool UnusedEHBool = true;
 
