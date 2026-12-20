@@ -18,7 +18,6 @@
 #include "_surface.h"
 #include "aircraft.h"
 #include "anim.h"
-#include "building.h"
 #include "ccrand.h"
 #include "cell.h"
 #include "combat.h"
@@ -76,8 +75,6 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00539540 SYMBOL
 // _$E47
-int TimeWarpTicksLeft;
-int TimeWarpPhase;
 void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
 void __fastcall FUN_0053C280(void);
 void __fastcall FUN_0053AC50(void);
@@ -92,9 +89,6 @@ namespace Unsorted { extern Cell CellSpreadTable[]; }
 
 #include "ionblast.h"
 
-
-
-
 Cell LightningStorm::Coords = CELL_NONE;
 Cell PsyDom::Coords = CELL_NONE;
 DynamicVectorClass<AnimClass const *> LightningStorm::CloudsManifesting;
@@ -103,24 +97,32 @@ DynamicVectorClass<AnimClass const *> LightningStorm::CloudsPresent;
 DynamicVectorClass<AnimClass const *> LightningStorm::BoltsPresent;
 
 // SYNTHETIC: GAMEMD 0x00539560 SYMBOL
-// _$E158
+// _$E150
 // SYNTHETIC: GAMEMD 0x00539570 SYMBOL
-// _$E161
+// _$E153
 // SYNTHETIC: GAMEMD 0x00539580 SYMBOL
-// _$E167
+// _$E159
 // SYNTHETIC: GAMEMD 0x005395C0 SYMBOL
-// _$E164
+// _$E156
 // SYNTHETIC: GAMEMD 0x00539620 SYMBOL
-// _$E173
+// _$E165
 // SYNTHETIC: GAMEMD 0x00539660 SYMBOL
-// _$E170
+// _$E162
 // SYNTHETIC: GAMEMD 0x005396C0 SYMBOL
-// _$E178
+// _$E170
 // SYNTHETIC: GAMEMD 0x00539700 SYMBOL
-// _$E176
+// _$E168
+#include "building.h"
 #include "dsurface.h"
 
-DSurface * TimeWarpSnapshot;
+int TimeWarpTicksLeft;
+bool SuppressVisibleSurfaceUpdate = false;
+DSurface * TimeWarpSnapshot = NULL;
+float TimeWarpTwist = 0.0f;
+float TimeWarpTwistSpeed = 0.0f;
+int TimeWarpDuration = 0;
+DSurface * TimeWarpSavedSurface = NULL;
+int TimeWarpPhase = 0;
 
 // FUNCTION: GAMEMD 0x00539760
 void IonStormClass::Init(void)
@@ -798,16 +800,7 @@ void PsyDom::PrintMessage(void)
 	Session.Messages.Add_Message(NULL, 0, text, scheme, TextPrintType(0x4046), 150, false);
 }
 
-#include "dsurface.h"
-
-
-float TimeWarpTwist;
-float TimeWarpTwistSpeed;
-
-bool SuppressVisibleSurfaceUpdate = false;
-DSurface * TimeWarpSavedSurface;
-int TimeWarpDuration;
-bool TimeWarpWasInputLocked = false;
+extern bool TimeWarpWasInputLocked;
 AudioController TimeWarpAudio;
 void __fastcall Hold_Scenario(int seconds);
 void Release_Scenario(void);
@@ -1267,15 +1260,16 @@ bool TechnoClass::CanBePermaMindControlled(void) const
 
 int LightningStorm::StartTime = -1;
 int LightningStorm::Duration = -1;
-bool LightningStorm::Active;
-int LightningStorm::Deferment;
-HouseClass * LightningStorm::Owner;
-bool LightningStorm::TimeToEnd;
+bool LightningStorm::Active = false;
+int LightningStorm::Deferment = 0;
 
-int PsyDom::Status;
-AnimClass * PsyDom::Anim;
-HouseClass * PsyDom::Owner;
-
-int NukeFlash::Status;
 int NukeFlash::StartTime = -1;
 int NukeFlash::Duration = -1;
+int NukeFlash::Status = 0;
+
+int PsyDom::Status = 0;
+AnimClass * PsyDom::Anim = NULL;
+HouseClass * PsyDom::Owner = NULL;
+HouseClass * LightningStorm::Owner = NULL;
+bool LightningStorm::TimeToEnd = false;
+bool TimeWarpWasInputLocked = false;
