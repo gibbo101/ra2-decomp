@@ -2776,6 +2776,33 @@ address,name,symbol,evidence
 0x00B0F960,RECT_NONE,src/txtlabel.cpp::_RECT_NONE,Matched initializer _$E2 in src/txtlabel.cpp initializes it; 4 references in 1 matched function agree
 0x00B0F978,CELL_LEPTON_DIAG,src/txtlabel.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E28 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0F9D0,LEVEL_LEPTON_H,src/txtlabel.cpp::_LEVEL_LEPTON_H,Matched initializer _$E46 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
+0x00B0FB48,FSAnimationShape,?FSAnimationShape@@3PAVSHPStruct@@A,Load_Side_Animation_Shapes at 0x0072DB00 stores FSASM.SHP or FSALG.SHP here depending on the video width.
+0x00B0FB5C,DialogNPalette,?DialogNPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOGN.PAL.
+0x00B0FB60,DialogNConverter,?DialogNConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOGN.PAL.
+0x00B0FB64,DialogPalette,?DialogPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOG.PAL.
+0x00B0FB68,DialogConverter,?DialogConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOG.PAL.
+0x00B0FB6C,DialogYPalette,?DialogYPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOGY.PAL.
+0x00B0FB70,DialogYConverter,?DialogYConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOGY.PAL.
+0x00B0FB74,MainButtonPalette,?MainButtonPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for MAINBTTN.PAL.
+0x00B0FB78,MainButtonConverter,?MainButtonConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for MAINBTTN.PAL.
+0x00B0FB7C,LoadScreenPalette,?LoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for LDSCRN.PAL.
+0x00B0FB80,LoadScreenConverter,?LoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for LDSCRN.PAL.
+0x00B0FB84,SideLoadScreenPalette,?SideLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for LDSCRNA.PAL or LDSCRNS.PAL.
+0x00B0FB88,SideLoadScreenConverter,?SideLoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for LDSCRNA.PAL or LDSCRNS.PAL.
+0x00B0FB8C,LoadBarPalette,?LoadBarPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for SPLDBR.PAL.
+0x00B0FB90,LoadBarConverter,?LoadBarConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for SPLDBR.PAL.
+0x00B0FB94,MultiplayerLoadScreenPalette,?MultiplayerLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B530 passes this address as the PaletteClass output of FUN_0072ADE0 for MPLSOBS.PAL or the selected country palette.
+0x00B0FB98,MultiplayerLoadScreenConverter,?MultiplayerLoadScreenConverter@@3PAVConvertClass@@A,0x0072B530 passes this address as the ConvertClass output of FUN_0072ADE0 for MPLSOBS.PAL or the selected country palette.
+0x00B0FB9C,CoopLoadScreenPalette,?CoopLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B820 passes this address as the PaletteClass output of FUN_0072ADE0 for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
+0x00B0FBA0,CoopLoadScreenConverter,?CoopLoadScreenConverter@@3PAVConvertClass@@A,0x0072B820 passes this address as the ConvertClass output of FUN_0072ADE0 for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
+0x00B0FBA4,SideScoreScreenPalette,?SideScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D610 passes this address as the PaletteClass output of FUN_0072ADE0 for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
+0x00B0FBA8,SideScoreScreenConverter,?SideScoreScreenConverter@@3PAVConvertClass@@A,0x0072D610 passes this address as the ConvertClass output of FUN_0072ADE0 for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
+0x00B0FBAC,SideScoreScreenLoaded,?SideScoreScreenLoaded@@3_NA,0x0072D300 checks this flag and sets it after loading the side score palette and converter.
+0x00B0FBB0,MultiplayerScoreScreenPalette,?MultiplayerScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D730 passes this address as the PaletteClass output of FUN_0072ADE0 for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
+0x00B0FBB4,MultiplayerScoreScreenConverter,?MultiplayerScoreScreenConverter@@3PAVConvertClass@@A,0x0072D730 passes this address as the ConvertClass output of FUN_0072ADE0 for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
+0x00B0FBB8,MultiplayerScoreScreenLoaded,?MultiplayerScoreScreenLoaded@@3_NA,0x0072D730 tests this flag before loading the multiplayer score palette and sets it afterwards. 0x0072D780 clears it.
+0x00B0FBBC,FSScreenPalette,?FSScreenPalette@@3PAVPaletteClass@@A,0x0072DBC0 passes this address as the PaletteClass output of FUN_0072ADE0 for FSSCRN.PAL.
+0x00B0FBC0,FSScreenConverter,?FSScreenConverter@@3PAVConvertClass@@A,0x0072DBC0 passes this address as the ConvertClass output of FUN_0072ADE0 for FSSCRN.PAL.
 0x00B0FD24,NewNickPalette,?NewNickPalette@@3PAVPaletteClass@@A,0x0072C370 passes this address as the PaletteClass output of FUN_0072ADE0 for NewNick2.PAL.
 0x00B0FD28,NewNickConverter,?NewNickConverter@@3PAVConvertClass@@A,0x0072C370 passes this address as the ConvertClass output of FUN_0072ADE0 for NewNick2.PAL.
 0x00B0FD30,BuddyListPalette,?BuddyListPalette@@3PAVPaletteClass@@A,0x0072C190 passes this address as the PaletteClass output of FUN_0072ADE0 for BuddyList.PAL.
