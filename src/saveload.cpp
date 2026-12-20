@@ -254,7 +254,7 @@ HRESULT Save_Vector(IStream * stream, const DynamicVectorClass<T> &list)
 }
 
 extern DynamicVectorClass<AirstrikeClass *> Airstrikes;
-extern DynamicVectorClass<BombClass *> Bombs;
+extern DynamicVectorClass<BombClass *> AllBombObjects;
 HRESULT __fastcall Voc_Static_Save(IStream * stream);
 HRESULT __fastcall Speech_Save(IStream * stream);
 
@@ -605,15 +605,15 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, DiskLasers);
+	res = Save_Vector(stream, InGameDiskLasers);
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, Parasites);
+	res = Save_Vector(stream, LiveParasites);
 	if (FAILED(res)) {
 		return(false);
 	}
-	res = Save_Vector(stream, Temporals);
+	res = Save_Vector(stream, GameTemporalRegistry);
 	if (FAILED(res)) {
 		return(false);
 	}
@@ -633,14 +633,14 @@ bool Put_All(IStream * stream, int save_net)
 	if (FAILED(AircraftTracker.Save(stream))) {
 		return(false);
 	}
-	if (FAILED(KamikazeInstance.Save(stream))) {
+	if (FAILED(KamikazeTargetManager.Save(stream))) {
 		return(false);
 	}
 	if (FAILED(BombListInstance.Save(stream))) {
 		return(false);
 	}
 
-	res = Save_Vector(stream, Bombs);
+	res = Save_Vector(stream, AllBombObjects);
 	if (FAILED(res)) {
 		return(false);
 	}
@@ -1062,8 +1062,8 @@ bool Get_All(IStream * stream, bool save_net)
 		return(false);
 	}
 
-	KamikazeInstance.Clear();
-	if (FAILED(KamikazeInstance.Load(stream))) {
+	KamikazeTargetManager.Clear();
+	if (FAILED(KamikazeTargetManager.Load(stream))) {
 		return(false);
 	}
 

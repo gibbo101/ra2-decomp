@@ -1068,7 +1068,7 @@ void Clear_Scenario(void)
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
 	BombListInstance.Clear();
-	KamikazeInstance.Clear();
+	KamikazeTargetManager.Clear();
 	AircraftTracker.Clear();
 	Planning_Reset_State();
 

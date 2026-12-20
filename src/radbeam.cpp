@@ -46,13 +46,13 @@
 // _$E70
 // SYNTHETIC: GAMEMD 0x006590D0 SYMBOL
 // _$E68
-DynamicVectorClass<RadBeam *> RadBeamArray;
+DynamicVectorClass<RadBeam *> TrackedRadBeamList;
 
 // FUNCTION: GAMEMD 0x00659110
 RadBeam * RadBeam::Allocate(int type)
 {
 	RadBeam * beam = new RadBeam(type);
-	RadBeamArray.Add(beam);
+	TrackedRadBeamList.Add(beam);
 	beam->SegmentLength = (type == 1) ? 10 : 20;
 	return(beam);
 }
@@ -70,11 +70,11 @@ extern unsigned CurrentFrameRate;
 // FUNCTION: GAMEMD 0x006591B0
 void RadBeam::Update_All(void)
 {
-	int total = RadBeamArray.Count();
+	int total = TrackedRadBeamList.Count();
 	int count = 0;
 	int active = 0;
 	for (int i = total - 1; i >= 0; --i) {
-		RadBeam * beam = RadBeamArray[i];
+		RadBeam * beam = TrackedRadBeamList[i];
 		if (beam->Type == 2) {
 			++count;
 			if (beam->IsVisible)
@@ -91,7 +91,7 @@ void RadBeam::Update_All(void)
 	drop /= active;
 	double inverse_rate = 1.0 / rate;
 	for (i = total - 1; i >= 0; --i) {
-		RadBeam * beam = RadBeamArray[i];
+		RadBeam * beam = TrackedRadBeamList[i];
 		bool finished;
 		if (beam->Type == 1) {
 			int step = int(inverse_rate * 10.0);
@@ -122,7 +122,7 @@ void RadBeam::Update_All(void)
 					beam->Owner = NULL;
 				}
 			}
-			RadBeamArray.Delete(beam);
+			TrackedRadBeamList.Delete(beam);
 			delete beam;
 		}
 	}

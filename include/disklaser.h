@@ -43,4 +43,4 @@ class DiskLaserClass : public AbstractClass
 		static Point2D DrawCoords[16];
 };
 
-extern DynamicVectorClass<DiskLaserClass *> DiskLasers;
+extern DynamicVectorClass<DiskLaserClass *> InGameDiskLasers;

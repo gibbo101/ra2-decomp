@@ -3781,7 +3781,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
-	static Coord _spray_offsets[8] = {
+	static Coord _spray_coords[8] = {
 		Coord(256, 0, 0),
 		Coord(180, 180, 0),
 		Coord(0, 256, 0),
@@ -3801,7 +3801,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 			SprayOffsetIndex = (SprayOffsetIndex + step) % 8;
 		}
 		Coord coord = Position;
-		target_coord = coord + _spray_offsets[SprayOffsetIndex];
+		target_coord = coord + _spray_coords[SprayOffsetIndex];
 	} else if (weapon->AreaFire) {
 		CellClass * cell = &Map[Cell(Center_Coord())];
 		target_coord = cell->Center_Coord();

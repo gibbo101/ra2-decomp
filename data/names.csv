@@ -376,7 +376,7 @@ address,name,symbol,evidence
 0x00ABFC90,_ModelessDialogs,,initialiser 0x005D4C50 stores vtable 0x007EEC8C (DynamicVectorClass<HWND__ *>); 4-byte dialog loop in 0x005D4D50
 0x00ABFCB8,_Accelerators,,initialiser 0x005D4CD0 stores vtable 0x007EECCC (DynamicVectorClass<AcceleratorTracker>); 8-byte loop in 0x005D4D50
 0x00ABFD34,Message_Intercept_Handler,,TibSun msgloop.cpp; 0x005D4D50 calls through it with ECX = &msg
-0x00ABC5F8,KamikazeInstance,,YRpp Kamikaze::Instance; constructed by _$E74 0x0054E260, destroyed by _$E72 0x0054E2D0 with no $S guard, so a plain global
+0x00ABC5F8,KamikazeTargetManager,,Inferred. SpawnManager assigns aircraft and targets through Add. The manager stores their cells in Nodes and updates them in the logic loop (YRpp Kamikaze::Instance). Constructed at 0x0054E260.
 0x00889FB8,Airstrikes,,YRpp AirstrikeClass::Array; AirstrikeClass's constructors and destructor add and remove themselves through it
 0x007E98E0,CLSID_AirstrikeClass,,read by AirstrikeClass::GetClassID
 0x00AA1020,IsometricTileTypeClass::CliffSet,?CliffSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Retail Read_Control_File at 0x00545150 reads General/CliffSet at 0x00545725; its result is stored in normal-frame slot 0xF8 at 0x00545739; setid is compared to that slot at 0x00545DF0; and heap ID is stored at 0x00AA1020 by 0x00545DF9. Existing native src/isotype.cpp and include/isotype.h corroborate the static member.
@@ -394,9 +394,9 @@ address,name,symbol,evidence
 0x007C9BFD,atoi,_atoi,YRpp CRT::atoi and existing MultiMission CD-list parser call at 0x0069A5B5 agree; retail routine calls known atol at 0x007C9B72
 0x00ABDFB8,RMGGaussian,?RMGGaussian@@3VNormalDistribution@@A,"Matched initializer 0x0058B780 establishes HasSpare, Spare and Random_Fraction callback at 0x00ABDFB8+0/8/12/16"
 0x00AA0738,IsometricTileTypeClass::WaterSet,?WaterSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Existing matched Seed_Land 0x0059A6C0 uses WaterSet at offsets 0x21 and0x7b independently of new Seed_Lake
-0x00B04A60,RadBeamArray,?RadBeamArray@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Existing canonical static initializer 0x00659090 and Allocate0x00659110 independently identify this array and its member offsets
-0x00ABC7F8,LaserDrawClass::FUN_005509F0::_offsets,src/laser.cpp::_?_offsets@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
-0x00B0EAA8,TechnoClass::Fire_At::_spray_offsets,src/techno.cpp::_?_spray_offsets@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4PAVCoord@@A,Retail initializes all eight Coord triples at 0x006FDFBE-0x006FE087; 0x006FE110-0x006FE11A indexes the table with a 12-byte stride.
+0x00B04A60,TrackedRadBeamList,?TrackedRadBeamList@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Inferred. RadBeam::Allocate at 0x00659110 registers new beams here. RadBeam::Update_All walks this vector and removes expired beams. Initializer at 0x00659090.
+0x00ABC7F8,LaserDrawClass::FUN_005509F0::_beam_offsets,src/laser.cpp::_?_beam_offsets@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
+0x00B0EAA8,TechnoClass::Fire_At::_spray_coords,src/techno.cpp::_?_spray_coords@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4PAVCoord@@A,Retail initializes all eight Coord triples at 0x006FDFBE-0x006FE087; 0x006FE110-0x006FE11A indexes the table with a 12-byte stride.
 0x00A8EF78,HouseClass::Where_To_Place_Building::scan_offsets,src/house.cpp::_?scan_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506742-0x005067FC; the initial placement reads X at 0x00506914. Values and use match scan_offsets in TibSun house.cpp.
 0x00A8EFA8,HouseClass::Where_To_Place_Building::step_offsets,src/house.cpp::_?step_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506841-0x005068E6; 0x00506A4A and 0x00506A52 add X and Y to the running position. Values and use match step_offsets in TibSun house.cpp.
 0x0082AF78,MapRegionClass::Build_East_Ramp::heights,_?heights@?1??Build_East_Ramp@MapRegionClass@@QAE_NABVCell@@0H@Z@4PAHA,Complete original and compiled lookup tables agree with archived Build_East_Ramp; end-pointer relocations retain their 20-byte addends.
@@ -408,11 +408,11 @@ address,name,symbol,evidence
 0x007ED76C,MapGeneratorClass::Get_Spread_Score::_step_weight,_?_step_weight@?1??Get_Spread_Score@MapGeneratorClass@@QBENABVCell@@0H@Z@4MB,Existing matched Get_Spread_Score at 0x0059D480 references this exact float constant; binding is restricted to its decorated local symbol.
 0x007E3A98,BuildingLightClass::Detection_Radius::_scale,_?_scale@?1??Detection_Radius@BuildingLightClass@@QBEHXZ@4NB,Existing matched Detection_Radius at 0x00436DA0 references this exact double at offset 0xC5.
 0x00842930,Tactical::Draw_Rally_Points::_pattern,_?_pattern@?1??Draw_Rally_Points@Tactical@@QAEX_N@Z@4PA_NA,Complete original and compiled 16-byte rally-point dash pattern agree; separate from WaypointLinePattern at 0x00842940.
-0x0089C668,Bombs,,DynamicVectorClass<BombClass *> built by _$E150 0x00438550; separate from BombListClass's instance at 0x0087F5D8
+0x0089C668,AllBombObjects,,Inferred. BombClass registers each new bomb here and removes it on destruction. The vector initialized at 0x00438550 is separate from BombListClass::Bombs in the instance at 0x0087F5D8.
 0x00B0B5F0,SlaveManagers,,YRpp SlaveManagerClass::Array; _$E80 0x006AF120 builds it with vtable 0x007F315C (DynamicVectorClass<SlaveManagerClass *>)
-0x00B0EC60,Temporals,,YRpp TemporalClass::Array; TemporalClass's constructors and destructor add and remove themselves through it
+0x00B0EC60,GameTemporalRegistry,,Inferred. TemporalClass registers its instances here and removes them on destruction. The same vector is saved by Save_Vector and cleared by Delete_All_Objects (YRpp TemporalClass::Array).
 0x007E98D0,CLSID_TemporalClass,,read by TemporalClass::GetClassID
-0x00AC4910,Parasites,,YRpp ParasiteClass::Array; initialiser _$E25 0x00629190, atexit stub _$E23 0x006291D0
+0x00AC4910,LiveParasites,,Inferred. The ParasiteClass constructors register instances and the destructor removes them. The vector is initialized at 0x00629190 (YRpp ParasiteClass::Array).
 0x007E98A0,CLSID_ParasiteClass,,read by ParasiteClass::GetClassID
 0x00B0B880,SpawnManagerList,?SpawnManagerList@@3V?$DynamicVectorClass@PAVSpawnManagerClass@@@@A,YRpp SpawnManagerClass::Array; initialiser _$E36 0x006B6C10 and atexit stub 0x006B6C50
 0x007E98B0,CLSID_BombClass,,read by BombClass::GetClassID
@@ -454,7 +454,7 @@ address,name,symbol,evidence
 0x00A83CB0,DAT_00A83CB0,?DAT_00A83CB0@@3PAEA,Inferred extent between HouseTypes and SuperWeapons. No known references.
 0x00A83CB8,SuperWeapons,,"TibSun globals.cpp vector; built by initialiser 0x004E78E0 with atexit stub 0x004E7920 as a plain global, matched; SuperClass ctor 0x006CAF90 adds to it"
 0x00A83D50,ShowTimers,,"plain global vector built by initialiser 0x004E7960 with atexit stub 0x004E79A0, matched in globals.cpp"
-0x008A0208,DiskLasers,,"YRpp DiskLaserClass::Array; walked by 0x007258D0 Detach_This_From_All, matched"
+0x008A0208,InGameDiskLasers,,Inferred. DiskLaserClass registers and removes instances here. The logic loop calls AI on each one and Detach_This_From_All at 0x007258D0 walks the same vector (YRpp DiskLaserClass::Array).
 0x00A8ED78,GasSystem,,"TibSun globals.cpp ParticleSystemClass pointer; cleared by 0x007258D0 Detach_This_From_All, matched with TibSun source"
 0x007CB9B8,wcstol,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 0; called by 0x007B7D80, matched"
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
@@ -467,7 +467,7 @@ address,name,symbol,evidence
 0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
 0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
 0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
-0x00ABCB78,LineTrailArray,,DynamicVectorClass<LineTrail *> (YRpp LineTrail::Array); walked by LineTrail::Process_All
+0x00ABCB78,AllLineTrails,,Inferred. LineTrail registers each instance here until its destructor removes it. LineTrail::Process_All walks this vector (YRpp LineTrail::Array).
 0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
 0x00ABC2B8,IsometricTileTypeClass::RoughTile,,stored from the RoughTile lookup result in 0x00545150 (isotype.h static)
@@ -3833,14 +3833,14 @@ address,name,symbol,evidence
 0x007F7910,ONE_RAD,src/worlddom.cpp::_ONE_RAD,Its 8 initial bytes in src/worlddom.cpp equal the exe's here; 3 references in 3 matched functions agree
 0x00B77F10,COORD_NONE,src/worlddom.cpp::_COORD_NONE,Matched initializer _$E46 in src/worlddom.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F48,CELL_CENTER_COORD,src/worlddom.cpp::_CELL_CENTER_COORD,Matched initializer _$E49 in src/worlddom.cpp initializes it; 3 references in 1 matched function agree
-0x00B77F20,WDT_Faction_Name::dis,src/worlddom.cpp::_?dis@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E73 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F20,WDT_Faction_Name::disabled,src/worlddom.cpp::_?disabled@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E73 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77F08,WDT_Faction_Name::all,src/worlddom.cpp::_?all@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E74 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F30,WDT_Faction_Name::sov,src/worlddom.cpp::_?sov@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E75 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EF0,WDT_Faction_Name::xx,src/worlddom.cpp::_?xx@?4??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E76 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F30,WDT_Faction_Name::sov_name,src/worlddom.cpp::_?sov_name@?1??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E75 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EF0,WDT_Faction_Name::invalid,src/worlddom.cpp::_?invalid@?4??WDT_Faction_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E76 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77EC0,WDT_Country_Name::na,src/worlddom.cpp::_?na@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E78 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x00B77EC8,WDT_Country_Name::eu,src/worlddom.cpp::_?eu@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E79 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77F1C,WDT_Country_Name::as,src/worlddom.cpp::_?as@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
-0x00B77EB0,WDT_Country_Name::xx,src/worlddom.cpp::_?xx@?3??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77F1C,WDT_Country_Name::as_name,src/worlddom.cpp::_?as_name@?1??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E80 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
+0x00B77EB0,WDT_Country_Name::invalid,src/worlddom.cpp::_?invalid@?3??WDT_Country_Name@@YIAAVWstring@@H@Z@4V2@A,Matched initializer _$E81 in src/worlddom.cpp initializes it; 3 references in 2 matched functions agree
 0x007E1700,ONE_RAD,src/wpaudio/audevent.cpp::_ONE_RAD,Its 8 initial bytes in src/wpaudio/audevent.cpp equal the exe's here; src/wpaudio/audevent.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x0087E238,COORD_NONE,src/wpaudio/audevent.cpp::_COORD_NONE,Matched initializer _$E38 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
 0x0087E270,CELL_CENTER_COORD,src/wpaudio/audevent.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/wpaudio/audevent.cpp initializes it; 3 references in 1 matched function agree
@@ -6597,7 +6597,7 @@ address,name,symbol,evidence
 0x00B780D8,CELL_SLOPE_ANGLE,src/wspudp.cpp::_CELL_SLOPE_ANGLE,Matched initializer _$E23 in src/wspudp.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B780F0,CELL_DIAG_SLOPE_ANGLE,src/wspudp.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E26 in src/wspudp.cpp initializes it; 1 reference in 1 matched function agrees
 0x00B78114,BRIDGE_LEPTON_HEIGHT,src/wspudp.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/wspudp.cpp initializes it; 1 reference in 1 matched function agrees
-0x00ABC9BC,LoadProgressMgr::Instance,?Instance@LoadProgressMgr@@2PAV1@A,YRpp names 0x00ABC9BC LoadProgressManager::Instance; the exe RTTI names the class LoadProgressMgr
+0x00ABC9BC,LoadProgressMgr::CurrentManager,?CurrentManager@LoadProgressMgr@@2PAV1@A,YRpp names 0x00ABC9BC LoadProgressManager::Instance; the exe RTTI names the class LoadProgressMgr
 0x00432AB0,BinkHandle::Set_Position,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x30180 ?Set_Position@BinkHandle@@QAEXHH@Z (src/m85/src/bfiofile2.cpp); unique pair, similarity 1.0, shape 0.9565; our independently typed signature equals the RA2 decorated one"
 0x00433060,BinkHandle::Redraw,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x306e0 ?Redraw@BinkHandle@@QAEXXZ (src/m85/src/bfiofile2.cpp); unique pair, similarity 1.0, shape 0.9381; same class and the same signature as ours"
 0x00452820,BuildingClass::Rotate_Overpowerer,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x4d710 ?Rotate_Overpowerer@BuildingClass@@QAEXPAVInfantryClass@@@Z (src/m85/src/building.cpp); unique pair, similarity 0.9608, shape 1.0; our independently typed signature equals the RA2 decorated one"
@@ -7307,3 +7307,4 @@ address,name,symbol,evidence
 0x00B73AB8,g_PlayerBirthDay,?g_PlayerBirthDay@@3HA,The registration dialog parses the day field with atol. Its value becomes the day argument to RequestAgeCheck.
 0x00B73A20,g_CurrentMatchmakingState,?g_CurrentMatchmakingState@@3HA,Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
 0x00B77A88,g_MatchStateTimestamp,?g_MatchStateTimestamp@@3HA,Set_Match_State at 0x0079FC10 records time(NULL) here. The timeout check subtracts this value from the current time.
+0x00B77F94,WDTChosenSide,?WDTChosenSide@@3HA,The World Domination Tour menu passes the chosen side to the theater picker and the campaign faction setter.

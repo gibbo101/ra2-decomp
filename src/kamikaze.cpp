@@ -43,7 +43,7 @@
 // _$E41
 // SYNTHETIC: GAMEMD 0x0054E260 SYMBOL
 // _$E112
-Kamikaze KamikazeInstance;
+Kamikaze KamikazeTargetManager;
 
 // SYNTHETIC: GAMEMD 0x0054E2D0 SYMBOL
 // _$E110

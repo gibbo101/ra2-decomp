@@ -59,7 +59,7 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 
 extern "C" const CLSID CLSID_BombClass;
 
-DynamicVectorClass<BombClass *> Bombs;
+DynamicVectorClass<BombClass *> AllBombObjects;
 
 // SYNTHETIC: GAMEMD 0x00438550 SYMBOL
 // _$E187
@@ -75,14 +75,14 @@ BombClass::BombClass(void) :
 	Harmless = false;
 	Audio.Init();
 	TickSound = Rule->BombTickingSound;
-	Bombs.Add(this);
+	AllBombObjects.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00438670
 BombClass::~BombClass(void)
 {
 	Audio.FUN_00405C00();
-	Bombs.Delete(this);
+	AllBombObjects.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x004386F0

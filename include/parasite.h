@@ -13,7 +13,7 @@ class FootClass;
 class ParasiteClass;
 
 EXTERN_C const CLSID CLSID_ParasiteClass;
-extern DynamicVectorClass<ParasiteClass *> Parasites;
+extern DynamicVectorClass<ParasiteClass *> LiveParasites;
 
 class ParasiteClass : public AbstractClass
 {

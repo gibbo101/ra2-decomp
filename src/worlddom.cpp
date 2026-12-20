@@ -62,17 +62,17 @@ namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x)
 // FUNCTION: GAMEMD 0x007AF2A0
 Wstring & __fastcall WDT_Faction_Name(int side)
 {
-	static Wstring dis("DIS");
+	static Wstring disabled("DIS");
 	static Wstring all("ALL");
-	static Wstring sov("SOV");
+	static Wstring sov_name("SOV");
 
 	switch (side) {
-		case 1: return dis;
+		case 1: return disabled;
 		case 2: return all;
-		case 3: return sov;
+		case 3: return sov_name;
 		default: {
-			static Wstring xx("xx");
-			return xx;
+			static Wstring invalid("xx");
+			return invalid;
 		}
 	}
 }
@@ -90,15 +90,15 @@ Wstring & __fastcall WDT_Country_Name(int side)
 {
 	static Wstring na("NA");
 	static Wstring eu("EU");
-	static Wstring as("AS");
+	static Wstring as_name("AS");
 
 	switch (side) {
 		case 1: return na;
 		case 2: return eu;
-		case 3: return as;
+		case 3: return as_name;
 	}
-	static Wstring xx("XX");
-	return xx;
+	static Wstring invalid("XX");
+	return invalid;
 }
 
 // SYNTHETIC: GAMEMD 0x007AF4C0 SYMBOL
@@ -299,7 +299,7 @@ bool Test_Display_Mode_Dialog(int width, int height);
 bool Request_WDT_Cycle(void);
 int FUN_0079FC40(void);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
-int DAT_00B77F94;
+int WDTChosenSide;
 int DAT_00B77F98;
 extern int g_MaxPlayers;
 rc_ptr<WorldDominationTour::Campaign> * __cdecl WDT_Get_New_Campaign(void);
@@ -343,14 +343,14 @@ int __fastcall WDT_Setup_Game(bool first_time)
 			switch (state) {
 				case 1: {
 					int side = Do_WDT_Faction_Choice_Menu();
-					DAT_00B77F94 = side;
+					WDTChosenSide = side;
 					state = side ? 4 : 0;
 					break;
 				}
 
 				case 2: {
 					char name[128];
-					sprintf(name, "WDTTheater%02.VQA", DAT_00B77F94);
+					sprintf(name, "WDTTheater%02.VQA", WDTChosenSide);
 					if (CCFileClass(name).Is_Available()) {
 						Play_Movie(name, THEME_NONE, false, true, false, false);
 					}
@@ -359,7 +359,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 				}
 
 				case 3:
-					DAT_00B77F98 = WDT_Theater_Choice_Menu(DAT_00B77F94);
+					DAT_00B77F98 = WDT_Theater_Choice_Menu(WDTChosenSide);
 					state = DAT_00B77F98 ? 4 : 1;
 					break;
 
@@ -371,14 +371,14 @@ int __fastcall WDT_Setup_Game(bool first_time)
 						if (campaign.Get() == NULL) {
 							return 0;
 						}
-						campaign.Get()->Set_Faction(DAT_00B77F94);
+						campaign.Get()->Set_Faction(WDTChosenSide);
 						if (campaign.Get()->Is_Different_Cycle()) {
 							rc_ptr<Campaign> rcampaign = *WDT_Get_Resumed_Campaign();
 							if (rcampaign.Get() != NULL && !rcampaign.Get()->Is_Different_Cycle()) {
 								FUN_0076ECD0(&rcampaign, DAT_00B77F98);
 							}
 						}
-						Session.House = DAT_00B77F94 == 3;
+						Session.House = WDTChosenSide == 3;
 						if (FUN_0076ED10(&campaign, DAT_00B77F98)) {
 							g_MaxPlayers = 0;
 							RandomMapGen.SeedData.Fixup_WDT_Settings();

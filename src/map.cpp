@@ -9577,7 +9577,7 @@ bool MapClass::Build_Reachable_Subzones(CellClass *cptr, int layer, DynamicVecto
                                         FootClass const *foot)
 {
 	static CellClass *_subzone_flood_stack[64];
-	static char _subzone_flood_visited[8][8];
+	static char _subzone_flood_visited[8][8] = {0};
 	int dim = 1 << (layer + 1);
 	int facing;
 	DynamicVectorClass<unsigned short> list;

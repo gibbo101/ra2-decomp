@@ -59,12 +59,12 @@
 // _$E122
 // SYNTHETIC: GAMEMD 0x006291D0 SYMBOL
 // _$E120
-DynamicVectorClass<ParasiteClass *> Parasites;
+DynamicVectorClass<ParasiteClass *> LiveParasites;
 
 // FUNCTION: GAMEMD 0x00629210
 ParasiteClass::ParasiteClass(void)
 {
-	Parasites.Add(this);
+	LiveParasites.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x006292B0
@@ -79,7 +79,7 @@ ParasiteClass::ParasiteClass(FootClass * owner)
 	GrappleAnimDelay = 0;
 	GrappleAnim = NULL;
 	GrappleState = 0;
-	Parasites.Add(this);
+	LiveParasites.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x00629390
@@ -92,7 +92,7 @@ ParasiteClass::ParasiteClass(NoInitClass const & x) :
 ParasiteClass::~ParasiteClass(void)
 {
 	Clear_Grapple();
-	Parasites.Delete(this);
+	LiveParasites.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x006294D0

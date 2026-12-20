@@ -257,7 +257,7 @@ extern Texture3DCache * DAT_008A0E10;
 // FUNCTION: GAMEMD 0x005509F0
 void LaserDrawClass::FUN_005509F0(void)
 {
-	static Point2D _offsets[16] = {
+	static Point2D _beam_offsets[16] = {
 		Point2D(-1, -1),
 		Point2D(1, 1),
 		Point2D(0, -1),
@@ -321,24 +321,24 @@ void LaserDrawClass::FUN_005509F0(void)
 
 	for (int i = 1; i <= Thickness; i++) {
 		if (facing & 1) {
-			start0.X += _offsets[facing * 2].X;
-			start0.Y += _offsets[facing * 2].Y;
-			start1.X += _offsets[facing * 2 + 1].X;
-			start1.Y += _offsets[facing * 2 + 1].Y;
-			end0.X += _offsets[facing * 2].X;
-			end0.Y += _offsets[facing * 2].Y;
-			end1.X += _offsets[facing * 2 + 1].X;
-			end1.Y += _offsets[facing * 2 + 1].Y;
+			start0.X += _beam_offsets[facing * 2].X;
+			start0.Y += _beam_offsets[facing * 2].Y;
+			start1.X += _beam_offsets[facing * 2 + 1].X;
+			start1.Y += _beam_offsets[facing * 2 + 1].Y;
+			end0.X += _beam_offsets[facing * 2].X;
+			end0.Y += _beam_offsets[facing * 2].Y;
+			end1.X += _beam_offsets[facing * 2 + 1].X;
+			end1.Y += _beam_offsets[facing * 2 + 1].Y;
 		} else if (i & 1) {
-			start0.X += _offsets[facing * 2].X;
-			start1.Y += _offsets[facing * 2 + 1].Y;
-			end0.X += _offsets[facing * 2].X;
-			end1.Y += _offsets[facing * 2 + 1].Y;
+			start0.X += _beam_offsets[facing * 2].X;
+			start1.Y += _beam_offsets[facing * 2 + 1].Y;
+			end0.X += _beam_offsets[facing * 2].X;
+			end1.Y += _beam_offsets[facing * 2 + 1].Y;
 		} else {
-			start0.Y += _offsets[facing * 2].Y;
-			start1.X += _offsets[facing * 2 + 1].X;
-			end0.Y += _offsets[facing * 2].Y;
-			end1.X += _offsets[facing * 2 + 1].X;
+			start0.Y += _beam_offsets[facing * 2].Y;
+			start1.X += _beam_offsets[facing * 2 + 1].X;
+			end0.Y += _beam_offsets[facing * 2].Y;
+			end1.X += _beam_offsets[facing * 2 + 1].X;
 		}
 
 		if (!Game::bDirect3DIsUseable) {

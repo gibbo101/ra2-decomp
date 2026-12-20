@@ -171,9 +171,9 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 			ObjectPtrTracker[index]->Detach(target, all);
 		}
 		BombListInstance.PointerGotInvalid((AbstractClass *)target);
-		KamikazeInstance.Remove((AbstractClass *)target);
-		for (index = DiskLasers.Count() - 1; index >= 0; index--) {
-			DiskLasers[index]->PointerGotInvalid((AbstractClass *)target);
+		KamikazeTargetManager.Remove((AbstractClass *)target);
+		for (index = InGameDiskLasers.Count() - 1; index >= 0; index--) {
+			InGameDiskLasers[index]->PointerGotInvalid((AbstractClass *)target);
 		}
 		if (rtti == RTTI_INFANTRY || rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT) {
 			AircraftTracker.FUN_00413490((AbstractClass *)target);
