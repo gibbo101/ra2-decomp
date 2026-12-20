@@ -3066,6 +3066,12 @@ address,name,symbol,evidence
 0x008A08E0,COORD_NONE,src/dropship.cpp::_COORD_NONE,Matched initializer _$E38 in src/dropship.cpp initializes it; 3 references in 1 matched function agree
 0x008A0908,CELL_CENTER_COORD,src/dropship.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/dropship.cpp initializes it; 3 references in 1 matched function agree
 0x007E85B0,ONE_RAD,src/dsurface.cpp::_ONE_RAD,Its 8 initial bytes in src/dsurface.cpp equal the exe's here; src/dsurface.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E85B8,DAT_007E85B8,?DAT_007E85B8@@3HB,VC6 emits 256 at +0x10 in dsurface.obj .rdata after ONE_RAD. The 40-byte section matches retail uniquely at 0x007E85A8.
+0x007E85BC,DAT_007E85BC,?DAT_007E85BC@@3HB,VC6 emits 8 at +0x14 in dsurface.obj .rdata. The 40-byte section matches retail uniquely at 0x007E85A8.
+0x007E85C0,DAT_007E85C0,?DAT_007E85C0@@3HB,VC6 emits 7 at +0x18 in dsurface.obj .rdata. The 40-byte section matches retail uniquely at 0x007E85A8.
+0x007E85C4,DAT_007E85C4,?DAT_007E85C4@@3HB,VC6 emits 7 at +0x1C in dsurface.obj .rdata. The 40-byte section matches retail uniquely at 0x007E85A8.
+0x007E85C8,DAT_007E85C8,?DAT_007E85C8@@3HB,VC6 emits 7 at +0x20 in dsurface.obj .rdata. The 40-byte section matches retail uniquely at 0x007E85A8.
+0x007E85CC,DAT_007E85CC,?DAT_007E85CC@@3HB,VC6 emits 7 at +0x24 in dsurface.obj .rdata. The 40-byte section matches retail uniquely at 0x007E85A8.
 0x008A0D88,COORD_NONE,src/dsurface.cpp::_COORD_NONE,Matched initializer _$E35 in src/dsurface.cpp initializes it; 3 references in 1 matched function agree
 0x008A0DB0,CELL_CENTER_COORD,src/dsurface.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/dsurface.cpp initializes it; 3 references in 1 matched function agree
 0x007E8680,ONE_RAD,src/ebolt.cpp::_ONE_RAD,Its 8 initial bytes in src/ebolt.cpp equal the exe's here; src/ebolt.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
