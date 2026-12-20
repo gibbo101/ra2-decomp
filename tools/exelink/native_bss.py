@@ -98,9 +98,8 @@ def order_globals_storage(raw, entries, retail, starts):
             or not next_aligned_block(end, starts)):
         return None
 
-    # Placement includes alignment after some flags. Verify the recorded
-    # widths before narrowing those flags to their actual C++ size.
-    # Two RGB slots, SidebarRedraws, GameActive and ScoresPresent leave alignment gaps.
+    # Accept only the recorded widths whose alignment gaps follow the two RGB
+    # slots, SidebarRedraws, GameActive and ScoresPresent.
     gaps = [v - va - w for (va, w, _), (v, _, _) in zip(ordered, ordered[1:]) if v != va + w]
     if (sorted(gaps) != [3, 4, 4, 4, 7]
             or not dense([(offsets[n], w) for _, w, n in ordered], size, 8, exact_padding=True)):
