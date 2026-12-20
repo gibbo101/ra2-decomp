@@ -8188,7 +8188,7 @@ WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 int DAT_00B77E8C;
 
-char DAT_00B77E78[17];
+char g_LastSelectedGameName[17];
 extern int DAT_0084A23C;
 extern int DAT_0084A240;
 void __fastcall FUN_00608440(HWND window);
@@ -8603,11 +8603,11 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 							memset(&chan, 0, sizeof(chan));
 							g_GameChannelList.get(chan, extra);
 							if (DAT_0084A240 == -1) {
-								DAT_00B77E78[0] = 0;
+								g_LastSelectedGameName[0] = 0;
 							}
-							int changed = strcmp(DAT_00B77E78, (char *)chan.name);
+							int changed = strcmp(g_LastSelectedGameName, (char *)chan.name);
 							joinable = FUN_0079BA60(&chan, dblclk || changed != 0, Game::ObserverMode != 0);
-							strcpy(DAT_00B77E78, (char *)chan.name);
+							strcpy(g_LastSelectedGameName, (char *)chan.name);
 							if (joinable && dblclk) {
 								EnableWindow(GetDlgItem(window, 0x62B), FALSE);
 								EnableWindow(GetDlgItem(window, 0x62D), FALSE);
@@ -8635,7 +8635,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 								EnableWindow(GetDlgItem(window, 0x686), TRUE);
 							}
 						} else {
-							DAT_00B77E78[0] = 0;
+							g_LastSelectedGameName[0] = 0;
 						}
 					}
 					int selected = SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0);
