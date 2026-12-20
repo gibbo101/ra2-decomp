@@ -1566,7 +1566,7 @@ extern Wstring g_NickName;
 extern char WestwoodOnline_LoginName[];
 extern int WestwoodOnline_PlayerPingTimes[];
 extern char WestwoodOnline_Clan1_Players[];
-extern char WestwoodOnline_Clan2_Players[];
+extern char g_ClanTwoPlayers[];
 #include "ownertalk.h"
 void __fastcall PregameSetup(void);
 #include "_tooltip.h"
@@ -1706,7 +1706,7 @@ void MPCooperative::vt_entry_AC(void)
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
 	WestwoodOnline_Clan1_Players[0] = 0;
 	Options.GameSpeed = Session.Options.GameSpeed;
-	WestwoodOnline_Clan2_Players[0] = 0;
+	g_ClanTwoPlayers[0] = 0;
 	PregameSetup();
 	DoList.Init();
 	OutList.Init();

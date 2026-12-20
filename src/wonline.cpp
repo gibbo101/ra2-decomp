@@ -33,13 +33,14 @@ struct ReadinessDialogState {
 		return bytes[offsetof(ReadinessDialogState, Checked) + offset] != 0;
 	}
 };
+}
 
-ReadinessDialogState PlayerState;
+WOL::ReadinessDialogState WestwoodOnline_GamePlayerReadinessState;
 
+namespace WOL {
 const Coord COORD_NONE(0, 0, 0);
 const Coord CELL_CENTER_COORD(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
 }
-using WOL::PlayerState;
 
 extern int WestwoodOnline_Tournament;
 
@@ -122,7 +123,7 @@ OLEInitializer g_OLESetup;
 
 // FUNCTION: GAMEMD 0x0077B8D0
 // FUNCTION: GAMEMD 0x0077B8F0
-Wstring g_WOnlineMessageOfTheDay;
+Wstring g_MOTDString;
 
 // FUNCTION: GAMEMD 0x0077B900
 // FUNCTION: GAMEMD 0x0077B920
@@ -1548,7 +1549,7 @@ void Reset_WOL_Globals(void)
 	}
 	memset(&g_WOLLocalChannel, 0, 0x10C);
 	memset(&s_TempChannel, 0, 0x10C);
-	memset(&PlayerState.GameServer, 0, sizeof(PlayerState.GameServer));
+	memset(&WestwoodOnline_GamePlayerReadinessState.GameServer, 0, sizeof(WestwoodOnline_GamePlayerReadinessState.GameServer));
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
 	DAT_00B77E14 = 0;
@@ -1562,7 +1563,7 @@ void Reset_WOL_Globals(void)
 	g_GameStartRequested = 0;
 	g_IgnoreNetStatus = 0;
 	g_ShowMOTD = 1;
-	g_WOnlineMessageOfTheDay.clear();
+	g_MOTDString.clear();
 	memset(g_WOLServiceEvents, 0, sizeof(g_WOLServiceEvents));
 	g_PlayingNetGame = 0;
 	g_ConnectionLost = 0;
@@ -3925,8 +3926,8 @@ public:
 			} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 0) {
 				char * host;
 				char * port;
-				memcpy(&PlayerState.GameServer, tmp, sizeof(PlayerState.GameServer));
-				strcpy(conndata, (char *)PlayerState.GameServer.conndata);
+				memcpy(&WestwoodOnline_GamePlayerReadinessState.GameServer, tmp, sizeof(WestwoodOnline_GamePlayerReadinessState.GameServer));
+				strcpy(conndata, (char *)WestwoodOnline_GamePlayerReadinessState.GameServer.conndata);
 				strtok(conndata, ";");
 				host = strtok(NULL, ";");
 				if (host != NULL) {
@@ -3942,8 +3943,8 @@ public:
 			} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 1) {
 				char * host;
 				char * port;
-				memcpy(&PlayerState.GameServer, tmp, sizeof(PlayerState.GameServer));
-				strcpy(conndata3, (char *)PlayerState.GameServer.conndata);
+				memcpy(&WestwoodOnline_GamePlayerReadinessState.GameServer, tmp, sizeof(WestwoodOnline_GamePlayerReadinessState.GameServer));
+				strcpy(conndata3, (char *)WestwoodOnline_GamePlayerReadinessState.GameServer.conndata);
 				strtok(conndata3, ";");
 				host = strtok(NULL, ";");
 				if (host != NULL) {
@@ -4206,9 +4207,9 @@ public:
 				icons_loaded = 1;
 			}
 			if (g_ShowMOTD) {
-				g_WOnlineMessageOfTheDay = motd;
+				g_MOTDString = motd;
 			} else {
-				g_WOnlineMessageOfTheDay.clear();
+				g_MOTDString.clear();
 			}
 			g_ConnectionLost = 0;
 			g_ChannelCount = 0;
@@ -7065,10 +7066,10 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 		Darken_Surface(NULL, true);
 		FUN_0072CD60();
 		win = UI::BeginDialog(0x113, WOL_Main_Dialog_Proc, 0);
-		if (g_WOnlineMessageOfTheDay.length() > 0) {
-			char * motd = new char[g_WOnlineMessageOfTheDay.length() + 1];
+		if (g_MOTDString.length() > 0) {
+			char * motd = new char[g_MOTDString.length() + 1];
 			if (motd) {
-				strcpy(motd, g_WOnlineMessageOfTheDay.get());
+				strcpy(motd, g_MOTDString.get());
 				char * token = strtok(motd, "\n");
 				while (token) {
 					WideWstring line = Wstring_To_Wide(token);
@@ -7076,7 +7077,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 					token = strtok(NULL, "\n");
 				}
 				PMessagePrintf(ColorSystem, L"\n");
-				g_WOnlineMessageOfTheDay.clear();
+				g_MOTDString.clear();
 				delete [] motd;
 			}
 		}
@@ -7208,7 +7209,7 @@ rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
 void __fastcall Set_Match_State(int a, int b, int c);
 void __fastcall PregameSetup(void);
 char WestwoodOnline_Clan1_Players[132];
-char WestwoodOnline_Clan2_Players[132];
+char g_ClanTwoPlayers[132];
 extern int DAT_00841F34;
 extern int DAT_00841F38;
 extern int DAT_00841F3C;
@@ -11289,7 +11290,7 @@ void __fastcall Mark_Player_Checked(int index)
 		HWND dialog = WS_Find_Dialog(0x130);
 		if (dialog) {
 			HWND item = GetDlgItem(dialog, PlayerDialogValues[PlayerCheckboxOffset + index]);
-			PlayerState.Checked[index] = 1;
+			WestwoodOnline_GamePlayerReadinessState.Checked[index] = 1;
 			SendMessage(item, 0xF1, 1, 0);
 			PostMessage(dialog, 0xF, 0, 0);
 		}
@@ -11335,7 +11336,7 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					case Player7Check:
 					case Player5Check:
 					case Player0Check:
-						if (PlayerState.Is_Checked(id - Player0Check)) {
+						if (WestwoodOnline_GamePlayerReadinessState.Is_Checked(id - Player0Check)) {
 							if (SendDlgItemMessage(window, id, 0xF0, 0, 0) == 0) {
 								SendDlgItemMessage(window, id, 0xF1, 1, 0);
 							}
@@ -11363,7 +11364,7 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			{
 				for (int i = 0; i < 8; i++) {
 					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + i]);
-					memset(PlayerState.Checked, 0, 8);
+					memset(WestwoodOnline_GamePlayerReadinessState.Checked, 0, 8);
 					if (i > Session.Players.Count() - 1) {
 						DestroyWindow(item);
 					}
@@ -12113,7 +12114,7 @@ void Start_Game_Now(void)
 		OwnerTalk.Wait_For_Router_Shutdown(2000, true);
 	}
 	WestwoodOnline_Clan1_Players[0] = 0;
-	WestwoodOnline_Clan2_Players[0] = 0;
+	g_ClanTwoPlayers[0] = 0;
 
 	if (FUN_0077D970()) {
 		User * user = NULL;
@@ -12126,8 +12127,8 @@ void Start_Game_Now(void)
 				strcat(WestwoodOnline_Clan1_Players, ",");
 				squad1 = user->squadID;
 			} else if (squad2 == 0 || squad2 == (int)user->squadID) {
-				strcat(WestwoodOnline_Clan2_Players, (char *)user->name);
-				strcat(WestwoodOnline_Clan2_Players, ",");
+				strcat(g_ClanTwoPlayers, (char *)user->name);
+				strcat(g_ClanTwoPlayers, ",");
 				squad2 = user->squadID;
 			}
 		}
@@ -12140,8 +12141,8 @@ void Start_Game_Now(void)
 				strcat(WestwoodOnline_Clan1_Players, (char *)user->name);
 				strcat(WestwoodOnline_Clan1_Players, ",");
 			} else {
-				strcat(WestwoodOnline_Clan2_Players, (char *)user->name);
-				strcat(WestwoodOnline_Clan2_Players, ",");
+				strcat(g_ClanTwoPlayers, (char *)user->name);
+				strcat(g_ClanTwoPlayers, ",");
 			}
 		}
 	}
@@ -13017,7 +13018,7 @@ void FUN_007970D0(void)
 	DAT_00841F3C = 1237;
 	Frame = 0;
 	WestwoodOnline_Clan1_Players[0] = 0;
-	WestwoodOnline_Clan2_Players[0] = 0;
+	g_ClanTwoPlayers[0] = 0;
 	PregameSetup();
 }
 

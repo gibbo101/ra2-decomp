@@ -1483,7 +1483,7 @@ bool SessionClass::Is_Random_Map(void) const
 }
 
 extern char WestwoodOnline_Clan1_Players[];
-extern char WestwoodOnline_Clan2_Players[];
+extern char g_ClanTwoPlayers[];
 
 static inline void Copy_Player_Name(char * destination, wchar_t const * name)
 {
@@ -1585,7 +1585,7 @@ void SessionClass::Init_Fixed_Alliances(void)
 	Scen->Special.IsAllianceFixed = false;
 
 	char * names1 = WestwoodOnline_Clan1_Players;
-	char * names2 = WestwoodOnline_Clan2_Players;
+	char * names2 = g_ClanTwoPlayers;
 
 	DebugString("Squad 1 = %s\n", names1);
 	DebugString("Squad 2 = %s\n", names2);

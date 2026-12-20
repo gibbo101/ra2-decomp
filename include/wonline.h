@@ -19,7 +19,7 @@ enum WonlineResult
 extern Wstring g_NickName;
 
 extern char WestwoodOnline_Clan1_Players[];
-extern char WestwoodOnline_Clan2_Players[];
+extern char g_ClanTwoPlayers[];
 
 extern int WestwoodOnline_StartTime;
 extern int WestwoodOnline_Tournament;
