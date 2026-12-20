@@ -125,17 +125,17 @@ class PlanningNodeClass
 		int LoopBranchIndex;
 		int Color;
 
-		static DynamicVectorClass<PlanningNodeClass *> Unknown1;
-		static DynamicVectorClass<PlanningNodeClass *> Unknown2;
-		static DynamicVectorClass<PlanningNodeClass *> Unknown3;
+		static DynamicVectorClass<PlanningNodeClass *> PlanNodeArray;
+		static DynamicVectorClass<PlanningNodeClass *> DrawnNodeArray;
+		static DynamicVectorClass<PlanningNodeClass *> NodeRebuildQueue;
 };
 
 class PlanningTokenClass
 {
 	public:
-		static DynamicVectorClass<EventClass *> Events;
+		static DynamicVectorClass<EventClass *> OwnedEventVector;
 		static DynamicVectorClass<TechnoClass *> Technos;
-		static DynamicVectorClass<PlanningTokenClass *> Array;
+		static DynamicVectorClass<PlanningTokenClass *> Tokens;
 
 		PlanningTokenClass(TechnoClass * owner);
 		~PlanningTokenClass();

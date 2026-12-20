@@ -240,15 +240,19 @@ address,name,symbol,evidence
 0x0063D9C0,PlanningNodeClass::~PlanningNodeClass,??_GPlanningNodeClass@@QAEPAXI@Z,scalar deleting destructor; delete in the inlined Remove_Member calls it
 0x0063DFD0,?$DynamicVectorClass@PAVPlanningMemberClass@@::Delete,?Delete@?$DynamicVectorClass@PAVPlanningMemberClass@@@@QAE_NABQAVPlanningMemberClass@@@Z,called on node+0 (vtable 0x007EFEE4 RTTI)
 0x0063E900,?$DynamicVectorClass@PAVTechnoClass@@::Delete,?Delete@?$DynamicVectorClass@PAVTechnoClass@@@@QAE_NABQAVTechnoClass@@@Z,called on 0x00AC4C40 whose initialiser stores vtable 0x007E17AC (RTTI DynamicVectorClass<TechnoClass*>)
-0x0063EBD0,?$DynamicVectorClass@PAVPlanningTokenClass@@::Delete,?Delete@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NABQAVPlanningTokenClass@@@Z,called on PlanningTokenClass::Array in 0x006370B0
-0x0063E5D0,?$DynamicVectorClass@PAVPlanningNodeClass@@::Delete,?Delete@?$DynamicVectorClass@PAVPlanningNodeClass@@@@QAE_NABQAVPlanningNodeClass@@@Z,Unknown1/Unknown2 in Remove_Member
-0x0063E590,?$DynamicVectorClass@PAVPlanningNodeClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVPlanningNodeClass@@@@QAE_NH@Z,Unknown3 in ~PlanningNodeClass
+0x0063EBD0,?$DynamicVectorClass@PAVPlanningTokenClass@@::Delete,?Delete@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NABQAVPlanningTokenClass@@@Z,called on PlanningTokenClass::Tokens in 0x006370B0
+0x0063E5D0,?$DynamicVectorClass@PAVPlanningNodeClass@@::Delete,?Delete@?$DynamicVectorClass@PAVPlanningNodeClass@@@@QAE_NABQAVPlanningNodeClass@@@Z,PlanNodeArray/DrawnNodeArray in Remove_Member
+0x0063E590,?$DynamicVectorClass@PAVPlanningNodeClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVPlanningNodeClass@@@@QAE_NH@Z,NodeRebuildQueue in ~PlanningNodeClass
 0x0063EF70,?$DynamicVectorClass@PAVPlanningMemberClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVPlanningMemberClass@@@@QAE_NH@Z,members in Cancel_Owner
 0x0063F000,?$DynamicVectorClass@PAVTechnoClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVTechnoClass@@@@QAE_NH@Z,0x00AC4C40 in Pop_Front
-0x0063F040,?$DynamicVectorClass@PAVPlanningTokenClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NH@Z,Array in Destroy
+0x0063F040,?$DynamicVectorClass@PAVPlanningTokenClass@@::Delete_Index,?Delete_Index@?$DynamicVectorClass@PAVPlanningTokenClass@@@@QAE_NH@Z,Tokens in Destroy
 0x0063DE30,?$VectorClass@PAVPlanningMemberClass@@::Clear,?Clear@?$VectorClass@PAVPlanningMemberClass@@@@UAEXXZ,vtable 0x007EFF04 slot 3
 0x0063E140,?$VectorClass@PAVPlanningBranchClass@@::Clear,?Clear@?$VectorClass@PAVPlanningBranchClass@@@@UAEXXZ,vtable 0x007EFF24 slot 3
-0x00AC4B48,PlanningTokenClass::Events,,class static (guarded atexit 0x00633620); name invented
+0x00AC4B30,PlanningNodeClass::PlanNodeArray,,Inferred from YRpp PlanningNodeClass::Unknown1. Planning_Find_Node checks house and ID for nodes at a given location at 0x00639210.
+0x00AC4C18,PlanningNodeClass::DrawnNodeArray,,Inferred from YRpp PlanningNodeClass::Unknown2. Planning_Clear_Drawn clears this list at 0x00638E20 and Planning_Find_Drawn searches it at 0x00639470.
+0x00AC4C98,PlanningNodeClass::NodeRebuildQueue,,Inferred from YRpp PlanningNodeClass::Unknown3. Planning_Queue_Node enqueues at 0x006378B0 and Planning_Process_Queue rebuilds the nodes at 0x00637920.
+0x00AC4C78,PlanningTokenClass::Tokens,,Inferred from YRpp PlanningTokenClass::Array. Planning_New_Token adds each new token at 0x00638A80 and Planning_Unlist_Token removes it.
+0x00AC4B48,PlanningTokenClass::OwnedEventVector,,Planning_Store_Event allocates copies at 0x006375B0 and Planning_Free_Nodes deletes them at 0x00637550.
 0x00AC4C40,PlanningTokenClass::Technos,,class static (guarded atexit 0x00633760); name invented
 0x00A80228,Houses,,YRpp HouseClass::Array; Node_Color reads [slot]->RemapColorRGB
 0x0082D028,MouseClass::MouseControl,,mouse.cpp 0x005BDB90 Get_Mouse_Start_Frame indexes the 28-byte cursor table; symbols.csv calls it MouseCursor::Cursors
@@ -1990,7 +1994,6 @@ address,name,symbol,evidence
 0x00ABEF10,COORD_NONE,src/missile.cpp::_COORD_NONE,Matched initializer _$E35 in src/missile.cpp initializes it; 6 references in 2 matched functions agree
 0x00AC4928,CELL_NONE,src/parasite.cpp::_CELL_NONE,Matched initializer _$E32 in src/parasite.cpp initializes it; 6 references in 2 matched functions agree
 0x00AC4A18,LEVEL_LEPTON_H,src/particle.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/particle.cpp initializes it; 6 references in 6 matched functions agree
-0x00AC4B62,$S158,src/planmgr.cpp::_$S158,Matched initializer _$E156 in src/planmgr.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S149,src/radar.cpp::_$S149,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B048A8,$S148,src/radar.cpp::_$S148,Matched initializer _$E147 in src/radar.cpp initializes it; 6 references in 3 matched functions agree
 0x00B04E18,CELL_NONE,src/rocket.cpp::_CELL_NONE,Matched initializer _$E32 in src/rocket.cpp initializes it; 6 references in 2 matched functions agree
@@ -4428,9 +4431,6 @@ address,name,symbol,evidence
 0x00AC4C10,RAD_60,src/planmgr.cpp::_RAD_60,Matched initializer _$E14 in src/planmgr.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4B68,RAD_90,src/planmgr.cpp::_RAD_90,Matched initializer _$E17 in src/planmgr.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4BE4,CELL_NONE,src/planmgr.cpp::_CELL_NONE,Matched initializer _$E32 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B61,$S140,src/planmgr.cpp::_$S140,Matched initializer _$E138 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B60,$S146,src/planmgr.cpp::_$S146,Matched initializer _$E144 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
-0x00AC4B63,$S152,src/planmgr.cpp::_$S152,Matched initializer _$E150 in src/planmgr.cpp initializes it; 2 references in 1 matched function agree
 0x00AC4E68,LEPTONS_PER_PIXEL,src/power.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/power.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4D20,RAD_60,src/power.cpp::_RAD_60,Matched initializer _$E14 in src/power.cpp initializes it; 2 references in 2 matched functions agree
 0x00AC4CF8,RAD_90,src/power.cpp::_RAD_90,Matched initializer _$E17 in src/power.cpp initializes it; 2 references in 2 matched functions agree
@@ -7126,7 +7126,7 @@ address,name,symbol,evidence
 0x00ABFBE0,InstanceCount,src/msfont.cpp::_InstanceCount,5 references across 3 matched functions agree on this data address including 0x005D2E00 and 0x005D2E30.
 0x00ABFD70,Game_Modes::$S128,src/multiplayer.cpp::_?$S88@?1??Game_Modes@@YIAAV?$DynamicVectorClass@PAVMultiplayerGameMode@@@@XZ@4EA,33 references across 9 matched functions agree on this data address including 0x005D5AC0 and 0x005D5E10.
 0x00AC48EC,_mouse_counter,?_mouse_counter@@3HA,5 references across 2 matched functions agree on this data address including 0x006225E0 and 0x00622610.
-0x00AC4B62,$S158,src/planmgr.cpp::_$S157,6 references across 3 matched functions agree on this data address including 0x00633800 and 0x006338A0.
+0x00AC4B62,$S154,src/planmgr.cpp::_$S154,6 references across 3 matched functions agree on this data address including 0x00633800 and 0x006338A0.
 0x00AC4E74,PowerClass::PowerPipShape,?PowerPipShape@PowerClass@@0PBXB,7 references across 3 matched functions agree on this data address including 0x0063F7C0 and 0x0063F7E0.
 0x00B07BB1,$S172,src/sidebar.cpp::_$S171,12 references across 6 matched functions agree on this data address including 0x006A4C80 and 0x006A4CC0.
 0x00B0BDD0,CompressionBuffer,src/stbuffer.cpp::_CompressionBuffer,4 references across 2 matched functions agree on this data address including 0x006C89E0 and 0x006C8B10.
@@ -7178,15 +7178,15 @@ address,name,symbol,evidence
 0x00A9FAAC,TimeWarpSavedSurface,?TimeWarpSavedSurface@@3PAVDSurface@@A,0x0053B560 saves and restores CompositeSurface around the render into the time warp snapshot.
 0x00A9FAB0,TimeWarpPhase,?TimeWarpPhase@@3HA,"The switch at 0x0053B560 advances through the outgoing effect, wait and return phases before going idle."
 0x00A9FAD1,TimeWarpWasInputLocked,?TimeWarpWasInputLocked@@3_NA,0x0053B460 saves Scen->IsInputLocked so 0x0053B560 can decide whether to unlock input.
-0x00AC4B80,PlanningNoticeSink,?PlanningNoticeSink@@3PAVINoticeSink@@A,0x00637060 sets the sink notified with 0x11C7 and 0x11C8 on planning mode changes.
-0x00AC4B84,PlanningHouseCounts,?PlanningHouseCounts@@3PAHA,Planning_Count and Planning_Uncount index these 24 counters by house slot. Planning_Unlist_Techno obtains the slot from Planning_House.
+0x00AC4B80,PlanningNoticeListener,?PlanningNoticeListener@@3PAVINoticeSink@@A,0x00637060 sets the sink notified with 0x11C7 and 0x11C8 on planning mode changes.
+0x00AC4B84,PlanningPerHouseCounts,?PlanningPerHouseCounts@@3PAHA,Planning_Count and Planning_Uncount index these 24 counters by house slot. Planning_Unlist_Techno obtains the slot from Planning_House.
 0x00AC4BF0,PlanningHighlightedNode,?PlanningHighlightedNode@@3PAVPlanningNodeClass@@A,0x0063B080 sets the node drawn with Frame_Lead_Box_Outer and used for member highlighting.
-0x00AC4BF4,PlanningHintCounts,?PlanningHintCounts@@3PAHA,Planning_Intro and Planning_Help share five counters for the three introduction messages and the loop and delete hints.
-0x00AC4C08,PlanningRefusalShown,?PlanningRefusalShown@@3_NA,Planning_Refuse_Event tests this flag before displaying a refusal. The planning update clears it after processing the queue.
+0x00AC4BF4,PlanningHintDisplayCounts,?PlanningHintDisplayCounts@@3PAHA,Planning_Intro and Planning_Help share five counters for the three introduction messages and the loop and delete hints.
+0x00AC4C08,PlanningRefusalMessageShown,?PlanningRefusalMessageShown@@3_NA,Planning_Refuse_Event tests this flag before displaying a refusal. The planning update clears it after processing the queue.
 0x00AC4C38,PlanningSelectedNode,?PlanningSelectedNode@@3PAVPlanningNodeClass@@A,0x0063AD30 and 0x0063AD40 set and get the selection checked by Planning_Mouse_Move.
 0x00AC4C3C,PlanningRejectedHoverAddress,?PlanningRejectedHoverAddress@@3HA,Planning_Hover stores the node address as an int when it rejects the node for hovering at 0x00638E60.
 0x00AC4C90,PlanningPendingRefusal,?PlanningPendingRefusal@@3HA,0x0063A4A0 stores the command refusal code consumed after Planning_Process_Queue and reset to -1.
-0x00AC4CB0,PlanningMouseHeld,?PlanningMouseHeld@@3_NA,Planning_Mouse_Down sets this flag and 0x0063AB00 clears it. Planning_Hover skips processing while the button is down.
+0x00AC4CB0,PlanningMouseIsDown,?PlanningMouseIsDown@@3_NA,Planning_Mouse_Down sets this flag and 0x0063AB00 clears it. Planning_Hover skips processing while the button is down.
 0x00AC4CC8,PlanningLoopSelectionHandled,?PlanningLoopSelectionHandled@@3_NA,Planning_Close_Loop uses this flag to handle player selection once per command.
 0x00AC4CCC,PlanningHoverNode,?PlanningHoverNode@@3PAVPlanningNodeClass@@A,Planning_Hover stores the eligible node under the cursor for Frame_Lead_Box.
 0x00AC4CD0,PlanningSelectionHandled,?PlanningSelectionHandled@@3_NA,Planning_Path_Append uses this flag to select or unselect the last node once per command.
