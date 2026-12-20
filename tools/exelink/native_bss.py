@@ -431,19 +431,6 @@ def block_entries(raw, entries, extent):
     return inside
 
 
-def paired_extents(objects, staged, directory):
-    """Tab grows by eight bytes and Tactical shrinks by eight at their shared boundary."""
-    pair = {"tab.obj", "tactical.obj"}
-    indices = [i for i, path in enumerate(objects) if path.name in pair]
-    changed = [i for i in indices if staged[i] != objects[i] and staged[i].is_relative_to(directory)]
-    if len(indices) == len(changed) == 2 and {objects[i].name for i in changed} == pair:
-        return staged
-    # An unrecognized input on either side must leave subsequent objects in place.
-    for i in changed:
-        staged[i] = objects[i]
-    return staged
-
-
 # The early pointer owners, dialog split and WOL definitions distinguish
 # the complete inventory from the shorter, in-place layouts.
 COMPANIONS = tuple(name + ".obj" for name in (
@@ -851,6 +838,10 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
         return None
     begin = block_start(bindings, reserved)
     end = extent[1] if reserved else max(va + width for va, width, _ in entries)
+    # Tab and Tactical now fit independently. Reject stale objects instead
+    # of moving their shared boundary to compensate for either size.
+    if owner in ("tab.obj", "tactical.obj") and extent and extent[2] != end - begin:
+        return None
     start, size, _, backed = retail.by_name[".data"]
     if (not start <= begin < end <= start + size
             or any(va < end and va + w > begin and src != owner for va, w, _, src in rows)
@@ -958,7 +949,6 @@ def stage(objects, objdir, out, placement):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(ordered)
         staged[i] = target
-    staged = paired_extents(objects, staged, out / "retail-bss")
     if complete:
         verify_dialog_span(staged, out)
         return stage_keyboard_span(staged, out, by_owner)
