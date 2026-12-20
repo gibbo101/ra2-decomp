@@ -913,9 +913,9 @@ int __fastcall Send_Chat_Action(WideWstring const & msg)
 #include "goptions.h"
 extern int Seed;
 
-int g_RuleCRC;
-int g_ArtCRC;
-int g_AICRC;
+extern int g_RuleCRC;
+extern int g_ArtCRC;
+extern int g_AICRC;
 
 Wstring __fastcall Wide_To_7_Bit(WideWstring const & text);
 
@@ -1030,11 +1030,11 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 	*rest = strtok(NULL, ",");
 }
 
-bool g_GameStartRequested;
-int g_IsChannelCreator;
-int DAT_00B77E14;
+extern bool g_GameStartRequested;
+extern int g_IsChannelCreator;
+extern int DAT_00B77E14;
 int DAT_00B73A20;
-int DAT_00B77D70;
+extern int DAT_00B77D70;
 int DAT_00B77A88;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
@@ -1223,7 +1223,7 @@ bool __fastcall Request_Channel_List(unsigned int type, unsigned char ping)
 }
 
 HANDLE g_WaitEventHandles[18];
-unsigned int g_ActiveWaitFlags;
+extern unsigned int g_ActiveWaitFlags;
 wchar_t g_LastErrorMessage[256];
 void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag);
 
@@ -1326,7 +1326,7 @@ int g_NextWDTStatePollTime;
 unsigned int g_LastChannelLocaleRequestTime;
 unsigned int g_LastWDTUserTeamRequestTime;
 
-Dictionary<Wstring, Ladder> * g_ActiveLadder;
+extern Dictionary<Wstring, Ladder> * g_ActiveLadder;
 int g_InstalledLadderSKU;
 int g_SelectedLadderSKU;
 extern int g_GameSKU;
@@ -1341,23 +1341,23 @@ bool g_PlayingNetGame;
 bool g_ConnectionLost;
 extern char g_ShowMOTD;
 extern int DAT_0084A1BC;
-int g_SuspendChatPump;
+extern int g_SuspendChatPump;
 int DAT_00B77DB8;
 int DAT_00B77DBC;
 wchar_t const * g_Lobbies[8];
-DWORD g_dwChatAdvise;
-DWORD g_dwNetUtilAdvise;
-DWORD g_dwDownloadAdvise;
-int g_SquadInfoRequests;
-int g_RequestingOwnSquadInfo;
-int g_OwnSquadID;
-int g_ChannelCount;
-int g_LadderPos;
-int g_JoinLobbyNow;
-int g_GameStarted;
-int g_UserAge;
-int g_UserConsent;
-int DAT_00B77E20;
+extern DWORD g_dwChatAdvise;
+extern DWORD g_dwNetUtilAdvise;
+extern DWORD g_dwDownloadAdvise;
+extern int g_SquadInfoRequests;
+extern int g_RequestingOwnSquadInfo;
+extern int g_OwnSquadID;
+extern int g_ChannelCount;
+extern int g_LadderPos;
+extern int g_JoinLobbyNow;
+extern int g_GameStarted;
+extern int g_UserAge;
+extern int g_UserConsent;
+extern int DAT_00B77E20;
 
 void __fastcall PumpGameopts(bool force, bool now);
 void Call_Back(void);
@@ -1368,10 +1368,10 @@ int WS_Top_Window_ID(void);
 void Title_Screen_Restore(bool force);
 BOOL __fastcall Peek_Windows_Message(MSG * message, HWND window, UINT first, UINT last, UINT flags);
 extern int MessageLoopCount;
-int DAT_00B77E6C;
-int DAT_00B77E70;
-bool g_StartGameRunning;
-bool g_StartGameReceived;
+extern int DAT_00B77E6C;
+extern int DAT_00B77E70;
+extern bool g_StartGameRunning;
+extern bool g_StartGameReceived;
 void __fastcall Set_Match_State(int state, int timeout, int result);
 void Start_Game_Now(void);
 
@@ -1792,7 +1792,7 @@ WideWstring __fastcall User_List_Row_Text(HWND list, int index)
 	return WideWstring(StringTable::LoadString("STT:LobbyListUsers", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xBEF));
 }
 
-int DAT_00B77E44;
+extern int DAT_00B77E44;
 
 // FUNCTION: GAMEMD 0x00781130
 bool __fastcall FUN_00781130(Channel * chan, int mode, int a, int b)
@@ -2480,7 +2480,7 @@ void __fastcall FUN_00782BB0(User * user, bool ascending)
 	g_UserList.add(*user, pos);
 }
 
-int DAT_00B77E48;
+extern int DAT_00B77E48;
 
 // FUNCTION: GAMEMD 0x00783070
 void __fastcall FUN_00783070(User * user)
@@ -3380,9 +3380,7 @@ void __fastcall WOL_Kick_User(Wstring * name);
 // ??_GSimpleWonlineDialogControl@@UAEPAXI@Z
 
 extern int g_AgeCheckResult;
-extern int g_SuspendChatPump;
 extern long g_OnNewNickResult;
-extern int g_UserConsent;
 int g_PingsSent;
 int g_PingsReceived;
 extern int g_MatchPingsReceived;
@@ -3786,12 +3784,12 @@ int g_GameServerPort;
 char DAT_00B77CE8[128];
 int DAT_00B75F5C;
 char DAT_00B73E44[64][128];
-int DAT_00B77E18;
-int DAT_00B77E1C;
+extern int DAT_00B77E18;
+extern int DAT_00B77E1C;
 int DAT_00B76338[64];
 #include "ccrand.h"
 
-int icons_loaded;
+extern int icons_loaded;
 
 int __fastcall Assign_Slot(NodeNameType *node);
 void Refresh_Selected_Mode(void);
@@ -6182,7 +6180,6 @@ public:
 // SYNTHETIC: GAMEMD 0x007AC5D0
 // ??_GWonlineStringDialogControl@@UAEPAXI@Z
 
-
 // FUNCTION: GAMEMD 0x00785370
 int __fastcall Startup_Chat(HINSTANCE instance)
 {
@@ -6530,7 +6527,7 @@ void Shutdown_Chat(void)
 
 char g_WDTHost[128];
 int g_WDTPort;
-int g_LanguageCode;
+extern int g_LanguageCode;
 
 // FUNCTION: GAMEMD 0x00786270
 bool Get_WDT_State_Silent(void)
@@ -6811,7 +6808,6 @@ int __fastcall Find_Server_Suffix(Wstring & name)
 	return -1;
 }
 
-long g_OnConnectionResult;
 int __cdecl sprintf(char * buffer, const char * format, ...);
 
 // FUNCTION: GAMEMD 0x00786EF0
@@ -7018,7 +7014,7 @@ int Login_WOL(void)
 
 #include "mixfile.h"
 
-char g_WDTSoundsInited;
+extern char g_WDTSoundsInited;
 
 void Init_WDT_Sounds(void);
 extern char DAT_0084A210;
@@ -7214,7 +7210,6 @@ started:
 #include "ccfile.h"
 
 wchar_t * _tername;
-int g_CurrentLobby;
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
 void __fastcall Set_Match_State(int a, int b, int c);
 void __fastcall PregameSetup(void);
@@ -7224,7 +7219,7 @@ extern int DAT_00841F34;
 extern int DAT_00841F38;
 extern int DAT_00841F3C;
 
-long prev_stat;
+extern long prev_stat;
 void __fastcall SendPublicGameopts(char const * text);
 
 static inline void Set_Lobby_Number(Channel & chan)
@@ -7335,9 +7330,8 @@ static inline bool Is_Multiplayer_Observer(void)
 	return Session.MultiplayerObserver != 0;
 }
 
-char DAT_00B77E30[16];
 int DAT_00B76C20;
-int DAT_00B77E90;
+extern int DAT_00B77E90;
 
 // FUNCTION: GAMEMD 0x00788710
 bool __fastcall Leave_Channel(int id, int flag)
@@ -7412,8 +7406,6 @@ int DAT_00B73A1C;
 int DAT_00B73AB8;
 int DAT_00B7782C;
 int DAT_00B76228;
-long g_OnNewNickResult;
-int g_AgeCheckResult;
 
 static inline void Set_Item_Text(HWND dialog, int id, char const * text)
 {
@@ -8165,8 +8157,6 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 	return result;
 }
 
-bool DAT_00B77E40;
-
 // FUNCTION: GAMEMD 0x0078ABF0
 void __fastcall FUN_0078ABF0(bool flag, wchar_t const * text)
 {
@@ -8186,9 +8176,9 @@ int __fastcall FUN_00623E40(HWND window, Wstring * text);
 int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
-int DAT_00B77E8C;
+extern int DAT_00B77E8C;
 
-char g_LastSelectedGameName[17];
+extern char g_LastSelectedGameName[17];
 extern int DAT_0084A23C;
 extern int DAT_0084A240;
 void __fastcall FUN_00608440(HWND window);
@@ -9479,7 +9469,7 @@ extern int DAT_00B76910;
 extern int DAT_00B768F8;
 extern int DAT_00B76AC0;
 extern int DAT_00B73680;
-int * DAT_00B77E98;
+extern int * DAT_00B77E98;
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
 }
@@ -12402,8 +12392,6 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 	return(found);
 }
 
-bool g_RecievingPreview;
-
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
@@ -13051,8 +13039,6 @@ int Request_Server_List_With_Wait(void)
 	}
 	return Request_And_Wait_Server_List(sku);
 }
-
-int g_LastIgnoredStatus;
 
 // FUNCTION: GAMEMD 0x00797640
 int __fastcall Request_And_Wait_Server_List(int sku)
@@ -14057,7 +14043,7 @@ int FUN_00799D30(void)
 	return result;
 }
 
-bool DAT_00B77EA0;
+extern bool DAT_00B77EA0;
 extern bool DAT_00B77E68;
 int __fastcall FUN_00623FC0(HWND combo, int index, Wstring * out);
 
@@ -16990,6 +16976,74 @@ inline HRESULT CDownloadEventSink::OnQueryResume(void)
 
 char g_GameServerHost[128];
 
+// VC6 emits these zero-initialized globals in declaration order. Keep
+// the forward declarations near their users to preserve code generation.
+unsigned int g_ActiveWaitFlags = 0;
+int g_SuspendChatPump = 0;
+int g_ChannelCount = 0;
+int g_CurrentLobby = 0;
+int g_JoinLobbyNow = 0;
+
+int g_SquadInfoRequests = 0;
+int g_RequestingOwnSquadInfo = 0;
+int g_OwnSquadID = 0;
+int g_LastIgnoredStatus = 0;
+
+bool g_GameStartRequested = false;
+long g_OnNewNickResult = 0;
+int g_AgeCheckResult = 0;
+long g_OnConnectionResult = 0;
+
+int g_LadderPos = 0;
+int g_RuleCRC = 0;
+int g_ArtCRC = 0;
+int g_AICRC = 0;
+
+Dictionary<Wstring, Ladder> * g_ActiveLadder = NULL;
+
+char g_WDTSoundsInited = 0;
+int DAT_00B77E14 = 0;
+int DAT_00B77E18 = 0;
+int DAT_00B77E1C = 0;
+int DAT_00B77E20 = 0;
+
+unsigned char DAT_00B77E24[2] = { 0 };  // Inferred storage with no known references.
+
+bool g_StartGameRunning = false;
+bool g_StartGameReceived = false;
+int g_GameStarted = 0;
+bool g_RecievingPreview = false;
+
+char DAT_00B77E30[16] = { 0 };
+bool DAT_00B77E40 = false;
+
+int DAT_00B77E44 = 0;
+int DAT_00B77E48 = 0;
+int g_IsChannelCreator = 0;
+int g_LanguageCode = 0;
+
+DWORD g_dwChatAdvise = 0;
+DWORD g_dwNetUtilAdvise = 0;
+DWORD g_dwDownloadAdvise = 0;
+
+int g_UserAge = 0;
+int g_UserConsent = 0;
+
+int DAT_00B77D70 = 0;
+int DAT_00B77E6C = 0;
+int DAT_00B77E70 = 0;
+
+int icons_loaded = 0;
+
+char g_LastSelectedGameName[17] = { 0 };
+int DAT_00B77E8C = 0;
+int DAT_00B77E90 = 0;
+
+long prev_stat = 0;
+
+int * DAT_00B77E98 = NULL;
+bool DAT_00B77EA0 = false;
+
 int g_MaxPlayers = 0;
 
 char g_OwnSquadName[41];
@@ -17029,4 +17083,3 @@ char DAT_00B73CF4[MAX_PATH];
 unsigned char DAT_00B7616C[16];
 unsigned char DAT_00B77AC4[12];
 unsigned char DAT_00B77D78[8];
-unsigned char DAT_00B77E24[2];
