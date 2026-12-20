@@ -722,6 +722,18 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
             return None
         if any(retail.fill(begin, zero_fill - begin)):
             return None
+    # A mixed block can already have the exact length even when its
+    # symbols are out of order. Required blocks still need an extent.
+    # Prove both packings and the immediate neighbour before the normal
+    # aligned-section shortcut or the four-byte shrink check below.
+    if (starts is not None and not reserved and not compiled_widths and begin >= zero_fill
+            and len(sections) == 1 and len(slots) == len(entries) > len(GEOMETRY_SLOTS)
+            and size == end - begin and end % 4 == 0 and next_aligned_block(end, starts, 4)):
+        geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
+        if (geometry == [n for n, _ in GEOMETRY_SLOTS]
+                and starts[bisect_left(starts, begin):bisect_left(starts, end)] == [va for va, _, _ in slots]
+                and matches_packing(obj, block, slots, begin, end, ())):
+            return begin, end, size
     # A four-byte-aligned neighbour can follow a shorter mixed block.
     # An adjacent folded literal also supplies a verified boundary.
     literal_tail = any(va == end and n in literals for va, _, n in entries)

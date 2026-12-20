@@ -723,6 +723,46 @@ class NativeBSSTests(unittest.TestCase):
         bad = [(base, 16, "_RECT_NONE"), (base + 16, 4, "_first"), (base + 20, 12, "_field")]
         self.assertIsNone(compiled_extent(raw, bad, [base + 32], base))
 
+    def test_exact_mixed_blocks_require_both_packings_and_a_unique_neighbour(self):
+        from native_bss import GEOMETRY_SLOTS, complete_block
+
+        base = 0x900000
+        retail = SimpleNamespace(by_name={".data": (base, 256, 0, 0)})
+        # The pointers occupy different gaps between the geometry fields
+        # in VC6. In the target they follow the last geometry constant.
+        for owner, offsets, pointers in (
+            ("gscreen.obj", [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124], [52]),
+            ("unittype.obj", [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 124, 64, 128], [132, 136, 120, 52]),
+        ):
+            fields = {name: (off,) for (name, _), off in zip(GEOMETRY_SLOTS, offsets)}
+            rows = []
+            end = base
+            for name, width in GEOMETRY_SLOTS:
+                rows.append((end, 4 if name == "_CELL_NONE" else width, name))
+                end += width
+            for i, off in enumerate(pointers):
+                name = f"_ptr{i}"
+                fields[name] = (off,)
+                rows.append((end, 4, name))
+                end += 4
+            starts = [va for va, _, _ in rows] + [end]
+            raw = self.group_fixture(fields, end - base)
+            target = {name: (va - base,) for va, _, name in rows}
+            with self.subTest(owner=owner):
+                result = complete_block(raw, rows[::-1], owner, retail, starts=starts)
+                self.assertEqual(result, self.group_fixture(target, end - base))
+                for bad in (starts[:-1], starts + [end], starts[:-1] + [end + 1],
+                            sorted(starts + [base + 4]), starts[1:]):
+                    with self.assertRaises(ValueError):
+                        complete_block(raw, rows, owner, retail, starts=bad)
+                overlap = self.group_fixture(dict(fields, _ptr0=(48,)), end - base)
+                with self.assertRaises(ValueError):
+                    complete_block(overlap, rows, owner, retail, starts=starts)
+                wrong = rows[:]
+                wrong[0] = (base, 4, "_RAD_90")
+                with self.assertRaises(ValueError):
+                    complete_block(raw, wrong, owner, retail, starts=starts)
+
     def test_shorter_block_can_end_at_a_unique_four_byte_neighbour(self):
         from native_bss import compiled_extent, fits_before_next_block
 
