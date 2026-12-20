@@ -6691,7 +6691,7 @@ address,name,symbol,evidence
 0x00B0FE68,TypeSelectKeyTime,?TypeSelectKeyTime@@3IA,meastes' RA2 1.006 tree names its twin 0x00AC1340 TypeSelectKeyTime; 2 twin function pairs reference the two at the same operand (YR 0x00732CA0~RA2 0x006F7650 1.0; YR 0x00732CC0~RA2 0x006F7670 1.0)
 0x00B736F4,g_MatchPingsReceived,?g_MatchPingsReceived@@3HA,meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
 0x00B73714,g_MatchStartText,?g_MatchStartText@@3PADA,meastes' RA2 1.006 tree names its twin 0x00B2658C g_MatchStartText; 2 twin function pairs reference the two at the same operand (YR 0x007A16B0~RA2 0x0075B910 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
-0x00B73A24,g_OLEInitializer,?g_OLEInitializer@@3VOLEInitializer@@A,Inferred slot after DAT_00B73A20 from the existing native WOL layout. The empty initializer has no address references.
+0x00B73A24,g_OLEInitializer,?g_OLEInitializer@@3VOLEInitializer@@A,Inferred slot after g_CurrentMatchmakingState from the existing native WOL layout. The empty initializer has no address references.
 0x00B73A28,DAT_00B73A28,?DAT_00B73A28@@3PADA,Inferred 128-byte extent before g_BuddyList. The same separation from the WDT SKU occurs in RA2 1.006. No known references or confirmed element type.
 0x00B73CF4,DAT_00B73CF4,?DAT_00B73CF4@@3PADA,Inferred MAX_PATH-sized extent after s_TempChannel and before RECT_NONE. RA2 1.006 has the same distance from the pending channel to g_Col_Name. No known references or confirmed use.
 0x00B73AA8,g_BuddyList,?g_BuddyList@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B26920 g_BuddyList; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079C520~RA2 0x00756790 1.0)
@@ -7302,3 +7302,8 @@ address,name,symbol,evidence
 0x00B73704,g_Col_Chanop,?g_Col_Chanop@@3HA,The users list sets this column to 2 at 0x0078AC10 and uses it for operator and voice icons at 0x00783C80. Matches TibSun wonline.cpp g_Col_Chanop.
 0x00B77DB8,g_LastChatListTime,?g_LastChatListTime@@3HA,0x00787770 sets this to time(0) after clearing the game list timer. TibSun wonline.cpp uses g_LastChatListTime in the same lobby entry sequence. Reset_WOL_Globals sets both to -1.
 0x00B77DBC,g_LastGameListTime,?g_LastGameListTime@@3HA,0x00787770 clears this before recording the chat list time. Matches TibSun wonline.cpp g_LastGameListTime and the paired reset at 0x00780110.
+0x00B73680,g_DialogBuddyDisplayState,?g_DialogBuddyDisplayState@@3HA,The WOL options dialog reads checkbox 0x774 here. WOL_Main_Dialog_Proc copies its state to the DisplayBuddies preference.
+0x00B73A1C,g_PlayerBirthMonthIndex,?g_PlayerBirthMonthIndex@@3HA,The registration dialog converts month names to 0 through 11. The age check adds one to this value before requesting verification.
+0x00B73AB8,g_PlayerBirthDay,?g_PlayerBirthDay@@3HA,The registration dialog parses the day field with atol. Its value becomes the day argument to RequestAgeCheck.
+0x00B73A20,g_CurrentMatchmakingState,?g_CurrentMatchmakingState@@3HA,Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
+0x00B77A88,g_MatchStateTimestamp,?g_MatchStateTimestamp@@3HA,Set_Match_State at 0x0079FC10 records time(NULL) here. The timeout check subtracts this value from the current time.
