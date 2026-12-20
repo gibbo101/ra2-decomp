@@ -1336,14 +1336,14 @@ extern int WDT_TERRITORY_LOBBY_INDEXES[8];
 extern char g_OwnSquadName[0x29];
 int g_CurrentServerIndex;
 int g_TargetServerIndex;
-char g_IgnoreNetStatus;
-bool g_PlayingNetGame;
-bool g_ConnectionLost;
+extern char g_IgnoreNetStatus;
+extern bool g_PlayingNetGame;
+extern bool g_ConnectionLost;
 extern char g_ShowMOTD;
 extern int DAT_0084A1BC;
 extern int g_SuspendChatPump;
-int DAT_00B77DB8;
-int DAT_00B77DBC;
+extern int g_LastChatListTime;
+int g_LastGameListTime;
 wchar_t const * g_Lobbies[8];
 extern DWORD g_dwChatAdvise;
 extern DWORD g_dwNetUtilAdvise;
@@ -1568,8 +1568,8 @@ void Reset_WOL_Globals(void)
 	g_ConnectionLost = 0;
 	DAT_0084A1BC = -1;
 	g_SuspendChatPump = 0;
-	DAT_00B77DB8 = -1;
-	DAT_00B77DBC = -1;
+	g_LastChatListTime = -1;
+	g_LastGameListTime = -1;
 	g_Lobbies[0] = StringTable::LoadString("TXT_LOB_1", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xAC0);
 	g_Lobbies[1] = StringTable::LoadString("TXT_LOB_2", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xAC1);
 	g_Lobbies[2] = StringTable::LoadString("TXT_LOB_3", NULL, "D:\\ra2mdpost\\wonline.cpp", 0xAC2);
@@ -1925,7 +1925,7 @@ namespace Game { extern int ObserverMode; }
 void __fastcall Refresh_Buddy_List(HWND dialog);
 
 int g_Col_ChanName;
-char DAT_00B77E74;
+extern char DAT_00B77E74;
 int g_Col_ChanIcon;
 int g_Col_ChanPrivate;
 int DAT_00B76AF4;
@@ -2822,7 +2822,7 @@ void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 int DAT_00B779F4;
 int DAT_00B76604;
 int DAT_00B76438;
-int DAT_00B73704;
+int g_Col_Chanop;
 int DAT_00B7619C;
 int DAT_00B76194;
 int DAT_00B76198;
@@ -2983,7 +2983,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 				thecell.string.set(L"");
 				thecell.hint.set(L"");
 			}
-			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(DAT_00B73704, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(g_Col_Chanop, i), (LPARAM)&thecell);
 
 			Highscore score;
 			memset(&score, 0, sizeof(score));
@@ -6486,7 +6486,7 @@ void Logout_WOnline(void)
 	}
 }
 
-char DAT_00B77E75;
+extern char DAT_00B77E75;
 void FUN_005E8A20(void);
 
 // FUNCTION: GAMEMD 0x00786080
@@ -6860,7 +6860,7 @@ void FUN_0072BCA0(void);
 void FUN_0072BCF0(void);
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-bool DAT_00B77E68;
+extern bool DAT_00B77E68;
 namespace UI { void __fastcall EndDialog(HWND window); }
 
 static inline bool Is_Internal_Session(void)
@@ -7125,8 +7125,8 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 	ShowWindow(win, SW_SHOWNORMAL);
 	SetFocus(win);
 	SetFocus(GetDlgItem(win, 0x540));
-	DAT_00B77DBC = 0;
-	DAT_00B77DB8 = time(0);
+	g_LastGameListTime = 0;
+	g_LastChatListTime = time(0);
 
 	while (true) {
 		while ((idx = WaitForMultipleObjects(18, g_WaitEventHandles, FALSE, 20)) == WAIT_TIMEOUT) {
@@ -8755,7 +8755,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			SendDlgItemMessage(window, 0x6EE, 0x4A6, 0, DAT_00B76AF4);
 			DAT_00B76C1C = 2;
 			SendDlgItemMessage(window, 0x53D, 0x4A6, 0, DAT_00B76C1C);
-			DAT_00B73704 = 2;
+			g_Col_Chanop = 2;
 			DAT_00B7619C = 18;
 			DAT_00B76194 = 26;
 			DAT_00B76198 = 34;
@@ -8765,7 +8765,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			DAT_00B76438 = 240;
 			DAT_00B76604 = 170;
 			SendDlgItemMessage(window, 0x53E, 0x4A6, DAT_00B76438 - DAT_00B779F4, DAT_00B779F4);
-			SendDlgItemMessage(window, 0x53E, 0x4A6, 0, DAT_00B73704);
+			SendDlgItemMessage(window, 0x53E, 0x4A6, 0, g_Col_Chanop);
 			SendDlgItemMessage(window, 0x53E, 0x4A6, 0, DAT_00B76438);
 			SendDlgItemMessage(window, 0x53E, 0x4A6, 0, DAT_00B7619C);
 			SendDlgItemMessage(window, 0x53E, 0x4A6, 0, DAT_00B76194);
@@ -16976,7 +16976,14 @@ inline HRESULT CDownloadEventSink::OnQueryResume(void)
 
 char g_GameServerHost[128];
 
-// Lobby, channel and squad request state.
+// Online session, lobby, channel and squad request state.
+int g_LadderPos = 0;
+int DAT_00B77D70 = 0;
+int g_LastChatListTime = 0;
+
+char g_IgnoreNetStatus = 0;
+bool g_PlayingNetGame = false;
+bool g_ConnectionLost = false;
 
 unsigned int g_ActiveWaitFlags = 0;
 int g_SuspendChatPump = 0;
@@ -16994,7 +17001,7 @@ long g_OnNewNickResult = 0;
 int g_AgeCheckResult = 0;
 long g_OnConnectionResult = 0;
 
-int g_LadderPos = 0;
+int g_MaxPlayers = 0;
 int g_RuleCRC = 0;
 int g_ArtCRC = 0;
 int g_AICRC = 0;
@@ -17029,30 +17036,28 @@ DWORD g_dwDownloadAdvise = 0;
 int g_UserAge = 0;
 int g_UserConsent = 0;
 
-int DAT_00B77D70 = 0;
+bool DAT_00B77E68 = false;
+char DAT_00B77E74 = 0;
+
 int DAT_00B77E6C = 0;
 int DAT_00B77E70 = 0;
-
-int icons_loaded = 0;
+char DAT_00B77E75 = 0;
 
 char g_LastSelectedGameName[17] = { 0 };
 int DAT_00B77E8C = 0;
 int DAT_00B77E90 = 0;
-
-long prev_stat = 0;
+int WestwoodOnline_StartTime = 0;
 
 int * DAT_00B77E98 = NULL;
+int WestwoodOnline_GameID = 0;
 bool DAT_00B77EA0 = false;
 
-int g_MaxPlayers = 0;
+int icons_loaded = 0;
+long prev_stat = 0;
 
 char g_OwnSquadName[41];
 
 int g_ShowAllChannels;
-
-int WestwoodOnline_GameID = 0;
-
-int WestwoodOnline_StartTime = 0;
 
 int WDT_TERRITORY_LOBBY_INDEXES[8];
 
