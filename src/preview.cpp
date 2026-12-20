@@ -22,7 +22,6 @@
 #include "scenario.h"
 #include "surface.h"
 #include "tactical.h"
-#include "terrain.h"
 #include "geometry.h"
 #include "windlg.h"
 #include "xpipe.h"
@@ -135,6 +134,8 @@ void MapPreviewClass::Blit_Preview(HWND window)
 		}
 	}
 }
+
+#include "terrain.h"
 
 // FUNCTION: GAMEMD 0x00640A40
 void MapPreviewClass::DrawMap(XSurface & surface)

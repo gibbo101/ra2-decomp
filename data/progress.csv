@@ -10504,7 +10504,7 @@ address,name,result,size,source,symbol
 0x005FE3F0,OverlayTypeClass::~OverlayTypeClass,MATCH,121,src/overtype.cpp,??1OverlayTypeClass@@UAE@XZ
 0x005FE470,OverlayTypeClass::From_Name,MATCH,65,src/overtype.cpp,?From_Name@OverlayTypeClass@@SI?AW4OverlayType@@PBD@Z
 0x005FE4C0,OverlayTypeClass::Occupy_List,MATCH,91,src/overtype.cpp,?Occupy_List@OverlayTypeClass@@UBEPBVCell@@_N@Z
-0x005FE520,_$E123,MATCH,1,src/overtype.cpp,_$E123
+0x005FE520,_$E104,MATCH,1,src/overtype.cpp,_$E104
 0x005FE530,OverlayTypeClass::Create_And_Place,MATCH,51,src/overtype.cpp,?Create_And_Place@OverlayTypeClass@@UBE_NABVCell@@PAVHouseClass@@@Z
 0x005FE570,OverlayTypeClass::Create_One_Of,MATCH,45,src/overtype.cpp,?Create_One_Of@OverlayTypeClass@@UBEPAVObjectClass@@PAVHouseClass@@@Z
 0x005FE5A0,OverlayTypeClass::Draw_It,MATCH,115,src/overtype.cpp,?Draw_It@OverlayTypeClass@@UBEXABVPoint2D@@ABV?$TRect@H@@H@Z
