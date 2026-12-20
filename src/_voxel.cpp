@@ -13,7 +13,7 @@
 
 bool UseVoxelCache;
 Vector3 VoxelShadowLightVector;
-float VoxelLightAngle;
+float VoxelLightAngle = 0.0f;
 Vector3 VoxelLightSource;
 float VoxelCameraAngle;
 Matrix3D VoxelCameraMatrix;

@@ -17,13 +17,13 @@
 
 char *TreeView_Text;
 
-HWND TreeView_LastHandle;
+HWND TreeView_LastHandle = NULL;
 
-static bool s_dragging;
+static bool s_dragging = false;
 
 HTREEITEM TreeView_DraggedItem;
 
-HIMAGELIST TreeView_ImageList;
+HIMAGELIST TreeView_ImageList = NULL;
 
 struct item_data
 {
