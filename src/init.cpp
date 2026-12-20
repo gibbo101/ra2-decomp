@@ -252,7 +252,7 @@ void FUN_005312A0(void);
 void Init_Campaigns(void);
 bool Init_Bulk_Data(void);
 bool Init_Rules(void);
-unsigned __int64 DAT_00A8F788;
+unsigned __int64 TitlePageEndTime;
 void Init_Commands(void);
 
 // FUNCTION: GAMEMD 0x0052BA60
@@ -372,7 +372,7 @@ int Init_Game(int, char *[])
 		BuildingTypeClass *type = BuildingTypes[building];
 		type->Read_INI(*RuleINI);
 	}
-	while (AudioGetTime() < DAT_00A8F788) {
+	while (AudioGetTime() < TitlePageEndTime) {
 	}
 	FUN_0052CB50();
 	Session.MaxPlayers = Rule->MaxPlayers;
@@ -827,9 +827,9 @@ struct CampaignPick {
 };
 
 extern const char * DAT_00822774[];
-int DAT_00A8F7A8;
-HWND DAT_00A8F7B0;
-unsigned __int64 DAT_00A8F7A0;
+int CampaignHoverID;
+HWND CampaignPressedButton;
+unsigned __int64 CampaignAudioTime;
 extern int DAT_00825C20;
 extern int DAT_00825C74;
 extern int DAT_00825C78;
@@ -837,8 +837,8 @@ extern int DAT_00825C7C;
 extern const char * DAT_00825C68;
 extern const char * DAT_00825C6C;
 extern const char * DAT_00825C70;
-unsigned char DAT_00A8F7AD;
-AudioController DAT_00A8F300;
+unsigned char UseCampaignList;
+AudioController CampaignAudio;
 extern unsigned char DAT_00ABCE08;
 
 #include "ownertalk.h"
@@ -901,18 +901,18 @@ static CampaignType Choose_Campaign(void)
 	}
 
 	FUN_0072D9A0();
-	DAT_00A8F300.Init();
-	DAT_00A8F7A0 = 0;
-	DAT_00A8F7A8 = 0;
+	CampaignAudio.Init();
+	CampaignAudioTime = 0;
+	CampaignHoverID = 0;
 	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&pick);
 		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && UI::Updated() != true) {
-			if (DAT_00825C20 != -1 && DAT_00A8F7A0 < AudioGetTime()) {
-				DAT_00A8F300.Stop();
-				VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &DAT_00A8F300);
+			if (DAT_00825C20 != -1 && CampaignAudioTime < AudioGetTime()) {
+				CampaignAudio.Stop();
+				VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &CampaignAudio);
 				DAT_00825C20 = -1;
 			}
 			if (SurfacesRestored) {
@@ -924,8 +924,8 @@ static CampaignType Choose_Campaign(void)
 		UI::EndDialog(dialog);
 	}
 
-	DAT_00A8F7A0 = AudioGetTime() + 3000;
-	while (DAT_00A8F300.GetEvent() && DAT_00A8F7A0 > AudioGetTime()) {
+	CampaignAudioTime = AudioGetTime() + 3000;
+	while (CampaignAudio.GetEvent() && CampaignAudioTime > AudioGetTime()) {
 		Call_Back();
 	}
 	FUN_0072DAA0();
@@ -1530,39 +1530,39 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			break;
 
 		case WM_NCHITTEST:
-			if (DAT_00A8F7B0 == NULL) {
+			if (CampaignPressedButton == NULL) {
 				HWND child = Child_At(window, lparam);
 				if (child) {
 					int id = GetDlgCtrlID(child);
-					if (DAT_00A8F7A8 != id) {
-						SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-						SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
-						DAT_00A8F7A0 = AudioGetTime() + 500;
+					if (CampaignHoverID != id) {
+						SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+						CampaignAudioTime = AudioGetTime() + 500;
 						DAT_00825C20 = -1;
-						DAT_00A8F7A8 = 0;
+						CampaignHoverID = 0;
 					}
 					if (id == 0x6EA) {
-						if (DAT_00A8F7A8 != id) {
+						if (CampaignHoverID != id) {
 							DAT_00825C20 = DAT_00825C78;
 							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
-							DAT_00A8F7A8 = id;
+							CampaignHoverID = id;
 						}
 					} else if (id == 0x6EC) {
-						if (DAT_00A8F7A8 != id) {
+						if (CampaignHoverID != id) {
 							DAT_00825C20 = DAT_00825C74;
 							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
-							DAT_00A8F7A8 = id;
+							CampaignHoverID = id;
 						}
 					} else if (id == 0x6EB) {
-						if (DAT_00A8F7A8 != id) {
+						if (CampaignHoverID != id) {
 							DAT_00825C20 = DAT_00825C7C;
 						}
 						SendDlgItemMessage(window, 0x6EB, 0x4D3, 0, 0);
-						DAT_00A8F7A8 = 0x6EB;
+						CampaignHoverID = 0x6EB;
 					}
-				} else if (DAT_00A8F7A8) {
-					SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-					SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
+				} else if (CampaignHoverID) {
+					SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
 				}
 			}
 			break;
@@ -1573,7 +1573,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				int id = GetDlgCtrlID(child);
 				if (id == 0x6EA || id == 0x6EC || id == 0x6EB) {
 					VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
-					DAT_00A8F7B0 = child;
+					CampaignPressedButton = child;
 					SetCapture(window);
 				}
 			}
@@ -1584,7 +1584,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			HWND child = Child_At(window, lparam);
 			if (child) {
 				int id = GetDlgCtrlID(child);
-				if (child == DAT_00A8F7B0) {
+				if (child == CampaignPressedButton) {
 					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, 8);
 					if (pick) {
 						if (id == 0x6EA) {
@@ -1599,41 +1599,41 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						}
 						if (pick->Done) {
 							ScenarioClass::WasGameSaved = false;
-							SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-							SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
+							SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+							SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
 							HWND item = GetDlgItem(window, 0x50F);
 							if (item) {
 								Options.Difficulty = SendMessage(item, 0x400, 0, 0);
 							}
 							if (DAT_00825C20 != -1) {
-								DAT_00A8F300.Stop();
-								VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &DAT_00A8F300);
+								CampaignAudio.Stop();
+								VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &CampaignAudio);
 								DAT_00825C20 = -1;
 							}
 						}
 					}
 				} else if (id == 0x6EA || id == 0x6EC || id == 0x6EB) {
-					if (DAT_00A8F7A8) {
-						SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-						SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
+					if (CampaignHoverID) {
+						SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
 					}
 					SendDlgItemMessage(window, id, 0x4D5, 0, 0);
 					SendDlgItemMessage(window, id, 0x4D3, 0, 0);
-					DAT_00A8F7A8 = id;
-				} else if (DAT_00A8F7A8) {
-					SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-					SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
-					DAT_00A8F7A8 = 0;
+					CampaignHoverID = id;
+				} else if (CampaignHoverID) {
+					SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+					CampaignHoverID = 0;
 				}
-			} else if (DAT_00A8F7A8) {
-				SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D5, 0, 0);
-				SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
-				DAT_00A8F7A8 = 0;
+			} else if (CampaignHoverID) {
+				SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
+				SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+				CampaignHoverID = 0;
 			}
 			if (GetCapture() == window) {
 				ReleaseCapture();
 			}
-			DAT_00A8F7B0 = NULL;
+			CampaignPressedButton = NULL;
 			break;
 		}
 
@@ -1643,7 +1643,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			DAT_00825C7C = VocClass::FindIndex("BootCampSelect");
 
 			HWND list = GetDlgItem(window, 0x455);
-			if (DAT_00A8F7AD) {
+			if (UseCampaignList) {
 				if (list) {
 					for (int index = 0; index < Campaigns.Count(); index++) {
 						SendMessage(list, 0x4CD, 0, (LPARAM)Campaigns[index]->Description);
@@ -1694,7 +1694,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case 0x4D8:
 			if (wparam == 0) {
-				SendDlgItemMessage(window, DAT_00A8F7A8, 0x4D4, 0, 0);
+				SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
 				return(0);
 			}
 			break;
@@ -2446,7 +2446,7 @@ void FUN_005312A0(void)
 	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
 
 	Update_Visible_Surface(true, HiddenSurface);
-	DAT_00A8F788 = AudioGetTime() + 5000;
+	TitlePageEndTime = AudioGetTime() + 5000;
 
 	if (pal != NULL) {
 		delete pal;
@@ -2507,11 +2507,11 @@ bool Load_Recording_Values(CCFileClass & file)
 	return(true);
 }
 
-char DAT_00A8F314[128];
-char DAT_00A8F4A0[128];
-char DAT_00A8F420[128];
-char DAT_00A8F520[128];
-char DAT_00A8F394[128];
+char CPUInfo[128];
+char RAMInfo[128];
+char VRAMInfo[128];
+char BlitInfo[128];
+char ProfileInfo[128];
 
 // FUNCTION: GAMEMD 0x00531A00
 BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -2550,11 +2550,11 @@ BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 
 			cpu_type = 5;
 			mmx = false;
-			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F314);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F4A0);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F420);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F520);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)DAT_00A8F394);
+			SendMessage(handle, 0x4C8, 0, (LPARAM)CPUInfo);
+			SendMessage(handle, 0x4C8, 0, (LPARAM)RAMInfo);
+			SendMessage(handle, 0x4C8, 0, (LPARAM)VRAMInfo);
+			SendMessage(handle, 0x4C8, 0, (LPARAM)BlitInfo);
+			SendMessage(handle, 0x4C8, 0, (LPARAM)ProfileInfo);
 			Get_CPU_Type(cpu_type, mmx, NULL, 0);
 			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", &VendorID);
 			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
@@ -2602,13 +2602,13 @@ void Version_Dialog(void)
 	}
 }
 
-char DAT_00A8F7B8[32];
+char CheatInputBuffer[32];
 void __fastcall FUN_0052B9B0(HWND dialog);
 
 static bool Cheat_Key_Process(char chr)
 {
 	if (!isalnum(chr) || chr == '~') {
-		memset(DAT_00A8F7B8, 0, sizeof(DAT_00A8F7B8));
+		memset(CheatInputBuffer, 0, sizeof(CheatInputBuffer));
 		return(false);
 	}
 
@@ -2617,17 +2617,17 @@ static bool Cheat_Key_Process(char chr)
 	tmp[1] = 0;
 	DebugStringNoPrefix(tmp);
 
-	int len = strlen(DAT_00A8F7B8);
-	if (len >= (int)sizeof(DAT_00A8F7B8) - 1) {
+	int len = strlen(CheatInputBuffer);
+	if (len >= (int)sizeof(CheatInputBuffer) - 1) {
 		len = 0;
-		DAT_00A8F7B8[0] = 0;
+		CheatInputBuffer[0] = 0;
 	}
-	DAT_00A8F7B8[len] = toupper(chr);
+	CheatInputBuffer[len] = toupper(chr);
 
 	for (int c = 0; c < 4; c++) {
-		if (strstr(DAT_00A8F7B8, OriginalCheats[c].CheatString) != NULL) {
+		if (strstr(CheatInputBuffer, OriginalCheats[c].CheatString) != NULL) {
 			*OriginalCheats[c].State = !(*OriginalCheats[c].State);
-			memset(DAT_00A8F7B8, 0, sizeof(DAT_00A8F7B8));
+			memset(CheatInputBuffer, 0, sizeof(CheatInputBuffer));
 			return(true);
 		}
 	}
@@ -2741,8 +2741,8 @@ void FUN_00532140(void)
 {
 }
 
-extern char DAT_00A8F5B4[];
-wchar_t DAT_00A8F654[128];
+extern char _cmd_buffer[];
+wchar_t _cmd_text[128];
 bool ShowCursorCoordinates;
 void __fastcall Group_Assign(int group);
 void __fastcall FUN_007311C0(int group);
@@ -2777,13 +2777,13 @@ class CreateTeamCommandClass : public CommandClass
 
 		virtual char const * Get_Unique_Name(void) const
 		{
-			sprintf(DAT_00A8F5B4, "TeamCreate_%d", Team);
-			return DAT_00A8F5B4;
+			sprintf(_cmd_buffer, "TeamCreate_%d", Team);
+			return _cmd_buffer;
 		}
 		virtual wchar_t const * Get_Display_Name(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_CREATE_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1815), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_CREATE_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1815), Team);
+			return _cmd_text;
 		}
 		virtual wchar_t const * Get_Category(void) const
 		{
@@ -2791,8 +2791,8 @@ class CreateTeamCommandClass : public CommandClass
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_CREATE_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1819), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_CREATE_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1819), Team);
+			return _cmd_text;
 		}
 		virtual void Execute(int key) const
 		{
@@ -2926,13 +2926,13 @@ class SelectTeamCommandClass : public CommandClass
 
 		virtual char const * Get_Unique_Name(void) const
 		{
-			sprintf(DAT_00A8F5B4, "TeamSelect_%d", Team);
-			return DAT_00A8F5B4;
+			sprintf(_cmd_buffer, "TeamSelect_%d", Team);
+			return _cmd_buffer;
 		}
 		virtual wchar_t const * Get_Display_Name(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_SELECT_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1894), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_SELECT_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1894), Team);
+			return _cmd_text;
 		}
 		virtual wchar_t const * Get_Category(void) const
 		{
@@ -2940,8 +2940,8 @@ class SelectTeamCommandClass : public CommandClass
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_SELECT_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1898), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_SELECT_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1898), Team);
+			return _cmd_text;
 		}
 		virtual void Execute(int key) const
 		{
@@ -2959,13 +2959,13 @@ class AddTeamCommandClass : public CommandClass
 
 		virtual char const * Get_Unique_Name(void) const
 		{
-			sprintf(DAT_00A8F5B4, "TeamAddSelect_%d", Team);
-			return DAT_00A8F5B4;
+			sprintf(_cmd_buffer, "TeamAddSelect_%d", Team);
+			return _cmd_buffer;
 		}
 		virtual wchar_t const * Get_Display_Name(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_ADD_SELECT_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18B6), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_ADD_SELECT_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18B6), Team);
+			return _cmd_text;
 		}
 		virtual wchar_t const * Get_Category(void) const
 		{
@@ -2973,8 +2973,8 @@ class AddTeamCommandClass : public CommandClass
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_ADD_SELECT_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18BA), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_ADD_SELECT_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18BA), Team);
+			return _cmd_text;
 		}
 		virtual void Execute(int key) const
 		{
@@ -2992,13 +2992,13 @@ class CenterTeamCommandClass : public CommandClass
 
 		virtual char const * Get_Unique_Name(void) const
 		{
-			sprintf(DAT_00A8F5B4, "TeamCenter_%d", Team);
-			return DAT_00A8F5B4;
+			sprintf(_cmd_buffer, "TeamCenter_%d", Team);
+			return _cmd_buffer;
 		}
 		virtual wchar_t const * Get_Display_Name(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_CENTER_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18D9), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_CENTER_TEAM", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18D9), Team);
+			return _cmd_text;
 		}
 		virtual wchar_t const * Get_Category(void) const
 		{
@@ -3006,8 +3006,8 @@ class CenterTeamCommandClass : public CommandClass
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_CENTER_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18DD), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_CENTER_TEAM_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x18DD), Team);
+			return _cmd_text;
 		}
 		virtual void Execute(int key) const
 		{
@@ -3025,13 +3025,13 @@ class TauntCommandClass : public CommandClass
 
 		virtual char const * Get_Unique_Name(void) const
 		{
-			sprintf(DAT_00A8F5B4, "Taunt_%d", Team);
-			return DAT_00A8F5B4;
+			sprintf(_cmd_buffer, "Taunt_%d", Team);
+			return _cmd_buffer;
 		}
 		virtual wchar_t const * Get_Display_Name(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_TAUNT_NUMBER", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1900), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_TAUNT_NUMBER", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1900), Team);
+			return _cmd_text;
 		}
 		virtual wchar_t const * Get_Category(void) const
 		{
@@ -3039,8 +3039,8 @@ class TauntCommandClass : public CommandClass
 		}
 		virtual wchar_t const * Get_Description(void) const
 		{
-			swprintf(DAT_00A8F654, StringTable::LoadString("TXT_TAUNT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1909), Team);
-			return DAT_00A8F654;
+			swprintf(_cmd_text, StringTable::LoadString("TXT_TAUNT_DESC", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1909), Team);
+			return _cmd_text;
 		}
 		virtual void Execute(int key) const
 		{
@@ -4935,11 +4935,11 @@ char const * Get_CPU_Type_Name(void);
 int Get_Performance_Profile(void)
 {
 	if (DAT_00825C8C == -1) {
-		DAT_00A8F394[0] = 0;
-		DAT_00A8F314[0] = 0;
-		DAT_00A8F4A0[0] = 0;
-		DAT_00A8F420[0] = 0;
-		DAT_00A8F520[0] = 0;
+		ProfileInfo[0] = 0;
+		CPUInfo[0] = 0;
+		RAMInfo[0] = 0;
+		VRAMInfo[0] = 0;
+		BlitInfo[0] = 0;
 
 		int cpu_type = FUN_004E6190();
 		int mhz = Get_RDTSC_CPU_Speed();
@@ -4966,7 +4966,7 @@ int Get_Performance_Profile(void)
 				break;
 		}
 		DebugString("Profile: CPU:%d (%dMhz %s)\n", cpu_rating, mhz, Get_CPU_Type_Name());
-		sprintf(DAT_00A8F314, "CPU: %d Mhz %s", mhz, Get_CPU_Type_Name());
+		sprintf(CPUInfo, "CPU: %d Mhz %s", mhz, Get_CPU_Type_Name());
 
 		MEMORYSTATUS memory;
 		memory.dwLength = sizeof(memory);
@@ -4985,7 +4985,7 @@ int Get_Performance_Profile(void)
 			ram_rating = 10;
 		}
 		DebugString("Profile: RAM:%d (%dMb)\n", ram_rating, ram);
-		sprintf(DAT_00A8F4A0, "RAM reported: %d Mb", ram);
+		sprintf(RAMInfo, "RAM reported: %d Mb", ram);
 
 		unsigned int vram = 4;
 		vram_rating = 5;
@@ -5012,7 +5012,7 @@ int Get_Performance_Profile(void)
 			vram_rating = 3;
 		}
 		DebugString("Profile: VRAM:%d (%dMb)\n", vram_rating, vram);
-		sprintf(DAT_00A8F420, "VRAM reported: %d Mb", vram);
+		sprintf(VRAMInfo, "VRAM reported: %d Mb", vram);
 
 		int blits = 0;
 		int speed_rating = 5;
@@ -5050,7 +5050,7 @@ int Get_Performance_Profile(void)
 			}
 		}
 		DebugString("Profile: VRAM speed:%d (%d blits per second)\n", speed_rating, blits * 2);
-		sprintf(DAT_00A8F520, "%d blits per second\n", blits * 2);
+		sprintf(BlitInfo, "%d blits per second\n", blits * 2);
 
 		DAT_00825C8C = cpu_rating;
 		if (DAT_00825C8C >= ram_rating) {
@@ -5063,7 +5063,7 @@ int Get_Performance_Profile(void)
 			DAT_00825C8C = speed_rating;
 		}
 		DebugString("Overall performance profile = %d\n", DAT_00825C8C);
-		sprintf(DAT_00A8F394, "Profile: %d\n", DAT_00825C8C);
+		sprintf(ProfileInfo, "Profile: %d\n", DAT_00825C8C);
 	}
 	return(DAT_00825C8C);
 }
@@ -5915,7 +5915,7 @@ static bool Bootstrap(void)
 
 bool NoExceptionHandler = false;
 
-char DAT_00A8F5B4[128];
+char _cmd_buffer[128];
 
 
 

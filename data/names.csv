@@ -2348,6 +2348,20 @@ address,name,symbol,evidence
 0x00A8F418,CELL_LEPTON_DIAG,src/init.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/init.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F780,LEVEL_LEPTON_H,src/init.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/init.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F784,AudioRecordingMode,?AudioRecordingMode@@3HA,Parse_Command_Line sets the recording or playback mode used by startup to open session.ipb.
+0x00A8F300,CampaignAudio,?CampaignAudio@@3UAudioController@@A,Choose_Campaign initializes this controller and passes it to VocClass::PlayGlobal for campaign selection sounds.
+0x00A8F314,CPUInfo,?CPUInfo@@3PADA,The CPU speed and type string is written here and displayed by Version_Dialog_Proc.
+0x00A8F394,ProfileInfo,?ProfileInfo@@3PADA,The formatted profile number is written here and displayed by Version_Dialog_Proc.
+0x00A8F420,VRAMInfo,?VRAMInfo@@3PADA,The reported video RAM string is written here and displayed by Version_Dialog_Proc.
+0x00A8F4A0,RAMInfo,?RAMInfo@@3PADA,The reported system RAM string is written here and displayed by Version_Dialog_Proc.
+0x00A8F520,BlitInfo,?BlitInfo@@3PADA,The blits per second string is written here and displayed by Version_Dialog_Proc.
+0x00A8F5B4,_cmd_buffer,?_cmd_buffer@@3PADA,TibSun init.cpp uses _cmd_buffer for TeamCreate and related identifiers. YR formats the narrow command names here.
+0x00A8F654,_cmd_text,?_cmd_text@@3PAGA,Team and taunt commands format their localized wide names and descriptions here with swprintf.
+0x00A8F788,TitlePageEndTime,?TitlePageEndTime@@3_KA,0x005312A0 stores AudioGetTime plus 5000 after showing the title image. Startup waits for that time.
+0x00A8F7A0,CampaignAudioTime,?CampaignAudioTime@@3_KA,Changing the highlighted campaign delays playback by 500 ms. Choose_Campaign reuses this deadline to wait up to 3000 ms for audio.
+0x00A8F7A8,CampaignHoverID,?CampaignHoverID@@3HA,Campaign_Choice_Dialog_Proc compares the hovered control ID with this value and sends highlight messages to the previous control.
+0x00A8F7AD,UseCampaignList,?UseCampaignList@@3EA,Campaign_Choice_Dialog_Proc populates the campaign list when set and hides the list and OK button otherwise.
+0x00A8F7B0,CampaignPressedButton,?CampaignPressedButton@@3PAUHWND__@@A,The campaign dialog saves the child HWND on WM_LBUTTONDOWN and compares it with the child under the cursor on WM_LBUTTONUP.
+0x00A8F7B8,CheatInputBuffer,?CheatInputBuffer@@3PADA,Cheat_Key_Process appends uppercase input to this 32-byte buffer and searches it for cheat strings.
 0x00A8F7D8,ShowCursorCoordinates,?ShowCursorCoordinates@@3_NA,CursorCheat toggles this flag and DisplayClass::Help_Text prints map coordinates when set.
 0x00A8F908,RECT_NONE,src/interpal.cpp::_RECT_NONE,Matched initializer _$E7 in src/interpal.cpp initializes it; src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x00A9F948,CELL_LEPTON_DIAG,src/intro.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/intro.cpp initializes it; 4 references in 4 matched functions agree
