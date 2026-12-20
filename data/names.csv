@@ -1542,6 +1542,24 @@ address,name,symbol,evidence
 0x008A3870,EMPulseClass::EMPulses,?EMPulses@EMPulseClass@@2V?$DynamicVectorClass@PAVEMPulseClass@@@@A,46 references across 3 translation units agree on this base; matched initializer _$E127 in src/empulse.cpp initializes it
 0x00ABCA40,LightSourceClass::PendingCells,?PendingCells@LightSourceClass@@0V?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@A,Matched initializer _$E167 in src/light.cpp initializes it; 46 references in 5 matched functions agree
 0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E107 in src/globals.cpp initializes it
+0x0089DF80,CampaignScoreRows,?CampaignScoreRows@@3PAPAUMPlayerScoreType@@A,CampaignScoreClass::Show copies the player score pointers here. The dialog reads names and scores through this array.
+0x0089DFC0,CampaignScoreNumber,?CampaignScoreNumber@@3HA,The campaign end screen formats this number with GUI:CampaignLabel. The caller supplies the campaign index plus one.
+0x0089DFD4,CampaignTotalTime,?CampaignTotalTime@@3HA,CampaignEndScoreClass::Show stores the elapsed time displayed by the final dialog after division by 60.
+0x0089DFE0,CampaignFinalScores,?CampaignFinalScores@@3PAPAUMPlayerScoreType@@A,CampaignEndScoreClass::Show copies and sorts the final score pointers with Score_Compare.
+0x0089E000,PlayerReadyFlags,?PlayerReadyFlags@@3PA_NA,Set_Flag and Get_Flag index eight readiness slots. The host checks all eight before advancing.
+0x0089E008,CampaignDifficulty,?CampaignDifficulty@@3HA,"The final dialog maps values 0 through 2 to easy, medium and brutal difficulty."
+0x0089E020,CampaignFinalScoreCount,?CampaignFinalScoreCount@@3HA,CampaignEndScoreClass::Show uses list.Count() as the copy and sort bound.
+0x0089E04C,AdvanceToNextMission,?AdvanceToNextMission@@3_NA,CampaignScoreClass::Show sets this result on receipt of command 0x31. MPCooperative::vt_entry_A8 reads and clears it.
+0x0089E050,CampaignScoreTime,?CampaignScoreTime@@3HA,MPCooperative::vt_entry_A8 passes Scen->ElapsedTimer.Value(). The score dialog divides it by 60 before formatting the time.
+0x0089E054,CampaignScoreCount,?CampaignScoreCount@@3HA,CampaignScoreClass::Show stores list.Count() and uses it as the bound when copying the scores.
+0x0089E058,CampaignReadyCount,?CampaignReadyCount@@3HA,CampaignScoreClass::Show resets this counter and increments it on command 0x23 before comparing it with Session.NumScores.
+0x0089E05C,LocalPlayerReady,?LocalPlayerReady@@3_NA,The continue button toggles the local player between TXT_READY and TXT_WAITING.
+0x0089E05D,HasNextMission,?HasNextMission@@3_NA,MPCooperative::vt_entry_A8 passes index < total. CampaignScoreClass::Show uses it to enable setup for the next map.
+0x0089E060,CampaignTitle,?CampaignTitle@@3PAGA,CampaignScoreClass::Show copies the campaign title from MPCooperative::vt_entry_A8 into this 32-element wide buffer.
+0x0089E0A0,DifficultyTimerPending,?DifficultyTimerPending@@3_NA,The difficulty slider sets this flag when starting timer 0. WM_TIMER clears it after killing the timer.
+0x0089E0A1,DifficultyUpdatePending,?DifficultyUpdatePending@@3_NA,Further slider changes while timer 0 is active set this flag to request another refresh.
+0x0089E0A2,DifficultyControlInitialized,?DifficultyControlInitialized@@3_NA,The first WM_HSCROLL for control 0x732 sets this flag. Later notifications update Options.CampDifficulty.
+0x0089E0A4,CampaignFinalTitle,?CampaignFinalTitle@@3PAGA,The final score dialog sends this wide title buffer to its label control.
 0x0089E0F0,CaptureManagerArray,?CaptureManagerArray@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E84 in src/capturemanager.cpp initializes it
 0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E102 in src/globals.cpp initializes it
 0x00ABDB68,ShorePieceOffsets,?ShorePieceOffsets@@3PAVCell@@A,Matched initializer _$E243 in src/map.cpp initializes it; 44 references in 2 matched functions agree
