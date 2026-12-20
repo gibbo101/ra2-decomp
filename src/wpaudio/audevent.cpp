@@ -119,13 +119,13 @@ int AudioEventsCount = 0;
 int AudioEventsPeak;
 AudioIDXData * AudioIDXData::Instance;
 static AudioCache * audioCache;
-static AudioDevice * audioDevice;
-static int initialized;
+static AudioDevice * audioDevice = NULL;
+static int initialized = 0;
 static int eventsOK = 0;
-static AudioMemoryPool * audioEventPool;
+static AudioMemoryPool * audioEventPool = NULL;
 static int frameStamp = 0;
-static unsigned bucketStamp;
-static int service_in;
+static unsigned bucketStamp = 0;
+static int service_in = 0;
 static int eventsOn = 1;
 static int audioStamp = AUDIO_INVALID_STAMP + 1;
 
