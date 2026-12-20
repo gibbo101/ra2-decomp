@@ -117,7 +117,6 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
         first_grouped = None
     plain = common_layout
     cursor = WRITABLE_START
-    align_plain = False
     for index, row in enumerate(rows):
         address, size = int(row["address"], 16), int(row["size"])
         library = row["library"].casefold()
@@ -129,14 +128,12 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
                 or read_retail(cursor, address - cursor) != bytes(address - cursor)):
             raise ValueError("invalid CRT writable block or alignment gap")
         member = row["member"].casefold()
-        if member == "wincrt0.obj" and root_order == "address":
-            align_plain = True
         if member == first_grouped:
             plain = False
         subsection = ".data" if plain else f".data${index:02x}"
         blocks[library][identity] = WritableBlock(
             member, identity[1], address, size, cursor, alignment, subsection,
-            align_plain=plain and (align_plain or (keep_manifest and member == "fpinit.obj")))
+            align_plain=plain and keep_manifest and member == "fpinit.obj")
         cursor = address + size
     if ((plain and first_grouped is not None) or not rows or int(rows[0]["address"], 16) != WRITABLE_START
             or cursor != WRITABLE_END or len(rows) > 256):
@@ -298,7 +295,8 @@ def stage_program_tail(layout, objects, imports, directory, rows, reference, *, 
 
 
 def archive_code_order(rows, labels, boundary):
-    """The first LIBCMT scan follows the program in .text. Only group the later runs."""
+    """Keep the first LIBCMT scan and the contiguous COMSUPP run in .text."""
+    comsupp_end = boundary
     previous = None
     last_section = {}
     previous_end = previous_library = label = None
@@ -313,6 +311,11 @@ def archive_code_order(rows, labels, boundary):
         if address < boundary:
             if library != "libcmt.lib":
                 raise ValueError("unexpected member before COMSUPP")
+            if labels is not None:
+                labels[address] = ".text"
+        elif library == "comsupp.lib" and address == comsupp_end:
+            # OLDNAMES before COMSUPP lets LINK supply the verified alignment gap.
+            comsupp_end += row["len"]
             if labels is not None:
                 labels[address] = ".text"
         elif labels is not None:
