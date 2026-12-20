@@ -969,6 +969,13 @@ address,name,symbol,evidence
 0x006241F0,Run_Dialog_Control,?Run_Dialog_Control@@YIHHP6GHPAUHWND__@@IIJ@ZPAVDialogControl@OwnerDraw@@@Z,Existing matching OwnerDraw implementation creates the requested dialog and returns its control result.
 0x00787010,Login_WOL,?Login_WOL@@YIHXZ,TibSun Login_WOL has the same server-list request and login dialog. The existing persona-dialog callback calls this start.
 0x00789500,StoreLogin,?StoreLogin@@YIHPBD0_NH@Z,TibSun StoreLogin takes the plaintext flag and locale. The matching implementation calls SetNick and SetNickLocale and is also called by the registration browser.
+0x00AC51FC,CurrentFrameCRC,?CurrentFrameCRC@@3IA,YRpp EventClass.h identifies this address. Compute_Game_CRC at 0x0064DAB0 accumulates the value sent in FrameInfo.CRC.
+0x00AC6658,ReconnectDialog,?ReconnectDialog@@3PAUHWND__@@A,Process_Reconnect_Dialog stores the window returned by WS_Create_Dialog for dialog 0xEA and uses it to update the player list.
+0x00B04468,ReconnectResult,?ReconnectResult@@3HA,Process_Reconnect_Dialog passes this address to SetWindowLongA for the dialog result and tests it for IDCANCEL.
+0x00B04470,WasMouseCaptured,?WasMouseCaptured@@3_NA,Process_Reconnect_Dialog saves MouseCursor->Is_Captured() here. Close_Reconnect_Dialog uses it to restore mouse capture.
+0x00B04474,LatestFramesCRC,?LatestFramesCRC@@3PAIA,YRpp EventClass.h identifies this 256-entry array. Queue_AI_Multiplayer and Queue_Playback save the computed CRC at Frame & 255.
+0x00B04894,WasTacticalActive,?WasTacticalActive@@3_NA,Process_Reconnect_Dialog saves TacticalActive here before clearing it. Close_Reconnect_Dialog restores it.
+0x00B04898,ReconnectDisplayedTime,?ReconnectDisplayedTime@@3HA,Process_Reconnect_Dialog compares the new time with this value before refreshing TXT_TIME_ALLOWED.
 0x00AFA278,SyncBarFrameSync,?SyncBarFrameSync@@3PAUFrameSyncStruct@@A,Independent 40-byte initializer 00646D20; operand 00646D21 is AFA280 with actual COFF addend 8.
 0x00B732F0,ProgramInstance,?ProgramInstance@@3PAUHINSTANCE__@@A,Independent 78-byte Get_Dialog_Resolution 00775B50; actual HINSTANCE load at 00775B51.
 0x0055F1E0,Multiplayer_Debug_Print,?Multiplayer_Debug_Print@@YIX_N@Z,Existing 1189-byte matched bool definition at 0055F1E0; native TibSun declares the same bool API.
@@ -1661,6 +1668,13 @@ address,name,symbol,evidence
 0x008B3E8C,GadgetClass::LastList,?LastList@GadgetClass@@1PAV1@A,7 references across 2 translation units agree on this base
 0x008B3E90,GadgetClass::Focused,?Focused@GadgetClass@@1PAV1@A,Set_Focus stores this at 0x004E19C6. Clear_Focus compares this with the slot at 0x004E19D0 and clears it on equality. Has_Focus reads the same slot at 0x004E19F0.
 0x008205D4,DSurface::AllowHWFill,?AllowHWFill@DSurface@@2_NA,7 references across 2 translation units agree on this base
+0x00B04874,ShowQueueTiming,?ShowQueueTiming@@3HA,Inferred. Generate_Process_Time_Event displays the processing ticks and frames in the mono window when this flag is set.
+0x00B04878,TournamentPingTimeout,?TournamentPingTimeout@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when either tournament ping limit is exceeded. Wait_For_Players then returns 9 instead of RC_CANCEL.
+0x00B04884,PingMissCount5,?PingMissCount5@@3HA,Inferred. Reconnect_Dialog_Proc increments this counter once per dialog after more than five timer ticks without a ping reply. Reset_Ping_Counters clears it.
+0x00B04888,PingMissCount10,?PingMissCount10@@3HA,Inferred. Reconnect_Dialog_Proc increments this counter once per dialog after more than ten timer ticks without a ping reply. Reset_Ping_Counters clears it.
+0x00B0488C,PingMissCounted5,?PingMissCounted5@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when it increments PingMissCount5 to prevent counting it again until reset.
+0x00B0488D,PingMissCounted10,?PingMissCounted10@@3EA,Inferred. Reconnect_Dialog_Proc sets this flag when it increments PingMissCount10 to prevent counting it again until reset.
+0x00B04890,ReconnectPingTicks,?ReconnectPingTicks@@3HA,Inferred. Reconnect_Dialog_Proc clears this counter on dialog initialization and increments it on each Internet ping timer tick.
 0x00B0487C,SentFrameSyncCount,?SentFrameSyncCount@@3HA,7 references across 2 translation units agree on this base
 0x00884D88,MillisecondTimer,?MillisecondTimer@@3VMillisecondTimerClass@@A,6 references across 2 translation units agree on this base; matched initializer _$E2 in src/_milsectmr.cpp initializes it
 0x0081C8EC,FindFileHandle,?FindFileHandle@@3PAXA,Its 4 initial bytes in src/cdfile.cpp equal the exe's here; 6 references in 3 matched functions agree
