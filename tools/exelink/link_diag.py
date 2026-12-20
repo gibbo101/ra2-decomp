@@ -41,6 +41,7 @@ Usage:
 """
 
 import argparse
+from bisect import bisect_left
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -195,18 +196,12 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
-# Data-only translation units sit between consecutive code inputs in the link list.
+# Only runs with multiple data inputs or missing immediate storage neighbours.
 # Paths are relative to src/, with the subdirectory where basenames repeat.
 DATA_RUNS = (
-    ("_isotile", "_keyboar", "_logic"),
     ("_milsectmr", "_mission", "_mixfile"),
     ("_script", "_source", "_surface", "_theater", "_timer"),
-    ("_winfix", "_wsproto", "_xmouse"),
-    ("_xmouse", "_zbuffer", "abstract"),
     ("gdlgsupp", "gdlglabels", "ra2_i", "getcd"),
-    ("int", "internet", "interpal"),
-    ("statbtn", "netports", "stats"),
-    ("txtlabel2", "screenconst", "uicmnds"),
     ("vqalib/task", "vqalib/vertag", "vqalib/timer"),
     ("isoasm", "fastmathdata", "asmdata/fastmathtab", "olsosdec"),
 )
@@ -253,6 +248,25 @@ def verified_data_object(path, slots, read_retail):
     return bool(seen) and seen == slots.keys()
 
 
+def data_gap(sections, ranges, positions):
+    """Require consecutive code neighbours in one section and agreement in all others."""
+    bounds = []
+    for section, rows in sections.items():
+        first = bisect_left(ranges, (min(rows)[0],))
+        last = first + len(rows)  # verified_data_object checks contiguity before insertion
+        if not first or last >= len(ranges):
+            return None
+        left, right = ranges[first - 1], ranges[last]
+        if (left[3] != section or right[3] != section
+                or left[2] not in positions or right[2] not in positions):
+            return None
+        bounds.append((positions[left[2]] + 1, positions[right[2]]))
+    for start, stop in bounds:
+        if start == stop and all(lo <= start <= hi for lo, hi in bounds):
+            return start
+    return None
+
+
 def insert_data_objects(objdir, ordered, code, placement, read_retail=None):
     """Insert complete runs only. Never change the order of code-bearing inputs."""
     owners = Counter(p.name for p in ordered)
@@ -260,25 +274,42 @@ def insert_data_objects(objdir, ordered, code, placement, read_retail=None):
     for section, va, size, name, kind, owner in placement["symbols"]:
         if size > 0 and kind not in ("string", "initialiser"):
             slots[owner][".bss" if kind == "bss" else section].append((va, va + size, name))
-    inserts = {}
-    moved = set()
-    ranges = sorted((lo, hi, owner) for owner, sections in slots.items()
-                    for rows in sections.values() for lo, hi, _ in rows)
+    ranges = sorted((lo, hi, owner, section) for owner, sections in slots.items()
+                    for section, rows in sections.items() for lo, hi, _ in rows)
     overlap = set()
     end, previous = 0, None
-    for lo, hi, owner in ranges:
+    for lo, hi, owner, _ in ranges:
         if lo < end:
             overlap.update((previous, owner))
         if hi > end:
             end, previous = hi, owner
-    for run in DATA_RUNS:
-        before, *middle, after = [objdir / "src" / (name + ".obj") for name in run]
-        if (before not in code or after not in code or before not in ordered or after not in ordered
-                or ordered.index(before) + 1 != ordered.index(after)
-                or any(p in code or p not in ordered or owners[p.name] != 1 or p.name in overlap
-                       for p in middle)):
+
+    runs = [[objdir / "src" / (name + ".obj") for name in run] for run in DATA_RUNS]
+    reserved = {p for run in runs for p in run[1:-1]}
+    positions = {p.name: i for i, p in enumerate(ordered)
+                 if p in code and owners[p.name] == 1 and p.name not in overlap}
+    candidates = defaultdict(list)
+    for path in ordered:
+        if (path in code or path in reserved or owners[path.name] != 1
+                or path.name in overlap or path.name not in slots):
             continue
-        if all(verified_data_object(p, slots[p.name], read_retail) for p in middle):
+        gap = data_gap(slots[path.name], ranges, positions)
+        if gap is not None:
+            candidates[ordered[gap]].append([path])
+
+    for before, *middle, after in runs:
+        if (before in code and after in code and before in ordered and after in ordered
+                and ordered.index(before) + 1 == ordered.index(after)):
+            candidates[after].append(middle)
+
+    inserts = {}
+    moved = set()
+    for after, choices in candidates.items():
+        if len(choices) != 1:
+            continue
+        middle, = choices
+        if all(p not in code and p in ordered and owners[p.name] == 1 and p.name not in overlap
+               and verified_data_object(p, slots[p.name], read_retail) for p in middle):
             inserts[after] = middle
             moved.update(middle)
     return [p for path in ordered if path not in moved for p in (*inserts.get(path, ()), path)]
