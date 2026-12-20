@@ -228,17 +228,17 @@ void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 namespace Game { extern bool bVideoBackBuffer; }
 extern int AudioAllowed;
-extern ShapeSet const * DAT_00B0BCF0;
-extern bool DAT_00B0BCF4;
+extern ShapeSet const * StartupMouseShapes;
+extern bool HasAllocatedMouseCursorShapes;
 
 static bool Bootstrap(void);
 static void Init_Mouse(void)
 {
-	DAT_00B0BCF0 = Load_Mouse_Shapes(DAT_00B0BCF4);
-	if (DAT_00B0BCF0 != NULL) {
+	StartupMouseShapes = Load_Mouse_Shapes(HasAllocatedMouseCursorShapes);
+	if (StartupMouseShapes != NULL) {
 		MouseCursor->Hide_Mouse();
 		Point2D point = Point2D(0, 0);
-		MouseCursor->Set_Cursor(point, DAT_00B0BCF0, 0);
+		MouseCursor->Set_Cursor(point, StartupMouseShapes, 0);
 	}
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Call_Back();
