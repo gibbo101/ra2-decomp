@@ -105,7 +105,11 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   through references from ordinary code and data. Follow those COFF relocations and
   add `/INCLUDE` only for functions still unreachable. For duplicate COMDATs, count only
   references shared by every copy. A weak default counts only if the copies agree and
-  no project or library definition overrides it. Other link modes keep the full list.
+  no project or library definition overrides it. Direct references to program import
+  jumps also retain them. A reference to the import slot alone does not. Keep the
+  later CRT jumps explicit to preserve archive extraction order.
+  Complete `/OPT:NOREF` links with the original SDK need no project directives,
+  even with `--keep-manifest`. The compact SDK still uses the full list for GUID order.
 
 The DirectX Foundations 6.1 SDK ships a single `LIB/DXGUID.LIB` member
 containing all 391 GUIDs in the 6,256-byte retail sequence at `0x007F7D20`.

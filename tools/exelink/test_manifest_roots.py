@@ -7,7 +7,7 @@ import unittest
 
 from coffgen import ObjectWriter, REL_REL32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_REMOVE
 from link_diag import manifest_includes
-from manifest_roots import manifest_roots
+from manifest_roots import project_references
 
 
 class ManifestRootTests(unittest.TestCase):
@@ -29,7 +29,8 @@ class ManifestRootTests(unittest.TestCase):
             code.add_code_comdat([name], 4, relocs=[(0, target, REL_REL32)])
         objects = [self.write("data.obj", data), self.write("code.obj", code)]
         rows = [{"symbol": name} for name in ("_entry", "_helper", "_a", "_b", "_missing")]
-        self.assertEqual(manifest_includes(objects, rows, libraries=[]), ['"/INCLUDE:_a"', '"/INCLUDE:_b"'])
+        refs = project_references(objects, set())
+        self.assertEqual(manifest_includes(objects, rows, references=refs), ['"/INCLUDE:_a"', '"/INCLUDE:_b"'])
         self.assertEqual(len(manifest_includes(objects, rows)), 4)
 
     def test_reference_must_survive_either_comdat_selection(self):
@@ -41,7 +42,8 @@ class ManifestRootTests(unittest.TestCase):
         two.add_code_comdat(["_both"], 4)
         objects = [self.write("a.obj", one), self.write("b.obj", two)]
         for order in (objects, objects[::-1]):
-            self.assertEqual(manifest_roots(order, {"_entry", "_both", "_one"}, set()), {"_one"})
+            refs = project_references(order, set())
+            self.assertEqual(refs.manifest_roots({"_entry", "_both", "_one"}), {"_one"})
 
     def test_weak_default_yields_to_project_and_library_definitions(self):
         obj = ObjectWriter()
@@ -50,16 +52,24 @@ class ManifestRootTests(unittest.TestCase):
         obj.add_code_comdat(["_default"], 4)
         paths = [self.write("weak.obj", obj)]
         names = {"_default"}
-        self.assertEqual(manifest_roots(paths, names, set()), set())
-        self.assertEqual(manifest_roots(paths, names, {"_weak"}), names)
+        self.assertEqual(project_references(paths, set()).manifest_roots(names), set())
+        self.assertEqual(project_references(paths, {"_weak"}).manifest_roots(names), names)
         strong = ObjectWriter()
         strong.add_code_comdat(["_weak"], 4)
         paths.append(self.write("strong.obj", strong))
-        self.assertEqual(manifest_roots(paths, names, set()), names)
+        self.assertEqual(project_references(paths, set()).manifest_roots(names), names)
 
     def test_removed_section_cannot_retain_a_function(self):
         obj = ObjectWriter()
         obj.add_code_comdat(["_target"], 4)
         obj.sections.append((".ignored", SCN_LNK_REMOVE | SCN_CNT_INITIALIZED_DATA, bytes(4), [], False,
                              [(0, "_target", REL_REL32)]))
-        self.assertEqual(manifest_roots([self.write("dead.obj", obj)], {"_target"}, set()), {"_target"})
+        refs = project_references([self.write("dead.obj", obj)], set())
+        self.assertEqual(refs.manifest_roots({"_target"}), {"_target"})
+
+    def test_only_direct_program_thunks_can_lose_their_roots(self):
+        obj = ObjectWriter()
+        obj.set_anchor(["_call", "__imp__slot", "_late", "_runtime"])
+        refs = project_references([self.write("imports.obj", obj)], set())
+        sections = {"_call": ".text", "_slot": ".text", "_late": ".text$01", "_unused": ".text"}
+        self.assertEqual(refs.direct_thunks(sections), {"_call"})

@@ -256,16 +256,19 @@ class LinkDiagTests(unittest.TestCase):
                   patch.object(link_diag, "stage_retail_data", return_value=[vqa]),
                   patch.object(link_diag, "project_rows", return_value=[]),
                   patch("native_crt_common.common_definitions", return_value=b"commons"),
+                  patch.object(link_diag, "manifest_includes") as includes,
                   patch("native_crt.stage") as crt):
-                args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--opt", "NOREF"])
+                flags = ["--retail-order", "--retail-imports", "--opt", "NOREF"]
+                args, = self.strict_rsp(out, flags)
                 self.assertIn(f'"{link_diag.wine_path(out / "slots.obj")}"', args)
                 link_diag.LINK_PREFIX.mkdir()
                 with patch.object(link_diag, "link_runtime", return_value={}) as select:
-                    stock, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--opt", "NOREF"])
+                    stock, = self.strict_rsp(out, [*flags, "--keep-manifest"])
                 select.assert_called_once()
                 self.assertEqual(stock[-19:-4], [f'"{link_diag.wine_path(out / name)}"' for name in
                                                  [*link_diag.IMPORT_LIBS, "binkw32.lib"]])
                 self.assertFalse(any("slots.obj" in arg or "thunks.lib" in arg for arg in stock))
+            includes.assert_not_called()
             crt.assert_not_called()
             self.assertEqual(args[-4:], [f'"{link_diag.wine_path(out / name)}"' for name in
                                          ("LIBCMT.LIB", "OLDNAMES.LIB", "COMSUPP.LIB", "LIBCPMT.LIB")])

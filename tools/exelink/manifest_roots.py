@@ -3,6 +3,7 @@
 
 import struct
 from collections import defaultdict
+from typing import NamedTuple
 
 from coff import CoffObject, REL_DIR32, REL_REL32, STORAGE_EXTERNAL
 from coffgen import (CLASS_WEAK_EXTERNAL, SCN_CNT_CODE, SCN_CNT_INITIALIZED_DATA,
@@ -13,8 +14,21 @@ from verify_vtable import IMAGE_WEAK_EXTERN_SEARCH_ALIAS, IMAGE_WEAK_EXTERN_SEAR
 SCN_MEM_DISCARDABLE = 0x02000000
 
 
-def manifest_roots(objects, wanted, library_symbols):
-    """Only omit a root when an ordinary input section already retains it."""
+class ProjectReferences(NamedTuple):
+    defined: set[str]
+    live: set[str]
+
+    def manifest_roots(self, wanted):
+        return (wanted & self.defined) - self.live
+
+    def direct_thunks(self, sections):
+        # An __imp_ reference keeps the slot, not the jump. Later CRT runs
+        # also depend on extraction order, even if a call retains the jump.
+        return {name for name, section in sections.items() if section == ".text" and name in self.live}
+
+
+def project_references(objects, library_symbols):
+    """Find project definitions and symbols reached from ordinary input sections."""
     defined = set()
     live = set()
     edges = {}
@@ -67,4 +81,4 @@ def manifest_roots(objects, wanted, library_symbols):
             if ref not in live:
                 live.add(ref)
                 pending.append(ref)
-    return (wanted & defined) - live
+    return ProjectReferences(defined, live)

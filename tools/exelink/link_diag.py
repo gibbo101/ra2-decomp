@@ -18,8 +18,9 @@ A strict link also compares every manifest function's linked address with the or
 the import libraries before the runtime. It also interleaves reconstructed assembly
 with its original neighbours when those functions share a grouped C++ section.
 --opt replaces the /OPT switches. --keep-manifest retains externally defined manifest
-functions. The complete REF/NOICF retail link with the original SDK omits /INCLUDE for
-functions already reachable from ordinary code and data. With --retail-order it also compares the data
+functions. Complete retail links with the original SDK need no project /INCLUDE
+under NOREF. Under REF/NOICF they omit project functions and program import jumps
+already reached from ordinary code and data. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
 --retail-order also places data-only objects between their original neighbours when their
@@ -409,15 +410,12 @@ def print_data_layout(data):
         print("header fields that differ: " + (", ".join(differ) or "none"))
 
 
-def manifest_includes(objects, rows, *, libraries=None):
+def manifest_includes(objects, rows, *, references=None):
     from coff import CoffObject, STORAGE_EXTERNAL
 
     wanted = {r["symbol"] for r in rows}
-    if libraries is not None:
-        from manifest_roots import manifest_roots
-
-        exports = set().union(*(archive_symbols(path) for path in libraries))
-        found = manifest_roots(objects, wanted, exports)
+    if references is not None:
+        found = references.manifest_roots(wanted)
     else:
         found = set()
         for path in objects:
@@ -512,7 +510,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         lines.extend(f'"/INCLUDE:{name}"' for name in native_bss.retained_atl_bss(objects, placement))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
     manifest_position = len(lines)
-    manifest_libraries = None
+    references = None
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
@@ -529,6 +527,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     natural = commons is not None and options == {"/OPT:NOREF"}
     sdk, direct_sdk = sdk_libraries(out, retail_order and (crt_layout is not None or natural), keep)
     runtime = TOOL_LIBS
+    natural_tail = have_tail and natural
     staged = []
     if retail_imports:
         import imports_native
@@ -549,7 +548,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     root_order = "address"
         group_tail = have_tail and crt_layout is not None
         plain_tail = have_tail and root_order in ("address", "natural")
-        natural_tail = have_tail and natural
         catalog = paths.ROOT / "data/library.csv" if retail_order and not plain_tail else None
         archive_sections = None
         if crt_layout is not None and not natural_tail:
@@ -590,6 +588,14 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             if root_order not in (None, "natural"):
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
                                                     plain_tail=plain_tail)
+                if plain_tail and root_order == "address" and direct_sdk and archives:
+                    from manifest_roots import project_references
+
+                    libraries = [*archives, *sdk, *staged_runtime]
+                    exports = set().union(*(archive_symbols(path) for path in libraries))
+                    references = project_references(objects, exports)
+                    direct = references.direct_thunks(archive_sections)
+                    roots = [name for name in roots if name not in direct]
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
@@ -598,14 +604,14 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
         if natural_tail or crt_layout is not None:
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
-        if plain_tail and root_order == "address" and direct_sdk:
-            manifest_libraries = [*archives, *sdk, *staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:
         bink = build_bink_lib(vc6, env, out)
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
-    if keep:
-        includes = manifest_includes(objects, project_rows(), libraries=manifest_libraries)
+    # NOREF already keeps project definitions. The compact SDK fallback
+    # still uses the explicit list to control GUID archive extraction.
+    if keep and not (natural_tail and direct_sdk):
+        includes = manifest_includes(objects, project_rows(), references=references)
         lines[manifest_position:manifest_position] = includes
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
