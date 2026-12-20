@@ -6862,7 +6862,7 @@ int ToRegionQuadrants[FACING_COUNT][2] = {
 
 // SYNTHETIC: GAMEMD 0x0057A9C0 SYMBOL
 // _$E240
-Cell ShorePieceOffsets[] = {
+Cell ShoreCursorAdjustments[] = {
 	Cell(0, -1),
 	Cell(0, -1),
 	Cell(0, -1),
@@ -7082,7 +7082,7 @@ bool MapClass::Place_Shore(CellClass * cellptr, int pass, int region_id, bool fl
 		Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::ShorePieces + index - 1];
 
 		Cell cellid = cellptr->Fetch_CellID();
-		Cell cursor = Map.Set_Cursor_Pos(cellid + ShorePieceOffsets[index - 1]);
+		Cell cursor = Map.Set_Cursor_Pos(cellid + ShoreCursorAdjustments[index - 1]);
 
 		bool result = true;
 		if (pass == 1) {
@@ -9577,7 +9577,7 @@ bool MapClass::Build_Reachable_Subzones(CellClass *cptr, int layer, DynamicVecto
                                         FootClass const *foot)
 {
 	static CellClass *_subzone_flood_stack[64];
-	static char _subzone_flood_visited[8][8];
+	static char _subzone_flood_visited[8][8] = {0};
 	int dim = 1 << (layer + 1);
 	int facing;
 	DynamicVectorClass<unsigned short> list;

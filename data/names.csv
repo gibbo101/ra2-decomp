@@ -1544,7 +1544,7 @@ address,name,symbol,evidence
 0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E107 in src/globals.cpp initializes it
 0x0089E0F0,CaptureManagerArray,?CaptureManagerArray@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E84 in src/capturemanager.cpp initializes it
 0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E102 in src/globals.cpp initializes it
-0x00ABDB68,ShorePieceOffsets,?ShorePieceOffsets@@3PAVCell@@A,Matched initializer _$E243 in src/map.cpp initializes it; 44 references in 2 matched functions agree
+0x00ABDB68,ShoreCursorAdjustments,?ShoreCursorAdjustments@@3PAVCell@@A,Inferred from MapClass::Place_Shore at 0x0057ACF0 adding the selected shore piece offset to the cell passed to Set_Cursor_Pos. The initializer at 0x0057A9C0 fills the array.
 0x00B0E658,Actions,?Actions@@3V?$DynamicVectorClass@PAVTActionClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E164 in src/taction.cpp initializes it
 0x00B0F1A0,Events,?Events@@3V?$DynamicVectorClass@PAVTEventClass@@@@A,44 references across 3 translation units agree on this base; matched initializer _$E77 in src/tevent.cpp initializes it
 0x008B3DC0,Feet,?Feet@@3V?$DynamicVectorClass@PAVFootClass@@@@A,42 references across 4 translation units agree on this base; matched initializer _$E186 in src/foot.cpp initializes it
