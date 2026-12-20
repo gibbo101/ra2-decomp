@@ -70,10 +70,10 @@ const double WaveSpeedScale = 0.0125;
 
 // SYNTHETIC: GAMEMD 0x0053CA30 SYMBOL
 // _$E127
-double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
+double WaveFrontSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 // SYNTHETIC: GAMEMD 0x0053CA50 SYMBOL
 // _$E130
-double WavePhaseSpeed = WaveSpeed;
+double WavePhaseSpeed = WaveFrontSpeed;
 
 // SYNTHETIC: GAMEMD 0x0053CA70 SYMBOL
 // _$E136
@@ -322,11 +322,11 @@ void IonBlastClass::One_Time(void)
 			}
 		}
 
-		if (256.0 - WaveSpeed > max_dist) {
-			max_dist += WaveSpeed;
+		if (256.0 - WaveFrontSpeed > max_dist) {
+			max_dist += WaveFrontSpeed;
 		}
 
-		min_dist = WaveSpeed * 1.2 + min_dist;
+		min_dist = WaveFrontSpeed * 1.2 + min_dist;
 
 		if (min_dist > max_dist) {
 			min_dist = max_dist;
