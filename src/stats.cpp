@@ -102,7 +102,7 @@ void Queue_Pop(void)
 
 extern struct INetUtil * g_pNetUtil;
 extern char g_GameServerHost[];
-extern int g_GameServerPort;
+extern int g_GameHostServicePort;
 
 // FUNCTION: GAMEMD 0x006C6DE0
 void Queue_Send(void)
@@ -122,7 +122,7 @@ void Queue_Send(void)
 	if (g_pNetUtil == NULL) {
 		return;
 	}
-	g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameServerPort, (unsigned char *)entry.Data, entry.Size);
+	g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameHostServicePort, (unsigned char *)entry.Data, entry.Size);
 	entry.Kind++;
 	Queue.replace(entry, 0);
 }
@@ -572,7 +572,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		if (wdt) {
 			g_pNetUtil->RequestGameresSend(DAT_00B77CE8, g_GamePort2, (unsigned char*)packet, packet_size);
 		} else {
-			g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameServerPort, (unsigned char*)packet, packet_size);
+			g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameHostServicePort, (unsigned char*)packet, packet_size);
 		}
 	}
 

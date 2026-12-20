@@ -154,7 +154,7 @@ Dictionary<Wstring, Ladder> g_BattleClansLadderDict HASH_ARG;
 
 // FUNCTION: GAMEMD 0x0077BC10
 // FUNCTION: GAMEMD 0x0077BCB0
-Dictionary<Wstring, Ladder> g_WDTLadderDict HASH_ARG;
+Dictionary<Wstring, Ladder> g_WOLWDTPlayerLadderInfo HASH_ARG;
 
 // FUNCTION: GAMEMD 0x0077BDE0
 // FUNCTION: GAMEMD 0x0077BE80
@@ -182,7 +182,7 @@ ArrayList<Wstring> g_PendingLocaleRequestQueue;
 
 // FUNCTION: GAMEMD 0x0077C5E0
 // FUNCTION: GAMEMD 0x0077C600
-ArrayList<Wstring> g_WDT_NodWinMatchSoundList;
+ArrayList<Wstring> g_WDT_NodGameWinAudioClips;
 
 // FUNCTION: GAMEMD 0x0077C640
 // FUNCTION: GAMEMD 0x0077C660
@@ -1530,7 +1530,7 @@ void Reset_WOL_Globals(void)
 	g_LastChannelLocaleRequestTime = 0;
 	g_LastWDTUserTeamRequestTime = 0;
 	g_BattleClansLadderDict.clear();
-	g_WDTLadderDict.clear();
+	g_WOLWDTPlayerLadderInfo.clear();
 	DAT_00B76608.clear();
 	g_BuddyList.clear();
 	g_BuddyRefreshNames.clear();
@@ -1539,7 +1539,7 @@ void Reset_WOL_Globals(void)
 		int sku = 0x2300;
 		g_InstalledLadderSKU = sku;
 		g_WOnlineLadderSKU = sku;
-		g_ActiveLadder = &g_WDTLadderDict;
+		g_ActiveLadder = &g_WOLWDTPlayerLadderInfo;
 	} else {
 		int sku = g_GameSKU;
 		g_InstalledLadderSKU = sku;
@@ -3487,8 +3487,8 @@ public:
 				g_BattleClansLadderDict.clear();
 			}
 		} else if (list->sku == 0x2300) {
-			if (g_WDTLadderDict.getEntries() > 2000) {
-				g_WDTLadderDict.clear();
+			if (g_WOLWDTPlayerLadderInfo.getEntries() > 2000) {
+				g_WOLWDTPlayerLadderInfo.clear();
 			}
 		} else {
 			if (g_GeneralLadderDict.getEntries() > 2000) {
@@ -3546,8 +3546,8 @@ public:
 				g_BattleClansLadderDict.remove(ladder_name);
 				g_BattleClansLadderDict.add(ladder_name, *temp);
 			} else if (list->sku == 0x2300) {
-				g_WDTLadderDict.remove(ladder_name);
-				g_WDTLadderDict.add(ladder_name, *temp);
+				g_WOLWDTPlayerLadderInfo.remove(ladder_name);
+				g_WOLWDTPlayerLadderInfo.add(ladder_name, *temp);
 			} else {
 				g_GeneralLadderDict.remove(ladder_name);
 				g_GeneralLadderDict.add(ladder_name, *temp);
@@ -3761,7 +3761,7 @@ public:
 };
 
 class CDownloadEventSink;
-ATL::CComObject<CDownloadEventSink> * g_pDownloadSink;
+ATL::CComObject<CDownloadEventSink> * g_WOLDownloadEventReceiver;
 
 class CDownloadEventSink : public ATL::CComObjectRoot, public WOL::IDownloadEvent
 {
@@ -3780,7 +3780,7 @@ public:
 };
 
 extern char g_GameServerHost[];
-int g_GameServerPort;
+int g_GameHostServicePort;
 char DAT_00B77CE8[128];
 int g_GamePort2;
 char DAT_00B73E44[64][128];
@@ -3940,7 +3940,7 @@ public:
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
-					g_GameServerPort = atol(port);
+					g_GameHostServicePort = atol(port);
 				}
 				DAT_00B77CE8[0] = 0;
 				g_GamePort2 = 0;
@@ -6211,8 +6211,8 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 	}
 	CoCreateInstance(CLSID_Download, NULL, CLSCTX_INPROC_SERVER, IID_IDownload, (void **)&g_pDownload);
 	if (g_pDownload != NULL) {
-		ATL::CComObject<CDownloadEventSink>::CreateInstance(&g_pDownloadSink);
-		result = AtlAdvise(g_pDownload, g_pDownloadSink->GetUnknown(), IID_IDownloadEvent, &g_dwDownloadAdvise);
+		ATL::CComObject<CDownloadEventSink>::CreateInstance(&g_WOLDownloadEventReceiver);
+		result = AtlAdvise(g_pDownload, g_WOLDownloadEventReceiver->GetUnknown(), IID_IDownloadEvent, &g_dwDownloadAdvise);
 	}
 	if (g_pDownload == NULL || result != S_OK) {
 		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23FC), 0, (bool (*)(void))NULL, 0);
@@ -7041,7 +7041,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 			if (Session.House == 0) {
 				Play_WDT_Sound(g_WDT_GDIVictoryVoiceLines);
 			} else if (Session.House == 1) {
-				Play_WDT_Sound(g_WDT_NodWinMatchSoundList);
+				Play_WDT_Sound(g_WDT_NodGameWinAudioClips);
 			}
 		} else if (Session.House == 0) {
 			Play_WDT_Sound(g_WDT_GDILostMatchSoundNames);
@@ -13243,7 +13243,7 @@ void Init_WDT_Sounds(void)
 	_sound_names[14].set("00-W031.V00");
 	_sound_names[15].set("00-W029.V00");
 
-	g_WDT_NodWinMatchSoundList.clear();
+	g_WDT_NodGameWinAudioClips.clear();
 	g_WDT_GDIVictoryVoiceLines.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
 	g_WDT_GDILostMatchSoundNames.clear();
@@ -13252,9 +13252,9 @@ void Init_WDT_Sounds(void)
 	g_WDTNodLoseTerritoryAudioFiles.clear();
 	g_WDT_GDITerritoryLoseSounds.clear();
 
-	g_WDT_NodWinMatchSoundList.addHead(_sound_names[0]);
-	g_WDT_NodWinMatchSoundList.addHead(_sound_names[1]);
-	g_WDT_NodWinMatchSoundList.addHead(_sound_names[2]);
+	g_WDT_NodGameWinAudioClips.addHead(_sound_names[0]);
+	g_WDT_NodGameWinAudioClips.addHead(_sound_names[1]);
+	g_WDT_NodGameWinAudioClips.addHead(_sound_names[2]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[3]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[4]);
 	g_WDT_NodLoseEmphasisSounds.addHead(_sound_names[5]);
@@ -13278,7 +13278,7 @@ void Init_WDT_Sounds(void)
 // FUNCTION: GAMEMD 0x00798140
 void Deinit_WDT_Sounds(void)
 {
-	g_WDT_NodWinMatchSoundList.clear();
+	g_WDT_NodGameWinAudioClips.clear();
 	g_WDT_GDIVictoryVoiceLines.clear();
 	g_WDT_NodLoseEmphasisSounds.clear();
 	g_WDT_GDILostMatchSoundNames.clear();
