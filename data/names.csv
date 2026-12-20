@@ -774,6 +774,8 @@ address,name,symbol,evidence
 0x0053E770,Peek_Windows_Message,,"same function as Red Alert 2 1.006 0x00522ED0 (inferred: referenced by matched src/msgloop.cpp (7 reference), which RedAlert2 rebuilds byte for byte"
 0x0053E730,Get_Windows_Message,,"same function as Red Alert 2 1.006 0x00522E90 (inferred: referenced by matched src/msgloop.cpp (4 reference), which RedAlert2 rebuilds byte for byte"
 0x006578F0,RadarClass::Update_Transmission,,"same function as Red Alert 2 1.006 0x00633C40 (compiled from src/radar.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
+0x00B04978,RadarStatics::BriefingButton,?BriefingButton@RadarStatics@@2VShapeButtonClass@@A,RadarClass::Init_IO at 0x00653010 assigns ID 242 and the briefing button rectangle and shape
+0x00B04910,RadarStatics::OptionsButton,?OptionsButton@RadarStatics@@2VShapeButtonClass@@A,RadarClass::Init_IO at 0x00653010 assigns ID 243 and the options button rectangle and shape
 0x00B048F9,IsBriefingButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6369 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048E0,BriefingButtonShape,,"same global as Red Alert 2 1.006 0x00AB6350 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048F8,IsOptionsButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6368 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
@@ -1742,6 +1744,9 @@ address,name,symbol,evidence
 0x008316D4,IsRandomMap,?IsRandomMap@@3_NA,4 references across 2 translation units agree on this base
 0x00B46254,SineTable,?SineTable@@3PAFA,4 references across 2 translation units agree on this base
 0x0087F6C8,FileSystem_MOUSE_PAL,?FileSystem_MOUSE_PAL@@3PAVConvertClass@@A,4 references across 2 translation units agree on this base
+0x00B04D48,RadarEventCells,?RadarEventCells@@3PAVCell@@A,Remember_Radar_Event_Cell at 0x00660B80 stores each cell in an eight-entry ring cleared by 0x00660C50
+0x00B04D88,RadarEventWriteIndex,?RadarEventWriteIndex@@3HA,0x00660B80 advances this index modulo eight before storing the latest cell and 0x00660BB0 reads it back
+0x00B04DD8,RadarEventRecallCursor,?RadarEventRecallCursor@@3HA,0x00660BB0 starts recall at the latest cell and 0x00660BE0 walks backward through the ring with this cursor
 0x00B04D78,LastRadarEventCell,?LastRadarEventCell@@3VCell@@A,Matched initializer _$E116 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
 0x008421A8,SubtitleVariables,?SubtitleVariables@@3PAUSubtitleVariable@@A,Src/subtitle2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x00B78824,??A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z@4PAU23@A,4 references across 2 translation units agree on this base
