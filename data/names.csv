@@ -671,6 +671,7 @@ address,name,symbol,evidence
 0x008A03FC,DisplayClass::PlacementShapes,?PlacementShapes@DisplayClass@@0PBXB,Matched DisplayClass::One_Time 0x004A8850 stores PLACE.SHP here. Draw_Placement_Cursor draws its placement frames.
 0x0081CC70,CellClass::Wall_Update::_offsets,_?_offsets@?1??Wall_Update@CellClass@@QAEX_N@Z@4PAW4FacingType@@A,All five facing entries match the table addressed by both loops in CellClass::Wall_Update at 0x00480630
 0x0089ED18,QPEncodedOutputBuffer,?QPEncodedOutputBuffer@@3PADA,Inferred from Quoted_Printable_Encode at 0x0049B490 which writes the escaped bytes and returns this buffer.
+0x0089F5D8,CampaignIniBuffer,?CampaignIniBuffer@@3PADA,Inferred. The co-op campaign reader reuses this 128-byte buffer when reading the campaign name or load screen or AI difficulty.
 0x0089F118,QPDecodedOutputBuffer,?QPDecodedOutputBuffer@@3PADA,Inferred from the decoder at 0x0049B540 which writes and returns this buffer. Campaign name and map decoding reuse it.
 0x0089F688,AdjacentCell,?AdjacentCell@@3QBVCell@@B,YRpp Unsorted.h AdjacentCell array; TibSun coord.cpp supplies the eight Cell offsets indexed in CellClass::Wall_Update at 0x00480630
 0x0081CC20,CellClass::Recalc_Attributes::_facings,_?_facings@?FK@??Recalc_Attributes@CellClass@@QAEXH@Z@4PAW4FacingType@@A,Recalc_Attributes indexes this four-entry tunnel-facing table at 0x0047D935. Its dwords 2/4/6/0 match FACING_E/S/W/N in the object and executable.
