@@ -1132,13 +1132,13 @@ address,name,symbol,evidence
 0x00A8F7F0,_pModule,?_pModule@ATL@@3PAVCComModule@1@A,"ATL 3.0 CComModule::Init stores this into _pModule; inlined in Startup_Chat 0x00785370"
 0x00825CD0,GUID_ATLVer30,?GUID_ATLVer30@ATL@@3U_GUID@@A,"ATL 3.0 CComModule::Init stores &GUID_ATLVer30 into pguidVer; inlined in Startup_Chat 0x00785370"
 0x00B778F8,g_pChatSink,,"TibSun wonline.cpp Startup_Chat: CComObject<CChatEventSink>::CreateInstance(&g_pChatSink), matched at 0x00785370"
-0x00B736EC,g_pNetUtilSink,,"TibSun wonline.cpp Startup_Chat: CComObject<CNetUtilEventSink>::CreateInstance(&g_pNetUtilSink), matched at 0x00785370"
+0x00B736EC,g_NetUtilityAdviseSink,?g_NetUtilityAdviseSink@@3PAV?$CComObject@VCNetUtilEventSink@@@ATL@@A,"Inferred YR name. TibSun wonline.cpp Startup_Chat: CComObject<CNetUtilEventSink>::CreateInstance(&g_pNetUtilSink), matched at 0x00785370"
 0x00B75F68,g_pDownloadSink,,"TibSun wonline.cpp Startup_Chat: CComObject<CDownloadEventSink>::CreateInstance(&g_pDownloadSink), matched at 0x00785370"
 0x00B77E54,g_dwChatAdvise,,"TibSun wonline.cpp Startup_Chat: AtlAdvise(g_pChat, ..., IID_IChatEvent, &g_dwChatAdvise), matched at 0x00785370"
 0x00B77E58,g_dwNetUtilAdvise,,"TibSun wonline.cpp Startup_Chat: AtlAdvise(g_pNetUtil, ..., IID_INetUtilEvent, &g_dwNetUtilAdvise), matched at 0x00785370"
 0x00B77E5C,g_dwDownloadAdvise,,"TibSun wonline.cpp Startup_Chat: AtlAdvise(g_pDownload, ..., IID_IDownloadEvent, &g_dwDownloadAdvise), matched at 0x00785370"
 0x00B77900,g_UserList,,Player_Name_To_Index loop = TibSun L444; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear; WOL_Wait_Callback (L1343 vs TibSun L1087) ping loop; Handle_User_Leave; static-init order (4th list)
-0x00B73684,g_WaitEventHandles,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset; Request_WDT_Cycle WaitForMultipleObjects/ResetEvent = TibSun L10321+; RA2 has 18 events vs TibSun's 16
+0x00B73684,g_WOLServiceEvents,?g_WOLServiceEvents@@3PAPAXA,Inferred YR name. Previously labeled g_WaitEventHandles. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset; Request_WDT_Cycle WaitForMultipleObjects/ResetEvent = TibSun L10321+; RA2 has 18 events vs TibSun's 16
 0x00B76B10,g_CurrentChannel,,WOL_Wait_Callback (L1343 vs TibSun L1087) (name[0]/type/PumpGameopts) = TibSun L1248; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset; Handle_User_Leave strcpy name + memset = TibSun L4725/4741
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
 0x00B76AE0,g_GameChannelCache,?g_GameChannelCache@@3V?$ArrayList@UChannel@@@@A,"Inferred name. OnChannelList caches game channels separately from g_UserChannels and updates latency by name. TibSun calls the equivalent list g_GameChannelList. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
@@ -1159,7 +1159,7 @@ address,name,symbol,evidence
 0x00B73E1C,g_Lobbies,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) TXT_LOB_1.. loads = TibSun L1377; Handle_User_Leave lobby-name printf = TibSun L4731
 0x00B77DC8,g_ActiveWaitFlags,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; Close_Wait_Window logic '&= ~mask; if (==0) close' (Close_Wonline_Wait) = TibSun L9512; Show_Wait_Window
 0x00B7778C,g_LoginPassword,,"Login_WOL 0x00787010 StoreLogin(DAT_00B73E40, DAT_00B7778C, DAT_0084A238, locale) = TS Login dialog 5954 StoreLogin(g_NickName, g_LoginPassword, g_PlaintextPassword, ...); login dlg proc FUN_00799EA0 sets it from GetNick pass (TS 5945 compares pass to g_LoginPassword); DAT_ also referenced in src/webbrowser.cpp"
-0x00B77A90,g_LadderServerPort,,OnServerList 'LAD' branch X = atol(port) = TS 2793; second arg of RequestLadderList in FUN_00799D30 = TS 3376
+0x00B77A90,g_RankPort,?g_RankPort@@3HA,Inferred YR name. Previously labeled g_LadderServerPort. OnServerList 'LAD' branch X = atol(port) = TS 2793; second arg of RequestLadderList in FUN_00799D30 = TS 3376
 0x00B73E10,g_UserChannels,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st clear; static-init order (1st ArrayList<Channel>)
 0x00B76468,g_CurrentServerIndex,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after RA2 match-state block; confirmed: OnServerList = 0 / = chat_server_index = TibSun L2727/2752, FUN_00797640 (Request_WDT_Server_List) = 0 = TibSun L10260"
 0x00B76530,g_UserLocales,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear after locale queue; static-init order after g_WDTTeamLookupQueue
@@ -1197,7 +1197,7 @@ address,name,symbol,evidence
 0x00B7617C,g_LastChannelLocaleRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) locale-queue throttle = TibSun L1175-1225; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
 0x00B76180,g_LastWDTUserTeamRequestTime,,WOL_Wait_Callback (L1343 vs TibSun L1087) team-queue throttle = TibSun L1127-1170; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291)
 0x00B73BD8,g_WDT_NodWinMatchSoundList,?g_WDT_NodWinMatchSoundList@@3V?$ArrayList@VWstring@@@@A,"Inferred name. Join_WOL_Lobby selects this sound list for a local match win with Session.House == 1. TibSun calls it g_WDT_NodWinEmphasisSounds. Init_WDT_Sounds: 1st clear, takes _sound_names[0..2] = TibSun L10523/10533; Deinit 1st; static-init order 1st of 8"
-0x00B736F8,g_WDT_GDIWinMatchSoundList,?g_WDT_GDIWinMatchSoundList@@3V?$ArrayList@VWstring@@@@A,"Inferred name. Join_WOL_Lobby selects this sound list for a local match win with Session.House == 0. TibSun calls it g_WDT_GDIWinEmphasisSounds. Init_WDT_Sounds 2nd clear, names[6..8]; Deinit 2nd; static-init 2nd"
+0x00B736F8,g_WDT_GDIVictoryVoiceLines,?g_WDT_GDIVictoryVoiceLines@@3V?$ArrayList@VWstring@@@@A,Inferred YR name. Join_WOL_Lobby selects this list for a local match win with Session.House == 0. TibSun calls it g_WDT_GDIWinEmphasisSounds. Init_WDT_Sounds adds entries 6 through 8.
 0x00B76B00,g_WDT_NodLoseEmphasisSounds,,"Init_WDT_Sounds 3rd clear, names[3..5]; Deinit 3rd; static-init 3rd"
 0x00B76510,g_WDT_GDILoseEmphasisSounds,,"Init_WDT_Sounds 4th clear, names[9..11]; Deinit 4th; static-init 4th"
 0x00B77E50,g_LanguageCode,,Get_WDT_State_Silent 0x00786270 'X = value & 0xFF' = TS 4904 g_LanguageCode = value & 0xFF; Initialize_Wonline (Login_WOL head) same; FUN_00786EF0 ban-URL '_%d' arg = TS 5047 langcode; NewLogin consent URL = TS 5661; FUN_00797640 (Request_WDT_Server_List) RequestServerList(X | sku) = TS 10266
@@ -1217,28 +1217,28 @@ address,name,symbol,evidence
 0x00B77784,g_ShowAllChannels,,Read/Write 'ShowAll' = TibSun L737/751
 0x00B73AE8,g_WDT_NodTerritoryWinSounds,,"Init_WDT_Sounds 5th clear, names[12]; static-init 5th"
 0x00B77820,g_WDT_GDITerritoryWinSounds,,"Init_WDT_Sounds 6th clear, names[14]; static-init 6th"
-0x00B73708,g_WDT_NodTerritoryLoseSounds,,"Init_WDT_Sounds 7th clear, names[13]; static-init 7th"
+0x00B73708,g_WDTNodLoseTerritoryAudioFiles,?g_WDTNodLoseTerritoryAudioFiles@@3V?$ArrayList@VWstring@@@@A,"Inferred YR name. Previously labeled g_WDT_NodTerritoryLoseSounds. Init_WDT_Sounds 7th clear, names[13]; static-init 7th"
 0x00B76188,g_WDT_GDITerritoryLoseSounds,,"Init_WDT_Sounds 8th clear, names[15]; static-init 8th"
 0x00B77E10,g_WDTSoundsInited,,"Init_WDT_Sounds guard + '= 1' at end, Deinit '= 0' = TibSun L10409/10471/10488"
 0x00B77DF0,g_OnNewNickResult,,NewLogin after RequestNewNick + wait: 'if (X >= 0) done' = TS 5635 FAILED(g_OnNewNickResult); OnNewNick sets it (TS 2442)
 0x00B77DF4,g_AgeCheckResult,,NewLogin 'if (X == 0x80040100) TXT_REQUIRED_FIELD' = TS 5649 g_AgeCheckResult == NETUTIL_E_INVALIDFIELD; OnAgeCheck sets it (TS 2474). Type int vs HRESULT(long)
 0x00B73AD4,DAT_00B73AD4,?DAT_00B73AD4@@3PAEA,Inferred extent between the aligned DisplayClan flag and g_MessageOfTheDay. No known references.
-0x00B73AE0,g_MessageOfTheDay,,OnConnection success: if (DAT_0084A1B8 /*g_ShowMOTD*/) DAT_00B73AE0 = motd (src 11353-11354) = ts 3063-3064 g_MessageOfTheDay = strdup(motd); type differs (Wstring vs char*)
+0x00B73AE0,g_WOnlineMessageOfTheDay,?g_WOnlineMessageOfTheDay@@3VWstring@@A,Inferred YR name. OnConnection success: if (DAT_0084A1B8 /*g_ShowMOTD*/) DAT_00B73AE0 = motd (src 11353-11354) = ts 3063-3064 g_MessageOfTheDay = strdup(motd); type differs (Wstring vs char*)
 0x00B7792C,SnmpExtensionInitPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionInit"") L6993; same Westwood routine as Renegade/Generals"
 0x00B76678,SnmpExtensionQueryPtr,,"Find_Local_Address GetProcAddress(mib_ii_dll,""SnmpExtensionQuery"") L6994; same Westwood routine as Renegade/Generals"
 0x00B77E2C,g_RecievingPreview,,Handle_Preview_Download L7390-7392 set true/false around Receive_Random_Map_Preview() = TibSun L9861-9863 g_RecievingPreview
 0x0084A1B8,g_ShowMOTD,?g_ShowMOTD@@3DA,Reset_WOL_Globals sets the flag at operand 0x007804F9. OnConnection tests it at 0x007A5559 before displaying the message of the day.
-0x00B736CC,WDT_TERRITORY_LOBBY_INDEXES,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset(-1) right after the g_Lobbies loads = TibSun L1384
+0x00B736CC,WDT_LOBBY_IDS,?WDT_LOBBY_IDS@@3PAHA,Inferred YR name. Previously labeled WDT_TERRITORY_LOBBY_INDEXES. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset(-1) right after the g_Lobbies loads = TibSun L1384
 0x00B76E38,g_LadderPos,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= 1' = TibSun L1412 (only reset-to-1 in the block); OnLadderList
 0x00B77E00,g_RuleCRC,,GetINIHash 1st operand = TibSun L920; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_Rule_Unique_ID()' = TibSun L1428
 0x00B77E04,g_ArtCRC,,GetINIHash 3rd operand; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_Art_Unique_ID()' = TibSun L1430
 0x00B77E08,g_AICRC,,GetINIHash 2nd operand; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '= Get_AI_Unique_ID()' = TibSun L1431
 0x00B779C8,g_InstalledLadderSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 'X = sku' first store in both branches = TibSun L1328/1334
-0x00B736F0,g_SelectedLadderSKU,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) second store in both branches = TibSun L1329/1335
+0x00B736F0,g_WOnlineLadderSKU,?g_WOnlineLadderSKU@@3HA,Inferred YR name. Previously labeled g_SelectedLadderSKU. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) second store in both branches = TibSun L1329/1335
 0x00B77DE8,g_LastIgnoredStatus,,"OnNetStatus FUN_007AA6D0: 'if (DAT_00B77DC0) { SetEvent(handles[9]); X = result; }' = TS 4146-4148 (g_IgnoreNetStatus, EV_NETIGNORE=9, g_LastIgnoredStatus = status); FUN_00797640 switches on X after event 9 (cf. TS 650)"
 0x00B77EA8,prev_stat,,"OnProgressUpdate: 'if (time(NULL) - X != 0) { ...; X = time(NULL); }' = TS 2565-2567 prev_stat; a function-local static in TibSun, not a global"
 0x00B77EA4,icons_loaded,,OnConnection gametype-icon block guarded and set (src 11331/11351 = ts 3036/3059); a function-local static in TibSun
-0x00B75E50,_tername,,"Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
+0x00B75E50,g_TerritoryName,?g_TerritoryName@@3PAGA,"Inferred YR name. Pick_Lobby: 'X = _wcsdup(wide_name)' after ini.Get_String(buf,""Name"",""A territory"",...) = TS 5371-5372 '_tername = strdup(name)'; a function-local static in TibSun, not a global"
 0x0084A1C0,g_ListIconHeight,?g_ListIconHeight@@3HA,OnConnection reads the initial icon height of 14 at operand 0x007A54F8 for GetGametypeInfo. The same field is at 0x007FD304 in base RA2.
 0x007EEF48,ColorNoJoin,?ColorNoJoin@@3KB,0x007818D3 and 0x007818E2 in the WOL channel list use the gray color immediately after ColorMe. TibSun wonline.cpp uses ColorNoJoin in both paths.
 0x00B77A8C,g_Col_ChanName,,"FUN_00781480 (game-list part of Draw_Channel_List): text cell ""name n/m"" with ColorSystem/ColorNoJoin when full (src 2023) = ts 1652 MAKEWPARAM(g_Col_ChanName,...); cell order name/icon/private/ping matches ts 1652-1685"
@@ -6689,7 +6689,7 @@ address,name,symbol,evidence
 0x00AC4C68,PlanningMouseDown,?PlanningMouseDown@@3VPoint2D@@A,meastes' RA2 1.006 tree names its twin 0x00A76728 PlanningMouseDown; 3 twin function pairs reference the two at the same operand (YR 0x00637070~RA2 0x00613E10 1.0; YR 0x0063AAC0~RA2 0x00617860 1.0; YR 0x0063AB00~RA2 0x006178A0 1.0)
 0x00AC50FC,SavedUnitCounts,?SavedUnitCounts@@3PAHA,meastes' RA2 1.006 tree names its twin 0x00A76B74 SavedUnitCounts; 2 twin function pairs reference the two at the same operand (YR 0x006475F0~RA2 0x00623B00 0.989; YR 0x0064BDD0~RA2 0x006282D0 1.0)
 0x00B0FE68,TypeSelectKeyTime,?TypeSelectKeyTime@@3IA,meastes' RA2 1.006 tree names its twin 0x00AC1340 TypeSelectKeyTime; 2 twin function pairs reference the two at the same operand (YR 0x00732CA0~RA2 0x006F7650 1.0; YR 0x00732CC0~RA2 0x006F7670 1.0)
-0x00B736F4,g_MatchPingsReceived,?g_MatchPingsReceived@@3HA,meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
+0x00B736F4,g_OnlineMatchPingCount,?g_OnlineMatchPingCount@@3HA,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
 0x00B73714,g_MatchStartText,?g_MatchStartText@@3PADA,meastes' RA2 1.006 tree names its twin 0x00B2658C g_MatchStartText; 2 twin function pairs reference the two at the same operand (YR 0x007A16B0~RA2 0x0075B910 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
 0x00B73A24,g_OLEInitializer,?g_OLEInitializer@@3VOLEInitializer@@A,Inferred slot after g_CurrentMatchmakingState from the existing native WOL layout. The empty initializer has no address references.
 0x00B73A28,DAT_00B73A28,?DAT_00B73A28@@3PADA,Inferred 128-byte extent before g_BuddyList. The same separation from the WDT SKU occurs in RA2 1.006. No known references or confirmed element type.
@@ -6704,7 +6704,7 @@ address,name,symbol,evidence
 0x00B76980,g_BuddyRequests,?g_BuddyRequests@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B29838 g_BuddyRequests; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079C3A0~RA2 0x00756610 1.0; YR 0x0079C650~RA2 0x007568C0 1.0)
 0x00B76990,g_BuddyStatus,?g_BuddyStatus@@3V?$Dictionary@VWstring@@W4WolEntryState@@@@A,meastes' RA2 1.006 tree names its twin 0x00B29848 g_BuddyStatus; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079BC80~RA2 0x00755EF0 1.0)
 0x00B76AC4,g_MatchOpponent,?g_MatchOpponent@@3VWstring@@A,meastes' RA2 1.006 tree names its twin 0x00B2997C g_MatchOpponent; 4 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A19E0~RA2 0x0075BC40 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
-0x00B76AD0,g_PingQueue,?g_PingQueue@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B29980 g_PingQueue; 3 twin function pairs reference the two at the same operand (YR 0x007A0430~RA2 0x0075A6C0 1.0; YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1060~RA2 0x0075B2D0 0.981)
+0x00B76AD0,g_WOLPingRequestTargets,?g_WOLPingRequestTargets@@3V?$ArrayList@VWstring@@@@A,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B29980 g_PingQueue; 3 twin function pairs reference the two at the same operand (YR 0x007A0430~RA2 0x0075A6C0 1.0; YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1060~RA2 0x0075B2D0 0.981)
 0x00B76E24,g_SelectedBuddy,?g_SelectedBuddy@@3VWstring@@A,meastes' RA2 1.006 tree names its twin 0x00B29CD4 g_SelectedBuddy; 4 twin function pairs reference the two at the same operand (YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079BC80~RA2 0x00755EF0 1.0; YR 0x0079BED0~RA2 0x00756140 1.0)
 0x00B777B0,g_OwnerUser,?g_OwnerUser@@3UUser@@A,meastes' RA2 1.006 tree names its twin 0x00B2A658 g_OwnerUser; 4 twin function pairs reference the two at the same operand (YR 0x007930A0~RA2 0x0074D960 1.0; YR 0x00793120~RA2 0x0074D9E0 1.0; YR 0x007931A0~RA2 0x0074DA60 1.0)
 0x00B778C8,g_BuddyRefreshTime,?g_BuddyRefreshTime@@3HA,meastes' RA2 1.006 tree names its twin 0x00B2A6F0 g_BuddyRefreshTime; 3 twin function pairs reference the two at the same operand (YR 0x0079CE70~RA2 0x007570E0 1.0; YR 0x0079D4E0~RA2 0x00757720 0.994; YR 0x0079E520~RA2 0x00758750 0.998)
@@ -7299,7 +7299,7 @@ address,name,symbol,evidence
 0x00887758,_restore_format,?_restore_format@@3UtWAVEFORMATEX@@A,"Inferred from TibSun ahandle.cpp. The 18-byte WAVEFORMATEX fits the only 20-byte gap between RECT_NONE at 0x00887748 and the first callback at 0x0088776C."
 0x00887834,_restore_primary,?_restore_primary@@3_NA,"TibSun ahandle.cpp defines the restore flag. Its position is inferred from the end of the 188-byte _handles array starting at 0x00887778."
 0x00B05800,SessionClass::Descriptions,?Descriptions@SessionClass@@2PAY0CI@GA,Inferred from TibSun session.cpp Descriptions[100][40] and YR wide scenario descriptions. The 8000-byte interval follows CELL_SLOPE_ANGLE and ends at COORD_NONE (0x00B07740). No direct reference.
-0x00B73704,g_Col_Chanop,?g_Col_Chanop@@3HA,The users list sets this column to 2 at 0x0078AC10 and uses it for operator and voice icons at 0x00783C80. Matches TibSun wonline.cpp g_Col_Chanop.
+0x00B73704,g_Col_ChanOperator,?g_Col_ChanOperator@@3HA,Inferred YR name. The users list sets this column to 2 at 0x0078AC10 and uses it for operator and voice icons at 0x00783C80. Matches TibSun wonline.cpp g_Col_Chanop.
 0x00B77DB8,g_LastChatListTime,?g_LastChatListTime@@3HA,0x00787770 sets this to time(0) after clearing the game list timer. TibSun wonline.cpp uses g_LastChatListTime in the same lobby entry sequence. Reset_WOL_Globals sets both to -1.
 0x00B77DBC,g_LastGameListTime,?g_LastGameListTime@@3HA,0x00787770 clears this before recording the chat list time. Matches TibSun wonline.cpp g_LastGameListTime and the paired reset at 0x00780110.
 0x00B73680,g_DialogBuddyDisplayState,?g_DialogBuddyDisplayState@@3HA,The WOL options dialog reads checkbox 0x774 here. WOL_Main_Dialog_Proc copies its state to the DisplayBuddies preference.
@@ -7307,3 +7307,6 @@ address,name,symbol,evidence
 0x00B73AB8,g_PlayerBirthDay,?g_PlayerBirthDay@@3HA,The registration dialog parses the day field with atol. Its value becomes the day argument to RequestAgeCheck.
 0x00B73A20,g_CurrentMatchmakingState,?g_CurrentMatchmakingState@@3HA,Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
 0x00B77A88,g_MatchStateTimestamp,?g_MatchStateTimestamp@@3HA,Set_Match_State at 0x0079FC10 records time(NULL) here. The timeout check subtracts this value from the current time.
+0x00B76230,g_UserAwayMessageText,?g_UserAwayMessageText@@3VWideWstring@@A,Inferred name. Both incoming page handlers send this wide string as a private reply. Scenario sets it to TXT_AWAY_SCORESCREEN.
+0x00B76228,g_WOLNewAccountNewsletters,?g_WOLNewAccountNewsletters@@3HA,Inferred name. The registration dialog reads the newsletter checkbox and passes its state to the account signup code.
+0x00B76238,g_PlayerStatsHintText,?g_PlayerStatsHintText@@3PAGA,Inferred name. The player tooltip formats rank and clan information into this 128-character buffer.
