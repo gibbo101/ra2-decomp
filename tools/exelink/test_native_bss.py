@@ -219,50 +219,62 @@ class NativeBSSTests(unittest.TestCase):
                 verify_dialog_span(paths, root)
 
     def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
-        from native_bss import KEYBOARD, order_keyboard_block, stage_keyboard_span
+        from coffgen import set_alignment
+        from native_bss import GEOMETRY_WITHOUT_RECT, KEYBOARD, KEYBOARD_SPAN, stage_keyboard_span
 
-        writer = ObjectWriter()
-        writer.sections.append((".bss", 0xC0300080, bytes(4), [KEYBOARD], False))
-        raw = bytearray(writer.build())
-        struct.pack_into("<I", raw, 40, 0)
-        raw = bytes(raw)
-        entries = [(0x87F770, 4, KEYBOARD)]
-        updated = order_keyboard_block(raw, "_keyboar.obj", entries)
-        self.assertEqual(CoffObject(updated).sections[0].flags, 0xC0400080)
-        self.assertEqual(order_keyboard_block(updated, "_keyboar.obj", entries), updated)
-        self.assertEqual(order_keyboard_block(raw, "_keyboar.obj", [(0x87F770, 8, KEYBOARD)]), raw)
+        raw = set_alignment(self.group_fixture({KEYBOARD: (0,)}, 4), 1, 4)
+        retail = SimpleNamespace(by_name={".data": (0x900000, 0x1000, 0, 0x100)})
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            paths = [root / name for name in ("_keyboar.obj", "_rtti.obj", "_rules.obj",
-                                              "_warhead.obj", "_weapon.obj")]
-            for path in paths:
-                path.write_bytes(raw)
-            by_owner = {"_keyboar.obj": entries, "_isotile.obj": [(0x87F768, 4, "_LEVEL_LEPTON_H")],
-                        "_logic.obj": [(0x87F778, 24, "?Logic@@3VLogicClass@@A")]}
-            self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
-            self.assertFalse((root / "retail-keyboard").exists())
+            paths = [root / name for name in KEYBOARD_SPAN]
+            paths[0].write_bytes(raw)
+            by_owner = {"_keyboar.obj": [(0x900200, 4, KEYBOARD)],
+                        "_isotile.obj": [(0x9001F8, 4, "_LEVEL_LEPTON_H")],
+                        "_logic.obj": [(0x900208, 24, "?Logic@@3VLogicClass@@A")]}
 
-            # Only Keyboard and Warhead still require the paired change.
-            offsets = [0] + list(range(32, 129, 8))
-            slots = {f"_entry{i}": (offset,) for i, offset in enumerate(offsets)}
-            slots["_entry1"], slots["_entry2"] = slots["_entry2"], slots["_entry1"]
-            paths[3].write_bytes(self.group_fixture(slots, 136))
-            widths = [32] + [8] * 12 + [4]
-            by_owner["_warhead.obj"] = [(0x887480 + off, width, name)
-                                         for off, width, name in zip(offsets, widths, slots)]
-            for starts in ([], [0x887504], [0x887508, 0x887508], [0x887510]):
+            def stage_pair():
+                starts = sorted(va for slots in by_owner.values() for va, w, _ in slots if w > 0)
+                return stage_keyboard_span(paths, root, by_owner, starts, retail)
+
+            self.assertEqual(stage_pair(), paths)
+            fields = list(GEOMETRY_WITHOUT_RECT)
+            fields.insert(7, ("?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A", 24))
+            slots = {}
+            cursor = 0
+            for name, width in fields:
+                slots[name] = (cursor,)
+                cursor += width
+            by_owner["_warhead.obj"] = [(0x900400 + slots[n][0], w, n) for n, w in fields]
+            # VC6 packs the two integers last, after the aligned doubles.
+            compiled = dict(slots, _BRIDGE_LEPTON_HEIGHT=(128,), _LEPTONS_PER_PIXEL=(120,),
+                            _LEVEL_LEPTON_H=(132,))
+            paths[3].write_bytes(self.group_fixture(compiled, 136))
+            for starts in ([], [0x900484], [0x900488, 0x900488], [0x900490]):
                 by_owner["_weapon.obj"] = [(va, 8, "_next") for va in starts]
-                self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
-            by_owner["_weapon.obj"] = [(0x887508, 8, "_next")]
-            by_owner["extra.obj"] = [(0x887504, 4, "_occupied")]
-            self.assertEqual(stage_keyboard_span(paths, root, by_owner), paths)
+                self.assertEqual(stage_pair(), paths)
+            by_owner["_weapon.obj"] = [(0x900488, 8, "_next")]
+            for address in (0x9001F8, 0x9001FC, 0x900204, 0x900208, 0x900404, 0x900484):
+                by_owner["extra.obj"] = [(address, 4, "_occupied")]
+                self.assertEqual(stage_pair(), paths)
             del by_owner["extra.obj"]
+            wrong = dict(compiled, _CELL_LEPTON_DIAG=(8,))
+            paths[3].write_bytes(self.group_fixture(wrong, 136))
+            self.assertEqual(stage_pair(), paths)
+            paths[3].write_bytes(self.group_fixture(compiled, 136))
+            by_owner["_keyboar.obj"] = [(0x900200, 8, KEYBOARD)]
+            self.assertEqual(stage_pair(), paths)
+            by_owner["_keyboar.obj"] = [(0x900200, 4, KEYBOARD)]
             self.assertFalse((root / "retail-keyboard").exists())
-            staged = stage_keyboard_span(paths, root, by_owner)
+            staged = stage_pair()
             self.assertEqual([i for i, (before, after) in enumerate(zip(paths, staged)) if before != after], [0, 3])
-            self.assertEqual(staged[0].read_bytes(), updated)
-            expected = {name: (offset,) for name, offset in zip(slots, offsets)}
-            self.assertEqual(staged[3].read_bytes(), self.group_fixture(expected, 136))
+            self.assertEqual(CoffObject(staged[0].read_bytes()).sections[0].flags, 0xC0400080)
+            self.assertEqual(staged[3].read_bytes(), self.group_fixture(slots, 136))
+
+            # A naturally packed block needs no extra four bytes before Weapon.
+            paths[3].write_bytes(self.group_fixture(slots, 132))
+            self.assertEqual(stage_pair(), [staged[0], *paths[1:]])
+            paths[0].write_bytes(staged[0].read_bytes())
+            self.assertEqual(stage_pair(), paths)
 
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
