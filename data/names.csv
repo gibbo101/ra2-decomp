@@ -1112,7 +1112,7 @@ address,name,symbol,evidence
 0x0084A210,g_HasJoinedLobby,?DAT_0084A210@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
 0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
 0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
-0x00B77E78,g_LastSelectedGameName,?DAT_00B77E78@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
+0x00B77E78,g_LastSelectedGameName,?g_LastSelectedGameName@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
 0x0084A214,DAT_0084A214,?DAT_0084A214@@3PADA,31 WOL code operands address the writable Lob_41_ string in the four-prefix run between the lobby flag and game SKU.
 0x0084A21C,DAT_0084A21C,?DAT_0084A21C@@3PADA,3 WOL code operands address the writable Lob_40_ string in the four-prefix run between the lobby flag and game SKU.
 0x0084A224,DAT_0084A224,?DAT_0084A224@@3PADA,2 WOL code operands address the writable Lob_35_ string in the four-prefix run between the lobby flag and game SKU.

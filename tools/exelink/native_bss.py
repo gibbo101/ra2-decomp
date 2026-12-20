@@ -907,7 +907,9 @@ def stage(objects, objdir, out, placement):
             continue
         raw = path.read_bytes()
         if complete and owner == "wonline.obj":
-            ordered = native_wol_bss.order(raw, entries)
+            ordered = native_wol_bss.order(raw, entries, placement.get("pieces", ()), retail)
+            if ordered == raw:
+                continue
         elif complete and owner == "globals.obj":
             start, size, _, backed = retail.by_name[".data"]
             if start + backed > 0x8B40C8 or start + size < 0xA8EDE0:
