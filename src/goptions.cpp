@@ -112,7 +112,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 	int code = HIWORD(wparam);
 	int * retval = (int *)GetWindowLong(window, DWL_USER);
 
-	static CDTimerClass<SystemTimerClass> SpeedTimer;
+	static CDTimerClass<SystemTimerClass> SpeedAdjustTimer;
 	static CDTimerClass<SystemTimerClass> LatencyTimer;
 
 	switch (LOWORD(wparam)) {
@@ -188,9 +188,9 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 					if (handle) {
 						int speed = 6 - SendMessage(handle, TBM_GETPOS, 0, 0);
 						if (Options.GameSpeed != speed) {
-							if (!SpeedTimer) {
+							if (!SpeedAdjustTimer) {
 								CDTimerClass<SystemTimerClass> fresh(900);
-								SpeedTimer = fresh;
+								SpeedAdjustTimer = fresh;
 								OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::GAMESPEED, speed));
 							} else {
 								DebugString("Ignoring speed change to avoid cheating\n");
@@ -335,8 +335,8 @@ int Abort_Dialog(void)
 	return rc;
 }
 
-int AbortLeaveResult;
-int AbortRestartResult;
+int AbortLeaveResult = 0;
+int AbortRestartResult = 0;
 extern void __fastcall FUN_00603E40(HWND dialog, int value);
 
 // FUNCTION: GAMEMD 0x004F18B0
