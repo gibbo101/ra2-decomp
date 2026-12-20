@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coff import CoffObject
-from coffgen import ObjectWriter, REL_DIR32, read_symbols
+from coffgen import ObjectWriter, REL_DIR32, REL_REL32, read_symbols
 from native_bss import block_entries, reorder, stage
 
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
@@ -54,7 +54,10 @@ class NativeBSSTests(unittest.TestCase):
         writer.sections.append((".bss", 0xC0400080, bytes(size), list(slots), False))
         if literal:
             writer.sections.append((".bss", 0xC0301080, bytes(literal[1]), [literal[0]], True))
-        if reader:
+        if isinstance(reader, list):
+            relocs = [(1 + 5 * i, n, REL_DIR32) for i, n in enumerate(reader)]
+            writer.sections.append((".text", 0x60500020, b"\xb8\x01\0\0\0" * len(reader), ["_read"], False, relocs))
+        elif reader:
             writer.sections.append((".text", 0x60500020, bytes(4), ["_read"], False, [(0, reader, REL_DIR32)]))
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
@@ -69,6 +72,26 @@ class NativeBSSTests(unittest.TestCase):
                 struct.pack_into("<H", raw, table + 18 * index + 14, 0)
         return bytes(raw)
 
+    def test_globals_operands_require_unambiguous_instructions_and_dir32(self):
+        from native_bss import globals_references
+
+        operand = struct.pack("<I", 0x900004)
+        code = b"\xb8" + operand + b"\x90"
+        rel = SimpleNamespace(type=REL_DIR32, offset=1, symbol=1)
+        section = SimpleNamespace(data=b"\xb8" + bytes(4) + b"\x90", is_code=True, relocs=[rel])
+        obj = SimpleNamespace(sections=[section], by_index={1: SimpleNamespace(name="_first")})
+        self.assertEqual(globals_references(obj, BINDINGS, code), {"_first"})
+        self.assertIsNone(globals_references(obj, BINDINGS, code * 2))
+        self.assertIsNone(globals_references(obj, BINDINGS, code[:-1] + b"\xcc"))
+        self.assertIsNone(globals_references(obj, BINDINGS, b"\xb8" + bytes(4) + b"\x90"))
+        section.relocs.append(rel)
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
+        section.relocs.pop()
+        rel.offset = 3
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
+        rel.offset, rel.type = 1, REL_REL32
+        self.assertIsNone(globals_references(obj, BINDINGS, code))
+
     def test_globals_rejoins_anims_to_the_player_and_session_runs(self):
         from native_bss import order_globals_storage
 
@@ -81,63 +104,93 @@ class NativeBSSTests(unittest.TestCase):
             (0x110, 0x8B4170, 8), (0x118, 0x8B41A8, 24), (0x130, 0x8B41C0, 8), (0x138, 0x8B41C8, 24),
             (0x150, 0x8B41F8, 1884176), (0x1CC160, 0xA80208, 24), (0x1CC178, 0xA80228, 24), (0x1CC190, 0xA8E958, 8),
             (0x1CC198, 0xA80240, 136), (0x1CC220, 0xA802C8, 14736), (0x1CFBB0, 0xA83C58, 16), (0x1CFBC0, 0xA83C68, 24),
-            (0x1CFBD8, 0xA83C80, 24), (0x1CFBF0, 0xA83C98, 24), (0x1CFC08, 0xA83CB8, 24), (0x1CFC20, 0xA83CD0, 4),
-            (0x1CFC28, 0xA83ED0, 29452), (0x1D6F38, 0xA83CE0, 24), (0x1D6F50, 0xA83CF8, 24), (0x1D6F68, 0xA83D10, 48),
-            (0x1D6F98, 0xA83D50, 24), (0x1D6FB0, 0xA83D48, 1), (0x1D6FB1, 0xA83D49, 3), (0x1D6FB4, 0xA83D4C, 4),
-            (0x1D6FB8, 0xA83D68, 24), (0x1D6FD0, 0xA8E8C8, 8), (0x1D6FD8, 0xA83D80, 24), (0x1D6FF0, 0xA83D98, 24),
-            (0x1D7008, 0xA83E00, 24), (0x1D7020, 0xA83DC8, 24), (0x1D7038, 0xA83DE8, 24), (0x1D7050, 0xA80220, 8),
-            (0x1D7058, 0xA83E18, 16), (0x1D7068, 0xA83E30, 24), (0x1D7080, 0xA83CDC, 4), (0x1D7084, 0xA83E48, 128),
-            (0x1D7104, 0xA83ECC, 4), (0x1D7108, 0xA8B1DC, 4), (0x1D7110, 0xA8B1E0, 24), (0x1D7128, 0xA8B1F8, 8),
-            (0x1D7130, 0xA8EB58, 8), (0x1D7138, 0xA8EAE4, 4), (0x1D7140, 0xA8B200, 24), (0x1D7158, 0xA83DBC, 4),
-            (0x1D7160, 0xA8B218, 24), (0x1D7178, 0xA8B230, 8), (0x1D7180, 0xA8B238, 12508), (0x1DA25C, 0xA8E314, 4),
-            (0x1DA260, 0xA8E318, 24), (0x1DA278, 0xA8EC90, 4), (0x1DA280, 0xA8E330, 24), (0x1DA298, 0xA8E348, 24),
-            (0x1DA2B0, 0xA8E360, 24), (0x1DA2C8, 0xA8EC98, 8), (0x1DA2D0, 0xA8E378, 8), (0x1DA2D8, 0xA8E380, 16),
-            (0x1DA2E8, 0xA83D40, 8), (0x1DA2F0, 0xA8E390, 24), (0x1DA308, 0xA8E3A8, 1024), (0x1DA708, 0xA8E7A8, 4),
-            (0x1DA70C, 0xA8E7AC, 4), (0x1DA710, 0xA83CD7, 2), (0x1DA714, 0xA83DC0, 4), (0x1DA718, 0xA8E7B0, 276),
-            (0x1DA82C, 0xA83DB8, 4), (0x1DA830, 0xA8E8D0, 24), (0x1DA848, 0xA83EC8, 4), (0x1DA850, 0xA8E8E8, 112),
-            (0x1DA8C0, 0xA8E960, 8), (0x1DA8C8, 0xA8E968, 24), (0x1DA8E0, 0xA83CB0, 8), (0x1DA8E8, 0xA8E8C4, 4),
-            (0x1DA8F0, 0xA8E988, 24), (0x1DA908, 0xA83CD4, 3), (0x1DA90B, 0xA8E9A0, 1), (0x1DA90C, 0xA83E28, 8),
-            (0x1DA914, 0xA8E980, 4), (0x1DA918, 0xA8E9A8, 24), (0x1DA930, 0xA8E9C0, 176), (0x1DA9E0, 0xA8EA70, 116),
-            (0x1DAA58, 0xA8EAE8, 24), (0x1DAA70, 0xA8EB00, 24), (0x1DAA88, 0xA8EC68, 12), (0x1DAA94, 0xA8EB18, 4),
-            (0x1DAA98, 0xA83DE0, 8), (0x1DAAA0, 0xA8EB28, 24), (0x1DAAB8, 0xA8EB40, 24), (0x1DAAD0, 0xA8EB60, 184),
-            (0x1DAB88, 0xA8EC18, 24), (0x1DABA0, 0xA8EC30, 4), (0x1DABA4, 0xA8EC34, 4), (0x1DABA8, 0xA8EC38, 24),
-            (0x1DABC0, 0xA8EC50, 24), (0x1DABD8, 0xA8EC74, 4), (0x1DABE0, 0xA8EC78, 24), (0x1DABF8, 0xA8EC94, 4),
-            (0x1DAC00, 0xA8ECA0, 24), (0x1DAC18, 0xA8ECB8, 24), (0x1DAC30, 0xA8ECD0, 8), (0x1DAC38, 0xA8ECE0, 72),
-            (0x1DAC80, 0xA8ED28, 24), (0x1DAC98, 0xA8ED40, 24),
+            (0x1CFBD8, 0xA83C80, 24), (0x1CFBF0, 0xA83C98, 24), (0x1CFC08, 0xA83CB8, 24), (0x1CFC20, 0xA8EAE4, 4),
+            (0x1CFC24, 0xA83CD0, 4), (0x1CFC28, 0xA83ED0, 29452), (0x1D6F38, 0xA83CE0, 24), (0x1D6F50, 0xA83CF8, 24),
+            (0x1D6F68, 0xA83D10, 48), (0x1D6F98, 0xA83D50, 24), (0x1D6FB0, 0xA83D48, 1), (0x1D6FB1, 0xA83D49, 3),
+            (0x1D6FB4, 0xA83D4C, 4), (0x1D6FB8, 0xA83D68, 24), (0x1D6FD0, 0xA8E8C8, 8), (0x1D6FD8, 0xA83D80, 24),
+            (0x1D6FF0, 0xA83D98, 24), (0x1D7008, 0xA83E00, 24), (0x1D7020, 0xA83DC8, 24), (0x1D7038, 0xA83DE8, 24),
+            (0x1D7050, 0xA80220, 8), (0x1D7058, 0xA83E18, 16), (0x1D7068, 0xA83E30, 24), (0x1D7080, 0xA83CDC, 4),
+            (0x1D7084, 0xA83E48, 128), (0x1D7104, 0xA83ECC, 4), (0x1D7108, 0xA8B1DC, 4), (0x1D7110, 0xA8B1E0, 24),
+            (0x1D7128, 0xA8B1F8, 8), (0x1D7130, 0xA8EB58, 8), (0x1D7138, 0xA8B200, 24), (0x1D7150, 0xA83DBC, 4),
+            (0x1D7154, 0xA83EC8, 4), (0x1D7158, 0xA8B218, 24), (0x1D7170, 0xA8B230, 8), (0x1D7178, 0xA8B238, 12508),
+            (0x1DA254, 0xA8E314, 4), (0x1DA258, 0xA8E318, 24), (0x1DA270, 0xA8E330, 24), (0x1DA288, 0xA8E348, 24),
+            (0x1DA2A0, 0xA8E360, 24), (0x1DA2B8, 0xA8EC98, 8), (0x1DA2C0, 0xA8E378, 8), (0x1DA2C8, 0xA8E380, 16),
+            (0x1DA2D8, 0xA83D40, 8), (0x1DA2E0, 0xA8E390, 24), (0x1DA2F8, 0xA8E3A8, 1024), (0x1DA6F8, 0xA8E7A8, 4),
+            (0x1DA6FC, 0xA8E7AC, 4), (0x1DA700, 0xA83CD7, 2), (0x1DA704, 0xA83DC0, 4), (0x1DA708, 0xA8E7B0, 276),
+            (0x1DA81C, 0xA83DB8, 4), (0x1DA820, 0xA8E8D0, 24), (0x1DA838, 0xA8E8E8, 112), (0x1DA8A8, 0xA8E960, 8),
+            (0x1DA8B0, 0xA8E968, 24), (0x1DA8C8, 0xA83CB0, 8), (0x1DA8D0, 0xA8E988, 24), (0x1DA8E8, 0xA83CD4, 3),
+            (0x1DA8EB, 0xA8E9A0, 1), (0x1DA8EC, 0xA83E28, 8), (0x1DA8F4, 0xA8E980, 4), (0x1DA8F8, 0xA8E9A8, 24),
+            (0x1DA910, 0xA8E9C0, 176), (0x1DA9C0, 0xA8EA70, 116), (0x1DAA38, 0xA8EAE8, 24), (0x1DAA50, 0xA8EB00, 24),
+            (0x1DAA68, 0xA8EC68, 12), (0x1DAA74, 0xA8EB18, 4), (0x1DAA78, 0xA83DE0, 8), (0x1DAA80, 0xA8EB28, 24),
+            (0x1DAA98, 0xA8EB40, 24), (0x1DAAB0, 0xA8EB60, 184), (0x1DAB68, 0xA8EC18, 24), (0x1DAB80, 0xA8EC30, 4),
+            (0x1DAB84, 0xA8EC34, 4), (0x1DAB88, 0xA8EC38, 24), (0x1DABA0, 0xA8EC50, 24), (0x1DABB8, 0xA8EC74, 1),
+            (0x1DABB9, 0xA8E8C4, 4), (0x1DABC0, 0xA8EC78, 24), (0x1DABD8, 0xA8EC90, 4), (0x1DABDC, 0xA8EC94, 4),
+            (0x1DABE0, 0xA8ECA0, 24), (0x1DABF8, 0xA8ECB8, 24), (0x1DAC10, 0xA8ECD0, 8), (0x1DAC18, 0xA8ECE0, 72),
+            (0x1DAC60, 0xA8ED28, 24), (0x1DAC78, 0xA8ED40, 24),
         ]
         # The compiler and CD both have 25 consecutive one-byte flags,
         # then Debug_Console and two bytes of alignment before GasSystem.
         tail = (4,) + (1,) * 25 + (3, 4, 4, 1, 3, 4, 4, 4, 1, 3, 4, 4, 1, 3, 4, 4, 40, 4, 4, 4, 1)
-        offset, va = 0x1DACB0, 0xA8ED58
+        offset, va = 0x1DAC90, 0xA8ED58
         for width in tail:
             rows.append((offset, va, width))
             offset += width
             va += width
-        names = {0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA"}
+        names = {
+            0xA8ED84: "?Frame@@3HA", 0xA8ED8C: "?_dialog_count@@3HA", 0xA8ED58: "_LEVEL_LEPTON_H",
+            0x8B40E8: "?Teams@", 0x8B4100: "?PathCount@@3HA", 0x8B4108: "?Units@",
+            0xA80228: "?Houses@", 0xA80240: "?AnimControl@@3U_VQAConfig@@A", 0xA802C8: "?OutList@",
+            0xA8EB00: "?TechnoTypes@", 0xA8EB18: "?SidebarRedraws@@3HA", 0xA8EB20: "_RAD_45",
+        }
         for va in (0x8B4170, 0xA83CB0, 0xA83CD7, 0xA83E28):
             names[va] = f"?DAT_{va:08X}@@3PAEA"
         for va in (0x8B41C0, 0xA83D49, 0xA8E378, 0xA8EC74, 0xA8ECD0, 0xA8ED75, 0xA8ED81, 0xA8ED88, 0xA8ED91, 0xA8ED9D, 0xA8EDD4):
             names[va] = f"?flag_{va:x}@@3_NA"
         slots = {names.get(va, f"_{va:x}"): (off, va, size) for off, va, size in rows}
         entries = [(va, size, name) for name, (_, va, size) in slots.items()]
-        raw = self.group_fixture(slots, 0x1DAD35)
-        ordered = order_globals_storage(raw, entries)
+        starts = sorted([va for va, _, _ in entries] + [0xA8EDE0])
+        refs = [names[v] for v in (0xA8ED58, 0x8B40E8, 0x8B4108, 0xA80228, 0xA802C8, 0xA8EB00, 0xA8EB20)]
+        refs += [n for n in slots if n not in names.values()][:89 - len(refs)]
+
+        def image(readers):
+            return b"".join(b"\xb8" + struct.pack("<I", slots[n][1] + 1) for n in readers)
+
+        def order(obj, rows, code=image(refs), boundaries=starts):
+            retail = SimpleNamespace(by_name={".data": (0x800000, 0x300000, 0, 0x10000),
+                                              ".text": (0x401000, len(code), 0, len(code))},
+                                     fill=lambda va, width: code)
+            return order_globals_storage(obj, rows, retail, boundaries)
+
+        raw = self.group_fixture(slots, 0x1DAD15, refs)
+        # The final 47 symbols already have retail offsets. Never resize Globals.
+        self.assertIsNone(order(self.group_fixture(slots, 0x1DAD35, refs), entries))
+        ordered = order(raw, entries)
         combined = CoffObject(ordered)
         self.assertEqual(len(combined.sections[0].data), 0xA8EDDD - 0x8B40C8)
         offsets = {slots[s.name][1]: s.value for s in combined.symbols if s.name in slots}
         self.assertEqual(offsets, {va: va - 0x8B40C8 for _, va, _ in slots.values()})
-        self.assertEqual(order_globals_storage(ordered, entries), ordered)
-        self.assertEqual(order_globals_storage(raw, entries[:-1]), raw)
+        self.assertEqual(order(ordered, entries), ordered)
+        self.assertIsNone(order(raw, entries[:-1]))
+        self.assertIsNone(order(raw, entries, boundaries=starts[:-1]))
+        self.assertIsNone(order(raw, entries, boundaries=sorted(starts + [0x8B4101])))
+        self.assertIsNone(order(raw, entries, image(refs) * 2))
+        self.assertIsNone(order(raw, entries, image(refs[::-1])))
+        self.assertIsNone(order(raw, entries, image(refs)[:-1]))
+        # The same widths and boundaries cannot hide a swapped pair of vectors.
+        swapped = [(0x8B4108 if va == 0x8B40E8 else 0x8B40E8 if va == 0x8B4108 else va, w, n)
+                   for va, w, n in entries]
+        self.assertIsNone(order(raw, swapped))
         # Swapping adjacent flags leaves both blocks dense but breaks the native sequence.
         swapped = [(va ^ 1 if va in (0xA8ED62, 0xA8ED63) else va, size, name)
                    for va, size, name in entries]
-        self.assertEqual(order_globals_storage(raw, swapped), raw)
+        self.assertIsNone(order(raw, swapped))
         # Newly referenced storage requires a fresh identification.
-        referenced = self.group_fixture(slots, 0x1DAD35, names[0xA83CD7])
-        self.assertEqual(order_globals_storage(referenced, entries), referenced)
+        changed = refs[:-1] + [names[0xA83CD7]]
+        referenced = self.group_fixture(slots, 0x1DAD15, changed)
+        self.assertIsNone(order(referenced, entries, image(changed)))
         for target in (0x8B4100, 0xA8EB18, 0xA80240, 0xA83C58, 0xA83C98, 0xA83CB8, 0xA8B238, 0xA8E9A8, 0xA8E9C0, 0xA8ED40, 0xA8ED61, 0xA8EDA8):
             bad = [(va, size - 4 if va == target else size, name) for va, size, name in entries]
-            self.assertEqual(order_globals_storage(raw, bad), raw)
+            self.assertIsNone(order(raw, bad))
 
     def test_dialog_span_requires_complete_owners_and_aligned_intervening_blocks(self):
         from native_bss import verify_dialog_span

@@ -1876,7 +1876,7 @@ static int Connection_Index(int player)
 	return Ipx.Connection_Index(player);
 }
 
-extern RGBClass DAT_00A8EAE4;
+extern RGBClass Standard_Red_Color;
 
 // FUNCTION: GAMEMD 0x0064A7B0
 void __fastcall Draw_Sync_Bars(HWND window)
@@ -1909,7 +1909,7 @@ void __fastcall Draw_Sync_Bars(HWND window)
 		int percent = MAX(100 - (int)(100 * progress / 1200), 0);
 		int w = percent * bar_rect.Width;
 		bar_rect.Width = MAX(6, w / 100);
-		int border_color = DSurface::Build_Hicolor_Pixel(DAT_00A8EAE4);
+		int border_color = DSurface::Build_Hicolor_Pixel(Standard_Red_Color);
 		AlternateSurface->Draw_Rect(AlternateSurface->Get_Rect(), border, border_color);
 		Rect inside = bar_rect;
 		inside.X += 2;
