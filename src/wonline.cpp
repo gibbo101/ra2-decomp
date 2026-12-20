@@ -263,7 +263,7 @@ ArrayList<Wstring> g_PingsPending;
 
 // FUNCTION: GAMEMD 0x0077CF10
 // FUNCTION: GAMEMD 0x0077CF30
-Wstring g_MatchOpponent;
+Wstring g_WOLOpponent;
 
 // FUNCTION: GAMEMD 0x0077CF40
 bool FUN_0077CF40(void)
@@ -1033,7 +1033,7 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 extern bool g_GameStartRequested;
 extern int g_IsChannelCreator;
 extern int DAT_00B77E14;
-int g_CurrentMatchmakingState;
+int g_QuickMatchPhase;
 extern int DAT_00B77D70;
 int g_MatchStateTimestamp;
 
@@ -1088,7 +1088,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 			head = temp;
 		}
 		DAT_00B77E14 = 0;
-		g_CurrentMatchmakingState = 9;
+		g_QuickMatchPhase = 9;
 		DAT_00B77D70 = 90;
 		g_MatchStateTimestamp = time(0);
 		g_pChat->RequestGameStart(head);
@@ -1388,10 +1388,10 @@ bool WOL_Wait_Callback(void)
 		counter++;
 		if (counter == 100) break;
 	}
-	if (FUN_0077CF40() && DAT_00B77D70 != -1 && g_CurrentMatchmakingState != 1 && g_CurrentMatchmakingState != 0 && g_CurrentMatchmakingState != 11) {
+	if (FUN_0077CF40() && DAT_00B77D70 != -1 && g_QuickMatchPhase != 1 && g_QuickMatchPhase != 0 && g_QuickMatchPhase != 11) {
 		if ((unsigned)(time(NULL) - g_MatchStateTimestamp) > (unsigned)DAT_00B77D70) {
-			if (g_CurrentMatchmakingState != 5) {
-				if (g_CurrentMatchmakingState >= 2 && g_CurrentMatchmakingState <= 4) {
+			if (g_QuickMatchPhase != 5) {
+				if (g_QuickMatchPhase >= 2 && g_QuickMatchPhase <= 4) {
 					Set_Match_State(0, -1, 2);
 				} else {
 					PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchTimeout", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x97A));
@@ -1552,7 +1552,7 @@ void Reset_WOL_Globals(void)
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
 	DAT_00B77E14 = 0;
-	g_CurrentMatchmakingState = 1;
+	g_QuickMatchPhase = 1;
 	DAT_00B77D70 = -1;
 	g_MatchStateTimestamp = time(NULL);
 	g_CurrentServerIndex = 0;
@@ -3291,10 +3291,10 @@ void __fastcall Update_Buddy_Profile(HWND dialog);
 void Request_Buddy_Ladders(void);
 int g_Col_Rung;
 int g_Col_Name;
-int g_Col_Points;
+int g_LadderPtsColumn;
 int g_Col_Wins;
 int g_Col_Losses;
-int g_Col_Disconnects;
+int g_LadderTotalDisconnectsIndex;
 
 #include "../reference/tibsun/code/wolapi/wolapi_i.c"
 
@@ -3326,7 +3326,7 @@ extern char g_LadderServerHost[128];
 extern int g_RankPort;
 extern int g_LastIgnoredStatus;
 extern int g_ListIconHeight;
-extern char g_MatchStartText[256];
+extern char g_WOLSavedMatchStartParameters[256];
 extern long g_OnConnectionResult;
 extern bool g_PlaintextPassword;
 extern bool g_RecievingPreview;
@@ -3522,7 +3522,7 @@ public:
 
 				swprintf(list_string, L"%d", temp->points);
 				thecell.string.set(list_string);
-				SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Points, row), (LPARAM)&thecell);
+				SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_LadderPtsColumn, row), (LPARAM)&thecell);
 
 				swprintf(list_string, L"%d", temp->wins);
 				thecell.string.set(list_string);
@@ -3534,7 +3534,7 @@ public:
 
 				swprintf(list_string, L"%d", temp->disconnects);
 				thecell.string.set(list_string);
-				SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Disconnects, row), (LPARAM)&thecell);
+				SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_LadderTotalDisconnectsIndex, row), (LPARAM)&thecell);
 
 				row++;
 			}
@@ -3746,7 +3746,7 @@ public:
 			DebugString("Received Ping\n");
 			g_OnlineMatchPingCount++;
 			if (g_OnlineMatchPingCount >= g_PingsPending.length()) {
-				if (g_CurrentMatchmakingState == 4 || g_CurrentMatchmakingState == 5) {
+				if (g_QuickMatchPhase == 4 || g_QuickMatchPhase == 5) {
 					Send_Pending_Ping_Report();
 				}
 				Service_Pending_Player_Pings();
@@ -3782,7 +3782,7 @@ public:
 extern char g_GameServerHost[];
 int g_GameServerPort;
 char DAT_00B77CE8[128];
-int DAT_00B75F5C;
+int g_GamePort2;
 char DAT_00B73E44[64][128];
 extern int DAT_00B77E18;
 extern int DAT_00B77E1C;
@@ -3943,7 +3943,7 @@ public:
 					g_GameServerPort = atol(port);
 				}
 				DAT_00B77CE8[0] = 0;
-				DAT_00B75F5C = 0;
+				g_GamePort2 = 0;
 				game_srv_found = 1;
 			} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 1) {
 				char * host;
@@ -3957,7 +3957,7 @@ public:
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
-					DAT_00B75F5C = atol(port);
+					g_GamePort2 = atol(port);
 				}
 				game_srv_found = 2;
 			} else if (strcmp((char *)tmp->connlabel, "WDT") == 0) {
@@ -4616,9 +4616,9 @@ public:
 					Assign_Slot(node);
 					if (Is_Internal_Session() && channel->type != 0) {
 						if (Session.WOLWelcomeChoice != 3) {
-							DecodePubGameopt(g_MatchStartText, NULL);
+							DecodePubGameopt(g_WOLSavedMatchStartParameters, NULL);
 						} else {
-							Apply_Endpoint_Map(strchr(g_MatchStartText, ':'));
+							Apply_Endpoint_Map(strchr(g_WOLSavedMatchStartParameters, ':'));
 						}
 						for (i = 0; i < Session.Scenarios.Count(); i++) {
 							char const *filename = Session.Scenarios[i]->Get_Filename();
@@ -15685,7 +15685,7 @@ int FUN_0079F140(bool first_time)
 void __fastcall Set_Match_State(int a, int b, int c)
 {
 	DAT_00B77E14 = c;
-	g_CurrentMatchmakingState = a;
+	g_QuickMatchPhase = a;
 	DAT_00B77D70 = b;
 	g_MatchStateTimestamp = time(NULL);
 }
@@ -15712,7 +15712,7 @@ int FUN_0079FC40(void)
 	Start_Network_Session();
 	Set_Match_State(2, 30, 0);
 	g_UserChannels.clear();
-	g_MatchOpponent.clear();
+	g_WOLOpponent.clear();
 	if (!FUN_0077F520(true)) {
 		FUN_0078ABF0(false, L"");
 		return 0;
@@ -15751,7 +15751,7 @@ int FUN_0079FC40(void)
 	FUN_0079D4E0();
 
 	while (true) {
-		if (g_CurrentMatchmakingState == 2) {
+		if (g_QuickMatchPhase == 2) {
 			long joined;
 			{
 				Wstring key("zotclot9");
@@ -15764,7 +15764,7 @@ int FUN_0079FC40(void)
 			}
 			Set_Match_State(3, 20, 0);
 		}
-		if (g_CurrentMatchmakingState == 3) {
+		if (g_QuickMatchPhase == 3) {
 			if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0) {
 				FUN_007A0690();
 			}
@@ -15783,7 +15783,7 @@ int FUN_0079FC40(void)
 			continue;
 		}
 		if (index == 5) {
-			if (g_CurrentMatchmakingState == 0) {
+			if (g_QuickMatchPhase == 0) {
 				Leave_Channel(0x40, 0);
 				switch (DAT_00B77E14) {
 					case 1:
@@ -15827,7 +15827,7 @@ done:
 	if (match) {
 		WS_Destroy_Dialog(match, 0);
 	}
-	if (g_CurrentMatchmakingState != 11) {
+	if (g_QuickMatchPhase != 11) {
 		Set_Match_State(1, -1, 0);
 	}
 	Leave_Channel(0x40, 1);
@@ -15865,7 +15865,7 @@ int g_OnlineMatchPingCount;
 // FUNCTION: GAMEMD 0x007A0690
 bool FUN_007A0690(void)
 {
-	g_MatchOpponent.clear();
+	g_WOLOpponent.clear();
 	HWND dialog = WS_Find_Dialog(0x11F);
 	if (dialog) {
 		WS_Destroy_Dialog(dialog, 0);
@@ -16191,7 +16191,7 @@ void Send_Pending_Ping_Report(void)
 	}
 }
 
-char g_MatchStartText[256];
+char g_WOLSavedMatchStartParameters[256];
 
 static inline bool Match_Failed(char const * message)
 {
@@ -16232,7 +16232,7 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 		return;
 	}
 	if (strnicmp(message, "Working", 7) == 0) {
-		if (g_CurrentMatchmakingState == 4) {
+		if (g_QuickMatchPhase == 4) {
 			Set_Match_State(5, 0xB4, 0);
 		}
 		PMessagePrintf(ColorSystem, StringTable::LoadString("GUI:MatchingProgress2", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7026));
@@ -16249,8 +16249,8 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 	}
 	if (strict && strnicmp(message, "Start ", 6) == 0) {
 		message += 6;
-		strncpy(g_MatchStartText, message, 0xFF);
-		DebugString("%s\n", g_MatchStartText);
+		strncpy(g_WOLSavedMatchStartParameters, message, 0xFF);
+		DebugString("%s\n", g_WOLSavedMatchStartParameters);
 		SetEvent(g_WOLServiceEvents[16]);
 		return;
 	}
@@ -16269,13 +16269,13 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 // FUNCTION: GAMEMD 0x007A19E0
 void Report_Match_Player_Ping(void)
 {
-	PMessagePrintf(0xC0FFFF, StringTable::LoadString("WOL:MatchFoundWith", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7066), g_MatchOpponent.c_str());
-	Wstring lower = ((Wstring const &)g_MatchOpponent).toLower();
+	PMessagePrintf(0xC0FFFF, StringTable::LoadString("WOL:MatchFoundWith", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7066), g_WOLOpponent.c_str());
+	Wstring lower = ((Wstring const &)g_WOLOpponent).toLower();
 	Ladder ladder;
 	g_GeneralLadderDict.getValue(lower, ladder);
 	int index;
 	{
-		Wstring key(g_MatchOpponent.get());
+		Wstring key(g_WOLOpponent.get());
 		index = Player_Name_To_Index(key);
 	}
 	if (index == -1) {
@@ -16304,7 +16304,7 @@ bool Start_Match(void)
 	g_GameStarted = 0;
 	Start_Network_Session();
 	char buffer[256];
-	strncpy(buffer, g_MatchStartText, sizeof(buffer));
+	strncpy(buffer, g_WOLSavedMatchStartParameters, sizeof(buffer));
 	strtok(buffer, ":");
 	char * first = strtok(NULL, ",");
 	strtok(NULL, ",");
@@ -16318,7 +16318,7 @@ bool Start_Match(void)
 	if (first && second) {
 		if (stricmp(first, g_NickName.get()) == 0 || stricmp(second, g_NickName.get()) == 0) {
 			if (stricmp(first, g_NickName.get()) == 0) {
-				g_MatchOpponent = second;
+				g_WOLOpponent = second;
 				Report_Match_Player_Ping();
 				PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchCreatingGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70C3));
 				g_GameStartRequested = false;
@@ -16330,7 +16330,7 @@ bool Start_Match(void)
 				PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchErrorCreatingGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70CE));
 				Set_Match_State(2, 30, 0);
 			} else {
-				g_MatchOpponent = first;
+				g_WOLOpponent = first;
 				Report_Match_Player_Ping();
 				Wstring game_name = Wstring(first) + Wstring("'s_game");
 				PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchAttemptingToFindGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70D5), first);
@@ -16404,7 +16404,7 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case 0x5C0:
-					if (g_CurrentMatchmakingState == 0xB) {
+					if (g_QuickMatchPhase == 0xB) {
 						WS_Destroy_Dialog(window, 0);
 						return FALSE;
 					}
@@ -16647,7 +16647,7 @@ void Open_Buddy_Dialog(void)
 {
 	char busy = g_ConnectionLost;
 	g_PlayingNetGame = 0;
-	if (!busy && FUN_00779940() && Is_Valid_New_Buddy(&g_MatchOpponent)) {
+	if (!busy && FUN_00779940() && Is_Valid_New_Buddy(&g_WOLOpponent)) {
 		SimpleWonlineDialogControl control;
 		Run_Dialog_Control(0x122, Buddy_Dialog, &control);
 	}
@@ -16688,7 +16688,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						bool checked = IsDlgButtonChecked(window, 0x6F9) == 1;
 						FUN_00779A40(!checked);
 					}
-					Add_Buddy(&g_MatchOpponent);
+					Add_Buddy(&g_WOLOpponent);
 					control->F1(window, 1);
 					return FALSE;
 
@@ -16704,7 +16704,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case 0x497:
 			{
-				swprintf(buffer, StringTable::LoadString("WOL:AddBuddyQuery", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x726B), g_MatchOpponent.get());
+				swprintf(buffer, StringTable::LoadString("WOL:AddBuddyQuery", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x726B), g_WOLOpponent.get());
 				HWND item = GetDlgItem(window, 0x71B);
 				SendMessage(item, 0x4B2, 0, (LPARAM)buffer);
 			}

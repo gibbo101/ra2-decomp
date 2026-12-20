@@ -1247,10 +1247,10 @@ address,name,symbol,evidence
 0x00B7643C,g_Col_PingTime,,"FUN_00781480 PING cell with latency hint (src 2078) = ts 1685 MAKEWPARAM(g_Col_PingTime,...)"
 0x00B779D8,g_Col_Rung,,"OnLadderList rung cell (src 3079) = ts 2377; six ladder columns in identical order (rung,name,points,wins,losses,disconnects)"
 0x00B73E08,g_Col_Name,,OnLadderList login_name cell (src 3085) = ts 2381
-0x00B76904,g_Col_Points,,OnLadderList points cell (src 3089) = ts 2385
+0x00B76904,g_LadderPtsColumn,?g_LadderPtsColumn@@3HA,Inferred YR name. Previously labeled g_Col_Points. OnLadderList points cell (src 3089) = ts 2385
 0x00B77CE4,g_Col_Wins,,OnLadderList wins cell (src 3093) = ts 2389
 0x00B73AB4,g_Col_Losses,,OnLadderList losses cell (src 3097) = ts 2393
-0x00B76AEC,g_Col_Disconnects,,OnLadderList disconnects cell (src 3101) = ts 2397
+0x00B76AEC,g_LadderTotalDisconnectsIndex,?g_LadderTotalDisconnectsIndex@@3HA,Inferred YR name. Previously labeled g_Col_Disconnects. OnLadderList disconnects cell (src 3101) = ts 2397
 0x00B77DCC,g_SuspendChatPump,,WOL_Wait_Callback (L1343 vs TibSun L1087) 'if (g_pChat && DAT_00B77DCC == 0) PumpMessages' = TibSun L1243; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; src/conquer.cpp already calls 0x00B77DCC g_SuspendChatPump (Main_Loop pump gate = TibSun conquer.cpp L590); declared so in TibSun wonline.h
 0x00B77A04,WestwoodOnline_Clan1_Players,,"Start_Game_Now L6845 clears [0], squad1 / house-0 strcat list = TibSun OnGameStart L3770+ (clan1 list); order Clan1 then Clan2; DAT_ also referenced in src/mpcoop.cpp src/session.cpp; declared so in TibSun wonline.h"
 0x00B76568,WestwoodOnline_Clan2_Players,,"Start_Game_Now L6846 clears [0], squad2 / house-1 strcat list = TibSun OnGameStart clan2 list; DAT_ also referenced in src/mpcoop.cpp src/session.cpp; declared so in TibSun wonline.h"
@@ -6690,7 +6690,7 @@ address,name,symbol,evidence
 0x00AC50FC,SavedUnitCounts,?SavedUnitCounts@@3PAHA,meastes' RA2 1.006 tree names its twin 0x00A76B74 SavedUnitCounts; 2 twin function pairs reference the two at the same operand (YR 0x006475F0~RA2 0x00623B00 0.989; YR 0x0064BDD0~RA2 0x006282D0 1.0)
 0x00B0FE68,TypeSelectKeyTime,?TypeSelectKeyTime@@3IA,meastes' RA2 1.006 tree names its twin 0x00AC1340 TypeSelectKeyTime; 2 twin function pairs reference the two at the same operand (YR 0x00732CA0~RA2 0x006F7650 1.0; YR 0x00732CC0~RA2 0x006F7670 1.0)
 0x00B736F4,g_OnlineMatchPingCount,?g_OnlineMatchPingCount@@3HA,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
-0x00B73714,g_MatchStartText,?g_MatchStartText@@3PADA,meastes' RA2 1.006 tree names its twin 0x00B2658C g_MatchStartText; 2 twin function pairs reference the two at the same operand (YR 0x007A16B0~RA2 0x0075B910 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
+0x00B73714,g_WOLSavedMatchStartParameters,?g_WOLSavedMatchStartParameters@@3PADA,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B2658C g_MatchStartText; 2 twin function pairs reference the two at the same operand (YR 0x007A16B0~RA2 0x0075B910 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
 0x00B73A24,g_OLEInitializer,?g_OLEInitializer@@3VOLEInitializer@@A,Inferred slot after g_CurrentMatchmakingState from the existing native WOL layout. The empty initializer has no address references.
 0x00B73A28,DAT_00B73A28,?DAT_00B73A28@@3PADA,Inferred 128-byte extent before g_BuddyList. The same separation from the WDT SKU occurs in RA2 1.006. No known references or confirmed element type.
 0x00B73CF4,DAT_00B73CF4,?DAT_00B73CF4@@3PADA,Inferred MAX_PATH-sized extent after s_TempChannel and before RECT_NONE. RA2 1.006 has the same distance from the pending channel to g_Col_Name. No known references or confirmed use.
@@ -6703,7 +6703,7 @@ address,name,symbol,evidence
 0x00B76970,g_PingsPending,?g_PingsPending@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B29828 g_PingsPending; 4 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1060~RA2 0x0075B2D0 0.981; YR 0x007A1330~RA2 0x0075B590 1.0)
 0x00B76980,g_BuddyRefreshNames,?g_BuddyRefreshNames@@3V?$ArrayList@VWstring@@@@A,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B29838 g_BuddyRequests; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079C3A0~RA2 0x00756610 1.0; YR 0x0079C650~RA2 0x007568C0 1.0)
 0x00B76990,g_BuddyStatus,?g_BuddyStatus@@3V?$Dictionary@VWstring@@W4WolEntryState@@@@A,meastes' RA2 1.006 tree names its twin 0x00B29848 g_BuddyStatus; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079BC80~RA2 0x00755EF0 1.0)
-0x00B76AC4,g_MatchOpponent,?g_MatchOpponent@@3VWstring@@A,meastes' RA2 1.006 tree names its twin 0x00B2997C g_MatchOpponent; 4 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A19E0~RA2 0x0075BC40 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
+0x00B76AC4,g_WOLOpponent,?g_WOLOpponent@@3VWstring@@A,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B2997C g_MatchOpponent; 4 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A19E0~RA2 0x0075BC40 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
 0x00B76AD0,g_WOLPingRequestTargets,?g_WOLPingRequestTargets@@3V?$ArrayList@VWstring@@@@A,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B29980 g_PingQueue; 3 twin function pairs reference the two at the same operand (YR 0x007A0430~RA2 0x0075A6C0 1.0; YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1060~RA2 0x0075B2D0 0.981)
 0x00B76E24,g_SelectedBuddy,?g_SelectedBuddy@@3VWstring@@A,meastes' RA2 1.006 tree names its twin 0x00B29CD4 g_SelectedBuddy; 4 twin function pairs reference the two at the same operand (YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079BC80~RA2 0x00755EF0 1.0; YR 0x0079BED0~RA2 0x00756140 1.0)
 0x00B777B0,g_OwnerUser,?g_OwnerUser@@3UUser@@A,meastes' RA2 1.006 tree names its twin 0x00B2A658 g_OwnerUser; 4 twin function pairs reference the two at the same operand (YR 0x007930A0~RA2 0x0074D960 1.0; YR 0x00793120~RA2 0x0074D9E0 1.0; YR 0x007931A0~RA2 0x0074DA60 1.0)
@@ -7305,8 +7305,9 @@ address,name,symbol,evidence
 0x00B73680,g_DialogBuddyDisplayState,?g_DialogBuddyDisplayState@@3HA,The WOL options dialog reads checkbox 0x774 here. WOL_Main_Dialog_Proc copies its state to the DisplayBuddies preference.
 0x00B73A1C,g_PlayerBirthMonthIndex,?g_PlayerBirthMonthIndex@@3HA,The registration dialog converts month names to 0 through 11. The age check adds one to this value before requesting verification.
 0x00B73AB8,g_PlayerBirthDay,?g_PlayerBirthDay@@3HA,The registration dialog parses the day field with atol. Its value becomes the day argument to RequestAgeCheck.
-0x00B73A20,g_CurrentMatchmakingState,?g_CurrentMatchmakingState@@3HA,Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
+0x00B73A20,g_QuickMatchPhase,?g_QuickMatchPhase@@3HA,Inferred YR name. Previously labeled g_CurrentMatchmakingState. Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
 0x00B77A88,g_MatchStateTimestamp,?g_MatchStateTimestamp@@3HA,Set_Match_State at 0x0079FC10 records time(NULL) here. The timeout check subtracts this value from the current time.
 0x00B76230,g_UserAwayMessageText,?g_UserAwayMessageText@@3VWideWstring@@A,Inferred name. Both incoming page handlers send this wide string as a private reply. Scenario sets it to TXT_AWAY_SCORESCREEN.
 0x00B76228,g_WOLNewAccountNewsletters,?g_WOLNewAccountNewsletters@@3HA,Inferred name. The registration dialog reads the newsletter checkbox and passes its state to the account signup code.
 0x00B76238,g_PlayerStatsHintText,?g_PlayerStatsHintText@@3PAGA,Inferred name. The player tooltip formats rank and clan information into this 128-character buffer.
+0x00B75F5C,g_GamePort2,?g_GamePort2@@3HA,Inferred name. OnServerList saves the port from the second GAM entry here. The stats path uses it with the second host in RequestGameresSend.
