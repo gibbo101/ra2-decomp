@@ -17,9 +17,9 @@ A strict link also compares every manifest function's linked address with the or
 (report key "layout"). --retail-order gives LINK the objects in the original's module order and
 the import libraries before the runtime. It also interleaves reconstructed assembly
 with its original neighbours when those functions share a grouped C++ section.
---opt replaces the /OPT switches. --keep-manifest adds
-/INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
-the COMDATs the original does not contain. With --retail-order it also compares the data
+--opt replaces the /OPT switches. --keep-manifest retains externally defined manifest
+functions. The complete REF/NOICF retail link with the original SDK omits /INCLUDE for
+functions already reachable from ordinary code and data. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
 --retail-order also places data-only objects between their original neighbours when their
@@ -409,14 +409,20 @@ def print_data_layout(data):
         print("header fields that differ: " + (", ".join(differ) or "none"))
 
 
-def manifest_includes(objects, rows):
+def manifest_includes(objects, rows, *, libraries=None):
     from coff import CoffObject, STORAGE_EXTERNAL
 
     wanted = {r["symbol"] for r in rows}
-    found = set()
-    for path in objects:
-        found.update(s.name for s in CoffObject(path.read_bytes()).symbols
-                     if s.section > 0 and s.storage == STORAGE_EXTERNAL and s.name in wanted)
+    if libraries is not None:
+        from manifest_roots import manifest_roots
+
+        exports = set().union(*(archive_symbols(path) for path in libraries))
+        found = manifest_roots(objects, wanted, exports)
+    else:
+        found = set()
+        for path in objects:
+            found.update(s.name for s in CoffObject(path.read_bytes()).symbols
+                         if s.section > 0 and s.storage == STORAGE_EXTERNAL and s.name in wanted)
     return [f'"/INCLUDE:{name}"' for name in sorted(found)]
 
 
@@ -490,7 +496,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     objects = object_paths(objdir)
     if retail_order:
         objects = stage_retail_inputs(objects, objdir, out, placement)
-    includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
     image.unlink(missing_ok=True)
@@ -506,7 +511,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
         lines.extend(f'"/INCLUDE:{name}"' for name in native_bss.retained_atl_bss(objects, placement))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes
+    manifest_position = len(lines)
+    manifest_libraries = None
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
@@ -592,10 +598,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
         if natural_tail or crt_layout is not None:
             runtime = [f'"{wine_path(path)}"' for path in staged_runtime]
+        if plain_tail and root_order == "address" and direct_sdk:
+            manifest_libraries = [*archives, *sdk, *staged_runtime]
         imports = [f'"{wine_path(path)}"' for path in archives]
     else:
         bink = build_bink_lib(vc6, env, out)
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    if keep:
+        includes = manifest_includes(objects, project_rows(), libraries=manifest_libraries)
+        lines[manifest_position:manifest_position] = includes
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
     runtime = [*(f'"{wine_path(path)}"' for path in sdk), *runtime]
@@ -660,7 +671,7 @@ def main(argv=None):
     ap.add_argument("--retail-order", action="store_true",
                     help="with --strict: link the objects in the original's module order")
     ap.add_argument("--keep-manifest", action="store_true",
-                    help="with --strict: /INCLUDE every manifest function an object defines externally")
+                    help="with --strict: retain every manifest function an object defines externally")
     ap.add_argument("--opt", action="append", metavar="ARG",
                     help="replace the /OPT switches with /OPT:ARG (repeatable: REF, NOREF, ICF, NOICF)")
     ap.add_argument("--placement", type=Path, default=paths.WORK / "hybrid/placement.json",

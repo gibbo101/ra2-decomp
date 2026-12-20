@@ -100,9 +100,12 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   such as `___sbh_heap_check`. It also kept identical, relocation-free template bodies at
   separate addresses. Both indicate `/OPT:NOREF` with no folding, which is LINK's default
   for a `/DEBUG` link like the original's.
-- `--keep-manifest` adds `/INCLUDE` for every manifest function. With `/OPT:REF` it keeps every
-  function the original has and drops the COMDATs it lacks. Use it to measure the order of
-  the rest.
+- `--keep-manifest` retains externally defined manifest functions. On the complete retail
+  `/OPT:REF /OPT:NOICF` path with the original SDK, LINK already retains most of them
+  through references from ordinary code and data. Follow those COFF relocations and
+  add `/INCLUDE` only for functions still unreachable. For duplicate COMDATs, count only
+  references shared by every copy. A weak default counts only if the copies agree and
+  no project or library definition overrides it. Other link modes keep the full list.
 
 The DirectX Foundations 6.1 SDK ships a single `LIB/DXGUID.LIB` member
 containing all 391 GUIDs in the 6,256-byte retail sequence at `0x007F7D20`.
