@@ -163,7 +163,7 @@ extern char WestwoodOnline_UserName[];
 extern char WestwoodOnline_LoginName[];
 extern Wstring g_NickName;
 extern unsigned char DAT_00A8F900;
-extern char DAT_00B77CE8[];
+extern char g_SecondGAMHost[];
 extern int g_GamePort2;
 extern LPDIRECTDRAW DirectDrawObject;
 #include "dbgprint.h"
@@ -570,7 +570,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 
 	if (g_pNetUtil != NULL) {
 		if (wdt) {
-			g_pNetUtil->RequestGameresSend(DAT_00B77CE8, g_GamePort2, (unsigned char*)packet, packet_size);
+			g_pNetUtil->RequestGameresSend(g_SecondGAMHost, g_GamePort2, (unsigned char*)packet, packet_size);
 		} else {
 			g_pNetUtil->RequestGameresSend(g_GameServerHost, g_GameHostServicePort, (unsigned char*)packet, packet_size);
 		}

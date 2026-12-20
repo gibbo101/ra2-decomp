@@ -63,7 +63,7 @@ rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
 void __fastcall FUN_00606740(HWND dialog, bool value);
 extern Wstring g_NickName;
-extern Wstring g_LoginPassword;
+extern Wstring g_WOLPlayerPasswordString;
 WebBrowser *DAT_00B72D0C;
 namespace OwnerDraw { void Display_Dialog(HWND window); }
 namespace UI {
@@ -389,7 +389,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 		Session.Write_MultiPlayer_Settings();
 	}
 	g_NickName = nickName;
-	g_LoginPassword = password;
+	g_WOLPlayerPasswordString = password;
 	return S_OK;
 }
 
