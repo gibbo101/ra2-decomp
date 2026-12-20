@@ -833,56 +833,73 @@ def owner_draw_references(obj, slots):
 
 
 def leading_layouts(objects, by_owner, starts, retail, complete):
-    """A first symbol need not be the start of its object's contribution."""
+    """OwnerDraw has an unnamed span before its first label."""
+    paths = [p for p in objects if p.name == "ownrdraw.obj"]
+    slots = sorted(by_owner.get("ownrdraw.obj", ()))
+    if not complete or len(paths) != 1 or not slots:
+        return {}
+    path, = paths
+    raw = path.read_bytes()
+    obj = CoffObject(raw)
+    sections = [s for s in obj.sections if s.name == ".bss" and s.data]
+    blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
+    folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
+    if (len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8
+            or len(independent_bss(raw, obj, folded)) != len(folded)):
+        return {}
+    block, = blocks
+    end = slots[-1][0] + slots[-1][1]
+    begin = max((v + w for v, w, _ in by_owner.get("ovrlight.obj", ())), default=None)
+    after = min((v for v, _, _ in by_owner.get("palette.obj", ())), default=None)
+    start, length, _, backed = retail.by_name[".data"]
+    if (begin is None or after != ((end + 7) & -8) or not next_aligned_block(end, starts)
+            or begin % 8 or not start + backed <= begin < slots[0][0] < end <= start + length):
+        return {}
+    gaps = [(begin, slots[0][0])]
+    gaps.extend((v + w, a) for (v, w, _), (a, _, _) in zip(slots, slots[1:])
+                if a > v + w and not alignment_gap(v + w, a, 8))
+    refs = owner_draw_references(obj, slots)
+    if (refs is None or any(not 8 <= hi - lo < 16 for lo, hi in gaps)
+            or not matches_packing(obj, block, slots, begin, end, gaps)
+            or not text_supports_slots(retail, refs, gaps, obj)):
+        return {}
+    return {path: ((begin, end, len(block.data)), tuple(gaps))}
+
+
+def audio_layouts(audio, player, by_owner, starts, retail):
+    """Keep both compiled lengths. Only Audio's symbols still need ordering."""
+    fields = sorted(by_owner.get("audio.obj", ()))
+    slots = sorted(by_owner.get("audplay.obj", ()))
+    if (len(fields) < 2 or len(slots) != 7 or slots[0][2] != "_thread"
+            or slots[-1][1:] != (4, "_threadCreated")):
+        return {}
+    first = fields[0][0]
+    last = fields[-1][0] + fields[-1][1]
+    thread = slots[0][0]
+    end = slots[-1][0] + slots[-1][1]
+    after = min((v for v, _, _ in by_owner.get("audtimer.obj", ())), default=None)
+    start, length, _, backed = retail.by_name[".data"]
+    if (not start + backed <= last < thread < end <= start + length
+            or thread - last != 8 or not next_aligned_block(last, starts, 16)
+            or after != ((end + 7) & -8) or not next_aligned_block(end, starts)):
+        return {}
+
+    # VC6's packing of Audio ends at the thread, eight bytes past the
+    # last named CD field. Require the space to be unused before retaining it.
+    gap = ((last, thread),)
     layouts = {}
-    for owner, previous, following in (("audplay.obj", "audio.obj", "audtimer.obj"),
-                                       ("ownrdraw.obj", "ovrlight.obj", "palette.obj")):
-        paths = [p for p in objects if p.name == owner]
-        slots = sorted(by_owner.get(owner, ()))
-        audio = owner == "audplay.obj"
-        if len(paths) != 1 or not slots or (not audio and not complete):
-            continue
-        path, = paths
+    for path, entries, begin, limit, gaps in ((audio, fields, first, thread, gap),
+                                              (player, slots, thread, end, ())):
         raw = path.read_bytes()
         obj = CoffObject(raw)
-        sections = [s for s in obj.sections if s.name == ".bss" and s.data]
-        blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
-        folded = [s for s in sections if s.flags & SCN_LNK_COMDAT]
-        if (len(blocks) != 1 or section_alignment(raw, blocks[0].number) != 8
-                or len(independent_bss(raw, obj, folded)) != len(folded)):
-            continue
-        block, = blocks
-        size = len(block.data)
-        end = slots[-1][0] + slots[-1][1]
-        begin = max((v + w for v, w, _ in by_owner.get(previous, ())), default=None)
-        if complete:
-            after = min((v for v, _, _ in by_owner.get(following, ())), default=None)
-            if begin is None or after != ((end + 7) & -8) or not next_aligned_block(end, starts):
-                continue
-        elif begin is None:
-            # AudPlay's int tail and unchanged COFF length locate the start even in isolation.
-            begin = end - size
-        start, length, _, backed = retail.by_name[".data"]
-        if begin % 8 or not start + backed <= begin < slots[0][0] < end <= start + length:
-            continue
-        gaps = [(begin, slots[0][0])]
-        gaps.extend((v + w, a) for (v, w, _), (a, _, _) in zip(slots, slots[1:])
-                    if a > v + w and not alignment_gap(v + w, a, 8))
-        # Each hole spans one eight-byte boundary, plus any trailing padding.
-        if any(not 8 <= hi - lo < 16 for lo, hi in gaps):
-            continue
-        refs = slots
-        if audio:
-            if (slots[0][2] != "_thread" or slots[-1][1:] != (4, "_threadCreated")
-                    or end - begin != size or len(gaps) != 1):
-                continue
-        else:
-            refs = owner_draw_references(obj, slots)
-            if refs is None:
-                continue
-        if (matches_packing(obj, block, slots, begin, end, gaps)
-                and text_supports_slots(retail, refs, gaps, obj)):
-            layouts[path] = (begin, end, size), tuple(gaps)
+        blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
+        if (len(blocks) != 1 or len(blocks[0].data) != limit - begin
+                or section_alignment(raw, blocks[0].number) != 8
+                or not matches_packing(obj, blocks[0], entries, begin, limit, gaps)):
+            return {}
+        layouts[path] = (begin, limit, limit - begin), gaps
+        if path == player and not text_supports_slots(retail, slots, gap, obj):
+            return {}
     return layouts
 
 
@@ -1014,6 +1031,16 @@ def stage(objects, objdir, out, placement):
             if counts[path.name] > 1 and path.name in by_owner and path not in extents:
                 if any(s.name == ".bss" and s.data for s in CoffObject(path.read_bytes()).sections):
                     candidates[path.name].append(path)
+    audio = {}
+    if complete and ("audplay.obj" in by_owner or counts["audplay.obj"]):
+        sources = candidates["audio.obj"] if counts["audio.obj"] > 1 else [
+            p for p in objects if p.name == "audio.obj"]
+        players = [p for p in objects if p.name == "audplay.obj"]
+        if len(sources) == len(players) == 1 and objects.index(sources[0]) < objects.index(players[0]):
+            audio = audio_layouts(sources[0], players[0], by_owner, starts, retail)
+        if not audio:
+            raise ValueError("unverified Audio / AudPlay layout")
+        extents.update(audio)
     staged = list(objects)
     for i, path in enumerate(objects):
         owner = path.name
@@ -1063,6 +1090,11 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
+            if path in audio:
+                if ordered is None or (owner == "audplay.obj" and ordered != raw):
+                    raise ValueError(f"unexpected audio layout in {owner}")
+                if ordered == raw:
+                    continue
             if complete and owner in geometry:
                 if not keep or len(entries) != len(GEOMETRY_SLOTS):
                     raise ValueError(f"unexpected geometry layout in {owner}")
