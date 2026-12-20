@@ -9,7 +9,7 @@ from coffgen import REL_DIR32, SCN_LNK_COMDAT
 from data_layout import normal_name
 
 
-OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
+OLE = "?g_OLESetup@@3VOLEInitializer@@A"
 
 
 def code_references(obj, pieces, start, code, slots):

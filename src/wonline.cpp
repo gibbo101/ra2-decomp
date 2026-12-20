@@ -118,7 +118,7 @@ public:
 
 // FUNCTION: GAMEMD 0x0077B8A0
 // FUNCTION: GAMEMD 0x0077B8C0
-OLEInitializer g_OLEInitializer;
+OLEInitializer g_OLESetup;
 
 // FUNCTION: GAMEMD 0x0077B8D0
 // FUNCTION: GAMEMD 0x0077B8F0
@@ -210,7 +210,7 @@ ArrayList<Wstring> g_WDTNodLoseTerritoryAudioFiles;
 
 // FUNCTION: GAMEMD 0x0077C880
 // FUNCTION: GAMEMD 0x0077C8A0
-ArrayList<Wstring> g_WDT_GDITerritoryLoseSounds;
+ArrayList<Wstring> g_WDT_GDITerritoryLossSoundFiles;
 
 // FUNCTION: GAMEMD 0x0077C8E0
 // FUNCTION: GAMEMD 0x0077C900
@@ -879,9 +879,9 @@ int __fastcall Send_Chat_Message(WideWstring const & msg)
 // FUNCTION: GAMEMD 0x0077E300
 int __fastcall Send_Chat_Action(WideWstring const & msg)
 {
-	static int sel_user_indexes[128];
+	static int user_indices[128];
 	HWND users = GetDlgItem(WS_Top_Window(), 0x53E);
-	int count = SendMessage(users, LB_GETSELITEMS, 32, (LPARAM)sel_user_indexes);
+	int count = SendMessage(users, LB_GETSELITEMS, 32, (LPARAM)user_indices);
 
 	if (count == 0) {
 		g_pChat->RequestPublicUnicodeAction(msg.text());
@@ -893,7 +893,7 @@ int __fastcall Send_Chat_Action(WideWstring const & msg)
 	User source;
 	memset(&source, 0, sizeof(source));
 	for (int i = 0; i < count; i++) {
-		g_UserList.get(source, sel_user_indexes[i]);
+		g_UserList.get(source, user_indices[i]);
 		item = new User;
 		*item = source;
 		item->next = NULL;
@@ -3330,7 +3330,7 @@ extern char g_WOLSavedMatchStartParameters[256];
 extern long g_OnConnectionResult;
 extern bool g_PlaintextPassword;
 extern bool g_RecievingPreview;
-extern char g_WDTHost[128];
+extern char g_WOL_WDTHost[128];
 extern int g_WDTPort;
 extern NodeNameType * LobbyObserverEntry;
 extern NodeNameType * LobbyOpenEntry;
@@ -3968,7 +3968,7 @@ public:
 				strtok(conndata2, ";");
 				host = strtok(NULL, ";");
 				if (host != NULL) {
-					strcpy(g_WDTHost, host);
+					strcpy(g_WOL_WDTHost, host);
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
@@ -6525,7 +6525,7 @@ void Shutdown_Chat(void)
 	}
 }
 
-char g_WDTHost[128];
+char g_WOL_WDTHost[128];
 int g_WDTPort;
 extern int g_LanguageCode;
 
@@ -6549,8 +6549,8 @@ bool Get_WDT_State_Silent(void)
 		g_pChat->SetProductSKU(value);
 	}
 	if (g_pNetUtil != NULL) {
-		DebugString("Get_WDT_State_Silent: WDTHost is %s, port is %d\n", g_WDTHost, g_WDTPort);
-		g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 3);
+		DebugString("Get_WDT_State_Silent: WDTHost is %s, port is %d\n", g_WOL_WDTHost, g_WDTPort);
+		g_pNetUtil->RequestWDTState(g_WOL_WDTHost, g_WDTPort, 3);
 		return true;
 	}
 	return false;
@@ -13145,8 +13145,8 @@ bool Request_WDT_Cycle(void)
 	for (int i = 0; i < 18; i++) {
 		Reset_Wait_Event_At(i);
 	}
-	long result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 3);
-	DebugString("WDTHost is %s, port is %d\n", g_WDTHost, g_WDTPort);
+	long result = g_pNetUtil->RequestWDTState(g_WOL_WDTHost, g_WDTPort, 3);
+	DebugString("WDTHost is %s, port is %d\n", g_WOL_WDTHost, g_WDTPort);
 	DebugString("Requesting current WDT cycle\n");
 	if (result != 0) {
 		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F83), 0, FUN_0077D710, 0);
@@ -13188,7 +13188,7 @@ failed:
 			break;
 		}
 	}
-	result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 5);
+	result = g_pNetUtil->RequestWDTState(g_WOL_WDTHost, g_WDTPort, 5);
 	DebugString("Requesting Previous Cycle\n");
 	if (result != 0) {
 		Close_Wait_Dialog();
@@ -13250,7 +13250,7 @@ void Init_WDT_Sounds(void)
 	g_WDT_NodTerritoryWinSounds.clear();
 	g_WDT_GDITerritoryCaptureAudio.clear();
 	g_WDTNodLoseTerritoryAudioFiles.clear();
-	g_WDT_GDITerritoryLoseSounds.clear();
+	g_WDT_GDITerritoryLossSoundFiles.clear();
 
 	g_WDT_NodGameWinAudioClips.addHead(_sound_names[0]);
 	g_WDT_NodGameWinAudioClips.addHead(_sound_names[1]);
@@ -13267,7 +13267,7 @@ void Init_WDT_Sounds(void)
 	g_WDT_NodTerritoryWinSounds.addHead(_sound_names[12]);
 	g_WDTNodLoseTerritoryAudioFiles.addHead(_sound_names[13]);
 	g_WDT_GDITerritoryCaptureAudio.addHead(_sound_names[14]);
-	g_WDT_GDITerritoryLoseSounds.addHead(_sound_names[15]);
+	g_WDT_GDITerritoryLossSoundFiles.addHead(_sound_names[15]);
 
 	g_WDTSoundsInited = 1;
 }
@@ -13285,7 +13285,7 @@ void Deinit_WDT_Sounds(void)
 	g_WDT_NodTerritoryWinSounds.clear();
 	g_WDT_GDITerritoryCaptureAudio.clear();
 	g_WDTNodLoseTerritoryAudioFiles.clear();
-	g_WDT_GDITerritoryLoseSounds.clear();
+	g_WDT_GDITerritoryLossSoundFiles.clear();
 	g_WDTSoundsInited = 0;
 }
 

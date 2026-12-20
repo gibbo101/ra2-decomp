@@ -1188,7 +1188,7 @@ address,name,symbol,evidence
 0x00B77DC2,g_ConnectionLost,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after g_PlayingNetGame (TibSun L1365 order); OnNetStatus L12505 ""if (DAT_00B77DC1 && DAT_00B77DC2)"" and L12512 ""= 1"" = TibSun L4154/L4163 (g_PlayingNetGame && g_ConnectionLost); DAT_ also referenced in src/conquer.cpp"
 0x00B73AF8,g_WOLWDTPlayerLadderInfo,?g_WOLWDTPlayerLadderInfo@@3V?$Dictionary@VWstring@@ULadder@@@@A,Inferred YR name. Previously labeled g_WDTLadderDict. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear and 'g_ActiveLadder = &DAT_00B73AF8' in WDT branch = TibSun L1330; static-init order 2nd
 0x00B77DDC,g_SquadInfoRequests,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st of squad block = TibSun L1400; fork B may confirm in OnSquadInfo; OnSquadInfo L11222 ""X--"" then L11253 ""if (X == 0) redraw"" = TibSun L2957/L2980; ++ per squad request L11515/L14805"
-0x00B73B34,g_WDTHost,,"Westwood debug string ""WDTHost is %s, port is %d"" prints DAT_00B73B34 in Request_WDT_Cycle; RequestWDTState arg = TibSun L10334"
+0x00B73B34,g_WOL_WDTHost,?g_WOL_WDTHost@@3PADA,"Inferred YR name. Previously labeled g_WDTHost. Westwood debug string ""WDTHost is %s, port is %d"" prints DAT_00B73B34 in Request_WDT_Cycle; RequestWDTState arg = TibSun L10334"
 0x00B76B0C,g_WDTPort,,"same ""WDTHost is %s, port is %d"" debug string, 2nd arg; RequestWDTState arg = TibSun L10334"
 0x00B769C8,g_WDTServer,?g_WDTServer@@3UServer@@A,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd Server memset; Request_WDT_Cycle tests 0x00B76A2C = DAT_00B769C8+0x64 = Server::conndata = TibSun L10323 'g_WDTServer.conndata == NULL'
 0x00B77DE4,g_OwnSquadID,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) squad block = TibSun L1402; also read in WOL_Find_Page_Dialog_Proc and WOL_New_Game_Dialog_Proc where TibSun reads g_OwnSquadID (L7607, L8157)"
@@ -1218,7 +1218,7 @@ address,name,symbol,evidence
 0x00B73AE8,g_WDT_NodTerritoryWinSounds,,"Init_WDT_Sounds 5th clear, names[12]; static-init 5th"
 0x00B77820,g_WDT_GDITerritoryCaptureAudio,?g_WDT_GDITerritoryCaptureAudio@@3V?$ArrayList@VWstring@@@@A,"Inferred YR name. Previously labeled g_WDT_GDITerritoryWinSounds. Init_WDT_Sounds 6th clear, names[14]; static-init 6th"
 0x00B73708,g_WDTNodLoseTerritoryAudioFiles,?g_WDTNodLoseTerritoryAudioFiles@@3V?$ArrayList@VWstring@@@@A,"Inferred YR name. Previously labeled g_WDT_NodTerritoryLoseSounds. Init_WDT_Sounds 7th clear, names[13]; static-init 7th"
-0x00B76188,g_WDT_GDITerritoryLoseSounds,,"Init_WDT_Sounds 8th clear, names[15]; static-init 8th"
+0x00B76188,g_WDT_GDITerritoryLossSoundFiles,?g_WDT_GDITerritoryLossSoundFiles@@3V?$ArrayList@VWstring@@@@A,"Inferred YR name. Previously labeled g_WDT_GDITerritoryLoseSounds. Init_WDT_Sounds 8th clear, names[15]; static-init 8th"
 0x00B77E10,g_WDTSoundsInited,,"Init_WDT_Sounds guard + '= 1' at end, Deinit '= 0' = TibSun L10409/10471/10488"
 0x00B77DF0,g_OnNewNickResult,,NewLogin after RequestNewNick + wait: 'if (X >= 0) done' = TS 5635 FAILED(g_OnNewNickResult); OnNewNick sets it (TS 2442)
 0x00B77DF4,g_AgeCheckResult,,NewLogin 'if (X == 0x80040100) TXT_REQUIRED_FIELD' = TS 5649 g_AgeCheckResult == NETUTIL_E_INVALIDFIELD; OnAgeCheck sets it (TS 2474). Type int vs HRESULT(long)
@@ -3045,8 +3045,8 @@ address,name,symbol,evidence
 0x00B0CBF8,TabClass::Draw_It::last_spot,src/tab.cpp::_?last_spot@?1??Draw_It@TabClass@@UAEX_N@Z@4VPoint2D@@A,The matched tab.cpp operand at 0x006D0A4A resolves to this static. All 6 operands agree on this base.
 0x00B72F60,WindowsVersionInfo::Version_String::version,src/winfix.cpp::_?version@?1??Version_String@WindowsVersionInfo@@QAEPADXZ@4PADA,The matched winfix.cpp operand at 0x00776F6F resolves to this static. All 6 operands agree on this base.
 0x00B73060,Make_Identifier::_buffer,src/winfix.cpp::_?_buffer@?1??Make_Identifier@@YIPBDPADH@Z@4PADA,The matched winfix.cpp operand at 0x00776D4C resolves to this static. All 4 operands agree on this base.
-0x00B73818,DAT_00B73818,?DAT_00B73818@@3PAEA,Inferred extent between GameStockKeepingUnit and sel_user_indexes. No known references.
-0x00B7381C,Send_Chat_Action::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Action@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E31E resolves to this static. All 2 operands agree on this base.
+0x00B73818,DAT_00B73818,?DAT_00B73818@@3PAEA,Inferred extent between GameStockKeepingUnit and user_indices. No known references.
+0x00B7381C,Send_Chat_Action::user_indices,src/wonline.cpp::_?user_indices@?1??Send_Chat_Action@@YIHABVWideWstring@@@Z@4PAHA,Inferred YR name. Previously labeled sel_user_indexes. The matched wonline.cpp operand at 0x0077E31E resolves to this static. All 2 operands agree on this base.
 0x00B766C0,Send_Chat_Message::sel_user_indexes,src/wonline.cpp::_?sel_user_indexes@?1??Send_Chat_Message@@YIHABVWideWstring@@@Z@4PAHA,The matched wonline.cpp operand at 0x0077E1EE resolves to this static. All 2 operands agree on this base.
 0x00B76C24,Encode_Game_Options::player_options,src/wonline.cpp::_?player_options@?1??Encode_Game_Options@@YIXPAD@Z@4PADA,The matched wonline.cpp operand at 0x0077E55B resolves to this static. All 9 operands agree on this base.
 0x00B78600,CChatEventSink::OnPublicGameOptions::timer guard,??_B?1??OnPublicGameOptions@CChatEventSink@@UAGJJPAUChannel@@PAUUser@@PBD@Z@51,OnPublicGameOptions tests and sets this initialization guard at 0x007A7EA1 and 0x007A7EBB.
@@ -6691,7 +6691,7 @@ address,name,symbol,evidence
 0x00B0FE68,TypeSelectKeyTime,?TypeSelectKeyTime@@3IA,meastes' RA2 1.006 tree names its twin 0x00AC1340 TypeSelectKeyTime; 2 twin function pairs reference the two at the same operand (YR 0x00732CA0~RA2 0x006F7650 1.0; YR 0x00732CC0~RA2 0x006F7670 1.0)
 0x00B736F4,g_OnlineMatchPingCount,?g_OnlineMatchPingCount@@3HA,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B26568 g_MatchPingsReceived; 3 twin function pairs reference the two at the same operand (YR 0x007A0690~RA2 0x0075A920 0.986; YR 0x007A1330~RA2 0x0075B590 1.0; YR 0x007A40F0~RA2 0x0075DF30 0.98)
 0x00B73714,g_WOLSavedMatchStartParameters,?g_WOLSavedMatchStartParameters@@3PADA,Inferred YR name. meastes' RA2 1.006 tree names its twin 0x00B2658C g_MatchStartText; 2 twin function pairs reference the two at the same operand (YR 0x007A16B0~RA2 0x0075B910 1.0; YR 0x007A1BB0~RA2 0x0075BE10 0.992)
-0x00B73A24,g_OLEInitializer,?g_OLEInitializer@@3VOLEInitializer@@A,Inferred slot after g_CurrentMatchmakingState from the existing native WOL layout. The empty initializer has no address references.
+0x00B73A24,g_OLESetup,?g_OLESetup@@3VOLEInitializer@@A,Inferred YR name. Previously labeled g_OLEInitializer. Inferred slot after g_CurrentMatchmakingState from the existing native WOL layout. The empty initializer has no address references.
 0x00B73A28,DAT_00B73A28,?DAT_00B73A28@@3PADA,Inferred 128-byte extent before g_BuddyList. The same separation from the WDT SKU occurs in RA2 1.006. No known references or confirmed element type.
 0x00B73CF4,DAT_00B73CF4,?DAT_00B73CF4@@3PADA,Inferred MAX_PATH-sized extent after s_TempChannel and before RECT_NONE. RA2 1.006 has the same distance from the pending channel to g_Col_Name. No known references or confirmed use.
 0x00B73AA8,g_BuddyList,?g_BuddyList@@3V?$ArrayList@VWstring@@@@A,meastes' RA2 1.006 tree names its twin 0x00B26920 g_BuddyList; 4 twin function pairs reference the two at the same operand (YR 0x00780110~RA2 0x0073E8D0 1.0; YR 0x0079AF10~RA2 0x00755180 0.981; YR 0x0079C520~RA2 0x00756790 1.0)
