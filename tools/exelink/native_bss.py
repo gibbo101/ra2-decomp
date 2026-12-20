@@ -171,7 +171,7 @@ def folded_bss_label(raw, obj, section):
 
 
 def retained_atl_bss(objects, placement):
-    """Keep the two unreferenced ATL definitions immediately before _pModule under /OPT:REF."""
+    """Keep only the ATL definitions needed to place _pModule under /OPT:REF."""
     inputs = [path for path in objects if path.name == "init.obj"]
     if len(inputs) != 1 or not placement:
         return ()
@@ -179,11 +179,13 @@ def retained_atl_bss(objects, placement):
                      if kind == "bss" and owner == "init.obj")
     # Only _pModule is referenced in the CD. The gap after the last ordinary
     # global must account for both preceding selectany contributions exactly.
-    *unused, module = ATL_BSS
+    create, libid, module = ATL_BSS
     if len(entries) < 2 or entries[-1][1:] != (ATL_BSS[module], module):
         return ()
     start, width, _ = entries[-2]
-    if entries[-1][0] - (start + width) != sum(ATL_BSS[name] for name in unused):
+    end = start + width
+    guid = entries[-1][0] - ATL_BSS[libid]
+    if guid - end != ATL_BSS[create]:
         return ()
     raw = inputs[0].read_bytes()
     obj = CoffObject(raw)
@@ -191,7 +193,14 @@ def retained_atl_bss(objects, placement):
     labels = independent_bss(raw, obj, folded)
     if [name for name in labels if name in ATL_BSS] != list(ATL_BSS):
         return ()
-    return tuple(unused)
+    # With an eight-byte aligned GUID, LINK can supply the first DWORD
+    # as padding. Omit the unreferenced flag only if the GUID stays put.
+    align = {name: section_alignment(raw, s.number) for name, s in zip(labels, folded)}
+    if end % align[create] or guid % align[libid] or entries[-1][0] % align[module]:
+        return ()
+    if alignment_gap(end, guid, align[libid]):
+        return (libid,)
+    return create, libid
 
 
 def independent_bss(raw, obj, sections):
