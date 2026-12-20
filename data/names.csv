@@ -787,7 +787,8 @@ address,name,symbol,evidence
 0x00778130,IME_Close,,"same function as Red Alert 2 1.006 0x007380C0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00778150,IME_Close_Alt,,"same function as Red Alert 2 1.006 0x007380E0 (compiled from src/winstub.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00B73570,IMEResult,,"same global as Red Alert 2 1.006 0x00B263F8 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
-0x00B73560,_MouseCaptured,?DAT_00B73560@@3_NA,TibSun winstub.cpp saves MouseCursor->Is_Captured() in _MouseCaptured on focus loss. The CD store operand at 0x007773E9 and restore test at 0x0077745F address the same byte named in both debug strings.
+0x00ABCD58,InMainLoop,?InMainLoop@@3_NA,TibSun mainloop.cpp sets InMainLoop on entry and clears it on exit. The YR main loop and its flag accessors use the same byte.
+0x00B73560,_MouseCaptured,?_MouseCaptured@@3_NA,TibSun winstub.cpp saves MouseCursor->Is_Captured() in _MouseCaptured on focus loss. The CD store operand at 0x007773E9 and restore test at 0x0077745F address the same byte named in both debug strings.
 0x00B73561,_MouseWheel,,"same global as Red Alert 2 1.006 0x00B263E9 (inferred: referenced by matched src/winstub.cpp (3 reference), which RedAlert2 rebuilds byte for byte"
 0x00B7354C,ProgramIcon,,"same global as Red Alert 2 1.006 0x00B263D4 (inferred: referenced by matched src/winstub.cpp (2 reference), which RedAlert2 rebuilds byte for byte"
 0x00B73548,ProgramCursor,,"same global as Red Alert 2 1.006 0x00B263D0 (inferred: referenced by matched src/winstub.cpp (1 reference), which RedAlert2 rebuilds byte for byte"
