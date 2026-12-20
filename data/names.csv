@@ -266,6 +266,8 @@ address,name,symbol,evidence
 0x0088730C,HiddenSurface,,TibSun HiddenSurface (gscreen.h, _surface.h); YRpp DSurface::Hidden; read by 0x00642A60 and 0x00554400
 0x00643E90,ProgressScreenClass::Get_Current_Progress,,thiscall ret 4: PlayerProgress[i]/MainProgress, or MainProgress when index >= PlayerCount; called by SessionClass::Update_Progress 0x0069AE90
 0x00B07784,ScenarioInputUnlockFrame,?ScenarioInputUnlockFrame@@3HA,SessionClass::Resume at 0x0069BAB0 stores Frame + 3 here. Game::MainLoop reads it before unlocking scenario input.
+0x00B73678,WOLLoginKind,?WOLLoginKind@@3HA,The WOL login loop saves the kind returned by 0x0077B280 on successful login and compares it before clearing the session.
+0x00B07788,SessionPortSettingsRead,?SessionPortSettingsRead@@3_NA,Inferred from SessionClass::Read_MultiPlayer_Settings at 0x006980C0. This flag gates the first read of PortBase and ForcePortBase along with PortPool and the firewall settings.
 0x00B077B0,SHPHead,,head of the SHPReference list: the constructor 0x0069E430 links each new reference here; 0x0069E500/0x0069E180/0x0069E930 read it
 0x00B077B4,SHPCache,,"0x0069E210 tests, deletes (inline ~SHPStruct) and zeroes it"
 0x00B077B8,SHPCacheSize,,0x0069E210 zeroes it with the cache
@@ -2696,6 +2698,7 @@ address,name,symbol,evidence
 0x00B0F158,RECT_NONE,src/tevent.cpp::_RECT_NONE,Matched initializer _$E57 in src/tevent.cpp initializes it; 4 references in 1 matched function agree
 0x00B0F1E8,RECT_NONE,src/textbtn.cpp::_RECT_NONE,Matched initializer _$E2 in src/textbtn.cpp initializes it; 4 references in 1 matched function agree
 0x00B0F418,CELL_LEPTON_DIAG,src/theme.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E37 in src/theme.cpp initializes it; 4 references in 4 matched functions agree
+0x00B0F1F8,ThemeAudioPath,?ThemeAudioPath@@3PADA,Inferred from ThemeClass::Theme_File_Name at 0x00720E10. The function builds the WAV path in this buffer and returns it.
 0x00B0F470,LEVEL_LEPTON_H,src/theme.cpp::_LEVEL_LEPTON_H,Matched initializer _$E55 in src/theme.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0F400,RECT_NONE,src/theme.cpp::_RECT_NONE,Matched initializer _$E15 in src/theme.cpp initializes it; 4 references in 1 matched function agree
 0x00B0F498,CELL_LEPTON_DIAG,src/tiberium.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/tiberium.cpp initializes it; 4 references in 4 matched functions agree
