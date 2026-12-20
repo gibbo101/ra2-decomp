@@ -1334,7 +1334,7 @@ extern int g_GameSKU;
 Channel s_TempChannel;
 Server g_WDTServer;
 extern int WDT_LOBBY_IDS[8];
-extern char g_OwnSquadName[0x29];
+extern char g_WOLUserProfileClanAbbreviation[0x29];
 int g_CurrentServerIndex;
 int g_TargetServerIndex;
 extern char g_IgnoreNetStatus;
@@ -1588,7 +1588,7 @@ void Reset_WOL_Globals(void)
 	g_dwDownloadAdvise = 0;
 	g_SquadInfoRequests = 0;
 	g_RequestingOwnSquadInfo = 0;
-	memset(g_OwnSquadName, 0, sizeof(g_OwnSquadName));
+	memset(g_WOLUserProfileClanAbbreviation, 0, sizeof(g_WOLUserProfileClanAbbreviation));
 	g_OwnSquadID = 0;
 	g_ChannelCount = 0;
 	g_LadderPos = 1;
@@ -4086,7 +4086,7 @@ public:
 			if (result != 0) {
 				return 0;
 			}
-			strcpy(g_OwnSquadName, (char *)squad->abbreviation);
+			strcpy(g_WOLUserProfileClanAbbreviation, (char *)squad->abbreviation);
 		} else if (result != 0) {
 			return 0;
 		}
@@ -17052,7 +17052,7 @@ bool DAT_00B77EA0 = false;
 int icons_loaded = 0;
 long prev_stat = 0;
 
-char g_OwnSquadName[41];
+char g_WOLUserProfileClanAbbreviation[41];
 
 int g_ShowAllChannels;
 
