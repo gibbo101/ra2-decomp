@@ -1468,7 +1468,7 @@ typed:
 	return drawer;
 }
 
-extern SHPStruct *DAT_00B0FB48;
+extern SHPStruct *FSAnimationShape;
 extern SHPStruct *DAT_00B0FB10;
 extern SHPStruct *DAT_00B0FB30;
 extern SHPStruct *DAT_00B0FAD0;
@@ -1531,7 +1531,7 @@ SHPStruct *FUN_00603870(HWND dialog, HWND control, bool &allocated)
 	}
 	if (type == 0x94) {
 		if (id == 0x6ea) {
-			return DAT_00B0FB48;
+			return FSAnimationShape;
 		}
 		if (id == 0x6ec) {
 			return DAT_00B0FB10;

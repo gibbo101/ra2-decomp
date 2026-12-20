@@ -319,28 +319,40 @@ char const * DAT_00844DBC = "WOLOptions.shp";
 char const * DAT_00844DC0 = "WOLOptions.PAL";
 char const * DAT_00844DC4 = "WOLSoundOptions.shp";
 char const * DAT_00844DC8 = "WOLSoundOptions.PAL";
-PaletteClass * DAT_00B0FB64;
-PaletteClass * DAT_00B0FB6C;
-PaletteClass * DAT_00B0FB5C;
-PaletteClass * DAT_00B0FB74;
-ConvertClass * DAT_00B0FB68;
-ConvertClass * DAT_00B0FB70;
-ConvertClass * DAT_00B0FB60;
-ConvertClass * DAT_00B0FB78;
 
 // Keep the interface art globals together. VC6 emits explicitly zeroed
 // definitions in declaration order after the uninitialized globals.
-PaletteClass * DAT_00B0FB9C = NULL;
-ConvertClass * DAT_00B0FBA0 = NULL;
-PaletteClass * DAT_00B0FBA4 = NULL;
-ConvertClass * DAT_00B0FBA8 = NULL;
-bool DAT_00B0FBAC = false;
+PaletteClass * DialogNPalette = NULL;
+ConvertClass * DialogNConverter = NULL;
+PaletteClass * DialogPalette = NULL;
+ConvertClass * DialogConverter = NULL;
+PaletteClass * DialogYPalette = NULL;
+ConvertClass * DialogYConverter = NULL;
+PaletteClass * MainButtonPalette = NULL;
+ConvertClass * MainButtonConverter = NULL;
 
-PaletteClass * DAT_00B0FBB0 = NULL;
-ConvertClass * DAT_00B0FBB4 = NULL;
+PaletteClass * LoadScreenPalette = NULL;
+ConvertClass * LoadScreenConverter = NULL;
+PaletteClass * SideLoadScreenPalette = NULL;
+ConvertClass * SideLoadScreenConverter = NULL;
+PaletteClass * LoadBarPalette = NULL;
+ConvertClass * LoadBarConverter = NULL;
+PaletteClass * MultiplayerLoadScreenPalette = NULL;
+ConvertClass * MultiplayerLoadScreenConverter = NULL;
 
-PaletteClass * DAT_00B0FBBC = NULL;
-ConvertClass * DAT_00B0FBC0 = NULL;
+PaletteClass * CoopLoadScreenPalette = NULL;
+ConvertClass * CoopLoadScreenConverter = NULL;
+PaletteClass * SideScoreScreenPalette = NULL;
+ConvertClass * SideScoreScreenConverter = NULL;
+bool SideScoreScreenLoaded = false;
+
+PaletteClass * MultiplayerScoreScreenPalette = NULL;
+ConvertClass * MultiplayerScoreScreenConverter = NULL;
+bool MultiplayerScoreScreenLoaded = false;
+
+PaletteClass * FSScreenPalette = NULL;
+ConvertClass * FSScreenConverter = NULL;
+SHPStruct * FSAnimationShape = NULL;
 
 PaletteClass * DAT_00B0FBC8 = NULL;
 ConvertClass * DAT_00B0FBCC = NULL;
@@ -526,14 +538,6 @@ SHPStruct * DAT_00B0FAE8;
 SHPStruct * DAT_00B0FA54;
 void __fastcall Uncache_Shape(char const * name);
 
-PaletteClass * DAT_00B0FB7C;
-PaletteClass * DAT_00B0FB84;
-PaletteClass * DAT_00B0FB8C;
-PaletteClass * DAT_00B0FB94;
-ConvertClass * DAT_00B0FB80;
-ConvertClass * DAT_00B0FB88;
-ConvertClass * DAT_00B0FB90;
-ConvertClass * DAT_00B0FB98;
 
 void FUN_0072AF10(void);
 void Load_Interface_Art(void);
@@ -626,49 +630,49 @@ void FUN_0072AFD0(void)
 // FUNCTION: GAMEMD 0x0072AFE0
 PaletteClass * FUN_0072AFE0(void)
 {
-	return DAT_00B0FB64;
+	return DialogPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072AFF0
 ConvertClass * FUN_0072AFF0(void)
 {
-	return DAT_00B0FB68;
+	return DialogConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B000
 PaletteClass * FUN_0072B000(void)
 {
-	return DAT_00B0FB6C;
+	return DialogYPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B010
 ConvertClass * FUN_0072B010(void)
 {
-	return DAT_00B0FB70;
+	return DialogYConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B020
 PaletteClass * FUN_0072B020(void)
 {
-	return DAT_00B0FB5C;
+	return DialogNPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B030
 ConvertClass * FUN_0072B030(void)
 {
-	return DAT_00B0FB60;
+	return DialogNConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B040
 PaletteClass * FUN_0072B040(void)
 {
-	return DAT_00B0FB74;
+	return MainButtonPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B050
 ConvertClass * FUN_0072B050(void)
 {
-	return DAT_00B0FB78;
+	return MainButtonConverter;
 }
 
 #include "filesystem.h"
@@ -686,10 +690,10 @@ void FUN_0072B060(void)
 // FUNCTION: GAMEMD 0x0072B0D0
 void FUN_0072B0D0(void)
 {
-	FUN_0072ADE0(DAT_00844BA4, &DAT_00B0FB64, &DAT_00B0FB68);
-	FUN_0072ADE0(DAT_00844BA0, &DAT_00B0FB6C, &DAT_00B0FB70);
-	FUN_0072ADE0(DAT_00844B9C, &DAT_00B0FB5C, &DAT_00B0FB60);
-	FUN_0072ADE0(DAT_00844BA8, &DAT_00B0FB74, &DAT_00B0FB78);
+	FUN_0072ADE0(DAT_00844BA4, &DialogPalette, &DialogConverter);
+	FUN_0072ADE0(DAT_00844BA0, &DialogYPalette, &DialogYConverter);
+	FUN_0072ADE0(DAT_00844B9C, &DialogNPalette, &DialogNConverter);
+	FUN_0072ADE0(DAT_00844BA8, &MainButtonPalette, &MainButtonConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B130
@@ -735,37 +739,37 @@ void FUN_0072B130(void)
 // FUNCTION: GAMEMD 0x0072B230
 void FUN_0072B230(void)
 {
-	if (DAT_00B0FB6C) {
-		delete DAT_00B0FB6C;
-		DAT_00B0FB6C = NULL;
+	if (DialogYPalette) {
+		delete DialogYPalette;
+		DialogYPalette = NULL;
 	}
-	if (DAT_00B0FB70) {
-		delete [] DAT_00B0FB70;
-		DAT_00B0FB70 = NULL;
+	if (DialogYConverter) {
+		delete [] DialogYConverter;
+		DialogYConverter = NULL;
 	}
-	if (DAT_00B0FB64) {
-		delete DAT_00B0FB64;
-		DAT_00B0FB64 = NULL;
+	if (DialogPalette) {
+		delete DialogPalette;
+		DialogPalette = NULL;
 	}
-	if (DAT_00B0FB68) {
-		delete [] DAT_00B0FB68;
-		DAT_00B0FB68 = NULL;
+	if (DialogConverter) {
+		delete [] DialogConverter;
+		DialogConverter = NULL;
 	}
-	if (DAT_00B0FB5C) {
-		delete DAT_00B0FB5C;
-		DAT_00B0FB5C = NULL;
+	if (DialogNPalette) {
+		delete DialogNPalette;
+		DialogNPalette = NULL;
 	}
-	if (DAT_00B0FB60) {
-		delete [] DAT_00B0FB60;
-		DAT_00B0FB60 = NULL;
+	if (DialogNConverter) {
+		delete [] DialogNConverter;
+		DialogNConverter = NULL;
 	}
-	if (DAT_00B0FB74) {
-		delete DAT_00B0FB74;
-		DAT_00B0FB74 = NULL;
+	if (MainButtonPalette) {
+		delete MainButtonPalette;
+		MainButtonPalette = NULL;
 	}
-	if (DAT_00B0FB78) {
-		delete [] DAT_00B0FB78;
-		DAT_00B0FB78 = NULL;
+	if (MainButtonConverter) {
+		delete [] MainButtonConverter;
+		MainButtonConverter = NULL;
 	}
 }
 
@@ -792,124 +796,124 @@ char const * __fastcall FUN_0072B310(int width, int height, int side)
 // FUNCTION: GAMEMD 0x0072B330
 PaletteClass * FUN_0072B330(void)
 {
-	return DAT_00B0FB7C;
+	return LoadScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B340
 ConvertClass * FUN_0072B340(void)
 {
-	return DAT_00B0FB80;
+	return LoadScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B350
 PaletteClass * FUN_0072B350(void)
 {
-	return DAT_00B0FB84;
+	return SideLoadScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B360
 ConvertClass * FUN_0072B360(void)
 {
-	return DAT_00B0FB88;
+	return SideLoadScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B370
 PaletteClass * FUN_0072B370(void)
 {
-	return DAT_00B0FB8C;
+	return LoadBarPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B380
 ConvertClass * FUN_0072B380(void)
 {
-	return DAT_00B0FB90;
+	return LoadBarConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B390
 void __fastcall FUN_0072B390(char const * name)
 {
-	if (DAT_00B0FB88) {
-		delete DAT_00B0FB88;
-		DAT_00B0FB88 = NULL;
+	if (SideLoadScreenConverter) {
+		delete SideLoadScreenConverter;
+		SideLoadScreenConverter = NULL;
 	}
-	if (DAT_00B0FB84) {
-		delete DAT_00B0FB84;
-		DAT_00B0FB84 = NULL;
+	if (SideLoadScreenPalette) {
+		delete SideLoadScreenPalette;
+		SideLoadScreenPalette = NULL;
 	}
-	FUN_0072ADE0(name, &DAT_00B0FB84, &DAT_00B0FB88);
+	FUN_0072ADE0(name, &SideLoadScreenPalette, &SideLoadScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B3E0
 void __fastcall FUN_0072B3E0(int side)
 {
-	if (!DAT_00B0FB80) {
-		FUN_0072ADE0(DAT_00844BAC, &DAT_00B0FB7C, &DAT_00B0FB80);
+	if (!LoadScreenConverter) {
+		FUN_0072ADE0(DAT_00844BAC, &LoadScreenPalette, &LoadScreenConverter);
 	}
-	if (!DAT_00B0FB88) {
+	if (!SideLoadScreenConverter) {
 		if (side == 0) {
-			FUN_0072ADE0(DAT_00844BB0, &DAT_00B0FB84, &DAT_00B0FB88);
+			FUN_0072ADE0(DAT_00844BB0, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else if (side == 1) {
-			FUN_0072ADE0(DAT_00844BB4, &DAT_00B0FB84, &DAT_00B0FB88);
+			FUN_0072ADE0(DAT_00844BB4, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else {
-			FUN_0072ADE0(DAT_00844BB8, &DAT_00B0FB84, &DAT_00B0FB88);
+			FUN_0072ADE0(DAT_00844BB8, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		}
 	}
-	if (!DAT_00B0FB90) {
-		FUN_0072ADE0(DAT_00844BBC, &DAT_00B0FB8C, &DAT_00B0FB90);
+	if (!LoadBarConverter) {
+		FUN_0072ADE0(DAT_00844BBC, &LoadBarPalette, &LoadBarConverter);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072B460
 void FUN_0072B460(void)
 {
-	if (DAT_00B0FB7C) {
-		delete DAT_00B0FB7C;
-		DAT_00B0FB7C = NULL;
+	if (LoadScreenPalette) {
+		delete LoadScreenPalette;
+		LoadScreenPalette = NULL;
 	}
-	if (DAT_00B0FB80) {
-		delete DAT_00B0FB80;
-		DAT_00B0FB80 = NULL;
+	if (LoadScreenConverter) {
+		delete LoadScreenConverter;
+		LoadScreenConverter = NULL;
 	}
-	if (DAT_00B0FB84) {
-		delete DAT_00B0FB84;
-		DAT_00B0FB84 = NULL;
+	if (SideLoadScreenPalette) {
+		delete SideLoadScreenPalette;
+		SideLoadScreenPalette = NULL;
 	}
-	if (DAT_00B0FB88) {
-		delete DAT_00B0FB88;
-		DAT_00B0FB88 = NULL;
+	if (SideLoadScreenConverter) {
+		delete SideLoadScreenConverter;
+		SideLoadScreenConverter = NULL;
 	}
-	if (DAT_00B0FB8C) {
-		delete DAT_00B0FB8C;
-		DAT_00B0FB8C = NULL;
+	if (LoadBarPalette) {
+		delete LoadBarPalette;
+		LoadBarPalette = NULL;
 	}
-	if (DAT_00B0FB90) {
-		delete DAT_00B0FB90;
-		DAT_00B0FB90 = NULL;
+	if (LoadBarConverter) {
+		delete LoadBarConverter;
+		LoadBarConverter = NULL;
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072B4F0
 PaletteClass * FUN_0072B4F0(void)
 {
-	return DAT_00B0FB94;
+	return MultiplayerLoadScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B500
 ConvertClass * FUN_0072B500(void)
 {
-	return DAT_00B0FB98;
+	return MultiplayerLoadScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072B510
 PaletteClass * FUN_0072B510(void)
 {
-	return DAT_00B0FB9C;
+	return CoopLoadScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072B520
 ConvertClass * FUN_0072B520(void)
 {
-	return DAT_00B0FBA0;
+	return CoopLoadScreenConverter;
 }
 
 namespace Game { extern int ObserverMode; }
@@ -926,36 +930,36 @@ void __fastcall FUN_0072B530(int country)
 		FUN_0072B870();
 		goto zero;
 	}
-	if (!DAT_00B0FB98) {
+	if (!MultiplayerLoadScreenConverter) {
 zero:
 		DAT_00B0FD68 = 0;
 	} else if (DAT_00B0FD68 != 0) {
 		return;
 	}
 	if (Game::ObserverMode) {
-		FUN_0072ADE0(DAT_00844BC4, &DAT_00B0FB94, &DAT_00B0FB98);
+		FUN_0072ADE0(DAT_00844BC4, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		DAT_00B0FD68 = 2;
 	} else {
 		if (country == 0) {
-			FUN_0072ADE0(DAT_00844C0C, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C0C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 1) {
-			FUN_0072ADE0(DAT_00844C1C, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C1C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 2) {
-			FUN_0072ADE0(DAT_00844C10, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C10, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 3) {
-			FUN_0072ADE0(DAT_00844C14, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C14, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 4) {
-			FUN_0072ADE0(DAT_00844C28, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C28, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 5) {
-			FUN_0072ADE0(DAT_00844C20, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C20, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 6) {
-			FUN_0072ADE0(DAT_00844C18, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C18, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 7) {
-			FUN_0072ADE0(DAT_00844C2C, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C2C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 8) {
-			FUN_0072ADE0(DAT_00844C24, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C24, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 9) {
-			FUN_0072ADE0(DAT_00844C30, &DAT_00B0FB94, &DAT_00B0FB98);
+			FUN_0072ADE0(DAT_00844C30, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		}
 		DAT_00B0FD68 = 1;
 	}
@@ -964,35 +968,35 @@ zero:
 // FUNCTION: GAMEMD 0x0072B820
 void __fastcall FUN_0072B820(char const * name)
 {
-	if (DAT_00B0FBA0) {
-		delete DAT_00B0FBA0;
-		DAT_00B0FBA0 = NULL;
+	if (CoopLoadScreenConverter) {
+		delete CoopLoadScreenConverter;
+		CoopLoadScreenConverter = NULL;
 	}
-	if (DAT_00B0FB9C) {
-		delete DAT_00B0FB9C;
-		DAT_00B0FB9C = NULL;
+	if (CoopLoadScreenPalette) {
+		delete CoopLoadScreenPalette;
+		CoopLoadScreenPalette = NULL;
 	}
-	FUN_0072ADE0(name, &DAT_00B0FB9C, &DAT_00B0FBA0);
+	FUN_0072ADE0(name, &CoopLoadScreenPalette, &CoopLoadScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B870
 void FUN_0072B870(void)
 {
-	if (DAT_00B0FBA0) {
-		delete DAT_00B0FBA0;
-		DAT_00B0FBA0 = NULL;
+	if (CoopLoadScreenConverter) {
+		delete CoopLoadScreenConverter;
+		CoopLoadScreenConverter = NULL;
 	}
-	if (DAT_00B0FB9C) {
-		delete DAT_00B0FB9C;
-		DAT_00B0FB9C = NULL;
+	if (CoopLoadScreenPalette) {
+		delete CoopLoadScreenPalette;
+		CoopLoadScreenPalette = NULL;
 	}
-	if (DAT_00B0FB94) {
-		delete DAT_00B0FB94;
-		DAT_00B0FB94 = NULL;
+	if (MultiplayerLoadScreenPalette) {
+		delete MultiplayerLoadScreenPalette;
+		MultiplayerLoadScreenPalette = NULL;
 	}
-	if (DAT_00B0FB98) {
-		delete DAT_00B0FB98;
-		DAT_00B0FB98 = NULL;
+	if (MultiplayerLoadScreenConverter) {
+		delete MultiplayerLoadScreenConverter;
+		MultiplayerLoadScreenConverter = NULL;
 	}
 }
 
@@ -2189,7 +2193,7 @@ void __fastcall FUN_0072D460(int index);
 // FUNCTION: GAMEMD 0x0072D300
 void __fastcall FUN_0072D300(int index)
 {
-	if (!DAT_00B0FBAC) {
+	if (!SideScoreScreenLoaded) {
 		FUN_0072D460(index);
 		char const * name;
 		if (index == 0) {
@@ -2200,8 +2204,8 @@ void __fastcall FUN_0072D300(int index)
 				name = DAT_00844BD0;
 			}
 		}
-		FUN_0072ADE0(name, &DAT_00B0FBA4, &DAT_00B0FBA8);
-		DAT_00B0FBAC = true;
+		FUN_0072ADE0(name, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		SideScoreScreenLoaded = true;
 	}
 }
 
@@ -2211,8 +2215,8 @@ void FUN_0072D6F0(void);
 // FUNCTION: GAMEMD 0x0072D350
 void FUN_0072D350(void)
 {
-	if (DAT_00B0FBAC) {
-		DAT_00B0FBAC = false;
+	if (SideScoreScreenLoaded) {
+		SideScoreScreenLoaded = false;
 		FUN_0072D650();
 		FUN_0072D6F0();
 	}
@@ -2221,19 +2225,19 @@ void FUN_0072D350(void)
 // FUNCTION: GAMEMD 0x0072D430
 bool FUN_0072D430(void)
 {
-	return DAT_00B0FBAC;
+	return SideScoreScreenLoaded;
 }
 
 // FUNCTION: GAMEMD 0x0072D440
 PaletteClass * FUN_0072D440(void)
 {
-	return DAT_00B0FBA4;
+	return SideScoreScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072D450
 ConvertClass * FUN_0072D450(void)
 {
-	return DAT_00B0FBA8;
+	return SideScoreScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072D460
@@ -2276,9 +2280,9 @@ void __fastcall FUN_0072D460(int index)
 void __fastcall FUN_0072D610(int index)
 {
 	if (index == 0) {
-		FUN_0072ADE0(DAT_00844BC8, &DAT_00B0FBA4, &DAT_00B0FBA8);
+		FUN_0072ADE0(DAT_00844BC8, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	} else {
-		FUN_0072ADE0((index == 1) ? DAT_00844BCC : DAT_00844BD0, &DAT_00B0FBA4, &DAT_00B0FBA8);
+		FUN_0072ADE0((index == 1) ? DAT_00844BCC : DAT_00844BD0, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	}
 }
 
@@ -2311,17 +2315,16 @@ void FUN_0072D650(void)
 // FUNCTION: GAMEMD 0x0072D6F0
 void FUN_0072D6F0(void)
 {
-	if (DAT_00B0FBA4) {
-		delete DAT_00B0FBA4;
-		DAT_00B0FBA4 = NULL;
+	if (SideScoreScreenPalette) {
+		delete SideScoreScreenPalette;
+		SideScoreScreenPalette = NULL;
 	}
-	if (DAT_00B0FBA8) {
-		delete DAT_00B0FBA8;
-		DAT_00B0FBA8 = NULL;
+	if (SideScoreScreenConverter) {
+		delete SideScoreScreenConverter;
+		SideScoreScreenConverter = NULL;
 	}
 }
 
-bool DAT_00B0FBB8;
 SHPStruct * DAT_00B0FB1C;
 
 void __fastcall FUN_0072D830(int index);
@@ -2329,14 +2332,14 @@ void __fastcall FUN_0072D830(int index);
 // FUNCTION: GAMEMD 0x0072D730
 void __fastcall FUN_0072D730(int index)
 {
-	if (!DAT_00B0FBB8) {
+	if (!MultiplayerScoreScreenLoaded) {
 		FUN_0072D830(index);
 		FUN_0072ADE0(
 			index == 0 ? DAT_00844BD4
 					   : index == 1 ? DAT_00844BD8 : DAT_00844BDC,
-			&DAT_00B0FBB0,
-			&DAT_00B0FBB4);
-		DAT_00B0FBB8 = true;
+			&MultiplayerScoreScreenPalette,
+			&MultiplayerScoreScreenConverter);
+		MultiplayerScoreScreenLoaded = true;
 	}
 }
 
@@ -2346,8 +2349,8 @@ void FUN_0072D960(void);
 // FUNCTION: GAMEMD 0x0072D780
 void FUN_0072D780(void)
 {
-	if (DAT_00B0FBB8) {
-		DAT_00B0FBB8 = false;
+	if (MultiplayerScoreScreenLoaded) {
+		MultiplayerScoreScreenLoaded = false;
 		FUN_0072D910();
 		FUN_0072D960();
 	}
@@ -2356,19 +2359,19 @@ void FUN_0072D780(void)
 // FUNCTION: GAMEMD 0x0072D800
 bool FUN_0072D800(void)
 {
-	return DAT_00B0FBB8;
+	return MultiplayerScoreScreenLoaded;
 }
 
 // FUNCTION: GAMEMD 0x0072D810
 PaletteClass * FUN_0072D810(void)
 {
-	return DAT_00B0FBB0;
+	return MultiplayerScoreScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072D820
 ConvertClass * FUN_0072D820(void)
 {
-	return DAT_00B0FBB4;
+	return MultiplayerScoreScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072D830
@@ -2407,7 +2410,6 @@ void __fastcall FUN_0072D830(int index)
 	}
 }
 
-SHPStruct * DAT_00B0FB48;
 bool DAT_00B0FCC8;
 SHPStruct * DAT_00B0FB10;
 SHPStruct * DAT_00B0F9F8;
@@ -2417,9 +2419,9 @@ SHPStruct * DAT_00B0FA6C;
 void __fastcall FUN_0072D8D0(int index)
 {
 	if (index == 0) {
-		FUN_0072ADE0(DAT_00844BD4, &DAT_00B0FBB0, &DAT_00B0FBB4);
+		FUN_0072ADE0(DAT_00844BD4, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	} else {
-		FUN_0072ADE0((index == 1) ? DAT_00844BD8 : DAT_00844BDC, &DAT_00B0FBB0, &DAT_00B0FBB4);
+		FUN_0072ADE0((index == 1) ? DAT_00844BD8 : DAT_00844BDC, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	}
 }
 
@@ -2438,13 +2440,13 @@ void FUN_0072D910(void)
 // FUNCTION: GAMEMD 0x0072D960
 void FUN_0072D960(void)
 {
-	if (DAT_00B0FBB0) {
-		delete DAT_00B0FBB0;
-		DAT_00B0FBB0 = NULL;
+	if (MultiplayerScoreScreenPalette) {
+		delete MultiplayerScoreScreenPalette;
+		MultiplayerScoreScreenPalette = NULL;
 	}
-	if (DAT_00B0FBB4) {
-		delete DAT_00B0FBB4;
-		DAT_00B0FBB4 = NULL;
+	if (MultiplayerScoreScreenConverter) {
+		delete MultiplayerScoreScreenConverter;
+		MultiplayerScoreScreenConverter = NULL;
 	}
 }
 
@@ -2471,7 +2473,7 @@ void FUN_0072DAA0(void)
 // FUNCTION: GAMEMD 0x0072DAB0
 PaletteClass * FUN_0072DAB0(void)
 {
-	return DAT_00B0FBBC;
+	return FSScreenPalette;
 }
 
 // FUNCTION: GAMEMD 0x0072DAC0
@@ -2495,19 +2497,19 @@ ConvertClass * FUN_0072DAE0(void)
 // FUNCTION: GAMEMD 0x0072DAF0
 ConvertClass * FUN_0072DAF0(void)
 {
-	return DAT_00B0FBC0;
+	return FSScreenConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072DB00
 void Load_Side_Animation_Shapes(void)
 {
 	if (VideoModeWidth == 0x280) {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
+		FSAnimationShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, DAT_00B0FCC8);
 		DAT_00B0FB10 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC4, DAT_00B0FCCA);
 		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
 		DAT_00B0FA6C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD0, DAT_00B0FCCC);
 	} else {
-		DAT_00B0FB48 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, DAT_00B0FCC8);
+		FSAnimationShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, DAT_00B0FCC8);
 		DAT_00B0FB10 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D54, DAT_00B0FCCA);
 		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
 		DAT_00B0FA6C = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D5C, DAT_00B0FCCC);
@@ -2517,7 +2519,7 @@ void Load_Side_Animation_Shapes(void)
 // FUNCTION: GAMEMD 0x0072DBC0
 void FUN_0072DBC0(void)
 {
-	FUN_0072ADE0(DAT_00844BE0, &DAT_00B0FBBC, &DAT_00B0FBC0);
+	FUN_0072ADE0(DAT_00844BE0, &FSScreenPalette, &FSScreenConverter);
 	FUN_0072ADE0(DAT_00844D50, &DAT_00B0FCB0, &DAT_00B0FCB4);
 	FUN_0072ADE0(DAT_00844D58, &DAT_00B0FCB8, &DAT_00B0FCBC);
 	FUN_0072ADE0(DAT_00844D60, &DAT_00B0FCC0, &DAT_00B0FCC4);
@@ -2527,12 +2529,12 @@ void FUN_0072DBC0(void)
 void FUN_0072DC20(void)
 {
 	if (DAT_00B0FCC8) {
-		if (DAT_00B0FB48) {
-			delete DAT_00B0FB48;
+		if (FSAnimationShape) {
+			delete FSAnimationShape;
 		}
 		DAT_00B0FCC8 = false;
 	}
-	DAT_00B0FB48 = NULL;
+	FSAnimationShape = NULL;
 	if (DAT_00B0FCCA) {
 		if (DAT_00B0FB10) {
 			delete DAT_00B0FB10;
@@ -2583,13 +2585,13 @@ void FUN_0072DCF0(void)
 		delete DAT_00B0FCC4;
 		DAT_00B0FCC4 = NULL;
 	}
-	if (DAT_00B0FBBC) {
-		delete DAT_00B0FBBC;
-		DAT_00B0FBBC = NULL;
+	if (FSScreenPalette) {
+		delete FSScreenPalette;
+		FSScreenPalette = NULL;
 	}
-	if (DAT_00B0FBC0) {
-		delete DAT_00B0FBC0;
-		DAT_00B0FBC0 = NULL;
+	if (FSScreenConverter) {
+		delete FSScreenConverter;
+		FSScreenConverter = NULL;
 	}
 }
 
@@ -2837,7 +2839,7 @@ void __fastcall FUN_0072E920(Surface * surface, Rect const * clip)
 	if (VideoModeWidth >= 800) {
 		pt += Point2D(80, 0);
 	}
-	Draw_Shape(*surface, *DAT_00B0FBA8, (ShapeSet const *)DAT_00B0FB00, 0, pt, *clip, SHAPE_WIN_REL);
+	Draw_Shape(*surface, *SideScoreScreenConverter, (ShapeSet const *)DAT_00B0FB00, 0, pt, *clip, SHAPE_WIN_REL);
 }
 
 // FUNCTION: GAMEMD 0x0072E990
@@ -2846,7 +2848,7 @@ void __fastcall FUN_0072E990(Surface * surface, Rect const * clip)
 	Point2D pt(0, 0);
 	pt.X = DAT_00B0FC1C->X;
 	pt.Y = DAT_00B0FC1C->Y;
-	Draw_Shape(*surface, *DAT_00B0FBA8, (ShapeSet const *)DAT_00B0FB34, 0, pt, *clip, SHAPE_WIN_REL);
+	Draw_Shape(*surface, *SideScoreScreenConverter, (ShapeSet const *)DAT_00B0FB34, 0, pt, *clip, SHAPE_WIN_REL);
 }
 
 // FUNCTION: GAMEMD 0x0072E9F0
@@ -2863,7 +2865,7 @@ void __fastcall FUN_0072EA70(Surface * surface, Rect const * clip)
 	Point2D pt(0, 0);
 	pt.X = DAT_00B0FC1C->X;
 	pt.Y = DAT_00B0FC1C->Y;
-	Draw_Shape(*surface, *DAT_00B0FBB4, (ShapeSet const *)DAT_00B0FB1C, 0, pt, *clip, SHAPE_WIN_REL);
+	Draw_Shape(*surface, *MultiplayerScoreScreenConverter, (ShapeSet const *)DAT_00B0FB1C, 0, pt, *clip, SHAPE_WIN_REL);
 }
 
 // FUNCTION: GAMEMD 0x0072EAD0
