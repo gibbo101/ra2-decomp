@@ -620,8 +620,7 @@ def interior_spans(entries):
                 spans.append((lo, after))
             elif left.endswith("@@3PAUGDLetterEntry@@A") and size * 2 == w and right == "_COORD_NONE":
                 spans.append((lo, after))
-            elif (size == 1 or size == GEOMETRY_WIDTHS.get(right)
-                    or (size == w == width and left.endswith("@@3PAHA") and right.endswith("@@3PAHA"))):
+            elif size == 1 or size == GEOMETRY_WIDTHS.get(right):
                 spans.append((lo, after))
     return tuple(spans)
 

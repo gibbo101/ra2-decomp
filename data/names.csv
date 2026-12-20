@@ -7156,6 +7156,7 @@ address,name,symbol,evidence
 0x0082B180,MapGenUrbanUnitNames,?DAT_0082B180@@3PAPBDA,The CD operand at 0x005A69DB addresses the 7 urban type names from CIV1 to CAR in src/mapgen.cpp. All pointers and strings match in order.
 0x0082B19C,DAT_0082B19C,?DAT_0082B19C@@3PAHA,"The five integers 4, 6, 6, 3 and 0 occupy mapgen.obj .data +0x288 between the urban unit and rural building name tables. The relocated 1824-byte section matches retail uniquely at 0x0082AF14."
 0x00ABED18,MapSeedAccessibilityMin,?DAT_00ABED18@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Accessibility by map type at CD operand 0x005972C9.
+0x00ABED2C,DAT_00ABED2C,?DAT_00ABED2C@@3PAHA,Inferred five-int array between the accessibility and cities minimum tables. The corresponding maximum tables have an unused five-int array at 0x0082B0E4. No known direct references.
 0x00ABED40,MapSeedCitiesMin,?DAT_00ABED40@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cities by map type at CD operand 0x005972AC.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@WOL@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
