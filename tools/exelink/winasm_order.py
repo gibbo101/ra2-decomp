@@ -4,6 +4,7 @@
 from pathlib import Path
 import struct
 
+from check import masm_fill
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, SCN_CNT_INITIALIZED_DATA,
                      SCN_LNK_COMDAT, read_symbols, section_alignment,
@@ -14,15 +15,10 @@ from native_tables import space_tables
 import paths
 
 
-TAIL_ALIGNMENT = (
-    ("_Clip_Rect", 16),
-    ("_Asm_Ripple_Deform_Points", 16), ("_sosCODECInitStream", 16),
-    ("_ASM_UnVQ1_C1_TABLE", 16), ("_ASM_UnVQ_4x2", 16),
-    ("_OLD_VQA_LCW_Uncompress", 16),
-)
-TRAILING_ASSEMBLER_FILL = {
-    "_Adjust_Color_565": ("_Brighten_Color_555", bytes.fromhex("8da424000000008da424000000008d642400")),
-    "_MMX_Brighten_Color_565": ("_MMX_Brighten_Color_655", bytes.fromhex("8da42400000000")),
+# Last routines and the ALIGN directives that follow them in src/winasm.asm.
+COLOUR_ENDS = {
+    "_Adjust_Color_565": ("_Brighten_Color_555", 128),
+    "_MMX_Brighten_Color_565": ("_MMX_Brighten_Color_655", 8),
 }
 
 # The archived buffers are adjacent. Retail code points four bytes farther
@@ -38,7 +34,7 @@ DEFORMATION_STATE = {"_DeformPointHeight": 0, "_DeformPointWidth": 4,
 
 # retire() already cuts the archive where the rebuilt run starts and ends.
 # The two unused voxel routines and Int3 resume the same MMX segment.
-MMX_COLOUR = ("_Adjust_Color_565", "_MMX_Brighten_Color_565")
+MMX_COLOUR = tuple(COLOUR_ENDS)
 MMX_VOXEL = "_Draw_Voxel_Regular_Normals_ASM"
 MMX_RESUME = "_Draw_Voxel_Regular_UNUSED_ASM"
 MMX_ENTRIES = (*MMX_COLOUR, MMX_VOXEL, MMX_RESUME, "__Int3")
@@ -56,7 +52,42 @@ def split_voxel_tail(raw):
     return split_assembly(raw, {n for n in runs if n >= starts[MMX_RESUME]})
 
 
-def align_code(data, entry, address, alignment, read_retail, code_size=None, assembler_fill=b""):
+def plain_code_alignments(objects, objdir, catalogue, read_retail):
+    """Find paragraph gaps between consecutive archived .text contributions."""
+    sources = {objdir / Path(row["source"]).with_suffix(".obj"): row["source"]
+               for row in catalogue.values() if Path(row["source"]).parent == Path("src")}
+    end = None
+    for path in objects:
+        if path not in sources:
+            end = None
+            continue
+        raw = path.read_bytes()
+        obj = CoffObject(raw)
+        starts = {}
+        for symbol in obj.symbols:
+            row = catalogue.get(symbol.name)
+            if (symbol.storage == CLASS_EXTERNAL and symbol.value == 0 and symbol.section > 0
+                    and row and row["source"] == sources[path]):
+                starts.setdefault(symbol.section, []).append(symbol.name)
+        for section in obj.sections:
+            if not section.is_code:
+                continue
+            names = starts.get(section.number, ())
+            if not section.data or section.name != ".text" or len(names) != 1:
+                end = None
+                continue
+            name, = names
+            address = catalogue[name]["address"]
+            alignment = section_alignment(raw, section.number)
+            if (end is not None and address == ((end + 15) & ~15)
+                    and ((end + alignment - 1) & -alignment) < address):
+                if read_retail(end, address - end) != b"\xcc" * (address - end):
+                    raise ValueError(f"unexpected code padding before {name}")
+                yield name, 16
+            end = address + len(section.data)
+
+
+def align_code(data, entry, address, alignment, read_retail, code_size=None, fill_alignment=1):
     """Check the full input contribution before changing its alignment."""
     obj = CoffObject(data)
     symbol, = [s for s in obj.symbols if s.name == entry and s.section > 0
@@ -81,6 +112,8 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
         raise ValueError(f"invalid alignment for {entry}")
     if code_size is None:
         code_size = len(section.data)
+    if not 0 < code_size <= len(section.data):
+        raise ValueError(f"invalid code extent for {entry}")
     expected = read_retail(address, len(section.data))
     body = bytearray(section.data)
     for item in section.relocs:
@@ -90,7 +123,9 @@ def align_code(data, entry, address, alignment, read_retail, code_size=None, ass
     if body[:code_size] != expected[:code_size]:
         raise ValueError(f"code extent differs from retail for {entry}")
     if code_size < len(body):
-        if (body[code_size:] != assembler_fill or expected[code_size:] != b"\xcc" * len(assembler_fill)
+        padding = len(body) - code_size
+        if (padding != -code_size % fill_alignment or body[code_size:] != masm_fill(padding)
+                or expected[code_size:] != b"\xcc" * padding
                 or any(s.section == section.number and s.value >= code_size for s in obj.symbols)):
             raise ValueError(f"unproved assembler fill after {entry}")
         # LINK supplies the retail INT3 fill before the next aligned group.
@@ -189,13 +224,14 @@ def stage(objects, objdir, out, rows):
     selected = {obj for obj in objects}
     catalogue = {row["symbol"]: row for row in rows if row["source"].endswith(".asm")}
     retail = Retail(paths.RETAIL) if paths.RETAIL.is_file() else None
-    alignments = TAIL_ALIGNMENT + tuple((entry, None) for entry in MMX_COLOUR)
+    alignments = tuple((entry, None) for entry in MMX_COLOUR)
     archive = objdir / "src/winasm.obj"
     voxel = objdir / "src/ra2asm/winasm.obj"
     have_mmx = retail is not None and archive in selected and voxel in selected
     if have_mmx:
         alignments += ((MMX_VOXEL, None), (MMX_RESUME, None), ("__Int3", 16), ("_Asm_Interpolate", None))
     if retail is not None:
+        alignments += tuple(plain_code_alignments(objects, objdir, catalogue, retail.fill))
         for entry, alignment in alignments:
             row = catalogue.get(entry)
             if have_mmx and entry in MMX_ENTRIES:
@@ -207,14 +243,14 @@ def stage(objects, objdir, out, rows):
             path = objdir / Path(row["source"]).with_suffix(".obj")
             if path not in selected:
                 continue
-            code_size, assembler_fill = None, b""
-            if entry in TRAILING_ASSEMBLER_FILL:
-                last_name, assembler_fill = TRAILING_ASSEMBLER_FILL[entry]
+            code_size, fill_alignment = None, 1
+            if entry in COLOUR_ENDS:
+                last_name, fill_alignment = COLOUR_ENDS[entry]
                 last = catalogue[last_name]
                 code_size = last["address"] + last["size"] - row["address"]
             data = object_bytes(path, staged)
             staged[path] = align_code(data, entry, row["address"], alignment, retail.fill,
-                                      code_size, assembler_fill)
+                                      code_size, fill_alignment)
 
         if archive in staged:
             objects = move_line_buffers(objects, archive, staged, retail.fill, rows)

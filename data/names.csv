@@ -132,6 +132,9 @@ address,name,symbol,evidence
 0x008B41F8,DoList,,EventClass queue of 0x4000 entries (YRpp EventClass::DoList); Queue_AI 0x00647260 adds to it
 0x00A80240,AnimControl,?AnimControl@@3U_VQAConfig@@A,Inferred from Red Alert GLOBALS.CPP and the commented TibSun globals.h declaration. VQAConfig occupies the 136 bytes between Houses and OutList. VC6 hashes AnimControl to 209 between 202 and 212. No direct YR references found.
 0x00A802C8,OutList,,EventClass queue of 128 entries (YRpp EventClass::OutList)
+0x00B0C148,CommandButtonShapes,?CommandButtonShapes@@3PAPAXA,The 25 command button shape pointers assigned by LoadWholeFileEx and cleared by Free_Button_Shape in tab.cpp
+0x00B0CBDC,CommandButtonShapeAllocated,?CommandButtonShapeAllocated@@3PA_NA,The allocation flags returned by LoadWholeFileEx control which button shapes Free_Button_Shape deletes
+0x00B0CB78,CommandButtonSlots,?CommandButtonSlots@@3PAHA,The button-to-slot table written by 0x006CFD20 and used to calculate button X positions in tab.cpp
 0x00B0CCB0,CommandBarStatics::ButtonA,,first initialiser $E96 0x006CFC00 constructs it; TabClass::Init_IO stores ID 0xF0 into it
 0x00B0CC40,CommandBarStatics::ButtonB,,constructed by initialiser 0x006CFC40
 0x0071BB90,TerrainClass::TerrainClass,??0TerrainClass@@QAE@PBVTerrainTypeClass@@ABVCell@@@Z,YRpp TerrainClass(TerrainTypeClass*; CellStruct*); the (type; cell) overload with ret 8
@@ -771,6 +774,8 @@ address,name,symbol,evidence
 0x0053E770,Peek_Windows_Message,,"same function as Red Alert 2 1.006 0x00522ED0 (inferred: referenced by matched src/msgloop.cpp (7 reference), which RedAlert2 rebuilds byte for byte"
 0x0053E730,Get_Windows_Message,,"same function as Red Alert 2 1.006 0x00522E90 (inferred: referenced by matched src/msgloop.cpp (4 reference), which RedAlert2 rebuilds byte for byte"
 0x006578F0,RadarClass::Update_Transmission,,"same function as Red Alert 2 1.006 0x00633C40 (compiled from src/radar.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
+0x00B04978,RadarStatics::BriefingButton,?BriefingButton@RadarStatics@@2VShapeButtonClass@@A,RadarClass::Init_IO at 0x00653010 assigns ID 242 and the briefing button rectangle and shape
+0x00B04910,RadarStatics::OptionsButton,?OptionsButton@RadarStatics@@2VShapeButtonClass@@A,RadarClass::Init_IO at 0x00653010 assigns ID 243 and the options button rectangle and shape
 0x00B048F9,IsBriefingButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6369 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048E0,BriefingButtonShape,,"same global as Red Alert 2 1.006 0x00AB6350 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048F8,IsOptionsButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6368 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
@@ -1136,7 +1141,7 @@ address,name,symbol,evidence
 0x00B73684,g_WaitEventHandles,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset; Request_WDT_Cycle WaitForMultipleObjects/ResetEvent = TibSun L10321+; RA2 has 18 events vs TibSun's 16
 0x00B76B10,g_CurrentChannel,,WOL_Wait_Callback (L1343 vs TibSun L1087) (name[0]/type/PumpGameopts) = TibSun L1248; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) memset; Handle_User_Leave strcpy name + memset = TibSun L4725/4741
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
-0x00B76AE0,g_GameChannelCache,?g_GameChannelCache@@3V?$ArrayList@UChannel@@@@A,"Inferred name. OnChannelList caches game channels separately from g_UserChannels and updates latency by name. TibSun calls the equivalent list g_GameChannelList. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
+0x00B76AE0,g_GameChannelList,?g_GameChannelList@@3V?$ArrayList@UChannel@@@@A,"OnChannelList caches game channels separately from g_UserChannels and restores latency by channel name. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
 0x0084A1BC,g_ServerType,?DAT_0084A1BC@@3HA,TibSun wonline.cpp resets g_ServerType to -1 and sets it before TXT_REQ_CHANLIST. Reset_WOL_Globals and Join_WOL_Lobby write -1 and 0x29 at operands 0x00780530 and 0x00787BFF.
 0x0084A210,g_HasJoinedLobby,?DAT_0084A210@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
@@ -1158,13 +1163,13 @@ address,name,symbol,evidence
 0x00B73E10,g_UserChannels,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st clear; static-init order (1st ArrayList<Channel>)
 0x00B76468,g_CurrentServerIndex,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after RA2 match-state block; confirmed: OnServerList = 0 / = chat_server_index = TibSun L2727/2752, FUN_00797640 (Request_WDT_Server_List) = 0 = TibSun L10260"
 0x00B76530,g_UserLocales,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear after locale queue; static-init order after g_WDTTeamLookupQueue
-0x00B77E44,g_GameChannelListSortMode,?DAT_00B77E44@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelCache.
+0x00B77E44,g_GameChannelListSortMode,?DAT_00B77E44@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelList.
 0x00B77E48,g_UserListSortMode,?DAT_00B77E48@@3HA,The user insertion dispatch reads this mode at 0x00783071. The dialog toggles name order at 0x0078C4BF and ladder rank at 0x0078C51B. The third control at 0x0078C577 sorts by squad abbreviation.
 0x00B77E4C,g_IsChannelCreator,,WOL_Wait_Callback (L1343 vs TibSun L1087) PumpGameopts/SetChannelExInfo gate = TibSun L1248/1251; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; Handle_User_Leave '= 0' = TibSun L4740
-0x00B73BE8,s_TempChannel,,OnChannelJoin CHAT_E_CHANNELDOESNOTEXIST loops compare it against g_UserChannels/g_GameChannelCache (src 14655/14662 = ts 3262/3269); Request_Channel_Join assigns it before RequestChannelJoin (src 4359 = ts 5450 Join_Lobby); TibSun declares it non-static despite the s_ prefix
+0x00B73BE8,s_TempChannel,,OnChannelJoin CHAT_E_CHANNELDOESNOTEXIST loops compare it against g_UserChannels/g_GameChannelList (src 14655/14662 = ts 3262/3269); Request_Channel_Join assigns it before RequestChannelJoin (src 4359 = ts 5450 Join_Lobby); TibSun declares it non-static despite the s_ prefix
 0x00B778D8,g_Servers,,"static-init order (first list, ArrayList<Server>, the only one) = TibSun L150 order; confirmed: OnServerList IRC addTail = TibSun L2726, Request_WDT_Server_List setEmpty = TibSun L10259"
 0x00B777A0,g_WDTTeamLookupQueue,,WOL_Wait_Callback (L1343 vs TibSun L1087) >200 clear / removeTail / RequestUserTeam block = TibSun L1127; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear
-0x00B765F8,g_PendingLocaleRequestQueue,?g_PendingLocaleRequestQueue@@3V?$ArrayList@VWstring@@@@A,"Inferred name. WOL_Wait_Callback removes up to ten names per RequestUserLocale call. TibSun calls the equivalent list g_UserLocaleLookupQueue. WOL_Wait_Callback (L1343 vs TibSun L1087) RequestUserLocale block = TibSun L1175; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear"
+0x00B765F8,g_UserLocaleLookupQueue,?g_UserLocaleLookupQueue@@3V?$ArrayList@VWstring@@@@A,WOL_Wait_Callback takes up to ten names from the queue for each RequestUserLocale call. WOL_Wait_Callback (L1343 vs TibSun L1087) RequestUserLocale block = TibSun L1175; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear
 0x00B77AC4,DAT_00B77AC4,?DAT_00B77AC4@@3PAEA,Inferred extent between SnmpUtilMemFreePtr and g_LastErrorMessage. No known references.
 0x00B77AD0,g_LastErrorMessage,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) '[0] = 0' = TibSun L1337; FUN_0077F120 swprintf(TXT_CANT_CONNECT) error text; RA2 widens to wchar_t; confirmed: OnServerList swprintf(TXT_NO_SERV_LIST) = TibSun L2730, OnConnection TXT_LOGIN_USED/BADPASS = TibSun L3076-3106"
 0x00B77DC0,g_IgnoreNetStatus,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot between g_GameStartRequested and g_ShowMOTD; confirmed: Initialize_Wonline (Login_WOL head) sets 1 = TibSun L4970, Logout_WOnline sets 1 = TibSun L4806, OnNetStatus gate = TibSun L4146"
@@ -1260,7 +1265,7 @@ address,name,symbol,evidence
 0x00B73E40,g_NickName,,"Is_Channel_Owner, SetPlayerAccepted (FUN_0077E900 'who ? who : nick') = TibSun L966, User_List_To_Session_Players vs Fill_Session_Players, OnGameStart strcpy(LoginName, nick) = TibSun L3643; DAT_ also referenced in src/mpcoop.cpp src/session.cpp src/webbrowser.cpp src/wolpersonainformation2.cpp src/worlddom.cpp; RA2 made it a Wstring (TibSun char[])"
 0x00573540,MapClass::Repair_Bridge,?Repair_Bridge@MapClass@@QAEXABVCell@@@Z,"YRpp MapClass.h RepairConcreteBridgeAt JMP_THIS(0x573540); data/symbols.csv names it MapClass::RepairConcreteBridgeAt; include/map.h declares Repair_Bridge(Cell const &) as TibSun does"
 0x00B0CE90,Tactical::Draw_Radial_Indicators::initialization_flags,_?$S269@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4EA,Draw_Radial_Indicators shares this zero-initialized guard byte between the two local RGB constants
-0x00B0CE14,Tactical::Draw_Radial_Indicators::building_black,_?black@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4VRGBClass@@A,Draw_Radial_Indicators building animation; 4 DIR32 sites agree with this address; retail initial bytes 00000000
+0x00B0CE14,Tactical::Draw_Radial_Indicators::building_black,_?building_black@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4VRGBClass@@A,Draw_Radial_Indicators building animation; 4 DIR32 sites agree with this address; retail initial bytes 00000000
 0x00842950,Tactical::Draw_Radial_Indicators::building_direction,_?direction@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4HA,Draw_Radial_Indicators building animation; 3 DIR32 sites agree with this address; retail initial bytes 01000000
 0x00B0E648,Tactical::Draw_Radial_Indicators::building_pulse,_?pulse@?P@??Draw_Radial_Indicators@Tactical@@QAEXXZ@4HA,Draw_Radial_Indicators building animation; 2 DIR32 sites agree with this address; retail initial bytes 00000000
 0x008809A0,CurrentSWType,?CurrentSWType@@3HA,YRpp Unsorted::CurrentSWType; the current superweapon index read by Tactical::Draw_Radial_Indicators and reset by HouseClass
@@ -1281,9 +1286,9 @@ address,name,symbol,evidence
 0x0043A100,Vector3::operator+=,??YVector3@@QAEAAV0@ABV0@@Z,Stock VC6 SP3 byte match; 33-byte vector add-assignment emitted by BounceClass::AI.
 0x0043A130,Vector3::Length,?Length@Vector3@@QBEMXZ,Stock VC6 SP3 byte match; 45-byte length function emitted by BounceClass::AI.
 0x00ABDE8C,LastAdjacentZone,?LastAdjacentZone@@3HA,"TibSun map.cpp defines LastAdjacentZone; native Zone_Span has four compare/store pairs at this address; Reset_Zones 0x0056C510 resets it at +0x132 and Reset_Subzone 0x00581F90 resets it at +0x1EA; initial four bytes are zero."
-0x00ABCF58,FUN_0055FDB0::_modes,_?_modes@?1??FUN_0055FDB0@@YGHPAUHWND__@@IIJ@Z@4PAHA,"Eight native code references all occur in 0x0055FDB0; assigned EnumDisplayModes results; indexed as width/height pairs; deleted and cleared on exit; native initial pointer is zero."
-0x00ABCF54,FUN_0055FDB0::_initialized,_?_initialized@?1??FUN_0055FDB0@@YGHPAUHWND__@@IIJ@Z@4_NA,"Five native code references all occur in 0x0055FDB0; three volume guards plus false/true control-initialization stores; native initial byte is zero."
-0x0082A27C,FUN_0055FDB0::_current_mode,_?_current_mode@?1??FUN_0055FDB0@@YGHPAUHWND__@@IIJ@Z@4HA,"Native selected-mode store in 0x0055FDB0; initial four bytes are FFFFFFFF matching -1."
+0x00ABCF58,Main_Options_Dialog_Proc::_video_modes,_?_video_modes@?1??Main_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4PAHA,"Eight native code references all occur in 0x0055FDB0; assigned EnumDisplayModes results; indexed as width/height pairs; deleted and cleared on exit; native initial pointer is zero."
+0x00ABCF54,Main_Options_Dialog_Proc::_initialized,_?_initialized@?1??Main_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4_NA,"Five native code references all occur in 0x0055FDB0; three volume guards plus false/true control-initialization stores; native initial byte is zero."
+0x0082A27C,Main_Options_Dialog_Proc::_current_mode,_?_current_mode@?1??Main_Options_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z@4HA,"Native selected-mode store in 0x0055FDB0; initial four bytes are FFFFFFFF matching -1."
 0x00ABCE70,TempOptions,?TempOptions@@3VGameOptionsClass@@A,"Matched initializer 0x0055F970 constructs this object through 0x005FA350; matched MainOptions driver 0x0055FC80 references the same object; target ScreenWidth/ScreenHeight accesses agree with offsets36/40."
 0x00732950,FUN_00732950,?FUN_00732950@@YIXXZ,Matched type-selection cycling and ownership filtering.
 0x00449C30,BuildingClass::Do_MISSION_DECONSTRUCTION,?Do_MISSION_DECONSTRUCTION@BuildingClass@@UAEHXZ,Matched building deconstruction state updates and undeployment.
@@ -1593,6 +1598,24 @@ address,name,symbol,evidence
 0x008A3870,EMPulseClass::EMPulses,?EMPulses@EMPulseClass@@2V?$DynamicVectorClass@PAVEMPulseClass@@@@A,46 references across 3 translation units agree on this base; matched initializer _$E127 in src/empulse.cpp initializes it
 0x00ABCA40,LightSourceClass::PendingCells,?PendingCells@LightSourceClass@@0V?$DynamicVectorClass@PAVPendingCellClass@LightSourceClass@@@@A,Matched initializer _$E167 in src/light.cpp initializes it; 46 references in 5 matched functions agree
 0x008B4190,BuildingLights,?BuildingLights@@3V?$DynamicVectorClass@PAVBuildingLightClass@@@@A,45 references across 5 translation units agree on this base; matched initializer _$E107 in src/globals.cpp initializes it
+0x0089DF80,CampaignScoreRows,?CampaignScoreRows@@3PAPAUMPlayerScoreType@@A,CampaignScoreClass::Show copies the player score pointers here. The dialog reads names and scores through this array.
+0x0089DFC0,CampaignScoreNumber,?CampaignScoreNumber@@3HA,The campaign end screen formats this number with GUI:CampaignLabel. The caller supplies the campaign index plus one.
+0x0089DFD4,CampaignTotalTime,?CampaignTotalTime@@3HA,CampaignEndScoreClass::Show stores the elapsed time displayed by the final dialog after division by 60.
+0x0089DFE0,CampaignFinalScores,?CampaignFinalScores@@3PAPAUMPlayerScoreType@@A,CampaignEndScoreClass::Show copies and sorts the final score pointers with Score_Compare.
+0x0089E000,PlayerReadyFlags,?PlayerReadyFlags@@3PA_NA,Set_Flag and Get_Flag index eight readiness slots. The host checks all eight before advancing.
+0x0089E008,CampaignDifficulty,?CampaignDifficulty@@3HA,"The final dialog maps values 0 through 2 to easy, medium and brutal difficulty."
+0x0089E020,CampaignFinalScoreCount,?CampaignFinalScoreCount@@3HA,CampaignEndScoreClass::Show uses list.Count() as the copy and sort bound.
+0x0089E04C,AdvanceToNextMission,?AdvanceToNextMission@@3_NA,CampaignScoreClass::Show sets this result on receipt of command 0x31. MPCooperative::vt_entry_A8 reads and clears it.
+0x0089E050,CampaignScoreTime,?CampaignScoreTime@@3HA,MPCooperative::vt_entry_A8 passes Scen->ElapsedTimer.Value(). The score dialog divides it by 60 before formatting the time.
+0x0089E054,CampaignScoreCount,?CampaignScoreCount@@3HA,CampaignScoreClass::Show stores list.Count() and uses it as the bound when copying the scores.
+0x0089E058,CampaignReadyCount,?CampaignReadyCount@@3HA,CampaignScoreClass::Show resets this counter and increments it on command 0x23 before comparing it with Session.NumScores.
+0x0089E05C,LocalPlayerReady,?LocalPlayerReady@@3_NA,The continue button toggles the local player between TXT_READY and TXT_WAITING.
+0x0089E05D,HasNextMission,?HasNextMission@@3_NA,MPCooperative::vt_entry_A8 passes index < total. CampaignScoreClass::Show uses it to enable setup for the next map.
+0x0089E060,CampaignTitle,?CampaignTitle@@3PAGA,CampaignScoreClass::Show copies the campaign title from MPCooperative::vt_entry_A8 into this 32-element wide buffer.
+0x0089E0A0,DifficultyTimerPending,?DifficultyTimerPending@@3_NA,The difficulty slider sets this flag when starting timer 0. WM_TIMER clears it after killing the timer.
+0x0089E0A1,DifficultyUpdatePending,?DifficultyUpdatePending@@3_NA,Further slider changes while timer 0 is active set this flag to request another refresh.
+0x0089E0A2,DifficultyControlInitialized,?DifficultyControlInitialized@@3_NA,The first WM_HSCROLL for control 0x732 sets this flag. Later notifications update Options.CampDifficulty.
+0x0089E0A4,CampaignFinalTitle,?CampaignFinalTitle@@3PAGA,The final score dialog sends this wide title buffer to its label control.
 0x0089E0F0,CaptureManagerArray,?CaptureManagerArray@@3V?$DynamicVectorClass@PAVCaptureManagerClass@@@@A,44 references across 2 translation units agree on this base; matched initializer _$E84 in src/capturemanager.cpp initializes it
 0x00A8EAE8,Triggers,?Triggers@@3V?$DynamicVectorClass@PAVTriggerClass@@@@A,44 references across 4 translation units agree on this base; matched initializer _$E102 in src/globals.cpp initializes it
 0x00ABDB68,ShorePieceOffsets,?ShorePieceOffsets@@3PAVCell@@A,Matched initializer _$E243 in src/map.cpp initializes it; 44 references in 2 matched functions agree
@@ -1739,6 +1762,9 @@ address,name,symbol,evidence
 0x008316D4,IsRandomMap,?IsRandomMap@@3_NA,4 references across 2 translation units agree on this base
 0x00B46254,SineTable,?SineTable@@3PAFA,4 references across 2 translation units agree on this base
 0x0087F6C8,FileSystem_MOUSE_PAL,?FileSystem_MOUSE_PAL@@3PAVConvertClass@@A,4 references across 2 translation units agree on this base
+0x00B04D48,RadarEventCells,?RadarEventCells@@3PAVCell@@A,Remember_Radar_Event_Cell at 0x00660B80 stores each cell in an eight-entry ring cleared by 0x00660C50
+0x00B04D88,RadarEventWriteIndex,?RadarEventWriteIndex@@3HA,0x00660B80 advances this index modulo eight before storing the latest cell and 0x00660BB0 reads it back
+0x00B04DD8,RadarEventRecallCursor,?RadarEventRecallCursor@@3HA,0x00660BB0 starts recall at the latest cell and 0x00660BE0 walks backward through the ring with this cursor
 0x00B04D78,LastRadarEventCell,?LastRadarEventCell@@3VCell@@A,Matched initializer _$E116 in src/revent.cpp initializes it; 4 references in 3 matched functions agree
 0x008421A8,SubtitleVariables,?SubtitleVariables@@3PAUSubtitleVariable@@A,Src/subtitle2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 2 matched functions agree
 0x00B78824,??A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z::x,?x@?4???A?$IndexClass@HPAUEntry@StaticBufferClass@@@@QBEABQAUEntry@StaticBufferClass@@ABH@Z@4PAU23@A,4 references across 2 translation units agree on this base
@@ -2340,6 +2366,20 @@ address,name,symbol,evidence
 0x00A8F418,CELL_LEPTON_DIAG,src/init.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/init.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F780,LEVEL_LEPTON_H,src/init.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/init.cpp initializes it; 4 references in 4 matched functions agree
 0x00A8F784,AudioRecordingMode,?AudioRecordingMode@@3HA,Parse_Command_Line sets the recording or playback mode used by startup to open session.ipb.
+0x00A8F300,CampaignAudio,?CampaignAudio@@3UAudioController@@A,Choose_Campaign initializes this controller and passes it to VocClass::PlayGlobal for campaign selection sounds.
+0x00A8F314,CPUInfo,?CPUInfo@@3PADA,The CPU speed and type string is written here and displayed by Version_Dialog_Proc.
+0x00A8F394,ProfileInfo,?ProfileInfo@@3PADA,The formatted profile number is written here and displayed by Version_Dialog_Proc.
+0x00A8F420,VRAMInfo,?VRAMInfo@@3PADA,The reported video RAM string is written here and displayed by Version_Dialog_Proc.
+0x00A8F4A0,RAMInfo,?RAMInfo@@3PADA,The reported system RAM string is written here and displayed by Version_Dialog_Proc.
+0x00A8F520,BlitInfo,?BlitInfo@@3PADA,The blits per second string is written here and displayed by Version_Dialog_Proc.
+0x00A8F5B4,_cmd_buffer,?_cmd_buffer@@3PADA,TibSun init.cpp uses _cmd_buffer for TeamCreate and related identifiers. YR formats the narrow command names here.
+0x00A8F654,_cmd_text,?_cmd_text@@3PAGA,Team and taunt commands format their localized wide names and descriptions here with swprintf.
+0x00A8F788,TitlePageEndTime,?TitlePageEndTime@@3_KA,0x005312A0 stores AudioGetTime plus 5000 after showing the title image. Startup waits for that time.
+0x00A8F7A0,CampaignAudioTime,?CampaignAudioTime@@3_KA,Changing the highlighted campaign delays playback by 500 ms. Choose_Campaign reuses this deadline to wait up to 3000 ms for audio.
+0x00A8F7A8,CampaignHoverID,?CampaignHoverID@@3HA,Campaign_Choice_Dialog_Proc compares the hovered control ID with this value and sends highlight messages to the previous control.
+0x00A8F7AD,UseCampaignList,?UseCampaignList@@3EA,Campaign_Choice_Dialog_Proc populates the campaign list when set and hides the list and OK button otherwise.
+0x00A8F7B0,CampaignPressedButton,?CampaignPressedButton@@3PAUHWND__@@A,The campaign dialog saves the child HWND on WM_LBUTTONDOWN and compares it with the child under the cursor on WM_LBUTTONUP.
+0x00A8F7B8,CheatInputBuffer,?CheatInputBuffer@@3PADA,Cheat_Key_Process appends uppercase input to this 32-byte buffer and searches it for cheat strings.
 0x00A8F7D8,ShowCursorCoordinates,?ShowCursorCoordinates@@3_NA,CursorCheat toggles this flag and DisplayClass::Help_Text prints map coordinates when set.
 0x00A8F908,RECT_NONE,src/interpal.cpp::_RECT_NONE,Matched initializer _$E7 in src/interpal.cpp initializes it; src/interpal.cpp .bss places all 5 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
 0x00A9F948,CELL_LEPTON_DIAG,src/intro.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/intro.cpp initializes it; 4 references in 4 matched functions agree

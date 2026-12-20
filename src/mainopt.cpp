@@ -192,7 +192,7 @@ void Apply_Game_Settings(HWND window)
 	}
 }
 
-BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0055FC80
@@ -209,7 +209,7 @@ void Main_Options_Dialog(void)
 		do {
 			TempOptions = Options;
 			rc = -1;
-			handle = UI::BeginDialog(0xD5, (DLGPROC)FUN_0055FDB0, 0);
+			handle = UI::BeginDialog(0xD5, (DLGPROC)Main_Options_Dialog_Proc, 0);
 		} while (handle == NULL);
 		SetWindowLong(handle, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(handle);
@@ -274,9 +274,9 @@ char const * DAT_0082A260[7] = {
 extern int FUN_00407000(void);
 
 // FUNCTION: GAMEMD 0x0055FDB0
-BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	static int * _modes = NULL;
+	static int * _video_modes;
 	static int _current_mode = -1;
 	static bool _initialized = false;
 	int rc = UI::StandardWndProc(window, message, wparam, lparam);
@@ -287,14 +287,14 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				switch (LOWORD(wparam)) {
 					case 0x5CD:
 					case 0x5CE:
-						delete [] _modes;
-						_modes = NULL;
+						delete [] _video_modes;
+						_video_modes = NULL;
 						*result = LOWORD(wparam);
 						break;
 					case 0x686:
 						if (HIWORD(wparam) == 0) {
-							delete [] _modes;
-							_modes = NULL;
+							delete [] _video_modes;
+							_video_modes = NULL;
 							*(int *)GetWindowLong(window, DWL_USER) = 0x5CB;
 						}
 						break;
@@ -305,8 +305,8 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 							if (list) {
 								int selected = ComboBox_GetCurSel(list);
 								int index = ComboBox_GetItemData(list, selected);
-								TempOptions.ScreenWidth = _modes[2 * index];
-								TempOptions.ScreenHeight = _modes[2 * index + 1];
+								TempOptions.ScreenWidth = _video_modes[2 * index];
+								TempOptions.ScreenHeight = _video_modes[2 * index + 1];
 								if (TempOptions.ScreenWidth != Options.ScreenWidth || TempOptions.ScreenHeight != Options.ScreenHeight) {
 									Options.ScreenWidth = TempOptions.ScreenWidth;
 									Options.ScreenHeight = TempOptions.ScreenHeight;
@@ -317,9 +317,9 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				}
 				break;
 			case WM_DESTROY:
-				if (_modes != NULL) {
-					delete [] _modes;
-					_modes = NULL;
+				if (_video_modes != NULL) {
+					delete [] _video_modes;
+					_video_modes = NULL;
 				}
 				break;
 			case WM_HSCROLL:
@@ -361,11 +361,11 @@ BOOL CALLBACK FUN_0055FDB0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				}
 				HWND list = GetDlgItem(window, 0x6ED);
 				if (Options.AllowHiResModes) {
-					_modes = EnumDisplayModes(640, 480, 4096, 4096, 16);
+					_video_modes = EnumDisplayModes(640, 480, 4096, 4096, 16);
 				} else {
-					_modes = EnumDisplayModes(640, 480, 1024, 768, 16);
+					_video_modes = EnumDisplayModes(640, 480, 1024, 768, 16);
 				}
-				int * modes = _modes;
+				int * modes = _video_modes;
 				int initial_mode = -1;
 				int mode_index = 0;
 				int item_index = 0;
