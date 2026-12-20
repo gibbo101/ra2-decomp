@@ -2479,8 +2479,6 @@ bool Init_Bulk_Data(void)
 	return(Init_One_Time_Systems());
 }
 
-extern int DAT_00A8EC90;
-
 // FUNCTION: GAMEMD 0x005318C0
 bool Save_Recording_Values(CCFileClass & file)
 {
@@ -2489,7 +2487,7 @@ bool Save_Recording_Values(CCFileClass & file)
 	file.Write(&Seed, sizeof(Seed));
 	file.Write(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Write(Scen->ScenarioName, sizeof(Scen->ScenarioName));
-	file.Write(&DAT_00A8EC90, sizeof(DAT_00A8EC90));
+	file.Write(&Whom, sizeof(Whom));
 	file.Write(&Special, 4);
 	file.Write(&Options, sizeof(OptionsClass));
 	return(true);
@@ -2502,7 +2500,7 @@ bool Load_Recording_Values(CCFileClass & file)
 	file.Read(&Seed, sizeof(Seed));
 	file.Read(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Read(Scen->ScenarioName, sizeof(Scen->ScenarioName));
-	file.Read(&DAT_00A8EC90, sizeof(DAT_00A8EC90));
+	file.Read(&Whom, sizeof(Whom));
 	file.Read(&Special, 4);
 	file.Read(&Options, sizeof(OptionsClass));
 	DebugString("Loaded recording values for scenario : %s\n", Scen->ScenarioName);

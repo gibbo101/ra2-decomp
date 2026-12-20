@@ -92,21 +92,21 @@ def order_globals_storage(raw, entries, retail, starts):
     begin = ordered[0][0]
     end = ordered[-1][0] + ordered[-1][1]
     start, length, _, backed = retail.by_name[".data"]
-    if (begin < start + backed or end > start + length
+    if (end - begin != size or begin < start + backed or end > start + length
             or starts[bisect_left(starts, begin):bisect_left(starts, end)] != [v for v, _, _ in ordered]
             or not next_aligned_block(end, starts)):
         return None
 
     # Placement includes alignment after some flags. Verify the recorded
     # widths before narrowing those flags to their actual C++ size.
-    # Two RGB slots, SidebarRedraws and GameActive leave alignment gaps.
+    # Two RGB slots, SidebarRedraws, GameActive and ScoresPresent leave alignment gaps.
     gaps = [v - va - w for (va, w, _), (v, _, _) in zip(ordered, ordered[1:]) if v != va + w]
-    if (sorted(gaps) != [4, 4, 4, 7]
+    if (sorted(gaps) != [3, 4, 4, 4, 7]
             or not dense([(offsets[n], w) for _, w, n in ordered], size, 8, exact_padding=True)):
         return None
     tail = ordered[-47:]
     if (tail[0][2] != "_LEVEL_LEPTON_H" or sum(w for _, w, _ in tail) != end - tail[0][0]
-            or any(va - offsets[n] != end - size for va, _, n in tail)):
+            or any(va - offsets[n] != begin for va, _, n in tail)):
         return None
 
     text, length, _, _ = retail.by_name[".text"]
@@ -132,7 +132,7 @@ def order_globals_storage(raw, entries, retail, starts):
     if sorted(slots[n][1] for n in buffers) != [2, 8, 8, 8] or seen & buffers:
         return None
     bindings = {n: (va, 1 if n.endswith("@@3_NA") else w) for va, w, n in ordered}
-    return checked_reorder(raw, bindings, (begin, end, size), ())
+    return checked_reorder(raw, bindings, (begin, end, size), (), keep_size=True)
 
 
 def alignment_gap(cursor, offset, maximum):
