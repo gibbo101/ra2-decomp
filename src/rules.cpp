@@ -6,6 +6,18 @@
 #include "always.h"
 #include "_palette.h"
 #include "geometry.h"
+#include "typelist.h"
+
+class VoxelAnimTypeClass;
+class AnimTypeClass;
+
+// Instantiate these lists before rules.h brings in the other list types.
+// Group Load and Save by operation for the VC6 COMDAT and RTTI orders.
+template void TypeList<VoxelAnimTypeClass const *>::Load(IStream *);
+template void TypeList<AnimTypeClass const *>::Load(IStream *);
+template void TypeList<VoxelAnimTypeClass const *>::Save(IStream *) const;
+template void TypeList<AnimTypeClass const *>::Save(IStream *) const;
+
 #include "rules.h"
 #include "_rules.h"
 #include "_warhead.h"
@@ -61,16 +73,12 @@
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
-void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 int Game_Mode_Total(void);
 extern int DAT_008427CC;
 
-namespace Powerups {
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
-}
+void __fastcall FUN_006CFD20(int button, int slot);
+int __fastcall FUN_006CFCC0(char const * name);
+void __fastcall FUN_006CFDB0(int count);
 
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
 // _$E2
@@ -1522,6 +1530,11 @@ bool RulesClass::Read_ColorAdd(CCINIClass const & ini)
 	return(false);
 }
 
+// Define this reader after General so VC6 instantiates the building lookup
+// after the unit, aircraft and infantry readers without moving any INI reads.
+static __forceinline BuildingTypeClass const * Get_Building(CCINIClass const & ini,
+	char const * section, char const * key, BuildingTypeClass const * fallback);
+
 // FUNCTION: GAMEMD 0x0066D530
 bool RulesClass::General(CCINIClass const & ini)
 {
@@ -1582,14 +1595,27 @@ bool RulesClass::General(CCINIClass const & ini)
 		SelfHealUnitFrames = ini.Get_Int(GENERAL, "SelfHealUnitFrames", SelfHealUnitFrames);
 		SelfHealUnitAmount = ini.Get_Int(GENERAL, "SelfHealUnitAmount", SelfHealUnitAmount);
 
-		PrerequisitePower = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisitePower", PrerequisitePower);
-		PrerequisiteFactory = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteFactory", PrerequisiteFactory);
+		// VC6 register allocation here depends on the five scoped references.
+		{
+			TypeList<int> const & current = PrerequisitePower;
+			PrerequisitePower = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisitePower", current);
+		}
+		{
+			TypeList<int> const & current = PrerequisiteFactory;
+			PrerequisiteFactory = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteFactory", current);
+		}
 		{
 			TypeList<int> const & current = PrerequisiteBarracks;
 			PrerequisiteBarracks = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteBarracks", current);
 		}
-		PrerequisiteRadar = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteRadar", PrerequisiteRadar);
-		PrerequisiteTech = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteTech", PrerequisiteTech);
+		{
+			TypeList<int> const & current = PrerequisiteRadar;
+			PrerequisiteRadar = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteRadar", current);
+		}
+		{
+			TypeList<int> const & current = PrerequisiteTech;
+			PrerequisiteTech = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteTech", current);
+		}
 		PrerequisiteProc = ini.Get_BuildingType_List(ini, GENERAL, "PrerequisiteProc", PrerequisiteProc);
 
 		ZoomInFactor = ini.Get_Float(GENERAL, "ZoomInFactor", ZoomInFactor);
@@ -1649,16 +1675,16 @@ bool RulesClass::General(CCINIClass const & ini)
 		NoParachuteMaxFallRate = ini.Get_Int(GENERAL, "NoParachuteMaxFallRate", NoParachuteMaxFallRate);
 
 		RepairBay = TGet_TypeList<BuildingTypeClass>(ini, GENERAL, "RepairBay", RepairBay);
-		GDIGateOne = TGet_Class(ini, GENERAL, "GDIGateOne", GDIGateOne);
-		GDIGateTwo = TGet_Class(ini, GENERAL, "GDIGateTwo", GDIGateTwo);
-		NodGateOne = TGet_Class(ini, GENERAL, "NodGateOne", NodGateOne);
-		NodGateTwo = TGet_Class(ini, GENERAL, "NodGateTwo", NodGateTwo);
-		WallTower = TGet_Class(ini, GENERAL, "WallTower", WallTower);
+		GDIGateOne = Get_Building(ini, GENERAL, "GDIGateOne", GDIGateOne);
+		GDIGateTwo = Get_Building(ini, GENERAL, "GDIGateTwo", GDIGateTwo);
+		NodGateOne = Get_Building(ini, GENERAL, "NodGateOne", NodGateOne);
+		NodGateTwo = Get_Building(ini, GENERAL, "NodGateTwo", NodGateTwo);
+		WallTower = Get_Building(ini, GENERAL, "WallTower", WallTower);
 		Shipyard = TGet_TypeList<BuildingTypeClass>(ini, GENERAL, "Shipyard", Shipyard);
-		GDIPowerPlant = TGet_Class(ini, GENERAL, "GDIPowerPlant", GDIPowerPlant);
-		NodRegularPower = TGet_Class(ini, GENERAL, "NodRegularPower", NodRegularPower);
-		NodAdvancedPower = TGet_Class(ini, GENERAL, "NodAdvancedPower", NodAdvancedPower);
-		ThirdPowerPlant = TGet_Class(ini, GENERAL, "ThirdPowerPlant", ThirdPowerPlant);
+		GDIPowerPlant = Get_Building(ini, GENERAL, "GDIPowerPlant", GDIPowerPlant);
+		NodRegularPower = Get_Building(ini, GENERAL, "NodRegularPower", NodRegularPower);
+		NodAdvancedPower = Get_Building(ini, GENERAL, "NodAdvancedPower", NodAdvancedPower);
+		ThirdPowerPlant = Get_Building(ini, GENERAL, "ThirdPowerPlant", ThirdPowerPlant);
 		PrerequisiteProcAlternate = TGet_Class(ini, GENERAL, "PrerequisiteProcAlternate", PrerequisiteProcAlternate);
 
 		BaseUnit = TGet_TypeList<UnitTypeClass>(ini, GENERAL, "BaseUnit", BaseUnit);
@@ -1914,6 +1940,12 @@ bool RulesClass::General(CCINIClass const & ini)
 		return(true);
 	}
 	return(false);
+}
+
+static __forceinline BuildingTypeClass const * Get_Building(CCINIClass const & ini,
+	char const * section, char const * key, BuildingTypeClass const * fallback)
+{
+	return TGet_Class(ini, section, key, fallback);
 }
 
 // FUNCTION: GAMEMD 0x00671EA0
@@ -2284,6 +2316,13 @@ bool RulesClass::AI(CCINIClass const & ini)
 
 #include "trim.h"
 
+namespace Powerups {
+extern int Weights[19];
+extern AnimType Anims[19];
+extern double Arguments[19];
+extern bool Naval[19];
+}
+
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)
 {
@@ -2416,10 +2455,6 @@ bool RulesClass::Do_Movies(CCINIClass const & ini)
 	}
 	return(false);
 }
-
-void __fastcall FUN_006CFD20(int button, int slot);
-int __fastcall FUN_006CFCC0(char const * name);
-void __fastcall FUN_006CFDB0(int count);
 
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)
