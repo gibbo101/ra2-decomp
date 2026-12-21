@@ -3321,6 +3321,12 @@ address,name,symbol,evidence
 0x00A8EF10,COORD_NONE,src/gscreen.cpp::_COORD_NONE,Matched initializer _$E35 in src/gscreen.cpp initializes it; 3 references in 1 matched function agree
 0x00A8EF38,CELL_CENTER_COORD,src/gscreen.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/gscreen.cpp initializes it; 3 references in 1 matched function agree
 0x007EA760,ONE_RAD,src/house.cpp::_ONE_RAD,Its 8 initial bytes in src/house.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x007EA778,DAT_007EA778,?DAT_007EA778@@3HB,VC6 emits 100 at +0x20 in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
+0x007EA77C,DAT_007EA77C,?DAT_007EA77C@@3HB,VC6 emits 3000 at +0x24 in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
+0x007EA780,DAT_007EA780,?DAT_007EA780@@3HB,VC6 emits 25 at +0x28 in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
+0x007EA784,DAT_007EA784,?DAT_007EA784@@3HB,VC6 emits 30 at +0x2C in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
+0x007EA788,DAT_007EA788,?DAT_007EA788@@3HB,VC6 emits 3 at +0x30 in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
+0x007EA78C,DAT_007EA78C,?DAT_007EA78C@@3HB,VC6 emits 6 at +0x34 in house.obj .rdata. The 88-byte section matches retail uniquely at 0x007EA758.
 0x00A8F020,CELL_CENTER_COORD,src/house.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/house.cpp initializes it; 3 references in 1 matched function agree
 0x008243EC,HouseClass::Adjust_Threat::_thr,src/house.cpp::_?_thr@?1??Adjust_Threat@HouseClass@@QAEXHH@Z@4PAHA,Its 36 initial bytes in src/house.cpp equal the exe's here; src/house.cpp .data places all 2 referenced symbols at one offset from the exe's; 3 references in 2 matched functions agree
 0x008243C8,HouseClass::Adjust_Threat::_val,src/house.cpp::_?_val@?1??Adjust_Threat@HouseClass@@QAEXHH@Z@4PAHA,Its 36 initial bytes in src/house.cpp equal the exe's here; src/house.cpp .data places all 2 referenced symbols at one offset from the exe's; 3 references in 2 matched functions agree
