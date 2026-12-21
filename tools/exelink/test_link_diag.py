@@ -325,7 +325,8 @@ class LinkDiagTests(unittest.TestCase):
                         roots.assert_not_called()
                         self.assertEqual([arg for arg in args if "/INCLUDE:" in arg], ['"/INCLUDE:_game"'])
                     else:
-                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={}, plain_tail=False)
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={},
+                                                      plain_tail=False, code_refs=None)
 
     def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -279,6 +279,38 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
 
+    def test_collect_only_verified_crt_code_references(self):
+        from native_crt import stage_runtime
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, (runtime,), _ = fixture(root)
+            row, = layout["sections"]
+            row["len"] = 4
+            for kind, expected in ((0x14, {"_callee"}), (6, {"_callee"}), (7, set())):
+                raw = obj_with_text(bytes(4), [0], "_callee", kind)
+                runtime.write_bytes(write_archive(row["member"], [(raw, ["_f"])]))
+                refs = {}
+                stage_runtime(runtime, root, [row], None, {}, code_refs=refs)
+                self.assertEqual(refs, {"_f": expected})
+
+    def test_crt_references_keep_member_order_and_disconnected_cycles(self):
+        from native_crt import retained_symbols
+
+        # Both members have index zero in their respective libraries.
+        names = ["_a", "_b", "_c", "_d", "_e", "_f", "_g", "_h"]
+        rows = [dict(library="A.lib" if i < 3 else "B.lib", member_index=0,
+                     addr=hex(0x1000 + i), symbols=[[name, 0]]) for i, name in enumerate(names)]
+        layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0,
+                      sections=rows[::-1], thunks=[])
+        refs = {"_a": {"_b"}, "_b": {"_d", "_c"}, "_c": {"_b"}, "_d": set(),
+                "_e": {"_f"}, "_f": {"_e"}, "_g": {"_h"}, "_h": set()}
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True,
+                                          code_refs=refs, before={"_d": ["_data"]}),
+                         ["_a", "_data", "_d", "_e", "_f", "_g"])
+        self.assertEqual(retained_symbols(layout, [], order="address", code_refs=refs), names)
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True), names)
+
     def test_callback_order_moves_whole_members_without_changing_retention(self):
         from native_crt import retained_symbols
 

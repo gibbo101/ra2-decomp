@@ -564,12 +564,13 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
+            code_refs = {} if plain_tail and root_order == "address" and direct_sdk else None
             staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
-                                                       stock_imports=stock_imports,
+                                                       stock_imports=stock_imports, code_refs=code_refs,
                                                        writable_layout=writable, readonly_layout=readonly)
             if group_tail:
                 objects = native_crt.stage_program_tail(
@@ -583,6 +584,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if root_order not in (None, "natural"):
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
+                                                    code_refs=code_refs,
                                                     plain_tail=plain_tail)
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:

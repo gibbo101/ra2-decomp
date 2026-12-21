@@ -79,15 +79,20 @@ def data_only_roots(order, anchors, exports):
     return before
 
 
+def member_anchors(rows):
+    """The first named code contribution extracts each member in CD order."""
+    anchors = {}
+    for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
+        if row["symbols"]:
+            key = row["library"].casefold(), row["member_index"]
+            anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
+    return anchors
+
+
 def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
     """Resolve local and cross-member pointers without changing any archive payload."""
     address_order = root_order == "address"
-    anchors = {}
-    if address_order:
-        for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
-            if row["symbols"]:
-                key = row["library"].casefold(), row["member_index"]
-                anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
+    anchors = member_anchors(rows) if address_order else {}
     data_exports = {}
     sources = defaultdict(dict)
     for row in rows:

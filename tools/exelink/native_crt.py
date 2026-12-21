@@ -174,7 +174,7 @@ def stage_writable(body, member, blocks, names, read_retail):
 
 
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, retained=(), verify_only=False):
+                  read_retail=None, retained=(), verify_only=False, code_refs=None):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -201,6 +201,11 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                     [(symbol, offset) for symbol, offset, external in section["symbols"] if external] !=
                     [tuple(symbol) for symbol in row["symbols"]]):
                 raise ValueError(f"{archive.name}({name}): CRT layout does not match archive section {row['section']}")
+            if code_refs is not None and row["symbols"]:
+                root = min(row["symbols"], key=lambda item: item[1])[0]
+                targets = {name for _, name in section["calls"] + section["pointers"]}
+                # Only rely on edges shared by all verified copies.
+                code_refs.setdefault(root, targets).intersection_update(targets)
             address = int(row["addr"], 16)
             if labels is not None and labels[address] != ".text":
                 names[section["index"]] = labels[address]
@@ -327,7 +332,7 @@ def archive_code_order(rows, labels, boundary):
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
           order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False,
-          stock_imports=False):
+          stock_imports=False, code_refs=None):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout, plain_tail=plain_tail,
                                                 natural=plain_tail and root_order == "natural")
@@ -383,14 +388,34 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
     if stock_imports and not (plain_tail and direct_sdk and root_order == "natural"):
         raise ValueError("stock imports require a complete native NOREF link")
     return ([stage_runtime(path, directory, sections, labels, alignments,
-                           verify_only=labels is None and direct_sdk,
+                           verify_only=labels is None and direct_sdk, code_refs=code_refs,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], imports if stock_imports else verified_imports(imports, thunks))
 
 
-def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False):
+def implied_code_roots(sections, code_refs):
+    """Find CRT functions LINK keeps through verified calls and address references."""
+    from native_crt_bss import member_anchors
+
+    # Keep the extraction order and every function without an incoming edge.
+    # Cycles unreachable from those roots must also stay explicit.
+    anchors = set(member_anchors(sections).values())
+    targets = set().union(*code_refs.values())
+    explicit = anchors | (code_refs.keys() - targets)
+    live = explicit.copy()
+    pending = list(live)
+    while pending:
+        for target in code_refs.get(pending.pop(), ()):
+            if target in code_refs and target not in live:
+                live.add(target)
+                pending.append(target)
+    return live - explicit
+
+
+def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False,
+                     code_refs=None):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, thunks, _ = subsection_order(layout, plain_tail=plain_tail)
     names = set(thunks)
@@ -419,6 +444,9 @@ def retained_symbols(layout, staged_imports, *, order="name", before=None, plain
                 priority[symbol] = -1 if member == "onexit.obj" else 1
     if order == "address" and names - priority.keys():
         raise ValueError("CRT root missing from retail layout")
+    if order == "address" and plain_tail and code_refs:
+        implied = implied_code_roots(sections, code_refs)
+        names.difference_update(implied - thunks.keys() - set(before or ()))
     ordered = sorted(names, key=lambda name: (priority.get(name, 0), name))
     if not before:
         return ordered
