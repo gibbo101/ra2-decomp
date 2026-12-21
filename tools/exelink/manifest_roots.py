@@ -26,6 +26,28 @@ class ProjectReferences(NamedTuple):
         # also depend on extraction order, even if a call retains the jump.
         return {name for name, section in sections.items() if section == ".text" and name in self.live}
 
+    def direct_crt(self, sections, roots):
+        """Omit live CRT functions while preserving the order of archive extraction."""
+        owners = {}
+        for row in sections:
+            if row["symbols"]:
+                name = min(row["symbols"], key=lambda item: item[1])[0]
+                owners[name] = row["library"].casefold(), row["member_index"]
+
+        # Work from the remaining roots in link order. A required function
+        # already extracts its member. Otherwise keep the first one explicit.
+        members = defaultdict(list)
+        for name in roots:
+            if name in owners:
+                members[owners[name]].append(name)
+        remove = set()
+        for names in members.values():
+            direct = self.live.intersection(names) - self.defined
+            if len(direct) == len(names):
+                direct.remove(names[0])
+            remove.update(direct)
+        return remove
+
 
 def project_references(objects, library_symbols):
     """Find project definitions and symbols reached from ordinary input sections."""

@@ -67,6 +67,22 @@ class ManifestRootTests(unittest.TestCase):
         refs = project_references([self.write("dead.obj", obj)], set())
         self.assertEqual(refs.manifest_roots({"_target"}), {"_target"})
 
+    def test_direct_crt_keeps_one_remaining_root_per_archive_member(self):
+        obj = ObjectWriter()
+        obj.set_anchor(["_a", "_b", "_c", "_d", "_data"])
+        refs = project_references([self.write("calls.obj", obj)], set())
+        rows = [dict(library=lib, member_index=index, symbols=[[name, 0]])
+                for lib, index, name in [("A.lib", 0, "_a"), ("A.LIB", 0, "_b"),
+                                         ("B.lib", 0, "_c"), ("B.lib", 0, "_needed"),
+                                         ("B.lib", 1, "_d")]]
+        # A has two live functions. Follow response order even if the rows
+        # are reversed. B's first member has a required root and its second
+        # has just one function. Data-only roots are outside the code rows.
+        roots = ["_b", "_a", "_data", "_c", "_needed", "_d"]
+        self.assertEqual(refs.direct_crt(rows, roots), {"_a", "_c"})
+        roots.remove("_needed")
+        self.assertEqual(refs.direct_crt(rows, roots), {"_a"})
+
     def test_only_direct_program_thunks_can_lose_their_roots(self):
         obj = ObjectWriter()
         obj.set_anchor(["_call", "__imp__slot", "_late", "_runtime"])

@@ -107,7 +107,9 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   references shared by every copy. A weak default counts only if the copies agree and
   no project or library definition overrides it. Direct references to program import
   jumps also retain them. A reference to the import slot alone does not. Keep the
-  later CRT jumps explicit to preserve archive extraction order.
+  later CRT jumps explicit to preserve archive extraction order. Project references
+  can also retain CRT functions. Keep at least one explicit code root per archive
+  member so LINK still extracts the members in the same order.
   Complete `/OPT:NOREF` links with the original SDK need no project directives,
   even with `--keep-manifest`. The compact SDK still uses the full list for GUID order.
 

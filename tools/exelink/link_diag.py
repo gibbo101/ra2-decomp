@@ -595,6 +595,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     exports = set().union(*(archive_symbols(path) for path in libraries))
                     references = project_references(objects, exports)
                     direct = references.direct_thunks(archive_sections)
+                    direct.update(references.direct_crt(layout["sections"], roots))
                     roots = [name for name in roots if name not in direct]
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
