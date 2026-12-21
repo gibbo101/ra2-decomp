@@ -86,8 +86,9 @@ the objects:
   reconstructed routines merged into their C++ objects), resources and imports in CD order,
   the DirectX 6.1 GUID library, and the CD's link metadata put back afterwards.
 - **Unpinned link.** A plain VC6 link of all 489 objects, at addresses LINK chooses,
-  resolves every symbol with none duplicated. It reaches a skirmish under Wine, but has not
-  yet been shown to play as the original does.
+  resolves every symbol with none duplicated. Under Proton Experimental it has played two
+  full four-player skirmishes against the AI to the score screen, as the original game does.
+  Campaign, multiplayer and saved games have not been tested.
 
 Next:
 
