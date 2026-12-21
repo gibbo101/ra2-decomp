@@ -3781,8 +3781,8 @@ public:
 
 extern char g_GameServerHost[];
 int g_GameServerPort;
-char DAT_00B77CE8[128];
-int DAT_00B75F5C;
+char g_OnlineAltScoresHostName[128];
+int g_OnlineAltScoresPortNumber;
 char DAT_00B73E44[64][128];
 extern int DAT_00B77E18;
 extern int ManglerServerCount;
@@ -3942,8 +3942,8 @@ public:
 				if (port != NULL) {
 					g_GameServerPort = atol(port);
 				}
-				DAT_00B77CE8[0] = 0;
-				DAT_00B75F5C = 0;
+				g_OnlineAltScoresHostName[0] = 0;
+				g_OnlineAltScoresPortNumber = 0;
 				game_srv_found = 1;
 			} else if (strcmp((char *)tmp->connlabel, "GAM") == 0 && game_srv_found == 1) {
 				char * host;
@@ -3953,11 +3953,11 @@ public:
 				strtok(conndata3, ";");
 				host = strtok(NULL, ";");
 				if (host != NULL) {
-					strcpy(DAT_00B77CE8, host);
+					strcpy(g_OnlineAltScoresHostName, host);
 				}
 				port = strtok(NULL, ";");
 				if (port != NULL) {
-					DAT_00B75F5C = atol(port);
+					g_OnlineAltScoresPortNumber = atol(port);
 				}
 				game_srv_found = 2;
 			} else if (strcmp((char *)tmp->connlabel, "WDT") == 0) {
