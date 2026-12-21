@@ -1009,9 +1009,6 @@ def stage(objects, objdir, out, placement):
             in placement["symbols"] if kind == "bss"]
     by_owner = defaultdict(list)
     for address, size, name, owner in rows:
-        # Placement counts the padding before AudTimer in AudPlay's final int.
-        if owner == "audplay.obj" and name == "_threadCreated" and size == 8:
-            size = 4
         by_owner[owner].append((address, size, name))
     retail = Retail(paths.RETAIL)
     counts = Counter(p.name for p in objects)
