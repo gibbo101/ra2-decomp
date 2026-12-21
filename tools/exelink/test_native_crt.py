@@ -175,9 +175,20 @@ class NativeCrtTests(unittest.TestCase):
                 self.assertEqual(blocks[count].member, first)
                 self.assertEqual([b.member for b in blocks if b.align_plain],
                                  ["fpinit.obj"] if common and keep else [])
-                for index, block in enumerate(blocks):
-                    expected = ".data" if index < count else f".data${index:02x}"
+                self.assertTrue(all(b.subsection == ".data" for b in blocks[:count]))
+                groups = {}
+                for index, block in enumerate(blocks[count:], count):
+                    expected = groups.setdefault(block.member, f".data${index:02x}")
                     self.assertEqual(block.subsection, expected)
+
+    def test_console_data_shares_one_group_after_comsupp(self):
+        from native_crt import writable_blocks
+
+        path = Path(__file__).resolve().parents[2] / "data/native_crt_writable.csv"
+        layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, root_order="address")
+        grouped = [b for lib in layout.values() for b in lib.values() if b.subsection != ".data"]
+        self.assertEqual([b.member for b in grouped], ["getch.obj", "initcon.obj"])
+        self.assertEqual(grouped[0].subsection, grouped[1].subsection)
 
     def test_plain_fpinit_can_keep_its_name_and_gain_alignment(self):
         body = _coff([(".data", DATA_RW4, b"abcd", [])], [])
