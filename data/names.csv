@@ -798,6 +798,7 @@ address,name,symbol,evidence
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
 0x008391F4,BriefingButtonShapeName,?BriefingButtonShapeName@@3PBDB,Radar loads DIPLOBTN.SHP at operand 0x00652F46. Base RA2 uses the same filename pointer at 0x007EE064.
 0x008391F8,OptionsButtonShapeName,?OptionsButtonShapeName@@3PBDB,Radar loads OPTBTN.SHP at operand 0x00652F67. Base RA2 uses the same filename pointer at 0x007EE068.
+0x00833650,DAT_00833650,?DAT_00833650@@3HA,VC6 emits 72 at the start of ownrdraw.obj .data before the dbak6440.pcx pointer. Resolving all nine filename pointers gives a unique 53-byte match here.
 0x00833654,DBAK6440_PCX_Filename,?DAT_00833654@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
 0x00833674,SDWRNANM_SHP_Filename,?DAT_00833674@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
 0x00B0FA68,RadarAnimShape,,"same global as Red Alert 2 1.006 0x00AC1070 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
@@ -7249,11 +7250,11 @@ address,name,symbol,evidence
 0x0067BD30,TGet_Class<AircraftTypeClass const>,?TGet_Class@@YIPBVAircraftTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
 0x007E9AD0,CLSID_RocketLocomotion,_CLSID_RocketLocomotion,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
-0x00833658,RADTRANS_SHP_Filename,,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
-0x0083365C,BTRANSTP_SHP_Filename,,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
+0x00833658,RADTRANS_SHP_Filename,?DAT_00833658@@3PBDB,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
+0x0083365C,BTRANSTP_SHP_Filename,?DAT_0083365C@@3PAPBDA,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
 0x00833660,BTRANSMD_SHP_Filename,,CD 1.001 points to BTRANSMD.SHP at 0x008336CC. The corresponding base RA2 pointer is at 0x007E8D28 in the same ordered run.
 0x00833664,BTRANSBT_SHP_Filename,,CD 1.001 points to BTRANSBT.SHP at 0x008336BC. The corresponding base RA2 pointer is at 0x007E8D2C in the same ordered run.
-0x00833668,AMBTTN_SHP_Filename,,CD 1.001 points to AMBTTN.SHP at 0x008336B0. The corresponding base RA2 pointer is at 0x007E8D30 in the same ordered run.
+0x00833668,AMBTTN_SHP_Filename,?DAT_00833668@@3PAPBDA,CD 1.001 points to AMBTTN.SHP at 0x008336B0. The corresponding base RA2 pointer is at 0x007E8D30 in the same ordered run.
 0x0083366C,SMBTTN_SHP_Filename,,CD 1.001 points to SMBTTN.SHP at 0x008336A4. The corresponding base RA2 pointer is at 0x007E8D34 in the same ordered run.
 0x00833670,TMBTTN_SHP_Filename,,CD 1.001 points to TMBTTN.SHP at 0x00833698. The corresponding base RA2 pointer is at 0x007E8D38 in the same ordered run.
 0x0084A1C8,g_BuddyColumns[1],?DAT_0084A1C8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the mode cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 1 at 0x007FD30C.
