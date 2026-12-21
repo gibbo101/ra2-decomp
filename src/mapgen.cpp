@@ -9192,4 +9192,7 @@ void Init_Dirt_Roads(void)
 
 int DAT_00ABED18[5] = {0, 0, 0, 0, 0};
 
+// Inferred unused minimum table. The maximum tables have the same five-int gap at DAT_0082B0E4.
+int DAT_00ABED2C[5] = {0, 0, 0, 0, 0};
+
 int DAT_00ABED40[5] = {0, 0, 0, 0, 0};

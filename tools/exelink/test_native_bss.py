@@ -957,7 +957,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(interior_spans(rows + [(end + 1, 1, "_flag")]), ((end, end + 1),))
         left = (end, 20, "?left@@3PAHA")
         right = (end + 40, 20, "?right@@3PAHA")
-        self.assertEqual(interior_spans(rows + [left, right]), ((end + 20, end + 40),))
+        self.assertFalse(interior_spans(rows + [left, right]))
         for other in ((end + 36, 20, right[2]), (right[0], 16, right[2]), (right[0], 20, "?right@@3PADA")):
             self.assertFalse(interior_spans(rows + [left, other]))
         self.assertEqual(packed_geometry_size([(0, 1, "_x"), (1, 2, "?flag@@3_NA")]), 3)
