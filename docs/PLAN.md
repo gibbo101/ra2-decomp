@@ -366,7 +366,7 @@ whole `gamemd.exe`, not before.
 ## Open questions
 
 - A naming pass after the match: give the 1,029 matched functions with address names
-  (`FUN_`) and the 901 `DAT_` globals in the source real names from TibSun, the other RA2
+  (`FUN_`) and the 892 `DAT_` globals in the source real names from TibSun, the other RA2
   trees, RTTI and their use.
 - Does `game.exe` (RA2 without YR) share enough to be worth matching too, or is YR the
   only target?
