@@ -7,8 +7,8 @@ from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
 from coff import CoffObject, STORAGE_EXTERNAL
-from coffgen import (REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_LNK_INFO,
-                     SCN_LNK_REMOVE, section_alignment, set_alignment, set_section_names)
+from coffgen import (CLASS_WEAK_EXTERNAL, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_LNK_INFO,
+                     SCN_LNK_REMOVE, read_symbols, section_alignment, set_alignment, set_section_names)
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
 from native_crt_readonly import readonly_blocks, stage_readonly
@@ -189,7 +189,7 @@ def data_references(obj, refs):
             continue
         targets = {obj.by_index[r.symbol].name for r in section.relocs
                    if r.type == REL_DIR32 and r.offset + 4 <= len(section.data)
-                   and obj.by_index[r.symbol].storage == STORAGE_EXTERNAL}
+                   and obj.by_index[r.symbol].storage in (STORAGE_EXTERNAL, CLASS_WEAK_EXTERNAL)}
         if section.flags & SCN_LNK_COMDAT:
             # A referenced table can point at another table before reaching
             # the handler. Follow only edges shared by all copies of its key.
@@ -201,18 +201,47 @@ def data_references(obj, refs):
 
 
 class RuntimeReferences:
-    """Live edges and the order in which plain LIBCMT code requests other members."""
+    """Live edges and the order in which runtime code requests other archive members."""
 
     def __init__(self):
         self.edges = {}
         self.requests = {}
+        self.defaults = defaultdict(set)
+
+    def collect_defaults(self, body, obj):
+        """Record only weak fallbacks defined by this same runtime member."""
+        from verify_vtable import parse_coff_bytes, resolve_symbol
+
+        weak = [s for s in obj.symbols if s.storage == CLASS_WEAK_EXTERNAL]
+        if not weak:
+            return
+        _, _, symbols, auxiliary = parse_coff_bytes(body)
+        local = {s.name for s in obj.symbols if s.storage == STORAGE_EXTERNAL and s.section > 0}
+        for symbol in weak:
+            target, defaults = resolve_symbol(symbols, auxiliary, symbol.index, allow_library_defaults=True)
+            name = target["name"] if (defaults == [symbol.name] and target["name"] in local
+                                      and symbol.name not in local) else None
+            self.defaults[symbol.name].add(name)
+
+    def resolve_defaults(self, objects, exports):
+        """A project definition or library export wins over SEARCH_LIBRARY."""
+        candidates = {name for name, targets in self.defaults.items()
+                      if len(targets) == 1 and None not in targets and name not in exports}
+        for path in objects:
+            if not candidates:
+                return
+            # Another weak record can supply a different default too.
+            candidates.difference_update(name for _, name, _, _, storage, _ in read_symbols(path.read_bytes())
+                                         if storage in (STORAGE_EXTERNAL, CLASS_WEAK_EXTERNAL))
+        for name in candidates:
+            self.edges.setdefault(name, self.defaults[name])
 
     def deferred_roots(self, anchors):
         # LINK scans the undefined symbols of each extracted object in COFF
         # symbol order, which can differ from the order of call instructions.
         # A final run of members can follow the explicit roots on the next
         # scan if earlier objects request them in exactly that order.
-        plain = [key for key in anchors if key in self.requests]
+        plain = list(anchors)
         first = {}
         for index, key in enumerate(plain):
             for position, name in enumerate(self.requests[key]):
@@ -255,9 +284,11 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         if code_refs is not None and index in members:
             original = CoffObject(body)
             required = data_references(original, code_refs.edges)
-            if (archive.name.casefold() == "libcmt.lib" and labels is not None
-                    and all(labels[int(row["addr"], 16)] == ".text" for row in members[index])):
-                code_refs.requests["libcmt.lib", index] = [
+            code_refs.collect_defaults(body, original)
+            library = archive.name.casefold()
+            if labels is not None and (library == "comsupp.lib" or
+                                       all(labels[int(row["addr"], 16)] == ".text" for row in members[index])):
+                code_refs.requests[library, index] = [
                     s.name for s in original.symbols
                     if s.storage == STORAGE_EXTERNAL and s.section == 0 and not s.value
                 ]
@@ -479,8 +510,14 @@ def implied_code_roots(sections, references, names):
     # Table symbols can carry references but cannot seed the traversal.
     explicit = (code_refs.keys() & names) - targets
     anchors = member_anchors(sections, explicit)
-    deferred = list(references.deferred_roots(anchors))
-    explicit.update(set(anchors.values()) - set(deferred))
+    # Each archive has its own extraction order. The last COMSUPP
+    # member, for example, may follow a call from the preceding member.
+    runs = defaultdict(dict)
+    for key, name in anchors.items():
+        if key in references.requests:
+            runs[key[0]][key] = name
+    deferred = [list(references.deferred_roots(run)) for run in runs.values()]
+    explicit.update(set(anchors.values()).difference(*deferred))
     # Cycles unreachable from those roots must also stay explicit.
     live = explicit.copy()
     pending = list(live)
@@ -492,10 +529,11 @@ def implied_code_roots(sections, references, names):
     implied = (live - explicit) & names
     # If even one member still needs its directive, no earlier member
     # can move past it. The candidates run from the end backwards.
-    for i, name in enumerate(deferred):
-        if name not in implied:
-            implied.difference_update(deferred[i:])
-            break
+    for run in deferred:
+        for i, name in enumerate(run):
+            if name not in implied:
+                implied.difference_update(run[i:])
+                break
     return implied
 
 

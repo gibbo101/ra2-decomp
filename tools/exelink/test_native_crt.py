@@ -294,6 +294,48 @@ class NativeCrtTests(unittest.TestCase):
                 stage_runtime(runtime, root, [row], None, {}, code_refs=refs)
                 self.assertEqual(refs.edges, {"_f": expected})
 
+    def test_runtime_vtable_follows_only_an_uncontested_library_default(self):
+        from coff import CoffObject
+        from native_crt import RuntimeReferences, data_references
+        from test_verify_vtable import coff_weak_alias
+
+        weak = "??_EThing@@UAEPAXI@Z"
+        target = "??_GThing@@UAEPAXI@Z"
+
+        def edges(*records, objects=(), exports=()):
+            refs = RuntimeReferences()
+            for record in records:
+                obj = CoffObject(record)
+                refs.collect_defaults(record, obj)
+                self.assertIn(weak, data_references(obj, refs.edges))
+            refs.resolve_defaults(objects, exports)
+            return refs.edges
+
+        body = coff_weak_alias(characteristics=2)
+        self.assertEqual(edges(body, body), {weak: {target}})
+        self.assertEqual(edges(body, exports={weak}), {})
+        self.assertEqual(edges(body, coff_weak_alias(characteristics=2, target_index=3)), {})
+        self.assertEqual(edges(coff_weak_alias(characteristics=3)), {})
+        self.assertEqual(edges(coff_weak_alias(characteristics=2, strong_same_name=True)), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "strong.obj"
+            path.write_bytes(coff_weak_alias(strong_same_name=True))
+            self.assertEqual(edges(body, objects=[path]), {})
+
+    def test_deferred_members_are_independent_across_archives(self):
+        from native_crt import RuntimeReferences, implied_code_roots
+
+        rows = [dict(library=lib, member_index=i, addr=hex(address + i), symbols=[[name, 0]])
+                for lib, address, names in [("a.lib", 0, ["a", "b"]), ("b.lib", 2, ["c", "d"])]
+                for i, name in enumerate(names)]
+        refs = RuntimeReferences()
+        refs.requests = {("a.lib", 0): ["b"], ("a.lib", 1): [],
+                         ("b.lib", 0): ["d"], ("b.lib", 1): []}
+        refs.edges = {"a": {"b"}, "b": set(), "c": set(), "d": set()}
+        self.assertEqual(implied_code_roots(rows, refs, set("abcd")), {"b"})
+        refs.edges["c"].add("d")
+        self.assertEqual(implied_code_roots(rows, refs, set("abcd")), {"b", "d"})
+
     def test_runtime_data_follows_live_tables_and_callbacks(self):
         from coff import CoffObject
         from coffgen import ObjectWriter, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_REMOVE

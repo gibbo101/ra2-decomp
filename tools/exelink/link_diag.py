@@ -573,6 +573,9 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
                                                        stock_imports=stock_imports, code_refs=code_refs,
                                                        writable_layout=writable, readonly_layout=readonly)
+            if code_refs is not None and code_refs.defaults:
+                inputs = [*archives, *sdk, *staged_runtime, paths.LIBDIR / "OLDNAMES.LIB"]
+                code_refs.resolve_defaults([*objects, *staged], set().union(*(archive_symbols(p) for p in inputs)))
             if group_tail:
                 objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL, plain=plain_tail)
