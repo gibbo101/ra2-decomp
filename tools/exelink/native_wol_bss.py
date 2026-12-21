@@ -75,7 +75,7 @@ def order(raw, entries, pieces, retail):
     begin = ordered[0][0]
     end = ordered[-1][0] + ordered[-1][1]
     queue = bindings.get("?g_ChanListQueue@@3V?$ArrayList@I@@A")
-    if (sum(w for _, w in bindings.values()) != 18377 or end > min(slots[n][0] for n in commons)
+    if (sum(w for _, w in bindings.values()) != 18380 or end > min(slots[n][0] for n in commons)
             or not queue or queue[1] != 12):
         return None
 

@@ -26,7 +26,7 @@ class WolBssTests(unittest.TestCase):
             0xB778D8: (16, 8, 4, 4, 4, 4, 12, 32, 4, 128, 12) + (4,) * 9 + (16, 4, 4, 12, 132, 4, 4, 4, 44, 4),
             0xB77AD0: (512, 4), 0xB77CD8: (8, 4, 4, 128, 4, 4, 4, 4),
             0xB77D80: (56, 4, 4, 1, 1, 2) + (4,) * 14, 0xB77E00: (4,) * 6, 0xB77E1C: (4, 4),
-            0xB77E26: (1, 1, 4, 4, 16) + (4,) * 10 + (1,), 0xB77E6C: (4, 4, 1, 2),
+            0xB77E26: (1, 1, 4, 4, 16) + (4,) * 11, 0xB77E6C: (4, 4, 1, 2),
             0xB77E78: (20, 4, 4), 0xB77E98: (4,), 0xB77EA0: (4, 4, 4),
             0xB785C0: (64, 1), 0xB78608: (8,), 0xB78620: (512,),
         }
@@ -104,6 +104,10 @@ class WolBssTests(unittest.TestCase):
             sym = obj.by_index[rel.symbol]
             self.assertEqual((sym.name, sym.section, sym.value), (name, 0, size))
         self.assertEqual(order(ordered, entries), ordered)
+        # The flag at B77E68 now spans the alignment up to the first timer.
+        stale = [(va, 1 if va == 0xB77E68 else size, name) for va, size, name in entries]
+        self.assertNotEqual(stale, entries)
+        self.assertIsNone(order(raw, stale))
         self.assertIsNone(order(raw, entries[:-1]))
         va, size, name = entries[-1]
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
