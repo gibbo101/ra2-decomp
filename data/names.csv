@@ -3284,6 +3284,9 @@ address,name,symbol,evidence
 0x008B3BE8,COORD_NONE,src/findpath2.cpp::_COORD_NONE,Matched initializer _$E38 in src/findpath2.cpp initializes it; 3 references in 1 matched function agree
 0x008B3C10,CELL_CENTER_COORD,src/findpath2.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/findpath2.cpp initializes it; 3 references in 1 matched function agree
 0x007E89D0,ONE_RAD,src/fly.cpp::_ONE_RAD,Its 8 initial bytes in src/fly.cpp equal the exe's here; src/fly.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E89D8,DAT_007E89D8,?DAT_007E89D8@@3HB,VC6 emits 16 at +0x10 in fly.obj .rdata. The 40-byte section matches retail uniquely at 0x007E89C8.
+0x007E89DC,DAT_007E89DC,?DAT_007E89DC@@3HB,VC6 emits 16 at +0x14 in fly.obj .rdata. The 40-byte section matches retail uniquely at 0x007E89C8.
+0x007E89E0,DAT_007E89E0,?DAT_007E89E0@@3HB,VC6 emits 6 at +0x18 in fly.obj .rdata. The 40-byte section matches retail uniquely at 0x007E89C8.
 0x008B3CA0,CELL_CENTER_COORD,src/fly.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/fly.cpp initializes it; 3 references in 1 matched function agree
 0x007E8B00,ONE_RAD,src/fog.cpp::_ONE_RAD,Its 8 initial bytes in src/fog.cpp equal the exe's here; src/fog.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x008B3D28,COORD_NONE,src/fog.cpp::_COORD_NONE,Matched initializer _$E40 in src/fog.cpp initializes it; 3 references in 1 matched function agree
