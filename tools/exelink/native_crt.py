@@ -145,9 +145,8 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
         member = row["member"].casefold()
         if member == first_grouped:
             plain = False
-        # With address-ordered roots the two console members already arrive
-        # in order. Keep their run together after COMSUPP. In diagnostic
-        # links rely on section order only within the same archive member.
+        # Keep the two console members together after COMSUPP; diagnostic links
+        # rely on section order only within one archive member.
         if plain:
             subsection = ".data"
         elif root_order == "address" and common_layout:
@@ -258,10 +257,8 @@ class RuntimeReferences:
             self.edges.setdefault(name, self.defaults[name])
 
     def deferred_roots(self, anchors):
-        # LINK scans the undefined symbols of each extracted object in COFF
-        # symbol order, which can differ from the order of call instructions.
-        # A final run of members can follow the explicit roots on the next
-        # scan if earlier objects request them in exactly that order.
+        # LINK scans each object's undefined symbols in COFF symbol order, so a final
+        # run of members follows the roots only if earlier objects request them in order.
         plain = list(anchors)
         first = {}
         for index, key in enumerate(plain):
@@ -538,10 +535,8 @@ def implied_code_roots(sections, references, names):
     """Find CRT functions LINK keeps through verified calls and address references."""
     from native_crt_bss import member_anchors
 
-    # A function with no incoming reference already extracts its member.
-    # Each member is a contiguous run, so any such function preserves its
-    # place in the archive scan. Only defer an anchor when both the
-    # extraction order and the live relocation graph allow it.
+    # Defer an anchor only when the extraction order and the live relocation graph
+    # both allow it; a function with no incoming reference extracts its member.
     code_refs = references.edges
     targets = set().union(*code_refs.values())
     # Table symbols can carry references but cannot seed the traversal.

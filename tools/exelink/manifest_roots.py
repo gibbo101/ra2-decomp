@@ -79,9 +79,8 @@ class ProjectReferences(NamedTuple):
             if len(direct) == len(names):
                 direct.remove(names[0])
             remove.update(direct)
-        # OLDNAMES follows LIBCMT. Its requests arrive on the next scan,
-        # after explicit members in each subgroup, in project symbol order.
-        # Only a matching suffix can move to that scan.
+        # OLDNAMES requests arrive on the next scan in project symbol order; only a
+        # matching suffix can move to that scan.
         if groups and self.aliases:
             rank = {name: i for i, name in enumerate(self.aliases)}
             runs = defaultdict(list)

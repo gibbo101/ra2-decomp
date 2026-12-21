@@ -234,7 +234,7 @@ bool SurfaceCacheClass::CachePalettedPCX(char const *name)
 // FUNCTION: GAMEMD 0x006BA140
 Surface * SurfaceCacheClass::GetSurface(char const * name, void * palette)
 {
-	// VC6 uses the lookup scope in the names of both the static entry and its guard.
+	// Look up the cached surface by name.
 	{
 		Wstring n(name);
 		static SurfaceCacheEntry _x;

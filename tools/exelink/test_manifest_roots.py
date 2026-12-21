@@ -75,9 +75,8 @@ class ManifestRootTests(unittest.TestCase):
                 for lib, index, name in [("A.lib", 0, "_a"), ("A.LIB", 0, "_b"),
                                          ("B.lib", 0, "_c"), ("B.lib", 0, "_needed"),
                                          ("B.lib", 1, "_d")]]
-        # A has two live functions. Follow response order even if the rows
-        # are reversed. B's first member has a required root and its second
-        # has just one function. Data-only roots are outside the code rows.
+        # A has two live functions and follows response order even with rows reversed.
+        # B's first member has a required root; data-only roots stay outside the rows.
         roots = ["_b", "_a", "_data", "_c", "_needed", "_d"]
         self.assertEqual(refs.direct_crt(rows, roots), {"_a", "_c"})
         roots.remove("_needed")
