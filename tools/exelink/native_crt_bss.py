@@ -79,13 +79,15 @@ def data_only_roots(order, anchors, exports):
     return before
 
 
-def member_anchors(rows):
-    """The first named code contribution extracts each member in CD order."""
+def member_anchors(rows, preferred=()):
+    """Prefer an already required function, otherwise use the first named contribution."""
     anchors = {}
     for row in sorted(rows, key=lambda r: int(r["addr"], 16)):
         if row["symbols"]:
             key = row["library"].casefold(), row["member_index"]
-            anchors.setdefault(key, min(row["symbols"], key=lambda item: item[1])[0])
+            name = min(row["symbols"], key=lambda item: item[1])[0]
+            if key not in anchors or (name in preferred and anchors[key] not in preferred):
+                anchors[key] = name
     return anchors
 
 

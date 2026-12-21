@@ -399,11 +399,13 @@ def implied_code_roots(sections, code_refs):
     """Find CRT functions LINK keeps through verified calls and address references."""
     from native_crt_bss import member_anchors
 
-    # Keep the extraction order and every function without an incoming edge.
-    # Cycles unreachable from those roots must also stay explicit.
-    anchors = set(member_anchors(sections).values())
+    # A function with no incoming reference already extracts its member.
+    # Each member is a contiguous run, so any such function preserves its
+    # place in the archive scan. Keep one root even for a fully reached run.
     targets = set().union(*code_refs.values())
-    explicit = anchors | (code_refs.keys() - targets)
+    explicit = code_refs.keys() - targets
+    explicit.update(member_anchors(sections, explicit).values())
+    # Cycles unreachable from those roots must also stay explicit.
     live = explicit.copy()
     pending = list(live)
     while pending:
@@ -444,15 +446,17 @@ def retained_symbols(layout, staged_imports, *, order="name", before=None, plain
                 priority[symbol] = -1 if member == "onexit.obj" else 1
     if order == "address" and names - priority.keys():
         raise ValueError("CRT root missing from retail layout")
-    if order == "address" and plain_tail and code_refs:
-        implied = implied_code_roots(sections, code_refs)
-        names.difference_update(implied - thunks.keys() - set(before or ()))
     ordered = sorted(names, key=lambda name: (priority.get(name, 0), name))
-    if not before:
-        return ordered
-    if order != "address" or before.keys() - names:
-        raise ValueError("missing CRT data anchor")
-    return [root for name in ordered for root in (*before.get(name, ()), name)]
+    if before:
+        if order != "address" or before.keys() - names:
+            raise ValueError("missing CRT data anchor")
+        # Insert data-only members before pruning. Their position still
+        # matters when another function extracts the following member.
+        ordered = [root for name in ordered for root in (*before.get(name, ()), name)]
+    if order == "address" and plain_tail and code_refs:
+        implied = implied_code_roots(sections, code_refs) - thunks.keys()
+        ordered = [name for name in ordered if name not in implied]
+    return ordered
 
 
 def noref_order_roots(layout):

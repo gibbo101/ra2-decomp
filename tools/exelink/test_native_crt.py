@@ -307,7 +307,13 @@ class NativeCrtTests(unittest.TestCase):
                 "_e": {"_f"}, "_f": {"_e"}, "_g": {"_h"}, "_h": set()}
         self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True,
                                           code_refs=refs, before={"_d": ["_data"]}),
-                         ["_a", "_data", "_d", "_e", "_f", "_g"])
+                         ["_a", "_data", "_e", "_f", "_g"])
+        # With no other required root in B.lib, keep its first symbol
+        # even though _b calls it. A.lib has the same member index.
+        refs["_d"] = {"_g"}
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True,
+                                          code_refs=refs, before={"_d": ["_data"]}),
+                         ["_a", "_data", "_d", "_e", "_f"])
         self.assertEqual(retained_symbols(layout, [], order="address", code_refs=refs), names)
         self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True), names)
 
