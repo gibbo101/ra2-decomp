@@ -7266,6 +7266,8 @@ address,name,symbol,evidence
 0x00A9FA94,SuppressVisibleSurfaceUpdate,?SuppressVisibleSurfaceUpdate@@3_NA,The time warp render sets and clears this flag at 0x0053B666 and 0x0053B685 around Map.Render. Blit_Display tests it at 0x004F474F before Update_Visible_Surface.
 0x007F6620,DAT_007F6620,?DAT_007F6620@@3NB,The probability comparison reads this double at operand 0x0074CF8B.
 0x007F6628,DAT_007F6628,?DAT_007F6628@@3NB,The probability comparison reads this double at operand 0x0074D211.
+0x007F6630,DAT_007F6630,?DAT_007F6630@@3HB,VC6 emits 5 at +0x20 in vein.obj .rdata. The 40-byte section matches retail uniquely at 0x007F6610.
+0x007F6634,DAT_007F6634,?DAT_007F6634@@3HB,VC6 emits 4 at +0x24 in vein.obj .rdata. The 40-byte section matches retail uniquely at 0x007F6610.
 0x008399EC,DAT_008399EC,src/rocket2.cpp::_DAT_008399EC,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.
 0x0089C374,UnusedHouse,?UnusedHouse@@3PAVHouseClass@@A,HouseClass::~HouseClass compares and clears this pointer at 0x004F7365 and 0x004F736D. TibSun defines the same pointer in base.cpp.
 0x00822B90,DAT_00822B90,?DAT_00822B90@@3PADA,Multiplayer dialog label STT:HostComboStart referenced at 0x004E4F3D and 0x00606726.
