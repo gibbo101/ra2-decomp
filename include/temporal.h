@@ -10,7 +10,7 @@
 EXTERN_C const CLSID CLSID_TemporalClass;
 
 class TemporalClass;
-extern DynamicVectorClass<TemporalClass *> Temporals;
+extern DynamicVectorClass<TemporalClass *> GameTemporalRegistry;
 
 class SuperClass;
 class TechnoClass;

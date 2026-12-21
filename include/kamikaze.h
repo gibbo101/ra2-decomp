@@ -33,4 +33,4 @@ class Kamikaze
 		DynamicVectorClass<KamikazeControl *> Nodes;
 };
 
-extern Kamikaze KamikazeInstance;
+extern Kamikaze KamikazeTargetManager;

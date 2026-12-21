@@ -53,7 +53,7 @@ extern DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 // _$E71
 // SYNTHETIC: GAMEMD 0x004A6CB0 SYMBOL
 // _$E69
-DynamicVectorClass<DiskLaserClass *> DiskLasers;
+DynamicVectorClass<DiskLaserClass *> InGameDiskLasers;
 
 // SYNTHETIC: GAMEMD 0x004A6CF0 SYMBOL
 // _$E74
@@ -241,7 +241,7 @@ DiskLaserClass::DiskLaserClass(void) :
 	Facing = 0;
 	Progress = 0;
 	Damage = 0;
-	DiskLasers.Add(this);
+	InGameDiskLasers.Add(this);
 }
 
 // FUNCTION: GAMEMD 0x004A7AD0
@@ -253,7 +253,7 @@ DiskLaserClass::DiskLaserClass(NoInitClass const & x) :
 // FUNCTION: GAMEMD 0x004A7B00
 DiskLaserClass::~DiskLaserClass(void)
 {
-	DiskLasers.Delete(this);
+	InGameDiskLasers.Delete(this);
 }
 
 // FUNCTION: GAMEMD 0x004A7B80

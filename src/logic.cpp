@@ -210,7 +210,7 @@ void LogicClass::AI(void)
 	TiberiumClass::Tiberium_Growth();
 	TiberiumClass::Tiberium_Spread();
 	BombListInstance.Update();
-	KamikazeInstance.Update();
+	KamikazeTargetManager.Update();
 
 	DynamicVectorClass<TeamClass *> teams;
 	for (index = 0; index < Teams.Count(); index++) {
@@ -221,8 +221,8 @@ void LogicClass::AI(void)
 		teams[index]->AI();
 	}
 
-	for (index = DiskLasers.Count() - 1; index >= 0; index--) {
-		DiskLasers[index]->AI();
+	for (index = InGameDiskLasers.Count() - 1; index >= 0; index--) {
+		InGameDiskLasers[index]->AI();
 	}
 
 	SpotLightClass::Update_All();
