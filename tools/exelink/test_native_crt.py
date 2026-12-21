@@ -199,6 +199,20 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spacing"):
             stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
 
+    def test_diagnostic_code_groups_follow_contiguous_sections_in_one_member(self):
+        from native_crt import group_member_code
+
+        def row(addr, number, member=1, library="a.lib", align=1):
+            return dict(addr=hex(addr), section=number, member_index=member,
+                        library=library, align=align, len=2)
+
+        rows = [row(0, 1), row(2, 3), row(4, 9), row(8, 10), row(10, 11, member=2),
+                row(12, 12, member=2, library="b.lib"), row(14, 13, align=2),
+                row(16, 14), row(18, 1)]
+        labels = {int(r["addr"], 16): i for i, r in enumerate(rows)}
+        group_member_code(rows[::-1], labels)
+        self.assertEqual(list(labels.values()), [0, 0, 0, 3, 4, 5, 6, 7, 8])
+
     def test_plain_tail_archives_program_imports_and_groups_contiguous_late_jumps(self):
         from native_crt import retained_symbols
 
@@ -288,6 +302,131 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected alignment"):
             runtime_alignments(rows, lambda _, size: b"\x90" * size)
 
+    def test_collect_only_verified_crt_code_references(self):
+        from native_crt import RuntimeReferences, stage_runtime
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout, (runtime,), _ = fixture(root)
+            row, = layout["sections"]
+            row["len"] = 4
+            for kind, expected in ((0x14, {"_callee"}), (6, {"_callee"}), (7, set())):
+                raw = obj_with_text(bytes(4), [0], "_callee", kind)
+                runtime.write_bytes(write_archive(row["member"], [(raw, ["_f"])]))
+                refs = RuntimeReferences()
+                stage_runtime(runtime, root, [row], None, {}, code_refs=refs)
+                self.assertEqual(refs.edges, {"_f": expected})
+
+    def test_runtime_vtable_follows_only_an_uncontested_library_default(self):
+        from coff import CoffObject
+        from native_crt import RuntimeReferences, data_references
+        from test_verify_vtable import coff_weak_alias
+
+        weak = "??_EThing@@UAEPAXI@Z"
+        target = "??_GThing@@UAEPAXI@Z"
+
+        def edges(*records, objects=(), exports=()):
+            refs = RuntimeReferences()
+            for record in records:
+                obj = CoffObject(record)
+                refs.collect_defaults(record, obj)
+                self.assertIn(weak, data_references(obj, refs.edges))
+            refs.resolve_defaults(objects, exports)
+            return refs.edges
+
+        body = coff_weak_alias(characteristics=2)
+        self.assertEqual(edges(body, body), {weak: {target}})
+        self.assertEqual(edges(body, exports={weak}), {})
+        self.assertEqual(edges(body, coff_weak_alias(characteristics=2, target_index=3)), {})
+        self.assertEqual(edges(coff_weak_alias(characteristics=3)), {})
+        self.assertEqual(edges(coff_weak_alias(characteristics=2, strong_same_name=True)), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "strong.obj"
+            path.write_bytes(coff_weak_alias(strong_same_name=True))
+            self.assertEqual(edges(body, objects=[path]), {})
+
+    def test_deferred_members_are_independent_across_archives(self):
+        from native_crt import RuntimeReferences, implied_code_roots
+
+        rows = [dict(library=lib, member_index=i, addr=hex(address + i), symbols=[[name, 0]])
+                for lib, address, names in [("a.lib", 0, ["a", "b"]), ("b.lib", 2, ["c", "d"])]
+                for i, name in enumerate(names)]
+        refs = RuntimeReferences()
+        refs.requests = {("a.lib", 0): ["b"], ("a.lib", 1): [],
+                         ("b.lib", 0): ["d"], ("b.lib", 1): []}
+        refs.edges = {"a": {"b"}, "b": set(), "c": set(), "d": set()}
+        self.assertEqual(implied_code_roots(rows, refs, set("abcd")), {"b"})
+        refs.edges["c"].add("d")
+        self.assertEqual(implied_code_roots(rows, refs, set("abcd")), {"b", "d"})
+
+    def test_runtime_data_follows_live_tables_and_callbacks(self):
+        from coff import CoffObject
+        from coffgen import ObjectWriter, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_REMOVE
+        from native_crt import RuntimeReferences, data_references, implied_code_roots
+
+        def table(key, target, section=".xdata$x", flags=SCN_LNK_COMDAT):
+            obj = ObjectWriter()
+            obj.sections.append((section, DATA_RW4 | flags, bytes(4), [key],
+                                 bool(flags & SCN_LNK_COMDAT), [(0, target, REL_DIR32)]))
+            return CoffObject(obj.build())
+
+        references = RuntimeReferences()
+        refs = references.edges = {"_entry": {"_table"}, "_handler": set(), "_unused": set(), "_end": set()}
+        code = set(refs)
+        rows = [dict(library="A.lib", member_index=0, addr=hex(i), symbols=[[name, 0]])
+                for i, name in enumerate(refs)]
+        self.assertEqual(data_references(table("_term", "_end", ".CRT$XPX", 0), refs), {"_end"})
+        self.assertFalse(data_references(table("_removed", "_unused", ".data", SCN_LNK_REMOVE), refs))
+        refs["_entry"].add("_end")
+        data_references(table("_table", "_info"), refs)
+        data_references(table("_info", "_handler"), refs)
+        data_references(table("_dead", "_unused", ".rdata"), refs)
+        self.assertEqual(implied_code_roots(rows, references, code), {"_end", "_handler"})
+        data_references(table("_info", "_unused"), refs)
+        self.assertEqual(implied_code_roots(rows, references, code), {"_end"})
+
+    def test_defer_only_a_live_suffix_requested_in_member_and_symbol_order(self):
+        from native_crt import RuntimeReferences, implied_code_roots
+
+        code = ["_a", "_b", "_c", "_d", "_e"]
+        rows = [dict(library="crt.lib", member_index=i, addr=hex(i), symbols=[[name, 0]])
+                for i, name in enumerate(code)]
+        refs = RuntimeReferences()
+        refs.edges = {"_a": {"_c", "_d"}, "_b": {"_e"}, "_c": set(), "_d": set(), "_e": set()}
+        refs.requests = {("crt.lib", i): [] for i in range(5)}
+        refs.requests["crt.lib", 0] = ["_c", "_d"]
+        refs.requests["crt.lib", 1] = ["_e"]
+        self.assertEqual(implied_code_roots(rows[::-1], refs, set(code)), {"_c", "_d", "_e"})
+        refs.requests["crt.lib", 0].reverse()
+        self.assertEqual(implied_code_roots(rows, refs, set(code)), {"_d", "_e"})
+        # A symbol table entry alone cannot retain an unreferenced function.
+        refs.edges["_b"].clear()
+        self.assertEqual(implied_code_roots(rows, refs, set(code)), set())
+
+    def test_crt_references_keep_member_order_and_disconnected_cycles(self):
+        from native_crt import RuntimeReferences, retained_symbols
+
+        # Both members have index zero in their respective libraries.
+        names = ["_a", "_b", "_c", "_d", "_e", "_f", "_g", "_h"]
+        rows = [dict(library="A.lib" if i < 3 else "B.lib", member_index=0,
+                     addr=hex(0x1000 + i), symbols=[[name, 0]]) for i, name in enumerate(names)]
+        layout = dict(schema=1, tail_start="0x1000", unnamed_thunks=0,
+                      sections=rows[::-1], thunks=[])
+        refs = RuntimeReferences()
+        refs.edges = {"_a": {"_b"}, "_b": {"_d", "_c"}, "_c": {"_b"}, "_d": set(),
+                      "_e": {"_f"}, "_f": {"_e"}, "_g": {"_h"}, "_h": set()}
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True,
+                                          code_refs=refs, before={"_d": ["_data"]}),
+                         ["_a", "_data", "_e", "_f", "_g"])
+        # With no other required root in B.lib, keep its first symbol
+        # even though _b calls it. A.lib has the same member index.
+        refs.edges["_d"] = {"_g"}
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True,
+                                          code_refs=refs, before={"_d": ["_data"]}),
+                         ["_a", "_data", "_d", "_e", "_f"])
+        self.assertEqual(retained_symbols(layout, [], order="address", code_refs=refs), names)
+        self.assertEqual(retained_symbols(layout, [], order="address", plain_tail=True), names)
+
     def test_callback_order_moves_whole_members_without_changing_retention(self):
         from native_crt import retained_symbols
 
@@ -333,6 +472,27 @@ class NativeCrtTests(unittest.TestCase):
             data_only_roots([a, b], {}, exports)
         with self.assertRaisesRegex(ValueError, "missing CRT data-only export"):
             data_only_roots([a, c], {c[:2]: "_f"}, {})
+
+    def test_only_verified_same_archive_data_tail_is_implicit(self):
+        from coff import CoffObject, REL_DIR32
+        from native_crt_bss import referenced_data_tail
+
+        obj = CoffObject(obj_with_text(bytes(4), [0], "_table", REL_DIR32))
+        source = obj.sections[0]
+        rel, = source.relocs
+        records = {(1, 1): WritableBlock("table.obj", 1, 0x1000, 4, 0, 4, ".data")}
+        key = ("a.lib", 1, 1)
+
+        def tail(lib, address):
+            pointers = [(lib, 0, source, 0x500, rel, obj.by_index[rel.symbol])]
+            return referenced_data_tail(records, "a.lib", {key: "_table"}, pointers,
+                                        lambda va, size: address.to_bytes(size, "little"))
+
+        self.assertEqual(tail("a.lib", 0x1000), key)
+        self.assertIsNone(tail("b.lib", 0x1000))
+        self.assertIsNone(tail("a.lib", 0x1004))
+        records[2, 1] = WritableBlock("next.obj", 1, 0x1004, 4, 0, 4, ".data")
+        self.assertIsNone(tail("a.lib", 0x1000))
 
     def test_address_order_places_writable_data_through_comraise(self):
         from native_crt import writable_blocks

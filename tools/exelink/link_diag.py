@@ -569,13 +569,20 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
+            no_icf = options in ({"/OPT:REF", "/OPT:NOICF"}, {"/OPT:NOREF", "/OPT:NOICF"})
+            track_refs = plain_tail and root_order == "address" and direct_sdk
+            code_refs = native_crt.RuntimeReferences() if track_refs else None
             staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        code_groups=code_groups, order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
+                                                       no_icf=no_icf,
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
-                                                       stock_imports=stock_imports,
+                                                       stock_imports=stock_imports, code_refs=code_refs,
                                                        writable_layout=writable, readonly_layout=readonly)
+            if code_refs is not None and code_refs.defaults:
+                inputs = [*archives, *sdk, *staged_runtime, paths.LIBDIR / "OLDNAMES.LIB"]
+                code_refs.resolve_defaults([*objects, *staged], set().union(*(archive_symbols(p) for p in inputs)))
             if group_tail:
                 objects = native_crt.stage_program_tail(
                     layout, objects, staged, out / "native-crt", project_rows(), paths.RETAIL, plain=plain_tail)
@@ -588,6 +595,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     lines.insert(0, '"/INCLUDE:_setlocale"')
             if root_order not in (None, "natural"):
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
+                                                    code_refs=code_refs,
                                                     plain_tail=plain_tail)
                 if plain_tail and root_order == "address" and direct_sdk and archives:
                     from manifest_roots import oldname_targets, project_references

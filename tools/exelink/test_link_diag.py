@@ -342,6 +342,7 @@ class LinkDiagTests(unittest.TestCase):
                     self.assertEqual('"/INCLUDE:_atl"' in args, opt != "NOREF")
                     self.assertIn('"/INCLUDE:_game"', args)
                     self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
+                    self.assertEqual(crt.call_args.kwargs["no_icf"], opt is None)
                     self.assertEqual(crt.call_args.kwargs["root_order"], order)
                     self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
                     staged = [out / "slots.obj"]
@@ -354,7 +355,8 @@ class LinkDiagTests(unittest.TestCase):
                         roots.assert_not_called()
                         self.assertEqual([arg for arg in args if "/INCLUDE:" in arg], ['"/INCLUDE:_game"'])
                     else:
-                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={}, plain_tail=False)
+                        roots.assert_called_once_with({"schema": 1}, staged, order=order, before={},
+                                                      plain_tail=False, code_refs=None)
 
     def test_only_verified_original_sdk_archives_allow_plain_crt_data(self):
         with tempfile.TemporaryDirectory() as tmp:

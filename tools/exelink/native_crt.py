@@ -2,12 +2,13 @@
 """Order the native runtime tail and its archive retention roots."""
 from collections import defaultdict
 import csv
-from itertools import product
+from itertools import pairwise, product
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-from coff import CoffObject
-from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, section_alignment, set_alignment, set_section_names
+from coff import CoffObject, STORAGE_EXTERNAL
+from coffgen import (CLASS_WEAK_EXTERNAL, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_LNK_INFO,
+                     SCN_LNK_REMOVE, read_symbols, section_alignment, set_alignment, set_section_names)
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
 from native_crt_readonly import readonly_blocks, stage_readonly
@@ -45,6 +46,19 @@ def subsection_order(layout, *, plain_tail=False, natural=False):
             elif address - len(THUNK) >= base and address - len(THUNK) in jumps:
                 labels[address] = labels[address - len(THUNK)]
     return sections, {name: (addr, labels[addr]) for addr, name in thunks}, labels
+
+
+def group_member_code(sections, labels):
+    """Let LINK keep adjacent byte-aligned sections in archive member order."""
+    ordered = sorted(sections, key=lambda r: int(r["addr"], 16))
+    for previous, row in pairwise(ordered):
+        start, address = int(previous["addr"], 16), int(row["addr"], 16)
+        if (previous["library"] == row["library"]
+                and previous["member_index"] == row["member_index"]
+                and previous["section"] < row["section"]
+                and previous["align"] == row["align"] == 1
+                and start + previous["len"] == address):
+            labels[address] = labels[start]
 
 
 def write_archive(source, destination, edit, *, verify_only=False):
@@ -170,8 +184,95 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
+def data_references(obj, refs):
+    """Collect table edges and return pointers kept by extracting this member."""
+    definitions = defaultdict(list)
+    for symbol in obj.symbols:
+        if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0:
+            definitions[symbol.section].append(symbol.name)
+
+    required = set()
+    for section in obj.sections:
+        if not (section.name in (".data", ".rdata", ".xdata$x") or section.name.startswith(".CRT$")):
+            continue
+        if not section.flags & SCN_CNT_INITIALIZED_DATA or section.flags & (SCN_LNK_INFO | SCN_LNK_REMOVE):
+            continue
+        targets = {obj.by_index[r.symbol].name for r in section.relocs
+                   if r.type == REL_DIR32 and r.offset + 4 <= len(section.data)
+                   and obj.by_index[r.symbol].storage in (STORAGE_EXTERNAL, CLASS_WEAK_EXTERNAL)}
+        if section.flags & SCN_LNK_COMDAT:
+            # A referenced table can point at another table before reaching
+            # the handler. Follow only edges shared by all copies of its key.
+            for name in definitions[section.number]:
+                refs.setdefault(name, targets.copy()).intersection_update(targets)
+        else:
+            required.update(targets)
+    return required
+
+
+class RuntimeReferences:
+    """Live edges and the order in which runtime code requests other archive members."""
+
+    def __init__(self):
+        self.edges = {}
+        self.requests = {}
+        self.defaults = defaultdict(set)
+
+    def collect_defaults(self, body, obj):
+        """Record only weak fallbacks defined by this same runtime member."""
+        from verify_vtable import parse_coff_bytes, resolve_symbol
+
+        weak = [s for s in obj.symbols if s.storage == CLASS_WEAK_EXTERNAL]
+        if not weak:
+            return
+        _, _, symbols, auxiliary = parse_coff_bytes(body)
+        local = {s.name for s in obj.symbols if s.storage == STORAGE_EXTERNAL and s.section > 0}
+        for symbol in weak:
+            target, defaults = resolve_symbol(symbols, auxiliary, symbol.index, allow_library_defaults=True)
+            name = target["name"] if (defaults == [symbol.name] and target["name"] in local
+                                      and symbol.name not in local) else None
+            self.defaults[symbol.name].add(name)
+
+    def resolve_defaults(self, objects, exports):
+        """A project definition or library export wins over SEARCH_LIBRARY."""
+        candidates = {name for name, targets in self.defaults.items()
+                      if len(targets) == 1 and None not in targets and name not in exports}
+        for path in objects:
+            if not candidates:
+                return
+            # Another weak record can supply a different default too.
+            candidates.difference_update(name for _, name, _, _, storage, _ in read_symbols(path.read_bytes())
+                                         if storage in (STORAGE_EXTERNAL, CLASS_WEAK_EXTERNAL))
+        for name in candidates:
+            self.edges.setdefault(name, self.defaults[name])
+
+    def deferred_roots(self, anchors):
+        # LINK scans the undefined symbols of each extracted object in COFF
+        # symbol order, which can differ from the order of call instructions.
+        # A final run of members can follow the explicit roots on the next
+        # scan if earlier objects request them in exactly that order.
+        plain = list(anchors)
+        first = {}
+        for index, key in enumerate(plain):
+            for position, name in enumerate(self.requests[key]):
+                first.setdefault(name, (index, position))
+
+        limit = (len(plain), 0)
+        last_source = -1
+        for index in reversed(range(len(plain))):
+            name = anchors[plain[index]]
+            request = first.get(name)
+            if request is None or request >= limit:
+                break
+            last_source = max(last_source, request[0])
+            if last_source >= index:
+                break
+            yield name
+            limit = request
+
+
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
-                  read_retail=None, retained=(), verify_only=False):
+                  read_retail=None, retained=(), verify_only=False, code_refs=None):
     members = {}
     for row in rows:
         if row["library"].casefold() == archive.name.casefold():
@@ -190,6 +291,17 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         names = {}
         names.update(retained.pop(index, {}))
         original = None
+        if code_refs is not None and index in members:
+            original = CoffObject(body)
+            required = data_references(original, code_refs.edges)
+            code_refs.collect_defaults(body, original)
+            library = archive.name.casefold()
+            if labels is not None and (library == "comsupp.lib" or
+                                       all(labels[int(row["addr"], 16)] == ".text" for row in members[index])):
+                code_refs.requests[library, index] = [
+                    s.name for s in original.symbols
+                    if s.storage == STORAGE_EXTERNAL and s.section == 0 and not s.value
+                ]
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -198,6 +310,13 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                     [(symbol, offset) for symbol, offset, external in section["symbols"] if external] !=
                     [tuple(symbol) for symbol in row["symbols"]]):
                 raise ValueError(f"{archive.name}({name}): CRT layout does not match archive section {row['section']}")
+            if code_refs is not None and row["symbols"]:
+                root = min(row["symbols"], key=lambda item: item[1])[0]
+                targets = {name for _, name in section["calls"] + section["pointers"]}
+                # Every retained function extracts its member's ordinary
+                # data, including its startup and shutdown callbacks.
+                targets.update(required)
+                code_refs.edges.setdefault(root, targets).intersection_update(targets)
             address = int(row["addr"], 16)
             if labels is not None and labels[address] != ".text":
                 names[section["index"]] = labels[address]
@@ -330,7 +449,7 @@ def archive_code_order(rows, labels, boundary):
 
 def stage(layout, runtime, imports, directory, *, reference=None, code_groups=None, writable_layout=None, readonly_layout=None,
           order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False,
-          stock_imports=False):
+          stock_imports=False, code_refs=None, no_icf=False):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout, plain_tail=plain_tail,
                                                 natural=plain_tail and root_order == "natural")
@@ -363,6 +482,9 @@ def stage(layout, runtime, imports, directory, *, reference=None, code_groups=No
                         raise ValueError("CRT member spans different code groups")
         # LINK already aligns the end of the first archive scan.
         alignments = {}
+    elif no_icf:
+        # Sharing a group can change which identical COMDAT survives folding.
+        group_member_code(sections, labels)
     writable = {}
     if writable_layout is not None:
         if read_retail is None:
@@ -385,7 +507,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, code_groups=No
 
         if not writable:
             raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
-        retained, before = retained_sections(runtime, sections, writable, read_retail, root_order=root_order)
+        retained, before = retained_sections(runtime, sections, writable, read_retail,
+                                             root_order=root_order, direct_sdk=direct_sdk and plain_tail)
         if root_order == "address":
             data_roots.update(before)
     # Stock SDK libraries use short imports. The strict link checks the
@@ -393,14 +516,55 @@ def stage(layout, runtime, imports, directory, *, reference=None, code_groups=No
     if stock_imports and not (plain_tail and direct_sdk and root_order == "natural"):
         raise ValueError("stock imports require a complete native NOREF link")
     return ([stage_runtime(path, directory, sections, labels, alignments,
-                           verify_only=labels is None and direct_sdk,
+                           verify_only=labels is None and direct_sdk, code_refs=code_refs,
                            retained=retained.get(path.name.casefold(), ()),
                            writable=writable.get(path.name.casefold(), ()),
                            readonly=readonly.get(path.name.casefold(), ()), read_retail=read_retail)
              for path in runtime], imports if stock_imports else verified_imports(imports, thunks))
 
 
-def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False):
+def implied_code_roots(sections, references, names):
+    """Find CRT functions LINK keeps through verified calls and address references."""
+    from native_crt_bss import member_anchors
+
+    # A function with no incoming reference already extracts its member.
+    # Each member is a contiguous run, so any such function preserves its
+    # place in the archive scan. Only defer an anchor when both the
+    # extraction order and the live relocation graph allow it.
+    code_refs = references.edges
+    targets = set().union(*code_refs.values())
+    # Table symbols can carry references but cannot seed the traversal.
+    explicit = (code_refs.keys() & names) - targets
+    anchors = member_anchors(sections, explicit)
+    # Each archive has its own extraction order. The last COMSUPP
+    # member, for example, may follow a call from the preceding member.
+    runs = defaultdict(dict)
+    for key, name in anchors.items():
+        if key in references.requests:
+            runs[key[0]][key] = name
+    deferred = [list(references.deferred_roots(run)) for run in runs.values()]
+    explicit.update(set(anchors.values()).difference(*deferred))
+    # Cycles unreachable from those roots must also stay explicit.
+    live = explicit.copy()
+    pending = list(live)
+    while pending:
+        for target in code_refs.get(pending.pop(), ()):
+            if target in code_refs and target not in live:
+                live.add(target)
+                pending.append(target)
+    implied = (live - explicit) & names
+    # If even one member still needs its directive, no earlier member
+    # can move past it. The candidates run from the end backwards.
+    for run in deferred:
+        for i, name in enumerate(run):
+            if name not in implied:
+                implied.difference_update(run[i:])
+                break
+    return implied
+
+
+def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False,
+                     code_refs=None):
     """Keep the retail program thunks and each identified CRT contribution."""
     sections, thunks, _ = subsection_order(layout, plain_tail=plain_tail)
     names = set(thunks)
@@ -430,11 +594,16 @@ def retained_symbols(layout, staged_imports, *, order="name", before=None, plain
     if order == "address" and names - priority.keys():
         raise ValueError("CRT root missing from retail layout")
     ordered = sorted(names, key=lambda name: (priority.get(name, 0), name))
-    if not before:
-        return ordered
-    if order != "address" or before.keys() - names:
-        raise ValueError("missing CRT data anchor")
-    return [root for name in ordered for root in (*before.get(name, ()), name)]
+    if before:
+        if order != "address" or before.keys() - names:
+            raise ValueError("missing CRT data anchor")
+        # Insert data-only members before pruning. Their position still
+        # matters when another function extracts the following member.
+        ordered = [root for name in ordered for root in (*before.get(name, ()), name)]
+    if order == "address" and plain_tail and code_refs:
+        implied = implied_code_roots(sections, code_refs, names - thunks.keys())
+        ordered = [name for name in ordered if name not in implied]
+    return ordered
 
 
 def noref_order_roots(layout):
