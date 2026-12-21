@@ -116,6 +116,7 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
     elif root_order == "natural":
         first_grouped = None
     plain = common_layout
+    previous = None
     cursor = WRITABLE_START
     align_plain = False
     for index, row in enumerate(rows):
@@ -133,7 +134,17 @@ def writable_blocks(path, read_retail, *, common_layout=False, root_order=None):
             align_plain = True
         if member == first_grouped:
             plain = False
-        subsection = ".data" if plain else f".data${index:02x}"
+        # With address-ordered roots the two console members already arrive
+        # in order. Keep their run together after COMSUPP. In diagnostic
+        # links rely on section order only within the same archive member.
+        if plain:
+            subsection = ".data"
+        elif root_order == "address" and common_layout:
+            subsection = ".data$c"
+        elif (previous is None or previous[:2] != (library, identity[0])
+              or previous[2] >= identity[1]):
+            subsection = f".data${index:02x}"
+        previous = (library, *identity)
         blocks[library][identity] = WritableBlock(
             member, identity[1], address, size, cursor, alignment, subsection,
             align_plain=plain and (align_plain or (keep_manifest and member == "fpinit.obj")))
