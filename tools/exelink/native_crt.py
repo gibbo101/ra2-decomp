@@ -328,7 +328,7 @@ def archive_code_order(rows, labels, boundary):
             previous_end = address + row["len"]
 
 
-def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
+def stage(layout, runtime, imports, directory, *, reference=None, code_groups=None, writable_layout=None, readonly_layout=None,
           order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False,
           stock_imports=False):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
@@ -354,6 +354,13 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         if not address_order or len(alignments) != 1:
             raise ValueError("plain CRT code requires ordered members and a verified COMSUPP boundary")
         archive_code_order(sections, labels, next(iter(alignments)))
+        if code_groups is not None and labels is not None:
+            for row in sections:
+                key = row["library"].casefold(), row["member_index"]
+                label = labels[int(row["addr"], 16)]
+                if key[0] == "libcmt.lib" and label != ".text":
+                    if code_groups.setdefault(key, label) != label:
+                        raise ValueError("CRT member spans different code groups")
         # LINK already aligns the end of the first archive scan.
         alignments = {}
     writable = {}

@@ -17,9 +17,10 @@ A strict link also compares every manifest function's linked address with the or
 (report key "layout"). --retail-order gives LINK the objects in the original's module order and
 the import libraries before the runtime. It also interleaves reconstructed assembly
 with its original neighbours when those functions share a grouped C++ section.
---opt replaces the /OPT switches. --keep-manifest adds
-/INCLUDE for every manifest function an object defines externally, so /OPT:REF discards only
-the COMDATs the original does not contain. With --retail-order it also compares the data
+--opt replaces the /OPT switches. --keep-manifest retains externally defined manifest
+functions. Complete retail links with the original SDK need no project /INCLUDE
+under NOREF. Under REF/NOICF they omit project functions and program import jumps
+already reached from ordinary code and data. With --retail-order it also compares the data
 (report key "data_layout", data_layout.py) with the original's addresses that a source-data
 link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
 --retail-order also places data-only objects between their original neighbours when their
@@ -409,14 +410,17 @@ def print_data_layout(data):
         print("header fields that differ: " + (", ".join(differ) or "none"))
 
 
-def manifest_includes(objects, rows):
+def manifest_includes(objects, rows, *, references=None):
     from coff import CoffObject, STORAGE_EXTERNAL
 
     wanted = {r["symbol"] for r in rows}
-    found = set()
-    for path in objects:
-        found.update(s.name for s in CoffObject(path.read_bytes()).symbols
-                     if s.section > 0 and s.storage == STORAGE_EXTERNAL and s.name in wanted)
+    if references is not None:
+        found = references.manifest_roots(wanted)
+    else:
+        found = set()
+        for path in objects:
+            found.update(s.name for s in CoffObject(path.read_bytes()).symbols
+                         if s.section > 0 and s.storage == STORAGE_EXTERNAL and s.name in wanted)
     return [f'"/INCLUDE:{name}"' for name in sorted(found)]
 
 
@@ -490,7 +494,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     objects = object_paths(objdir)
     if retail_order:
         objects = stage_retail_inputs(objects, objdir, out, placement)
-    includes = manifest_includes(objects, project_rows()) if keep else []
     rsp = out / "link.rsp"
     image = out / ("strict.exe" if strict else "diag.exe")
     image.unlink(missing_ok=True)
@@ -506,7 +509,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         lines.extend(f'"/INCLUDE:{name}"' for name in native_guids.retained_atl_guids(objects))
         lines.extend(f'"/INCLUDE:{name}"' for name in native_bss.retained_atl_bss(objects, placement))
     lines += [f'"/OUT:{wine_path(image)}"', f'"/MAP:{wine_path(image.with_suffix(".map"))}"']
-    lines += includes
+    manifest_position = len(lines)
+    references = None
     if artwork_from is not None:
         import native_resources
         resources = native_resources.build(artwork_from, out)
@@ -523,6 +527,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     natural = commons is not None and options == {"/OPT:NOREF"}
     sdk, direct_sdk = sdk_libraries(out, retail_order and (crt_layout is not None or natural), keep)
     runtime = TOOL_LIBS
+    natural_tail = have_tail and natural
     staged = []
     if retail_imports:
         import imports_native
@@ -543,7 +548,6 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                     root_order = "address"
         group_tail = have_tail and crt_layout is not None
         plain_tail = have_tail and root_order in ("address", "natural")
-        natural_tail = have_tail and natural
         catalog = paths.ROOT / "data/library.csv" if retail_order and not plain_tail else None
         archive_sections = None
         if crt_layout is not None and not natural_tail:
@@ -561,12 +565,13 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged, archives = imports_native.stage(
                 paths.RETAIL, paths.LIBDIR, out / "native-imports", IMPORT_LIBS + ["binkw32.lib"], catalog,
                 program_section=program_section, archive_sections=archive_sections)
+        code_groups = {}
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
             staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
-                                                       order_bss=commons is not None,
+                                                       code_groups=code_groups, order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
                                                        stock_imports=stock_imports,
@@ -584,6 +589,17 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             if root_order not in (None, "natural"):
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
                                                     plain_tail=plain_tail)
+                if plain_tail and root_order == "address" and direct_sdk and archives:
+                    from manifest_roots import oldname_targets, project_references
+
+                    libraries = [*archives, *sdk, *staged_runtime]
+                    exports = set().union(*(archive_symbols(path) for path in libraries))
+                    oldnames = paths.LIBDIR / "OLDNAMES.LIB"
+                    aliases = oldname_targets(oldnames, archive_symbols(oldnames))
+                    references = project_references(objects, exports, aliases)
+                    direct = references.direct_thunks(archive_sections)
+                    direct.update(references.direct_crt(layout["sections"], roots, code_groups))
+                    roots = [name for name in roots if name not in direct]
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
@@ -596,6 +612,11 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
     else:
         bink = build_bink_lib(vc6, env, out)
         imports = IMPORT_LIBS + [f'"{wine_path(bink)}"']
+    # NOREF already keeps project definitions. The compact SDK fallback
+    # still uses the explicit list to control GUID archive extraction.
+    if keep and not (natural_tail and direct_sdk):
+        includes = manifest_includes(objects, project_rows(), references=references)
+        lines[manifest_position:manifest_position] = includes
     lines.extend(f'"{wine_path(path)}"' for path in [*objects, *staged])
     # The original's tail starts with the game's import thunks, then the runtime.
     runtime = [*(f'"{wine_path(path)}"' for path in sdk), *runtime]
@@ -660,7 +681,7 @@ def main(argv=None):
     ap.add_argument("--retail-order", action="store_true",
                     help="with --strict: link the objects in the original's module order")
     ap.add_argument("--keep-manifest", action="store_true",
-                    help="with --strict: /INCLUDE every manifest function an object defines externally")
+                    help="with --strict: retain every manifest function an object defines externally")
     ap.add_argument("--opt", action="append", metavar="ARG",
                     help="replace the /OPT switches with /OPT:ARG (repeatable: REF, NOREF, ICF, NOICF)")
     ap.add_argument("--placement", type=Path, default=paths.WORK / "hybrid/placement.json",
