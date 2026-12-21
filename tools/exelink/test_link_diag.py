@@ -220,6 +220,32 @@ class LinkDiagTests(unittest.TestCase):
             self.assertEqual(positions, sorted(positions))
             self.assertNotIn("LIBCMT.LIB", args)
 
+    def test_complete_ref_keeps_oldnames_before_comsupp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve()
+            layout = out / "layout.json"
+            layout.write_text('{"schema": 1}')
+            vqa = out / "vqa_uncomp.obj"
+            runtime = [out / name for name in link_diag.TOOL_LIBS]
+            with (patch.object(link_diag.paths, "WORK", out),
+                  patch.object(link_diag.paths, "LIBDIR", out),
+                  patch.object(link_diag, "sdk_libraries", return_value=((), True)),
+                  patch.object(link_diag, "stage_retail_inputs", return_value=[vqa]),
+                  patch.object(link_diag, "stage_retail_data", return_value=[vqa]),
+                  patch.object(link_diag, "project_rows", return_value=[]),
+                  patch.object(link_diag, "manifest_includes", return_value=[]),
+                  patch("native_crt_common.common_definitions", return_value=b"commons"),
+                  patch("native_crt.stage_program_tail", return_value=[vqa]),
+                  patch("native_crt.retained_symbols", return_value=["_abort"]),
+                  patch("native_crt.stage", return_value=(runtime, [])) as crt):
+                args, = self.strict_rsp(out, ["--retail-order", "--retail-imports", "--keep-manifest",
+                                              "--crt-layout", str(layout)])
+            self.assertTrue(crt.call_args.kwargs["plain_tail"])
+            self.assertEqual(crt.call_args.kwargs["root_order"], "address")
+            self.assertIn('"/INCLUDE:_abort"', args)
+            self.assertEqual(args[-4:], [f'"{link_diag.wine_path(out / name)}"' for name in
+                                         ("LIBCMT.LIB", "OLDNAMES.LIB", "COMSUPP.LIB", "LIBCPMT.LIB")])
+
     def test_complete_noref_uses_no_include_directives(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp).resolve()

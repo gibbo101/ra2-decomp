@@ -587,7 +587,7 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
                 lines.extend(f'"/INCLUDE:{name}"' for name in native_crt.noref_order_roots(layout))
-        if natural_tail:
+        if plain_tail:
             # Leaving OLDNAMES implicit moves the alignment gap past COMSUPP.
             staged_runtime.insert(TOOL_LIBS.index("COMSUPP.LIB"), paths.LIBDIR / "OLDNAMES.LIB")
         if natural_tail or crt_layout is not None:

@@ -235,6 +235,15 @@ class NativeCrtTests(unittest.TestCase):
                 write_archive(runtime, output, lambda i, n, body: body[::-1], verify_only=True)
             self.assertFalse(output.exists())
 
+    def test_plain_comsupp_run_stops_at_a_gap(self):
+        from native_crt import archive_code_order
+
+        rows = [dict(addr=hex(addr), library="comsupp.lib", member_index=i, section=1, len=4)
+                for i, addr in enumerate((16, 20, 32, 36))]
+        labels = {addr: str(addr) for addr in (16, 20, 32, 36)}
+        archive_code_order(rows, labels, 16)
+        self.assertEqual(list(labels.values()), [".text", ".text", "32", "32"])
+
     def test_late_code_groups_stop_at_alignment_gaps(self):
         from native_crt import archive_code_order
 
@@ -255,7 +264,7 @@ class NativeCrtTests(unittest.TestCase):
         labels = {i: f".text${i}" for i in range(len(rows))}
         archive_code_order(rows[::-1], labels, 2)
         self.assertEqual(list(labels.values()),
-                         [".text", ".text", ".text$2", ".text$2", ".text$4", ".text$4", ".text$4"])
+                         [".text", ".text", ".text", ".text", ".text$4", ".text$4", ".text$4"])
         with self.assertRaisesRegex(ValueError, "before COMSUPP"):
             archive_code_order(rows, labels, 3)
         rows[-1]["member_index"] = 8
@@ -332,6 +341,7 @@ class NativeCrtTests(unittest.TestCase):
         layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, root_order="address")
         blocks = sorted((b for lib in layout.values() for b in lib.values()), key=lambda b: b.address)
         self.assertEqual([b for b in blocks if b.subsection == ".data"], blocks[:53])
+        self.assertFalse(any(b.align_plain for b in blocks))
         self.assertEqual([b.member for b in blocks[52:]], ["comraise.obj", "getch.obj", "initcon.obj"])
 
         layout = writable_blocks(path, lambda _, size: bytes(size), common_layout=True, root_order="natural")
