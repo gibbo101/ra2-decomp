@@ -1,13 +1,14 @@
 # ra2-decomp: Claude context
 
 A matching decompilation of Red Alert 2: Yuri's Revenge (`gamemd.exe` 1.001), modelled on
-Byte Tactics (Total Annihilation). Active: about 93% of the game's functions match, landed
-in rounds of agent batches.
+Byte Tactics (Total Annihilation). Every function matches (19,347 MATCH, 6 RECONSTRUCTED),
+and the pinned and native links rebuild the retail CD file. Work left: natural forms for
+steered matches (`docs/REMATCH.md`), names, and a plainer native and unpinned link.
 
 **Read `docs/PLAN.md` first** for the method, the binary's measured facts, the prior art
 (OpenTS, YRpp, the recomp) and the legal footing; `docs/rounds/` records every round. Then
-`docs/AGENTS.md`: how a function is matched and every lesson learned. The README covers
-setup and the checker.
+`docs/AGENTS.md`: how a function is matched and every lesson learned. `docs/BUILDING.md`
+covers setup and the checker; `CONTRIBUTING.md` what pull requests may and may not change.
 
 ## Rules
 

@@ -1,8 +1,8 @@
 # Bugs in the original game
 
-The source reproduces the game as shipped, bugs included, so these stay until the
-decompilation is finished. Each entry gives the address, what the original does, and its
-effect, so it can be fixed in a separate build later.
+The source reproduces the game as shipped, bugs included, so these stay. Each entry gives
+the address, what the original does, and its effect, so a fork built on this source can fix
+it.
 
 - **Ballistic_Move speed clamp (`include/ballistic.h`, inlined into BounceClass::AI, the particle
   behaviours and BulletClass::AI).** When a moving object is faster than its maximum, the clamp
