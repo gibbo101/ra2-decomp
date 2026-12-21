@@ -83,6 +83,47 @@ class ManifestRootTests(unittest.TestCase):
         roots.remove("_needed")
         self.assertEqual(refs.direct_crt(rows, roots), {"_a"})
 
+    def test_only_follow_unambiguous_live_oldnames(self):
+        from implib import write_archive
+        from manifest_roots import oldname_targets
+
+        members = []
+        for name in ("_old", "_dead", "_shadowed", "_missing", "_local", "_other", "_conflict", "_ignored"):
+            obj = ObjectWriter()
+            obj.add_alias(name, "_" + name)
+            members.append((obj.build(), [name]))
+        obj = ObjectWriter()
+        obj.add_alias("_conflict", "__different")
+        members.append((obj.build(), ["_conflict"]))
+        path = self.root / "oldnames.lib"
+        path.write_bytes(write_archive("aliases.obj", members))
+        aliases = oldname_targets(path, {names[0] for _, names in members} - {"_ignored"})
+        self.assertNotIn("_conflict", aliases)
+        self.assertNotIn("_ignored", aliases)
+
+        calls = ObjectWriter()
+        calls.set_anchor(["_other", "_shadowed", "_old", "_missing", "_local"])
+        local = ObjectWriter()
+        local.add_code_comdat(["_local"], 4)
+        exports = {"_shadowed", "__shadowed", "__dead", "__local", "__other", "__old"}
+        refs = project_references([self.write("calls.obj", calls), self.write("local.obj", local)],
+                                  exports, aliases)
+        self.assertEqual(refs.aliases, ("__other", "__old"))
+
+    def test_late_aliases_must_arrive_in_group_order_after_explicit_members(self):
+        from manifest_roots import ProjectReferences
+
+        names = ["_early", "_a", "_b", "_keep", "_c", "_d", "_e"]
+        rows = [dict(library="crt.lib", member_index=i, symbols=[[name, 0]])
+                for i, name in enumerate(names)]
+        groups = {("crt.lib", i): ".text$1" if i < 5 else ".text$2" for i in range(1, len(rows))}
+        aliases = ("_early", "_a", "_b", "_c", "_e", "_d")
+        refs = ProjectReferences(set(), set(), aliases)
+        self.assertEqual(refs.direct_crt(rows, names, groups), {"_c", "_e"})
+        self.assertEqual(refs.direct_crt(rows, names), set())
+        refs = ProjectReferences(set(), set(), aliases + ("_keep",))
+        self.assertEqual(refs.direct_crt(rows, names, groups), {"_c", "_e"})
+
     def test_only_direct_program_thunks_can_lose_their_roots(self):
         obj = ObjectWriter()
         obj.set_anchor(["_call", "__imp__slot", "_late", "_runtime"])

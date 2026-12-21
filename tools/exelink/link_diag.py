@@ -565,12 +565,13 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
             staged, archives = imports_native.stage(
                 paths.RETAIL, paths.LIBDIR, out / "native-imports", IMPORT_LIBS + ["binkw32.lib"], catalog,
                 program_section=program_section, archive_sections=archive_sections)
+        code_groups = {}
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
             staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
-                                                       order_bss=commons is not None,
+                                                       code_groups=code_groups, order_bss=commons is not None,
                                                        root_order=root_order, data_roots=data_roots,
                                                        direct_sdk=direct_sdk, plain_tail=plain_tail,
                                                        stock_imports=stock_imports,
@@ -589,13 +590,15 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
                 roots = native_crt.retained_symbols(layout, staged, order=root_order, before=data_roots,
                                                     plain_tail=plain_tail)
                 if plain_tail and root_order == "address" and direct_sdk and archives:
-                    from manifest_roots import project_references
+                    from manifest_roots import oldname_targets, project_references
 
                     libraries = [*archives, *sdk, *staged_runtime]
                     exports = set().union(*(archive_symbols(path) for path in libraries))
-                    references = project_references(objects, exports)
+                    oldnames = paths.LIBDIR / "OLDNAMES.LIB"
+                    aliases = oldname_targets(oldnames, archive_symbols(oldnames))
+                    references = project_references(objects, exports, aliases)
                     direct = references.direct_thunks(archive_sections)
-                    direct.update(references.direct_crt(layout["sections"], roots))
+                    direct.update(references.direct_crt(layout["sections"], roots, code_groups))
                     roots = [name for name in roots if name not in direct]
                 lines.extend(f'"/INCLUDE:{name}"' for name in roots)
             elif retail_order and "/OPT:NOREF" in flags and commons is None:
