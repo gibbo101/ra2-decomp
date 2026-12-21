@@ -2076,6 +2076,8 @@ address,name,symbol,evidence
 0x00AC13BC,BRIDGE_LEPTON_HEIGHT,src/object.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E29 in src/object.cpp initializes it; 5 references in 5 matched functions agree
 0x00837340,Queue_AI_Multiplayer::_timings,src/queue.cpp::_?_timings@?3??Queue_AI_Multiplayer@@YIXXZ@4PAU__unnamed@@A,Its 96 initial bytes in src/queue.cpp equal the exe's here; 5 references in 1 matched function agree
 0x008373A4,Print_CRCs::_NO_NAME,src/queue.cpp::_?_NO_NAME@?BE@??Print_CRCs@@YIXPAVEventClass@@@Z@4PADA,Six Print_CRCs references use the same writable None string. It follows the 0xFFFFFFFF word at 0x008373A0 and matches the local array in TibSun queue.cpp.
+0x008373AC,DAT_008373AC,?DAT_008373AC@@3PADA,The first writable Unknown array starts at +0xB4 in queue.obj .data after _NO_NAME. The 196-byte section matches retail uniquely at 0x008372F8.
+0x008373B4,DAT_008373B4,?DAT_008373B4@@3PADA,The second writable Unknown array starts at +0xBC in queue.obj .data. The 196-byte section matches retail uniquely at 0x008372F8.
 0x00B056C0,LEVEL_LEPTON_H,src/scroll.cpp::_LEVEL_LEPTON_H,Matched initializer _$E27 in src/scroll.cpp initializes it; 5 references in 5 matched functions agree
 0x007F1308,_deaccel,src/ship.cpp::__deaccel,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 5 references in 2 matched functions agree
 0x00B0E6A0,COORD_NONE,src/taction.cpp::_COORD_NONE,Matched initializer _$E35 in src/taction.cpp initializes it; 5 references in 3 matched functions agree
@@ -3553,6 +3555,7 @@ address,name,symbol,evidence
 0x00AC50D8,CELL_CENTER_COORD,src/ptype.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/ptype.cpp initializes it; 3 references in 1 matched function agree
 0x007F0248,QuarryName,src/quarry.cpp::_QuarryName,In src/quarry.cpp its; 3 references in 2 matched functions agree
 0x007F0298,ONE_RAD,src/queue.cpp::_ONE_RAD,Its 8 initial bytes in src/queue.cpp equal the exe's here; src/queue.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007F02A0,DAT_007F02A0,?DAT_007F02A0@@3HB,VC6 emits 5 at +0x10 in queue.obj .rdata after ONE_RAD. The 20-byte section matches retail uniquely at 0x007F0290.
 0x00AFA320,COORD_NONE,src/queue.cpp::_COORD_NONE,Matched initializer _$E35 in src/queue.cpp initializes it; 3 references in 1 matched function agree
 0x00AFA420,CELL_CENTER_COORD,src/queue.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/queue.cpp initializes it; 3 references in 1 matched function agree
 0x00837320,SyncBarControlIDs,src/queue.cpp::_SyncBarControlIDs,Its 32 initial bytes in src/queue.cpp equal the exe's here; 3 references in 2 matched functions agree
@@ -4527,6 +4530,8 @@ address,name,symbol,evidence
 0x00AFA260,RAD_60,src/queue.cpp::_RAD_60,Matched initializer _$E14 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
 0x00AFA268,Queue_AI_Multiplayer::$S224,src/queue.cpp::_?$S224@?3??Queue_AI_Multiplayer@@YIXXZ@4EA,0x00647608 tests bit zero and 0x00647624 sets it before initializing skip_crc at 0x0064762A and registering its exit handler.
 0x00AC5208,RAD_90,src/queue.cpp::_RAD_90,Matched initializer _$E17 in src/queue.cpp initializes it; 2 references in 2 matched functions agree
+0x008372F8,NetMonoMode,?NetMonoMode@@3HA,NetMonoMode is the first of two integers initialized to 1 at the start of queue.obj .data. The 196-byte section matches retail uniquely at 0x008372F8.
+0x008372FC,NewMonoMode,?NewMonoMode@@3HA,VC6 emits the second 1 at queue.obj .data +0x4 immediately before SyncNameButtonControlsIDs. The 196-byte section matches retail uniquely at 0x008372F8.
 0x00837300,SyncNameButtonControlsIDs,src/queue.cpp::_SyncNameButtonControlsIDs,Its 32 initial bytes in src/queue.cpp equal the exe's here; 2 references in 1 matched function agree
 0x00B04AC8,LEPTONS_PER_PIXEL,src/radbeam.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/radbeam.cpp initializes it; 2 references in 2 matched functions agree
 0x00B04A80,RAD_60,src/radbeam.cpp::_RAD_60,Matched initializer _$E14 in src/radbeam.cpp initializes it; 2 references in 2 matched functions agree
