@@ -564,7 +564,8 @@ def run_link(objdir, out, strict=False, artwork_from=None, retail_order=False, o
         staged_runtime = [paths.LIBDIR / name for name in TOOL_LIBS]
         if crt_layout is not None:
             data_roots = {}
-            code_refs = {} if plain_tail and root_order == "address" and direct_sdk else None
+            track_refs = plain_tail and root_order == "address" and direct_sdk
+            code_refs = native_crt.RuntimeReferences() if track_refs else None
             staged_runtime, archives = native_crt.stage(layout, staged_runtime,
                                                        archives, out / "native-crt", reference=paths.RETAIL,
                                                        order_bss=commons is not None,

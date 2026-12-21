@@ -200,6 +200,38 @@ def data_references(obj, refs):
     return required
 
 
+class RuntimeReferences:
+    """Live edges and the order in which plain LIBCMT code requests other members."""
+
+    def __init__(self):
+        self.edges = {}
+        self.requests = {}
+
+    def deferred_roots(self, anchors):
+        # LINK scans the undefined symbols of each extracted object in COFF
+        # symbol order, which can differ from the order of call instructions.
+        # A final run of members can follow the explicit roots on the next
+        # scan if earlier objects request them in exactly that order.
+        plain = [key for key in anchors if key in self.requests]
+        first = {}
+        for index, key in enumerate(plain):
+            for position, name in enumerate(self.requests[key]):
+                first.setdefault(name, (index, position))
+
+        limit = (len(plain), 0)
+        last_source = -1
+        for index in reversed(range(len(plain))):
+            name = anchors[plain[index]]
+            request = first.get(name)
+            if request is None or request >= limit:
+                break
+            last_source = max(last_source, request[0])
+            if last_source >= index:
+                break
+            yield name
+            limit = request
+
+
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
                   read_retail=None, retained=(), verify_only=False, code_refs=None):
     members = {}
@@ -222,7 +254,13 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         original = None
         if code_refs is not None and index in members:
             original = CoffObject(body)
-            required = data_references(original, code_refs)
+            required = data_references(original, code_refs.edges)
+            if (archive.name.casefold() == "libcmt.lib" and labels is not None
+                    and all(labels[int(row["addr"], 16)] == ".text" for row in members[index])):
+                code_refs.requests["libcmt.lib", index] = [
+                    s.name for s in original.symbols
+                    if s.storage == STORAGE_EXTERNAL and s.section == 0 and not s.value
+                ]
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -237,7 +275,7 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
                 # Every retained function extracts its member's ordinary
                 # data, including its startup and shutdown callbacks.
                 targets.update(required)
-                code_refs.setdefault(root, targets).intersection_update(targets)
+                code_refs.edges.setdefault(root, targets).intersection_update(targets)
             address = int(row["addr"], 16)
             if labels is not None and labels[address] != ".text":
                 names[section["index"]] = labels[address]
@@ -428,17 +466,21 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
              for path in runtime], imports if stock_imports else verified_imports(imports, thunks))
 
 
-def implied_code_roots(sections, code_refs, names):
+def implied_code_roots(sections, references, names):
     """Find CRT functions LINK keeps through verified calls and address references."""
     from native_crt_bss import member_anchors
 
     # A function with no incoming reference already extracts its member.
     # Each member is a contiguous run, so any such function preserves its
-    # place in the archive scan. Keep one root even for a fully reached run.
+    # place in the archive scan. Only defer an anchor when both the
+    # extraction order and the live relocation graph allow it.
+    code_refs = references.edges
     targets = set().union(*code_refs.values())
     # Table symbols can carry references but cannot seed the traversal.
     explicit = (code_refs.keys() & names) - targets
-    explicit.update(member_anchors(sections, explicit).values())
+    anchors = member_anchors(sections, explicit)
+    deferred = list(references.deferred_roots(anchors))
+    explicit.update(set(anchors.values()) - set(deferred))
     # Cycles unreachable from those roots must also stay explicit.
     live = explicit.copy()
     pending = list(live)
@@ -447,7 +489,14 @@ def implied_code_roots(sections, code_refs, names):
             if target in code_refs and target not in live:
                 live.add(target)
                 pending.append(target)
-    return (live - explicit) & names
+    implied = (live - explicit) & names
+    # If even one member still needs its directive, no earlier member
+    # can move past it. The candidates run from the end backwards.
+    for i, name in enumerate(deferred):
+        if name not in implied:
+            implied.difference_update(deferred[i:])
+            break
+    return implied
 
 
 def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False,
