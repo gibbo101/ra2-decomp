@@ -38,11 +38,11 @@ class WolBssTests(unittest.TestCase):
         from functools import partial
         from types import SimpleNamespace
         import native_wol_bss
-        from native_wol_bss import OLE
+        from native_wol_bss import OLE, ROUTER_MODE
 
         names = {0xB73680: "?DAT_00B73680@@3HA", 0xB76520: "?g_ChanListQueue@@3V?$ArrayList@I@@A",
                  0xB73A24: OLE, 0xB73A28: "?DAT_00B73A28@@3PADA", 0xB73CF4: "?DAT_00B73CF4@@3PADA",
-                 0xB77E18: "?DAT_00B77E18@@3HA", 0xB77E75: "?DAT_00B77E75@@3DA"}
+                 0xB77E18: ROUTER_MODE, 0xB77E75: "?DAT_00B77E75@@3DA"}
         storage = {0xB73818: 4, 0xB73AC8: 4, 0xB73AD4: 12, 0xB7616C: 16,
                    0xB77AC4: 12, 0xB77D78: 8, 0xB77E24: 2}
         runs = self.wol_runs()
@@ -81,13 +81,23 @@ class WolBssTests(unittest.TestCase):
         code = struct.pack("<i", -4) + bytes(4 * (len(readers) - 1))
         writer.sections.append((".text", 0x60500020, code, ["_read"], False, readers))
         linked = b"".join(struct.pack("<I", va - (4 if i == 0 else 0))
-                          for i, (va, _, _) in enumerate(read)) + struct.pack("<I", 0xB77E18)
+                          for i, (va, _, _) in enumerate(read)) + struct.pack("<I", 0xB77E18) * 3
         base = 0x401000
         image = SimpleNamespace(by_name={".text": (base, len(linked), 0, len(linked)),
                                          ".data": (0xB70000, 0x10000, 0, 0)},
                                 fill=lambda va, size: linked[va - base:va - base + size])
         pieces = [(".text", base, len(code), "project", "_read")]
-        order = partial(native_wol_bss.order, pieces=pieces, retail=image)
+
+        def caller(label, count):
+            obj = ObjectWriter()
+            refs = [(4 * i, ROUTER_MODE, REL_DIR32) for i in range(count)]
+            obj.sections.append((".text", 0x60500020, bytes(count * 4), [label], False, refs))
+            return CoffObject(obj.build())
+
+        callers = {"init.obj": caller("_parse", 2), "multiplayerteam2.obj": caller("_detect", 1)}
+        pieces.extend([(".text", base + len(code), 8, "project", "_parse"),
+                       (".text", base + len(code) + 8, 4, "project", "_detect")])
+        order = partial(native_wol_bss.order, pieces=pieces, retail=image, callers=callers)
         raw = bytearray(writer.build())
         table, = struct.unpack_from("<I", raw, 8)
         struct.pack_into("<I", raw, 40, 0)
@@ -112,6 +122,18 @@ class WolBssTests(unittest.TestCase):
         va, size, name = entries[-1]
         for bad in [(va + 4, size, name), (va, size - 1, name), (va, size, "_other")]:
             self.assertIsNone(order(raw, entries[:-1] + [bad]))
+
+        # Two other occurrences of the address must not mask a wrong operand.
+        for offset in range(len(code), len(linked), 4):
+            wrong = bytearray(linked)
+            struct.pack_into("<I", wrong, offset, 0xB77E1C)
+            bad = SimpleNamespace(by_name=image.by_name, fill=lambda va, size: wrong)
+            self.assertIsNone(order(raw, entries, retail=bad))
+        for name in callers:
+            self.assertIsNone(order(raw, entries, callers={name: callers[name]}))
+        one_store = {**callers, "init.obj": caller("_parse", 1)}
+        self.assertIsNone(order(raw, entries, callers=one_store))
+        self.assertIsNone(order(raw, entries, pieces=pieces[:-1]))
 
         # A real reference would invalidate the inferred allocation.
         indices = {name: i for i, name, *_ in read_symbols(raw)}

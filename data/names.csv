@@ -7357,3 +7357,10 @@ address,name,symbol,evidence
 0x00B77E74,g_GameListResetPending,?g_GameListResetPending@@3DA,Inferred name. 0x00781480 sets the flag before resetting list 0x6EE. The selection handler clears it when no row is selected.
 0x00B77E75,g_WOnlineInitialized,?g_WOnlineInitialized@@3DA,Inferred name. Initialize_Wonline tests and sets this guard. Shutdown_Chat checks it before releasing the interfaces and clears it on teardown.
 0x00B77F94,WDTChosenSide,?WDTChosenSide@@3HA,The World Domination Tour menu passes the chosen side to the theater picker and the campaign faction setter.
+0x00B73AD0,g_WOLDisplaySquad,?g_WOLDisplaySquad@@3_NA,Inferred name. WOnline reads and writes DisplayClan. 0x0077D4C0 tests it before comparing the two squad names in 0x0077D490.
+0x00B73B30,g_BirthDateMonthText,?g_BirthDateMonthText@@3VWstring@@A,Inferred name. WOL_Begin_Nick_Dialog_Proc compares the text from control 0x62E against localized month names to set g_PlayerBirthMonthIndex.
+0x00B76910,g_DialogMusic,?g_DialogMusic@@3HA,Inferred name. WOL_Options_Dialog_Proc reads checkbox 0x5F8. The caller copies its state to g_LobbyMusic.
+0x00B76E34,g_WOLUserAccountEmail,?g_WOLUserAccountEmail@@3VWstring@@A,Inferred name. WOL_Begin_Nick_Dialog_Proc reads control 0x626. The text becomes the email argument to RequestNewNick.
+0x00B778F4,g_WOLRegistrationPassword,?g_WOLRegistrationPassword@@3VWstring@@A,Inferred name. WOL_New_Nick_Dialog_Proc reads control 0x72C. The caller compares the password against the confirmation and passes it to RequestNewNick.
+0x00B77D70,g_MatchStateTimeout,?g_MatchStateTimeout@@3HA,Inferred name. Set_Match_State records the timeout alongside g_MatchStateTimestamp. The wait loop compares elapsed seconds against it unless it is -1.
+0x00B77E18,g_CommandLineRouterMode,?g_CommandLineRouterMode@@3HA,Inferred name. Parse_Command_Line sets 1 for -DLINK1 and 2 for -NETGEAR. FirewallHelperClass::Detect checks for 2 before setting the Netgear behavior bit.
