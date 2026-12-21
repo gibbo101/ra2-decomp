@@ -5099,6 +5099,7 @@ address,name,symbol,evidence
 0x0088A0E8,CELL_DIAG_SLOPE_ANGLE,src/alphashp.cpp::_CELL_DIAG_SLOPE_ANGLE,Matched initializer _$E32 in src/alphashp.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089A124,BRIDGE_LEPTON_HEIGHT,src/alphashp.cpp::_BRIDGE_LEPTON_HEIGHT,Matched initializer _$E35 in src/alphashp.cpp initializes it; 1 reference in 1 matched function agrees
 0x007E2B20,AlphaShapeClass::Draw_In_Area::tile_mask,src/alphashp.cpp::_?tile_mask@?1??Draw_In_Area@AlphaShapeClass@@SIXABVPoint2D@@ABV?$TRect@H@@@Z@4QBEB,Its 1801 initial bytes in src/alphashp.cpp equal the exe's here; 1 reference in 1 matched function agrees
+0x007E322C,DAT_007E322C,?DAT_007E322C@@3QBIB,The two unsigned integers at +0x71C in alphashp.obj .rdata both equal 254. The 1828-byte section matches retail uniquely at 0x007E2B10.
 0x007E3308,ISO_TILE_SIZE,src/anim.cpp::_ISO_TILE_SIZE,Its 8 initial bytes in src/anim.cpp equal the exe's here; 1 reference in 1 matched function agrees
 0x0089A1A0,PIXELS_PER_LEPTON,src/anim.cpp::_PIXELS_PER_LEPTON,Matched initializer _$E16 in src/anim.cpp initializes it; 1 reference in 1 matched function agrees
 0x0089A198,RAD_45,src/anim.cpp::_RAD_45,Matched initializer _$E19 in src/anim.cpp initializes it; 1 reference in 1 matched function agrees
