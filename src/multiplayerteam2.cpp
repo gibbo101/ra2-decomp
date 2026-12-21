@@ -33,8 +33,8 @@ extern CCINIClass RA2MDINI;
 extern WinsockInterfaceClass * PacketTransport;
 extern IPXManagerClass Ipx;
 #include "dbgprint.h"
-extern int DAT_00B77E1C;
-extern int DAT_00B77E20;
+extern int ManglerServerCount;
+extern int CurrentManglerServer;
 extern int DAT_00B77E18;
 
 // SYNTHETIC: GAMEMD 0x005D8D80 SYMBOL
@@ -234,7 +234,7 @@ int FirewallHelperClass::Detect(bool * detected)
 
 	do {
 		char * mangler_name_ptr = &_manglername[namenum][0];
-		if (DAT_00B77E1C > namenum) {
+		if (ManglerServerCount > namenum) {
 			mangler_name_ptr = DAT_00B73E44[namenum];
 			mangler_port = DAT_00B76338[namenum];
 			DebugString("Using mangler from servserv\n");
@@ -620,9 +620,9 @@ unsigned short FirewallHelperClass::Get_Next_Mangled_Source_Port(unsigned short 
 	strcpy(mangler_name, "mangler1.westwood.com");
 	unsigned char maddress[4];
 
-	if (DAT_00B77E1C > 0) {
-		strcpy(mangler_name, DAT_00B73E44[DAT_00B77E20]);
-		mangler_port = DAT_00B76338[DAT_00B77E20];
+	if (ManglerServerCount > 0) {
+		strcpy(mangler_name, DAT_00B73E44[CurrentManglerServer]);
+		mangler_port = DAT_00B76338[CurrentManglerServer];
 		DebugString("Using mangler from servserv\n");
 	}
 

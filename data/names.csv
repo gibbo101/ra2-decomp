@@ -465,8 +465,8 @@ address,name,symbol,evidence
 0x00ABFDD5,ObserverStartShared,?DAT_00ABFDD5@@3_NA,AssignStartingPositionsToHouse tests this flag at 0x005D69FC and sets it when a house takes the observer cell (0x005D6A09) or the observer takes an occupied cell (0x005D6BA1).
 0x00B73E44,ManglerServerNames,?DAT_00B73E44@@3PAY0IA@DA,OnServerList clears the host array at 0x007A499F and copies each mangler hostname into a 128-byte slot at 0x007A4A34. FirewallHelperClass::Detect loads the array address at 0x005D94E5.
 0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
-0x00B77E1C,ManglerServerCount,?DAT_00B77E1C@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
-0x00B77E20,CurrentManglerServer,?DAT_00B77E20@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
+0x00B77E1C,ManglerServerCount,?ManglerServerCount@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
+0x00B77E20,CurrentManglerServer,?CurrentManglerServer@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
 0x00ABCB78,AllLineTrails,,Inferred. LineTrail registers each instance here until its destructor removes it. LineTrail::Process_All walks this vector (YRpp LineTrail::Array).
 0x00ABFEC8,FirewallHelper,?FirewallHelper@@3VFirewallHelperClass@@A,FirewallHelperClass global (Renegade nat.cpp FirewallHelper); built by $E44 0x005D8F90 and Clear()ed by MainOpt 0x00560480
 0x00B052D0,OwnerTalk,,OwnerTalkClass global (rocket2.cpp); built by its initialiser 0x00663800 and called with mov ecx 0xB052D0 from IPXManagerClass::Service
@@ -1171,9 +1171,9 @@ address,name,symbol,evidence
 0x00B73E10,g_UserChannels,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 1st clear; static-init order (1st ArrayList<Channel>)
 0x00B76468,g_CurrentServerIndex,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot after RA2 match-state block; confirmed: OnServerList = 0 / = chat_server_index = TibSun L2727/2752, FUN_00797640 (Request_WDT_Server_List) = 0 = TibSun L10260"
 0x00B76530,g_UserLocales,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) clear after locale queue; static-init order after g_WDTTeamLookupQueue
+0x00B77E44,g_GameChannelListSortMode,?g_GameChannelListSortMode@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelList.
+0x00B77E48,g_UserListSortMode,?g_UserListSortMode@@3HA,The user insertion dispatch reads this mode at 0x00783071. The dialog toggles name order at 0x0078C4BF and ladder rank at 0x0078C51B. The third control at 0x0078C577 sorts by squad abbreviation.
 0x00B77E44,g_GameChannelListSortMode,?DAT_00B77E44@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelList.
-0x00B77E44,g_GameChannelListSortMode,?DAT_00B77E44@@3HA,The channel filter reads the selected order at 0x00781131. The list rebuild at 0x0078152B uses it to select one or two passes over g_GameChannelList.
-0x00B77E48,g_UserListSortMode,?DAT_00B77E48@@3HA,The user insertion dispatch reads this mode at 0x00783071. The dialog toggles name order at 0x0078C4BF and ladder rank at 0x0078C51B. The third control at 0x0078C577 sorts by squad abbreviation.
 0x00B77E4C,g_IsChannelCreator,,WOL_Wait_Callback (L1343 vs TibSun L1087) PumpGameopts/SetChannelExInfo gate = TibSun L1248/1251; Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; Handle_User_Leave '= 0' = TibSun L4740
 0x00B73BE8,s_TempChannel,,OnChannelJoin CHAT_E_CHANNELDOESNOTEXIST loops compare it against g_UserChannels/g_GameChannelList (src 14655/14662 = ts 3262/3269); Request_Channel_Join assigns it before RequestChannelJoin (src 4359 = ts 5450 Join_Lobby); TibSun declares it non-static despite the s_ prefix
 0x00B73BE8,s_TempChannel,,OnChannelJoin CHAT_E_CHANNELDOESNOTEXIST loops compare it against g_UserChannels/g_GameChannelList (src 14655/14662 = ts 3262/3269); Request_Channel_Join assigns it before RequestChannelJoin (src 4359 = ts 5450 Join_Lobby); TibSun declares it non-static despite the s_ prefix
@@ -7319,4 +7319,13 @@ address,name,symbol,evidence
 0x00B73AB8,g_PlayerBirthDay,?g_PlayerBirthDay@@3HA,The registration dialog parses the day field with atol. Its value becomes the day argument to RequestAgeCheck.
 0x00B73A20,g_CurrentMatchmakingState,?g_CurrentMatchmakingState@@3HA,Set_Match_State at 0x0079FC10 stores its first argument here. The WOL callback checks this state on a match timeout.
 0x00B77A88,g_MatchStateTimestamp,?g_MatchStateTimestamp@@3HA,Set_Match_State at 0x0079FC10 records time(NULL) here. The timeout check subtracts this value from the current time.
+0x00B75F6C,g_PingIconHintText,?g_PingIconHintText@@3PAGA,Inferred name. Ping_Tooltip formats the latency icon tooltip into this 256-element wide buffer and returns it.
+0x00B76228,g_WOLNewAccountNewsletterOptIn,?g_WOLNewAccountNewsletterOptIn@@3HA,Inferred name. WOL_Begin_Nick_Dialog_Proc reads checkbox 0x631. Its state becomes the newsletter argument to RequestNewNick.
+0x00B76230,g_ChatReplyMsg,?g_ChatReplyMsg@@3VWideWstring@@A,Inferred name. Both page handlers send this text via RequestPrivateUnicodeMessage. The score screen sets it to TXT_AWAY_SCORESCREEN.
+0x00B76238,g_PlayerStatsHintText,?g_PlayerStatsHintText@@3PAGA,Inferred name. Player_Info_Tooltip formats rank and clan details into this 128-element wide buffer and returns it.
+0x00B77E40,g_ChatAutoReplyEnabled,?g_ChatAutoReplyEnabled@@3_NA,Inferred name. 0x0078ABF0 sets this flag together with the away message. Both page handlers test it before replying.
+0x00B77E6C,prev_exinfo,?prev_exinfo@@3HA,TibSun WOL_Wait_Callback uses a local static named prev_exinfo. This reconstruction keeps it at file scope. The channel creator checks this timestamp before refreshing channel information and records time(NULL) after SetChannelExInfo.
+0x00B77E70,prev_ping,?prev_ping@@3HA,TibSun WOL_Wait_Callback uses a local static named prev_ping. This reconstruction keeps it at file scope. The ten-second timer around the channel user ping loop is reset after the loop.
+0x00B77E74,g_GameListResetPending,?g_GameListResetPending@@3DA,Inferred name. 0x00781480 sets the flag before resetting list 0x6EE. The selection handler clears it when no row is selected.
+0x00B77E75,g_WOnlineInitialized,?g_WOnlineInitialized@@3DA,Inferred name. Initialize_Wonline tests and sets this guard. Shutdown_Chat checks it before releasing the interfaces and clears it on teardown.
 0x00B77F94,WDTChosenSide,?WDTChosenSide@@3HA,The World Domination Tour menu passes the chosen side to the theater picker and the campaign faction setter.
