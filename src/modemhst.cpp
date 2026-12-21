@@ -89,7 +89,7 @@ void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
 // SYNTHETIC: GAMEMD 0x005B77C0 SYMBOL
 // _$E41
 
-ModemHost * _ModemHost;
+ModemHost * _ModemHost = NULL;
 
 BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 

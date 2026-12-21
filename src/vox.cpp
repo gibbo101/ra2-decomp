@@ -78,7 +78,7 @@ VoxNode * NextSpeechNode;
 int SpeechQueuesReady;
 int SpeechIdCounter;
 VoxClass * CurrentSpeech;
-int EVAIndex;
+int EVAIndex = 0;
 AudioStreamer * EVAStream;
 unsigned __int64 SpeechInterval;
 int LastSpeechType;
@@ -408,7 +408,7 @@ void VoxClass::SilenceIndex(int index)
 	}
 }
 
-AudioStreamer * TauntAudioStream;
+AudioStreamer * TauntAudioStream = NULL;
 int TauntHoldCount;
 int DAT_00846614 = 255;
 

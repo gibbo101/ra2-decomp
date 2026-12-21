@@ -79,10 +79,10 @@ ULONG COMRefCount = 0;
 
 namespace Detail { unsigned MinFrameRate = 15; unsigned BufferZoneWidth = 5; unsigned GetMinFrameRate(void); }
 namespace FPSCounter {
-unsigned CurrentFrameRate;
-unsigned TotalFramesElapsed;
-unsigned TotalTimeElapsed;
-bool ReducedEffects;
+unsigned CurrentFrameRate = 0;
+unsigned TotalFramesElapsed = 0;
+unsigned TotalTimeElapsed = 0;
+bool ReducedEffects = false;
 }
 
 // FUNCTION: GAMEMD 0x0055AF40

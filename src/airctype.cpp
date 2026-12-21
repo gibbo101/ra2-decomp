@@ -54,7 +54,7 @@
 #include "filesystem.h"
 
 void const * AircraftTypeClass::LRotorData;
-void const * AircraftTypeClass::RRotorData;
+void const * AircraftTypeClass::RRotorData = NULL;
 
 // FUNCTION: GAMEMD 0x0041C8B0
 AircraftTypeClass::AircraftTypeClass(char const * ininame) :
