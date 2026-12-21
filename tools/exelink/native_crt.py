@@ -6,8 +6,9 @@ from itertools import product
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-from coff import CoffObject
-from coffgen import REL_DIR32, SCN_CNT_INITIALIZED_DATA, section_alignment, set_alignment, set_section_names
+from coff import CoffObject, STORAGE_EXTERNAL
+from coffgen import (REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_LNK_INFO,
+                     SCN_LNK_REMOVE, section_alignment, set_alignment, set_section_names)
 from crt_ident import archive_entries, code_sections
 from imports_native import THUNK
 from native_crt_readonly import readonly_blocks, stage_readonly
@@ -173,6 +174,32 @@ def stage_writable(body, member, blocks, names, read_retail):
     return body
 
 
+def data_references(obj, refs):
+    """Collect table edges and return pointers kept by extracting this member."""
+    definitions = defaultdict(list)
+    for symbol in obj.symbols:
+        if symbol.storage == STORAGE_EXTERNAL and symbol.section > 0:
+            definitions[symbol.section].append(symbol.name)
+
+    required = set()
+    for section in obj.sections:
+        if not (section.name in (".data", ".rdata", ".xdata$x") or section.name.startswith(".CRT$")):
+            continue
+        if not section.flags & SCN_CNT_INITIALIZED_DATA or section.flags & (SCN_LNK_INFO | SCN_LNK_REMOVE):
+            continue
+        targets = {obj.by_index[r.symbol].name for r in section.relocs
+                   if r.type == REL_DIR32 and r.offset + 4 <= len(section.data)
+                   and obj.by_index[r.symbol].storage == STORAGE_EXTERNAL}
+        if section.flags & SCN_LNK_COMDAT:
+            # A referenced table can point at another table before reaching
+            # the handler. Follow only edges shared by all copies of its key.
+            for name in definitions[section.number]:
+                refs.setdefault(name, targets.copy()).intersection_update(targets)
+        else:
+            required.update(targets)
+    return required
+
+
 def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), readonly=(),
                   read_retail=None, retained=(), verify_only=False, code_refs=None):
     members = {}
@@ -193,6 +220,9 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
         names = {}
         names.update(retained.pop(index, {}))
         original = None
+        if code_refs is not None and index in members:
+            original = CoffObject(body)
+            required = data_references(original, code_refs)
         for row in members.pop(index, ()):
             section = code.get(row["section"])
             if (row["member"] != name or section is None or
@@ -204,7 +234,9 @@ def stage_runtime(archive, directory, rows, labels, alignments, *, writable=(), 
             if code_refs is not None and row["symbols"]:
                 root = min(row["symbols"], key=lambda item: item[1])[0]
                 targets = {name for _, name in section["calls"] + section["pointers"]}
-                # Only rely on edges shared by all verified copies.
+                # Every retained function extracts its member's ordinary
+                # data, including its startup and shutdown callbacks.
+                targets.update(required)
                 code_refs.setdefault(root, targets).intersection_update(targets)
             address = int(row["addr"], 16)
             if labels is not None and labels[address] != ".text":
@@ -380,7 +412,8 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
 
         if not writable:
             raise ValueError("retained CRT BSS requires the COMMON and writable layouts")
-        retained, before = retained_sections(runtime, sections, writable, read_retail, root_order=root_order)
+        retained, before = retained_sections(runtime, sections, writable, read_retail,
+                                             root_order=root_order, direct_sdk=direct_sdk and plain_tail)
         if root_order == "address":
             data_roots.update(before)
     # Stock SDK libraries use short imports. The strict link checks the
@@ -395,7 +428,7 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
              for path in runtime], imports if stock_imports else verified_imports(imports, thunks))
 
 
-def implied_code_roots(sections, code_refs):
+def implied_code_roots(sections, code_refs, names):
     """Find CRT functions LINK keeps through verified calls and address references."""
     from native_crt_bss import member_anchors
 
@@ -403,7 +436,8 @@ def implied_code_roots(sections, code_refs):
     # Each member is a contiguous run, so any such function preserves its
     # place in the archive scan. Keep one root even for a fully reached run.
     targets = set().union(*code_refs.values())
-    explicit = code_refs.keys() - targets
+    # Table symbols can carry references but cannot seed the traversal.
+    explicit = (code_refs.keys() & names) - targets
     explicit.update(member_anchors(sections, explicit).values())
     # Cycles unreachable from those roots must also stay explicit.
     live = explicit.copy()
@@ -413,7 +447,7 @@ def implied_code_roots(sections, code_refs):
             if target in code_refs and target not in live:
                 live.add(target)
                 pending.append(target)
-    return live - explicit
+    return (live - explicit) & names
 
 
 def retained_symbols(layout, staged_imports, *, order="name", before=None, plain_tail=False,
@@ -454,7 +488,7 @@ def retained_symbols(layout, staged_imports, *, order="name", before=None, plain
         # matters when another function extracts the following member.
         ordered = [root for name in ordered for root in (*before.get(name, ()), name)]
     if order == "address" and plain_tail and code_refs:
-        implied = implied_code_roots(sections, code_refs) - thunks.keys()
+        implied = implied_code_roots(sections, code_refs, names - thunks.keys())
         ordered = [name for name in ordered if name not in implied]
     return ordered
 

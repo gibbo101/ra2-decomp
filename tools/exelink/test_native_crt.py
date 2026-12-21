@@ -294,6 +294,31 @@ class NativeCrtTests(unittest.TestCase):
                 stage_runtime(runtime, root, [row], None, {}, code_refs=refs)
                 self.assertEqual(refs, {"_f": expected})
 
+    def test_runtime_data_follows_live_tables_and_callbacks(self):
+        from coff import CoffObject
+        from coffgen import ObjectWriter, REL_DIR32, SCN_LNK_COMDAT, SCN_LNK_REMOVE
+        from native_crt import data_references, implied_code_roots
+
+        def table(key, target, section=".xdata$x", flags=SCN_LNK_COMDAT):
+            obj = ObjectWriter()
+            obj.sections.append((section, DATA_RW4 | flags, bytes(4), [key],
+                                 bool(flags & SCN_LNK_COMDAT), [(0, target, REL_DIR32)]))
+            return CoffObject(obj.build())
+
+        refs = {"_entry": {"_table"}, "_handler": set(), "_unused": set(), "_end": set()}
+        code = set(refs)
+        rows = [dict(library="A.lib", member_index=0, addr=hex(i), symbols=[[name, 0]])
+                for i, name in enumerate(refs)]
+        self.assertEqual(data_references(table("_term", "_end", ".CRT$XPX", 0), refs), {"_end"})
+        self.assertFalse(data_references(table("_removed", "_unused", ".data", SCN_LNK_REMOVE), refs))
+        refs["_entry"].add("_end")
+        data_references(table("_table", "_info"), refs)
+        data_references(table("_info", "_handler"), refs)
+        data_references(table("_dead", "_unused", ".rdata"), refs)
+        self.assertEqual(implied_code_roots(rows, refs, code), {"_end", "_handler"})
+        data_references(table("_info", "_unused"), refs)
+        self.assertEqual(implied_code_roots(rows, refs, code), {"_end"})
+
     def test_crt_references_keep_member_order_and_disconnected_cycles(self):
         from native_crt import retained_symbols
 
@@ -362,6 +387,27 @@ class NativeCrtTests(unittest.TestCase):
             data_only_roots([a, b], {}, exports)
         with self.assertRaisesRegex(ValueError, "missing CRT data-only export"):
             data_only_roots([a, c], {c[:2]: "_f"}, {})
+
+    def test_only_verified_same_archive_data_tail_is_implicit(self):
+        from coff import CoffObject, REL_DIR32
+        from native_crt_bss import referenced_data_tail
+
+        obj = CoffObject(obj_with_text(bytes(4), [0], "_table", REL_DIR32))
+        source = obj.sections[0]
+        rel, = source.relocs
+        records = {(1, 1): WritableBlock("table.obj", 1, 0x1000, 4, 0, 4, ".data")}
+        key = ("a.lib", 1, 1)
+
+        def tail(lib, address):
+            pointers = [(lib, 0, source, 0x500, rel, obj.by_index[rel.symbol])]
+            return referenced_data_tail(records, "a.lib", {key: "_table"}, pointers,
+                                        lambda va, size: address.to_bytes(size, "little"))
+
+        self.assertEqual(tail("a.lib", 0x1000), key)
+        self.assertIsNone(tail("b.lib", 0x1000))
+        self.assertIsNone(tail("a.lib", 0x1004))
+        records[2, 1] = WritableBlock("next.obj", 1, 0x1004, 4, 0, 4, ".data")
+        self.assertIsNone(tail("a.lib", 0x1000))
 
     def test_address_order_places_writable_data_through_comraise(self):
         from native_crt import writable_blocks

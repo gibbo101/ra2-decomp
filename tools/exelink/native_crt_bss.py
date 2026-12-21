@@ -91,7 +91,25 @@ def member_anchors(rows, preferred=()):
     return anchors
 
 
-def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
+def referenced_data_tail(records, library, exports, pointers, read_retail):
+    """LINK can extract the final plain data member from an earlier code reference."""
+    plain = [(block.address, key) for key, block in records.items() if block.subsection == ".data"]
+    if not plain:
+        return None
+    address, key = max(plain)
+    target = library, *key
+    if target not in exports:
+        return None
+    for lib, _, source, start, rel, symbol in pointers:
+        if (lib == library and source.is_code and symbol.name == exports[target]
+                and symbol.storage == STORAGE_EXTERNAL and symbol.section == 0
+                and rel.type == REL_DIR32 and source.data[rel.offset:rel.offset + 4] == bytes(4)
+                and int.from_bytes(read_retail(start + rel.offset, 4), "little") == address):
+            return target
+    return None
+
+
+def retained_sections(runtime, rows, writable, read_retail, *, root_order=None, direct_sdk=False):
     """Resolve local and cross-member pointers without changing any archive payload."""
     address_order = root_order == "address"
     anchors = member_anchors(rows) if address_order else {}
@@ -160,6 +178,13 @@ def retained_sections(runtime, rows, writable, read_retail, *, root_order=None):
     if address_order:
         initialized = sorted(((lib, index, section) for lib, records in writable.items()
                               for index, section in records), key=lambda k: sources[k[:2]][k[2]])
+        if direct_sdk:
+            # Dependencies follow the explicitly requested members of the
+            # same library. Only the last plain contribution can use that order.
+            for lib, records in writable.items():
+                tail = referenced_data_tail(records, lib, data_exports, pointers, read_retail)
+                if tail is not None:
+                    initialized.remove(tail)
         before = data_only_roots(order, anchors, data_exports)
         for anchor, names in data_only_roots(initialized, anchors, data_exports).items():
             before[anchor].extend(names)
