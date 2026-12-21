@@ -535,7 +535,7 @@ OWNER_ANCHORS = {
     "txtlabel2.obj": ((0xB0F9EC, 4, "?SideButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
                       (0xB0FACC, 4, "?CloseButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
                       (0xB0FC58, 4, "?DAT_00B0FC58@@3PAV?$TRect@H@@A")),
-    "wonline.obj": ((0xB77E18, 4, "?DAT_00B77E18@@3HA"),),
+    "wonline.obj": ((0xB77E18, 4, native_wol_bss.ROUTER_MODE),),
 }
 
 
@@ -1055,7 +1055,9 @@ def stage(objects, objdir, out, placement):
             continue
         raw = path.read_bytes()
         if complete and owner == "wonline.obj":
-            ordered = native_wol_bss.order(raw, entries, placement.get("pieces", ()), retail)
+            callers = {p.name: CoffObject(p.read_bytes()) for p in objects
+                       if p.name in native_wol_bss.ROUTER_CALLERS and counts[p.name] == 1}
+            ordered = native_wol_bss.order(raw, entries, placement.get("pieces", ()), retail, callers)
             if ordered == raw:
                 continue
         elif complete and owner == "globals.obj":

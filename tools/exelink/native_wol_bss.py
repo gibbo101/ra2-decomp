@@ -9,6 +9,8 @@ from coffgen import REL_DIR32, SCN_LNK_COMDAT
 from data_layout import normal_name
 
 
+ROUTER_MODE = "?g_CommandLineRouterMode@@3HA"
+ROUTER_CALLERS = {"init.obj": 2, "multiplayerteam2.obj": 1}
 OLE = "?g_OLEInitializer@@3VOLEInitializer@@A"
 
 
@@ -21,7 +23,7 @@ def code_references(obj, pieces, start, code, slots):
         if symbol.section > 0 and symbol.name in functions:
             bases[symbol.section].add(functions[symbol.name] - symbol.value)
 
-    seen = set()
+    seen = defaultdict(set)
     for section in obj.sections:
         for rel in section.relocs:
             name = normal_name(obj.by_index[rel.symbol].name)
@@ -39,11 +41,11 @@ def code_references(obj, pieces, start, code, slots):
             operand, = struct.unpack_from("<I", code, offset)
             if ((operand - addend) & 0xffffffff) != slots[name][0]:
                 return None
-            seen.add(name)
+            seen[name].add(offset)
     return seen
 
 
-def order(raw, entries, pieces, retail):
+def order(raw, entries, pieces, retail, callers):
     from native_bss import checked_reorder, common_symbols
 
     obj = CoffObject(raw)
@@ -79,16 +81,22 @@ def order(raw, entries, pieces, retail):
             or not queue or queue[1] != 12):
         return None
 
+    # WOnline owns this int but only Parse_Command_Line and FirewallHelperClass::Detect
+    # use it. Check both objects' relocations at the actual retail instructions.
+    unused = bindings.keys() - seen.keys()
+    if (ROUTER_MODE not in unused or bindings[ROUTER_MODE][1] != 4
+            or callers.keys() != ROUTER_CALLERS.keys()):
+        return None
+    mode = {ROUTER_MODE: bindings[ROUTER_MODE]}
+    for owner, count in ROUTER_CALLERS.items():
+        refs = code_references(callers[owner], pieces, text, code, mode)
+        if not refs or len(refs[ROUTER_MODE]) != count:
+            return None
+
     # Only the initializer and nine unreferenced buffers are inferred.
-    # The remaining int is read by MultiplayerTeam and written by Init.
-    unused = bindings.keys() - seen
-    external = [n for n in unused if n.startswith("?DAT_") and n.endswith("@@3HA")]
-    if (len(external) != 1 or OLE not in unused or bindings[OLE][1] != 4
-            or bindings[external[0]][1] != 4):
+    if OLE not in unused or bindings[OLE][1] != 4:
         return None
-    if struct.pack("<I", bindings[external[0]][0]) not in code:
-        return None
-    buffers = unused - {OLE, *external}
+    buffers = unused - {OLE, ROUTER_MODE}
     if len(buffers) != 9 or any(not n.startswith("?DAT_") or not n.endswith(("@@3PAEA", "@@3PADA"))
                                 for n in buffers):
         return None

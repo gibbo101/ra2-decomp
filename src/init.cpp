@@ -1775,7 +1775,7 @@ int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
 extern bool DAT_00A8EDDC;
-extern int DAT_00B77E18;
+extern int g_CommandLineRouterMode;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
 extern bool Debug_Quiet;
@@ -1890,10 +1890,10 @@ bool Parse_Command_Line(int argc, char * argv[])
 			DAT_00A8EDDC = true;
 		}
 		if (strstr(string, "-DLINK1")) {
-			DAT_00B77E18 = 1;
+			g_CommandLineRouterMode = 1;
 		}
 		if (strstr(string, "-NETGEAR")) {
-			DAT_00B77E18 = 2;
+			g_CommandLineRouterMode = 2;
 		}
 		if (strstr(string, "-NOROUTER")) {
 			Session.UsePacketRouter = false;

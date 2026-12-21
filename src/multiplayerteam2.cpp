@@ -35,7 +35,7 @@ extern IPXManagerClass Ipx;
 #include "dbgprint.h"
 extern int ManglerServerCount;
 extern int CurrentManglerServer;
-extern int DAT_00B77E18;
+extern int g_CommandLineRouterMode;
 
 // SYNTHETIC: GAMEMD 0x005D8D80 SYMBOL
 // _$E2
@@ -450,7 +450,7 @@ int FirewallHelperClass::Detect(bool * detected)
 	}
 
 	DebugString("Testing for Netgear bug\n");
-	if (DAT_00B77E18 == 2 || Session.SendDelay) {
+	if (g_CommandLineRouterMode == 2 || Session.SendDelay) {
 		behavior |= 8;
 		DebugString("Netgear bug specified by command line or SendDelay flag\n");
 	}

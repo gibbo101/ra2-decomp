@@ -280,11 +280,11 @@ bool FUN_0077CF60(void)
 
 // FUNCTION: GAMEMD 0x0077CF70
 // FUNCTION: GAMEMD 0x0077CF90
-Wstring DAT_00B76E34;
+Wstring g_WOLUserAccountEmail;
 
 // FUNCTION: GAMEMD 0x0077CFA0
 // FUNCTION: GAMEMD 0x0077CFC0
-Wstring DAT_00B73B30;
+Wstring g_BirthDateMonthText;
 
 // FUNCTION: GAMEMD 0x0077CFD0
 // FUNCTION: GAMEMD 0x0077CFF0
@@ -300,7 +300,7 @@ Wstring DAT_00B77794;
 
 // FUNCTION: GAMEMD 0x0077D060
 // FUNCTION: GAMEMD 0x0077D080
-Wstring DAT_00B778F4;
+Wstring g_WOLRegistrationPassword;
 
 // FUNCTION: GAMEMD 0x0077D090
 // FUNCTION: GAMEMD 0x0077D0B0
@@ -454,13 +454,13 @@ bool __fastcall FUN_0077D490(User * a, User * b)
 }
 
 bool DAT_00B76AF0;
-bool DAT_00B73AD0;
+bool g_WOLDisplaySquad;
 extern Wstring g_NickName;
 
 // FUNCTION: GAMEMD 0x0077D4C0
 bool __fastcall FUN_0077D4C0(User * user)
 {
-	if (DAT_00B76AF0 || DAT_00B73AD0) {
+	if (DAT_00B76AF0 || g_WOLDisplaySquad) {
 		HWND dialog = WS_Find_Dialog(0x113);
 		if (dialog) {
 			int index = Player_Name_To_Index(g_NickName);
@@ -468,13 +468,13 @@ bool __fastcall FUN_0077D4C0(User * user)
 			if (index >= 0) {
 				g_UserList.getPointer(&host, index);
 				if (DAT_00B76AF0) {
-					if (DAT_00B73AD0) {
+					if (g_WOLDisplaySquad) {
 						if (FUN_0077D490(host, user))
 							return true;
 						return FUN_0077D3F0(user);
 					}
 					return FUN_0077D3F0(user);
-				} else if (DAT_00B73AD0) {
+				} else if (g_WOLDisplaySquad) {
 					if (FUN_0077D490(host, user))
 						return true;
 				}
@@ -809,7 +809,7 @@ void Read_WOL_Settings(void)
 	DAT_00B779DC = RA2MDINI.Get_Int("WOnline", "DisplayAsian", 1);
 	DAT_00B779C0 = RA2MDINI.Get_Int("WOnline", "DisplayLatin", 1);
 	DAT_00B76AF0 = RA2MDINI.Get_Bool("WOnline", "DisplayBuddies", false);
-	DAT_00B73AD0 = RA2MDINI.Get_Bool("WOnline", "DisplayClan", false);
+	g_WOLDisplaySquad = RA2MDINI.Get_Bool("WOnline", "DisplayClan", false);
 	Load_Observer_Mode();
 }
 
@@ -825,7 +825,7 @@ void Write_WOL_Settings(void)
 	RA2MDINI.Put_Int("WOnline", "DisplayAsian", DAT_00B779DC);
 	RA2MDINI.Put_Int("WOnline", "DisplayLatin", DAT_00B779C0);
 	RA2MDINI.Put_Bool("WOnline", "DisplayBuddies", DAT_00B76AF0);
-	RA2MDINI.Put_Bool("WOnline", "DisplayClan", DAT_00B73AD0);
+	RA2MDINI.Put_Bool("WOnline", "DisplayClan", g_WOLDisplaySquad);
 	RA2MDINI.Save(file, false);
 	Write_Observer_Mode();
 }
@@ -1034,7 +1034,7 @@ extern bool g_GameStartRequested;
 extern int g_IsChannelCreator;
 extern int DAT_00B77E14;
 int g_CurrentMatchmakingState;
-extern int DAT_00B77D70;
+extern int g_MatchStateTimeout;
 int g_MatchStateTimestamp;
 
 void __fastcall Draw_Player_List(int keep_selection, bool flag);
@@ -1089,7 +1089,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 		}
 		DAT_00B77E14 = 0;
 		g_CurrentMatchmakingState = 9;
-		DAT_00B77D70 = 90;
+		g_MatchStateTimeout = 90;
 		g_MatchStateTimestamp = time(0);
 		g_pChat->RequestGameStart(head);
 		g_GameStartRequested = true;
@@ -1388,8 +1388,8 @@ bool WOL_Wait_Callback(void)
 		counter++;
 		if (counter == 100) break;
 	}
-	if (FUN_0077CF40() && DAT_00B77D70 != -1 && g_CurrentMatchmakingState != 1 && g_CurrentMatchmakingState != 0 && g_CurrentMatchmakingState != 11) {
-		if ((unsigned)(time(NULL) - g_MatchStateTimestamp) > (unsigned)DAT_00B77D70) {
+	if (FUN_0077CF40() && g_MatchStateTimeout != -1 && g_CurrentMatchmakingState != 1 && g_CurrentMatchmakingState != 0 && g_CurrentMatchmakingState != 11) {
+		if ((unsigned)(time(NULL) - g_MatchStateTimestamp) > (unsigned)g_MatchStateTimeout) {
 			if (g_CurrentMatchmakingState != 5) {
 				if (g_CurrentMatchmakingState >= 2 && g_CurrentMatchmakingState <= 4) {
 					Set_Match_State(0, -1, 2);
@@ -1553,7 +1553,7 @@ void Reset_WOL_Globals(void)
 	g_LastErrorMessage[0] = 0;
 	DAT_00B77E14 = 0;
 	g_CurrentMatchmakingState = 1;
-	DAT_00B77D70 = -1;
+	g_MatchStateTimeout = -1;
 	g_MatchStateTimestamp = time(NULL);
 	g_CurrentServerIndex = 0;
 	g_TargetServerIndex = 0;
@@ -2835,7 +2835,7 @@ int DAT_00B73AE4;
 int DAT_00B76474;
 int DAT_00B766B8;
 int DAT_00B76958;
-int DAT_00B76910;
+int g_DialogMusic;
 int DAT_00B77798;
 int DAT_00B768F8;
 int DAT_00B76AC0;
@@ -3784,7 +3784,7 @@ int g_GameServerPort;
 char g_OnlineAltScoresHostName[128];
 int g_OnlineAltScoresPortNumber;
 char DAT_00B73E44[64][128];
-extern int DAT_00B77E18;
+extern int g_CommandLineRouterMode;
 extern int ManglerServerCount;
 int DAT_00B76338[64];
 #include "ccrand.h"
@@ -7492,7 +7492,7 @@ first_nick_retry:
 	ShowWindow(dlg, SW_SHOWNORMAL);
 	if (WS_Wait_Dialog(dlg, (bool (*)(void))FUN_0077D710, 0, 1, 1) == 1) {
 	email[0] = 0;
-	strcpy(email, DAT_00B76E34.get());
+	strcpy(email, g_WOLUserAccountEmail.get());
 	month = g_PlayerBirthMonthIndex + 1;
 	day = g_PlayerBirthDay;
 	year = DAT_00B7782C;
@@ -7545,8 +7545,8 @@ pick_dialog:
 	} else {
 		Set_Item_Text(dlg, 0x5E5, "");
 	}
-	if (DAT_00B778F4.length() > 0) {
-		Set_Item_Text(dlg, 0x72C, DAT_00B778F4.get());
+	if (g_WOLRegistrationPassword.length() > 0) {
+		Set_Item_Text(dlg, 0x72C, g_WOLRegistrationPassword.get());
 	} else {
 		Set_Item_Text(dlg, 0x72C, "");
 	}
@@ -7563,7 +7563,7 @@ pick_dialog:
 	nick[0] = 0;
 	strcpy(nick, DAT_00B77794.get());
 	pass[0] = 0;
-	strcpy(pass, DAT_00B778F4.get());
+	strcpy(pass, g_WOLRegistrationPassword.get());
 	verify[0] = 0;
 	strcpy(verify, DAT_00B778FC.get());
 	parent_email[0] = 0;
@@ -8373,8 +8373,8 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 									PMessagePrintf(ColorAction, L"%s", StringTable::LoadString("TXT_BUDDY_FITER_OFF", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3225));
 								}
 							} else if (FUN_0077D3A0(text.get())) {
-								DAT_00B73AD0 = !DAT_00B73AD0;
-								if (DAT_00B73AD0) {
+								g_WOLDisplaySquad = !g_WOLDisplaySquad;
+								if (g_WOLDisplaySquad) {
 									PMessagePrintf(ColorAction, L"%s", StringTable::LoadString("TXT_CLAN_FILTER_ON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x322A));
 								} else {
 									PMessagePrintf(ColorAction, L"%s", StringTable::LoadString("TXT_CLAN_FILTER_OFF", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x322C));
@@ -8428,12 +8428,12 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						g_AllowPage = DAT_00B76474;
 						g_AllowFind = DAT_00B766B8;
 						g_LangFilter = DAT_00B76958;
-						g_LobbyMusic = DAT_00B76910;
+						g_LobbyMusic = g_DialogMusic;
 						g_ShowAllChannels = DAT_00B77798;
 						DAT_00B779DC = DAT_00B768F8;
 						DAT_00B779C0 = DAT_00B76AC0;
 						DAT_00B76AF0 = g_DialogBuddyDisplayState != 0;
-						DAT_00B73AD0 = DAT_00B77790 != 0;
+						g_WOLDisplaySquad = DAT_00B77790 != 0;
 						Write_WOL_Settings();
 						Apply_WOL_Settings();
 					}
@@ -9277,38 +9277,38 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			switch (LOWORD(wparam)) {
 				case IDOK:
 					{
-						DAT_00B76E34.clear();
+						g_WOLUserAccountEmail.clear();
 						HWND item = GetDlgItem(window, 0x626);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B76E34);
+							FUN_00623E40(item, &g_WOLUserAccountEmail);
 						}
-						DAT_00B73B30.clear();
+						g_BirthDateMonthText.clear();
 						item = GetDlgItem(window, 0x62E);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B73B30);
-							if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
+							FUN_00623E40(item, &g_BirthDateMonthText);
+							if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
 								g_PlayerBirthMonthIndex = 0;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
 								g_PlayerBirthMonthIndex = 1;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE3))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE3))) == 0) {
 								g_PlayerBirthMonthIndex = 2;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE5))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE5))) == 0) {
 								g_PlayerBirthMonthIndex = 3;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE7))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE7))) == 0) {
 								g_PlayerBirthMonthIndex = 4;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE9))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE9))) == 0) {
 								g_PlayerBirthMonthIndex = 5;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEB))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEB))) == 0) {
 								g_PlayerBirthMonthIndex = 6;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AED))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AED))) == 0) {
 								g_PlayerBirthMonthIndex = 7;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEF))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEF))) == 0) {
 								g_PlayerBirthMonthIndex = 8;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF1))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF1))) == 0) {
 								g_PlayerBirthMonthIndex = 9;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF3))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF3))) == 0) {
 								g_PlayerBirthMonthIndex = 10;
-							} else if (stricmp(DAT_00B73B30.get(), FUN_007350C0(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF5))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF5))) == 0) {
 								g_PlayerBirthMonthIndex = 11;
 							}
 						} else {
@@ -9402,10 +9402,10 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 						if (item) {
 							FUN_00623E40(item, &DAT_00B77794);
 						}
-						DAT_00B778F4.clear();
+						g_WOLRegistrationPassword.clear();
 						item = GetDlgItem(window, 0x72C);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B778F4);
+							FUN_00623E40(item, &g_WOLRegistrationPassword);
 						}
 						DAT_00B778FC.clear();
 						item = GetDlgItem(window, 0x627);
@@ -9465,7 +9465,7 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 extern int DAT_00B76474;
 extern int DAT_00B766B8;
 extern int DAT_00B76958;
-extern int DAT_00B76910;
+extern int g_DialogMusic;
 extern int DAT_00B768F8;
 extern int DAT_00B76AC0;
 extern int g_DialogBuddyDisplayState;
@@ -9526,10 +9526,10 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 						if (item) {
 							DAT_00B76958 = SendMessage(item, 0xF0, 0, 0);
 						}
-						DAT_00B76910 = 0;
+						g_DialogMusic = 0;
 						item = GetDlgItem(window, 0x5F8);
 						if (item) {
-							DAT_00B76910 = SendMessage(item, 0xF0, 0, 0);
+							g_DialogMusic = SendMessage(item, 0xF0, 0, 0);
 						}
 						item = GetDlgItem(window, 0x5F9);
 						if (item) {
@@ -9629,7 +9629,7 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 				if (DAT_00B76AF0) {
 					SendDlgItemMessage(window, 0x774, 0xF1, 1, 0);
 				}
-				if (DAT_00B73AD0) {
+				if (g_WOLDisplaySquad) {
 					SendDlgItemMessage(window, 0x775, 0xF1, 1, 0);
 				}
 			break;
@@ -15686,7 +15686,7 @@ void __fastcall Set_Match_State(int a, int b, int c)
 {
 	DAT_00B77E14 = c;
 	g_CurrentMatchmakingState = a;
-	DAT_00B77D70 = b;
+	g_MatchStateTimeout = b;
 	g_MatchStateTimestamp = time(NULL);
 }
 
@@ -16978,7 +16978,7 @@ char g_GameServerHost[128];
 
 // Online session, lobby, channel and squad request state.
 int g_LadderPos = 0;
-int DAT_00B77D70 = 0;
+int g_MatchStateTimeout = 0;
 int g_LastChatListTime = 0;
 
 char g_IgnoreNetStatus = 0;
@@ -17010,7 +17010,7 @@ Dictionary<Wstring, Ladder> * g_ActiveLadder = NULL;
 
 char g_WDTSoundsInited = 0;
 int DAT_00B77E14 = 0;
-int DAT_00B77E18 = 0;
+int g_CommandLineRouterMode = 0;
 int ManglerServerCount = 0;
 int CurrentManglerServer = 0;
 
