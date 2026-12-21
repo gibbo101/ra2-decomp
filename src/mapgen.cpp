@@ -143,13 +143,13 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 extern int FUN_00734FD0(void);
-int DAT_00ABED0C;
-int DAT_00ABDFD0;
-int DAT_00ABDFD4;
-int DAT_00ABEC90;
-int DAT_00ABECD0;
-Cell DAT_00ABE304[8];
-Point2D DAT_00ABE328[8];
+int StartingPointCount;
+int MapPreviewMinY;
+int MapPreviewMinX;
+int MapPreviewWidth;
+int MapPreviewHeight;
+Cell StartingPointCells[8];
+Point2D StartingPointPositions[8];
 
 extern int DAT_00ABED40[];
 extern int DAT_00ABED18[];
@@ -207,31 +207,31 @@ extern bool Debug_Map;
 // FUNCTION: GAMEMD 0x0058B7D0
 int FUN_0058B7D0(void)
 {
-	return DAT_00ABED0C;
+	return StartingPointCount;
 }
 
 // FUNCTION: GAMEMD 0x0058B7E0
 int FUN_0058B7E0(void)
 {
-	return DAT_00ABDFD4;
+	return MapPreviewMinX;
 }
 
 // FUNCTION: GAMEMD 0x0058B7F0
 int FUN_0058B7F0(void)
 {
-	return DAT_00ABDFD0;
+	return MapPreviewMinY;
 }
 
 // FUNCTION: GAMEMD 0x0058B800
 int FUN_0058B800(void)
 {
-	return DAT_00ABEC90;
+	return MapPreviewWidth;
 }
 
 // FUNCTION: GAMEMD 0x0058B810
 int FUN_0058B810(void)
 {
-	return DAT_00ABECD0;
+	return MapPreviewHeight;
 }
 
 Point2D FUN_0058BB00(int index);
@@ -240,7 +240,7 @@ void FUN_0058BB30(void);
 // FUNCTION: GAMEMD 0x0058B820
 void FUN_0058B820(void)
 {
-	DAT_00ABED0C = 0;
+	StartingPointCount = 0;
 	if (Scen == NULL || TacticalMap == NULL) {
 		return;
 	}
@@ -252,9 +252,9 @@ void FUN_0058B820(void)
 		int x;
 		int y;
 		TacticalMap->Lepton_To_Map_Pixel(cell->Center_Coord().X, cell->Center_Coord().Y, x, y);
-		DAT_00ABE304[DAT_00ABED0C] = Scen->Get_Waypoint_Cell(i);
-		DAT_00ABE328[DAT_00ABED0C] = Point2D(x / 60, y / 30);
-		DAT_00ABED0C++;
+		StartingPointCells[StartingPointCount] = Scen->Get_Waypoint_Cell(i);
+		StartingPointPositions[StartingPointCount] = Point2D(x / 60, y / 30);
+		StartingPointCount++;
 	}
 
 	Map.Reset_Iterator();
@@ -276,10 +276,10 @@ void FUN_0058B820(void)
 			if (py > maxy) maxy = py;
 		}
 	}
-	DAT_00ABDFD0 = miny;
-	DAT_00ABDFD4 = minx;
-	DAT_00ABEC90 = maxx - minx;
-	DAT_00ABECD0 = maxy - miny;
+	MapPreviewMinY = miny;
+	MapPreviewMinX = minx;
+	MapPreviewWidth = maxx - minx;
+	MapPreviewHeight = maxy - miny;
 
 	FUN_0058BB30();
 }
@@ -287,8 +287,8 @@ void FUN_0058B820(void)
 // FUNCTION: GAMEMD 0x0058BB00
 Point2D FUN_0058BB00(int index)
 {
-	if (index >= 0 && index < DAT_00ABED0C) {
-		return DAT_00ABE328[index];
+	if (index >= 0 && index < StartingPointCount) {
+		return StartingPointPositions[index];
 	}
 	return Point2D(0, 0);
 }
@@ -297,22 +297,22 @@ Point2D FUN_0058BB00(int index)
 void FUN_0058BB30(void)
 {
 	if (Scen != NULL) {
-		Scen->NumberStartingPoints = DAT_00ABED0C;
+		Scen->NumberStartingPoints = StartingPointCount;
 		for (int j = 0; j < Scen->NumberStartingPoints; j++) {
 			Scen->StartingPoints[j] = FUN_0058BB00(j);
-			Scen->HouseHomeCells[j] = DAT_00ABE304[j];
+			Scen->HouseHomeCells[j] = StartingPointCells[j];
 		}
-		Scen->StartX = DAT_00ABDFD4;
-		Scen->StartY = DAT_00ABDFD0;
-		Scen->Width = DAT_00ABEC90;
-		Scen->Height = DAT_00ABECD0;
+		Scen->StartX = MapPreviewMinX;
+		Scen->StartY = MapPreviewMinY;
+		Scen->Width = MapPreviewWidth;
+		Scen->Height = MapPreviewHeight;
 	}
 }
 
 // FUNCTION: GAMEMD 0x0058BC20
 void FUN_0058BC20(void)
 {
-	DAT_00ABED0C = 0;
+	StartingPointCount = 0;
 }
 
 DynamicVectorClass<MapRegionClass *> MapRegionClass::MapRegions;
@@ -3275,33 +3275,33 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						DAT_0082B030 = true;
 					}
 					RandomMapGen.SeedData.Get_Settings(window);
-					DAT_00ABED0C = 0;
+					StartingPointCount = 0;
 					int i;
 					for (i = 0; i < FACING_COUNT; i++) {
-						DAT_00ABE304[i] = CELL_NONE;
-						DAT_00ABE328[i] = Point2D(0, 0);
+						StartingPointCells[i] = CELL_NONE;
+						StartingPointPositions[i] = Point2D(0, 0);
 					}
-					DAT_00ABDFD4 = 0;
-					DAT_00ABDFD0 = 0;
-					DAT_00ABEC90 = 0;
-					DAT_00ABECD0 = 0;
+					MapPreviewMinX = 0;
+					MapPreviewMinY = 0;
+					MapPreviewWidth = 0;
+					MapPreviewHeight = 0;
 					if (Scen != NULL) {
-						Scen->NumberStartingPoints = DAT_00ABED0C;
+						Scen->NumberStartingPoints = StartingPointCount;
 						for (i = 0; i < Scen->NumberStartingPoints; i++) {
 							Point2D point;
-							if (i >= 0 && i < DAT_00ABED0C) {
-								point = DAT_00ABE328[i];
+							if (i >= 0 && i < StartingPointCount) {
+								point = StartingPointPositions[i];
 							} else {
 								point.X = 0;
 								point.Y = 0;
 							}
 							Scen->StartingPoints[i] = point;
-							Scen->HouseHomeCells[i] = DAT_00ABE304[i];
+							Scen->HouseHomeCells[i] = StartingPointCells[i];
 						}
-						Scen->StartX = DAT_00ABDFD4;
-						Scen->StartY = DAT_00ABDFD0;
-						Scen->Width = DAT_00ABEC90;
-						Scen->Height = DAT_00ABECD0;
+						Scen->StartX = MapPreviewMinX;
+						Scen->StartY = MapPreviewMinY;
+						Scen->Width = MapPreviewWidth;
+						Scen->Height = MapPreviewHeight;
 					}
 					EnableWindow(GetDlgItem(window, 0x405), false);
 					EnableWindow(GetDlgItem(window, 0x3EA), false);

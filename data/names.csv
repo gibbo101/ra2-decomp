@@ -553,6 +553,13 @@ address,name,symbol,evidence
 0x00421350,AlphaShapeClass::Draw_All,,TibSun AlphaShapeClass::Draw_All; the callee iterates the AlphaShapes vector at 0x0088A0F0 and clips each DrawRect at +0x28 to the rectangle passed by Draw_Shroud.
 0x00ABE890,RMGRandom,,0x005A78D0 Generate_Urban_Pavement passes this Random2Class to both Random calls; TibSun mapgen.cpp Pick_Random_UInt names this generator
 0x00AA10A4,IsometricTileTypeClass::MiscPaveTile,,0x005A78D0 adds this tile base plus 8 to its random pavement choice; TibSun Generate_Urban_Pavement and the MiscPaveTile theater INI binding
+0x00ABDFD0,MapPreviewMinY,?MapPreviewMinY@@3HA,Inferred name. 0x0058B820 takes the minimum projected Y across cells in the local radar. 0x0058BB30 copies it to Scen->StartY.
+0x00ABDFD4,MapPreviewMinX,?MapPreviewMinX@@3HA,Inferred name. 0x0058B820 takes the minimum projected X across cells in the local radar. 0x0058BB30 copies it to Scen->StartX.
+0x00ABE304,StartingPointCells,?StartingPointCells@@3PAVCell@@A,Inferred name. 0x0058B820 stores waypoint cells here. 0x0058BB30 copies them to Scen->HouseHomeCells.
+0x00ABE328,StartingPointPositions,?StartingPointPositions@@3PAVPoint2D@@A,Inferred name. 0x0058B820 scales the waypoint pixel coordinates by 60 and 30. 0x0058BB00 returns the indexed point for Scen->StartingPoints.
+0x00ABEC90,MapPreviewWidth,?MapPreviewWidth@@3HA,Inferred name. 0x0058B820 stores the projected X range of cells in the local radar. 0x0058BB30 copies it to Scen->Width.
+0x00ABECD0,MapPreviewHeight,?MapPreviewHeight@@3HA,Inferred name. 0x0058B820 stores the projected Y range of cells in the local radar. 0x0058BB30 copies it to Scen->Height.
+0x00ABED0C,StartingPointCount,?StartingPointCount@@3HA,Inferred name. 0x0058B820 counts up to eight valid starting waypoints. 0x0058BB30 copies the count to Scen->NumberStartingPoints.
 0x00ABED14,MapRegionClass::TotalCount,,MapRegionClass constructor assigns the current count to ID and increments it; Delete_All_Regions resets it
 0x0089C2DC,MapCellStride,,0x0058C2A0 MapRegionClass::Get_Cell_Data(Cell) and 0x0058C270 MapRegionClass::CellData::Clear_Inviolates use this global as the grid stride
 0x00ABED10,RMGCellData,,0x0058C2A0 and 0x0058C2C0 MapRegionClass::Get_Cell_Data overloads index the CellData array pointer at this address with sizeof(CellData)=80
