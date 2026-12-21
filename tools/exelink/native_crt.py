@@ -2,7 +2,7 @@
 """Order the native runtime tail and its archive retention roots."""
 from collections import defaultdict
 import csv
-from itertools import product
+from itertools import pairwise, product
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
@@ -46,6 +46,19 @@ def subsection_order(layout, *, plain_tail=False, natural=False):
             elif address - len(THUNK) >= base and address - len(THUNK) in jumps:
                 labels[address] = labels[address - len(THUNK)]
     return sections, {name: (addr, labels[addr]) for addr, name in thunks}, labels
+
+
+def group_member_code(sections, labels):
+    """Let LINK keep adjacent byte-aligned sections in archive member order."""
+    ordered = sorted(sections, key=lambda r: int(r["addr"], 16))
+    for previous, row in pairwise(ordered):
+        start, address = int(previous["addr"], 16), int(row["addr"], 16)
+        if (previous["library"] == row["library"]
+                and previous["member_index"] == row["member_index"]
+                and previous["section"] < row["section"]
+                and previous["align"] == row["align"] == 1
+                and start + previous["len"] == address):
+            labels[address] = labels[start]
 
 
 def write_archive(source, destination, edit, *, verify_only=False):
@@ -433,7 +446,7 @@ def archive_code_order(rows, labels, boundary):
 
 def stage(layout, runtime, imports, directory, *, reference=None, writable_layout=None, readonly_layout=None,
           order_bss=False, root_order=None, direct_sdk=False, data_roots=None, plain_tail=False,
-          stock_imports=False, code_refs=None):
+          stock_imports=False, code_refs=None, no_icf=False):
     """Stage verified archive copies and collect data-only roots for address-ordered links."""
     sections, thunks, labels = subsection_order(layout, plain_tail=plain_tail,
                                                 natural=plain_tail and root_order == "natural")
@@ -459,6 +472,9 @@ def stage(layout, runtime, imports, directory, *, reference=None, writable_layou
         archive_code_order(sections, labels, next(iter(alignments)))
         # LINK already aligns the end of the first archive scan.
         alignments = {}
+    elif no_icf:
+        # Sharing a group can change which identical COMDAT survives folding.
+        group_member_code(sections, labels)
     writable = {}
     if writable_layout is not None:
         if read_retail is None:

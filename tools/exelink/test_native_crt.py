@@ -199,6 +199,20 @@ class NativeCrtTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spacing"):
             stage_writable(body, "copy.obj", [block._replace(address=0x1020)], {}, lambda *_: b"abcd")
 
+    def test_diagnostic_code_groups_follow_contiguous_sections_in_one_member(self):
+        from native_crt import group_member_code
+
+        def row(addr, number, member=1, library="a.lib", align=1):
+            return dict(addr=hex(addr), section=number, member_index=member,
+                        library=library, align=align, len=2)
+
+        rows = [row(0, 1), row(2, 3), row(4, 9), row(8, 10), row(10, 11, member=2),
+                row(12, 12, member=2, library="b.lib"), row(14, 13, align=2),
+                row(16, 14), row(18, 1)]
+        labels = {int(r["addr"], 16): i for i, r in enumerate(rows)}
+        group_member_code(rows[::-1], labels)
+        self.assertEqual(list(labels.values()), [0, 0, 0, 3, 4, 5, 6, 7, 8])
+
     def test_plain_tail_archives_program_imports_and_groups_contiguous_late_jumps(self):
         from native_crt import retained_symbols
 

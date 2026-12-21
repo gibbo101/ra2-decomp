@@ -313,6 +313,7 @@ class LinkDiagTests(unittest.TestCase):
                     self.assertEqual('"/INCLUDE:_atl"' in args, opt != "NOREF")
                     self.assertIn('"/INCLUDE:_game"', args)
                     self.assertEqual(crt.call_args.kwargs["order_bss"], commons is not None)
+                    self.assertEqual(crt.call_args.kwargs["no_icf"], opt is None)
                     self.assertEqual(crt.call_args.kwargs["root_order"], order)
                     self.assertEqual('"/INCLUDE:_setlocale"' in args, order is None)
                     staged = [out / "slots.obj"]
