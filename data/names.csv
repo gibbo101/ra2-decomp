@@ -3609,6 +3609,7 @@ address,name,symbol,evidence
 0x00B057A8,CELL_CENTER_COORD,src/serialed.cpp::_CELL_CENTER_COORD,Matched initializer _$E49 in src/serialed.cpp initializes it; 3 references in 1 matched function agree
 0x0083EB58,baudname,src/serialed.cpp::_baudname,In src/serialed.cpp its; 3 references in 2 matched functions agree
 0x007F1198,ONE_RAD,src/session.cpp::_ONE_RAD,Its 8 initial bytes in src/session.cpp equal the exe's here; src/session.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007F11A0,DAT_007F11A0,?DAT_007F11A0@@3QBEB,VC6 emits the 16-byte zero array at +0x10 in session.obj .rdata after ONE_RAD. The 32-byte section matches retail uniquely at 0x007F1190.
 0x00B07768,CELL_CENTER_COORD,src/session.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/session.cpp initializes it; 3 references in 1 matched function agree
 0x007F1300,ONE_RAD,src/ship.cpp::_ONE_RAD,Its 8 initial bytes in src/ship.cpp equal the exe's here; src/ship.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00B07820,CELL_CENTER_COORD,src/ship.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/ship.cpp initializes it; 3 references in 1 matched function agree
