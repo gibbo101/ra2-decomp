@@ -147,6 +147,9 @@ out of history.
   helper and the owner-draw combo box (their 1.001 port of meastes' body) are adapted and the rule that placed TechnoTypeClass's self-clearing member comes;
   their function pairs named 48 functions here and confirmed 71 more, their sidebar Draw_It's shared row-count inline
   made ours natural, and their tree evidenced 16 data bindings.
+- [TungLamC](https://github.com/TungLamC): matched InfantryClass::Tunnel_AI in natural source,
+  retiring its steered match, and bound data definitions across the map generator, houses,
+  techno, queues, owner-draw and more at their CD addresses for the unpinned link.
 
 ## You need your own copy of the game
 
