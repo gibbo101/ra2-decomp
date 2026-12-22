@@ -510,25 +510,28 @@ def stage_retail_inputs(objects, objdir, out, placement):
     import native_bss
     import native_comdats
     import native_fastmath
+    import native_rtti
     from hybrid import Retail
+    from object_batch import materialize
 
     rows = project_rows()
     read_retail = Retail(paths.RETAIL).fill if paths.RETAIL.is_file() else None
     objects = retail_object_order(objdir, objects, rows, placement, read_retail)
-    # Stages that find their objects by source path also accept the copies earlier stages wrote.
-    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail, placement=placement)
-    objects = native_comdats.stage(objects, objdir, out, rows)
-    objects = native_bss.stage(objects, objdir, out, placement)
-    objects = native_fastmath.stage(objects, out, placement, read_retail)
-    return objects
+    # Only the last version of a multiply transformed object goes to LINK.
+    pending = {}
+    objects = place_reconstructed.place(objects, objdir, out, rows, read_retail=read_retail,
+                                        placement=placement, pending=pending)
+    objects = native_comdats.stage(objects, objdir, out, rows, pending=pending)
+    objects = native_bss.stage(objects, objdir, out, placement, pending=pending)
+    objects = native_rtti.stage(objects, out, placement, pending=pending)
+    materialize(objects, pending)
+    return native_fastmath.stage(objects, out, placement, read_retail)
 
 
 def stage_retail_data(objects, objdir, out, placement):
-    """Staged copies that restore retail data contributions after the code order is fixed."""
-    import native_rtti
+    """Place the remaining assembly after the compiler objects are final."""
     import winasm_order
 
-    objects = native_rtti.stage(objects, out, placement)
     rows = project_rows()
     return winasm_order.stage(objects, objdir, out, rows)
 

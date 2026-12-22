@@ -8,6 +8,7 @@ import struct
 import paths
 import prepare
 import rttimap
+from object_batch import read_object, stage_object
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import REL_DIR32, section_alignment
 from hybrid import Retail
@@ -238,7 +239,7 @@ def readonly_order(raw, obj, original, earlier, read_retail, anchors, selected, 
     return order
 
 
-def stage(objects, out, placement=None):
+def stage(objects, out, placement=None, *, pending=None):
     """Order both kinds of RTTI together, keeping LINK's first definitions."""
     if not paths.RETAIL.is_file():
         return objects
@@ -251,7 +252,7 @@ def stage(objects, out, placement=None):
     earlier, readonly_earlier = {}, {}
     staged = []
     for path in objects:
-        raw = path.read_bytes()
+        raw = read_object(path, pending)
         if b"??_R0" in raw:
             obj = CoffObject(raw)
             found = descriptors(raw, obj)
@@ -266,7 +267,6 @@ def stage(objects, out, placement=None):
                 earlier.setdefault(name, section.data)
             if any(groups):
                 path = out / "ordered-rtti" / path.name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(reorder(raw, obj, [g for g in groups if g]))
+                stage_object(path, reorder(raw, obj, [g for g in groups if g]), pending)
         staged.append(path)
     return staged
