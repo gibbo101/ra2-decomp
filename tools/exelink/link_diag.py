@@ -21,8 +21,8 @@ with its original neighbours when those functions share a grouped C++ section.
 functions. Complete retail links with the original SDK need no project /INCLUDE
 under NOREF. Under REF/NOICF they omit project functions and program import jumps
 already reached from ordinary code and data. With --retail-order it also compares the data
-(report key "data_layout", data_layout.py) with the original's addresses that a source-data
-link recorded in --placement (default build/exelink/hybrid/placement.json). With that file,
+(report key "data_layout", data_layout.py) with the original's addresses that a native or
+source-data map records in --placement (default build/exelink/hybrid/placement.json). With that file,
 --retail-order also places data-only objects between their original neighbours when their
 contributions can be verified. It binds verified project vtable slots to the original game's
 pure virtual handler.
@@ -354,14 +354,17 @@ def layout_report(map_path, rows, *, retail_order=False):
 
 
 def data_layout_report(out, objects, linked, placement):
-    """Data layout against a source-data link's placement, or None when it or the original is absent."""
+    """Data layout against a placement map, or None when it or the original is absent."""
     if not placement.is_file() or not paths.RETAIL.is_file():
         return None
     import data_layout
 
     report_file = placement.with_name("link_report.json")
-    thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
-    return data_layout.report(json.loads(placement.read_text()), paths.RETAIL.read_bytes(),
+    inventory = json.loads(placement.read_text())
+    thunks = inventory.get("thunk_names")
+    if thunks is None:
+        thunks = json.loads(report_file.read_text()).get("thunk_names", []) if report_file.is_file() else []
+    return data_layout.report(inventory, paths.RETAIL.read_bytes(),
                               (out / "strict.exe").read_bytes(), (out / "strict.map").read_text(encoding="latin-1"),
                               objects, linked, thunks,
                               archives=[paths.LIBDIR / name for name in TOOL_LIBS])
@@ -398,7 +401,7 @@ def print_data_layout(data):
           f"{imp['dlls_with_equal_function_order']}/{imp['dlls']} DLLs keep their function order")
     print(f"import thunks: {thunks['exact']}/{thunks['known']} at their original address, {thunks['in_order']} in order")
     print("unmeasured: " + ", ".join(f"{k} {v}" for k, v in data["project_data_without_original_address"].items())
-          + " project data symbols with no original address; original bytes no source places: "
+          + " project data symbols with no original address; bytes outside the placement map: "
           + ", ".join(f"{k} {v}" for k, v in data["original_bytes_without_source"].items()))
     for name, gaps in data["file_backed_gaps"].items():
         print(f"  {name} uncovered file-backed bytes: {gaps['bytes']} ({gaps['nonzero']} nonzero)")
@@ -693,7 +696,7 @@ def main(argv=None):
     ap.add_argument("--opt", action="append", metavar="ARG",
                     help="replace the /OPT switches with /OPT:ARG (repeatable: REF, NOREF, ICF, NOICF)")
     ap.add_argument("--placement", type=Path, default=paths.WORK / "hybrid/placement.json",
-                    help="with --retail-order: a source-data link's placement.json, the original's data addresses")
+                    help="with --retail-order: placement.json from native_placement.py or a source-data link")
     ap.add_argument("--artwork-from", type=Path, help="with --strict: link native Win32 resources using artwork from this game executable")
     ap.add_argument("--retail-debug", action="store_true",
                     help="with --strict: link /DEBUG /PDB:NONE, giving the original's debug directory")

@@ -80,11 +80,12 @@ the objects:
   retail CD's SHA-256.
 - **Native CD link.** VC6's own LINK, with no `/ORDER` file and the stock runtime
   libraries, places all 19,353 functions and every known data symbol at its retail address
-  and reproduces all 4,813,072 bytes of the CD file. It still leans on tool passes: a
-  pinned link first for the data addresses, object order from the module map, passes that
-  edit compiled objects (COMDAT and RTTI section order, `.bss` offsets, assembly alignment,
-  reconstructed routines merged into their C++ objects), resources and imports in CD order,
-  the DirectX 6.1 GUID library, and the CD's link metadata put back afterwards.
+  and reproduces all 4,813,072 bytes of the CD file. The CD check compiles one set of
+  objects and runs LINK once. It derives data addresses from those objects and the original
+  executable. Tools still arrange objects in module order, edit COMDAT and RTTI section order,
+  `.bss` offsets and assembly alignment, merge reconstructed routines into their C++ objects,
+  and restore the CD's link metadata. The check also needs the DirectX 6.1 GUID library
+  and the original resource and import order.
 - **Unpinned link.** A plain VC6 link of all 489 objects, at addresses LINK chooses,
   resolves every symbol with none duplicated. Under Proton Experimental it has played two
   full four-player skirmishes against the AI to the score screen, as the original game does.

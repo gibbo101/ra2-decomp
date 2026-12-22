@@ -419,10 +419,26 @@ def crt_pieces(owner, parsed, code_bases, external, retail, regions):
                 yield piece
 
 
-def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None, rejected_extents=(), search_guids=False):
+def member_references(parsed, bases, lengths, image):
+    """Read relocation targets directly from the identified CRT code spans."""
+    data, sections, symbols, _ = parsed
+    observed = defaultdict(set)
+    for number, address in bases.items():
+        if number not in sections or lengths[number] > sections[number]["raw_size"]:
+            raise ValueError("invalid CRT code span")
+        for idx, target, _ in pindata.span_targets(data, sections, symbols, number, 0, lengths[number],
+                                                    address, *image):
+            if pindata.IMAGE_LO <= target < pindata.IMAGE_HI:
+                observed[idx].add(target)
+    return observed
+
+
+def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None,
+               rejected_extents=(), search_guids=False, tail_image=None):
     """Archive data with addresses established by code references or symbol bindings.
 
-    Tail pins are indexed by the symbol indices of the actual member copies used by taillink.
+    The native map reads targets from tail_image (PE bytes and sections). The pinned link
+    supplies the corresponding pins and sites from its prepared member copies.
     Only external names cross object boundaries. For a section all anchored symbols must agree
     on its base. A local relocation can then resolve by its offset in another pinned section.
     This also finds data-only archive members, such as UUID.LIB's individual interface IDs.
@@ -430,8 +446,12 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
     pins = {path.name: table for path, table in tail_pins.items()}
     sites = {path.name: table for path, table in (tail_sites or {}).items()}
     code = defaultdict(dict)
+    lengths = defaultdict(dict)
     for s in layout["sections"]:
-        code[s["library"], s["member_index"], s["member"]][s["section"]] = int(s["addr"], 16)
+        key = s["library"], s["member_index"], s["member"]
+        code[key][s["section"]] = int(s["addr"], 16)
+        if tail_image is not None:
+            lengths[key][s["section"]] = s["len"]
     external = defaultdict(set)
     members = []
     crt_members = []
@@ -442,8 +462,12 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             parsed = parse_coff_bytes(raw)
             _, sections, symbols, _ = parsed
             code_bases = code.get((lib, index, name), {})
-            copy = f"{Path(lib).stem.lower()}_{index:04d}.obj"
-            local = member_pins(parsed, pins.get(copy, {}), sites.get(copy, {})) if code_bases else {}
+            local = {}
+            if code_bases and tail_image is not None:
+                local = member_references(parsed, code_bases, lengths[lib, index, name], tail_image)
+            elif code_bases:
+                copy = f"{Path(lib).stem.lower()}_{index:04d}.obj"
+                local = member_pins(parsed, pins.get(copy, {}), sites.get(copy, {}))
             for idx, addresses in local.items():
                 s = symbols[idx]
                 if s["storage_class"] == coffgen.CLASS_EXTERNAL:

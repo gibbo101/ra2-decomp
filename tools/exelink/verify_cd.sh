@@ -26,7 +26,6 @@ for path, expected in inputs.items():
 PY
 
 source tools/wineenv.sh
-uv run --frozen tools/exelink/build.py --jobs "${JOBS:-6}"
 uv run --frozen tools/exelink/build.py --jobs "${JOBS:-6}" --retail-text
 grouped=(build/exelink/obj_grouped_*)
 if [[ ${#grouped[@]} != 1 || ! -s "${grouped[0]}/objects.json" ]]; then
@@ -35,10 +34,9 @@ if [[ ${#grouped[@]} != 1 || ! -s "${grouped[0]}/objects.json" ]]; then
 fi
 uv run --frozen tools/exelink/prepare.py --objdir "${grouped[0]}"
 
-# The native ordering passes use the placement map from the ordinary objects.
-uv run --frozen tools/exelink/link.py --objdir build/exelink/obj --hybrid \
-    --source-data --search-literals --source-resources --out build/exelink/hybrid
-placement=build/exelink/hybrid/placement.json
+# Derive the ordering evidence from the same objects that LINK will consume.
+placement=build/exelink/native-placement/placement.json
+uv run --frozen tools/exelink/native_placement.py --objdir "${grouped[0]}" --out "$placement"
 test -s "$placement"
 out=build/exelink/cd
 uv run --frozen tools/exelink/link_diag.py --strict --retail-link --opt NOREF \
