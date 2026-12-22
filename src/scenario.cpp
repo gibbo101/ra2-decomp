@@ -850,7 +850,7 @@ bool Read_Scenario(char const * fname)
 	}
 
 	for (int house = Houses.Count() - 1; house >= 0; house--) {
-		Houses[house]->FUN_0050D610();
+		Houses[house]->Record_Starting_Forces();
 	}
 
 	return(true);

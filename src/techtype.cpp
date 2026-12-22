@@ -516,8 +516,8 @@ int TechnoTypeClass::Time_To_Build(void) const
 int TechnoTypeClass::Cost_Of(HouseClass * house) const
 {
 	if (house != NULL) {
-		float a = house->FUN_0050BDF0(this);
-		float b = house->FUN_0050BEB0(this);
+		float a = house->Cost_Multiplier(this);
+		float b = house->Factory_Plant_Cost_Multiplier(this);
 		return(Raw_Cost() * b * a);
 	}
 	return(Raw_Cost());
@@ -531,8 +531,8 @@ int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
 		refund = 1.0f;
 	}
 	if (house != NULL) {
-		float a = house->FUN_0050BDF0(this);
-		float b = house->FUN_0050BEB0(this);
+		float a = house->Cost_Multiplier(this);
+		float b = house->Factory_Plant_Cost_Multiplier(this);
 		if (Soylent != 0) {
 			return(Soylent * a);
 		}

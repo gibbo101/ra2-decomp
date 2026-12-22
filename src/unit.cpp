@@ -1460,7 +1460,7 @@ bool UnitClass::Try_To_Deploy(void)
 							House->IsStarted = true;
 							House->IsAITriggersOn = true;
 							House->IsBaseBuilding = true;
-							House->FUN_0050C920();
+							House->Recall_Units_To_Base();
 						}
 
 						building->Strength = HealthRatio * building->Class->MaxStrength;
@@ -1601,7 +1601,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 	if (why == PCP_END) {
 		TechnoClass * whom = FUN_0065AD30(0);
 
-		if (Class->PoweredUnit && !House->GainedPoweredCenter(Class) && Get_Cell_Ptr()->Cell_Building() == NULL) {
+		if (Class->PoweredUnit && !House->Has_Powered_Center(Class) && Get_Cell_Ptr()->Cell_Building() == NULL) {
 			Deactivate();
 		}
 

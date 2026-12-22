@@ -74,7 +74,7 @@ bool BaseNodeClass::operator > (BaseNodeClass const &)
 }
 
 // FUNCTION: GAMEMD 0x0042E6D0
-void BaseNodeClass::FUN_0042E6D0(Cell offset)
+void BaseNodeClass::Shift_Cell(Cell offset)
 {
 	CellID.X += offset.X;
 	CellID.Y += offset.Y;
@@ -232,7 +232,7 @@ int BaseClass::Next_Buildable_Index(StructType type)
 				if (Session.Type == GAME_NORMAL || !Nodes[i].Placed) {
 					return(i);
 				}
-				if (House->FUN_0050CAD0(&Nodes[i])) {
+				if (House->Can_Rebuild_Node(&Nodes[i])) {
 					Nodes[i].CellID = CELL_NONE;
 					return(i);
 				}

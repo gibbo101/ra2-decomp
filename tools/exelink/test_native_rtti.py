@@ -132,24 +132,21 @@ class NativeRTTITests(unittest.TestCase):
         retail[45] = 1
         self.assertEqual(verified_order(*args, compiled_ends=ends), [])
 
-    def test_string_tail_must_absorb_the_descriptor_length_difference(self):
-        from native_rtti import verified_string_tail
-
+    def test_a_string_after_the_run_keeps_its_place_whatever_record_was_last(self):
+        start = 0x800000
+        names = {"??_R0?AVX@@@8": b".?AVX@@\0", "??_R0?AVExample@@@8": b".?AVExample@@\0"}
         writer = ObjectWriter()
+        for name in reversed(list(names)):
+            writer.sections.append((".data", 0xC0400040, bytes(8) + names[name], [name], True,
+                                    [(0, "??_7type_info@@6B@", REL_DIR32)]))
         writer.sections.append((".data", 0xC0300040, b"one\0", [], False))
-        writer.sections.append((".data", 0xC0300040, b"next", [], False))
         raw = writer.build()
-        sections = CoffObject(raw).sections
-        image = bytearray(b"\0one\0next")
-
-        def check(compiled):
-            return verified_string_tail(raw, sections, compiled, 0x1003, 0x1008,
-                                        lambda va, n: image[va - 0x1003:va - 0x1003 + n])
-
-        self.assertTrue(check(0x1002))
-        self.assertFalse(check(0x1000))
-        image[2] ^= 1
-        self.assertFalse(check(0x1002))
+        obj = CoffObject(raw)
+        pointer = bytes.fromhex("34128000")
+        retail = b"".join(pointer + bytes(4) + value for value in names.values())
+        addresses = {"??_7type_info@@6B@": 0x801234, "??_R0?AVX@@@8": start, "??_R0?AVExample@@@8": start + 16}
+        read = lambda address, size: retail[address - start:address - start + size]
+        self.assertEqual(list(writable_orders(raw, obj, descriptors(raw, obj), {}, addresses, read)), [[2, 1]])
 
     def test_only_audited_input_extents_allow_moving_the_following_contribution(self):
         start = 0x800000

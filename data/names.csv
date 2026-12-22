@@ -8156,3 +8156,42 @@ address,name,symbol,evidence
 0x00AC48C8,EditCaretHidden,?EditCaretHidden@@3HA,Inferred name. NewEditHandler copies the caret's blink state here and Draw_Edit_Text leaves the caret out while it is set.
 0x00AC48D0,OwnerComboHandle,?OwnerComboHandle@@3PAUHWND__@@A,Name from TibSun ownrdraw.cpp: the combo box that owns the open drop-down window.
 0x00AC48D8,ODLastTooltipTime,?ODLastTooltipTime@@3HA,Name from TibSun ownrdraw.cpp: Start_Tooltip stores time(NULL) here.
+0x004FAF00,Defend_Against_Super,?Defend_Against_Super@HouseClass@@QAEXPAVSuperClass@@PBVCell@@@Z,Inferred name. Called for every house when a super weapon fires. A computer house may mark its base for Fire_ForceShield when the weapon has AIDefendAgainst.
+0x005005B0,Set_Production_Pending,?Set_Production_Pending@HouseClass@@QAEXW4RTTIType@@_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Marks that a kind of production has been asked for.
+0x00500660,Clear_Production_Pending,?Clear_Production_Pending@HouseClass@@QAEXW4RTTIType@@_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Clears the mark Set_Production_Pending makes.
+0x00500700,Is_Production_Pending,?Is_Production_Pending@HouseClass@@QBEEW4RTTIType@@_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the mark Set_Production_Pending makes.
+0x005007A0,Assign_Production_Pending,?Assign_Production_Pending@HouseClass@@QAEXW4RTTIType@@_NH1@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores the mark for one kind of production.
+0x005048A0,Plan_Naval_Yard_Path,?Plan_Naval_Yard_Path@HouseClass@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Finds the computer a place by the water for its naval yard, or drops the yard from the base."
+0x00509EC0,Fire_ForceShield,?Fire_ForceShield@HouseClass@@QAEXPAVSuperClass@@@Z,"Inferred name. The computer's use of the Force Shield, called for SUPER_FORCE_SHIELD beside Fire_ParaDrop."
+0x0050BDF0,Cost_Multiplier,?Cost_Multiplier@HouseClass@@QBEMPBVTechnoTypeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cost multiplier of the house's country for a type.
+0x0050BEB0,Factory_Plant_Cost_Multiplier,?Factory_Plant_Cost_Multiplier@HouseClass@@QBEMPBVTechnoTypeClass@@@Z,"Inferred name. The cost multiplier the house's factory plants give a type, which CalculateCostMultipliers works out."
+0x0050C0A0,Buildtime_Multiplier,?Buildtime_Multiplier@HouseClass@@QBENPBVTechnoTypeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The build time multiplier of the house's country for a type.
+0x0050C210,Begin_Construction_At_Yard,?Begin_Construction_At_Yard@HouseClass@@QAEXXZ,"Inferred name. Starts the computer's base at its construction yard, for the base building trigger action."
+0x0050C920,Recall_Units_To_Base,?Recall_Units_To_Base@HouseClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sends the house's units to its base when the construction yard deploys.
+0x0050CAD0,Can_Rebuild_Node,?Can_Rebuild_Node@HouseClass@@QAE_NPAVBaseNodeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when the computer may replace the building of a base node.
+0x0050D250,Shift_Base_Nodes,?Shift_Base_Nodes@HouseClass@@QAEXVCell@@@Z,Inferred name. Moves every base node by an offset when the map is resized.
+0x0050D560,Add_Starting_Force,?Add_Starting_Force@HouseClass@@QAEXPBVTechnoTypeClass@@VCell@@@Z,"Inferred name. Adds one entry to StartingUnits, which RespawnStartingForces creates again."
+0x0050D5D0,Clear_Starting_Forces,?Clear_Starting_Forces@HouseClass@@QAEXXZ,Inferred name. Empties StartingUnits.
+0x0050D610,Record_Starting_Forces,?Record_Starting_Forces@HouseClass@@QAEXXZ,Inferred name. Adds every object the house has at the start of a game to StartingUnits.
+0x0050D6D0,Teleport_Units,?Teleport_Units@HouseClass@@QAEXVCell@@@Z,"Inferred name. Warps the house's vehicles and infantry to around a cell, for the teleport house trigger action."
+0x0050D9C0,Has_Infantry_Self_Heal,?Has_Infantry_Self_Heal@HouseClass@@QBE_NXZ,Inferred name. True when InfantrySelfHeal is above zero.
+0x0050D9D0,Has_Unit_Self_Heal,?Has_Unit_Self_Heal@HouseClass@@QBE_NXZ,Inferred name. True when UnitsSelfHeal is above zero.
+0x0050DA00,Set_Preferred_Target_Cell,?Set_Preferred_Target_Cell@HouseClass@@QAEXVCell@@@Z,Inferred name. Sets PreferredTargetCell for a trigger action.
+0x0050DA10,Clear_Preferred_Target_Cell,?Clear_Preferred_Target_Cell@HouseClass@@QAEXXZ,Inferred name. Clears PreferredTargetCell for a trigger action.
+0x0050DA20,Set_Preferred_Defensive_Cell,?Set_Preferred_Defensive_Cell@HouseClass@@QAEXVCell@@@Z,Inferred name. Sets PreferredDefensiveCell and the frame it was set.
+0x0050DA40,Set_Preferred_Defensive_Cell2,?Set_Preferred_Defensive_Cell2@HouseClass@@QAEXVCell@@@Z,Inferred name. Sets PreferredDefensiveCell2.
+0x0050DA50,Clear_Preferred_Defensive_Cells,?Clear_Preferred_Defensive_Cells@HouseClass@@QAEXXZ,Inferred name. Clears both preferred defensive cells.
+0x0050DA80,Get_Edge,?Get_Edge@HouseClass@@QBE?AW4SourceType@@XZ,"Inferred name. The map edge the house is nearest to, north when it has none."
+0x0050DAA0,Get_Control_Edge,?Get_Control_Edge@HouseClass@@QBE?AW4SourceType@@XZ,"Inferred name. The map edge the scenario gives the house, north when it has none."
+0x0050DAC0,Get_Opposite_Edge,?Get_Opposite_Edge@HouseClass@@QBE?AW4SourceType@@XZ,Inferred name. The map edge across from the house's own.
+0x0050DB00,Update_Edge,?Update_Edge@HouseClass@@QAE?AW4SourceType@@PAVBuildingClass@@@Z,Inferred name. Sets Edge to the map edge nearest to the house's construction yard.
+0x0050DFE0,Set_Base_Center,?Set_Base_Center@HouseClass@@QAEXVCell@@@Z,Inferred name. Sets BaseCenter for a trigger action.
+0x0050DFF0,Clear_Base_Center,?Clear_Base_Center@HouseClass@@QAEXXZ,Inferred name. Clears BaseCenter for a trigger action.
+0x0050E010,GainedPoweredCenter,?GainedPoweredCenter@HouseClass@@QAEXPAVUnitTypeClass@@@Z,"YRpp's name, which it gives the address 0x0050E1B0. This function counts a new control center and reactivates the units it powers, the reverse of LostPoweredCenter."
+0x0050E1C0,Deactivate_Powered_Units,?Deactivate_Powered_Units@HouseClass@@QAEXPAVUnitTypeClass@@@Z,Inferred name. Shuts down every unit of a type and says EVA_RobotTanksOffline.
+0x0050E280,Reactivate_Powered_Units,?Reactivate_Powered_Units@HouseClass@@QAEXPAVUnitTypeClass@@@Z,Inferred name. Restarts every unit of a type and says EVA_RobotTanksBackOnline.
+0x00824410,ThumbWasActive,?ThumbWasActive@@3_NA,Inferred name. MPlayer_Defeated keeps Map.ThumbActive here and opens the thumb again when it is set.
+0x00A8F040,LowPowerAnnounced,?LowPowerAnnounced@@3HA,Inferred name. Set once HouseClass::AI has said EVA_LowPower and cleared when power is back.
+0x0042E6D0,Shift_Cell,?Shift_Cell@BaseNodeClass@@QAEXVCell@@@Z,Inferred name. Moves a base node by an offset.
+0x0050E1B0,Has_Powered_Center,?Has_Powered_Center@HouseClass@@QAE_NPBVTechnoTypeClass@@@Z,"Inferred name. True when the house has a control center for its powered units. YRpp calls this address GainedPoweredCenter, which describes 0x0050E010."
+0x0050E430,Set_Components,?Set_Components@RGBClass@@QAEXEEE@Z,Inferred name. Sets the three color components. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Set.

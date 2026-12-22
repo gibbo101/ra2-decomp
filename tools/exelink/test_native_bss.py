@@ -586,7 +586,7 @@ class NativeBSSTests(unittest.TestCase):
 
         positions = (0, 2, 4, 5, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19)
         names = {i: name for i, (name, _) in zip(positions, GEOMETRY_SLOTS)}
-        names[21] = "?DAT_00A8F040@@3HA"
+        names[21] = "?LowPowerAnnounced@@3HA"
         fields = [(names.get(i, f"_item{i}"), offset) for i, offset in enumerate(offsets)]
         raw = self.dialog_object(fields, 240)
         with TemporaryDirectory() as tmp:

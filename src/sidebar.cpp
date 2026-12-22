@@ -2462,7 +2462,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						Strip->Buildables[index].BuildableType,
 						Strip->Buildables[index].BuildableID);
 					bool naval = type && type->Naval;
-					PlayerPtr->FUN_005005B0(kind, choice->Naval, arg);
+					PlayerPtr->Set_Production_Pending(kind, choice->Naval, arg);
 					OutList.Add(EventClass(
 						PlayerPtr->HeapID, EventClass::PRODUCE,
 						Strip->Buildables[index].BuildableType,
@@ -2510,13 +2510,13 @@ int SidebarClass::StripClass::SelectClass::Action(
 
 				if (produce) {
 					unsigned char queued =
-						PlayerPtr->FUN_00500700(kind, choice->Naval, arg);
+						PlayerPtr->Is_Production_Pending(kind, choice->Naval, arg);
 					bool started = false;
 					if (!limited) {
 						VocClass::PlayGlobal(
 							Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
 						if (factory == 0 && !queued) {
-							PlayerPtr->FUN_005005B0(kind, choice->Naval, arg);
+							PlayerPtr->Set_Production_Pending(kind, choice->Naval, arg);
 							started = true;
 						}
 						OutList.Add(EventClass(

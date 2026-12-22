@@ -33,28 +33,8 @@ def descriptors(raw, obj):
     return result
 
 
-def verified_string_tail(raw, sections, compiled, retail, boundary, read_retail):
-    """Verify an unchanged string run absorbs the difference in its final alignment."""
-    for section in sections:
-        if section.name != ".data" or not section.data:
-            continue
-        alignment = section_alignment(raw, section.number)
-        next_retail = (retail + alignment - 1) & ~(alignment - 1)
-        next_compiled = (compiled + alignment - 1) & ~(alignment - 1)
-        if read_retail(retail, next_retail - retail) != bytes(next_retail - retail):
-            return False
-        if next_retail >= boundary:
-            return next_retail == next_compiled == boundary
-        size = len(section.data)
-        if section.relocs or next_retail + size > boundary or section.data != read_retail(next_retail, size):
-            return False
-        compiled = next_compiled + size
-        retail = next_retail + size
-    return False
-
-
 def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
-                   trailing_strings=None, compiled_ends=()):
+                   compiled_ends=()):
     """Require the full retail extent and no intervening selected data contribution."""
     position = start
     order = []
@@ -91,9 +71,6 @@ def verified_order(raw, obj, original, earlier, start, end, read_retail, *,
         alignment = section_alignment(raw, section.number)
         cursor = ((cursor + alignment - 1) & ~(alignment - 1)) + len(section.data)
     if cursor == end or cursor in compiled_ends:
-        return numbers
-    if trailing_strings is not None and verified_string_tail(
-            raw, obj.sections[max(numbers):], cursor, end, trailing_strings, read_retail):
         return numbers
     return []
 
@@ -140,22 +117,8 @@ def writable_orders(raw, obj, found, earlier, addresses, read):
         if extent is None:
             continue
         end, compiled = extent
-        following = data[data.index(sections[-1]) + 1:]
-        ends, boundary = (), None
-        if not following or following[0].number in names:
-            ends = (compiled,)
-        else:
-            # If the next string cannot absorb the tail, check through
-            # the strings to the next retained type descriptor.
-            align = section_alignment(raw, following[0].number)
-            first = (end + align - 1) & -align
-            if first == ((compiled + align - 1) & -align):
-                boundary = first
-            else:
-                boundary = next((addresses.get(names[s.number]) for s in following
-                                 if s.number in names), None)
         if verified_order(raw, obj, found, earlier, start, end, read,
-                          compiled_ends=ends, trailing_strings=boundary) == order:
+                          compiled_ends=(compiled,)) == order:
             yield order
 
 

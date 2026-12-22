@@ -663,7 +663,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 	if (dist <= 0x300) {
 		QueueMission(MISSION_SPYPLANE_OVERFLY, false);
 		IsLockedStraight = true;
-		int edge = House->FUN_0050DAC0();
+		int edge = House->Get_Opposite_Edge();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -684,7 +684,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_OVERFLY(void)
 	}
 
 	if (NavCom == NULL) {
-		int edge = House->FUN_0050DAC0();
+		int edge = House->Get_Opposite_Edge();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -745,7 +745,7 @@ int AircraftClass::Do_MISSION_RETREAT(void)
 {
 	if (NavCom == NULL) {
 		int edge = House->Control.Edge;
-		if (edge < 0 || edge > 3) edge = House->FUN_0050DA80();
+		if (edge < 0 || edge > 3) edge = House->Get_Edge();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -1940,7 +1940,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 			{
 				IsLockedStraight = false;
-				int edge = House->FUN_0050DA80();
+				int edge = House->Get_Edge();
 				Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 				Assign_Destination(&Map[cell], true);
 			}

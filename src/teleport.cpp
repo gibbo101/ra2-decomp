@@ -221,7 +221,7 @@ void TeleportLocomotionClass::Check_Landing(Coord to)
 	if (LinkedTo->Techno_Type_Class()->Speed == SPEED_HOVER) {
 		powered = true;
 		if (LinkedTo->Techno_Type_Class()->PoweredUnit) {
-			if (!LinkedTo->House->GainedPoweredCenter(LinkedTo->Techno_Type_Class())) {
+			if (!LinkedTo->House->Has_Powered_Center(LinkedTo->Techno_Type_Class())) {
 				powered = false;
 			}
 		}

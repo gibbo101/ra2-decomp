@@ -3826,7 +3826,7 @@ bool BuildingClass::FUN_00448070(bool demote)
 	IsLeader = true;
 done:
 	if (Class->ToBuild == RTTI_BUILDINGTYPE) {
-		House->FUN_0050DB00(this);
+		House->Update_Edge(this);
 	}
 	return(IsLeader != was);
 }
@@ -3853,7 +3853,7 @@ bool BuildingClass::Toggle_Primary(void)
 			VoxClass::Play("EVA_PrimaryBuildingSelected", -1, -1);
 		}
 		if (Class->ToBuild == RTTI_BUILDINGTYPE) {
-			House->FUN_0050DB00(this);
+			House->Update_Edge(this);
 		}
 	}
 	Mark(MARK_CHANGE);
@@ -7826,7 +7826,7 @@ void BuildingClass::FUN_004549B0(void)
 	if (IsPowerOnline()) {
 		if (Class->PowersUnit != NULL && !RegisteredAsPoweredUnitSource) {
 			RegisteredAsPoweredUnitSource = true;
-			House->FUN_0050E010(Class->PowersUnit);
+			House->GainedPoweredCenter(Class->PowersUnit);
 		}
 
 		if (Class->IsCloakGenerator && CloakGeneratorState <= 0 && CurrentCloakRadius != Class->CloakRadiusInCells) {

@@ -835,7 +835,7 @@ TechnoClass::~TechnoClass(void)
 int TechnoClass::Time_To_Build(void) const
 {
 	int val = Class_Of()->Time_To_Build();
-	val = val * House->FUN_0050C0A0(Techno_Type_Class());
+	val = val * House->Buildtime_Multiplier(Techno_Type_Class());
 	val = val * Techno_Type_Class()->BuildTimeMultiplier;
 
 	float power = House->Power_Fraction();
@@ -2588,7 +2588,7 @@ void TechnoClass::AI(void)
 		skip_self_heal = true;
 	}
 	if (RTTI == RTTI_UNIT && !Techno_Type_Class()->Organic && !skip_self_heal) {
-		if (Frame % Rule->SelfHealUnitFrames == 0 && House->FUN_0050D9D0()) {
+		if (Frame % Rule->SelfHealUnitFrames == 0 && House->Has_Unit_Self_Heal()) {
 			Strength += (House->GetUnitSelfHealStep() < Techno_Type_Class()->MaxStrength - Strength
 							 ? House->GetUnitSelfHealStep()
 							 : Techno_Type_Class()->MaxStrength - Strength);
@@ -2598,7 +2598,7 @@ void TechnoClass::AI(void)
 			}
 		}
 	} else if ((RTTI == RTTI_INFANTRY || (RTTI == RTTI_UNIT && Techno_Type_Class()->Organic)) && !skip_self_heal &&
-			   Frame % Rule->SelfHealInfantryFrames == 0 && House->FUN_0050D9C0()) {
+			   Frame % Rule->SelfHealInfantryFrames == 0 && House->Has_Infantry_Self_Heal()) {
 		Strength += (House->GetInfSelfHealStep() < Techno_Type_Class()->MaxStrength - Strength
 						 ? House->GetInfSelfHealStep()
 						 : Techno_Type_Class()->MaxStrength - Strength);
@@ -7626,14 +7626,14 @@ void TechnoClass::Draw_Pips(Point2D const &point, Point2D const &center, Rect co
 	int healframe = 13;
 	Point2D heal_offset(0, 0);
 	if (Fetch_RTTI() == RTTI_INFANTRY || (Fetch_RTTI() == RTTI_UNIT && Techno_Type_Class()->Organic)) {
-		if (House->FUN_0050D9C0()) {
+		if (House->Has_Infantry_Self_Heal()) {
 			selfheal = true;
 			if (Frame % Rule->SelfHealInfantryFrames <= 5 && Strength < Techno_Type_Class()->MaxStrength) flash = true;
 			healframe = 13;
 		}
 	}
 	if (Fetch_RTTI() == RTTI_UNIT && !Techno_Type_Class()->Organic) {
-		if (House->FUN_0050D9D0()) {
+		if (House->Has_Unit_Self_Heal()) {
 			selfheal = true;
 			if (Frame % Rule->SelfHealUnitFrames <= 5 && Strength < Techno_Type_Class()->MaxStrength) flash = true;
 			healframe = 20;

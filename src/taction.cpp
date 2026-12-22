@@ -928,7 +928,7 @@ bool TActionClass::TAction_BASE_BUILDING(HouseClass * house, ObjectClass * , Tri
 			house->Base.PlacementCenter = base_cell;
 		}
 		if (house->Base.Nodes.Count() == 0) {
-			house->FUN_0050C210();
+			house->Begin_Construction_At_Yard();
 		}
 	} else {
 		house->IsBaseBuilding = false;
@@ -1188,7 +1188,7 @@ bool TActionClass::TAction_STOP_SOUND_AT(HouseClass * , ObjectClass * , TriggerC
 bool TActionClass::TAction_TELEPORT_HOUSE(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
 	Cell cell = Scen->Get_Waypoint_Cell(EffectLocation);
-	house->FUN_0050D6D0(cell);
+	house->Teleport_Units(cell);
 	return(true);
 }
 
@@ -2406,7 +2406,7 @@ bool TActionClass::TAction_SetPreferredTargetCell(HouseClass * house, ObjectClas
 	if (cell == CELL_NONE) {
 		return(false);
 	}
-	house->FUN_0050DA00(cell);
+	house->Set_Preferred_Target_Cell(cell);
 	return(true);
 }
 
@@ -2416,7 +2416,7 @@ bool TActionClass::TAction_ResetTargetCell(HouseClass * house, ObjectClass * , T
 	if (house == NULL) {
 		return(false);
 	}
-	house->FUN_0050DA10();
+	house->Clear_Preferred_Target_Cell();
 	return(true);
 }
 
@@ -2430,7 +2430,7 @@ bool TActionClass::TAction_SetDefenseCell(HouseClass * house, ObjectClass * , Tr
 	if (cell == CELL_NONE) {
 		return(false);
 	}
-	house->FUN_0050DA20(cell);
+	house->Set_Preferred_Defensive_Cell(cell);
 	return(true);
 }
 
@@ -2440,7 +2440,7 @@ bool TActionClass::TAction_ResetDefenseCell(HouseClass * house, ObjectClass * , 
 	if (house == NULL) {
 		return(false);
 	}
-	house->FUN_0050DA50();
+	house->Clear_Preferred_Defensive_Cells();
 	return(true);
 }
 
@@ -2454,7 +2454,7 @@ bool TActionClass::TAction_SetBaseCenter(HouseClass * house, ObjectClass * , Tri
 	if (cell == CELL_NONE) {
 		return(false);
 	}
-	house->FUN_0050DFE0(cell);
+	house->Set_Base_Center(cell);
 	return(true);
 }
 
@@ -2464,7 +2464,7 @@ bool TActionClass::TAction_ResetBaseCenter(HouseClass * house, ObjectClass * , T
 	if (house == NULL) {
 		return(false);
 	}
-	house->FUN_0050DFF0();
+	house->Clear_Base_Center();
 	return(true);
 }
 

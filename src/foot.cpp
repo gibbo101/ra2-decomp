@@ -2423,11 +2423,11 @@ int FootClass::Do_MISSION_RETREAT(void)
 				Cell cell(0,0);
 
 				if (Team != NULL && Team->Class->Get_Origin() != CELL_NONE) {
-					cell = Map.Calculated_Cell(House->FUN_0050DAA0(), Team->Class->Get_Origin(), Center_Coord().As_Cell(), TClass->Speed);
+					cell = Map.Calculated_Cell(House->Get_Control_Edge(), Team->Class->Get_Origin(), Center_Coord().As_Cell(), TClass->Speed);
 				}
 
 				if (cell == CELL_NONE) {
-					cell = Map.Calculated_Cell(House->FUN_0050DAA0(), CELL_NONE, Center_Coord().As_Cell(), TClass->Speed);
+					cell = Map.Calculated_Cell(House->Get_Control_Edge(), CELL_NONE, Center_Coord().As_Cell(), TClass->Speed);
 				}
 
 				Assign_Destination(&Map[cell]);

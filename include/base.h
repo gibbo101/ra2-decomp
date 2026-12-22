@@ -29,7 +29,7 @@ class BaseNodeClass
 		bool operator == (BaseNodeClass const & node);
 		bool operator != (BaseNodeClass const & node);
 		bool operator > (BaseNodeClass const & node);
-		void FUN_0042E6D0(Cell offset);
+		void Shift_Cell(Cell offset);
 
 		StructType Type;
 

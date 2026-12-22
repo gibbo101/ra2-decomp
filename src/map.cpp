@@ -558,7 +558,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 		}
 
 		for (i = Houses.Count() - 1; i >= 0; i--) {
-			Houses[i]->FUN_0050D250(offset);
+			Houses[i]->Shift_Base_Nodes(offset);
 		}
 
 		for (i = 0; i < Anims.Count(); i++) {
