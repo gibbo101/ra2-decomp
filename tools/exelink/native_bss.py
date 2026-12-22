@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 import json
 import struct
 
+from object_batch import read_object, stage_object
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL,
                      read_symbols, section_alignment)
@@ -377,28 +378,25 @@ def checked_reorder(raw, bindings, extent, reserved, *, keep_size=False, compile
 # The level height, Keyboard and Logic start eight bytes apart in both games
 # (YR 87F768/70/78 and RA2 832460/68/70). The latter excludes 16 alignment.
 KEYBOARD = "?Keyboard@@3PAUKeyboardClass@@A"
-KEYBOARD_SPAN = ("_keyboar.obj", "_rtti.obj", "_rules.obj", "_warhead.obj", "_weapon.obj")
+KEYBOARD_SPAN = ("_isotile.obj", "_keyboar.obj", "_logic.obj", "_rtti.obj",
+                 "_rules.obj", "_warhead.obj", "_weapon.obj")
 
 
-def align_keyboard(raw):
+def valid_keyboard(raw):
     """Accept only the single uninitialised Keyboard pointer, possibly already aligned."""
-    from coffgen import set_alignment
-
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     if len(sections) != 1:
-        return None
+        return False
     section, = sections
     labels = [(normal_name(s.name), s.value, s.storage, s.type) for s in obj.symbols
               if s.section == section.number and s.name != ".bss"]
-    if (labels != [(KEYBOARD, 0, STORAGE_EXTERNAL, 0)] or len(section.data) != 4
-            or section.flags not in (0xC0300080, 0xC0400080) or section.relocs
-            or struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0]):
-        return None
-    return set_alignment(raw, section.number, 8)
+    return (labels == [(KEYBOARD, 0, STORAGE_EXTERNAL, 0)] and len(section.data) == 4
+            and section.flags in (0xC0300080, 0xC0400080) and not section.relocs
+            and not struct.unpack_from("<I", raw, 40 + 40 * (section.number - 1))[0])
 
 
-def verify_dialog_span(objects, out):
+def verify_dialog_span(objects, out, *, pending=None):
     """The four ordered dialog blocks rely on the intervening alignments."""
     owners = ("nullmgr.obj", "object.obj", "objtype.obj", "obscure.obj", "options.obj",
               "overlay.obj", "overtype.obj", "ovrlight.obj", "ownrdraw.obj")
@@ -412,7 +410,7 @@ def verify_dialog_span(objects, out):
             raise ValueError(f"unstaged dialog block in {path.name}")
         if size is None:
             continue
-        raw = path.read_bytes()
+        raw = read_object(path, pending)
         blocks = [(len(s.data), section_alignment(raw, s.number)) for s in CoffObject(raw).sections
                   if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
         if path.name == "options.obj" and blocks == [(124, 8)]:
@@ -421,23 +419,26 @@ def verify_dialog_span(objects, out):
             raise ValueError(f"unexpected dialog storage in {path.name}")
 
 
-def stage_keyboard_span(objects, out, by_owner, starts, retail):
-    """Verify both contributions before staging either one."""
+def keyboard_layouts(objects, by_owner, starts, retail, *, pending=None):
+    """Bound both mixed blocks before staging either one. Leave Keyboard as compiled."""
     span = [p for p in objects if p.name in KEYBOARD_SPAN]
     keyboard = by_owner.get("_keyboar.obj", ())
     if tuple(p.name for p in span) != KEYBOARD_SPAN or len(keyboard) != 1:
-        return objects
-    key, _, _, warhead, _ = span
+        return {}
+    tile, key, logic, _, _, warhead, _ = span
+    i = objects.index(tile)
+    if tuple(objects[i:i + 3]) != (tile, key, logic) or not valid_keyboard(read_object(key, pending)):
+        return {}
     address, width, name = keyboard[0]
     start, size, _, backed = retail.by_name[".data"]
     if (width, name) != (4, KEYBOARD) or address % 8 or address - 8 < start + backed:
-        return objects
+        return {}
     neighbours = sorted((va, w, n, owner) for owner, slots in by_owner.items() for va, w, n in slots
                         if w > 0 and va < address + 8 + 24 and va + w > address - 8)
     if neighbours != [(address - 8, 4, "_LEVEL_LEPTON_H", "_isotile.obj"),
                       (address, width, name, key.name),
                       (address + 8, 24, "?Logic@@3VLogicClass@@A", "_logic.obj")]:
-        return objects
+        return {}
 
     # The mixed geometry packer verifies both orders. Keep VC6's tail
     # only when it fills the gap up to Weapon's first definition.
@@ -446,40 +447,31 @@ def stage_keyboard_span(objects, out, by_owner, starts, retail):
     other = [(w, n) for _, w, n in entries if n not in GEOMETRY_WIDTHS]
     if (geometry != GEOMETRY_WITHOUT_RECT
             or other != [(24, "?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A")]):
-        return objects
-    raw = warhead.read_bytes()
+        return {}
+    raw = read_object(warhead, pending)
     extent = compiled_extent(raw, entries, starts, start + backed)
     if not extent:
-        return objects
+        return {}
     begin, end, length = extent
     boundary = (end + 7) & -8
     if (not address + 8 + 24 <= begin < boundary <= start + size
             or not next_aligned_block(end, starts) or begin + length not in (end, boundary)):
-        return objects
+        return {}
     if not any(va == boundary and w > 0 for va, w, _ in by_owner.get("_weapon.obj", ())):
-        return objects
+        return {}
     if any(va < boundary and va + w > begin for owner, slots in by_owner.items()
            if owner != warhead.name for va, w, _ in slots if w > 0):
-        return objects
+        return {}
 
-    bindings = {n: (va, w) for va, w, n in entries}
-    ordered = checked_reorder(raw, bindings, extent, (), keep_size=True)
-    original = key.read_bytes()
-    aligned = align_keyboard(original)
-    if ordered is None or aligned is None:
-        return objects
-    pending = {}
-    if original != aligned:
-        pending[key] = aligned
-    if raw != ordered:
-        pending[warhead] = ordered
-    if not pending:
-        return objects
-    directory = out / "retail-keyboard"
-    directory.mkdir(parents=True, exist_ok=True)
-    for path, raw in pending.items():
-        (directory / path.name).write_bytes(raw)
-    return [directory / path.name if path in pending else path for path in objects]
+    # IsoTile already needs a shorter section. Retain its existing tail
+    # up to the next definition instead of raising Keyboard's alignment.
+    tile_extent = compiled_extent(read_object(tile, pending), by_owner[tile.name], starts, start + backed)
+    if not tile_extent:
+        return {}
+    first, last, length = tile_extent
+    if last != address - 4 or first + length < address or not next_aligned_block(last, starts):
+        return {}
+    return {tile: ((first, address, length), ((last, address),)), warhead: (extent, ())}
 
 
 def common_symbols(obj):
@@ -828,14 +820,14 @@ def owner_draw_references(obj, slots):
     return slots[:index] + slots[index + 1:]
 
 
-def leading_layouts(objects, by_owner, starts, retail, complete):
+def leading_layouts(objects, by_owner, starts, retail, complete, *, pending=None):
     """OwnerDraw has an unnamed span before its first label."""
     paths = [p for p in objects if p.name == "ownrdraw.obj"]
     slots = sorted(by_owner.get("ownrdraw.obj", ()))
     if not complete or len(paths) != 1 or not slots:
         return {}
     path, = paths
-    raw = path.read_bytes()
+    raw = read_object(path, pending)
     obj = CoffObject(raw)
     sections = [s for s in obj.sections if s.name == ".bss" and s.data]
     blocks = [s for s in sections if not s.flags & SCN_LNK_COMDAT]
@@ -862,7 +854,7 @@ def leading_layouts(objects, by_owner, starts, retail, complete):
     return {path: ((begin, end, len(block.data)), tuple(gaps))}
 
 
-def audio_layouts(audio, player, by_owner, starts, retail):
+def audio_layouts(audio, player, by_owner, starts, retail, *, pending=None):
     """Keep both compiled lengths. Only Audio's symbols still need ordering."""
     fields = sorted(by_owner.get("audio.obj", ()))
     slots = sorted(by_owner.get("audplay.obj", ()))
@@ -886,7 +878,7 @@ def audio_layouts(audio, player, by_owner, starts, retail):
     layouts = {}
     for path, entries, begin, limit, gaps in ((audio, fields, first, thread, gap),
                                               (player, slots, thread, end, ())):
-        raw = path.read_bytes()
+        raw = read_object(path, pending)
         obj = CoffObject(raw)
         blocks = [s for s in obj.sections if s.name == ".bss" and s.data]
         if (len(blocks) != 1 or len(blocks[0].data) != limit - begin
@@ -1002,7 +994,7 @@ def ordinary_block(raw, entries, owner, extent, reserved, keep_size, retail, row
     return checked_reorder(raw, bindings, extent, reserved, keep_size=keep_size)
 
 
-def stage(objects, objdir, out, placement):
+def stage(objects, objdir, out, placement, *, pending=None):
     if not placement or not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
     rows = [(va, size, normal_name(name), owner) for _, va, size, name, kind, owner
@@ -1016,7 +1008,7 @@ def stage(objects, objdir, out, placement):
     geometry = {"abstract.obj", "options.obj"}
     required = REQUIRED | {"globals.obj", "wonline.obj", "audplay.obj", "ownrdraw.obj"} | geometry if complete else set()
     starts = sorted(va for va, size, _, _ in rows if size > 0)
-    extents = leading_layouts(objects, by_owner, starts, retail, complete)
+    extents = leading_layouts(objects, by_owner, starts, retail, complete, pending=pending)
     if complete:
         # The previous object needs the verified boundary before the first label.
         starts = sorted(starts + [extent[0] for extent, _ in extents.values()])
@@ -1026,7 +1018,7 @@ def stage(objects, objdir, out, placement):
     if complete:
         for path in objects:
             if counts[path.name] > 1 and path.name in by_owner and path not in extents:
-                if any(s.name == ".bss" and s.data for s in CoffObject(path.read_bytes()).sections):
+                if any(s.name == ".bss" and s.data for s in CoffObject(read_object(path, pending)).sections):
                     candidates[path.name].append(path)
     audio = {}
     if complete and ("audplay.obj" in by_owner or counts["audplay.obj"]):
@@ -1034,10 +1026,16 @@ def stage(objects, objdir, out, placement):
             p for p in objects if p.name == "audio.obj"]
         players = [p for p in objects if p.name == "audplay.obj"]
         if len(sources) == len(players) == 1 and objects.index(sources[0]) < objects.index(players[0]):
-            audio = audio_layouts(sources[0], players[0], by_owner, starts, retail)
+            audio = audio_layouts(sources[0], players[0], by_owner, starts, retail, pending=pending)
         if not audio:
             raise ValueError("unverified Audio / AudPlay layout")
         extents.update(audio)
+    keyboard = {}
+    if complete and any(counts[owner] for owner in KEYBOARD_SPAN):
+        keyboard = keyboard_layouts(objects, by_owner, starts, retail, pending=pending)
+        if not keyboard:
+            raise ValueError("unverified IsoTile / Keyboard / Warhead layout")
+        extents.update(keyboard)
     staged = list(objects)
     for i, path in enumerate(objects):
         owner = path.name
@@ -1050,9 +1048,9 @@ def stage(objects, objdir, out, placement):
             if complete:
                 raise ValueError(f"unverified leading BSS span in {owner}")
             continue
-        raw = path.read_bytes()
+        raw = read_object(path, pending)
         if complete and owner == "wonline.obj":
-            callers = {p.name: CoffObject(p.read_bytes()) for p in objects
+            callers = {p.name: CoffObject(read_object(p, pending)) for p in objects
                        if p.name in native_wol_bss.ROUTER_CALLERS and counts[p.name] == 1}
             ordered = native_wol_bss.order(raw, entries, placement.get("pieces", ()), retail, callers)
             if ordered == raw:
@@ -1069,7 +1067,6 @@ def stage(objects, objdir, out, placement):
             if complete or extent:
                 entries = field_widths(raw, entries)
             keep = fits_before_next_block(extent, gaps, starts)
-            # Warhead and Keyboard must be staged together by stage_keyboard_span.
             if not extent and owner not in geometry and owner != "_warhead.obj":
                 gaps = interior_spans(entries) if owner not in REQUIRED else ()
                 if gaps and counts[owner] != 1:
@@ -1089,6 +1086,8 @@ def stage(objects, objdir, out, placement):
                 raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
+            if path in keyboard and ordered is None:
+                raise ValueError(f"unexpected mixed BSS layout in {owner}")
             if path in audio:
                 if ordered is None or (owner == "audplay.obj" and ordered != raw):
                     raise ValueError(f"unexpected audio layout in {owner}")
@@ -1107,12 +1106,10 @@ def stage(objects, objdir, out, placement):
             target = out / "retail-wol-bss" / owner
         else:
             target = out / "retail-bss" / (path.relative_to(objdir) if path.is_relative_to(objdir) else owner)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(ordered)
+        stage_object(target, ordered, pending)
         staged[i] = target
     if complete:
-        verify_dialog_span(staged, out)
-        return stage_keyboard_span(staged, out, by_owner, starts, retail)
+        verify_dialog_span(staged, out, pending=pending)
     return staged
 
 

@@ -5,6 +5,7 @@ import struct
 from collections import defaultdict
 from itertools import groupby
 
+from object_batch import read_object, stage_object
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_STATIC, COMDAT_ANY, I386, REL_DIR32, REL_REL32, SCN_LNK_COMDAT,
                      read_symbols, section_alignment)
@@ -163,7 +164,7 @@ def reorder(data, obj, groups):
     return bytes(out)
 
 
-def stage(objects, objdir, out, rows):
+def stage(objects, objdir, out, rows, *, pending=None):
     if not paths.RETAIL.is_file() or not paths.TOTALS.is_file():
         return objects
     expected = json.loads(paths.TOTALS.read_text())["_meta"]["sha256"]
@@ -179,7 +180,7 @@ def stage(objects, objdir, out, rows):
     staged, earlier = [], {}
     for path in objects:
         relative = path.relative_to(objdir).as_posix() if path.is_relative_to(objdir) else None
-        data = path.read_bytes()
+        data = read_object(path, pending)
         machine, _, _, _, _, optional, _ = struct.unpack_from("<HHIIIHH", data)
         if machine == I386 and not optional:
             obj = CoffObject(data)
@@ -188,7 +189,6 @@ def stage(objects, objdir, out, rows):
             reordered = reorder(data, obj, groups) if groups else data
             if reordered != data:
                 path = out / "ordered-comdats" / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(reordered)
+                stage_object(path, reordered, pending)
         staged.append(path)
     return staged

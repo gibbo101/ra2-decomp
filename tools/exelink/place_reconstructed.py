@@ -13,6 +13,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_GRP_CALL, CS_GRP_JUMP
 from capstone.x86_const import X86_OP_IMM
 
 from native_readonly_literals import order_imported_string
+from object_batch import read_object, stage_object
 from coff import CoffObject
 from coffgen import (CLASS_EXTERNAL, CLASS_STATIC, COMDAT_ANY, DT_FUNCTION, I386, REL_DIR32, REL_REL32,
                      SCN_LNK_COMDAT, SCN_LNK_NRELOC_OVFL, read_symbols, section_alignment)
@@ -330,7 +331,7 @@ def select_assembly(cpp, asm, routine_name, address, read_retail):
     return cpp.build()
 
 
-def place(objects, objdir, out, rows, *, read_retail=None, placement=None):
+def place(objects, objdir, out, rows, *, read_retail=None, placement=None, pending=None):
     """Stage merged link inputs for single-routine reconstructions within one C++ object."""
     by_source = {p.relative_to(objdir).with_suffix("").as_posix(): p for p in objects}
     ordered = sorted(rows, key=lambda r: r["address"])
@@ -348,7 +349,7 @@ def place(objects, objdir, out, rows, *, read_retail=None, placement=None):
         donor = by_source.get(src.with_suffix("").as_posix())
         if cpp is None or donor is None:
             continue
-        data = replacements[cpp].read_bytes() if cpp in replacements else cpp.read_bytes()
+        data = read_object(replacements.get(cpp, cpp), pending)
         assembly = donor.read_bytes()
         merged = None
         if read_retail:
@@ -360,8 +361,7 @@ def place(objects, objdir, out, rows, *, read_retail=None, placement=None):
                 merged = order_imported_string(merged, Object(merged), entry, right, cpp.name, placement, read_retail)
         if merged is not None:
             target = out / "reconstructed" / cpp.relative_to(objdir)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(merged)
+            stage_object(target, merged, pending)
             replacements[cpp] = target
             used.add(donor)
     return [replacements.get(p, p) for p in objects if p not in used]

@@ -218,25 +218,37 @@ class NativeBSSTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_dialog_span(paths, root)
 
-    def test_keyboard_alignment_requires_the_four_byte_slot_and_matching_run(self):
+    def test_keyboard_passes_through_between_verified_blocks(self):
         from coffgen import set_alignment
-        from native_bss import GEOMETRY_WITHOUT_RECT, KEYBOARD, KEYBOARD_SPAN, stage_keyboard_span
+        from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, KEYBOARD, KEYBOARD_SPAN, keyboard_layouts
 
         raw = set_alignment(self.group_fixture({KEYBOARD: (0,)}, 4), 1, 4)
         retail = SimpleNamespace(by_name={".data": (0x900000, 0x1000, 0, 0x100)})
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             paths = [root / name for name in KEYBOARD_SPAN]
-            paths[0].write_bytes(raw)
+            tile, key, _, _, _, warhead, _ = paths
+            key.write_bytes(raw)
             by_owner = {"_keyboar.obj": [(0x900200, 4, KEYBOARD)],
-                        "_isotile.obj": [(0x9001F8, 4, "_LEVEL_LEPTON_H")],
                         "_logic.obj": [(0x900208, 24, "?Logic@@3VLogicClass@@A")]}
 
-            def stage_pair():
-                starts = sorted(va for slots in by_owner.values() for va, w, _ in slots if w > 0)
-                return stage_keyboard_span(paths, root, by_owner, starts, retail)
+            tiles = "?IsometricTiles@@3V?$DynamicVectorClass@PAVIsometricTileClass@@@@A"
+            fields = [*GEOMETRY_SLOTS[:-1], (tiles, 24), GEOMETRY_SLOTS[-1]]
+            cursor, tile_slots = 0, {}
+            for name, width in fields:
+                tile_slots[name] = (cursor,)
+                cursor += width
+            by_owner[tile.name] = [(0x900168 + tile_slots[n][0], w, n) for n, w in fields]
+            before = dict(tile_slots, _LEPTONS_PER_PIXEL=(112,), _BRIDGE_LEPTON_HEIGHT=(120,),
+                          _LEVEL_LEPTON_H=(152,))
+            before[tiles] = (128,)
+            tile.write_bytes(self.group_fixture(before, 156))
 
-            self.assertEqual(stage_pair(), paths)
+            def layouts():
+                starts = sorted(va for slots in by_owner.values() for va, w, _ in slots if w > 0)
+                return keyboard_layouts(paths, by_owner, starts, retail)
+
+            self.assertFalse(layouts())
             fields = list(GEOMETRY_WITHOUT_RECT)
             fields.insert(7, ("?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A", 24))
             slots = {}
@@ -248,33 +260,50 @@ class NativeBSSTests(unittest.TestCase):
             # VC6 packs the two integers last, after the aligned doubles.
             compiled = dict(slots, _BRIDGE_LEPTON_HEIGHT=(128,), _LEPTONS_PER_PIXEL=(120,),
                             _LEVEL_LEPTON_H=(132,))
-            paths[3].write_bytes(self.group_fixture(compiled, 136))
+            warhead.write_bytes(self.group_fixture(compiled, 136))
             for starts in ([], [0x900484], [0x900488, 0x900488], [0x900490]):
                 by_owner["_weapon.obj"] = [(va, 8, "_next") for va in starts]
-                self.assertEqual(stage_pair(), paths)
+                self.assertFalse(layouts())
             by_owner["_weapon.obj"] = [(0x900488, 8, "_next")]
             for address in (0x9001F8, 0x9001FC, 0x900204, 0x900208, 0x900404, 0x900484):
                 by_owner["extra.obj"] = [(address, 4, "_occupied")]
-                self.assertEqual(stage_pair(), paths)
+                self.assertFalse(layouts())
             del by_owner["extra.obj"]
             wrong = dict(compiled, _CELL_LEPTON_DIAG=(8,))
-            paths[3].write_bytes(self.group_fixture(wrong, 136))
-            self.assertEqual(stage_pair(), paths)
-            paths[3].write_bytes(self.group_fixture(compiled, 136))
+            warhead.write_bytes(self.group_fixture(wrong, 136))
+            self.assertFalse(layouts())
+            warhead.write_bytes(self.group_fixture(compiled, 136))
             by_owner["_keyboar.obj"] = [(0x900200, 8, KEYBOARD)]
-            self.assertEqual(stage_pair(), paths)
+            self.assertFalse(layouts())
             by_owner["_keyboar.obj"] = [(0x900200, 4, KEYBOARD)]
-            self.assertFalse((root / "retail-keyboard").exists())
-            staged = stage_pair()
-            self.assertEqual([i for i, (before, after) in enumerate(zip(paths, staged)) if before != after], [0, 3])
-            self.assertEqual(CoffObject(staged[0].read_bytes()).sections[0].flags, 0xC0400080)
-            self.assertEqual(staged[3].read_bytes(), self.group_fixture(slots, 136))
+            paths.insert(1, root / "unexpected.obj")
+            self.assertFalse(layouts())
+            paths.pop(1)
+            self.assertEqual(layouts()[tile], ((0x900168, 0x900200, 156), ((0x9001FC, 0x900200),)))
+            files = SimpleNamespace(RETAIL=tile, TOTALS=key)
+            symbols = [(".data", va, w, n, "bss", owner) for owner, rows in by_owner.items()
+                       for va, w, n in rows]
+
+            def run(entries=symbols):
+                with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=retail),
+                      patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span")):
+                    return stage(paths, root, root / "out", {"symbols": entries})
+
+            staged = run()
+            self.assertEqual([p for p, q in zip(paths, staged) if p != q], [tile, warhead])
+            self.assertEqual(key.read_bytes(), raw)
+            self.assertEqual(len(CoffObject(staged[0].read_bytes()).sections[0].data), 152)
+            self.assertEqual(staged[5].read_bytes(), self.group_fixture(slots, 136))
+            with self.assertRaises(ValueError):
+                run(symbols + [(".data", 0x9001FC, 4, "_extra", "global", "other.obj")])
 
             # A naturally packed block needs no extra four bytes before Weapon.
-            paths[3].write_bytes(self.group_fixture(slots, 132))
-            self.assertEqual(stage_pair(), [staged[0], *paths[1:]])
-            paths[0].write_bytes(staged[0].read_bytes())
-            self.assertEqual(stage_pair(), paths)
+            warhead.write_bytes(self.group_fixture(slots, 132))
+            self.assertEqual(run(), [staged[0], *paths[1:]])
+            key.write_bytes(set_alignment(raw, 1, 8))
+            self.assertEqual(run(), [staged[0], *paths[1:]])
+            key.write_bytes(set_alignment(raw, 1, 16))
+            self.assertFalse(layouts())
 
     def test_reorders_symbols_with_same_section_and_relocation(self):
         original = fixture()
@@ -670,8 +699,7 @@ class NativeBSSTests(unittest.TestCase):
             files = SimpleNamespace(RETAIL=paths[0], TOTALS=paths[1])
             with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
                   patch("native_bss.leading_layouts", return_value=layouts),
-                  patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
-                  patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
+                  patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span")):
                 staged = stage(paths, root, root / "out", {"symbols": symbols})
                 self.assertNotEqual(staged[0], paths[0])
                 self.assertEqual(staged[1:], paths[1:])
@@ -1337,8 +1365,7 @@ class NativeBSSTests(unittest.TestCase):
 
             def run(entries=symbols):
                 with (patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image),
-                      patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span"),
-                      patch("native_bss.stage_keyboard_span", side_effect=lambda staged, *_: staged)):
+                      patch("native_bss.complete_layout", return_value=True), patch("native_bss.verify_dialog_span")):
                     return stage([audio, play], root, root / "out", {"symbols": entries})
 
             ordered, untouched = run()
@@ -1508,6 +1535,35 @@ class NativeBSSTests(unittest.TestCase):
                     path, = stage([obj], root, root / "out", {"symbols": symbols})
                 self.assertNotEqual(path, obj)
                 self.assertEqual(path.read_bytes(), reorder(fixture(), BINDINGS))
+
+    def test_batch_reads_latest_image_and_writes_only_final_link_inputs(self):
+        from object_batch import materialize, stage_object
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            first = out / "ordered-comdats/src/tab.obj"
+            other = out / "ordered-comdats/src/other.obj"
+            original = root / "src/tab.obj"
+            original.parent.mkdir()
+            original.write_bytes(fixture())
+            files = SimpleNamespace(RETAIL=original, TOTALS=original)
+            image = SimpleNamespace(by_name={".data": (0x8FFF00, 0x1000, 0, 0x100)})
+            symbols = [(".data", va, width, symbol, "bss", first.name)
+                       for symbol, (va, width) in BINDINGS.items()]
+            pending = {}
+            updated = fixture(target="_second")
+            stage_object(first, updated, pending)
+            stage_object(other, fixture(), pending)
+            with patch("native_bss.paths", files), patch("native_bss.Retail", return_value=image):
+                result = stage([first, other], original.parent, out, {"symbols": symbols}, pending=pending)
+            self.assertFalse(out.exists())
+            self.assertEqual(result, [out / "retail-bss/tab.obj", other])
+            materialize(result, pending)
+            self.assertFalse(first.exists())
+            self.assertEqual(result[0].read_bytes(), reorder(updated, BINDINGS))
+            self.assertEqual(other.read_bytes(), fixture())
+            self.assertEqual(original.read_bytes(), fixture())
 
     def test_rejects_size_changes_even_with_a_verified_extent(self):
         from native_bss import ordinary_block
