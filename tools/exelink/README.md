@@ -123,9 +123,10 @@ The source-data linker checks its complete contents and symbol offsets before
 placing individual records. Leaving the variable unset uses the standard toolchain.
 
 With `--retail-order` the report's `data_layout` key (`data_layout.py`) also measures the data.
-The original's data addresses are the ones a source-data link (`link.py --hybrid --source-data
---search-literals`) recorded in its `placement.json` (`--placement`). The unpinned link's addresses
-come from its map. The map leaves out static data, so a static takes its address from its
+The original's data addresses come from the `placement.json` passed to `--placement`.
+Both `native_placement.py` and the source-data link (`link.py --hybrid --source-data
+--search-literals`) produce this format. The unpinned link's addresses come from its map.
+The map leaves out static data, so a static takes its address from its
 object's section: either a symbol of that section that the map lists, or a relocation in placed
 code that points into the section. The report also reads the COFF sections of linked members
 of `LIBCMT.LIB`, `COMSUPP.LIB` and `LIBCPMT.LIB`. It qualifies member names with their archive
@@ -143,8 +144,10 @@ The JSON field `data_layout.file_backed_gaps` lists uncovered retail spans in
 inside both the section's virtual extent and its raw file extent. The
 `original_bytes_without_source` totals still cover the full virtual extent.
 
-A gap describes coverage by the source-data placement. The native link can
-already contain those bytes. If a span contains nonzero data and occurs
+A gap describes coverage by the supplied map. The native map omits linker padding,
+import tables and initializer slots. LINK still supplies these bytes, and the report
+checks imports and initializers separately. Use the source-data map for the pinned
+link's coverage figures. If a span contains nonzero data and occurs
 exactly once in the corresponding linked section, `unique_linked_va` gives
 that address. This byte match cannot establish which symbol supplied it.
 `debug_directory_bytes` counts any overlap with stored debug records,
@@ -336,9 +339,15 @@ input hashes before compiling and leaves existing builds alone.
 RA2_DXGUID_LIB=/absolute/path/to/LIB/DXGUID.LIB bash tools/exelink/verify_cd.sh
 ```
 
-The ordinary objects supply the hybrid placement map. The native link uses the
-retail-text objects with that map and VC6 LINK with `/OPT:NOREF`, no `/ORDER` file and the
-stock VC6 runtime libraries. Tool passes still edit the compiled objects: they reorder COMDAT
+The script compiles only the `--retail-text` profile. After `prepare.py`,
+`native_placement.py` reads these same objects and the original executable. It checks
+the manifest function bodies with relocation sites masked, uses those sites to locate
+data, and reads the identified CRT sections directly from the stock archives. It writes
+`build/exelink/native-placement/placement.json`. This step leaves the input objects
+unchanged and needs no pinned image. The script then runs VC6 LINK once with
+`/OPT:NOREF`, no `/ORDER` file and the stock VC6 runtime libraries.
+
+Tool passes still edit copies of the compiled objects. They reorder COMDAT
 and RTTI sections, rewrite `.bss` offsets, align and split assembly contributions, move the
 fast-math zero table into file-backed data, merge single-routine reconstructions into their
 C++ object and insert data-only objects between their neighbours. Without

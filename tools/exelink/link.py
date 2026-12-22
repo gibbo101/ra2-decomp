@@ -206,13 +206,7 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
             rsrc_pack.check_image(out / "image.exe", retail)
             placement.extend(resource_pieces)
         placement.extend(linker_padding)
-        symbols = []
-        for p in result.get("_data_pieces", ()):
-            section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
-            placement.append([section, p["va"], p["size"], p.get("origin", "project"), p["names"][0]])
-            owners = p.get("owners") or [p.get("object", "")] * len(p["names"])
-            for (name, off, size), owner in zip(data_symbols(p), owners):
-                symbols.append([section, p["va"] + off, size, name, p["kind"], owner])
+        symbols = add_data_pieces(placement, result.get("_data_pieces", ()), retail)
         (out / "placement.json").write_text(json.dumps({"pieces": placement, "symbols": symbols}) + "\n")
     if linked_diff:
         (out / "data_linked_diff.json").write_text(json.dumps(linked_diff, indent=1) + "\n")
@@ -222,6 +216,18 @@ def run(objdir, out, hybrid=False, source_data=False, search=(), source_resource
                     "unresolved_symbols": sorted(unresolved), "duplicates": sorted(duplicates),
                     "warnings": sorted({l.strip() for l in log.splitlines() if "warning LNK" in l})[:200]})
     return summary
+
+
+def add_data_pieces(placement, pieces, retail):
+    """Append the verified data intervals and return their per-owner symbol rows."""
+    symbols = []
+    for p in pieces:
+        section = ".data" if p["va"] >= retail.by_name[".data"][0] else ".rdata"
+        placement.append([section, p["va"], p["size"], p.get("origin", "project"), p["names"][0]])
+        owners = p.get("owners") or [p.get("object", "")] * len(p["names"])
+        for (name, off, size), owner in zip(data_symbols(p), owners):
+            symbols.append([section, p["va"] + off, size, name, p["kind"], owner])
+    return symbols
 
 
 def data_symbols(piece):
