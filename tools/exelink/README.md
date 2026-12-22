@@ -403,11 +403,19 @@ meanwhile. The current source has neither:
 - An entry in `data/functions.csv` that is only padding. As a function it would shrink its
   neighbour's slot. `prepare.py` leaves padding-only entries out of the layout and prints them.
 
-The geometry constants in `geometry.h` have translation-unit scope. For example, the
+Each translation unit that includes `geometry.h` gets its own constants. The
 initializers in `_astar.cpp` and `abstract.cpp` store `CELL_NONE` at 0x0087F548 and
-0x00887660 respectively. The declarations in `globals.h` use the same unnamed namespace.
-A source-scoped binding such as `src/abstract.cpp::?CELL_NONE@<unnamed>@@3VCell@@B`
-identifies the variable across builds, where VC6 varies the path and number in its COFF name.
+0x00887660 respectively. The binding `src/abstract.cpp::_CELL_NONE` in
+`data/names.csv` identifies the latter copy.
+
+`native_bss.py` reads the relative order from those source-scoped bindings.
+At least two full sets of 14 must agree. Every other copy must preserve that
+order for the fields it contains, even when other globals intervene or the
+module omits `rect.h`. The check also rejects duplicate or misaligned addresses.
+Each object's own verified addresses still determine its offsets. VC6 emits
+`RAD_45`, `RAD_60`, `RAD_90` together in a geometry-only object, while the CD
+places them at offsets 80, 40, 0 respectively in a full block. The native
+link still needs the COFF symbol adjustment.
 
 ## Files
 
