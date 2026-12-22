@@ -64,8 +64,8 @@ int __fastcall FUN_0077B280(void)
 #include "wstring.h"
 extern Wstring g_NickName;
 int WOLLoginKind = 0;
-Wstring FUN_00779B50(void);
-Wstring FUN_00779DD0(void);
+Wstring WOL_Auto_Login_Persona(void);
+Wstring WOL_Last_Valid_Persona(void);
 void Clear_Channel_State(void);
 void Close_All_Dialogs(void);
 int Run_My_Information(void);
@@ -97,11 +97,11 @@ int __fastcall FUN_0077B2A0(bool first_time)
 	Theme.Set_Shuffle(true);
 	Apply_WOL_Settings();
 	if (g_NickName.length() == 0) {
-		g_NickName = FUN_00779B50();
+		g_NickName = WOL_Auto_Login_Persona();
 		if (g_NickName.length() == 0) {
 			WOLOptionsClass options;
 			if (options.Is_Bit1_Clear()) {
-				g_NickName = FUN_00779DD0();
+				g_NickName = WOL_Last_Valid_Persona();
 			}
 		}
 	}

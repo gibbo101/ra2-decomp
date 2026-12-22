@@ -167,7 +167,7 @@ extern char g_OnlineAltScoresHostName[];
 extern int g_OnlineAltScoresPortNumber;
 extern LPDIRECTDRAW DirectDrawObject;
 #include "dbgprint.h"
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
+rc_ptr<PlayerProfile> __fastcall Load_Profile(Wstring const & name);
 
 enum {
 	COMPLETION_DISCONNECT = 1,
@@ -313,7 +313,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	stats.Add_Field("SPID", (unsigned int)statsid);
 
 	if (WestwoodOnline_Tournament == 1) {
-		rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+		rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 		if (!wdt) {
 			if (Session.SawGameCompletion && !PlayerPtr->LostConnection) {
 				if (!PlayerPtr->IsDefeated && !PlayerPtr->IsGiverUpper && !PlayerPtr->IsResigner) {

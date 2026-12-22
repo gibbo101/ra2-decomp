@@ -8311,3 +8311,20 @@ address,name,symbol,evidence
 0x00B779F4,g_Col_Username,?g_Col_Username@@3HA,Name from TibSun wonline.cpp. The column of the user list with the name.
 0x00B77D68,g_Col_Gameinfo,?g_Col_Gameinfo@@3HA,Name from TibSun wonline.cpp. The column of a game's user list with the clan or the rank.
 0x00B77E90,g_NewNickTabCount,?g_NewNickTabCount@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Counts the tab key presses in the new account dialog.
+0x00778710,Load_Default_Profile,?Load_Default_Profile@@YI?AV?$rc_ptr@VPlayerProfile@@@@XZ,Inferred name. Reads the _Default_ section of wolinfoMD.ini. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlayerProfile::Load_Default.
+0x00778A20,Load_Profile,?Load_Profile@@YI?AV?$rc_ptr@VPlayerProfile@@@@ABVWstring@@@Z,Inferred name. Reads the player's own section of wolinfoMD.ini. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlayerProfile::Load.
+0x00778F30,Localize_Month,?Localize_Month@@YIXPAVWstring@@PAVWideWstring@@@Z,Inferred name. Copies the text and puts the month in the game's language in place of its English abbreviation.
+0x00779230,Delocalize_Month,?Delocalize_Month@@YIXPBVWideWstring@@PAVWstring@@@Z,"Inferred name. The reverse of Localize_Month, for writing the text to wolinfoMD.ini."
+0x00779650,Update_Date_To_Wide,?Update_Date_To_Wide@@YIDPBVWstring@@PAVWideWstring@@@Z,Inferred name. Converts the UpdateDate text read from wolinfoMD.ini.
+0x00779670,Update_Date_To_Narrow,?Update_Date_To_Narrow@@YIDPBVWideWstring@@PAVWstring@@@Z,Inferred name. The reverse of Update_Date_To_Wide. Nothing calls it.
+0x00779730,WOL_Get_Auto_Login,?WOL_Get_Auto_Login@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The AutoLogin setting of the Ask section of wolinfoMD.ini.
+0x00779830,WOL_Set_Auto_Login,?WOL_Set_Auto_Login@@YIX_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Writes the setting WOL_Get_Auto_Login reads.
+0x00779940,WOL_Get_Add_Match_Buddies,?WOL_Get_Add_Match_Buddies@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The AddMatchBuddies setting of the Ask section of wolinfoMD.ini.
+0x00779A40,WOL_Set_Add_Match_Buddies,?WOL_Set_Add_Match_Buddies@@YIX_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Writes the setting WOL_Get_Add_Match_Buddies reads.
+0x00779B50,WOL_Auto_Login_Persona,?WOL_Auto_Login_Persona@@YI?AVWstring@@XZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The nickname to log in with automatically, AutoLogin in the DefaultPersona section."
+0x00779C90,WOL_Set_Auto_Login_Persona,?WOL_Set_Auto_Login_Persona@@YIXABVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Writes the nickname WOL_Auto_Login_Persona reads.
+0x00779DD0,WOL_Last_Valid_Persona,?WOL_Last_Valid_Persona@@YI?AVWstring@@XZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The nickname that last logged in, LastValid in the DefaultPersona section."
+0x00779F10,WOL_Set_Last_Valid_Persona,?WOL_Set_Last_Valid_Persona@@YIXABVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Writes the nickname WOL_Last_Valid_Persona reads.
+0x0077A8D0,Clear_Profile_Dialog,?Clear_Profile_Dialog@@YIXPAUHWND__@@_N@Z,Inferred name. Shows GUI:UnknownStats for every statistic. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlayerProfile::Clear_Dialog.
+0x0077A9F0,PopulateDialog,?PopulateDialog@PlayerProfile@@QAEXPAUHWND__@@PBVWstring@@_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills the profile dialog from the profile.
+0x0077A7A0,SetColor,?SetColor@PlayerProfile@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the field saved as Color in wolinfoMD.ini."

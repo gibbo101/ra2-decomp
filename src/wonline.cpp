@@ -99,7 +99,7 @@ extern int WestwoodOnline_Tournament;
 #include "srfcache.h"
 #include "stringtable.h"
 
-rc_ptr<PlayerProfile> __fastcall FUN_00778710(void);
+rc_ptr<PlayerProfile> __fastcall Load_Default_Profile(void);
 
 unsigned int __fastcall Wstring_Hash(Wstring & string);
 #define HASH_ARG (Wstring_Hash)
@@ -1518,7 +1518,7 @@ bool WOL_Wait_Callback(void)
 // FUNCTION: GAMEMD 0x00780110
 void Reset_WOL_Globals(void)
 {
-	g_PlayerProfile = FUN_00778710();
+	g_PlayerProfile = Load_Default_Profile();
 	g_UserChannels.clear();
 	g_GameChannelList.clear();
 	g_UserList.clear();
@@ -3286,7 +3286,7 @@ IDownloadEvent : public IUnknown
 
 } // namespace WOL
 
-rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
+rc_ptr<PlayerProfile> __fastcall Load_Profile(Wstring const & name);
 void __fastcall Update_Buddy_Profile(HWND dialog);
 void Request_Buddy_Ladders(void);
 int g_Col_Rung;
@@ -3569,7 +3569,7 @@ public:
 			}
 
 			if (my_name == ladder_name) {
-				rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+				rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 				if (profile.Get() && profile.Get()->StatsDiffer(temp)) {
 					profile.Get()->UpdateStats(temp);
 					profile.Get()->Save(&ladder_name);
@@ -3578,7 +3578,7 @@ public:
 						dialog = WS_Find_Dialog(0x114);
 					}
 					if (dialog) {
-						profile.Get()->FUN_0077A9F0(dialog, &g_NickName, false);
+						profile.Get()->PopulateDialog(dialog, &g_NickName, false);
 					}
 				}
 			}
@@ -3628,7 +3628,7 @@ public:
 		DebugString("OnNewNick\n");
 		g_OnNewNickResult = result;
 		if (result == 0) {
-			rc_ptr<PlayerProfile> profile = FUN_00778A20(nick);
+			rc_ptr<PlayerProfile> profile = Load_Profile(nick);
 			int nicknum = 0;
 			WOLOptionsClass options;
 			if (options.Is_Bit1_Clear()) {
@@ -3674,7 +3674,7 @@ public:
 				if (!combo_mode) {
 					EnableWindow(GetDlgItem(dialog, 0x6EB), TRUE);
 					Wstring name(nick);
-					profile->FUN_0077A9F0(dialog, &name, true);
+					profile->PopulateDialog(dialog, &name, true);
 				}
 			}
 		}
@@ -4810,12 +4810,12 @@ public:
 					WOLOptionsClass options;
 					rc_ptr<PlayerProfile> profile;
 					if (options.Is_Bit1_Clear()) {
-						profile = FUN_00778A20(g_NickName);
+						profile = Load_Profile(g_NickName);
 					} else {
 						profile = g_PlayerProfile;
 					}
 					Session.Set_Side(profile.Get()->Country, false);
-					Session.Set_Color(profile.Get()->Field20, false);
+					Session.Set_Color(profile.Get()->Color, false);
 
 					if (Game::ObserverMode && !Is_Internal_Session()) {
 						Session.Set_Side(-3, false);
@@ -6037,7 +6037,7 @@ public:
 				WOLOptionsClass options;
 				rc_ptr<PlayerProfile> profile;
 				if (options.Is_Bit1_Clear()) {
-					profile = FUN_00778A20(g_NickName);
+					profile = Load_Profile(g_NickName);
 				} else {
 					profile = g_PlayerProfile;
 				}
@@ -6596,7 +6596,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 int Select_WDT_Location(void);
 int g_LadderServerPort;
 char g_LadderServerHost[128];
-void __fastcall FUN_00779F10(Wstring const & value);
+void __fastcall WOL_Set_Last_Valid_Persona(Wstring const & value);
 
 static inline Wstring Strip_Server_Prefix(Server * server)
 {
@@ -6686,7 +6686,7 @@ bool __fastcall Connect_To_Server(Server * server)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(g_NickName);
+		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
 	}
@@ -6701,9 +6701,9 @@ bool __fastcall Connect_To_Server(Server * server)
 	}
 	strcpy(Session.Handle, g_NickName.get());
 	Session.Set_Side(profile.Get()->Country, false);
-	Session.Set_Color(profile.Get()->Field20, false);
+	Session.Set_Color(profile.Get()->Color, false);
 	Session.Write_MultiPlayer_Settings();
-	FUN_00779F10(g_NickName);
+	WOL_Set_Last_Valid_Persona(g_NickName);
 	if (g_pNetUtil != NULL && strlen(g_LadderServerHost) != 0) {
 		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
 		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
@@ -6848,10 +6848,10 @@ bool Handle_Connection_Error(void)
 	return result;
 }
 
-Wstring __fastcall FUN_00779B50(void);
-Wstring __fastcall FUN_00779DD0(void);
-void __fastcall FUN_00779C90(Wstring const & value);
-bool FUN_00779730(void);
+Wstring __fastcall WOL_Auto_Login_Persona(void);
+Wstring __fastcall WOL_Last_Valid_Persona(void);
+void __fastcall WOL_Set_Auto_Login_Persona(Wstring const & value);
+bool WOL_Get_Auto_Login(void);
 int __fastcall Request_And_Wait_Server_List(int sku);
 void Title_Screen_Restore(bool flag);
 void Load_Login_Screen_Art(void);
@@ -6907,11 +6907,11 @@ int Login_WOL(void)
 	WOLOptionsClass options;
 	if (!failed) {
 		if (options.Is_Bit0_Clear()) {
-			Wstring persona = FUN_00779B50();
+			Wstring persona = WOL_Auto_Login_Persona();
 			if (persona.length() > 0 && Recall_Stored_Login(persona)) {
 				int index = -1;
 				if (Is_Internal_Session()) {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(persona);
+					rc_ptr<PlayerProfile> profile = Load_Profile(persona);
 					if (profile.Get()) {
 						index = Find_Server_Suffix(profile->Name);
 					}
@@ -6919,7 +6919,7 @@ int Login_WOL(void)
 						index = g_CurrentServerIndex;
 					}
 				} else {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(persona);
+					rc_ptr<PlayerProfile> profile = Load_Profile(persona);
 					if (profile.Get()) {
 						if (profile->Name.length() == 0) {
 							index = g_CurrentServerIndex;
@@ -6938,11 +6938,11 @@ int Login_WOL(void)
 			}
 		}
 		if (g_NickName.length() == 0 && options.Is_Bit1_Clear()) {
-			g_NickName = FUN_00779DD0();
+			g_NickName = WOL_Last_Valid_Persona();
 		}
 		{
 			Wstring empty("");
-			FUN_00779C90(empty);
+			WOL_Set_Auto_Login_Persona(empty);
 		}
 		if (failed) {
 			return 0;
@@ -6972,7 +6972,7 @@ int Login_WOL(void)
 			WOLOptionsClass saved;
 			rc_ptr<PlayerProfile> profile;
 			if (saved.Is_Bit1_Clear()) {
-				profile = FUN_00778A20(g_NickName);
+				profile = Load_Profile(g_NickName);
 			} else {
 				profile = g_PlayerProfile;
 			}
@@ -6992,7 +6992,7 @@ int Login_WOL(void)
 					StoreLogin(g_NickName.get(), g_LoginPassword.get(), g_PlaintextPassword, locale);
 					Session.Write_MultiPlayer_Settings();
 				}
-				if (!saved.Is_Bit0_Clear() || !FUN_00779730()) {
+				if (!saved.Is_Bit0_Clear() || !WOL_Get_Auto_Login()) {
 					return 1;
 				}
 				Darken_Surface(NULL, true);
@@ -7708,7 +7708,7 @@ bool __fastcall Populate_Server_Choices(HWND win, bool combo)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(g_NickName);
+		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
 	}
@@ -7918,11 +7918,11 @@ bool __fastcall Host_Game(void)
 	wcscpy(who->Name, name.get());
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) profile = FUN_00778A20(g_NickName);
+	if (options.Is_Bit1_Clear()) profile = Load_Profile(g_NickName);
 	else profile = g_PlayerProfile;
 	if (profile.Get()) {
 		Session.Set_Side(profile->Country, false);
-		Session.Set_Color(profile->Field20, false);
+		Session.Set_Color(profile->Color, false);
 	}
 	Session.Start = -1;
 	Session.InitialStart = -2;
@@ -13570,9 +13570,9 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case 0x497:
 			{
 				if (g_NickName.length() > 0) {
-					rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+					rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 					if (profile.Get()) {
-						profile->FUN_0077A9F0(window, &g_NickName, true);
+						profile->PopulateDialog(window, &g_NickName, true);
 					}
 				}
 				HWND item = GetDlgItem(window, 0x746);
@@ -13684,7 +13684,7 @@ void __fastcall Fill_Locale_Combo(HWND combo)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(g_NickName);
+		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
 	}
@@ -13709,7 +13709,7 @@ void Load_My_Information_Art(void);
 void Free_My_Information_Art(void);
 BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
-void __fastcall FUN_0077A8D0(HWND dialog, bool flag);
+void __fastcall Clear_Profile_Dialog(HWND dialog, bool flag);
 int __fastcall Get_Combo_Item_Wide_Text(HWND combo, int index, WideWstring * out);
 
 // FUNCTION: GAMEMD 0x00799080
@@ -13775,15 +13775,15 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 									g_NickName = nick;
 								}
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
-							Wstring autologin = FUN_00779B50();
+							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
+							Wstring autologin = WOL_Auto_Login_Persona();
 							EnableWindow(check, index != -1);
 							SendMessage(check, BM_SETCHECK, (autologin == g_NickName) ? BST_CHECKED : BST_UNCHECKED, 0);
 							SendMessage(check, 0x49D, 0, 0);
 							ShowWindow(check, SW_SHOW);
 							InvalidateRect(check, NULL, FALSE);
 							if (profile.Get()) {
-								profile->FUN_0077A9F0(window, &g_NickName, false);
+								profile->PopulateDialog(window, &g_NickName, false);
 							}
 							EnableWindow(GetDlgItem(window, 0x6EB), index != -1 && g_NickName.length() > 0);
 							EnableWindow(GetDlgItem(window, 0x687), index != -1 && g_NickName.length() > 0);
@@ -13797,7 +13797,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						case CBN_SELCHANGE: {
 							Wstring text;
 							Get_Control_Text((HWND)lparam, &text);
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							if (profile.Get()) {
 								profile->SetName(&text);
 								profile->Save(&g_NickName);
@@ -13815,7 +13815,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							if (item != -1) {
 								locale = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							if (profile.Get()) {
 								profile->SetLocale(locale, 3);
 								profile->Save(&g_NickName);
@@ -13833,7 +13833,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							if (item != -1) {
 								country = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							if (profile.Get()) {
 								profile->SetCountry(country);
 								profile->Save(&g_NickName);
@@ -13851,9 +13851,9 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							if (item != -1) {
 								value = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
-							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							if (profile.Get()) {
-								profile->SetField20(value);
+								profile->SetColor(value);
 								profile->Save(&g_NickName);
 							}
 							return FALSE;
@@ -13867,19 +13867,19 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 				case 0x6FF:
 					if (SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED) {
-						FUN_00779C90(g_NickName);
+						WOL_Set_Auto_Login_Persona(g_NickName);
 						return FALSE;
 					} else {
-						Wstring const autologin = FUN_00779B50();
+						Wstring const autologin = WOL_Auto_Login_Persona();
 						if (autologin.toLower() == ((Wstring const &)g_NickName).toLower()) {
-							FUN_00779C90("");
+							WOL_Set_Auto_Login_Persona("");
 						}
 						return FALSE;
 					}
 
 				case 0x773:
 					{
-						rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+						rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 						if (profile.Get()) {
 							profile->SetMatchByRes(SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED);
 							profile->Save(&g_NickName);
@@ -13900,13 +13900,13 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							Get_Combo_Item_Wide_Text(combo, item, &wide);
 							Wstring name = Wstring_Narrow(wide);
 							name.toLower();
-							Wstring const autologin = FUN_00779B50();
+							Wstring const autologin = WOL_Auto_Login_Persona();
 							if (name == autologin.toLower()) {
-								FUN_00779C90("");
+								WOL_Set_Auto_Login_Persona("");
 							}
-							Wstring const lastvalid = FUN_00779DD0();
+							Wstring const lastvalid = WOL_Last_Valid_Persona();
 							if (name == lastvalid.toLower()) {
-								FUN_00779F10("");
+								WOL_Set_Last_Valid_Persona("");
 							}
 							int slot = SendMessage(combo, CB_GETITEMDATA, item, 0);
 							if (slot != -1) {
@@ -13915,13 +13915,13 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							}
 							SendMessage(combo, CB_SETCURSEL, -1, 0);
 						}
-						FUN_0077A8D0(window, true);
+						Clear_Profile_Dialog(window, true);
 						InvalidateRect(combo, NULL, FALSE);
 						EnableWindow(GetDlgItem(window, 0x6EB), FALSE);
 						SendMessage(combo, CB_SETCURSEL, 0, 0);
-						rc_ptr<PlayerProfile> profile = FUN_00778710();
+						rc_ptr<PlayerProfile> profile = Load_Default_Profile();
 						if (profile.Get()) {
-							profile->FUN_0077A9F0(window, &(Wstring const &)"", false);
+							profile->PopulateDialog(window, &(Wstring const &)"", false);
 							HWND check = GetDlgItem(window, 0x6FF);
 							SendMessage(check, 0x49D, 0, 1);
 							EnableWindow(check, FALSE);
@@ -13965,9 +13965,9 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				Init_Color_Entries();
 				Fill_Color_Combo(window, 0x6A2);
 				Populate_Server_Choices(GetDlgItem(window, 0x629), true);
-				rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
+				rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 				if (profile.Get()) {
-					profile->FUN_0077A9F0(window, &g_NickName, true);
+					profile->PopulateDialog(window, &g_NickName, true);
 				}
 				int index = -1;
 				int sel = SendMessage(combo, CB_GETCURSEL, 0, 0);
@@ -13979,7 +13979,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				EnableWindow(GetDlgItem(window, 0x687), valid);
 				HWND check = GetDlgItem(window, 0x6FF);
 				EnableWindow(check, valid);
-				Wstring autologin = FUN_00779B50();
+				Wstring autologin = WOL_Auto_Login_Persona();
 				SendMessage(GetDlgItem(window, 0x6FF), BM_SETCHECK, (autologin == g_NickName) ? BST_CHECKED : BST_UNCHECKED, 0);
 			}
 			break;
@@ -14208,7 +14208,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						if (item != -1) {
 							value = SendMessage(combo, CB_GETITEMDATA, item, 0);
 						}
-						g_PlayerProfile->SetField20(value);
+						g_PlayerProfile->SetColor(value);
 						return FALSE;
 					}
 					break;
@@ -14244,13 +14244,13 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							Wstring name;
 							Get_Combo_Item_Text(combo, item, &name);
 							name.toLower();
-							Wstring const autologin = FUN_00779B50();
+							Wstring const autologin = WOL_Auto_Login_Persona();
 							if (name == autologin.toLower()) {
-								FUN_00779C90("");
+								WOL_Set_Auto_Login_Persona("");
 							}
-							Wstring const lastvalid = FUN_00779DD0();
+							Wstring const lastvalid = WOL_Last_Valid_Persona();
 							if (name == lastvalid.toLower()) {
-								FUN_00779F10("");
+								WOL_Set_Last_Valid_Persona("");
 							}
 							int slot = SendMessage(combo, CB_GETITEMDATA, item, 0);
 							SendMessage(combo, CB_DELETESTRING, item, 0);
@@ -14339,7 +14339,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					count = SendMessage(side, CB_GETCOUNT, 0, 0);
 					for (int k = 0; k < count; k++) {
 						int data = SendMessage(side, CB_GETITEMDATA, k, 0);
-						if (data == g_PlayerProfile.Get()->Field20) {
+						if (data == g_PlayerProfile.Get()->Color) {
 							SendMessage(side, CB_SETCURSEL, k, 0);
 							break;
 						}
@@ -14385,7 +14385,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	return FALSE;
 }
 
-void __fastcall FUN_00779830(bool value);
+void __fastcall WOL_Set_Auto_Login(bool value);
 
 // FUNCTION: GAMEMD 0x0079AE00
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -14415,13 +14415,13 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDOK:
-					FUN_00779C90(g_NickName);
+					WOL_Set_Auto_Login_Persona(g_NickName);
 					control->F1(window, 1);
 					break;
 
 				case IDCANCEL:
 					bool checked = IsDlgButtonChecked(window, 0x6F9) == BST_CHECKED;
-					FUN_00779830(!checked);
+					WOL_Set_Auto_Login(!checked);
 					control->F1(window, 2);
 					break;
 			}
@@ -15904,7 +15904,7 @@ bool Request_Match(void)
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
 	if (options.Is_Bit1_Clear()) {
-		profile = FUN_00778A20(g_NickName);
+		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
 	}
@@ -15948,7 +15948,7 @@ bool Request_Match(void)
 	request += "COU=";
 	request += Wstring_FromInt(country);
 	request += ", COL=";
-	request += Wstring_FromInt(profile.Get()->Field20);
+	request += Wstring_FromInt(profile.Get()->Color);
 	request += ", MBR=";
 	if (profile.Get()->MatchByRes) {
 		request += "1";
@@ -16378,7 +16378,7 @@ bool Start_Match(void)
 
 bool __fastcall Slots_Need_Confirm(HWND dialog, int count, bool full, bool ai);
 void Add_Chat_Dot(void);
-bool FUN_00779940(void);
+bool WOL_Get_Add_Match_Buddies(void);
 
 // FUNCTION: GAMEMD 0x007A2110
 BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -16647,13 +16647,13 @@ void Open_Buddy_Dialog(void)
 {
 	char busy = g_ConnectionLost;
 	g_PlayingNetGame = 0;
-	if (!busy && FUN_00779940() && Is_Valid_New_Buddy(&g_MatchOpponent)) {
+	if (!busy && WOL_Get_Add_Match_Buddies() && Is_Valid_New_Buddy(&g_MatchOpponent)) {
 		SimpleWonlineDialogControl control;
 		Run_Dialog_Control(0x122, Buddy_Dialog, &control);
 	}
 }
 
-void __fastcall FUN_00779A40(bool value);
+void __fastcall WOL_Set_Add_Match_Buddies(bool value);
 
 // FUNCTION: GAMEMD 0x007A29E0
 BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -16686,7 +16686,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case IDOK:
 					{
 						bool checked = IsDlgButtonChecked(window, 0x6F9) == 1;
-						FUN_00779A40(!checked);
+						WOL_Set_Add_Match_Buddies(!checked);
 					}
 					Add_Buddy(&g_MatchOpponent);
 					control->F1(window, 1);
@@ -16695,7 +16695,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case IDCANCEL:
 					{
 						bool checked = IsDlgButtonChecked(window, 0x6F9) == 1;
-						FUN_00779A40(!checked);
+						WOL_Set_Add_Match_Buddies(!checked);
 					}
 					control->F1(window, 2);
 					return FALSE;
