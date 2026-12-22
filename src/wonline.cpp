@@ -1032,7 +1032,7 @@ void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int *
 
 extern bool g_GameStartRequested;
 extern int g_IsChannelCreator;
-extern int DAT_00B77E14;
+extern int g_MatchFailureReason;
 int g_CurrentMatchmakingState;
 extern int g_MatchStateTimeout;
 int g_MatchStateTimestamp;
@@ -1087,7 +1087,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 			temp->next = head;
 			head = temp;
 		}
-		DAT_00B77E14 = 0;
+		g_MatchFailureReason = 0;
 		g_CurrentMatchmakingState = 9;
 		g_MatchStateTimeout = 90;
 		g_MatchStateTimestamp = time(0);
@@ -1551,7 +1551,7 @@ void Reset_WOL_Globals(void)
 	memset(&PlayerState.GameServer, 0, sizeof(PlayerState.GameServer));
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
-	DAT_00B77E14 = 0;
+	g_MatchFailureReason = 0;
 	g_CurrentMatchmakingState = 1;
 	g_MatchStateTimeout = -1;
 	g_MatchStateTimestamp = time(NULL);
@@ -3318,7 +3318,7 @@ void __fastcall Close_Wonline_Wait(unsigned int mask);
 void Init_Lobby_Entries(void);
 extern int DAT_008316A4;
 extern char DAT_00B76E28[11];
-extern char DAT_00B77E30[16];
+extern char g_LastPagerName[16];
 extern bool g_ChatAutoReplyEnabled;
 extern int g_BuddyFindTime;
 extern int g_CurrentLobby;
@@ -5336,7 +5336,7 @@ public:
 		if (!FUN_0077D4C0(user)) {
 			return 0;
 		}
-		strcpy(DAT_00B77E30, (char *)user->name);
+		strcpy(g_LastPagerName, (char *)user->name);
 		if (g_PlayingNetGame) {
 			wchar_t message[256];
 			swprintf(message, L"(%hs) %s", user->name, wide.get());
@@ -6860,7 +6860,7 @@ void FUN_0072BCA0(void);
 void FUN_0072BCF0(void);
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-extern bool DAT_00B77E68;
+extern bool g_RememberAccount;
 namespace UI { void __fastcall EndDialog(HWND window); }
 
 static inline bool Is_Internal_Session(void)
@@ -6987,7 +6987,7 @@ int Login_WOL(void)
 				g_CurrentServerIndex = 1;
 			}
 			if (Connect_To_Selected_Server()) {
-				if (DAT_00B77E68 && saved.Is_Bit1_Clear()) {
+				if (g_RememberAccount && saved.Is_Bit1_Clear()) {
 					int locale = profile->Locale;
 					StoreLogin(g_NickName.get(), g_LoginPassword.get(), g_PlaintextPassword, locale);
 					Session.Write_MultiPlayer_Settings();
@@ -8117,16 +8117,16 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 		bool muted = false;
 		if (Is_Multiplayer_Observer()) {
 			for (int i = 0; i < Session.Players.Count(); i++) {
-				if (wcsicmp(Session.Players[i]->Name, Wide_Text(DAT_00B77E30)) == 0) {
+				if (wcsicmp(Session.Players[i]->Name, Wide_Text(g_LastPagerName)) == 0) {
 					muted = true;
 					break;
 				}
 			}
 		}
 		if (!muted) {
-			if (strlen(DAT_00B77E30) != 0) {
+			if (strlen(g_LastPagerName) != 0) {
 				if (wcslen(cursor) > 0) {
-					strcpy((char *)user.name, DAT_00B77E30);
+					strcpy((char *)user.name, g_LastPagerName);
 					g_pChat->RequestUnicodePage(&user, cursor);
 				}
 				result = 1;
@@ -8176,7 +8176,7 @@ int __fastcall FUN_00623E40(HWND window, Wstring * text);
 int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
-extern int DAT_00B77E8C;
+extern int g_FindPageLastControl;
 
 extern char g_LastSelectedGameName[17];
 extern int DAT_0084A23C;
@@ -8358,7 +8358,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 								while (*body && wcsncmp(body, L" ", 1) == 0) {
 									++body;
 								}
-								wcscpy(nickname, Wide_Text(DAT_00B77E30));
+								wcscpy(nickname, Wide_Text(g_LastPagerName));
 								if (wcslen(nickname) > 0 && wcslen(body) > 0) {
 									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
 								} else if (wcslen(nickname) > 0) {
@@ -8825,7 +8825,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					WideWstring text;
 					FUN_00623EA0(GetDlgItem(window, 0x540), &text);
 					EnableWindow(GetDlgItem(window, 0x5C2), name.length() > 0 && text.length() > 0);
-					DAT_00B77E8C = 0x5C1;
+					g_FindPageLastControl = 0x5C1;
 					HWND item = GetDlgItem(window, 0x5C8);
 					if (item) {
 						SendMessage(item, 0x4B2, 0, (LPARAM)L"");
@@ -8838,7 +8838,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					Wstring name;
 					FUN_00623E40(GetDlgItem(window, 0x5C1), &name);
 					EnableWindow(GetDlgItem(window, 0x5C2), text.length() > 0 && name.length() > 0);
-					if (DAT_00B77E8C == 0x5C1) {
+					if (g_FindPageLastControl == 0x5C1) {
 						if (g_pChat) {
 							User userL;
 							memset(&userL, 0, sizeof(userL));
@@ -8850,7 +8850,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 							SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 						}
 					}
-					DAT_00B77E8C = 0x540;
+					g_FindPageLastControl = 0x540;
 					return FALSE;
 				}
 
@@ -8859,7 +8859,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					return FALSE;
 
 				case 0x5C2: {
-					if (DAT_00B77E8C == 0x5C1) {
+					if (g_FindPageLastControl == 0x5C1) {
 						if (g_pChat) {
 							HWND item = GetDlgItem(window, 0x5C1);
 							if (item) {
@@ -8876,7 +8876,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 							SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 						}
 					}
-					DAT_00B77E8C = 0x5C2;
+					g_FindPageLastControl = 0x5C2;
 					HWND input = GetDlgItem(window, 0x540);
 					WideWstring text = Limit_Name_Text(input);
 					SendMessage(input, 0x4B2, 0, (LPARAM)L"");
@@ -8975,7 +8975,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			SendMessage(item, 0x4B4, 0, (LPARAM)"");
 			if (DAT_00B76478 > 0) {
 				item = GetDlgItem(window, 0x5C1);
-				SendMessage(item, 0x4B4, 0, (LPARAM)DAT_00B77E30);
+				SendMessage(item, 0x4B4, 0, (LPARAM)g_LastPagerName);
 				SetFocus(GetDlgItem(window, 0x540));
 				DAT_00B76478 = 0;
 			}
@@ -8997,7 +8997,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				if (item) {
 					SendMessage(item, 0x4B2, 0, (LPARAM)L"");
 				}
-				DAT_00B77E8C = 0x540;
+				g_FindPageLastControl = 0x540;
 			}
 			break;
 
@@ -10129,7 +10129,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 													: wcslen(alternate_command));
 						while (*body && wcsncmp(body, L" ", 1) == 0)
 							++body;
-						wcscpy(nickname, Wide_Text(DAT_00B77E30));
+						wcscpy(nickname, Wide_Text(g_LastPagerName));
 						if (wcslen(body) > 0 && wcslen(nickname) > 0)
 							PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), nickname, body);
 						else if (wcslen(nickname) > 0)
@@ -10847,7 +10847,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 								while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
 									++message_text;
 								wchar_t name[16];
-								wcscpy(name, Wide_Text(DAT_00B77E30));
+								wcscpy(name, Wide_Text(g_LastPagerName));
 								if (wcslen(name) > 0 && wcslen(message_text) > 0) {
 									PMessagePrintf(ColorPriv, L"[%hs > %s] %s", g_NickName.c_str(), name,
 												   message_text);
@@ -14043,8 +14043,8 @@ int FUN_00799D30(void)
 	return result;
 }
 
-extern bool DAT_00B77EA0;
-extern bool DAT_00B77E68;
+extern bool g_UpdatingLoginFields;
+extern bool g_RememberAccount;
 int __fastcall FUN_00623FC0(HWND combo, int index, Wstring * out);
 
 // FUNCTION: GAMEMD 0x00799EA0
@@ -14095,22 +14095,22 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 								if (HIWORD(wparam) == CBN_EDITCHANGE && open) {
 									break;
 								}
-								if (DAT_00B77EA0) {
+								if (g_UpdatingLoginFields) {
 									break;
 								}
 								{
 									Wstring text;
 									FUN_00623E40((HWND)lparam, &text);
 									bool found = Recall_Stored_Login(text);
-									bool enable = found || DAT_00B77E68;
+									bool enable = found || g_RememberAccount;
 									if (!found) {
 										g_NickName = text;
 									}
-									DAT_00B77EA0 = true;
+									g_UpdatingLoginFields = true;
 									HWND edit = GetDlgItem(window, 0x72C);
 									SendMessage(edit, 0x4B4, 0, (LPARAM)g_LoginPassword.text());
 									InvalidateRect(edit, NULL, FALSE);
-									DAT_00B77EA0 = false;
+									g_UpdatingLoginFields = false;
 									bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == 8;
 									HWND check = GetDlgItem(window, 0x72D);
 									ShowWindow(check, SW_HIDE);
@@ -14130,13 +14130,13 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 									break;
 								}
 								{
-									DAT_00B77EA0 = true;
+									g_UpdatingLoginFields = true;
 									g_NickName.clear();
 									g_LoginPassword.clear();
 									g_PlaintextPassword = true;
 									HWND edit = GetDlgItem(window, 0x72C);
 									SendMessage(edit, 0x4B4, 0, (LPARAM)g_LoginPassword.text());
-									bool enable = DAT_00B77E68;
+									bool enable = g_RememberAccount;
 									int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
 									if (item != -1) {
 										int slot = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
@@ -14159,7 +14159,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 									InvalidateRect(check, NULL, FALSE);
 									EnableWindow(GetDlgItem(window, 0x6EB), g_NickName.length() > 0);
 									EnableWindow(GetDlgItem(window, 0x539), ready);
-									DAT_00B77EA0 = false;
+									g_UpdatingLoginFields = false;
 								}
 								return FALSE;
 						}
@@ -14214,7 +14214,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					break;
 
 				case 0x72C:
-					if (HIWORD(wparam) == EN_CHANGE && !DAT_00B77EA0) {
+					if (HIWORD(wparam) == EN_CHANGE && !g_UpdatingLoginFields) {
 						g_PlaintextPassword = true;
 						FUN_00623E40((HWND)lparam, &g_LoginPassword);
 						Wstring text;
@@ -14232,12 +14232,12 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					break;
 
 				case 0x72D:
-					DAT_00B77E68 = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
+					g_RememberAccount = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
 					return FALSE;
 
 				case 0x6EB:
 					{
-						DAT_00B77EA0 = true;
+						g_UpdatingLoginFields = true;
 						HWND combo = GetDlgItem(window, 0x628);
 						int item = SendMessage(combo, 0x4B9, -1, (LPARAM)g_NickName.text());
 						if (item != -1) {
@@ -14268,7 +14268,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						InvalidateRect(check, NULL, FALSE);
 						EnableWindow(GetDlgItem(window, 0x6EB), FALSE);
 						EnableWindow(GetDlgItem(window, 0x539), FALSE);
-						DAT_00B77EA0 = false;
+						g_UpdatingLoginFields = false;
 					}
 					return FALSE;
 
@@ -14284,7 +14284,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case 0x497:
 			{
-				DAT_00B77EA0 = true;
+				g_UpdatingLoginFields = true;
 				HWND combo = GetDlgItem(window, 0x628);
 				HWND edit = GetDlgItem(window, 0x72C);
 				SendMessage(combo, 0x4D1, 1, 0);
@@ -14346,7 +14346,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					}
 					Populate_Server_Choices(GetDlgItem(window, 0x629), true);
 				}
-				DAT_00B77EA0 = false;
+				g_UpdatingLoginFields = false;
 			}
 			return FALSE;
 
@@ -15684,7 +15684,7 @@ int FUN_0079F140(bool first_time)
 // FUNCTION: GAMEMD 0x0079FC10
 void __fastcall Set_Match_State(int a, int b, int c)
 {
-	DAT_00B77E14 = c;
+	g_MatchFailureReason = c;
 	g_CurrentMatchmakingState = a;
 	g_MatchStateTimeout = b;
 	g_MatchStateTimestamp = time(NULL);
@@ -15785,7 +15785,7 @@ int FUN_0079FC40(void)
 		if (index == 5) {
 			if (g_CurrentMatchmakingState == 0) {
 				Leave_Channel(0x40, 0);
-				switch (DAT_00B77E14) {
+				switch (g_MatchFailureReason) {
 					case 1:
 						ODMessageBox(StringTable::LoadString("WOL:NoMatchingAgentFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E0E), 0, FUN_0077D710, 0);
 						break;
@@ -17009,7 +17009,7 @@ int g_AICRC = 0;
 Dictionary<Wstring, Ladder> * g_ActiveLadder = NULL;
 
 char g_WDTSoundsInited = 0;
-int DAT_00B77E14 = 0;
+int g_MatchFailureReason = 0;
 int g_CommandLineRouterMode = 0;
 int ManglerServerCount = 0;
 int CurrentManglerServer = 0;
@@ -17021,7 +17021,7 @@ bool g_StartGameReceived = false;
 int g_GameStarted = 0;
 bool g_RecievingPreview = false;
 
-char DAT_00B77E30[16] = { 0 };
+char g_LastPagerName[16] = { 0 };
 bool g_ChatAutoReplyEnabled = false;
 
 int g_GameChannelListSortMode = 0;
@@ -17036,7 +17036,7 @@ DWORD g_dwDownloadAdvise = 0;
 int g_UserAge = 0;
 int g_UserConsent = 0;
 
-bool DAT_00B77E68 = false;
+bool g_RememberAccount = false;
 
 int prev_exinfo = 0;
 int prev_ping = 0;
@@ -17045,13 +17045,13 @@ char g_GameListResetPending = 0;
 char g_WOnlineInitialized = 0;
 
 char g_LastSelectedGameName[17] = { 0 };
-int DAT_00B77E8C = 0;
+int g_FindPageLastControl = 0;
 int DAT_00B77E90 = 0;
 int WestwoodOnline_StartTime = 0;
 
 int * DAT_00B77E98 = NULL;
 int WestwoodOnline_GameID = 0;
-bool DAT_00B77EA0 = false;
+bool g_UpdatingLoginFields = false;
 
 int icons_loaded = 0;
 long prev_stat = 0;
