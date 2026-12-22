@@ -379,8 +379,8 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		void FUN_00705860(Coord start, Coord end);
 		void Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigned char shadow);
 		void Draw_A_Link_To(Coord src, Coord dst, RGBClass color);
-		void FUN_00705D10(PlanningTokenClass * token);
-		PlanningTokenClass * FUN_00705D20(void);
+		void Set_Planning_Token(PlanningTokenClass * token);
+		PlanningTokenClass * Get_Planning_Token(void);
 		bool Has_Planning_Nodes(void);
 		bool FUN_00705D60(void);
 		bool TryNextPlanningTokenNode(void);

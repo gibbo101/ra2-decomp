@@ -6,7 +6,7 @@
 
 class DSurface;
 DSurface * CompositeSurface;
-bool DAT_00836880[16];
+bool PlanningDashPattern[16];
 
 void Planning_Draw_Line(Point2D from, Point2D to, int spread, int color, bool dashed);
 

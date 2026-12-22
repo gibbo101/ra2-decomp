@@ -100,8 +100,8 @@ void __fastcall Group_Reselect(int group);
 void __fastcall FUN_006DA740(Tactical * tactical);
 
 class PlanningNodeClass;
-PlanningNodeClass * FUN_0063AC60(void);
-void __fastcall FUN_00637D00(PlanningNodeClass * node);
+PlanningNodeClass * Planning_Get_Highlighted_Node(void);
+void __fastcall Planning_Send_Delete_Event(PlanningNodeClass * node);
 void Planning_Begin(void);
 void Planning_End(void);
 void __fastcall Planning_Intro(bool a, bool b);
@@ -520,9 +520,9 @@ void Alliance_Command(void)
 // FUNCTION: GAMEMD 0x00731A10
 void Delete_Command(void)
 {
-	PlanningNodeClass * node = FUN_0063AC60();
+	PlanningNodeClass * node = Planning_Get_Highlighted_Node();
 	if (node) {
-		FUN_00637D00(node);
+		Planning_Send_Delete_Event(node);
 	} else {
 		BeaconManager.DeleteBeacon(-1, -1);
 	}

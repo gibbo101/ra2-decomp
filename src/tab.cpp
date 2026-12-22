@@ -191,7 +191,7 @@ int StopCommandIndex;
 int Team02CommandIndex;
 int TypeSelectCommandIndex;
 
-void __fastcall FUN_00637060(INoticeSink * sink);
+void __fastcall Planning_Set_Sink(INoticeSink * sink);
 
 // FUNCTION: GAMEMD 0x006CFE20
 TabClass::TabClass(void) :
@@ -212,7 +212,7 @@ TabClass::TabClass(void) :
 	Team02CommandIndex = Command_From_Name("Team02");
 	Team03CommandIndex = Command_From_Name("Team03");
 	TypeSelectCommandIndex = Command_From_Name("TypeSelect");
-	FUN_00637060(this);
+	Planning_Set_Sink(this);
 }
 
 // FUNCTION: GAMEMD 0x006D0260

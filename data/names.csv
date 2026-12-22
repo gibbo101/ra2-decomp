@@ -8328,3 +8328,30 @@ address,name,symbol,evidence
 0x0077A8D0,Clear_Profile_Dialog,?Clear_Profile_Dialog@@YIXPAUHWND__@@_N@Z,Inferred name. Shows GUI:UnknownStats for every statistic. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlayerProfile::Clear_Dialog.
 0x0077A9F0,PopulateDialog,?PopulateDialog@PlayerProfile@@QAEXPAUHWND__@@PBVWstring@@_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills the profile dialog from the profile.
 0x0077A7A0,SetColor,?SetColor@PlayerProfile@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the field saved as Color in wolinfoMD.ini."
+0x00634B20,Planning_Dump_Node,?Planning_Dump_Node@@YIXPAVPlanningNodeClass@@@Z,Inferred name. Prints the branches and members of a node to the debug log. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlanningNodeClass::Dump.
+0x00637060,Planning_Set_Sink,?Planning_Set_Sink@@YIXPAVINoticeSink@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the object that is told when planning mode starts and ends.
+0x00637840,Planning_Select_Members,?Planning_Select_Members@@YIXPAVTechnoClass@@@Z,Inferred name. Selecting a unit in planning mode also selects the other members of its last node. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin TechnoClass::Select_Planning_Members.
+0x00637D00,Planning_Send_Delete_Event,?Planning_Send_Delete_Event@@YIXPAVPlanningNodeClass@@@Z,Inferred name. Sends PLAN_NODE_DELETE for a node. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin PlanningNodeClass::Send_Delete_Event.
+0x00638A20,Planning_Add_To_Drawn,?Planning_Add_To_Drawn@@YIXPAVPlanningNodeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Adds a node to DrawnNodeArray.
+0x00638DC0,Planning_Add_To_Nodes,?Planning_Add_To_Nodes@@YIXPAVPlanningNodeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Adds a node to PlanNodeArray.
+0x006392D0,Planning_Pick_Node,?Planning_Pick_Node@@YIPAVPlanningNodeClass@@VPoint2D@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The node whose box holds the point.
+0x006393A0,Planning_Pick_Drawn,?Planning_Pick_Drawn@@YIPAVPlanningNodeClass@@VPoint2D@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The drawn node whose box holds the point.
+0x00639F60,Planning_Raise_Count,?Planning_Raise_Count@@YIXH@Z,Inferred name. Adds one to a house's count of units with a path. Planning_Uncount is the reverse.
+0x0063A4A0,Planning_Set_Pending_Refusal,?Planning_Set_Pending_Refusal@@YIXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets PlanningPendingRefusal, which Planning_Update shows."
+0x0063AC60,Planning_Get_Highlighted_Node,?Planning_Get_Highlighted_Node@@YIPAVPlanningNodeClass@@XZ,Inferred name. Returns PlanningHighlightedNode.
+0x0063AD30,Planning_Set_Selected_Node,?Planning_Set_Selected_Node@@YIXPAVPlanningNodeClass@@@Z,Inferred name. Sets PlanningSelectedNode.
+0x0063AD40,Planning_Get_Selected_Node,?Planning_Get_Selected_Node@@YIPAVPlanningNodeClass@@XZ,Inferred name. Returns PlanningSelectedNode.
+0x0063B080,Planning_Set_Highlighted_Node,?Planning_Set_Highlighted_Node@@YIXPAVPlanningNodeClass@@@Z,Inferred name. Sets PlanningHighlightedNode.
+0x0063B090,Planning_Clear_Highlighted_Node,?Planning_Clear_Highlighted_Node@@YIXXZ,Inferred name. Clears PlanningHighlightedNode.
+0x0063CF10,Planning_Dim_Color,?Planning_Dim_Color@@YIHPAVTechnoClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The house color of a unit, darkened."
+0x0063D500,Planning_Guard_Frame,?Planning_Guard_Frame@@YIHPAVTechnoClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cursor frame for a unit that guards an area, -1 for any other."
+0x0063D520,Planning_Mega_Frame,?Planning_Mega_Frame@@YIHPAVTechnoClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cursor frame for a unit with an attack move order, -1 for any other."
+0x00836880,PlanningDashPattern,?PlanningDashPattern@@3PA_NA,Inferred name. The on and off pattern Planning_Draw_Line gives Draw_Dashed_Line.
+0x00636520,Set_Event_Pending,?Set_Event_Pending@PlanningTokenClass@@QAEXXZ,Inferred name. Sets EventPending when TryNextPlanningTokenNode starts the next planned event.
+0x00636530,Clear_Event_Pending,?Clear_Event_Pending@PlanningTokenClass@@QAEXXZ,Inferred name. Clears EventPending once the event has been carried out.
+0x00636540,Is_Event_Pending,?Is_Event_Pending@PlanningTokenClass@@QAE_NXZ,Inferred name. Returns EventPending.
+0x00636D90,Get_First_New_Index,?Get_First_New_Index@PlanningTokenClass@@QAEHXZ,"Inferred name. Returns FirstNewIndex, the first node added since planning mode started. Add_Node sets it and Reset_Node_Colors clears it."
+0x00637020,Is_Loop_New,?Is_Loop_New@PlanningTokenClass@@QAE_NXZ,"Inferred name. Returns LoopIsNew, set when the path closes into a loop and cleared by Reset_Node_Colors."
+0x00637030,Has_Looped,?Has_Looped@PlanningTokenClass@@QAE_NXZ,"Inferred name. Returns HasLooped, which Pop_Front sets when it puts a node back at the end of a looping path."
+0x00705D10,Set_Planning_Token,?Set_Planning_Token@TechnoClass@@QAEXPAVPlanningTokenClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets PlanningToken.
+0x00705D20,Get_Planning_Token,?Get_Planning_Token@TechnoClass@@QAEPAVPlanningTokenClass@@XZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns PlanningToken.

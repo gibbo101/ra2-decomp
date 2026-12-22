@@ -3000,7 +3000,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 }
 
 
-void FUN_00637840(TechnoClass * techno);
+void Planning_Select_Members(TechnoClass * techno);
 
 // FUNCTION: GAMEMD 0x006FBFA0
 bool TechnoClass::Select(void)
@@ -3018,7 +3018,7 @@ bool TechnoClass::Select(void)
 				Response_Select();
 			}
 		}
-		FUN_00637840(this);
+		Planning_Select_Members(this);
 		return(true);
 	}
 	return(false);
@@ -5912,13 +5912,13 @@ Coord TechnoClass::GetAttackCoordinates(void) const
 }
 
 // FUNCTION: GAMEMD 0x00705D10
-void TechnoClass::FUN_00705D10(PlanningTokenClass * token)
+void TechnoClass::Set_Planning_Token(PlanningTokenClass * token)
 {
 	PlanningToken = token;
 }
 
 // FUNCTION: GAMEMD 0x00705D20
-PlanningTokenClass * TechnoClass::FUN_00705D20(void)
+PlanningTokenClass * TechnoClass::Get_Planning_Token(void)
 {
 	return(PlanningToken);
 }
