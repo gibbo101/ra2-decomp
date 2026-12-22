@@ -660,7 +660,7 @@ bool Wait_For_Players_To_Load(void)
 
 
 void __fastcall Reset_Radar_Event_Cells(void);
-void __fastcall FUN_00734210(void);
+void __fastcall Reset_Command_Timers(void);
 
 
 void __fastcall Set_Frame_Rate_Limit(int value);
@@ -984,7 +984,7 @@ void Post_Load_Game(void)
 	AnimClass::Post_Load_Game();
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	InvalidateRect(MainWindow, NULL, FALSE);
-	FUN_00734210();
+	Reset_Command_Timers();
 	((TechnoClass *)NULL)->ClearSidebarTabObject();
 	Reset_Radar_Event_Cells();
 }
@@ -1094,7 +1094,7 @@ void Clear_Scenario(void)
 	}
 
 	Scen->RandomNumber.unknown_00 = false;
-	FUN_00734210();
+	Reset_Command_Timers();
 	((TechnoClass *)NULL)->ClearSidebarTabObject();
 	Reset_Radar_Event_Cells();
 	Scen->UniqueID = 1000 * 1000;

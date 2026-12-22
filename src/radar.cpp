@@ -2064,7 +2064,7 @@ namespace UI
 {
 int StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-void FUN_00731840(int);
+void Request_Alliance(int);
 LRESULT FUN_00603DB0(HWND window, bool enabled);
 static int DiplomacyNameIDs[8] = {1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048};
 static int DiplomacyKillsIDs[8] = {1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056};
@@ -2215,7 +2215,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 				} else if (code == 1) {
 					SendMessage(control, BM_SETCHECK, 0, 0);
 				}
-				FUN_00731840(houseIndex);
+				Request_Alliance(houseIndex);
 			}
 		} else if (Is_Diplomacy_Control(DiplomacyChatIDs, id)) {
 			int code = HIWORD(wparam);

@@ -2090,7 +2090,7 @@ PlanningNodeClass * __fastcall Planning_Node_At(Point2D point)
 
 
 bool __fastcall Planning_Same_Last_Node(PlanningTokenClass * a, PlanningTokenClass * b);
-void __fastcall FUN_00730A90(wchar_t const * text, int timeout);
+void __fastcall Show_Command_Message(wchar_t const * text, int timeout);
 void __fastcall Planning_Refuse(char const * name);
 
 // FUNCTION: GAMEMD 0x00639040
@@ -2148,7 +2148,7 @@ bool __fastcall Planning_Can_Add(void)
 			if (!PlanningRefusalMessageShown) {
 				PlanningRefusalMessageShown = true;
 				wchar_t const * text = StringTable::LoadString("MSG:PlannerMaximum", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-				FUN_00730A90(text, 0x1e0);
+				Show_Command_Message(text, 0x1e0);
 				VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
 			}
 			return false;
@@ -2449,21 +2449,21 @@ void __fastcall Planning_Refuse_Event(EventClass * event)
 		if (!PlanningRefusalMessageShown) {
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoDeploy", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-			FUN_00730A90(text, 0x1e0);
+			Show_Command_Message(text, 0x1e0);
 			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
 		}
 	} else if (event->Type == EventClass::IDLE) {
 		if (!PlanningRefusalMessageShown) {
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoStop", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-			FUN_00730A90(text, 0x1e0);
+			Show_Command_Message(text, 0x1e0);
 			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
 		}
 	} else if (event->Type == EventClass::SCATTER) {
 		if (!PlanningRefusalMessageShown) {
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoScatter", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-			FUN_00730A90(text, 0x1e0);
+			Show_Command_Message(text, 0x1e0);
 			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
 		}
 	}
@@ -2501,10 +2501,10 @@ void __fastcall Planning_Help(int slot)
 	if (PlanningHintDisplayCounts[slot] < 1) {
 		if (slot == 3) {
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeLoopHelp", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-			FUN_00730A90(text, 0x1e0);
+			Show_Command_Message(text, 0x1e0);
 		} else if (slot == 4) {
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeDeleteHelp", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-			FUN_00730A90(text, 0x1e0);
+			Show_Command_Message(text, 0x1e0);
 		}
 		PlanningHintDisplayCounts[slot]++;
 	}
@@ -2514,7 +2514,7 @@ void __fastcall Planning_Help(int slot)
 void __fastcall Planning_Message(char const * name)
 {
 	wchar_t const * text = StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
-	FUN_00730A90(text, 0x1e0);
+	Show_Command_Message(text, 0x1e0);
 }
 
 // FUNCTION: GAMEMD 0x0063A230
@@ -2882,8 +2882,8 @@ int __fastcall Get_Event_Frame(EventClass const & event);
 void __fastcall Planning_Draw_Line(Point2D from, Point2D to, int spread, int color, bool dashed);
 void __fastcall Planning_Draw_Dashed_Thick_Line(Point2D from, Point2D to, int width, int color);
 Point2D __fastcall Planning_Event_Pixel(EventClass const * event, TechnoClass * owner);
-extern int FUN_00731CE0(void);
-extern int FUN_00731CD0(void);
+extern int Guard_Area_Mouse_Frame(void);
+extern int Attack_Move_Mouse_Frame(void);
 
 static inline bool Has_Planned_Nodes(PlanningTokenClass * token)
 {
@@ -2903,7 +2903,7 @@ static inline int Active_Waypoint_Frame(TechnoClass * techno, bool mega_mission,
 {
 	int frame;
 	if (mega_mission && !attack_move) frame = FUN_0063D520(techno);
-	else frame = techno->Get_Mission() == MISSION_GUARD_AREA ? FUN_00731CE0() : -1;
+	else frame = techno->Get_Mission() == MISSION_GUARD_AREA ? Guard_Area_Mouse_Frame() : -1;
 	return frame;
 }
 
@@ -3042,7 +3042,7 @@ void __fastcall Draw_Filled_Unit_Waypoints(TechnoClass * techno)
 			Coord attack_coord = techno->GetAttackMoveCoords();
 			Point2D dest = Planning_Coord_Pixel(attack_coord);
 			Planning_Draw_Line(action, dest, 0, color, true);
-			frame = techno->GetMegaMission() == MISSION_ATTACK_MOVE ? FUN_00731CD0() : -1;
+			frame = techno->GetMegaMission() == MISSION_ATTACK_MOVE ? Attack_Move_Mouse_Frame() : -1;
 			if (frame != -1) Planning_Draw_Midpoint_Shape(action, dest, color, fill, frame);
 			Planning_Fill_Dot(dest, color);
 			return;
@@ -3260,7 +3260,7 @@ void __fastcall Planning_Fill_Dot(Point2D p, int color)
 int __fastcall FUN_0063D500(TechnoClass * techno)
 {
 	if (techno->Get_Mission() == MISSION_GUARD_AREA) {
-		return FUN_00731CE0();
+		return Guard_Area_Mouse_Frame();
 	}
 	return -1;
 }
@@ -3269,7 +3269,7 @@ int __fastcall FUN_0063D500(TechnoClass * techno)
 int __fastcall FUN_0063D520(TechnoClass * techno)
 {
 	if (techno->GetMegaMission() == 0x1d) {
-		return FUN_00731CD0();
+		return Attack_Move_Mouse_Frame();
 	}
 	return -1;
 }
@@ -3279,10 +3279,10 @@ int __fastcall Get_Event_Frame(EventClass const & event)
 {
 	int mission = event.Data.MegaMission.Mission;
 	if (mission == MISSION_GUARD_AREA) {
-		return FUN_00731CE0();
+		return Guard_Area_Mouse_Frame();
 	}
 	if (mission == 0x1d) {
-		return FUN_00731CD0();
+		return Attack_Move_Mouse_Frame();
 	}
 	return -1;
 }

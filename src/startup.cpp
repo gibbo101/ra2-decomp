@@ -365,7 +365,7 @@ void FUN_005F77F0(void);
 void FUN_0060D440(void);
 void Planning_Shutdown(void);
 void Free_All_Art(void);
-void FUN_00730970(void);
+void Free_Type_Select_List(void);
 void Audio_Shutdown(void);
 
 #include "_pk.h"
@@ -943,7 +943,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	FUN_0060D440();
 	Planning_Shutdown();
 	Free_All_Art();
-	FUN_00730970();
+	Free_Type_Select_List();
 	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();
 	Net2Shutdown_Network();
@@ -1327,7 +1327,7 @@ void __cdecl Prog_End(void)
 	FUN_0060D440();
 	Planning_Shutdown();
 	Free_All_Art();
-	FUN_00730970();
+	Free_Type_Select_List();
 	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();
 	Net2Shutdown_Network();

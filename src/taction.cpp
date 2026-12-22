@@ -89,7 +89,7 @@ void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
 void __fastcall Lock_Scenario_Input(void);
 extern bool UserInputLocked;
-void __fastcall FUN_007315A0(void);
+void __fastcall Center_On_Base(void);
 
 VoxType __fastcall Vox_From_Name(char const * name);
 
@@ -1543,7 +1543,7 @@ bool TActionClass::TAction_JUMP_VIEWPOINT(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2850
 bool TActionClass::TAction_CENTER_ON_BASE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_007315A0();
+	Center_On_Base();
 	return(true);
 }
 

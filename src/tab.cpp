@@ -333,20 +333,20 @@ extern int Team01CommandIndex;
 extern int Team03CommandIndex;
 extern int TypeSelectCommandIndex;
 
-void FUN_00731AF0(void);
+void Attack_Move_Command(void);
 void Command_Beacon(void);
-void FUN_00730F30(void);
-void FUN_00730AF0(void);
-void FUN_00730D60(void);
+void All_To_Cheer_Command(void);
+void Deploy_Command(void);
+void Guard_Command(void);
 void __fastcall Command_Planning_Mode_On(bool flag);
 void __fastcall Command_Planning_Mode_Off(bool flag);
-void FUN_00730EA0(void);
-int __fastcall FUN_00730A10(int group);
+void Stop_Command(void);
+int __fastcall Group_Count(int group);
 void __fastcall Group_Assign(int group);
 bool __fastcall Group_Is_All_Selected(int group);
 void __fastcall Group_Reselect(int group);
-void __fastcall FUN_007311C0(int group);
-void __fastcall FUN_00732950(void);
+void __fastcall Group_Select(int group);
+void __fastcall Type_Select_Command(void);
 void __fastcall Group_Clear(int group);
 
 #include "session.h"
@@ -368,15 +368,15 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 	if (key >= 0x80D6 && key < 0x80EF) {
 		int command = (key & ~0x8000) - 0xD6;
 		if (command == AttackMoveCommandIndex) {
-			FUN_00731AF0();
+			Attack_Move_Command();
 		} else if (command == BeaconCommandIndex) {
 			Command_Beacon();
 		} else if (command == CheerCommandIndex) {
-			FUN_00730F30();
+			All_To_Cheer_Command();
 		} else if (command == DeployCommandIndex) {
-			FUN_00730AF0();
+			Deploy_Command();
 		} else if (command == GuardCommandIndex) {
-			FUN_00730D60();
+			Guard_Command();
 		} else if (command == PlanningModeCommandIndex) {
 			if (Get_Button(PlanningModeCommandIndex)->IsOn) {
 				Command_Planning_Mode_On(true);
@@ -384,18 +384,18 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 				Command_Planning_Mode_Off(true);
 			}
 		} else if (command == StopCommandIndex) {
-			FUN_00730EA0();
+			Stop_Command();
 		} else if (Is_Team_Command(command)) {
 			int group = Team_Number(command);
-			if (FUN_00730A10(group) == 0) {
+			if (Group_Count(group) == 0) {
 				Group_Assign(group);
 			} else if (Group_Is_All_Selected(group)) {
 				Group_Reselect(group);
 			} else {
-				FUN_007311C0(group);
+				Group_Select(group);
 			}
 		} else if (command == TypeSelectCommandIndex) {
-			FUN_00732950();
+			Type_Select_Command();
 		}
 	} else if (key == 0x80F0) {
 		VocClass::PlayGlobal(Rule->GUICloseSound, 1.0f, 0x2000);

@@ -2745,28 +2745,28 @@ extern char _cmd_buffer[];
 wchar_t _cmd_text[128];
 bool ShowCursorCoordinates;
 void __fastcall Group_Assign(int group);
-void __fastcall FUN_007311C0(int group);
+void __fastcall Group_Select(int group);
 void __fastcall Group_Reselect(int group);
 void __fastcall Group_Select_Members(int group);
-void FUN_00730AF0(void);
-void FUN_00730D60(void);
-void FUN_00730EA0(void);
-void FUN_00730F30(void);
-void FUN_00730FE0(void);
-void FUN_007315A0(void);
-void FUN_007318F0(void);
+void Deploy_Command(void);
+void Guard_Command(void);
+void Stop_Command(void);
+void All_To_Cheer_Command(void);
+void Scatter_Command(void);
+void Center_On_Base(void);
+void Alliance_Command(void);
 void Delete_Command(void);
 void Command_Beacon(void);
 void __fastcall Command_Planning_Mode_On(bool flag);
 void __fastcall Command_Planning_Mode_Off(bool flag);
-void __fastcall FUN_00732280(bool flag);
+void __fastcall Combatant_Select_Command(bool flag);
 void Type_Select_Key_Down(void);
 void Type_Select_Key_Up(void);
-void __fastcall FUN_00733380(bool redraw);
-void __fastcall FUN_007336C0(bool redraw);
-void FUN_00734120(void);
-BuildingClass * FUN_007342A0(void);
-BuildingClass * FUN_007342B0(void);
+void __fastcall Health_Nav_Command(bool redraw);
+void __fastcall Veterancy_Nav_Command(bool redraw);
+void Center_On_Radar_Event(void);
+BuildingClass * Get_Structure_Tab_Object(void);
+BuildingClass * Get_Defense_Tab_Object(void);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 extern int DAT_00825C88;
 
@@ -2826,7 +2826,7 @@ class SetStructureTabCommandClass : public CommandClass
 		{
 			if (Map.Column[0].FUN_006ABAC0()) {
 				Map.SetTab(0);
-				BuildingClass * building = FUN_007342A0();
+				BuildingClass * building = Get_Structure_Tab_Object();
 				if (building != NULL) {
 					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
 				}
@@ -2857,7 +2857,7 @@ class SetDefenseTabCommandClass : public CommandClass
 		{
 			if (Map.Column[1].FUN_006ABAC0()) {
 				Map.SetTab(1);
-				BuildingClass * building = FUN_007342B0();
+				BuildingClass * building = Get_Defense_Tab_Object();
 				if (building != NULL) {
 					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
 				}
@@ -2945,7 +2945,7 @@ class SelectTeamCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007311C0(Team);
+			Group_Select(Team);
 		}
 
 	private:
@@ -3196,7 +3196,7 @@ class CombatantSelectCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00732280((key & WWKEY_SHIFT_BIT) == 0);
+			Combatant_Select_Command((key & WWKEY_SHIFT_BIT) == 0);
 		}
 };
 
@@ -3266,7 +3266,7 @@ class HealthNavCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00733380((key & WWKEY_SHIFT_BIT) == 0);
+			Health_Nav_Command((key & WWKEY_SHIFT_BIT) == 0);
 		}
 };
 
@@ -3295,7 +3295,7 @@ class VeterancyNavCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007336C0((key & WWKEY_SHIFT_BIT) == 0);
+			Veterancy_Nav_Command((key & WWKEY_SHIFT_BIT) == 0);
 		}
 };
 
@@ -3355,7 +3355,7 @@ class StopCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00730EA0();
+			Stop_Command();
 		}
 };
 
@@ -3380,7 +3380,7 @@ class AllToCheerCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00730F30();
+			All_To_Cheer_Command();
 		}
 };
 
@@ -3405,7 +3405,7 @@ class DeployCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00730AF0();
+			Deploy_Command();
 		}
 };
 
@@ -3430,7 +3430,7 @@ class GuardCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00730D60();
+			Guard_Command();
 		}
 };
 
@@ -3455,7 +3455,7 @@ class ScatterCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00730FE0();
+			Scatter_Command();
 		}
 };
 
@@ -3508,7 +3508,7 @@ class CenterBaseCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007315A0();
+			Center_On_Base();
 		}
 };
 
@@ -3533,7 +3533,7 @@ class AllianceCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_007318F0();
+			Alliance_Command();
 		}
 };
 
@@ -3635,7 +3635,7 @@ class CenterREventCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			FUN_00734120();
+			Center_On_Radar_Event();
 		}
 };
 

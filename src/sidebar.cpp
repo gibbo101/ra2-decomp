@@ -1572,7 +1572,7 @@ void SidebarClass::StripClass::Flag_To_Redraw(void)
 
 unsigned short DAT_00B07BC4[66];
 
-void __fastcall FUN_00734250(BuildingClass * building);
+void __fastcall Set_Tab_Building(BuildingClass * building);
 
 // FUNCTION: GAMEMD 0x006A8B30
 bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
@@ -1684,7 +1684,7 @@ building:
 						switch (pending->Fetch_RTTI()) {
 						case RTTI_BUILDING: {
 							VoxClass::Play("EVA_ConstructionComplete");
-							FUN_00734250(As_Building(pending));
+							Set_Tab_Building(As_Building(pending));
 							break;
 						}
 						case RTTI_UNIT:

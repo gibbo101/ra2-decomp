@@ -4193,14 +4193,14 @@ void TechnoClass::Draw_Target_Laser(void) const
 	}
 }
 
-bool FUN_00731BF0(void);
+bool Is_Attack_Move_Armed(void);
 bool Planning_Active(void);
 void Planning_Send_Event(EventClass event);
 
 // FUNCTION: GAMEMD 0x006FFBE0
 bool TechnoClass::Player_Assign_Mission(MissionType order, AbstractClass * target, AbstractClass * destination, AbstractClass * nearby)
 {
-	bool attack_move = FUN_00731BF0() && CanAttackOnTheMove();
+	bool attack_move = Is_Attack_Move_Armed() && CanAttackOnTheMove();
 	if ((order == MISSION_MOVE || order == MISSION_ATTACK) && attack_move) {
 		order = MISSION_ATTACK_MOVE;
 	}
@@ -9510,7 +9510,7 @@ bool TechnoClass::CanAttackOnTheMove(void) const
 // FUNCTION: GAMEMD 0x0070F0B0
 int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object)
 {
-	bool held = FUN_00731BF0();
+	bool held = Is_Attack_Move_Armed();
 	if (action == 1) {
 		if (held) {
 			return(62);
