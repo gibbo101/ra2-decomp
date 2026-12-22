@@ -7306,21 +7306,6 @@ address,name,symbol,evidence
 0x007F6634,DAT_007F6634,?DAT_007F6634@@3HB,VC6 emits 4 at +0x24 in vein.obj .rdata. The 40-byte section matches retail uniquely at 0x007F6610.
 0x008399EC,DAT_008399EC,src/rocket2.cpp::_DAT_008399EC,OwnerTalkClass::Start_Router passes this mphmd.exe filename to CreateProcess at operand 0x00663FE9. The name precedes the two ConnectionListStruct vector descriptors.
 0x0089C374,UnusedHouse,?UnusedHouse@@3PAVHouseClass@@A,HouseClass::~HouseClass compares and clears this pointer at 0x004F7365 and 0x004F736D. TibSun defines the same pointer in base.cpp.
-0x00822B90,DAT_00822B90,?DAT_00822B90@@3PADA,Multiplayer dialog label STT:HostComboStart referenced at 0x004E4F3D and 0x00606726.
-0x00822BA4,DAT_00822BA4,?DAT_00822BA4@@3PADA,Multiplayer dialog label 0 referenced at 0x004E4FA6 and 0x004E5B32.
-0x00822BA8,DAT_00822BA8,?DAT_00822BA8@@3PADA,Multiplayer dialog label 8 referenced at 0x004E4F9C.
-0x00822BAC,DAT_00822BAC,?DAT_00822BAC@@3PADA,Multiplayer dialog label 7 referenced at 0x004E4F92.
-0x00822BB0,DAT_00822BB0,?DAT_00822BB0@@3PADA,Multiplayer dialog label 6 referenced at 0x004E4F88.
-0x00822BB4,DAT_00822BB4,?DAT_00822BB4@@3PADA,Multiplayer dialog label 5 referenced at 0x004E4F7E.
-0x00822BB8,DAT_00822BB8,?DAT_00822BB8@@3PADA,Multiplayer dialog label 4 referenced at 0x004E4F74.
-0x00822BBC,DAT_00822BBC,?DAT_00822BBC@@3PADA,Multiplayer dialog label 3 referenced at 0x004E4F6A.
-0x00822BC0,DAT_00822BC0,?DAT_00822BC0@@3PADA,Multiplayer dialog label 2 referenced at 0x004E4F60.
-0x00822BC4,DAT_00822BC4,?DAT_00822BC4@@3PADA,Multiplayer dialog label 1 referenced at 0x004E4F56.
-0x00822BC8,DAT_00822BC8,?DAT_00822BC8@@3PADA,Multiplayer dialog label LETTER_D referenced at 0x004E5B0F.
-0x00822BD4,DAT_00822BD4,?DAT_00822BD4@@3PADA,Multiplayer dialog label LETTER_C referenced at 0x004E5AF4.
-0x00822BE0,DAT_00822BE0,?DAT_00822BE0@@3PADA,Multiplayer dialog label LETTER_B referenced at 0x004E5AD9.
-0x00822BEC,DAT_00822BEC,?DAT_00822BEC@@3PADA,Multiplayer dialog label LETTER_A referenced at 0x004E5ACD.
-0x00822BF8,DAT_00822BF8,?DAT_00822BF8@@3PADA,Multiplayer dialog label GUI:NoneAsSymbols referenced at 0x004E5BF7 and 0x004E5CF9.
 0x007F5C00,DAT_007F5C00,?DAT_007F5C00@@3HB,The final read-only word after the eight display constants is 15 before the alignment gap at 0x007F5C04. No direct code reference is known.
 0x0084E878,DAT_0084E878,_DAT_0084E878,2060 initialized bytes from the end of the CPU data to sin_tab match the range at 0x007E98F8 in base RA2 1.001
 0x00816844,DAT_00816844,?DAT_00816844@@3EA,The native map places _alpha.obj's single initialized byte between the last drv_dsnd.obj string and the first _astar.obj type descriptor at 0x00816848. The CD byte is 1. No direct code reference is known.
@@ -7927,3 +7912,76 @@ address,name,symbol,evidence
 0x00471400,Campaign_End_Score_Sort,?Campaign_End_Score_Sort@@YIXXZ,Inferred name. Sorts CampaignFinalScores with Score_Compare.
 0x0081B1E8,CampaignScoreDifficulty,?CampaignScoreDifficulty@@3HA,Inferred name. CampaignScoreClass::Show stores its fourth argument here; RobinDigitalPro/ra2-1001-decomp names that argument of the base Red Alert 2 twin difficulty.
 0x0081B1EC,CampaignControls,src/campscor.cpp::_CampaignControls,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The name, kills, lost, built, score and status controls of each player's row."
+0x004E3320,Player_Control_ID,?Player_Control_ID@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D0EE0. Returns the flag control of a player slot; Player_Flag_Slot is its inverse.
+0x004E33F0,Ping_Image,?Ping_Image@@YIPAVSurface@@H@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D0FB0. Returns the green, yellow or red ping picture."
+0x004E3440,Player_Ping_Control_ID,?Player_Ping_Control_ID@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1000. Returns the ping control of a player slot.
+0x004E3560,Country_Flag,?Country_Flag@@YIPAVSurface@@H@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1120. Returns the flag picture of a country, -2 for random and -3 for the observer."
+0x004E3690,Show_Player_Flag,?Show_Player_Flag@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1230. Shows the flag of the country picked in the slot's combo.
+0x004E37D0,Player_Side_Combo_ID,?Player_Side_Combo_ID@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1350. Returns the country combo of a player slot.
+0x004E3830,Side_Combo_Player,?Side_Combo_Player@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D13B0. The inverse of Player_Side_Combo_ID.
+0x004E3A00,Fill_Side_Combo,?Fill_Side_Combo@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1560. Fills a country combo with random and the multiplayer countries.
+0x004E3F70,Select_Side_Combo,?Select_Side_Combo@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1A90. Selects a country in a combo and updates the slot's flag.
+0x004E4170,Side_Combo_Data,?Side_Combo_Data@@YIHPAUHWND__@@HH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1C70. Returns the country of a combo entry, the current one for -1."
+0x004E41D0,Player_Color_Combo_ID,?Player_Color_Combo_ID@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1CB0. Returns the color combo of a player slot.
+0x004E4230,Color_Combo_Player,?Color_Combo_Player@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D1D10. The inverse of Player_Color_Combo_ID.
+0x004E42A0,Color_Name,?Color_Name@@YIPBGH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the STT:PlayerColor text of a color.
+0x004E4580,Color_Entry_Taken,?Color_Entry_Taken@@YI_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2060. True when a player owns the GameDialogColors entry.
+0x004E45A0,Fill_Color_Combo,?Fill_Color_Combo@@YIXPAUHWND__@@H@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2080. Fills a color combo with random, the free colors and the slot's own."
+0x004E4770,Fill_Random_Color_Combo,?Fill_Random_Color_Combo@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2250. Fills a color combo with random only; used for observers.
+0x004E4820,Fill_Color_Combos,?Fill_Color_Combos@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2300. Fills the color combo of every slot.
+0x004E49A0,Select_Color_Combo,?Select_Color_Combo@@YIXPAUHWND__@@HH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2480. Gives a slot a color, selects it and refills the color combos."
+0x004E4C20,Color_Combo_Changed,?Color_Combo_Changed@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves the slot's color to the combo's new selection and refills the color combos.
+0x004E4E20,Color_Combo_Data,?Color_Combo_Data@@YIHPAUHWND__@@HH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x004D2900. Returns the color of a combo entry, the current one for -1."
+0x004E4E60,Player_Start_Combo_ID,?Player_Start_Combo_ID@@YIHH@Z,Inferred name. Named after the color combo function it copies. Returns the start position combo of a player slot.
+0x004E4EC0,Start_Combo_Player,?Start_Combo_Player@@YIHH@Z,Inferred name. Named after the color combo function it copies. The inverse of Player_Start_Combo_ID.
+0x004E4F30,Start_Combo_Text,?Start_Combo_Text@@YIPBGH@Z,"Inferred name. Returns STT:HostComboStart, the tooltip of the start position combos."
+0x004E4F50,Init_Start_Entries,?Init_Start_Entries@@YIXXZ,Inferred name. Named after the color combo function it copies. Sets the labels of GameDialogStartEntries and frees them all.
+0x004E4FC0,Set_Start_Entry_Count,?Set_Start_Entry_Count@@YIXH@Z,Inferred name. Frees the first count entries of GameDialogStartEntries and marks the rest unavailable. Callers pass the map's number of start positions.
+0x004E5000,Combo_Start,?Combo_Start@@YIHH@Z,"Inferred name. Named after the color combo function it copies. Returns the start entry the combo's slot owns, or -1."
+0x004E50A0,Start_Entry_Taken,?Start_Entry_Taken@@YI_NH@Z,Inferred name. Named after the color combo function it copies. True when the GameDialogStartEntries entry is not free.
+0x004E50C0,Fill_Start_Combo,?Fill_Start_Combo@@YIXPAUHWND__@@H@Z,"Inferred name. Named after the color combo function it copies. Fills a start combo with random, the free positions and the slot's own."
+0x004E5260,Fill_Random_Start_Combo,?Fill_Random_Start_Combo@@YIXPAUHWND__@@H@Z,Inferred name. Named after the color combo function it copies. Fills a start combo with random only; used for observers.
+0x004E5310,Fill_Start_Combos,?Fill_Start_Combos@@YIXPAUHWND__@@@Z,Inferred name. Named after the color combo function it copies. Fills the start combo of every slot.
+0x004E53D0,Select_Player_Start,?Select_Player_Start@@YIXPAUHWND__@@H@Z,Inferred name. Named after the color combo function it copies. Selects the default start position of a slot.
+0x004E5900,Start_Combo_Data,?Start_Combo_Data@@YIHPAUHWND__@@HH@Z,"Inferred name. Named after the color combo function it copies. Returns the start position of a combo entry, the current one for -1."
+0x004E5940,Player_Team_Combo_ID,?Player_Team_Combo_ID@@YIHH@Z,Inferred name. Named after the color combo function it copies. Returns the team combo of a player slot.
+0x004E59A0,Team_Combo_Player,?Team_Combo_Player@@YIHH@Z,Inferred name. Named after the color combo function it copies. The inverse of Player_Team_Combo_ID.
+0x004E5A10,Team_Name,?Team_Name@@YIPBGH@Z,"Inferred name. Named after the color combo function it copies. It sits between Team_Combo_Player and Init_Team_Entries and has one text for each of the five team entries, though the texts are STT:PlayerColor ones. Nothing calls it."
+0x004E5AC0,Init_Team_Entries,?Init_Team_Entries@@YIXXZ,Inferred name. Named after the color combo function it copies. Sets the labels of GameDialogTeamEntries.
+0x004E5B40,Team_Entry_Taken,?Team_Entry_Taken@@YI_NH@Z,Inferred name. Named after the color combo function it copies. True when the GameDialogTeamEntries entry has an owner.
+0x004E5B60,Fill_Team_Combo,?Fill_Team_Combo@@YIXPAUHWND__@@H@Z,"Inferred name. Named after the color combo function it copies. Fills a team combo with teams A to D, and none where the game mode allows it."
+0x004E5CB0,Fill_Observer_Team_Combo,?Fill_Observer_Team_Combo@@YIXPAUHWND__@@H@Z,Inferred name. Fills a team combo with none only. Fill_Team_Combos uses it for observers.
+0x004E5D60,Fill_Team_Combos,?Fill_Team_Combos@@YIXPAUHWND__@@@Z,Inferred name. Named after the color combo function it copies. Fills the team combo of every slot.
+0x004E5E20,Select_Player_Team,?Select_Player_Team@@YIXPAUHWND__@@H@Z,Inferred name. Named after the color combo function it copies. Selects the default team of a slot.
+0x004E5ED0,Select_Team_Combo,?Select_Team_Combo@@YIXPAUHWND__@@HH@Z,Inferred name. Named after the color combo function it copies. Selects a team in a combo.
+0x004E6030,Team_Combo_Data,?Team_Combo_Data@@YIHPAUHWND__@@HH@Z,"Inferred name. Named after the color combo function it copies. Returns the team of a combo entry, the current one for -1."
+0x00822B90,HostComboStartLabel,?HostComboStartLabel@@3PADA,"Inferred name. Holds 'STT:HostComboStart', the text id referenced at 0x004E4F3D and 0x00606726."
+0x00822BA4,ZeroLabel,?ZeroLabel@@3PADA,"Inferred name. Holds '0', the label of the last start and team entries, referenced at 0x004E4FA6 and 0x004E5B32."
+0x00822BA8,StartLabel8,?StartLabel8@@3PADA,"Inferred name. Holds '8', the label of start position 8, referenced at 0x004E4F9C."
+0x00822BAC,StartLabel7,?StartLabel7@@3PADA,"Inferred name. Holds '7', the label of start position 7, referenced at 0x004E4F92."
+0x00822BB0,StartLabel6,?StartLabel6@@3PADA,"Inferred name. Holds '6', the label of start position 6, referenced at 0x004E4F88."
+0x00822BB4,StartLabel5,?StartLabel5@@3PADA,"Inferred name. Holds '5', the label of start position 5, referenced at 0x004E4F7E."
+0x00822BB8,StartLabel4,?StartLabel4@@3PADA,"Inferred name. Holds '4', the label of start position 4, referenced at 0x004E4F74."
+0x00822BBC,StartLabel3,?StartLabel3@@3PADA,"Inferred name. Holds '3', the label of start position 3, referenced at 0x004E4F6A."
+0x00822BC0,StartLabel2,?StartLabel2@@3PADA,"Inferred name. Holds '2', the label of start position 2, referenced at 0x004E4F60."
+0x00822BC4,StartLabel1,?StartLabel1@@3PADA,"Inferred name. Holds '1', the label of start position 1, referenced at 0x004E4F56."
+0x00822BC8,LetterDLabel,?LetterDLabel@@3PADA,"Inferred name. Holds 'LETTER_D', the text id of team D, referenced at 0x004E5B0F."
+0x00822BD4,LetterCLabel,?LetterCLabel@@3PADA,"Inferred name. Holds 'LETTER_C', the text id of team C, referenced at 0x004E5AF4."
+0x00822BE0,LetterBLabel,?LetterBLabel@@3PADA,"Inferred name. Holds 'LETTER_B', the text id of team B, referenced at 0x004E5AD9."
+0x00822BEC,LetterALabel,?LetterALabel@@3PADA,"Inferred name. Holds 'LETTER_A', the text id of team A, referenced at 0x004E5ACD."
+0x00822BF8,NoneAsSymbolsLabel,?NoneAsSymbolsLabel@@3PADA,"Inferred name. Holds 'GUI:NoneAsSymbols', the text id of no team, referenced at 0x004E5BF7 and 0x004E5CF9."
+0x00844AE8,RandomFlagPCX,?RandomFlagPCX@@3PADA,"Inferred name. Points to rani.pcx, which Country_Flag returns for country -2; Side_Name gives that country's name."
+0x00844AEC,ObserverFlagPCX,?ObserverFlagPCX@@3PADA,"Inferred name. Points to obsi.pcx, which Country_Flag returns for country -3; Side_Name gives that country's name."
+0x00844AF0,AmericaFlagPCX,?AmericaFlagPCX@@3PADA,"Inferred name. Points to usai.pcx, which Country_Flag returns for country 0; Side_Name gives that country's name."
+0x00844AF4,KoreaFlagPCX,?KoreaFlagPCX@@3PADA,"Inferred name. Points to japi.pcx, which Country_Flag returns for country 1; Side_Name gives that country's name."
+0x00844AF8,FranceFlagPCX,?FranceFlagPCX@@3PADA,"Inferred name. Points to frai.pcx, which Country_Flag returns for country 2; Side_Name gives that country's name."
+0x00844AFC,GermanyFlagPCX,?GermanyFlagPCX@@3PADA,"Inferred name. Points to geri.pcx, which Country_Flag returns for country 3; Side_Name gives that country's name."
+0x00844B00,BritainFlagPCX,?BritainFlagPCX@@3PADA,"Inferred name. Points to gbri.pcx, which Country_Flag returns for country 4; Side_Name gives that country's name."
+0x00844B04,LibyaFlagPCX,?LibyaFlagPCX@@3PADA,"Inferred name. Points to djbi.pcx, which Country_Flag returns for country 5; Side_Name gives that country's name."
+0x00844B08,IraqFlagPCX,?IraqFlagPCX@@3PADA,"Inferred name. Points to arbi.pcx, which Country_Flag returns for country 6; Side_Name gives that country's name."
+0x00844B0C,CubaFlagPCX,?CubaFlagPCX@@3PADA,"Inferred name. Points to lati.pcx, which Country_Flag returns for country 7; Side_Name gives that country's name."
+0x00844B10,RussiaFlagPCX,?RussiaFlagPCX@@3PADA,"Inferred name. Points to rusi.pcx, which Country_Flag returns for country 8; Side_Name gives that country's name."
+0x00844B14,YuriFlagPCX,?YuriFlagPCX@@3PADA,"Inferred name. Points to yrii.pcx, which Country_Flag returns for country 9; Side_Name gives that country's name."
+0x00844B18,GreenPingPCX,?GreenPingPCX@@3PADA,"Inferred name. Points to pingg.pcx, which Ping_Image returns for 0."
+0x00844B1C,YellowPingPCX,?YellowPingPCX@@3PADA,"Inferred name. Points to pingy.pcx, which Ping_Image returns for 1."
+0x00844B20,RedPingPCX,?RedPingPCX@@3PADA,"Inferred name. Points to pingr.pcx, which Ping_Image returns for 2."

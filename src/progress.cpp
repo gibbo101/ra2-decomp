@@ -28,7 +28,7 @@ struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
 };
 void __fastcall Load_Title_Page(char const * name, bool visible);
-Surface * __fastcall FUN_004E3560(int index);
+Surface * __fastcall Country_Flag(int index);
 Rect __fastcall Get_Title_Screen_Area(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 BOOL Get_Display_Rect(HWND window, LPRECT rect);
@@ -257,7 +257,7 @@ void ProgressScreenClass::Bar_Size(int * width, int * height)
 // ProgressScreenClass::Dialog_Size
 void ProgressScreenClass::Dialog_Size(int * width, int * height)
 {
-	Surface * surface = FUN_004E3560(0);
+	Surface * surface = Country_Flag(0);
 	if (surface == 0) {
 		*width = 0;
 		*height = 0;
@@ -469,7 +469,7 @@ void ProgressScreenClass::Draw_Player(ColorScheme * scheme, wchar_t const * name
 		if (Is_Spectator(index)) {
 			country = -3;
 		}
-		Surface * flag = FUN_004E3560(country);
+		Surface * flag = Country_Flag(country);
 		if (flag != 0) {
 			Draw_Flag(flagpos.X, flagpos.Y, flag);
 		}

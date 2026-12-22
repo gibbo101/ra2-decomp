@@ -85,8 +85,8 @@ void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 char * __fastcall FUN_007350C0(wchar_t const * text);
 int UsedPlayerColors[8];
 void __fastcall FUN_005EBC00(HWND dialog, int count);
-int __fastcall FUN_004E37D0(int index);
-void __fastcall FUN_004E3F70(HWND dialog, int slot, int value);
+int __fastcall Player_Side_Combo_ID(int index);
+void __fastcall Select_Side_Combo(HWND dialog, int slot, int value);
 bool __fastcall Is_Host(void);
 
 
@@ -674,14 +674,14 @@ void MPCooperative::FUN_005C2500(HWND dialog)
 	}
 	int group = entry->ListA[index]->Count();
 	for (int i = 0; i < count; i++) {
-		int slot = FUN_004E37D0(i);
+		int slot = Player_Side_Combo_ID(i);
 		FUN_005C23B0(dialog, slot);
 		if (group > 1) {
-			FUN_004E3F70(dialog, slot, -2);
+			Select_Side_Combo(dialog, slot, -2);
 			Session.Slots[i]->Set_Country(-2);
 		} else {
 			int value = Coop_House_From_Name((*entry->ListA[index])[0]);
-			FUN_004E3F70(dialog, slot, value);
+			Select_Side_Combo(dialog, slot, value);
 			Session.Slots[i]->Set_Country(value);
 		}
 	}
@@ -698,7 +698,7 @@ void MPCooperative::vt_entry_38(HWND dialog)
 	if (dialog) {
 		int count = Session.Players.Count();
 		for (int i = 0; i < count; i++) {
-			FUN_005C23B0(dialog, FUN_004E37D0(i));
+			FUN_005C23B0(dialog, Player_Side_Combo_ID(i));
 		}
 		FUN_005C21D0(dialog, true);
 	}

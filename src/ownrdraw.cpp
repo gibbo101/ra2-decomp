@@ -1657,7 +1657,7 @@ WideWstring FUN_00603FC0(HWND window, HWND control, WORD low, WORD high)
 namespace OwnerDraw {
 char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
 }
-extern char DAT_00822B90[];
+extern char HostComboStartLabel[];
 
 // FUNCTION: GAMEMD 0x00604060
 WideWstring FUN_00604060(HWND window, HWND control)
@@ -1773,7 +1773,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:SkirmishComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return DAT_00822B90;
+			return HostComboStartLabel;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";
@@ -1873,7 +1873,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:HostComboColor";
 		}
 		if (id == 0x6a3 || id == 0x6a4 || id == 0x6a5 || id == 0x6a6 || id == 0x6a7 || id == 0x6a8 || id == 0x6aa || id == 0x6ab) {
-			return DAT_00822B90;
+			return HostComboStartLabel;
 		}
 		if (id == 0x76d || id == 0x76e || id == 0x76f || id == 0x770 || id == 0x771 || id == 0x772 || id == 0x773 || id == 0x774) {
 			return "STT:HostComboTeam";

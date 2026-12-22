@@ -1124,20 +1124,20 @@ int __fastcall GetPlayerAccepted(Wstring const & who)
 	return -1;
 }
 
-int __fastcall FUN_004E37D0(int side);
-int __fastcall FUN_004E41D0(int side);
-int __fastcall FUN_004E4170(HWND dialog, int id, int flag);
-void __fastcall FUN_004E3A00(HWND dialog, int id);
+int __fastcall Player_Side_Combo_ID(int side);
+int __fastcall Player_Color_Combo_ID(int side);
+int __fastcall Side_Combo_Data(HWND dialog, int id, int flag);
+void __fastcall Fill_Side_Combo(HWND dialog, int id);
 void __fastcall Fill_Observer_Combo(HWND dialog, int id);
-void __fastcall FUN_004E45A0(HWND dialog, int id);
-void __fastcall FUN_004E4770(HWND dialog, int id);
-void __fastcall FUN_004E49A0(HWND dialog, int id, int flag);
-int __fastcall FUN_004E4E60(int slot);
-int __fastcall FUN_004E5940(int id);
-void __fastcall FUN_004E5260(HWND dialog, int id);
-void __fastcall FUN_004E5CB0(HWND dialog, int id);
-void __fastcall FUN_004E50C0(HWND dialog, int id);
-void __fastcall FUN_004E5B60(HWND dialog, int id);
+void __fastcall Fill_Color_Combo(HWND dialog, int id);
+void __fastcall Fill_Random_Color_Combo(HWND dialog, int id);
+void __fastcall Select_Color_Combo(HWND dialog, int id, int flag);
+int __fastcall Player_Start_Combo_ID(int slot);
+int __fastcall Player_Team_Combo_ID(int id);
+void __fastcall Fill_Random_Start_Combo(HWND dialog, int id);
+void __fastcall Fill_Observer_Team_Combo(HWND dialog, int id);
+void __fastcall Fill_Start_Combo(HWND dialog, int id);
+void __fastcall Fill_Team_Combo(HWND dialog, int id);
 int __fastcall Slot_Control_Id(int kind);
 
 // FUNCTION: GAMEMD 0x0077ED00
@@ -1172,28 +1172,28 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 	if (Session.Slots[index]->Get_Country() != country) {
 		result = 1;
 		slot->Set_Country(country);
-		int combo = FUN_004E37D0(index);
-		int selection = FUN_004E4170(dialog, combo, -1);
+		int combo = Player_Side_Combo_ID(index);
+		int selection = Side_Combo_Data(dialog, combo, -1);
 		if (country == -3) {
 			if (selection != -3) {
 				Fill_Observer_Combo(dialog, combo);
-				FUN_004E5260(dialog, FUN_004E4E60(index));
-				FUN_004E5CB0(dialog, FUN_004E5940(index));
+				Fill_Random_Start_Combo(dialog, Player_Start_Combo_ID(index));
+				Fill_Observer_Team_Combo(dialog, Player_Team_Combo_ID(index));
 				int item = Slot_Control_Id(index);
 				SendMessage(GetDlgItem(dialog, item), 0x4F1, 0, 1);
-				combo = FUN_004E41D0(index);
-				FUN_004E4770(dialog, combo);
-				FUN_004E49A0(dialog, combo, 8);
+				combo = Player_Color_Combo_ID(index);
+				Fill_Random_Color_Combo(dialog, combo);
+				Select_Color_Combo(dialog, combo, 8);
 			}
 		} else if (selection == -3) {
-			FUN_004E3A00(dialog, combo);
-			FUN_004E50C0(dialog, FUN_004E4E60(index));
-			FUN_004E5B60(dialog, FUN_004E5940(index));
+			Fill_Side_Combo(dialog, combo);
+			Fill_Start_Combo(dialog, Player_Start_Combo_ID(index));
+			Fill_Team_Combo(dialog, Player_Team_Combo_ID(index));
 			int item = Slot_Control_Id(index);
 			SendMessage(GetDlgItem(dialog, item), 0x4F1, 0, 0);
-			combo = FUN_004E41D0(index);
-			FUN_004E45A0(dialog, combo);
-			FUN_004E49A0(dialog, combo, -2);
+			combo = Player_Color_Combo_ID(index);
+			Fill_Color_Combo(dialog, combo);
+			Select_Color_Combo(dialog, combo, -2);
 		}
 		if (slot->Get_Country() == -3) {
 			slot->Slot.SpectatorFlag = -1;
@@ -5117,12 +5117,12 @@ public:
 							FUN_005EC9F0(window, Slot_Control_Id(index), LobbyOpenEntry, 0);
 							FUN_005EC9F0(window, Slot_Control_Id(DAT_008316A4), player, 0);
 							Send_Player_List();
-							Fill_Observer_Combo(window, FUN_004E37D0(DAT_008316A4));
+							Fill_Observer_Combo(window, Player_Side_Combo_ID(DAT_008316A4));
 							int observer_control = Slot_Control_Id(DAT_008316A4);
 							SendMessage(GetDlgItem(window, observer_control), 0x4F1, 0, 1);
-							int control = FUN_004E41D0(DAT_008316A4);
-							FUN_004E4770(window, control);
-							FUN_004E49A0(window, control, 8);
+							int control = Player_Color_Combo_ID(DAT_008316A4);
+							Fill_Random_Color_Combo(window, control);
+							Select_Color_Combo(window, control, 8);
 							index = DAT_008316A4;
 							PumpGameopts(true, false);
 							Draw_Player_List(0, false);
@@ -9819,23 +9819,23 @@ extern bool DAT_00AC11C2;
 
 extern char DAT_0084ACE0[];
 wchar_t *__fastcall Player_Info_Tooltip(wchar_t const *name);
-int __fastcall FUN_004E3830(int id);
+int __fastcall Side_Combo_Player(int id);
 wchar_t const *__fastcall Side_Name(int side);
 void __fastcall Fill_Side_Combos(HWND dialog);
-int __fastcall FUN_004E4230(int id);
-wchar_t const *__fastcall FUN_004E42A0(int color);
+int __fastcall Color_Combo_Player(int id);
+wchar_t const *__fastcall Color_Name(int color);
 void Init_Color_Entries(void);
-void __fastcall FUN_004E4820(HWND dialog);
-int __fastcall FUN_004E4E20(HWND dialog, int id, int index);
-int __fastcall FUN_004E4EC0(int id);
-void FUN_004E4F50(void);
-void __fastcall FUN_004E4FC0(int count);
-void __fastcall FUN_004E5310(HWND dialog);
-int __fastcall FUN_004E5900(HWND dialog, int id, int index);
-int __fastcall FUN_004E59A0(int id);
-void FUN_004E5AC0(void);
-void __fastcall FUN_004E5D60(HWND dialog);
-int __fastcall FUN_004E6030(HWND dialog, int id, int index);
+void __fastcall Fill_Color_Combos(HWND dialog);
+int __fastcall Color_Combo_Data(HWND dialog, int id, int index);
+int __fastcall Start_Combo_Player(int id);
+void Init_Start_Entries(void);
+void __fastcall Set_Start_Entry_Count(int count);
+void __fastcall Fill_Start_Combos(HWND dialog);
+int __fastcall Start_Combo_Data(HWND dialog, int id, int index);
+int __fastcall Team_Combo_Player(int id);
+void Init_Team_Entries(void);
+void __fastcall Fill_Team_Combos(HWND dialog);
+int __fastcall Team_Combo_Data(HWND dialog, int id, int index);
 MultiplayerGameMode *First_Game_Mode(void);
 void FUN_005E2EF0(HWND dialog, MultiplayerGameMode *mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
@@ -9867,7 +9867,7 @@ void FUN_005EE3A0(void);
 void __fastcall FUN_005EE6A0(HWND dialog);
 void __fastcall Select_Player_Side(HWND dialog, int slot);
 void __fastcall Select_Player_Color(HWND dialog, int slot);
-void __fastcall FUN_004E53D0(HWND dialog, int slot);
+void __fastcall Select_Player_Start(HWND dialog, int slot);
 void __fastcall FUN_005E9E70(HWND dialog, int slot, bool enabled);
 void __fastcall FUN_005EA2A0(HWND dialog);
 
@@ -10461,12 +10461,12 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
 			if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
 				Scen->NumCoopHumanStartSpots <= start_count)
-				FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+				Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 			else
-				FUN_004E4FC0(start_count);
-			FUN_004E5310(window);
+				Set_Start_Entry_Count(start_count);
+			Fill_Start_Combos(window);
 			FUN_005EE6A0(window);
-			FUN_004E5D60(window);
+			Fill_Team_Combos(window);
 			FUN_005EE510(-1);
 			FUN_005EA3E0(window, true);
 			PumpGameopts(true, false);
@@ -10488,10 +10488,10 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex);
 		Fill_Side_Combos(window);
 		Init_Color_Entries();
-		FUN_004E4820(window);
-		FUN_004E4F50();
-		FUN_004E5AC0();
-		FUN_004E5D60(window);
+		Fill_Color_Combos(window);
+		Init_Start_Entries();
+		Init_Team_Entries();
+		Fill_Team_Combos(window);
 		FUN_005EE510(-1);
 		for (int slot = 0; slot < 8; ++slot) {
 			Session.Options.AISlots.Starts[slot] = -2;
@@ -10499,7 +10499,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		}
 		Select_Player_Side(window, Session.LocalSlot);
 		Select_Player_Color(window, Session.LocalSlot);
-		FUN_004E53D0(window, Session.LocalSlot);
+		Select_Player_Start(window, Session.LocalSlot);
 		FUN_005ED5A0(window, &Session.WOL);
 		FUN_0078F720(window);
 		if (Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
@@ -10511,7 +10511,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			Session.Slots[0]->Set_Color(-2);
 			Session.Slots[0]->Set_Start(-2);
 			Session.Slots[0]->Set_Team(Session.MPGameMode->vt_entry_2C());
-			FUN_004E4820(window);
+			Fill_Color_Combos(window);
 		}
 		FUN_005E9E70(window, 0, true);
 		Change_Scenario_Slots(window, -1, Session.Options.ScenarioIndex);
@@ -10522,11 +10522,11 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Load_Random_Map_Preview(window);
 		int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
 		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= start_count)
-			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 		else
-			FUN_004E4FC0(start_count);
-		FUN_004E5310(window);
-		FUN_004E5D60(window);
+			Set_Start_Entry_Count(start_count);
+		Fill_Start_Combos(window);
+		Fill_Team_Combos(window);
 		FUN_005EE510(-1);
 		Session.PlayingAgainstVersion = VerNum.Version_Number();
 		SetTimer(window, 0x14af8, 5000, 0);
@@ -10607,13 +10607,13 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			id = GetDlgCtrlID((HWND)request->Window);
 			if (request->Index != -1) {
 				if (Control_Slot(id) == -1) {
-					if (FUN_004E3830(id) == -1) {
-						if (FUN_004E4230(id) != -1) {
-							text = FUN_004E42A0(FUN_004E4E20(window, id, request->Index));
+					if (Side_Combo_Player(id) == -1) {
+						if (Color_Combo_Player(id) != -1) {
+							text = Color_Name(Color_Combo_Data(window, id, request->Index));
 							return 1;
 						}
 					} else {
-						int country = FUN_004E4170(window, id, request->Index);
+						int country = Side_Combo_Data(window, id, request->Index);
 						if (country != -1) {
 							text = Side_Name(country);
 							return 1;
@@ -10926,17 +10926,17 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case 0x773:
 		case 0x774:
 			if (HIWORD(wparam) == CBN_SELCHANGE) {
-				int country_slot = FUN_004E3830(LOWORD(wparam));
-				int color_slot = FUN_004E4230(LOWORD(wparam));
-				int start_slot = FUN_004E4EC0(LOWORD(wparam));
-				int team_slot = FUN_004E59A0(LOWORD(wparam));
+				int country_slot = Side_Combo_Player(LOWORD(wparam));
+				int color_slot = Color_Combo_Player(LOWORD(wparam));
+				int start_slot = Start_Combo_Player(LOWORD(wparam));
+				int team_slot = Team_Combo_Player(LOWORD(wparam));
 				int slot = country_slot > color_slot ? country_slot : color_slot;
 				slot = slot > start_slot ? slot : start_slot;
 				slot = slot > team_slot ? slot : team_slot;
-				int country_id = FUN_004E37D0(slot);
-				int color_id = FUN_004E41D0(slot);
-				int start_id = FUN_004E4E60(slot);
-				int team_id = FUN_004E5940(slot);
+				int country_id = Player_Side_Combo_ID(slot);
+				int color_id = Player_Color_Combo_ID(slot);
+				int start_id = Player_Start_Combo_ID(slot);
+				int team_id = Player_Team_Combo_ID(slot);
 				if (slot == country_slot)
 					Set_Slot_Country(window, country_id);
 				else if (slot == color_slot)
@@ -10945,10 +10945,10 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 					Set_Slot_Color(window, start_id);
 				else
 					FUN_005E9DB0(window, team_id);
-				int country = FUN_004E4170(window, country_id, -1);
-				int color = FUN_004E4E20(window, color_id, -1);
-				int start = FUN_004E5900(window, start_id, -1);
-				int team = FUN_004E6030(window, team_id, -1);
+				int country = Side_Combo_Data(window, country_id, -1);
+				int color = Color_Combo_Data(window, color_id, -1);
+				int start = Start_Combo_Data(window, start_id, -1);
+				int team = Team_Combo_Data(window, team_id, -1);
 				NetNumType net;
 				NetNodeType node;
 				unsigned short port;
@@ -10974,11 +10974,11 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			int control = GetDlgCtrlID(request->Window);
 			if (request->Index != -1) {
 				if (Control_Slot(control) == -1) {
-					if (FUN_004E3830(control) == -1) {
-						if (FUN_004E4230(control) != -1)
-							request->Text = FUN_004E42A0(FUN_004E4E20(window, control, request->Index));
+					if (Side_Combo_Player(control) == -1) {
+						if (Color_Combo_Player(control) != -1)
+							request->Text = Color_Name(Color_Combo_Data(window, control, request->Index));
 					} else {
-						int country = FUN_004E4170(window, control, request->Index);
+						int country = Side_Combo_Data(window, control, request->Index);
 						if (country != -1) request->Text = Side_Name(country);
 					}
 				} else {
@@ -11033,10 +11033,10 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Set_Scenario_Info_From_Index(scenario);
 		Fill_Side_Combos(window);
 		Init_Color_Entries();
-		FUN_004E4820(window);
-		FUN_004E4F50();
-		FUN_004E5AC0();
-		FUN_004E5D60(window);
+		Fill_Color_Combos(window);
+		Init_Start_Entries();
+		Init_Team_Entries();
+		Fill_Team_Combos(window);
 		FUN_005EE510(-1);
 		Set_Scenario_Info_From_Index(-1);
 		DAT_00AC11C2 = false;
@@ -11045,11 +11045,11 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Update_Network_Dialog_Preview(window);
 		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
 			Scen->NumCoopHumanStartSpots <= RandomMapWaypointCount(scenario))
-			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 		else
-			FUN_004E4FC0(RandomMapWaypointCount(scenario));
-		FUN_004E5310(window);
-		FUN_004E5D60(window);
+			Set_Start_Entry_Count(RandomMapWaypointCount(scenario));
+		Fill_Start_Combos(window);
+		Fill_Team_Combos(window);
 		FUN_005EE510(-1);
 		DisplayGameopts(window, TRUE);
 		Draw_Player_List(0, false);
@@ -13961,9 +13961,9 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					}
 				}
 				Fill_Locale_Combo(GetDlgItem(window, 0x62A));
-				FUN_004E3A00(window, 0x6A1);
+				Fill_Side_Combo(window, 0x6A1);
 				Init_Color_Entries();
-				FUN_004E45A0(window, 0x6A2);
+				Fill_Color_Combo(window, 0x6A2);
 				Populate_Server_Choices(GetDlgItem(window, 0x629), true);
 				rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 				if (profile.Get()) {
@@ -14323,7 +14323,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				WOLOptionsClass options;
 				if (!options.Is_Bit1_Clear()) {
 					Fill_Locale_Combo(GetDlgItem(window, 0x62A));
-					FUN_004E3A00(window, 0x6A1);
+					Fill_Side_Combo(window, 0x6A1);
 					HWND country = GetDlgItem(window, 0x6A1);
 					int count = SendMessage(country, CB_GETCOUNT, 0, 0);
 					for (int j = 0; j < count; j++) {
@@ -14334,7 +14334,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						}
 					}
 					Init_Color_Entries();
-					FUN_004E45A0(window, 0x6A2);
+					Fill_Color_Combo(window, 0x6A2);
 					HWND side = GetDlgItem(window, 0x6A2);
 					count = SendMessage(side, CB_GETCOUNT, 0, 0);
 					for (int k = 0; k < count; k++) {

@@ -257,8 +257,8 @@ void Campaign_Score_Send_Slot(void)
 }
 
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
-bool __fastcall FUN_004E4580(int index);
-bool __fastcall FUN_004E50A0(int slot);
+bool __fastcall Color_Entry_Taken(int index);
+bool __fastcall Start_Entry_Taken(int slot);
 
 inline wchar_t * _Sender_Name(void)
 {
@@ -287,7 +287,7 @@ bool Campaign_Score_Decode_Slot(void)
 		}
 	}
 	if (Session.Slots[index]->Get_Color() != Session.GPacket.CampaignSlot.Color) changed = true;
-	if (FUN_004E4580(Session.GPacket.CampaignSlot.Color)) {
+	if (Color_Entry_Taken(Session.GPacket.CampaignSlot.Color)) {
 		if (Session.Slots[index]->Get_Color() != Session.GPacket.CampaignSlot.Color) {
 			Session.Slots[index]->Set_Color(-2);
 			changed = true;
@@ -296,7 +296,7 @@ bool Campaign_Score_Decode_Slot(void)
 		Session.Slots[index]->Set_Color(Session.GPacket.CampaignSlot.Color);
 	}
 	if (Session.Slots[index]->Get_Color() != Session.GPacket.CampaignSlot.Start) changed = true;
-	if (FUN_004E50A0(Session.GPacket.CampaignSlot.Start)) {
+	if (Start_Entry_Taken(Session.GPacket.CampaignSlot.Start)) {
 		if (Session.Slots[index]->Get_Start() != Session.GPacket.CampaignSlot.Start) {
 			Session.Slots[index]->Set_Start(-2);
 		}
@@ -307,10 +307,10 @@ bool Campaign_Score_Decode_Slot(void)
 }
 
 int __fastcall Campaign_Score_Name_Control_Id(int index);
-int __fastcall FUN_004E37D0(int index);
-int __fastcall FUN_004E41D0(int index);
-int __fastcall FUN_004E4E60(int index);
-void __fastcall FUN_004E3F70(HWND dialog, int combo, int wanted);
+int __fastcall Player_Side_Combo_ID(int index);
+int __fastcall Player_Color_Combo_ID(int index);
+int __fastcall Player_Start_Combo_ID(int index);
+void __fastcall Select_Side_Combo(HWND dialog, int combo, int wanted);
 
 // FUNCTION: GAMEMD 0x0046DA20
 void __fastcall Campaign_Score_Set_Number(HWND dialog, int id, int value)
@@ -401,11 +401,11 @@ void __fastcall Campaign_Score_Enable_Other_Players(HWND dialog, bool enable)
 		if (FUN_005E93F0(Session.Slots[i]) && i != Session.LocalSlot) {
 			item = GetDlgItem(dialog, Campaign_Score_Name_Control_Id(i));
 			EnableWindow(item, enable);
-			item = GetDlgItem(dialog, FUN_004E37D0(i));
+			item = GetDlgItem(dialog, Player_Side_Combo_ID(i));
 			EnableWindow(item, enable);
-			item = GetDlgItem(dialog, FUN_004E41D0(i));
+			item = GetDlgItem(dialog, Player_Color_Combo_ID(i));
 			EnableWindow(item, enable);
-			item = GetDlgItem(dialog, FUN_004E4E60(i));
+			item = GetDlgItem(dialog, Player_Start_Combo_ID(i));
 			EnableWindow(item, enable);
 		}
 	}
@@ -417,11 +417,11 @@ void __fastcall Campaign_Score_Enable_Local_Player(HWND dialog, bool enable)
 	HWND item;
 	item = GetDlgItem(dialog, Campaign_Score_Name_Control_Id(Session.LocalSlot));
 	EnableWindow(item, enable);
-	item = GetDlgItem(dialog, FUN_004E37D0(Session.LocalSlot));
+	item = GetDlgItem(dialog, Player_Side_Combo_ID(Session.LocalSlot));
 	EnableWindow(item, enable);
-	item = GetDlgItem(dialog, FUN_004E41D0(Session.LocalSlot));
+	item = GetDlgItem(dialog, Player_Color_Combo_ID(Session.LocalSlot));
 	EnableWindow(item, enable);
-	item = GetDlgItem(dialog, FUN_004E4E60(Session.LocalSlot));
+	item = GetDlgItem(dialog, Player_Start_Combo_ID(Session.LocalSlot));
 	EnableWindow(item, enable);
 	if (Is_Host()) {
 		item = GetDlgItem(dialog, 0x732);
@@ -569,10 +569,10 @@ void __fastcall Campaign_Score_Update_Starts(HWND dialog);
 void __fastcall Campaign_Score_Update_Ready_Icons(HWND dialog);
 void __fastcall Campaign_Score_Update_Buttons(HWND dialog);
 void Init_Color_Entries(void);
-void __fastcall FUN_004E4820(HWND dialog);
-void FUN_004E4F50(void);
+void __fastcall Fill_Color_Combos(HWND dialog);
+void Init_Start_Entries(void);
 void __fastcall Select_Player_Color(HWND dialog, int side);
-void __fastcall FUN_004E4FC0(int count);
+void __fastcall Set_Start_Entry_Count(int count);
 void FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall FUN_0060CBA0(HWND dialog);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
@@ -668,14 +668,14 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					Session.Options.AISlots.Countries[i] = Session.Options.AISlots.Colors[i] = -1;
 				}
 				Init_Color_Entries();
-				FUN_004E4820(window);
+				Fill_Color_Combos(window);
 				for (i = 0; i < 8; i++) {
 					Session.Options.AISlots.Starts[i] = -2;
 					if (FUN_005E93F0(Session.Slots[i])) {
 						Session.Slots[i]->Set_Start(-2);
 					}
 				}
-				FUN_004E4F50();
+				Init_Start_Entries();
 				for (i = 0; i < Session.Players.Count(); i++) {
 					if (Session.Slots[i] != NULL && wcscmp(Narrow_To_Wide(Session.Handle), Session.Slots[i]->Name) == 0) {
 						Session.LocalSlot = i;
@@ -708,7 +708,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						Session.Slots[i]->Set_Start(-2);
 					}
 				}
-				FUN_004E4F50();
+				Init_Start_Entries();
 				Campaign_Score_Show_Setup(window, SW_HIDE);
 			}
 			SetTimer(window, 1, 20000, NULL);
@@ -779,7 +779,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				FUN_0060CC00(window);
 			}
 			LocalPlayerReady = false;
-			FUN_004E4FC0(Scen->NumCoopHumanStartSpots);
+			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 			return(0);
 
 		case WM_COMMAND:
@@ -973,7 +973,7 @@ static void __fastcall Campaign_Score_Update_Names(HWND dialog)
 void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
-		int combo = FUN_004E37D0(i);
+		int combo = Player_Side_Combo_ID(i);
 		HWND item = GetDlgItem(dialog, combo);
 		if (ShowWindow(item, 0)) {
 			NodeNameType * player = Session.Slots[i];
@@ -1007,7 +1007,7 @@ void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 					}
 				}
 			}
-			FUN_004E3F70(dialog, combo, country);
+			Select_Side_Combo(dialog, combo, country);
 			ShowWindow(item, 5);
 		}
 	}
@@ -1058,7 +1058,7 @@ int __fastcall Campaign_Score_Slot_Start(int index)
 }
 
 #include "srfcache.h"
-void __fastcall FUN_004E49A0(HWND dialog, int combo, int value);
+void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
 void __fastcall Select_Start_Combo(HWND dialog, int combo, int value);
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
@@ -1070,15 +1070,15 @@ void __fastcall Campaign_Score_Update_Colors(HWND dialog)
 {
 	int own = Session.LocalSlot;
 	if (own != -1) {
-		int combo = FUN_004E41D0(own);
+		int combo = Player_Color_Combo_ID(own);
 		int color = Campaign_Score_Slot_Color(own);
-		FUN_004E49A0(dialog, combo, color);
+		Select_Color_Combo(dialog, combo, color);
 	}
 	for (int i = 0; i < 8; i++) {
 		if (i != own) {
-			int combo = FUN_004E41D0(i);
+			int combo = Player_Color_Combo_ID(i);
 			int color = Campaign_Score_Slot_Color(i);
-			FUN_004E49A0(dialog, combo, color);
+			Select_Color_Combo(dialog, combo, color);
 		}
 	}
 }
@@ -1118,7 +1118,7 @@ void __fastcall Campaign_Score_Update_Ready_Icons(HWND dialog)
 void __fastcall Campaign_Score_Update_Starts(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
-		int combo = FUN_004E4E60(i);
+		int combo = Player_Start_Combo_ID(i);
 		Select_Start_Combo(dialog, combo, Campaign_Score_Slot_Start(i));
 	}
 }

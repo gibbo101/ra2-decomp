@@ -2058,7 +2058,7 @@ void RadarClass::Complete_Radar_Refresh(void)
 }
 
 extern HouseClass * ObserverHouse;
-int FUN_004E3320(int side);
+int Player_Control_ID(int side);
 LRESULT FUN_00603DD0(HWND window, bool allied);
 namespace UI
 {
@@ -2151,7 +2151,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 					hasChatControls = true;
 				}
 			} else {
-				Hide_Diplomacy_Control(dialog, FUN_004E3320(slot));
+				Hide_Diplomacy_Control(dialog, Player_Control_ID(slot));
 				Hide_Diplomacy_Control(dialog, DiplomacyNameIDs[slot]);
 				EnableWindow(allianceControl, 0);
 				ShowWindow(allianceControl, SW_HIDE);
@@ -2243,7 +2243,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 	return 0;
 }
 
-Surface * FUN_004E3560(int index);
+Surface * Country_Flag(int index);
 void FUN_00603D30(HWND window, Surface * surface);
 
 
@@ -2273,10 +2273,10 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 		SendMessage(name, 0x498, 0, color);
 		SendMessage(name, 0x4B2, 0, (LPARAM)buffer);
 
-		HWND flag = GetDlgItem(dialog, FUN_004E3320(index));
-		Surface * surface = FUN_004E3560(house->Class->HeapID);
+		HWND flag = GetDlgItem(dialog, Player_Control_ID(index));
+		Surface * surface = Country_Flag(house->Class->HeapID);
 		if (house == ObserverHouse) {
-			surface = FUN_004E3560(-3);
+			surface = Country_Flag(-3);
 		}
 		FUN_00603D30(flag, surface);
 
