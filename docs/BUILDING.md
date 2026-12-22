@@ -45,6 +45,9 @@ each level: the pinned link with every function and data definition at its origi
 address, the whole-file reproduction of the retail CD release, the native VC6 link of that
 release, and the unpinned link at addresses LINK chooses.
 
+To play a build on Linux, run it under Proton. Ubuntu's Wine 10.0 freezes at the main menu,
+with the original game as well.
+
 ## Source layout
 
 - `src/`, `include/`: the reconstructed source. A marker in

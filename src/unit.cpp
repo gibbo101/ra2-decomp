@@ -1468,7 +1468,7 @@ bool UnitClass::Try_To_Deploy(void)
 						building->EstimatedHealth = building->Strength;
 
 						if (SlaveManager != NULL) {
-							SlaveManager->FUN_006B0D10();
+							SlaveManager->Begin_Deploy();
 							SlaveManager->SetOwner(building);
 						}
 
@@ -1792,7 +1792,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 							if (Class->Harvester || Class->Weeder) {
 								QueueMission(MISSION_HARVEST, true);
 							} else if (SlaveManager != NULL) {
-								SlaveManager->FUN_006B0CC0();
+								SlaveManager->Wake_Up();
 							} else if (!House->Is_Human_Player() && building != NULL && building->Class->IsWeaponsFactory) {
 								Cell where = House->Where_To_Go(this);
 								if (where != CELL_NONE) {
@@ -2750,7 +2750,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 	int index;
 
 	if (Class->ResourceDestination && Class->ResourceGatherer && SlaveManager != NULL) {
-		SlaveManager->FUN_006B0DB0();
+		SlaveManager->Relocate();
 		int delay = Current_Mission_Control().Normal_Delay();
 		return(delay + Random_Pick(0, 2));
 	}
@@ -3504,7 +3504,7 @@ ActionType UnitClass::What_Action(Cell const & cell, bool check_fog, bool disall
 int UnitClass::Do_MISSION_GUARD(void)
 {
 	if (SlaveManager != NULL && Rule->SlaveMinerKickFrameDelay + CurrentMissionStartTime < Frame && SlaveManager->ShouldWakeUpNow()) {
-		SlaveManager->FUN_006B0CC0();
+		SlaveManager->Wake_Up();
 		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 	}
 
@@ -4607,7 +4607,7 @@ bool UnitClass::Limbo(void)
 int UnitClass::Do_MISSION_GUARD_AREA(void)
 {
 	if (SlaveManager != NULL && Rule->SlaveMinerKickFrameDelay + CurrentMissionStartTime < Frame && SlaveManager->ShouldWakeUpNow()) {
-		SlaveManager->FUN_006B0CC0();
+		SlaveManager->Wake_Up();
 		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 	}
 	return(BASECLASS::Do_MISSION_GUARD_AREA());

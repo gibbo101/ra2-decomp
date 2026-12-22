@@ -1163,7 +1163,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 			return(1 + Random_Pick(1, 10));
 		}
 		if (SlaveManager != NULL) {
-			SlaveManager->FUN_006B0CC0();
+			SlaveManager->Wake_Up();
 		}
 
 		if (ArchiveTarget == NULL && MissionQueue == MISSION_NONE) {

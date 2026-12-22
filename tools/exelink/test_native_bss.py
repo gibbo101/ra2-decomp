@@ -1319,7 +1319,7 @@ class NativeBSSTests(unittest.TestCase):
         rows = [(thread, 128, "_thread"), (thread + 128, 4, "_threadHandle"),
                 (thread + 132, 4, "_threadId"), (thread + 136, 24, "_streamLock"),
                 (thread + 160, 12, "_streams"), (thread + 172, 4, "_initialized"),
-                (thread + 176, 8, "_threadCreated")]
+                (thread + 176, 4, "_threadCreated")]
         offsets = {n: (v - thread,) for v, _, n in rows}
         player = self.group_fixture(offsets, 180)
         code = b"".join(struct.pack("<I", v) for v, _, _ in rows)
@@ -1346,6 +1346,10 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(untouched, play)
             self.assertFalse((root / "out/retail-bss/audplay.obj").exists())
             self.assertRaises(ValueError, run, symbols[:-1])
+            # The last int ends at byte 180. LINK aligns AudTimer to 184.
+            padded = symbols.copy()
+            padded[-2] = (".data", thread + 176, 8, "_threadCreated", "bss", "audplay.obj")
+            self.assertRaisesRegex(ValueError, "unverified Audio / AudPlay", run, padded)
             for kind in ("global", "bss"):
                 self.assertRaises(ValueError, run, symbols + [(".data", thread - 1, 1, "_other", kind, "x.obj")])
             image.fill = lambda va, size: bytes(size)

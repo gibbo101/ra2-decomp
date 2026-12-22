@@ -66,7 +66,7 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 
 ## State and plans
 
-**Status (21 December 2026):** every function in the game is matched or reconstructed.
+**Status (22 December 2026):** every function in the game is matched or reconstructed.
 3.81 MB of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its
 19,353 functions, and the other 6 are hand-written assembly routines reconstructed from the
 executable. Live progress: <https://bytematch.dev/gibbo101/ra2-decomp>.
@@ -86,8 +86,10 @@ the objects:
   reconstructed routines merged into their C++ objects), resources and imports in CD order,
   the DirectX 6.1 GUID library, and the CD's link metadata put back afterwards.
 - **Unpinned link.** A plain VC6 link of all 489 objects, at addresses LINK chooses,
-  resolves every symbol with none duplicated. It reaches a skirmish under Wine, but has not
-  yet been shown to play as the original does.
+  resolves every symbol with none duplicated. Under Proton Experimental it has played two
+  full four-player skirmishes against the AI to the score screen, as the original game does.
+  Saved games load both ways between it and the original game, and a campaign save from the
+  original loads and runs. A full campaign mission and multiplayer have not been tested.
 
 Next:
 
@@ -95,8 +97,9 @@ Next:
    through a helper with no evidence behind it. No natural form has matched yet, so it waits
    on new evidence, such as a twin's source; [REMATCH.md](docs/REMATCH.md) records what has
    been tried.
-2. **A plainer native link.** Remove the remaining layout steps the native link takes
-   beyond VC6's own, so a modified build keeps working.
+2. **A plainer native link.** The remaining layout steps only put code and data back in the
+   CD's order. An ordinary link doesn't use them, and a modified build links with or without
+   them. Each one can go once the source gives VC6 that order by itself.
 3. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
 4. **Names.** About 1,000 matched functions and 900 globals still have address-based

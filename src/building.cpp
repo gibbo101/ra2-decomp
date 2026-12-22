@@ -4326,7 +4326,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 		}
 		if (SlaveManager != NULL && ArchiveTarget != Get_Cell_Ptr()
 			&& Is_Target_Cell(ArchiveTarget) && As_Cell(ArchiveTarget)->Land_Type() == LAND_TIBERIUM) {
-			SlaveManager->FUN_006B0DB0();
+			SlaveManager->Relocate();
 		}
 		if (BunkerLinkedItem != NULL) UnloadBunker();
 		if (UpgradeLevel) {
