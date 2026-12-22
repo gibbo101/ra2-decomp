@@ -97,8 +97,9 @@ Next:
    through a helper with no evidence behind it. No natural form has matched yet, so it waits
    on new evidence, such as a twin's source; [REMATCH.md](docs/REMATCH.md) records what has
    been tried.
-2. **A plainer native link.** Remove the remaining layout steps the native link takes
-   beyond VC6's own, so a modified build keeps working.
+2. **A plainer native link.** The remaining layout steps only put code and data back in the
+   CD's order. An ordinary link doesn't use them, and a modified build links with or without
+   them. Each one can go once the source gives VC6 that order by itself.
 3. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
 4. **Names.** About 1,000 matched functions and 900 globals still have address-based
