@@ -134,7 +134,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 	case 2:
 		if (SinglePlayerScoreScreenSoundReady) {
 			SinglePlayerScoreScreenSound.End();
-			SinglePlayerScoreScreenSound.FUN_00405C00();
+			SinglePlayerScoreScreenSound.ReleaseSound();
 			SinglePlayerScoreScreenSoundReady = 0;
 			return 0;
 		}

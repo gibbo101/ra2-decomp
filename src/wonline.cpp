@@ -9252,7 +9252,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	return FALSE;
 }
 
-int __fastcall FUN_0060D320(HWND dialog);
+namespace OwnerDraw { int __fastcall GetDialogID(HWND dialog); }
 
 extern int g_PlayerBirthMonthIndex;
 extern int g_PlayerBirthDay;
@@ -9396,7 +9396,7 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			switch (LOWORD(wparam)) {
 				case IDOK:
 					{
-						int mode = FUN_0060D320(window);
+						int mode = OwnerDraw::GetDialogID(window);
 						DAT_00B77794.clear();
 						HWND item = GetDlgItem(window, 0x628);
 						if (item) {

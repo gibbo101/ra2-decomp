@@ -159,8 +159,8 @@ VoxelAnimClass::~VoxelAnimClass(void)
 	}
 	Audio3.EndLooping();
 	Audio4.EndLooping();
-	Audio3.FUN_00405C00();
-	Audio4.FUN_00405C00();
+	Audio3.ReleaseSound();
+	Audio4.ReleaseSound();
 	AbstractTypePtrTracker.Delete(this);
 	Class = NULL;
 }

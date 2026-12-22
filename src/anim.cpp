@@ -337,8 +337,8 @@ AnimClass::~AnimClass(void)
 
 	StartSoundAudioController.EndLooping();
 	StopSoundAudioController.EndLooping();
-	StartSoundAudioController.FUN_00405C00();
-	StopSoundAudioController.FUN_00405C00();
+	StartSoundAudioController.ReleaseSound();
+	StopSoundAudioController.ReleaseSound();
 
 	OwnerObject = NULL;
 	Type = NULL;

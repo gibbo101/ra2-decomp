@@ -119,7 +119,7 @@ extern int VideoModeHeight;
 namespace OwnerDraw { SHPStruct * CloseButtonShape; }
 
 void * Load_Alloc_Data(FileClass & file);
-void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert);
+void __fastcall Load_Art_Palette(char const * name, PaletteClass ** palette, ConvertClass ** convert);
 bool FUN_00534E50(void);
 bool FUN_00534DE0(void);
 void __fastcall Layout_Interface_Art(int width, int height);
@@ -594,7 +594,7 @@ Rect __fastcall FUN_0072AD90(void)
 extern Surface * AlternateSurface;
 
 // FUNCTION: GAMEMD 0x0072ADE0
-void __fastcall FUN_0072ADE0(char const * name, PaletteClass ** palette, ConvertClass ** convert)
+void __fastcall Load_Art_Palette(char const * name, PaletteClass ** palette, ConvertClass ** convert)
 {
 	CCFileClass file(name);
 	unsigned char const * data = (unsigned char const *)Load_Alloc_Data(file);
@@ -669,10 +669,13 @@ PaletteClass * FUN_0072B040(void)
 	return MainButtonPalette;
 }
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0072B050
-ConvertClass * FUN_0072B050(void)
+// OwnerDraw::GetCloseButtonConvert
+ConvertClass * GetCloseButtonConvert(void)
 {
 	return MainButtonConverter;
+}
 }
 
 #include "filesystem.h"
@@ -690,10 +693,10 @@ void FUN_0072B060(void)
 // FUNCTION: GAMEMD 0x0072B0D0
 void FUN_0072B0D0(void)
 {
-	FUN_0072ADE0(DAT_00844BA4, &DialogPalette, &DialogConverter);
-	FUN_0072ADE0(DAT_00844BA0, &DialogYPalette, &DialogYConverter);
-	FUN_0072ADE0(DAT_00844B9C, &DialogNPalette, &DialogNConverter);
-	FUN_0072ADE0(DAT_00844BA8, &MainButtonPalette, &MainButtonConverter);
+	Load_Art_Palette(DAT_00844BA4, &DialogPalette, &DialogConverter);
+	Load_Art_Palette(DAT_00844BA0, &DialogYPalette, &DialogYConverter);
+	Load_Art_Palette(DAT_00844B9C, &DialogNPalette, &DialogNConverter);
+	Load_Art_Palette(DAT_00844BA8, &MainButtonPalette, &MainButtonConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B130
@@ -840,26 +843,26 @@ void __fastcall FUN_0072B390(char const * name)
 		delete SideLoadScreenPalette;
 		SideLoadScreenPalette = NULL;
 	}
-	FUN_0072ADE0(name, &SideLoadScreenPalette, &SideLoadScreenConverter);
+	Load_Art_Palette(name, &SideLoadScreenPalette, &SideLoadScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B3E0
 void __fastcall FUN_0072B3E0(int side)
 {
 	if (!LoadScreenConverter) {
-		FUN_0072ADE0(DAT_00844BAC, &LoadScreenPalette, &LoadScreenConverter);
+		Load_Art_Palette(DAT_00844BAC, &LoadScreenPalette, &LoadScreenConverter);
 	}
 	if (!SideLoadScreenConverter) {
 		if (side == 0) {
-			FUN_0072ADE0(DAT_00844BB0, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(DAT_00844BB0, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else if (side == 1) {
-			FUN_0072ADE0(DAT_00844BB4, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(DAT_00844BB4, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else {
-			FUN_0072ADE0(DAT_00844BB8, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(DAT_00844BB8, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		}
 	}
 	if (!LoadBarConverter) {
-		FUN_0072ADE0(DAT_00844BBC, &LoadBarPalette, &LoadBarConverter);
+		Load_Art_Palette(DAT_00844BBC, &LoadBarPalette, &LoadBarConverter);
 	}
 }
 
@@ -937,29 +940,29 @@ zero:
 		return;
 	}
 	if (Game::ObserverMode) {
-		FUN_0072ADE0(DAT_00844BC4, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+		Load_Art_Palette(DAT_00844BC4, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		DAT_00B0FD68 = 2;
 	} else {
 		if (country == 0) {
-			FUN_0072ADE0(DAT_00844C0C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C0C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 1) {
-			FUN_0072ADE0(DAT_00844C1C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C1C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 2) {
-			FUN_0072ADE0(DAT_00844C10, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C10, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 3) {
-			FUN_0072ADE0(DAT_00844C14, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C14, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 4) {
-			FUN_0072ADE0(DAT_00844C28, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C28, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 5) {
-			FUN_0072ADE0(DAT_00844C20, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C20, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 6) {
-			FUN_0072ADE0(DAT_00844C18, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C18, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 7) {
-			FUN_0072ADE0(DAT_00844C2C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C2C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 8) {
-			FUN_0072ADE0(DAT_00844C24, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C24, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 9) {
-			FUN_0072ADE0(DAT_00844C30, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(DAT_00844C30, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		}
 		DAT_00B0FD68 = 1;
 	}
@@ -976,7 +979,7 @@ void __fastcall FUN_0072B820(char const * name)
 		delete CoopLoadScreenPalette;
 		CoopLoadScreenPalette = NULL;
 	}
-	FUN_0072ADE0(name, &CoopLoadScreenPalette, &CoopLoadScreenConverter);
+	Load_Art_Palette(name, &CoopLoadScreenPalette, &CoopLoadScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B870
@@ -1057,7 +1060,7 @@ void FUN_0072B9E0(void)
 // FUNCTION: GAMEMD 0x0072BA10
 void Load_Side_Animation_Palette(void)
 {
-	FUN_0072ADE0(DAT_00844DC8, &WOLSoundOptionsPalette, &WOLSoundOptionsConverter);
+	Load_Art_Palette(DAT_00844DC8, &WOLSoundOptionsPalette, &WOLSoundOptionsConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BA30
@@ -1142,7 +1145,7 @@ void FUN_0072BBC0(void)
 // FUNCTION: GAMEMD 0x0072BBF0
 void FUN_0072BBF0(void)
 {
-	FUN_0072ADE0(DAT_00844DC0, &WOLOptionsPalette, &WOLOptionsConverter);
+	Load_Art_Palette(DAT_00844DC0, &WOLOptionsPalette, &WOLOptionsConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BC10
@@ -1227,7 +1230,7 @@ void FUN_0072BDA0(void)
 // FUNCTION: GAMEMD 0x0072BDD0
 void FUN_0072BDD0(void)
 {
-	FUN_0072ADE0(DAT_00844DB8, &AutoLoginQueryPalette, &AutoLoginQueryConverter);
+	Load_Art_Palette(DAT_00844DB8, &AutoLoginQueryPalette, &AutoLoginQueryConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BDF0
@@ -1312,7 +1315,7 @@ void FUN_0072BF80(void)
 // FUNCTION: GAMEMD 0x0072BFB0
 void FUN_0072BFB0(void)
 {
-	FUN_0072ADE0(DAT_00844DB0, &QuickMatchPalette, &QuickMatchConverter);
+	Load_Art_Palette(DAT_00844DB0, &QuickMatchPalette, &QuickMatchConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BFD0
@@ -1397,7 +1400,7 @@ void FUN_0072C160(void)
 // FUNCTION: GAMEMD 0x0072C190
 void FUN_0072C190(void)
 {
-	FUN_0072ADE0(DAT_00844DA8, &BuddyListPalette, &BuddyListConverter);
+	Load_Art_Palette(DAT_00844DA8, &BuddyListPalette, &BuddyListConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C1B0
@@ -1482,7 +1485,7 @@ void FUN_0072C340(void)
 // FUNCTION: GAMEMD 0x0072C370
 void FUN_0072C370(void)
 {
-	FUN_0072ADE0(DAT_00844DA0, &NewNickPalette, &NewNickConverter);
+	Load_Art_Palette(DAT_00844DA0, &NewNickPalette, &NewNickConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C390
@@ -1567,7 +1570,7 @@ void FUN_0072C520(void)
 // FUNCTION: GAMEMD 0x0072C550
 void FUN_0072C550(void)
 {
-	FUN_0072ADE0(DAT_00844D98, &DAT_00B0FD18, &DAT_00B0FD1C);
+	Load_Art_Palette(DAT_00844D98, &DAT_00B0FD18, &DAT_00B0FD1C);
 }
 
 // FUNCTION: GAMEMD 0x0072C570
@@ -1652,7 +1655,7 @@ void FUN_0072C700(void)
 // FUNCTION: GAMEMD 0x0072C730
 void FUN_0072C730(void)
 {
-	FUN_0072ADE0(DAT_00844D90, &DAT_00B0FD0C, &DAT_00B0FD10);
+	Load_Art_Palette(DAT_00844D90, &DAT_00B0FD0C, &DAT_00B0FD10);
 }
 
 // FUNCTION: GAMEMD 0x0072C750
@@ -1737,7 +1740,7 @@ void FUN_0072C8E0(void)
 // FUNCTION: GAMEMD 0x0072C910
 void FUN_0072C910(void)
 {
-	FUN_0072ADE0(DAT_00844D88, &DAT_00B0FD00, &DAT_00B0FD04);
+	Load_Art_Palette(DAT_00844D88, &DAT_00B0FD00, &DAT_00B0FD04);
 }
 
 // FUNCTION: GAMEMD 0x0072C930
@@ -1822,7 +1825,7 @@ void FUN_0072CAC0(void)
 // FUNCTION: GAMEMD 0x0072CAF0
 void FUN_0072CAF0(void)
 {
-	FUN_0072ADE0(DAT_00844D80, &DAT_00B0FCF4, &DAT_00B0FCF8);
+	Load_Art_Palette(DAT_00844D80, &DAT_00B0FCF4, &DAT_00B0FCF8);
 }
 
 // FUNCTION: GAMEMD 0x0072CB10
@@ -1904,7 +1907,7 @@ void FUN_0072CC90(void)
 // FUNCTION: GAMEMD 0x0072CCB0
 void FUN_0072CCB0(void)
 {
-	FUN_0072ADE0("WAITCYLO.PAL", &DAT_00B0FC74, &DAT_00B0FC78);
+	Load_Art_Palette("WAITCYLO.PAL", &DAT_00B0FC74, &DAT_00B0FC78);
 }
 
 // FUNCTION: GAMEMD 0x0072CCD0
@@ -1988,7 +1991,7 @@ void FUN_0072CE60(void)
 // FUNCTION: GAMEMD 0x0072CE90
 void FUN_0072CE90(void)
 {
-	FUN_0072ADE0(DAT_00844D78, &DAT_00B0FCE8, &DAT_00B0FCEC);
+	Load_Art_Palette(DAT_00844D78, &DAT_00B0FCE8, &DAT_00B0FCEC);
 }
 
 // FUNCTION: GAMEMD 0x0072CEB0
@@ -2072,7 +2075,7 @@ void FUN_0072D040(void)
 // FUNCTION: GAMEMD 0x0072D070
 void FUN_0072D070(void)
 {
-	FUN_0072ADE0(DAT_00844D70, &DAT_00B0FCDC, &DAT_00B0FCE0);
+	Load_Art_Palette(DAT_00844D70, &DAT_00B0FCDC, &DAT_00B0FCE0);
 }
 
 // FUNCTION: GAMEMD 0x0072D090
@@ -2156,7 +2159,7 @@ void FUN_0072D220(void)
 // FUNCTION: GAMEMD 0x0072D250
 void FUN_0072D250(void)
 {
-	FUN_0072ADE0(DAT_00844D68, &DAT_00B0FCD0, &DAT_00B0FCD4);
+	Load_Art_Palette(DAT_00844D68, &DAT_00B0FCD0, &DAT_00B0FCD4);
 }
 
 // FUNCTION: GAMEMD 0x0072D270
@@ -2204,7 +2207,7 @@ void __fastcall FUN_0072D300(int index)
 				name = DAT_00844BD0;
 			}
 		}
-		FUN_0072ADE0(name, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		Load_Art_Palette(name, &SideScoreScreenPalette, &SideScoreScreenConverter);
 		SideScoreScreenLoaded = true;
 	}
 }
@@ -2280,9 +2283,9 @@ void __fastcall FUN_0072D460(int index)
 void __fastcall FUN_0072D610(int index)
 {
 	if (index == 0) {
-		FUN_0072ADE0(DAT_00844BC8, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		Load_Art_Palette(DAT_00844BC8, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	} else {
-		FUN_0072ADE0((index == 1) ? DAT_00844BCC : DAT_00844BD0, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		Load_Art_Palette((index == 1) ? DAT_00844BCC : DAT_00844BD0, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	}
 }
 
@@ -2334,7 +2337,7 @@ void __fastcall FUN_0072D730(int index)
 {
 	if (!MultiplayerScoreScreenLoaded) {
 		FUN_0072D830(index);
-		FUN_0072ADE0(
+		Load_Art_Palette(
 			index == 0 ? DAT_00844BD4
 					   : index == 1 ? DAT_00844BD8 : DAT_00844BDC,
 			&MultiplayerScoreScreenPalette,
@@ -2419,9 +2422,9 @@ SHPStruct * DAT_00B0FA6C;
 void __fastcall FUN_0072D8D0(int index)
 {
 	if (index == 0) {
-		FUN_0072ADE0(DAT_00844BD4, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
+		Load_Art_Palette(DAT_00844BD4, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	} else {
-		FUN_0072ADE0((index == 1) ? DAT_00844BD8 : DAT_00844BDC, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
+		Load_Art_Palette((index == 1) ? DAT_00844BD8 : DAT_00844BDC, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	}
 }
 
@@ -2519,10 +2522,10 @@ void Load_Side_Animation_Shapes(void)
 // FUNCTION: GAMEMD 0x0072DBC0
 void FUN_0072DBC0(void)
 {
-	FUN_0072ADE0(DAT_00844BE0, &FSScreenPalette, &FSScreenConverter);
-	FUN_0072ADE0(DAT_00844D50, &DAT_00B0FCB0, &DAT_00B0FCB4);
-	FUN_0072ADE0(DAT_00844D58, &DAT_00B0FCB8, &DAT_00B0FCBC);
-	FUN_0072ADE0(DAT_00844D60, &DAT_00B0FCC0, &DAT_00B0FCC4);
+	Load_Art_Palette(DAT_00844BE0, &FSScreenPalette, &FSScreenConverter);
+	Load_Art_Palette(DAT_00844D50, &DAT_00B0FCB0, &DAT_00B0FCB4);
+	Load_Art_Palette(DAT_00844D58, &DAT_00B0FCB8, &DAT_00B0FCBC);
+	Load_Art_Palette(DAT_00844D60, &DAT_00B0FCC0, &DAT_00B0FCC4);
 }
 
 // FUNCTION: GAMEMD 0x0072DC20
@@ -2894,9 +2897,9 @@ void Load_Interface_Shapes(void)
 // FUNCTION: GAMEMD 0x0072EC30
 void Load_Interface_Palettes(void)
 {
-	FUN_0072ADE0(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
-	FUN_0072ADE0(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
-	FUN_0072ADE0(DAT_00844BEC, &DAT_00B0FBD8, &DAT_00B0FBDC);
+	Load_Art_Palette(DAT_00844BE4, &DAT_00B0FBC8, &DAT_00B0FBCC);
+	Load_Art_Palette(DAT_00844BE8, &DAT_00B0FBD0, &DAT_00B0FBD4);
+	Load_Art_Palette(DAT_00844BEC, &DAT_00B0FBD8, &DAT_00B0FBDC);
 }
 
 // FUNCTION: GAMEMD 0x0072EC70
@@ -3319,15 +3322,15 @@ void FUN_0072FA10(void)
 void FUN_0072FBC0(void)
 {
 	if (Scen->PlayerSideIndex == 2) {
-		FUN_0072ADE0(DAT_00844BF8, &DAT_00B0FBEC, &DAT_00B0FBF0);
-		FUN_0072ADE0(DAT_00844BFC, &DAT_00B0FBF4, &DAT_00B0FBF8);
+		Load_Art_Palette(DAT_00844BF8, &DAT_00B0FBEC, &DAT_00B0FBF0);
+		Load_Art_Palette(DAT_00844BFC, &DAT_00B0FBF4, &DAT_00B0FBF8);
 	} else {
-		FUN_0072ADE0(DAT_00844C00, &DAT_00B0FBF4, &DAT_00B0FBF8);
-		FUN_0072ADE0(DAT_00844BF4, &DAT_00B0FBEC, &DAT_00B0FBF0);
+		Load_Art_Palette(DAT_00844C00, &DAT_00B0FBF4, &DAT_00B0FBF8);
+		Load_Art_Palette(DAT_00844BF4, &DAT_00B0FBEC, &DAT_00B0FBF0);
 	}
-	FUN_0072ADE0(DAT_00844BF0, &DAT_00B0FBE4, &DAT_00B0FBE8);
-	FUN_0072ADE0(DAT_00844C04, &DAT_00B0FBFC, &DAT_00B0FC00);
-	FUN_0072ADE0(DAT_00844C08, &DAT_00B0FC04, &DAT_00B0FC08);
+	Load_Art_Palette(DAT_00844BF0, &DAT_00B0FBE4, &DAT_00B0FBE8);
+	Load_Art_Palette(DAT_00844C04, &DAT_00B0FBFC, &DAT_00B0FC00);
+	Load_Art_Palette(DAT_00844C08, &DAT_00B0FC04, &DAT_00B0FC08);
 }
 
 extern int DAT_00B0FADC;

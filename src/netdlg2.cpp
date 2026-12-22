@@ -184,7 +184,7 @@ int Net2_g_Col_House;
 int Net2_g_Col_Accept;
 Surface * __fastcall FUN_004E3560(int index);
 bool __fastcall FUN_005E8740(int index);
-int __fastcall FUN_0060D320(HWND dialog);
+namespace OwnerDraw { int __fastcall GetDialogID(HWND dialog); }
 
 // FUNCTION: GAMEMD 0x005DAFE0
 void __fastcall _Net2DisplayUsers(bool x)
@@ -200,7 +200,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 	} else {
 		lower = WS_Next_Lower_Dialog(lower);
 		while (lower) {
-			int id = FUN_0060D320(lower);
+			int id = OwnerDraw::GetDialogID(lower);
 			if (id == 0xbc || id == 0xbd) {
 				found = true;
 				break;

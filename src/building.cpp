@@ -366,8 +366,8 @@ BuildingClass::~BuildingClass(void)
 {
 	Audio8.EndLooping();
 	Audio7.EndLooping();
-	Audio8.FUN_00405C00();
-	Audio7.FUN_00405C00();
+	Audio8.ReleaseSound();
+	Audio7.ReleaseSound();
 
 	if (LightSource != NULL) {
 		LightSource->Disable();

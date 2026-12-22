@@ -214,7 +214,7 @@ FootClass::~FootClass(void)
 	}
 
 	MoveSoundAudioController.EndLooping();
-	MoveSoundAudioController.FUN_00405C00();
+	MoveSoundAudioController.ReleaseSound();
 }
 
 // FUNCTION: GAMEMD 0x004D3710

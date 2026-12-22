@@ -50,7 +50,7 @@ struct MessageRecord {
 
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall Audio_File_Shutdown(void);
-void __fastcall FUN_0053E3C0(HWND window);
+void __fastcall Add_Audio_File_Window(HWND window);
 
 short DAT_00AA0168[256] = {0};
 int DAT_00AA0368 = 0;
@@ -126,7 +126,7 @@ int __fastcall Audio_File_Init(int count, int size)
 								HWND window = MainWindow;
 								DAT_00AA0448 = 1;
 								memset(DAT_00AA0168, 0, sizeof(DAT_00AA0168));
-								if (window) FUN_0053E3C0(window);
+								if (window) Add_Audio_File_Window(window);
 								return 1;
 							}
 						}
@@ -211,7 +211,7 @@ void __fastcall Audio_File_Shutdown(void)
 }
 
 // FUNCTION: GAMEMD 0x0053E3C0
-void __fastcall FUN_0053E3C0(HWND window)
+void __fastcall Add_Audio_File_Window(HWND window)
 {
 	if (DAT_00AA0448 && window) {
 		int * slot = DAT_00AA044C;
@@ -231,7 +231,7 @@ void __fastcall FUN_0053E3C0(HWND window)
 }
 
 // FUNCTION: GAMEMD 0x0053E420
-void __fastcall FUN_0053E420(HWND window)
+void __fastcall Remove_Audio_File_Window(HWND window)
 {
 	if (DAT_00AA0448 && window) {
 		int count = DAT_00AA0374;

@@ -81,7 +81,7 @@ BombClass::BombClass(void) :
 // FUNCTION: GAMEMD 0x00438670
 BombClass::~BombClass(void)
 {
-	Audio.FUN_00405C00();
+	Audio.ReleaseSound();
 	AllBombObjects.Delete(this);
 }
 

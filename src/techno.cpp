@@ -808,12 +808,12 @@ TechnoClass::~TechnoClass(void)
 	}
 
 	TurretRotateSoundController.End();
-	TurretRotateSoundController.FUN_00405C00();
+	TurretRotateSoundController.ReleaseSound();
 	GattlingSoundController.End();
-	GattlingSoundController.FUN_00405C00();
+	GattlingSoundController.ReleaseSound();
 	UnusedGattlingSoundController.End();
-	UnusedGattlingSoundController.FUN_00405C00();
-	QueuedVoiceSoundController.FUN_00405C00();
+	UnusedGattlingSoundController.ReleaseSound();
+	QueuedVoiceSoundController.ReleaseSound();
 
 	House = NULL;
 	IsOwnedByPlayer = false;

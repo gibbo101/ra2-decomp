@@ -81,8 +81,8 @@ ShapeButtonClass CommandBarStatics::ButtonB;
 
 void * CommandButtonShapes[25];
 bool CommandButtonShapeAllocated[25];
-extern char const * DAT_008427D0[11];
-int DAT_008427CC = -1;
+extern char const * CommandNames[11];
+int NoAdvancedCommand = -1;
 int CommandButtonSlots[25];
 
 // FUNCTION: GAMEMD 0x006CFC80
@@ -96,18 +96,18 @@ void __fastcall Free_Button_Shape(int index)
 }
 
 // FUNCTION: GAMEMD 0x006CFCC0
-int __fastcall FUN_006CFCC0(char const * name)
+int __fastcall Command_From_Name(char const * name)
 {
 	for (int i = 0; i < 11; i++) {
-		if (strcmp(DAT_008427D0[i], name) == 0) {
+		if (strcmp(CommandNames[i], name) == 0) {
 			return i;
 		}
 	}
-	return DAT_008427CC;
+	return NoAdvancedCommand;
 }
 
 // FUNCTION: GAMEMD 0x006CFD20
-void __fastcall FUN_006CFD20(int button, int slot)
+void __fastcall Set_Command_Position(int button, int slot)
 {
 	CommandButtonSlots[button] = slot;
 }
@@ -157,7 +157,7 @@ Rect TabClass::Get_Button_Rect(int button)
 }
 
 // FUNCTION: GAMEMD 0x006CFDB0
-void __fastcall FUN_006CFDB0(int count)
+void __fastcall Set_Command_Count(int count)
 {
 	DAT_00B0CB54 = count;
 	int x = DAT_00B0FC6C->X - DAT_00B0FC68->Width * count;
@@ -201,17 +201,17 @@ TabClass::TabClass(void) :
 	IsToRedraw(true),
 	unknown_byte_5546(true)
 {
-	AttackMoveCommandIndex = FUN_006CFCC0("AttackMove");
-	BeaconCommandIndex = FUN_006CFCC0("Beacon");
-	CheerCommandIndex = FUN_006CFCC0("Cheer");
-	DeployCommandIndex = FUN_006CFCC0("Deploy");
-	GuardCommandIndex = FUN_006CFCC0("Guard");
-	PlanningModeCommandIndex = FUN_006CFCC0("PlanningMode");
-	StopCommandIndex = FUN_006CFCC0("Stop");
-	Team01CommandIndex = FUN_006CFCC0("Team01");
-	Team02CommandIndex = FUN_006CFCC0("Team02");
-	Team03CommandIndex = FUN_006CFCC0("Team03");
-	TypeSelectCommandIndex = FUN_006CFCC0("TypeSelect");
+	AttackMoveCommandIndex = Command_From_Name("AttackMove");
+	BeaconCommandIndex = Command_From_Name("Beacon");
+	CheerCommandIndex = Command_From_Name("Cheer");
+	DeployCommandIndex = Command_From_Name("Deploy");
+	GuardCommandIndex = Command_From_Name("Guard");
+	PlanningModeCommandIndex = Command_From_Name("PlanningMode");
+	StopCommandIndex = Command_From_Name("Stop");
+	Team01CommandIndex = Command_From_Name("Team01");
+	Team02CommandIndex = Command_From_Name("Team02");
+	Team03CommandIndex = Command_From_Name("Team03");
+	TypeSelectCommandIndex = Command_From_Name("TypeSelect");
 	FUN_00637060(this);
 }
 
@@ -763,6 +763,6 @@ char const * TabClass::Help_Text(int id)
 // FUNCTION: GAMEMD 0x006D1810
 // ToolTip::ToolTip
 
-char const * DAT_008427D0[11] = {
+char const * CommandNames[11] = {
 	"Team01", "Team02", "Team03", "TypeSelect", "Deploy", "AttackMove", "Guard", "Beacon", "Stop", "PlanningMode", "Cheer"
 };

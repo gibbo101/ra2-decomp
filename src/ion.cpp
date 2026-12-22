@@ -872,7 +872,7 @@ void ChronoScreenEffect::Update(void)
 			Release_Scenario();
 			TimeWarpAudio.EndLooping();
 			TimeWarpAudio.SetEvent(NULL, NULL);
-			TimeWarpAudio.FUN_00405C00();
+			TimeWarpAudio.ReleaseSound();
 			Set_Sounds_Enabled(true);
 			Remove_Speech_Hold();
 			if (!TimeWarpWasInputLocked) {

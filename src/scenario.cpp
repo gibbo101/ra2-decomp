@@ -3427,7 +3427,7 @@ int FUN_0068BFE0(void)
 }
 
 // FUNCTION: GAMEMD 0x0068C030
-int ScenarioClass::FUN_0068C030(int index) const
+int ScenarioClass::Get_House_Index(int index) const
 {
 	if (index >= 0 && index < 16) {
 		return(HouseIndices[index]);

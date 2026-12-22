@@ -82,7 +82,6 @@ address,name,symbol,evidence
 0x00B0CE28,TacticalDimensions,,every reference in src/tactical.cpp implies this base (refaudit)
 0x00A8B218,AircraftTypes,,YRpp AircraftTypeClass::Array
 0x00A83C68,BuildingTypes,,YRpp BuildingTypeClass::Array
-0x00510F60,HouseClass::Index_IsMP,,YRpp HouseClass.h binds Index_IsMP to this address; matched FUN_00510F60 recognizes exactly the Player @ A through H identifiers 0x117B through 0x1182
 0x00A83C80,BulletTypes,,YRpp BulletTypeClass::Array
 0x00A83C98,HouseTypes,,YRpp HouseTypeClass::Array
 0x00A8E348,InfantryTypes,,YRpp InfantryTypeClass::Array
@@ -2867,44 +2866,44 @@ address,name,symbol,evidence
 0x00B0F978,CELL_LEPTON_DIAG,src/txtlabel.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E28 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0F9D0,LEVEL_LEPTON_H,src/txtlabel.cpp::_LEVEL_LEPTON_H,Matched initializer _$E46 in src/txtlabel.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FB48,FSAnimationShape,?FSAnimationShape@@3PAVSHPStruct@@A,Load_Side_Animation_Shapes at 0x0072DB00 stores FSASM.SHP or FSALG.SHP here depending on the video width.
-0x00B0FB5C,DialogNPalette,?DialogNPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOGN.PAL.
-0x00B0FB60,DialogNConverter,?DialogNConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOGN.PAL.
-0x00B0FB64,DialogPalette,?DialogPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOG.PAL.
-0x00B0FB68,DialogConverter,?DialogConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOG.PAL.
-0x00B0FB6C,DialogYPalette,?DialogYPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for DIALOGY.PAL.
-0x00B0FB70,DialogYConverter,?DialogYConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for DIALOGY.PAL.
-0x00B0FB74,MainButtonPalette,?MainButtonPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of FUN_0072ADE0 for MAINBTTN.PAL.
-0x00B0FB78,MainButtonConverter,?MainButtonConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of FUN_0072ADE0 for MAINBTTN.PAL.
-0x00B0FB7C,LoadScreenPalette,?LoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for LDSCRN.PAL.
-0x00B0FB80,LoadScreenConverter,?LoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for LDSCRN.PAL.
-0x00B0FB84,SideLoadScreenPalette,?SideLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for LDSCRNA.PAL or LDSCRNS.PAL.
-0x00B0FB88,SideLoadScreenConverter,?SideLoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for LDSCRNA.PAL or LDSCRNS.PAL.
-0x00B0FB8C,LoadBarPalette,?LoadBarPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of FUN_0072ADE0 for SPLDBR.PAL.
-0x00B0FB90,LoadBarConverter,?LoadBarConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of FUN_0072ADE0 for SPLDBR.PAL.
-0x00B0FB94,MultiplayerLoadScreenPalette,?MultiplayerLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B530 passes this address as the PaletteClass output of FUN_0072ADE0 for MPLSOBS.PAL or the selected country palette.
-0x00B0FB98,MultiplayerLoadScreenConverter,?MultiplayerLoadScreenConverter@@3PAVConvertClass@@A,0x0072B530 passes this address as the ConvertClass output of FUN_0072ADE0 for MPLSOBS.PAL or the selected country palette.
-0x00B0FB9C,CoopLoadScreenPalette,?CoopLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B820 passes this address as the PaletteClass output of FUN_0072ADE0 for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
-0x00B0FBA0,CoopLoadScreenConverter,?CoopLoadScreenConverter@@3PAVConvertClass@@A,0x0072B820 passes this address as the ConvertClass output of FUN_0072ADE0 for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
-0x00B0FBA4,SideScoreScreenPalette,?SideScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D610 passes this address as the PaletteClass output of FUN_0072ADE0 for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
-0x00B0FBA8,SideScoreScreenConverter,?SideScoreScreenConverter@@3PAVConvertClass@@A,0x0072D610 passes this address as the ConvertClass output of FUN_0072ADE0 for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
+0x00B0FB5C,DialogNPalette,?DialogNPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of Load_Art_Palette for DIALOGN.PAL.
+0x00B0FB60,DialogNConverter,?DialogNConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of Load_Art_Palette for DIALOGN.PAL.
+0x00B0FB64,DialogPalette,?DialogPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of Load_Art_Palette for DIALOG.PAL.
+0x00B0FB68,DialogConverter,?DialogConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of Load_Art_Palette for DIALOG.PAL.
+0x00B0FB6C,DialogYPalette,?DialogYPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of Load_Art_Palette for DIALOGY.PAL.
+0x00B0FB70,DialogYConverter,?DialogYConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of Load_Art_Palette for DIALOGY.PAL.
+0x00B0FB74,MainButtonPalette,?MainButtonPalette@@3PAVPaletteClass@@A,0x0072B0D0 passes this address as the PaletteClass output of Load_Art_Palette for MAINBTTN.PAL.
+0x00B0FB78,MainButtonConverter,?MainButtonConverter@@3PAVConvertClass@@A,0x0072B0D0 passes this address as the ConvertClass output of Load_Art_Palette for MAINBTTN.PAL.
+0x00B0FB7C,LoadScreenPalette,?LoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of Load_Art_Palette for LDSCRN.PAL.
+0x00B0FB80,LoadScreenConverter,?LoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of Load_Art_Palette for LDSCRN.PAL.
+0x00B0FB84,SideLoadScreenPalette,?SideLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of Load_Art_Palette for LDSCRNA.PAL or LDSCRNS.PAL.
+0x00B0FB88,SideLoadScreenConverter,?SideLoadScreenConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of Load_Art_Palette for LDSCRNA.PAL or LDSCRNS.PAL.
+0x00B0FB8C,LoadBarPalette,?LoadBarPalette@@3PAVPaletteClass@@A,0x0072B3E0 passes this address as the PaletteClass output of Load_Art_Palette for SPLDBR.PAL.
+0x00B0FB90,LoadBarConverter,?LoadBarConverter@@3PAVConvertClass@@A,0x0072B3E0 passes this address as the ConvertClass output of Load_Art_Palette for SPLDBR.PAL.
+0x00B0FB94,MultiplayerLoadScreenPalette,?MultiplayerLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B530 passes this address as the PaletteClass output of Load_Art_Palette for MPLSOBS.PAL or the selected country palette.
+0x00B0FB98,MultiplayerLoadScreenConverter,?MultiplayerLoadScreenConverter@@3PAVConvertClass@@A,0x0072B530 passes this address as the ConvertClass output of Load_Art_Palette for MPLSOBS.PAL or the selected country palette.
+0x00B0FB9C,CoopLoadScreenPalette,?CoopLoadScreenPalette@@3PAVPaletteClass@@A,0x0072B820 passes this address as the PaletteClass output of Load_Art_Palette for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
+0x00B0FBA0,CoopLoadScreenConverter,?CoopLoadScreenConverter@@3PAVConvertClass@@A,0x0072B820 passes this address as the ConvertClass output of Load_Art_Palette for the palette name supplied by the co-op campaign entry in ldprgmgr.cpp.
+0x00B0FBA4,SideScoreScreenPalette,?SideScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D610 passes this address as the PaletteClass output of Load_Art_Palette for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
+0x00B0FBA8,SideScoreScreenConverter,?SideScoreScreenConverter@@3PAVConvertClass@@A,0x0072D610 passes this address as the ConvertClass output of Load_Art_Palette for ASCORE.PAL / SSCORE.PAL / YSCORE.PAL.
 0x00B0FBAC,SideScoreScreenLoaded,?SideScoreScreenLoaded@@3_NA,0x0072D300 checks this flag and sets it after loading the side score palette and converter.
-0x00B0FBB0,MultiplayerScoreScreenPalette,?MultiplayerScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D730 passes this address as the PaletteClass output of FUN_0072ADE0 for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
-0x00B0FBB4,MultiplayerScoreScreenConverter,?MultiplayerScoreScreenConverter@@3PAVConvertClass@@A,0x0072D730 passes this address as the ConvertClass output of FUN_0072ADE0 for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
+0x00B0FBB0,MultiplayerScoreScreenPalette,?MultiplayerScoreScreenPalette@@3PAVPaletteClass@@A,0x0072D730 passes this address as the PaletteClass output of Load_Art_Palette for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
+0x00B0FBB4,MultiplayerScoreScreenConverter,?MultiplayerScoreScreenConverter@@3PAVConvertClass@@A,0x0072D730 passes this address as the ConvertClass output of Load_Art_Palette for MPASCRN.PAL / MPSSCRN.PAL / MPYSCRN.PAL.
 0x00B0FBB8,MultiplayerScoreScreenLoaded,?MultiplayerScoreScreenLoaded@@3_NA,0x0072D730 tests this flag before loading the multiplayer score palette and sets it afterwards. 0x0072D780 clears it.
-0x00B0FBBC,FSScreenPalette,?FSScreenPalette@@3PAVPaletteClass@@A,0x0072DBC0 passes this address as the PaletteClass output of FUN_0072ADE0 for FSSCRN.PAL.
-0x00B0FBC0,FSScreenConverter,?FSScreenConverter@@3PAVConvertClass@@A,0x0072DBC0 passes this address as the ConvertClass output of FUN_0072ADE0 for FSSCRN.PAL.
-0x00B0FD24,NewNickPalette,?NewNickPalette@@3PAVPaletteClass@@A,0x0072C370 passes this address as the PaletteClass output of FUN_0072ADE0 for NewNick2.PAL.
-0x00B0FD28,NewNickConverter,?NewNickConverter@@3PAVConvertClass@@A,0x0072C370 passes this address as the ConvertClass output of FUN_0072ADE0 for NewNick2.PAL.
-0x00B0FD30,BuddyListPalette,?BuddyListPalette@@3PAVPaletteClass@@A,0x0072C190 passes this address as the PaletteClass output of FUN_0072ADE0 for BuddyList.PAL.
-0x00B0FD34,BuddyListConverter,?BuddyListConverter@@3PAVConvertClass@@A,0x0072C190 passes this address as the ConvertClass output of FUN_0072ADE0 for BuddyList.PAL.
-0x00B0FD3C,QuickMatchPalette,?QuickMatchPalette@@3PAVPaletteClass@@A,0x0072BFB0 passes this address as the PaletteClass output of FUN_0072ADE0 for quickmatch.PAL.
-0x00B0FD40,QuickMatchConverter,?QuickMatchConverter@@3PAVConvertClass@@A,0x0072BFB0 passes this address as the ConvertClass output of FUN_0072ADE0 for quickmatch.PAL.
-0x00B0FD48,AutoLoginQueryPalette,?AutoLoginQueryPalette@@3PAVPaletteClass@@A,0x0072BDD0 passes this address as the PaletteClass output of FUN_0072ADE0 for AutoLoginQuery.PAL.
-0x00B0FD4C,AutoLoginQueryConverter,?AutoLoginQueryConverter@@3PAVConvertClass@@A,0x0072BDD0 passes this address as the ConvertClass output of FUN_0072ADE0 for AutoLoginQuery.PAL.
-0x00B0FD54,WOLOptionsPalette,?WOLOptionsPalette@@3PAVPaletteClass@@A,0x0072BBF0 passes this address as the PaletteClass output of FUN_0072ADE0 for WOLOptions.PAL.
-0x00B0FD58,WOLOptionsConverter,?WOLOptionsConverter@@3PAVConvertClass@@A,0x0072BBF0 passes this address as the ConvertClass output of FUN_0072ADE0 for WOLOptions.PAL.
-0x00B0FD60,WOLSoundOptionsPalette,?WOLSoundOptionsPalette@@3PAVPaletteClass@@A,0x0072BA10 passes this address as the PaletteClass output of FUN_0072ADE0 for WOLSoundOptions.PAL.
-0x00B0FD64,WOLSoundOptionsConverter,?WOLSoundOptionsConverter@@3PAVConvertClass@@A,0x0072BA10 passes this address as the ConvertClass output of FUN_0072ADE0 for WOLSoundOptions.PAL.
+0x00B0FBBC,FSScreenPalette,?FSScreenPalette@@3PAVPaletteClass@@A,0x0072DBC0 passes this address as the PaletteClass output of Load_Art_Palette for FSSCRN.PAL.
+0x00B0FBC0,FSScreenConverter,?FSScreenConverter@@3PAVConvertClass@@A,0x0072DBC0 passes this address as the ConvertClass output of Load_Art_Palette for FSSCRN.PAL.
+0x00B0FD24,NewNickPalette,?NewNickPalette@@3PAVPaletteClass@@A,0x0072C370 passes this address as the PaletteClass output of Load_Art_Palette for NewNick2.PAL.
+0x00B0FD28,NewNickConverter,?NewNickConverter@@3PAVConvertClass@@A,0x0072C370 passes this address as the ConvertClass output of Load_Art_Palette for NewNick2.PAL.
+0x00B0FD30,BuddyListPalette,?BuddyListPalette@@3PAVPaletteClass@@A,0x0072C190 passes this address as the PaletteClass output of Load_Art_Palette for BuddyList.PAL.
+0x00B0FD34,BuddyListConverter,?BuddyListConverter@@3PAVConvertClass@@A,0x0072C190 passes this address as the ConvertClass output of Load_Art_Palette for BuddyList.PAL.
+0x00B0FD3C,QuickMatchPalette,?QuickMatchPalette@@3PAVPaletteClass@@A,0x0072BFB0 passes this address as the PaletteClass output of Load_Art_Palette for quickmatch.PAL.
+0x00B0FD40,QuickMatchConverter,?QuickMatchConverter@@3PAVConvertClass@@A,0x0072BFB0 passes this address as the ConvertClass output of Load_Art_Palette for quickmatch.PAL.
+0x00B0FD48,AutoLoginQueryPalette,?AutoLoginQueryPalette@@3PAVPaletteClass@@A,0x0072BDD0 passes this address as the PaletteClass output of Load_Art_Palette for AutoLoginQuery.PAL.
+0x00B0FD4C,AutoLoginQueryConverter,?AutoLoginQueryConverter@@3PAVConvertClass@@A,0x0072BDD0 passes this address as the ConvertClass output of Load_Art_Palette for AutoLoginQuery.PAL.
+0x00B0FD54,WOLOptionsPalette,?WOLOptionsPalette@@3PAVPaletteClass@@A,0x0072BBF0 passes this address as the PaletteClass output of Load_Art_Palette for WOLOptions.PAL.
+0x00B0FD58,WOLOptionsConverter,?WOLOptionsConverter@@3PAVConvertClass@@A,0x0072BBF0 passes this address as the ConvertClass output of Load_Art_Palette for WOLOptions.PAL.
+0x00B0FD60,WOLSoundOptionsPalette,?WOLSoundOptionsPalette@@3PAVPaletteClass@@A,0x0072BA10 passes this address as the PaletteClass output of Load_Art_Palette for WOLSoundOptions.PAL.
+0x00B0FD64,WOLSoundOptionsConverter,?WOLSoundOptionsConverter@@3PAVConvertClass@@A,0x0072BA10 passes this address as the ConvertClass output of Load_Art_Palette for WOLSoundOptions.PAL.
 0x00B0FA08,RECT_NONE,src/txtlabel2.cpp::_RECT_NONE,Matched initializer _$E41 in src/txtlabel2.cpp initializes it; 4 references in 1 matched function agree
 0x00B0FA28,CELL_LEPTON_DIAG,src/txtlabel2.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E2 in src/txtlabel2.cpp initializes it; 4 references in 4 matched functions agree
 0x00B0FB58,LEVEL_LEPTON_H,src/txtlabel2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/txtlabel2.cpp initializes it; 4 references in 4 matched functions agree
@@ -7405,3 +7404,29 @@ address,name,symbol,evidence
 0x0053C280,UpdateLighting,?UpdateLighting@@YIXXZ,"YRpp's name. Selects the ambient light and tint of the nuke flash, time warp, lightning storm, Dominator or scenario."
 0x007518C0,Set_Sounds_Enabled,?Set_Sounds_Enabled@@YIX_N@Z,Inferred name. Sets SoundsEnabled. The time warp turns sounds off around its own two.
 0x008464AC,SoundsEnabled,?SoundsEnabled@@3_NA,Inferred name. PlayGlobal and PlayAt return without playing while it is false.
+0x00405C00,AudioController::ReleaseSound,?ReleaseSound@AudioController@@QAEXXZ,"Inferred name. Stops the sound and clears AudioIndex. YRpp calls it the destructor, but owners call it by name; RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin 0x00405C10 Release."
+0x00406310,AudioController::GetEventClass,?GetEventClass@AudioController@@SIPAVVocEvent@@PAVAudioEvent@@@Z,"Inferred name. Returns an event's eclass. YRpp calls it GetEventType, the name of the member that returns the controller's EventType."
+0x00510D10,Add_Player_At_Names,?Add_Player_At_Names@@YIXPAUHWND__@@@Z,"Inferred name. Adds <Player @ A> to <Player @ H> to a combo box, with their identifiers as item data. Nothing calls it."
+0x00510E10,Name_From_Player_At,?Name_From_Player_At@@YIXHPADH@Z,Inferred name. Writes the <Player @ X> string for an identifier. The reverse of GetPlayerAtFromString; Put_HousesType calls it.
+0x00510ED0,FindByPlayerAt,?FindByPlayerAt@@YIPAVHouseClass@@H@Z,YRpp's name. Returns the house at the start position an identifier 0x117B to 0x1182 stands for.
+0x00510F60,Index_IsMP,?Index_IsMP@@YI_NH@Z,YRpp's name. Recognizes exactly the Player @ A through H identifiers 0x117B through 0x1182.
+0x00510FB0,GetPlayerAtFromString,?GetPlayerAtFromString@@YIHPBD@Z,"YRpp's name. Returns the identifier for a <Player @ X> string, or -1."
+0x0053E3C0,Add_Audio_File_Window,?Add_Audio_File_Window@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00522B20. Adds a window to the table Audio_File_Find and Audio_File_Window use to record and replay messages.
+0x0053E420,Remove_Audio_File_Window,?Remove_Audio_File_Window@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00522B80. Clears the window's entry in the same table.
+0x0060C930,OwnerDraw::UpdateButtonAnimationFlag,?UpdateButtonAnimationFlag@OwnerDraw@@YI_NPAUHWND__@@@Z,YRpp's name. Sets HasButtonAnimation from the dialog's ID.
+0x0060CAF0,OwnerDraw::UpdateTopPanelAnimationFlag,?UpdateTopPanelAnimationFlag@OwnerDraw@@YI_NPAUHWND__@@@Z,YRpp's name. Sets HasTopPanelAnimation from the dialog's ID.
+0x0060CCC0,OwnerDraw::UpdateMainScreenAnimationFlag,?UpdateMainScreenAnimationFlag@OwnerDraw@@YI_NPAUHWND__@@@Z,YRpp's name. Sets HasMainScreenAnimation from the dialog's ID.
+0x0060CDB0,OwnerDraw::UpdateFlagD8FromDialogID,?UpdateFlagD8FromDialogID@OwnerDraw@@YI_NPAUHWND__@@@Z,YRpp's name. Sets FlagD8 from the dialog's ID.
+0x0060CF00,OwnerDraw::LoadNotInGameResources,?LoadNotInGameResources@OwnerDraw@@YIXPAUHWND__@@@Z,YRpp's name. Selects the converter and background shapes for the dialog's ID. RegisterWindow calls it when no game is running.
+0x0060D2C0,OwnerDraw::SetDialogID,?SetDialogID@OwnerDraw@@YIXPAUHWND__@@H@Z,YRpp's name. Stores DialogID in the window's record.
+0x0060D320,OwnerDraw::GetDialogID,?GetDialogID@OwnerDraw@@YIHPAUHWND__@@@Z,"Inferred name. Returns the DialogID that SetDialogID stores, or 0."
+0x0060F320,OwnerDraw::ReplaceEditWithListboxProc,?ReplaceEditWithListboxProc@OwnerDraw@@YGHPAUHWND__@@J@Z,"YRpp's name. Swaps each visible, enabled Edit control for a ListBox with its position and ID."
+0x0063AB00,Planning_Mouse_Up,?Planning_Mouse_Up@@YGXVPoint2D@@@Z,"meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x006178A0. Clears PlanningMouseIsDown, and the highlighted node if the mouse has not moved."
+0x0068C030,ScenarioClass::Get_House_Index,?Get_House_Index@ScenarioClass@@QBEHH@Z,"Inferred name. Returns HouseIndices at a start position, or -1 out of range."
+0x006CFCC0,Command_From_Name,?Command_From_Name@@YIHPBD@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006A0580. Returns the index of a name in CommandNames, or NoAdvancedCommand."
+0x006CFD20,Set_Command_Position,?Set_Command_Position@@YIXHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores a button's slot; Get_Command_Position reads it.
+0x006CFDB0,Set_Command_Count,?Set_Command_Count@@YIXH@Z,Inferred name. Stores the number of command bar buttons and places the bar's right part after them. Read_AdvancedCommandBar calls it.
+0x0072ADE0,Load_Art_Palette,?Load_Art_Palette@@YIXPBDPAPAVPaletteClass@@PAPAVConvertClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F1FA0. Loads a palette file and creates a palette and a converter from it.
+0x0072B050,OwnerDraw::GetCloseButtonConvert,?GetCloseButtonConvert@OwnerDraw@@YIPAVConvertClass@@XZ,"YRpp's name. Returns MainButtonConverter, which OwnerDrawButtonHandler draws CloseButtonShape with."
+0x008427D0,CommandNames,?CommandNames@@3PAPBDA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The 11 command bar button names Command_From_Name searches.
+0x008427CC,NoAdvancedCommand,?NoAdvancedCommand@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The -1 Command_From_Name returns for an unknown name.

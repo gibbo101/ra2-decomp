@@ -79,9 +79,9 @@ char const * const ActionName[ACTION_COUNT] = {
 // SYNTHETIC: GAMEMD 0x004741D0 SYMBOL
 // _$E65
 
-int __fastcall FUN_00510FB0(char const * name);
-bool FUN_00510F60(int index);
-void __fastcall FUN_00510E10(int index, char * buffer, int size);
+int __fastcall GetPlayerAtFromString(char const * name);
+bool Index_IsMP(int index);
+void __fastcall Name_From_Player_At(int index, char * buffer, int size);
 char const * __fastcall Voc_Name(int index);
 char const * Name_From_BuildCat(int value);
 int BuildCat_From_Name(char const * name);
@@ -703,8 +703,8 @@ HousesType CCINIClass::Get_HousesType(char const * section, char const * entry, 
 	char buffer[128];
 
 	if (Get_String(section, entry, "", buffer, sizeof(buffer))) {
-		HousesType house = (HousesType)FUN_00510FB0(buffer);
-		if (FUN_00510F60(house)) {
+		HousesType house = (HousesType)GetPlayerAtFromString(buffer);
+		if (Index_IsMP(house)) {
 			return(house);
 		}
 		house = HouseTypeClass::From_Name(buffer);
@@ -723,8 +723,8 @@ bool CCINIClass::Put_HousesType(char const * section, char const * entry, Houses
 	char buffer[128];
 
 	strcpy(buffer, "<none>");
-	if (FUN_00510F60(value)) {
-		FUN_00510E10(value, buffer, sizeof(buffer));
+	if (Index_IsMP(value)) {
+		Name_From_Player_At(value, buffer, sizeof(buffer));
 	} else if (value == -2) {
 		strcpy(buffer, "<random>");
 	} else if (value == -3) {

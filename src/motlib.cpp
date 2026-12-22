@@ -68,8 +68,8 @@ extern HGDIOBJ MonoFont;
 TEXTMETRIC MonoFontMetrics;
 extern void Mono_Window_Create(void);
 extern void Mono_Window_Show(void);
-extern void __fastcall FUN_0053E420(HWND);
-extern void __fastcall FUN_0053E3C0(HWND);
+extern void __fastcall Remove_Audio_File_Window(HWND);
+extern void __fastcall Add_Audio_File_Window(HWND);
 int MonoBackgroundColor;
 int MonoWindowTextColor;
 extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
@@ -114,7 +114,7 @@ void Mono_Window_Shutdown(void)
 	}
 	if (MonoWindow != NULL) {
 		DeleteObject(MonoFont);
-		FUN_0053E420(MonoWindow);
+		Remove_Audio_File_Window(MonoWindow);
 		DestroyWindow(MonoWindow);
 		MonoFont = NULL;
 		MonoWindow = NULL;
@@ -196,7 +196,7 @@ void Debug_Window_Reset_Pages(void)
 void Mono_Window_Create(void)
 {
 	MonoWindow = CreateDialogParamA(MonoInstance, MAKEINTRESOURCE(248), MonoParent, (DLGPROC)FUN_005BC6E0, 0);
-	FUN_0053E3C0(MonoWindow);
+	Add_Audio_File_Window(MonoWindow);
 	HDC dc = GetDC(MonoWindow);
 
 	LOGFONT lf;

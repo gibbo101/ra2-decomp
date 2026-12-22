@@ -73,9 +73,9 @@ void __fastcall RecalcLighting(int r, int g, int b, bool tint);
 void __fastcall FUN_00588AC0(MapClass * map);
 int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
-bool __fastcall FUN_00510F60(int index);
+bool __fastcall Index_IsMP(int index);
 #include "chronoscreen.h"
-HouseClass * __fastcall FUN_00510ED0(int index);
+HouseClass * __fastcall FindByPlayerAt(int index);
 
 DynamicVectorClass<TActionClass *> Actions;
 
@@ -2491,7 +2491,7 @@ HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) cons
 	if (trig == NULL) {
 		return(NULL);
 	}
-	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (FUN_00510F60(index) ? FUN_00510ED0(index) : HouseClass::FindByCountryIndex(index))));
+	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (Index_IsMP(index) ? FindByPlayerAt(index) : HouseClass::FindByCountryIndex(index))));
 }
 
 // FUNCTION: GAMEMD 0x006E4630

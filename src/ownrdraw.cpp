@@ -949,12 +949,12 @@ int FUN_00601D20(HWND dialog, HWND control)
 	return 8;
 }
 
-int __fastcall FUN_0060D320(HWND dialog);
+namespace OwnerDraw { int __fastcall GetDialogID(HWND dialog); }
 
 // FUNCTION: GAMEMD 0x006023F0
 int Typed_Char_Sound(HWND dialog, HWND control)
 {
-	int type = FUN_0060D320(dialog);
+	int type = OwnerDraw::GetDialogID(dialog);
 	int id = GetDlgCtrlID(control);
 	return (Has_Main_Screen_Animation(type) && id == 0x6f4) ? Rule->MessageCharTyped : -1;
 }
@@ -1173,7 +1173,7 @@ bool Is_Special_Control(HWND dialog, HWND control)
 // FUNCTION: GAMEMD 0x00602D70
 bool Is_Unused_Control(HWND dialog, HWND control)
 {
-	FUN_0060D320(dialog);
+	OwnerDraw::GetDialogID(dialog);
 	GetDlgCtrlID(control);
 	return false;
 }
@@ -1215,7 +1215,7 @@ inline bool Is_Sidebar_Dialog(int type)
 // FUNCTION: GAMEMD 0x00602DD0
 bool Is_Typed_Control(HWND dialog, HWND control)
 {
-	int type = FUN_0060D320(dialog);
+	int type = OwnerDraw::GetDialogID(dialog);
 	int id = GetDlgCtrlID(control);
 
 	if (Is_Sidebar_Dialog(type) && id == 0x71c) {
@@ -1681,7 +1681,7 @@ static int PCXInitialized;
 // FUNCTION: GAMEMD 0x006040B0
 char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND control)
 {
-	int type = FUN_0060D320(window);
+	int type = OwnerDraw::GetDialogID(window);
 	int id = GetDlgCtrlID(control);
 	if (id == 0) return NULL;
 	if (id == -1) return NULL;
@@ -3043,7 +3043,7 @@ inline bool Is_Plain_Control(HWND window)
 BOOL CALLBACK FUN_00606800(HWND window, LPARAM lparam)
 {
 	HWND parent = GetParent(window);
-	int type = FUN_0060D320(parent);
+	int type = OwnerDraw::GetDialogID(parent);
 	int id = GetDlgCtrlID(window);
 	bool value = lparam != 0;
 
@@ -4699,7 +4699,7 @@ void __fastcall FUN_0060B950(HWND window)
 	int y = own.top - frame.top;
 	int w = own.right - own.left;
 	int h = own.bottom - own.top;
-	int type = FUN_0060D320(parent);
+	int type = OwnerDraw::GetDialogID(parent);
 	int id = GetDlgCtrlID(window);
 	int old_x = x;
 	int old_y = y;
@@ -4896,8 +4896,10 @@ unsigned char __fastcall FUN_0060C8D0(HWND dialog)
 	return 0;
 }
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060C930
-bool __fastcall FUN_0060C930(HWND dialog)
+// OwnerDraw::UpdateButtonAnimationFlag
+bool __fastcall UpdateButtonAnimationFlag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
@@ -4905,6 +4907,7 @@ bool __fastcall FUN_0060C930(HWND dialog)
 	}
 	data->HasButtonAnimation = Has_Button_Animation(data->DialogID);
 	return data->HasButtonAnimation;
+}
 }
 
 // FUNCTION: GAMEMD 0x0060C9D0
@@ -4935,8 +4938,10 @@ unsigned char __fastcall FUN_0060CA90(HWND dialog)
 	return 0;
 }
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CAF0
-bool __fastcall FUN_0060CAF0(HWND dialog)
+// OwnerDraw::UpdateTopPanelAnimationFlag
+bool __fastcall UpdateTopPanelAnimationFlag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
@@ -4945,6 +4950,7 @@ bool __fastcall FUN_0060CAF0(HWND dialog)
 	int type = data->DialogID;
 	data->HasTopPanelAnimation = Has_Top_Panel_Animation(type);
 	return data->HasTopPanelAnimation;
+}
 }
 
 // FUNCTION: GAMEMD 0x0060CBA0
@@ -4975,8 +4981,10 @@ unsigned char __fastcall FUN_0060CC60(HWND dialog)
 	return 0;
 }
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CCC0
-bool __fastcall FUN_0060CCC0(HWND dialog)
+// OwnerDraw::UpdateMainScreenAnimationFlag
+bool __fastcall UpdateMainScreenAnimationFlag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
@@ -4984,6 +4992,7 @@ bool __fastcall FUN_0060CCC0(HWND dialog)
 	}
 	data->HasMainScreenAnimation = Has_Main_Screen_Animation(data->DialogID);
 	return data->HasMainScreenAnimation;
+}
 }
 
 // FUNCTION: GAMEMD 0x0060CD50
@@ -4996,8 +5005,10 @@ unsigned char __fastcall FUN_0060CD50(HWND dialog)
 	return 0;
 }
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CDB0
-bool __fastcall FUN_0060CDB0(HWND dialog)
+// OwnerDraw::UpdateFlagD8FromDialogID
+bool __fastcall UpdateFlagD8FromDialogID(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
@@ -5005,6 +5016,7 @@ bool __fastcall FUN_0060CDB0(HWND dialog)
 	}
 	data->FlagD8 = Has_Flag_D8(data->DialogID);
 	return data->FlagD8;
+}
 }
 
 // FUNCTION: GAMEMD 0x0060CE40
@@ -5061,8 +5073,10 @@ extern SHPStruct *DAT_00B0FB34;
 extern SHPStruct * DAT_00B0FB50;
 extern SHPStruct * DAT_00B0FB54;
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CF00
-void __fastcall FUN_0060CF00(HWND dialog)
+// OwnerDraw::LoadNotInGameResources
+void __fastcall LoadNotInGameResources(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data == NULL) {
@@ -5148,21 +5162,28 @@ void __fastcall FUN_0060CF00(HWND dialog)
 		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA04;
 	}
 }
+}
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060D2C0
-void __fastcall FUN_0060D2C0(HWND dialog, int id)
+// OwnerDraw::SetDialogID
+void __fastcall SetDialogID(HWND dialog, int id)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data != NULL) {
 		data->DialogID = id;
 	}
 }
+}
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060D320
-int __fastcall FUN_0060D320(HWND dialog)
+// OwnerDraw::GetDialogID
+int __fastcall GetDialogID(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	return data ? data->DialogID : 0;
+}
 }
 
 void __fastcall FUN_0052B9B0(HWND dialog);
@@ -5264,7 +5285,7 @@ int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct 
 }
 
 void __fastcall FUN_0072A9E0(Rect * rect, int amount);
-void __fastcall FUN_0053E420(HWND window);
+void __fastcall Remove_Audio_File_Window(HWND window);
 BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam);
 
 HWND DAT_00AC48D0;
@@ -5609,7 +5630,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		return 0;
 	}
 	case 2:
-		FUN_0053E420(window);
+		Remove_Audio_File_Window(window);
 		break;
 	}
 	if (need_scrollbar == 1) {
@@ -5685,8 +5706,10 @@ struct NewEditLink {
 	LONG style;
 };
 
+namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060F320
-BOOL CALLBACK FUN_0060F320(HWND edit, LPARAM lparam)
+// OwnerDraw::ReplaceEditWithListboxProc
+BOOL CALLBACK ReplaceEditWithListboxProc(HWND edit, LPARAM lparam)
 {
 	LONG style = GetWindowLong(edit, GWL_STYLE);
 	SetWindowLong(edit, GWL_USERDATA, 0);
@@ -5721,6 +5744,7 @@ BOOL CALLBACK FUN_0060F320(HWND edit, LPARAM lparam)
 	}
 	return TRUE;
 }
+}
 
 namespace OwnerDraw {
 BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
@@ -5733,7 +5757,7 @@ bool __fastcall PrepareDialogChildControls(HWND dialog, int mode)
 	CurrentDialogHwnd = dialog;
 	EnumChildWindows(dialog, SetUserData2, 1);
 	SetUserData2(dialog, 1);
-	EnumChildWindows(dialog, FUN_0060F320, 1);
+	EnumChildWindows(dialog, OwnerDraw::ReplaceEditWithListboxProc, 1);
 	EnumChildWindows(dialog, InitializeCtrl, mode);
 	InitializeCtrl(dialog, mode);
 	EnumChildWindows(dialog, SetUserData2, 0);
@@ -5743,7 +5767,7 @@ bool __fastcall PrepareDialogChildControls(HWND dialog, int mode)
 }
 
 
-void __fastcall FUN_0053E3C0(HWND window);
+void __fastcall Add_Audio_File_Window(HWND window);
 void ODCacheImages(void);
 namespace OwnerDraw {
 LRESULT CALLBACK ScrollBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -5782,7 +5806,7 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 	Get_Display_Rect(window, &rect1);
 	RECT rect2;
 	GetClientRect(window, &rect2);
-	FUN_0053E3C0(window);
+	Add_Audio_File_Window(window);
 	Initialize();
 	if (!PCXInitialized) {
 		ODInitMasks();
@@ -5905,7 +5929,7 @@ BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam)
 		delete userdata;
 	}
 	SetWindowLong(window, GWL_USERDATA, 0);
-	FUN_0053E420(window);
+	Remove_Audio_File_Window(window);
 	return TRUE;
 }
 
@@ -6694,8 +6718,8 @@ void __fastcall DrawBeveledBorder(Surface & surface, Rect const & rect, int offs
 namespace OwnerDraw {
 extern SHPStruct * CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
+ConvertClass *GetCloseButtonConvert(void);
 }
-ConvertClass *FUN_0072B050(void);
 extern RGBClass DAT_00B0FA94;
 
 // FUNCTION: GAMEMD 0x00612B70
@@ -6807,7 +6831,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 				}
 				frame = f;
 			} else if (data->LayoutBand == 3) {
-				convert = FUN_0072B050();
+				convert = OwnerDraw::GetCloseButtonConvert();
 				shape = (ShapeSet const *)OwnerDraw::CloseButtonShape;
 				int f = 0;
 				if (state & 1) {
@@ -8513,8 +8537,8 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			OwnerDraw::Dialogs.add(dropdown_window, tmp);
 		}
 
-		FUN_0053E3C0(dropdown_window);
-		FUN_0053E3C0(dropdown_window);
+		Add_Audio_File_Window(dropdown_window);
+		Add_Audio_File_Window(dropdown_window);
 		SendMessage(dropdown_window, 0x7E8, 0, 0);
 		SendMessage(GetParent(window), OD_SETTOP, (WPARAM)dropdown_window, 1);
 		SetCapture(dropdown_window);
@@ -11902,9 +11926,9 @@ void OwnerDraw::Display_Dialog(HWND window)
 namespace OwnerDraw {
 BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam);
+BOOL CALLBACK ReplaceEditWithListboxProc(HWND edit, LPARAM lparam);
+void __fastcall LoadNotInGameResources(HWND dialog);
 }
-BOOL CALLBACK FUN_0060F320(HWND edit, LPARAM lparam);
-void __fastcall FUN_0060CF00(HWND dialog);
 void __fastcall Resize_Dialogs(HWND window);
 void __fastcall Center_Window_Within_Window(HWND window);
 extern const int DAT_007F5BE0;
@@ -11918,14 +11942,14 @@ void __fastcall UI::RegisterWindow(HWND window, int type)
 {
 	OwnerDraw::PrepareDialogChildControls(window, 0);
 	Resize_Dialogs(window);
-	FUN_0060D2C0(window, type);
+	OwnerDraw::SetDialogID(window, type);
 	if (!Session.Is_In_Game()) {
-		FUN_0060CF00(window);
+		OwnerDraw::LoadNotInGameResources(window);
 	}
-	FUN_0060CAF0(window);
-	FUN_0060C930(window);
-	FUN_0060CCC0(window);
-	FUN_0060CDB0(window);
+	OwnerDraw::UpdateTopPanelAnimationFlag(window);
+	OwnerDraw::UpdateButtonAnimationFlag(window);
+	OwnerDraw::UpdateMainScreenAnimationFlag(window);
+	OwnerDraw::UpdateFlagD8FromDialogID(window);
 	FUN_0060AF40(window);
 	if (OwnerDraw::TrySetDialogLayoutBand1(window)) {
 		int const layout[2] = { DAT_007F5BE0, DAT_007F5BEC };

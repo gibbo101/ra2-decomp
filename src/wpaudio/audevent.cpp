@@ -1114,7 +1114,7 @@ void AudioController::Init(void)
 }
 
 // FUNCTION: GAMEMD 0x00405C00
-void AudioController::FUN_00405C00(void)
+void AudioController::ReleaseSound(void)
 {
 	Stop();
 	AudioIndex = NULL;
@@ -1273,7 +1273,7 @@ void __fastcall AudioEventSetAdjustDuration(AudioEvent * event, TimeStamp time)
 }
 
 // FUNCTION: GAMEMD 0x00406310
-VocEvent * __fastcall AudioController::FUN_00406310(AudioEvent * event)
+VocEvent * __fastcall AudioController::GetEventClass(AudioEvent * event)
 {
 	return event->eclass;
 }

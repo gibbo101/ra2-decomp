@@ -164,7 +164,7 @@ RadarClass::RadarClass(void) :
 // FUNCTION: GAMEMD 0x00652C00
 RadarClass::~RadarClass(void)
 {
-	unknown_14C0.FUN_00405C00();
+	unknown_14C0.ReleaseSound();
 	Clear_Radar();
 }
 

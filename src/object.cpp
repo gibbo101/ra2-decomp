@@ -140,8 +140,8 @@ ObjectClass::~ObjectClass(void)
 	IsActive = false;
 	AmbientSoundController.Stop();
 	CustomSoundController.Stop();
-	AmbientSoundController.FUN_00405C00();
-	CustomSoundController.FUN_00405C00();
+	AmbientSoundController.ReleaseSound();
+	CustomSoundController.ReleaseSound();
 	Clear_Line_Trail();
 	if (IsSubmittedToLayer) {
 		Logic.Remove(this);

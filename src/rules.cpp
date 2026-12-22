@@ -63,7 +63,7 @@ void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
 int Game_Mode_Total(void);
-extern int DAT_008427CC;
+extern int NoAdvancedCommand;
 
 namespace Powerups {
 extern int Weights[19];
@@ -2417,9 +2417,9 @@ bool RulesClass::Do_Movies(CCINIClass const & ini)
 	return(false);
 }
 
-void __fastcall FUN_006CFD20(int button, int slot);
-int __fastcall FUN_006CFCC0(char const * name);
-void __fastcall FUN_006CFDB0(int count);
+void __fastcall Set_Command_Position(int button, int slot);
+int __fastcall Command_From_Name(char const * name);
+void __fastcall Set_Command_Count(int count);
 
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)
@@ -2432,20 +2432,20 @@ bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplaye
 	char buffer[512];
 	if (ini.Is_Present(section)) {
 		for (int i = 0; i < 25; i++) {
-			FUN_006CFD20(i, DAT_008427CC);
+			Set_Command_Position(i, NoAdvancedCommand);
 		}
 		if (ini.Get_String(section, BUTTONLIST, NONE, buffer, sizeof(buffer))) {
 			int count = 0;
 			int slot = 0;
 			for (char * token = strtok(buffer, ","); token; token = strtok(NULL, ",")) {
-				int button = FUN_006CFCC0(token);
-				if (button != DAT_008427CC) {
-					FUN_006CFD20(button, slot);
+				int button = Command_From_Name(token);
+				if (button != NoAdvancedCommand) {
+					Set_Command_Position(button, slot);
 				}
 				count++;
 				slot++;
 			}
-			FUN_006CFDB0(count);
+			Set_Command_Count(count);
 		}
 		return(true);
 	}

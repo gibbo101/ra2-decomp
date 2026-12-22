@@ -238,7 +238,7 @@ void * VocClass::PlayGlobal(int voc, float volume, int panning, AudioController 
 	AudioEvent * event = NULL;
 	if (controller != NULL) {
 		event = controller->GetEvent();
-		if (event != NULL && AudioController::FUN_00406310(event) != type) {
+		if (event != NULL && AudioController::GetEventClass(event) != type) {
 			AudioEventKill(event);
 			event = NULL;
 		}
@@ -279,7 +279,7 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 
 	if (controller != NULL) {
 		event = controller->GetEvent();
-		if (event != NULL && AudioController::FUN_00406310(event) != type) {
+		if (event != NULL && AudioController::GetEventClass(event) != type) {
 			AudioEventKill(event);
 			event = NULL;
 		}

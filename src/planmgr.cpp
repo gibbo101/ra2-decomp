@@ -2645,7 +2645,7 @@ void __stdcall Planning_Mouse_Down(Point2D xy)
 }
 
 // FUNCTION: GAMEMD 0x0063AB00
-void __stdcall FUN_0063AB00(Point2D xy)
+void __stdcall Planning_Mouse_Up(Point2D xy)
 {
 	PlanningMouseIsDown = false;
 	if (PlanningNodeClass::PlanningModeActive && CurrentObject.Count() <= 0 && PlanningHighlightedNode != 0
