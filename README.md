@@ -66,7 +66,7 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 
 ## State and plans
 
-**Status (21 December 2026):** every function in the game is matched or reconstructed.
+**Status (22 December 2026):** every function in the game is matched or reconstructed.
 3.81 MB of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its
 19,353 functions, and the other 6 are hand-written assembly routines reconstructed from the
 executable. Live progress: <https://bytematch.dev/gibbo101/ra2-decomp>.
@@ -88,7 +88,8 @@ the objects:
 - **Unpinned link.** A plain VC6 link of all 489 objects, at addresses LINK chooses,
   resolves every symbol with none duplicated. Under Proton Experimental it has played two
   full four-player skirmishes against the AI to the score screen, as the original game does.
-  Campaign, multiplayer and saved games have not been tested.
+  Saved games load both ways between it and the original game, and a campaign save from the
+  original loads and runs. A full campaign mission and multiplayer have not been tested.
 
 Next:
 
