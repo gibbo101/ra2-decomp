@@ -792,7 +792,7 @@ address,name,symbol,evidence
 0x007F5BEC,LowResHeight,?DAT_007F5BEC@@3HB,LoadProgressMgr::Compute_Rects pairs this 480-pixel height with LowResWidth. CD operand 0x00552B40 corresponds to RA2 1.006 operand 0x00535A10 at value address 0x007ADD74.
 0x007F5BF0,StandardResHeight,?DAT_007F5BF0@@3HB,LoadProgressMgr::Compute_Rects pairs this 600-pixel height with StandardResWidth. CD operand 0x00552B47 corresponds to RA2 1.006 operand 0x00535A17 at value address 0x007ADD78.
 0x007F5BF4,WideScreenHeight,?DAT_007F5BF4@@3HB,GadgetClass::Extract_Gadget_At initializes its search rectangle with WideScreenThreshold and this 768-pixel height. CD operand 0x004E15AA corresponds to RA2 1.006 operand 0x004CF29A at value address 0x007ADD7C.
-0x007F5BFC,TabBarHeight,?DAT_007F5BFC@@3HB,TabClass::AI uses this 32-pixel height minus two for its mouse area. The sidebar adds the same height at 0x006A516F. CD operand 0x006D06E8 corresponds to RA2 1.006 operand 0x006A0F98 at value address 0x007ADD84.
+0x007F5BFC,TabBarHeight,?TabBarHeight@@3HB,TabClass::AI uses this 32-pixel height minus two for its mouse area. The sidebar adds the same height at 0x006A516F. CD operand 0x006D06E8 corresponds to RA2 1.006 operand 0x006A0F98 at value address 0x007ADD84.
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B04A00,BriefingButtonRect,,"same global as Red Alert 2 1.006 0x00AB6468 (inferred: referenced by matched src/radar.cpp (28 references), which RedAlert2 rebuilds byte for byte"
 0x00B048C8,OptionsButtonRect,,"same global as Red Alert 2 1.006 0x00AB6338 (inferred: referenced by matched src/radar.cpp (24 references), which RedAlert2 rebuilds byte for byte"
@@ -7385,3 +7385,23 @@ address,name,symbol,evidence
 0x006B0D10,SlaveManagerClass::Begin_Deploy,?Begin_Deploy@SlaveManagerClass@@QAEXXZ,Inferred name. Moves an idle manager to its deploying state. Try_To_Deploy calls it before SetOwner. YRpp calls the identical 0x006B0D60 Deploy2.
 0x006B0DB0,SlaveManagerClass::Relocate,?Relocate@SlaveManagerClass@@QAEXXZ,Inferred name. Sends the miner to deploy by the ordered ore cell and guards the slaves. The harvest mission and a building ordered to pack up onto ore call it.
 0x006B10D0,SlaveManagerClass::Set_State,?Set_State@SlaveManagerClass@@QAEXH@Z,"Inferred name. Sets State; LastScanFrame becomes the current frame when idle, otherwise 0x7FFFFFFF."
+0x0053A0B0,LightningStorm::Stop,?Stop@LightningStorm@@SIXXZ,"Inferred name. Clears Active, Owner and Coords, then restores the lighting. AI calls it once the last cloud has gone; YRpp calls Ion_Storm_End, which asks for this, RequestStop."
+0x0053A120,NukeFlash::IsFadingOut,?IsFadingOut@NukeFlash@@SI_NXZ,"YRpp's name. True while NukeFlash::Status is 2, the state FadeOut sets."
+0x0053A300,LightningStorm::Strike2,?Strike2@LightningStorm@@SIXVCoord@@@Z,"YRpp's name. Adds the bolt, sound, explosion, damage and debris at a coordinate. AI calls it when a cloud is halfway through its animation."
+0x0053AB70,NukeFlash::FadeIn,?FadeIn@NukeFlash@@SIXXZ,YRpp's name. Sets Status to 1 for 30 frames and applies the nuke lighting. BulletClass calls it when a nuke lands.
+0x0053AC50,NukeFlash::FadeOut,?FadeOut@NukeFlash@@SIXXZ,YRpp's name. Sets Status to 2 for 15 frames and restores the lighting. AI calls it when the fade in has run its time.
+0x0053AD00,RecalcLighting,?RecalcLighting@@YIXHHH_N@Z,"YRpp's name. Applies a red, green and blue tint to the tile drawers, color schemes and hashed palettes, then updates the cell colors."
+0x0053AE50,PsyDom::Start,?Start@PsyDom@@SIXPAVHouseClass@@VCell@@@Z,YRpp's name. Records the owner and cell and creates DominatorFirstAnim. The Psychic Dominator super weapon calls it.
+0x0053AF40,PsyDom::Update,?Update@PsyDom@@SIXXZ,YRpp's name. Steps PsyDom::Status through the Dominator's animation. AI calls it every frame.
+0x0053B080,PsyDom::Fire,?Fire@PsyDom@@SIXXZ,"YRpp's name. Creates the blast and DominatorSecondAnim, does the damage and takes control of units in range."
+0x0053B460,ChronoScreenEffect::Start,?Start@ChronoScreenEffect@@SIXH@Z,YRpp's name. Starts the effect for a number of frames. TAction_SET_CHRONO_SCREEN_EFFECT calls it.
+0x0053B560,ChronoScreenEffect::Update,?Update@ChronoScreenEffect@@SIXXZ,"YRpp's name. Steps TimeWarpPhase: twist out, white screen, twist in. The main loop and AI call it."
+0x0053B780,Time_Warp_Fade_From_White,?Time_Warp_Fade_From_White@@YIXPAVDSurface@@@Z,"Inferred name. In the twist-in phase, blends a surface with white by the share of time left. Nothing calls it."
+0x0053BAE0,ChronoScreenEffect::Is_Running,?Is_Running@ChronoScreenEffect@@SI_NXZ,Inferred name. Same test as ChronoScreenEffect::Active. GScreenClass::Render skips the tactical map while it is true.
+0x0053BAF0,Create_Time_Warp_Snapshot,?Create_Time_Warp_Snapshot@@YIXXZ,Inferred name. Copies the composite surface to a new TimeWarpSnapshot and clears the twist.
+0x0053BB80,Delete_Time_Warp_Snapshot,?Delete_Time_Warp_Snapshot@@YIXXZ,Inferred name. Deletes TimeWarpSnapshot and clears the pointer.
+0x0053BBA0,Draw_Time_Warp,?Draw_Time_Warp@@YIX_N@Z,"Inferred name. Draws TimeWarpSnapshot to the composite surface, twisted about its center and blended with white; the flag selects the twist-in direction."
+0x0053C0A0,Draw_Time_Warp_565,?Draw_Time_Warp_565@@YIXPAGPBGGHHHH@Z,Inferred name. Draw_Time_Warp's loop for 565 surfaces.
+0x0053C280,UpdateLighting,?UpdateLighting@@YIXXZ,"YRpp's name. Selects the ambient light and tint of the nuke flash, time warp, lightning storm, Dominator or scenario."
+0x007518C0,Set_Sounds_Enabled,?Set_Sounds_Enabled@@YIX_N@Z,Inferred name. Sets SoundsEnabled. The time warp turns sounds off around its own two.
+0x008464AC,SoundsEnabled,?SoundsEnabled@@3_NA,Inferred name. PlayGlobal and PlayAt return without playing while it is false.

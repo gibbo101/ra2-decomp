@@ -201,7 +201,7 @@ bool BulletClass::Mark(MarkType mark)
 #include "revent.h"
 #include "voxel.h"
 
-void FUN_0053AB70(void);
+#include "lightstorm.h"
 
 static inline int Coord_Dist(Coord const & a, Coord const & b);
 
@@ -599,7 +599,7 @@ void BulletClass::AI(void)
 					if (HeightAGL < 0) {
 						HeightAGL = 0;
 					}
-					FUN_0053AB70();
+					NukeFlash::FadeIn();
 					RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, PositionCell);
 					AnimType anim = AnimTypeClass::From_Name("NUKEBALL");
 					if (anim != ANIM_NONE) {

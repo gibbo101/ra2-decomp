@@ -69,12 +69,12 @@ char const * __fastcall Voc_Name(int index);
 bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOINT wp);
 void __fastcall Hold_Scenario(int seconds);
 
-void __fastcall FUN_0053AD00(int r, int g, int b, bool tint);
+void __fastcall RecalcLighting(int r, int g, int b, bool tint);
 void __fastcall FUN_00588AC0(MapClass * map);
 int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall FUN_00510F60(int index);
-void __fastcall FUN_0053B460(int duration);
+#include "chronoscreen.h"
 HouseClass * __fastcall FUN_00510ED0(int index);
 
 DynamicVectorClass<TActionClass *> Actions;
@@ -1747,7 +1747,7 @@ bool TActionClass::TAction_SET_AMBIENT_RATE(HouseClass * , ObjectClass * , Trigg
 // FUNCTION: GAMEMD 0x006E2E60
 bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_0053AD00(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, 0);
 	Scen->NormalLighting.RedTint = Data.Value;
 	return(true);
 }
@@ -1755,7 +1755,7 @@ bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerCl
 // FUNCTION: GAMEMD 0x006E2EB0
 bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_0053AD00(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, 0);
 	Scen->NormalLighting.GreenTint = Data.Value;
 	return(true);
 }
@@ -1763,7 +1763,7 @@ bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2F00
 bool TActionClass::TAction_SET_TINT_BLUE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_0053AD00(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, 0);
 	Scen->NormalLighting.BlueTint = Data.Value;
 	return(true);
 }
@@ -1781,7 +1781,7 @@ bool TActionClass::TAction_SET_AMBIENT_LIGHT(HouseClass * , ObjectClass * , Trig
 // FUNCTION: GAMEMD 0x006E2F90
 bool TActionClass::TAction_SET_CHRONO_SCREEN_EFFECT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_0053B460(Data.Value);
+	ChronoScreenEffect::Start(Data.Value);
 	return(true);
 }
 

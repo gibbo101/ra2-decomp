@@ -17,7 +17,7 @@ class INIClass;
 class VocClass;
 
 extern DynamicVectorClass<VocClass *> VocArray;
-extern bool DAT_008464AC;
+extern bool SoundsEnabled;
 
 void Init_Vocs(CCINIClass const &ini);
 void Free_Vocs(void);

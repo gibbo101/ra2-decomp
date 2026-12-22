@@ -6,4 +6,7 @@ class ChronoScreenEffect
 {
 	public:
 		static bool Active(void);
+		static bool Is_Running(void);
+		static void Start(int duration);
+		static void Update(void);
 };

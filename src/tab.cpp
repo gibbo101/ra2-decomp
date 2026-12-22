@@ -321,7 +321,7 @@ bool TabClass::Activate(int control)
 
 
 extern Rect * DAT_00B0FC58;
-extern const int DAT_007F5BFC;
+extern const int TabBarHeight;
 extern int AttackMoveCommandIndex;
 extern int BeaconCommandIndex;
 extern int CheerCommandIndex;
@@ -359,7 +359,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		Flag_To_Redraw();
 	}
 
-	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, DAT_007F5BFC - 2);
+	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, TabBarHeight - 2);
 	if (area.Is_Point_Within(xy)) {
 		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 	}

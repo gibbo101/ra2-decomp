@@ -11,5 +11,5 @@ extern const int DAT_007F5BEC = 480;
 extern const int DAT_007F5BF0 = 600;
 extern const int DAT_007F5BF4 = 768;
 extern const int SidebarWidth = 168;
-extern const int DAT_007F5BFC = 32;
+extern const int TabBarHeight = 32;
 extern const int DAT_007F5C00 = 15;

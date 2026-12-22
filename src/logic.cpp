@@ -119,7 +119,6 @@ unsigned Detail::GetMinFrameRate(void)
 #include "kamikaze.h"
 #include "radsite.h"
 
-bool FUN_0053A120(void);
 
 #include "lightstorm.h"
 #include "chronoscreen.h"
@@ -183,7 +182,7 @@ void LogicClass::AI(void)
 	}
 
 	if (Scen->DesiredAmbientLight != Scen->CurrentAmbientLight && Rule->AmbientLightChangeRate != 0 && Scen->AmbientChangeTimer == 0) {
-		if (NukeFlash::IsFadingIn() || FUN_0053A120() || ChronoScreenEffect::Active()) {
+		if (NukeFlash::IsFadingIn() || NukeFlash::IsFadingOut() || ChronoScreenEffect::Active()) {
 			Scen->AmbientChangeTimer = Scen->NukeAmbientChangeRate;
 		} else if (PsyDom::Active()) {
 			Scen->AmbientChangeTimer = Scen->DominatorAmbientChangeRate;

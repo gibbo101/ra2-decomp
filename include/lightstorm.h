@@ -12,6 +12,8 @@ class LightningStorm
 	public:
 		static bool HasDeferment(void);
 		static void PrintMessage(void);
+		static void Stop(void);
+		static void Strike2(Coord coord);
 
 		static Cell Coords;
 		static DynamicVectorClass<AnimClass const *> CloudsManifesting;
@@ -30,6 +32,9 @@ class PsyDom
 	public:
 		static bool Active(void);
 		static void PrintMessage(void);
+		static void Start(HouseClass * owner, Cell cell);
+		static void Update(void);
+		static void Fire(void);
 
 		static Cell Coords;
 		static int Status;
@@ -41,6 +46,9 @@ class NukeFlash
 {
 	public:
 		static bool IsFadingIn(void);
+		static bool IsFadingOut(void);
+		static void FadeIn(void);
+		static void FadeOut(void);
 
 		static int StartTime;
 		static int Duration;

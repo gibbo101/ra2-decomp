@@ -53,7 +53,7 @@ int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name);
 void Audio_Stop_Events(void);
 void __fastcall Audio_Stop_Events(void);
 
-bool DAT_008464AC = true;
+bool SoundsEnabled = true;
 int DAT_008464B0 = 2;
 float DAT_008464B4 = 80.0f;
 float DAT_008464B8 = 20.0f;
@@ -226,7 +226,7 @@ bool VocClass::Read_INI(INIClass & ini)
 // FUNCTION: GAMEMD 0x00750920
 void * VocClass::PlayGlobal(int voc, float volume, int panning, AudioController * controller)
 {
-	if (!DAT_008464AC) {
+	if (!SoundsEnabled) {
 		return NULL;
 	}
 
@@ -267,7 +267,7 @@ void * VocClass::PlayGlobal(int voc, float volume, int panning, AudioController 
 // FUNCTION: GAMEMD 0x007509E0
 void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controller)
 {
-	if (!DAT_008464AC) {
+	if (!SoundsEnabled) {
 		return NULL;
 	}
 
@@ -385,7 +385,7 @@ AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * cont
 			int panning;
 			float volume = Volume_At(coord, &panning, type);
 			if (volume > 0.0f) {
-				if (event == NULL && type->Audio_Event_Type_Loops_Forever() && DAT_008464AC) {
+				if (event == NULL && type->Audio_Event_Type_Loops_Forever() && SoundsEnabled) {
 					event = AudioEventCreate(type);
 					if (event != NULL) {
 						event->Audio_Event_Set_Flag_8();
@@ -735,9 +735,9 @@ void __fastcall Controller_Set_Voc(AudioController * controller, int voc)
 }
 
 // FUNCTION: GAMEMD 0x007518C0
-void __fastcall FUN_007518C0(bool enabled)
+void __fastcall Set_Sounds_Enabled(bool enabled)
 {
-	DAT_008464AC = enabled;
+	SoundsEnabled = enabled;
 }
 
 // TEMPLATE: GAMEMD 0x007518D0

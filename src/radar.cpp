@@ -192,7 +192,7 @@ bool IsBriefingButtonShapeLoaded;
 bool IsOptionsButtonShapeLoaded;
 
 #include "movies.h"
-bool __fastcall FUN_0053BAE0(void);
+#include "chronoscreen.h"
 void __fastcall Remove_Speech_Hold(void);
 
 ConvertClass * __fastcall FUN_0072F510(void);
@@ -540,7 +540,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 
 	if (RadarMode == 4) {
 		Update_Transmission();
-	} else if (!FUN_0053BAE0()) {
+	} else if (!ChronoScreenEffect::Is_Running()) {
 		Remove_Speech_Hold();
 	}
 }

@@ -555,7 +555,6 @@ char SuperClass::CanFire(void) const
 #include "voc.h"
 
 #include "session.h"
-void __fastcall FUN_0053AE50(HouseClass * owner, Cell cell);
 int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom, int passenger, int passengers);
 int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom);
 
@@ -696,7 +695,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 		case SUPER_PSYCHIC_DOMINATOR:
 			if (Is_Ready()) {
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
-				FUN_0053AE50(House, cell);
+				PsyDom::Start(House, cell);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_PsychicDominatorActivated");
 				}

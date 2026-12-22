@@ -371,7 +371,7 @@ Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
 
 extern Rect __fastcall FUN_0072AD90(void);
 extern const int SidebarWidth;
-extern const int DAT_007F5BFC;
+extern const int TabBarHeight;
 
 // FUNCTION: GAMEMD 0x006A5130
 void SidebarClass::FUN_006A5130(bool full)
@@ -381,14 +381,14 @@ void SidebarClass::FUN_006A5130(bool full)
 			SidebarRect.X = TacticalRect.X + TacticalRect.Width;
 			SidebarRect.Y = 158;
 			SidebarRect.Width = SidebarWidth;
-			SidebarRect.Height = TacticalRect.Y + TacticalRect.Height + DAT_007F5BFC - 158;
+			SidebarRect.Height = TacticalRect.Y + TacticalRect.Height + TabBarHeight - 158;
 		}
 	} else {
 		Rect bounds = FUN_0072AD90();
 		SidebarRect.X = bounds.X + bounds.Width;
 		SidebarRect.Y = 158;
 		SidebarRect.Width = SidebarWidth;
-		SidebarRect.Height = bounds.Y + DAT_007F5BFC + bounds.Height - 158;
+		SidebarRect.Height = bounds.Y + TabBarHeight + bounds.Height - 158;
 	}
 
 	int side = Scen->PlayerSideIndex;

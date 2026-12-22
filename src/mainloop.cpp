@@ -341,7 +341,7 @@ extern int ScenarioInputUnlockFrame;
 extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
 int FUN_00407000(void);
-void FUN_0053B560(void);
+#include "chronoscreen.h"
 void Planning_Free_Nodes(void);
 void Planning_Update(void);
 
@@ -520,7 +520,7 @@ bool Main_Loop(void)
 		if (Scen->HoldCount) {
 			Windows_Message_Handler();
 			Call_Back();
-			FUN_0053B560();
+			ChronoScreenEffect::Update();
 			TacticalMap->AI();
 			Map.Render();
 			Sync_Delay();

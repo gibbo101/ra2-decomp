@@ -202,7 +202,7 @@ bool GScreenClass::Remove_A_Button(GadgetClass & gadget)
 	return true;
 }
 
-extern bool FUN_0053BAE0(void);
+#include "chronoscreen.h"
 extern void Multiplayer_Debug_Print(bool);
 
 // FUNCTION: GAMEMD 0x004F4480
@@ -217,7 +217,7 @@ void GScreenClass::Render(void)
 	bool complete = DrawFlags == GS_REDRAW_ALL;
 	DrawFlags = GS_REDRAW_DIRTY;
 
-	if (!FUN_0053BAE0()) {
+	if (!ChronoScreenEffect::Is_Running()) {
 		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_PAN);
 		TacticalMap->Render(CompositeSurface, redraw, DRAW_PASS_BACKGROUND);
 		Draw_It(complete);
