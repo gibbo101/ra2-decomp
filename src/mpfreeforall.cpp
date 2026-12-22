@@ -39,7 +39,7 @@
 // SYNTHETIC: GAMEMD 0x005C5CA0 SYMBOL
 // _$E38
 
-int __fastcall FUN_00623840(HWND list);
+int __fastcall Clear_ComboBox(HWND list);
 
 // SYNTHETIC: GAMEMD 0x005C5CC0 SYMBOL
 // _$E41
@@ -94,7 +94,7 @@ bool FreeForAll::vt_entry_18(void)
 // FUNCTION: GAMEMD 0x005C5DD0
 void FreeForAll::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 {
-	FUN_00623840(hwnd);
+	Clear_ComboBox(hwnd);
 	MultiplayerTeam * team = FUN_005D6620(index);
 	if (team) {
 		team->AddToList(hwnd);

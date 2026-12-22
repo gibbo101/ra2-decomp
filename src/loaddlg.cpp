@@ -35,10 +35,10 @@ namespace UI {
 	bool Updated(void);
 }
 bool On_WM_MOVING(HWND window, WPARAM wparam, LPARAM lparam);
-void FUN_00607FD0(HWND dialog);
-void FUN_00606740(HWND dialog, bool value);
-void FUN_006083E0(HWND dialog);
-void FUN_00608380(HWND dialog);
+void Slide_Pending_Dialog(HWND dialog);
+void Set_Skip_Draw(HWND dialog, bool value);
+void Disable_Dialog_Slide(HWND dialog);
+void Enable_Dialog_Slide(HWND dialog);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 
 // SYNTHETIC: GAMEMD 0x00558530 SYMBOL
@@ -214,7 +214,7 @@ LRESULT CALLBACK LoadOptionsClass::Load_Dialog_Proc(HWND window, UINT message, W
 
 		switch (message) {
 			case WM_PAINT:
-				FUN_00607FD0(window);
+				Slide_Pending_Dialog(window);
 				return(TRUE);
 
 			case WM_MOVING:
@@ -244,7 +244,7 @@ LRESULT CALLBACK LoadOptionsClass::Save_Dialog_Proc(HWND window, UINT message, W
 
 		switch (message) {
 			case WM_PAINT:
-				FUN_00607FD0(window);
+				Slide_Pending_Dialog(window);
 				return(TRUE);
 
 			case WM_MOVING:
@@ -279,7 +279,7 @@ LRESULT CALLBACK LoadOptionsClass::Delete_Dialog_Proc(HWND window, UINT message,
 
 		switch (message) {
 			case WM_PAINT:
-				FUN_00607FD0(window);
+				Slide_Pending_Dialog(window);
 				return(TRUE);
 
 			case WM_MOVING:
@@ -421,7 +421,7 @@ bool LoadOptionsClass::Dialog(void)
 							if (savelist != 0) {
 								frame = (HWND)SendMessage(savelist, 0x4EF, 0, 0);
 								if (frame != 0) {
-									FUN_00606740(frame, true);
+									Set_Skip_Draw(frame, true);
 								}
 							}
 
@@ -467,10 +467,10 @@ bool LoadOptionsClass::Dialog(void)
 										State = STATE_PENDING;
 									} else {
 										ShowWindow(dialog, SW_SHOW);
-										FUN_006083E0(dialog);
+										Disable_Dialog_Slide(dialog);
 										wchar_t const * saved = GetUIString_GameSaved();
 										WWMessageBox().Process(saved, StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x269), NULL, NULL);
-										FUN_00608380(dialog);
+										Enable_Dialog_Slide(dialog);
 										ShowWindow(dialog, SW_HIDE);
 										if (Description) {
 											wcscpy(buffer, Description);
@@ -480,7 +480,7 @@ bool LoadOptionsClass::Dialog(void)
 							}
 
 							if (frame != 0) {
-								FUN_00606740(frame, false);
+								Set_Skip_Draw(frame, false);
 							}
 							break;
 						}
@@ -493,7 +493,7 @@ bool LoadOptionsClass::Dialog(void)
 							if (deletelist != 0) {
 								frame = (HWND)SendMessage(deletelist, 0x4EF, 0, 0);
 								if (frame != 0) {
-									FUN_00606740(frame, true);
+									Set_Skip_Draw(frame, true);
 								}
 							}
 
@@ -509,7 +509,7 @@ bool LoadOptionsClass::Dialog(void)
 							}
 
 							if (frame != 0) {
-								FUN_00606740(frame, false);
+								Set_Skip_Draw(frame, false);
 							}
 							break;
 						}

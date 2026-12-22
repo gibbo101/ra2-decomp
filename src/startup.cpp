@@ -362,7 +362,7 @@ extern MixFileClass * DAT_00884E00;
 extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
-void FUN_0060D440(void);
+void Shutdown_Owner_Draw(void);
 void Planning_Shutdown(void);
 void Free_All_Art(void);
 void Free_Type_Select_List(void);
@@ -940,7 +940,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
 	FUN_005F77F0();
-	FUN_0060D440();
+	Shutdown_Owner_Draw();
 	Planning_Shutdown();
 	Free_All_Art();
 	Free_Type_Select_List();
@@ -1324,7 +1324,7 @@ void __cdecl Prog_End(void)
 	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
 	FUN_005F77F0();
-	FUN_0060D440();
+	Shutdown_Owner_Draw();
 	Planning_Shutdown();
 	Free_All_Art();
 	Free_Type_Select_List();

@@ -3175,7 +3175,7 @@ void Do_Random_Map(HWND dialog, bool (*callback)())
 namespace UI {
 	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-char FUN_006067A0(HWND dialog);
+char Get_Skip_Draw(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00596300
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -3195,7 +3195,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 		case WM_PAINT:
 			if (RandomMapGen.MapPreview != NULL) {
-				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
+				if (!Get_Skip_Draw(GetDlgItem(window, 0x468))) {
 					RandomMapGen.MapPreview->Blit_Preview(window);
 				}
 			}

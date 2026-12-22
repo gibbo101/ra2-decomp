@@ -62,7 +62,7 @@ extern char *GreenPingPCX;
 extern char *YellowPingPCX;
 extern char *RedPingPCX;
 
-void __fastcall FUN_00603D30(HWND dialog, Surface * surface);
+void __fastcall Set_Control_Image(HWND dialog, Surface * surface);
 int __fastcall Player_Side_Combo_ID(int side);
 void __fastcall Select_Side_Combo(HWND dialog, int combo, int wanted);
 
@@ -128,7 +128,7 @@ void __fastcall Set_Player_Ping(HWND dialog, int side, int flag)
 	HWND item = GetDlgItem(dialog, Player_Ping_Control_ID(side));
 	Surface * surface = Ping_Image(flag);
 	if (item != (HWND)-1) {
-		FUN_00603D30(item, surface);
+		Set_Control_Image(item, surface);
 	}
 }
 
@@ -178,7 +178,7 @@ void __fastcall Show_Player_Flag(HWND dialog, int side)
 			selection = -2;
 		}
 	}
-	FUN_00603D30(item, Country_Flag(selection));
+	Set_Control_Image(item, Country_Flag(selection));
 }
 
 // FUNCTION: GAMEMD 0x004E37D0

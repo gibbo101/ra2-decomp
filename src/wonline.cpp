@@ -1603,8 +1603,8 @@ void Reset_WOL_Globals(void)
 	CurrentManglerServer = 0;
 }
 
-int __fastcall FUN_00623F00(HWND list, int index, Wstring * text);
-int __fastcall FUN_00623E00(HWND list);
+int __fastcall Get_List_Item_Text(HWND list, int index, Wstring * text);
+int __fastcall Clear_List_Box(HWND list);
 int DAT_00B76C1C;
 // FUNCTION: GAMEMD 0x007806C0
 void Refresh_Lobby_List(void)
@@ -1620,10 +1620,10 @@ void Refresh_Lobby_List(void)
 	Wstring top;
 	int topIndex = SendMessage(list, LB_GETTOPINDEX, 0, 0);
 	if (topIndex != -1) {
-		FUN_00623F00(list, topIndex, &top);
+		Get_List_Item_Text(list, topIndex, &top);
 	}
 	SendMessage(list, 0x49D, 0, 1);
-	FUN_00623E00(list);
+	Clear_List_Box(list);
 	int count = g_UserChannels.length();
 	for (int i = 0; i < count; i++) {
 		Channel chan;
@@ -1945,12 +1945,12 @@ void FUN_00781480(void)
 	Wstring selected;
 	int cur = SendMessage(list, 0x188, 0, 0);
 	if (cur != -1) {
-		FUN_00623F00(list, cur, &selected);
+		Get_List_Item_Text(list, cur, &selected);
 	}
 	Wstring top;
 	int topIndex = SendMessage(list, 0x18E, 0, 0);
 	if (topIndex != -1) {
-		FUN_00623F00(list, topIndex, &top);
+		Get_List_Item_Text(list, topIndex, &top);
 	}
 	SendMessage(list, 0x49D, 0, 1);
 	g_GameListResetPending = 1;
@@ -7680,7 +7680,7 @@ Wstring __fastcall Server_Name_Without_Prefix(Server * server)
 	return name;
 }
 
-int __fastcall FUN_00623840(HWND list);
+int __fastcall Clear_ComboBox(HWND list);
 
 static inline bool Same_Name(Wstring const & a, Wstring const & b)
 {
@@ -7691,9 +7691,9 @@ static inline bool Same_Name(Wstring const & a, Wstring const & b)
 bool __fastcall Populate_Server_Choices(HWND win, bool combo)
 {
 	if (combo) {
-		FUN_00623840(win);
+		Clear_ComboBox(win);
 	} else {
-		FUN_00623E00(win);
+		Clear_List_Box(win);
 	}
 	if (g_Servers.length() == 1) {
 		if (combo) {
@@ -8170,10 +8170,10 @@ namespace UI {
 namespace OwnerDraw {
 	void Paint(HWND window);
 }
-void __fastcall FUN_00607FD0(HWND window);
+void __fastcall Slide_Pending_Dialog(HWND window);
 
-int __fastcall FUN_00623E40(HWND window, Wstring * text);
-int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
+int __fastcall Get_Control_Text(HWND window, Wstring * text);
+int __fastcall Get_Control_Wide_Text(HWND window, WideWstring * text);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 extern int g_FindPageLastControl;
@@ -8181,7 +8181,7 @@ extern int g_FindPageLastControl;
 extern char g_LastSelectedGameName[17];
 extern int DAT_0084A23C;
 extern int DAT_0084A240;
-void __fastcall FUN_00608440(HWND window);
+void __fastcall Set_Dialog_Waiting(HWND window);
 void Load_WOL_Options_Art(void);
 void Free_WOL_Options_Art(void);
 bool FUN_00789B60(void);
@@ -8239,7 +8239,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -8407,7 +8407,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				case 0x547:
 				case 0x5C0:
 				case 0x686:
-					FUN_00608440(window);
+					Set_Dialog_Waiting(window);
 					SetEvent(g_WaitEventHandles[6]);
 					return FALSE;
 
@@ -8521,7 +8521,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				case 0x608: {
 					WideWstring text;
 					HWND input = GetDlgItem(window, 0x540);
-					FUN_00623EA0(input, &text);
+					Get_Control_Wide_Text(input, &text);
 					SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 					SetFocus(input);
 					if (g_OwnSquadID) {
@@ -8543,7 +8543,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				case 0x689:
 					Session.WOLWelcomeChoice = 5;
 					Session.unknown_10 = 4;
-					FUN_00608440(window);
+					Set_Dialog_Waiting(window);
 					SetEvent(g_WaitEventHandles[6]);
 					return FALSE;
 
@@ -8821,9 +8821,9 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			switch (LOWORD(wparam)) {
 				case 0x5C1: {
 					Wstring name;
-					FUN_00623E40((HWND)lparam, &name);
+					Get_Control_Text((HWND)lparam, &name);
 					WideWstring text;
-					FUN_00623EA0(GetDlgItem(window, 0x540), &text);
+					Get_Control_Wide_Text(GetDlgItem(window, 0x540), &text);
 					EnableWindow(GetDlgItem(window, 0x5C2), name.length() > 0 && text.length() > 0);
 					g_FindPageLastControl = 0x5C1;
 					HWND item = GetDlgItem(window, 0x5C8);
@@ -8836,7 +8836,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x540: {
 					WideWstring text = Limit_Name_Text((HWND)lparam);
 					Wstring name;
-					FUN_00623E40(GetDlgItem(window, 0x5C1), &name);
+					Get_Control_Text(GetDlgItem(window, 0x5C1), &name);
 					EnableWindow(GetDlgItem(window, 0x5C2), text.length() > 0 && name.length() > 0);
 					if (g_FindPageLastControl == 0x5C1) {
 						if (g_pChat) {
@@ -8887,7 +8887,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					}
 					{
 						Wstring name;
-						FUN_00623E40(GetDlgItem(window, 0x5C1), &name);
+						Get_Control_Text(GetDlgItem(window, 0x5C1), &name);
 						name.truncate((unsigned int)9);
 						User userL;
 						strcpy((char *)userL.name, name.get());
@@ -8926,7 +8926,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						}
 						WideWstring text;
 						HWND input = GetDlgItem(window, 0x540);
-						FUN_00623EA0(input, &text);
+						Get_Control_Wide_Text(input, &text);
 						SendMessage(input, 0x4B2, 0, (LPARAM)L"");
 						SetFocus(input);
 						strcpy((char *)user.name, "0");
@@ -8963,7 +8963,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9053,7 +9053,7 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9084,7 +9084,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9098,7 +9098,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					{
 						g_MaxPlayers = 7;
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x72C), &text);
+						Get_Control_Text(GetDlgItem(window, 0x72C), &text);
 						control->Text = text;
 						control->F1(window, 1);
 					}
@@ -9135,7 +9135,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case 0x72C:
 					if (lparam) {
 						Wstring text;
-						FUN_00623E40((HWND)lparam, &text);
+						Get_Control_Text((HWND)lparam, &text);
 						EnableWindow(GetDlgItem(window, 1), !text.containsAny(" ,;"));
 					}
 					return FALSE;
@@ -9205,7 +9205,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9214,7 +9214,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case 0x72C:
 					if (lparam) {
 						Wstring text;
-						FUN_00623E40((HWND)lparam, &text);
+						Get_Control_Text((HWND)lparam, &text);
 						EnableWindow(GetDlgItem(window, 1), !text.containsAny(" ,;"));
 					}
 					return FALSE;
@@ -9226,7 +9226,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case IDOK:
 					{
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x72C), &text);
+						Get_Control_Text(GetDlgItem(window, 0x72C), &text);
 						control->Text = text;
 						control->F1(window, 1);
 					}
@@ -9269,7 +9269,7 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9280,12 +9280,12 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						g_WOLUserAccountEmail.clear();
 						HWND item = GetDlgItem(window, 0x626);
 						if (item) {
-							FUN_00623E40(item, &g_WOLUserAccountEmail);
+							Get_Control_Text(item, &g_WOLUserAccountEmail);
 						}
 						g_BirthDateMonthText.clear();
 						item = GetDlgItem(window, 0x62E);
 						if (item) {
-							FUN_00623E40(item, &g_BirthDateMonthText);
+							Get_Control_Text(item, &g_BirthDateMonthText);
 							if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
 								g_PlayerBirthMonthIndex = 0;
 							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
@@ -9317,13 +9317,13 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						DAT_00B7622C.clear();
 						item = GetDlgItem(window, 0x62F);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B7622C);
+							Get_Control_Text(item, &DAT_00B7622C);
 							g_PlayerBirthDay = atol(DAT_00B7622C.get());
 						}
 						DAT_00B76908.clear();
 						item = GetDlgItem(window, 0x630);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B76908);
+							Get_Control_Text(item, &DAT_00B76908);
 							DAT_00B7782C = atol(DAT_00B76908.get());
 						}
 						g_WOLNewAccountNewsletterOptIn = 0;
@@ -9353,7 +9353,7 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				SendMessage(GetDlgItem(window, 0x630), 0xC5, 4, 0);
 				SetFocus(GetDlgItem(window, 0x62F));
 				HWND combo = GetDlgItem(window, 0x62E);
-				FUN_00623840(combo);
+				Clear_ComboBox(combo);
 				SendMessage(combo, 0x4C2, 0, (LPARAM)StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3B3A));
 				SendMessage(combo, 0x4C2, 0, (LPARAM)StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3B3B));
 				SendMessage(combo, 0x4C2, 0, (LPARAM)StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3B3C));
@@ -9388,7 +9388,7 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9400,23 +9400,23 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 						DAT_00B77794.clear();
 						HWND item = GetDlgItem(window, 0x628);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B77794);
+							Get_Control_Text(item, &DAT_00B77794);
 						}
 						g_WOLRegistrationPassword.clear();
 						item = GetDlgItem(window, 0x72C);
 						if (item) {
-							FUN_00623E40(item, &g_WOLRegistrationPassword);
+							Get_Control_Text(item, &g_WOLRegistrationPassword);
 						}
 						DAT_00B778FC.clear();
 						item = GetDlgItem(window, 0x627);
 						if (item) {
-							FUN_00623E40(item, &DAT_00B778FC);
+							Get_Control_Text(item, &DAT_00B778FC);
 						}
 						if (mode == 0xF3) {
 							DAT_00B765EC.clear();
 							item = GetDlgItem(window, 0x5E5);
 							if (item) {
-								FUN_00623E40(item, &DAT_00B765EC);
+								Get_Control_Text(item, &DAT_00B765EC);
 								WS_Destroy_Dialog(window, 1);
 								return FALSE;
 							}
@@ -9492,7 +9492,7 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -9847,8 +9847,8 @@ void __fastcall Set_Slot_Color(HWND dialog, int combo);
 void __fastcall Set_Slot_Start(HWND dialog, int combo);
 void __fastcall Set_Slot_Team(HWND dialog, int combo);
 void __fastcall Reset_Slot_Teams(int arg);
-WideWstring FUN_00603F60(HWND window, HWND control);
-WideWstring FUN_00604060(HWND window, HWND control);
+WideWstring Get_Control_Tip_Text(HWND window, HWND control);
+WideWstring Control_Tooltip(HWND window, HWND control);
 
 #include "version.h"
 #include "dbgprint.h"
@@ -10000,9 +10000,9 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		WideWstring text;
 		HWND child = ChildWindowFromPointEx(window, point, 1);
 		if (child) {
-			text = FUN_00603F60(window, child);
+			text = Get_Control_Tip_Text(window, child);
 			if (wcscmp(text.get(), L"") == 0)
-				text = FUN_00604060(window, child);
+				text = Control_Tooltip(window, child);
 		}
 		SendMessageA(tooltip, 0x4b2, 0, (LPARAM)text.text());
 		return 0;
@@ -10021,7 +10021,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		return 0;
 	case WM_PAINT:
 		OwnerDraw::Paint(window);
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		if (MultiplayerMapPreview)
 			MultiplayerMapPreview->Blit_Preview(window);
 		else if (Session.Options.ScenarioIndex == -1 && RandomMapGen.MapPreview)
@@ -10629,7 +10629,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			if (Control_Slot(id) != -1) {
 				NodeNameType *entry = Combo_Selected_Data(window, id, -1);
 				if (entry) {
-					WideWstring label = FUN_00604060(window, request->Window);
+					WideWstring label = Control_Tooltip(window, request->Window);
 					if ((wcscmp(label.get(), StringTable::LoadString("STT:GuestComboPlayer", 0,
 																	 "D:\\ra2mdpost\\wonline.cpp", 0x3e6b)) == 0 ||
 						 wcscmp(label.get(), StringTable::LoadString("STT:HostComboPlayer", 0,
@@ -10726,8 +10726,8 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		WideWstring text;
 		HWND control = ChildWindowFromPointEx(window, point, CWP_SKIPINVISIBLE);
 		if (control) {
-			text = FUN_00603F60(window, control);
-			if (wcscmp(text.get(), L"") == 0) text = FUN_00604060(window, control);
+			text = Get_Control_Tip_Text(window, control);
+			if (wcscmp(text.get(), L"") == 0) text = Control_Tooltip(window, control);
 		}
 		SendMessage(label, 0x4B2, 0, (LPARAM)text.text());
 		return FALSE;
@@ -10742,7 +10742,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		return FALSE;
 	case WM_PAINT:
 		OwnerDraw::Paint(window);
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		Draw_Preview_Start_Points(window);
 		if (Progress.Has_Dialog()) Progress.Display_Progress();
 		ValidateRect(window, NULL);
@@ -10990,7 +10990,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			if (Control_Slot(control) != -1) {
 				NodeNameType *slot = Combo_Selected_Data(window, control, -1);
 				if (slot) {
-					WideWstring text = FUN_00604060(window, request->Window);
+					WideWstring text = Control_Tooltip(window, request->Window);
 					if (wcscmp(text.get(), StringTable::LoadString("STT:GuestComboPlayer", NULL,
 																   "D:\\ra2mdpost\\wonline.cpp", 17364)) ==
 							0 ||
@@ -11109,7 +11109,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -11137,7 +11137,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 		case 0x497:
 			SendMessage(window, 0x4A9, 0, 1);
 			SetTimer(window, 0x45, DAT_0084A248, NULL);
-			FUN_00608440(window);
+			Set_Dialog_Waiting(window);
 			HWND item = GetDlgItem(window, 0x7A9);
 			PostMessage(item, 0x4D5, 0, 0);
 			PostMessage(item, 0x4D3, 0, 0);
@@ -11380,7 +11380,7 @@ BOOL CALLBACK FUN_00793280(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					SendMessage(item, 0xF1, 0, 0);
 				}
 				SendMessage(window, 0x4A9, 0, 1);
-				FUN_00608440(window);
+				Set_Dialog_Waiting(window);
 				ShowWindow(window, SW_SHOW);
 			}
 			return FALSE;
@@ -12724,7 +12724,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -13336,7 +13336,7 @@ void FUN_00798360(void)
 	}
 }
 
-void __fastcall FUN_00603D30(HWND item, Surface * surface);
+void __fastcall Set_Control_Image(HWND item, Surface * surface);
 
 // FUNCTION: GAMEMD 0x007983E0
 BOOL CALLBACK FUN_007983E0(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -13355,7 +13355,7 @@ BOOL CALLBACK FUN_007983E0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -13421,67 +13421,67 @@ BOOL CALLBACK FUN_007983E0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				HWND item = GetDlgItem(window, 0x746);
 				Surface * surface = SurfaceCache.GetSurface("gt18.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x748);
 				surface = SurfaceCache.GetSurface("wolclan.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x749);
 				surface = SurfaceCache.GetSurface("wolreslk.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x74A);
 				surface = SurfaceCache.GetSurface("wolob.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x752);
 				surface = SurfaceCache.GetSurface("wolpriv.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75C);
 				surface = SurfaceCache.GetSurface("pingg.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75D);
 				surface = SurfaceCache.GetSurface("pingy.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75E);
 				surface = SurfaceCache.GetSurface("pingr.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x79E);
 				surface = SurfaceCache.GetSurface("number1.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x79F);
 				surface = SurfaceCache.GetSurface("number0.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A0);
 				surface = SurfaceCache.GetSurface("number0.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A1);
 				surface = SurfaceCache.GetSurface("cooperat.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A2);
 				surface = SurfaceCache.GetSurface("comchief.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 			}
 			break;
@@ -13506,7 +13506,7 @@ BOOL CALLBACK FUN_007988C0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -13578,67 +13578,67 @@ BOOL CALLBACK FUN_007988C0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				HWND item = GetDlgItem(window, 0x746);
 				Surface * surface = SurfaceCache.GetSurface("gt18.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x748);
 				surface = SurfaceCache.GetSurface("wolclan.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x749);
 				surface = SurfaceCache.GetSurface("wolreslk.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x74A);
 				surface = SurfaceCache.GetSurface("wolob.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x752);
 				surface = SurfaceCache.GetSurface("wolpriv.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75C);
 				surface = SurfaceCache.GetSurface("pingg.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75D);
 				surface = SurfaceCache.GetSurface("pingy.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x75E);
 				surface = SurfaceCache.GetSurface("pingr.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x79E);
 				surface = SurfaceCache.GetSurface("number1.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x79F);
 				surface = SurfaceCache.GetSurface("number0.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A0);
 				surface = SurfaceCache.GetSurface("number0.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A1);
 				surface = SurfaceCache.GetSurface("cooperat.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				item = GetDlgItem(window, 0x7A2);
 				surface = SurfaceCache.GetSurface("comchief.pcx", NULL);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 			}
 			break;
@@ -13678,7 +13678,7 @@ void __fastcall Fill_Locale_Combo(HWND combo)
 {
 	int count;
 
-	FUN_00623840(combo);
+	Clear_ComboBox(combo);
 	count = 0;
 	g_pChat->GetLocaleCount(&count);
 	WOLOptionsClass options;
@@ -13710,7 +13710,7 @@ void Free_My_Information_Art(void);
 BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 void __fastcall FUN_0077A8D0(HWND dialog, bool flag);
-int __fastcall FUN_00624020(HWND combo, int index, WideWstring * out);
+int __fastcall Get_Combo_Item_Wide_Text(HWND combo, int index, WideWstring * out);
 
 // FUNCTION: GAMEMD 0x00799080
 BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -13732,7 +13732,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -13796,7 +13796,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					switch (HIWORD(wparam)) {
 						case CBN_SELCHANGE: {
 							Wstring text;
-							FUN_00623E40((HWND)lparam, &text);
+							Get_Control_Text((HWND)lparam, &text);
 							rc_ptr<PlayerProfile> profile = FUN_00778A20(g_NickName);
 							if (profile.Get()) {
 								profile->SetName(&text);
@@ -13897,7 +13897,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 						int item = SendMessage(combo, CB_GETCURSEL, 0, 0);
 						if (item != -1) {
 							WideWstring wide;
-							FUN_00624020(combo, item, &wide);
+							Get_Combo_Item_Wide_Text(combo, item, &wide);
 							Wstring name = Wstring_Narrow(wide);
 							name.toLower();
 							Wstring const autologin = FUN_00779B50();
@@ -13941,7 +13941,7 @@ BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		case 0x497:
 			{
 				HWND combo = GetDlgItem(window, 0x628);
-				FUN_00623840(combo);
+				Clear_ComboBox(combo);
 				SendMessage(combo, CB_LIMITTEXT, 9, 0);
 				WideWstring text(StringTable::LoadString("GUI:Default", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x629F));
 				int item = SendMessage(combo, 0x4C2, 0, (LPARAM)text.text());
@@ -14045,7 +14045,7 @@ int FUN_00799D30(void)
 
 extern bool g_UpdatingLoginFields;
 extern bool g_RememberAccount;
-int __fastcall FUN_00623FC0(HWND combo, int index, Wstring * out);
+int __fastcall Get_Combo_Item_Text(HWND combo, int index, Wstring * out);
 
 // FUNCTION: GAMEMD 0x00799EA0
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -14064,7 +14064,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -14077,7 +14077,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				case 0x629:
 					if (WS_Find_Dialog(0x11D) && DAT_00B75E48.Get()) {
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x629), &text);
+						Get_Control_Text(GetDlgItem(window, 0x629), &text);
 						DAT_00B75E48.Get()->SetName(&text);
 						return FALSE;
 					}
@@ -14100,7 +14100,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 								}
 								{
 									Wstring text;
-									FUN_00623E40((HWND)lparam, &text);
+									Get_Control_Text((HWND)lparam, &text);
 									bool found = Recall_Stored_Login(text);
 									bool enable = found || g_RememberAccount;
 									if (!found) {
@@ -14141,7 +14141,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 									if (item != -1) {
 										int slot = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 										if (slot > 0 && slot <= 0x20) {
-											FUN_00623FC0((HWND)lparam, item, &g_NickName);
+											Get_Combo_Item_Text((HWND)lparam, item, &g_NickName);
 											char const * nick;
 											char const * pass;
 											g_pChat->GetNick(slot, &nick, &pass);
@@ -14216,9 +14216,9 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				case 0x72C:
 					if (HIWORD(wparam) == EN_CHANGE && !g_UpdatingLoginFields) {
 						g_PlaintextPassword = true;
-						FUN_00623E40((HWND)lparam, &g_LoginPassword);
+						Get_Control_Text((HWND)lparam, &g_LoginPassword);
 						Wstring text;
-						FUN_00623E40(GetDlgItem(window, 0x628), &text);
+						Get_Control_Text(GetDlgItem(window, 0x628), &text);
 						bool ready = text.length() > 0 && g_LoginPassword.length() == 8;
 						HWND check = GetDlgItem(window, 0x72D);
 						SendMessage(check, 0x49D, 0, 1);
@@ -14242,7 +14242,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						int item = SendMessage(combo, 0x4B9, -1, (LPARAM)g_NickName.text());
 						if (item != -1) {
 							Wstring name;
-							FUN_00623FC0(combo, item, &name);
+							Get_Combo_Item_Text(combo, item, &name);
 							name.toLower();
 							Wstring const autologin = FUN_00779B50();
 							if (name == autologin.toLower()) {
@@ -14291,7 +14291,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				SendMessage(edit, 0x4D1, 1, 0);
 				SendMessage(combo, EM_LIMITTEXT, 9, 0);
 				SendMessage(edit, EM_LIMITTEXT, 8, 0);
-				FUN_00623840(combo);
+				Clear_ComboBox(combo);
 				SendMessage(combo, CB_LIMITTEXT, 9, 0);
 				for (int i = 1; i < 0x20; i++) {
 					char const * nick;
@@ -14373,9 +14373,9 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case 0x4DA:
 			{
-				FUN_00623E40(GetDlgItem(window, 0x72C), &g_LoginPassword);
+				Get_Control_Text(GetDlgItem(window, 0x72C), &g_LoginPassword);
 				Wstring text;
-				FUN_00623E40(GetDlgItem(window, 0x628), &text);
+				Get_Control_Text(GetDlgItem(window, 0x628), &text);
 				if (text.length() > 0 && g_LoginPassword.length() == 8) {
 					PostMessage(GetDlgItem(window, 0x539), BM_CLICK, 0, 0);
 				}
@@ -14404,7 +14404,7 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -14955,7 +14955,7 @@ void Request_All_Buddy_Ladders(void)
 	Request_Buddy_Ladders();
 }
 
-int __fastcall FUN_00623F60(HWND listbox, int index, WideWstring * text);
+int __fastcall Get_List_Item_Wide_Text(HWND listbox, int index, WideWstring * text);
 
 // FUNCTION: GAMEMD 0x0079D4E0
 void FUN_0079D4E0(void)
@@ -14988,14 +14988,14 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					switch (HIWORD(wparam)) {
 						case EN_CHANGE: {
 							WideWstring text;
-							FUN_00623EA0((HWND)lparam, &text);
+							Get_Control_Wide_Text((HWND)lparam, &text);
 							EnableWindow(GetDlgItem(window, 0x5C2), text.length() > 0);
 							return FALSE;
 						}
 
 						case EN_UPDATE: {
 							WideWstring text;
-							FUN_00623EA0((HWND)lparam, &text);
+							Get_Control_Wide_Text((HWND)lparam, &text);
 							text.trimTrailing(L"\n\r");
 							return FALSE;
 						}
@@ -15011,7 +15011,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				case 0x5C2: {
 					WideWstring text;
 					HWND edit = GetDlgItem(window, 0x540);
-					FUN_00623EA0(edit, &text);
+					Get_Control_Wide_Text(edit, &text);
 					SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 					if (text.length() > 0) {
 						text.trimTrailing(L"\n\r");
@@ -15049,7 +15049,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -15070,7 +15070,7 @@ Wstring __fastcall Buddy_Name_From_List(HWND list)
 	}
 	while (index < SendMessage(list, LB_GETCOUNT, 0, 0)) {
 		WideWstring text;
-		FUN_00623F60(list, index, &text);
+		Get_List_Item_Wide_Text(list, index, &text);
 		if (text.getChar(0) == L'(' && text.truncate(L')')) {
 			text.removeChar(L'(');
 			return Wstring_Narrow(text);
@@ -15115,21 +15115,21 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 					switch (HIWORD(wparam)) {
 						case EN_CHANGE: {
 							WideWstring text;
-							FUN_00623EA0((HWND)lparam, &text);
+							Get_Control_Wide_Text((HWND)lparam, &text);
 							EnableWindow(GetDlgItem(window, 0x5C2), text.length() > 0);
 							return FALSE;
 						}
 
 						case EN_UPDATE: {
 							WideWstring text;
-							FUN_00623EA0((HWND)lparam, &text);
+							Get_Control_Wide_Text((HWND)lparam, &text);
 							text.trimTrailing(L"\n\r");
 							return FALSE;
 						}
 
 						case EN_MAXTEXT: {
 							WideWstring text;
-							FUN_00623EA0((HWND)lparam, &text);
+							Get_Control_Wide_Text((HWND)lparam, &text);
 							text.trimTrailing(L"\n\r");
 							if (text.length() > 0) {
 								SendMessage(GetDlgItem(window, 0x5C2), BM_CLICK, 0, 0);
@@ -15144,7 +15144,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case 0x5C2: {
 					WideWstring text;
 					HWND edit = GetDlgItem(window, 0x540);
-					FUN_00623EA0(edit, &text);
+					Get_Control_Wide_Text(edit, &text);
 					SendMessage(edit, 0x4B2, 0, (LPARAM)L"");
 					Wstring name = Buddy_Name_From_List(GetDlgItem(window, 0x53F));
 					if (name.length() > 0 && text.length() > 0) {
@@ -15187,7 +15187,7 @@ BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -15216,7 +15216,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x540:
 					if (HIWORD(wparam) != 0) {
 						Wstring name;
-						FUN_00623E40((HWND)lparam, &name);
+						Get_Control_Text((HWND)lparam, &name);
 						EnableWindow(GetDlgItem(window, 0x702), Is_Valid_New_Buddy(&name));
 					}
 					return FALSE;
@@ -15228,7 +15228,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case 0x702: {
 					Wstring name;
 					HWND edit = GetDlgItem(window, 0x540);
-					FUN_00623E40(edit, &name);
+					Get_Control_Text(edit, &name);
 					SendMessage(edit, 0x4B4, 0, (LPARAM)"");
 					if (Is_Valid_New_Buddy(&name)) {
 						Add_Buddy(&name);
@@ -15261,7 +15261,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 
 		case WM_ERASEBKGND:
@@ -15289,7 +15289,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -15334,7 +15334,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 					switch (HIWORD(wparam)) {
 						case EN_CHANGE: {
 							Wstring text;
-							FUN_00623E40((HWND)lparam, &text);
+							Get_Control_Text((HWND)lparam, &text);
 							EnableWindow(GetDlgItem(window, 0x702), text.length() != 0);
 							return FALSE;
 						}
@@ -15387,7 +15387,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 							return FALSE;
 						}
 						Wstring name;
-						FUN_00623F00(list, sel, &name);
+						Get_List_Item_Text(list, sel, &name);
 						Remove_Buddy(&name);
 						SendMessage(list, LB_DELETESTRING, sel, 0);
 						g_SelectedBuddy.clear();
@@ -15410,7 +15410,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 								if (sel == -1) {
 									g_SelectedBuddy.clear();
 								} else {
-									FUN_00623F00(list, sel, &g_SelectedBuddy);
+									Get_List_Item_Text(list, sel, &g_SelectedBuddy);
 								}
 								Update_Buddy_Buttons(window);
 								Update_Buddy_Profile(window);
@@ -16390,7 +16390,7 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 
@@ -16544,7 +16544,7 @@ BOOL CALLBACK FUN_007A2600(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		case WM_PAINT:
 			{
 				OwnerDraw::Paint(window);
-				FUN_00607FD0(window);
+				Slide_Pending_Dialog(window);
 				if (MultiplayerMapPreview != NULL) {
 					MultiplayerMapPreview->Blit_Preview(window);
 				} else if (Session.Options.ScenarioIndex == -1 && RandomMapGen.MapPreview != NULL) {
@@ -16673,7 +16673,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
 

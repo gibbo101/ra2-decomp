@@ -57,7 +57,7 @@
 
 static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
 bool __fastcall FUN_0077D940(void);
-int __fastcall FUN_00623840(HWND hwnd);
+int __fastcall Clear_ComboBox(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 bool DAT_00ABFDD4;
 bool DAT_00ABFDD5;
@@ -182,7 +182,7 @@ static inline int Game_Mode_ID(MultiplayerGameMode const & mode)
 // FUNCTION: GAMEMD 0x005D6000
 void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 {
-	FUN_00623840(combo);
+	Clear_ComboBox(combo);
 	bool listed = Session.Type == 5;
 	for (int i = 0; i < Game_Mode_Count(); i++) {
 		MultiplayerGameMode *mode = Game_Modes()[i];
@@ -318,7 +318,7 @@ int MultiplayerGameMode::RandomAICountryIndex(void)
 // FUNCTION: GAMEMD 0x005D6450
 void MultiplayerGameMode::PopulateTeamDropdown(HWND hwnd, DynamicVectorClass<MultiplayerTeam *> * teams, MultiplayerTeam * team)
 {
-	FUN_00623840(hwnd);
+	Clear_ComboBox(hwnd);
 	for (int i = 0; i < teams->Count(); i++) {
 		MultiplayerTeam * entry = (*teams)[i];
 		int item = SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)entry);
@@ -346,7 +346,7 @@ void MultiplayerGameMode::DrawTeamDropdown(HWND hwnd, DynamicVectorClass<MultiMi
 // FUNCTION: GAMEMD 0x005D6540
 void MultiplayerGameMode::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 {
-	FUN_00623840(hwnd);
+	Clear_ComboBox(hwnd);
 	FUN_005D6750();
 	CreateMPTeams(&MPTeams);
 	if (index >= 0 && index < Session.Players.Count()) {

@@ -1334,8 +1334,8 @@ namespace OwnerDraw {
 	char const * __fastcall GetTooltipStringLabel(HWND dialog, HWND control);
 }
 namespace Game { extern int ObserverMode; }
-void __fastcall FUN_00607FD0(HWND window);
-void __fastcall FUN_0060AAA0(HWND window);
+void __fastcall Slide_Pending_Dialog(HWND window);
+void __fastcall Start_Text_Reveals(HWND window);
 void __fastcall Update_Observer_Buttons(HWND window);
 void Write_Observer_Mode(void);
 void __fastcall Send_Chat_Message(HWND window, int printcolor, int color);
@@ -1531,7 +1531,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		return(0);
 
 	case 0x4ec:
-		FUN_0060AAA0(window);
+		Start_Text_Reveals(window);
 		return(0);
 
 	case WM_DRAWITEM:
@@ -1540,7 +1540,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 	case WM_PAINT:
 		OwnerDraw::Paint(window);
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		ValidateRect(window, NULL);
 		return(0);
 
@@ -1640,7 +1640,7 @@ void __fastcall Set_Start_Entry_Count(int count);
 void __fastcall Clear_Observer_Slots(HWND dialog);
 bool __fastcall Reset_AI_Slots(HWND dialog);
 int __fastcall Scenario_Dialog(HWND window);
-bool FUN_00608070(HWND dialog);
+bool Play_Dialog_Move_Out(HWND dialog);
 void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass * out);
 void __fastcall Set_Slot_Node(HWND dialog, int id, NodeNameType * node, int flag);
 bool Is_Host(void);
@@ -1701,7 +1701,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		if (Progress.Has_Dialog()) {
 			Progress.Display_Progress();
 		}
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		ValidateRect(window, NULL);
 		break;
 
@@ -1778,7 +1778,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			int scenario = Session.Options.ScenarioIndex;
 			bool wasfirst = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_40();
 			bool wassecond = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_BC();
-			FUN_00608070(window);
+			Play_Dialog_Move_Out(window);
 			ShowWindow(window, SW_HIDE);
 			IsRandomMap = false;
 			if (Scenario_Dialog(MainWindow) == 2) {
@@ -1918,7 +1918,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		return(0);
 
 	case 0x4ec:
-		FUN_0060AAA0(window);
+		Start_Text_Reveals(window);
 		break;
 
 	case 0x4e9: {
@@ -2994,7 +2994,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		if (Progress.Has_Dialog()) {
 			Progress.Display_Progress();
 		}
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		ValidateRect(window, NULL);
 		return(0);
 
@@ -3048,7 +3048,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 	}
 
 	case 0x4ec:
-		FUN_0060AAA0(window);
+		Start_Text_Reveals(window);
 		return(0);
 
 	case OD_SUBCLASSED: {

@@ -61,7 +61,7 @@ class WebBrowser : public IWOLBrowserEvent
 bool __fastcall ViewHTML(const char *url);
 rc_ptr<PlayerProfile> __fastcall FUN_00778A20(Wstring const & name);
 int __fastcall StoreLogin(char const * login, char const * password, bool plain, int locale);
-void __fastcall FUN_00606740(HWND dialog, bool value);
+void __fastcall Set_Skip_Draw(HWND dialog, bool value);
 extern Wstring g_NickName;
 extern Wstring g_LoginPassword;
 WebBrowser *DAT_00B72D0C;
@@ -423,7 +423,7 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 
 	int quit = 0;
 	SetWindowLong(dialog, 8, (LONG)&quit);
-	FUN_00606740(dialog, true);
+	Set_Skip_Draw(dialog, true);
 	OwnerDraw::Display_Dialog(dialog);
 
 	RECT client;

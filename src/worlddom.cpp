@@ -176,7 +176,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 #include <stddef.h>
 #include "stringtable.h"
 
-void FUN_00607FD0(HWND dialog);
+void Slide_Pending_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x007AF6C0
 BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -205,7 +205,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			case WM_PAINT:
 				OwnerDraw::Paint(window);
 				control->Draw(0);
-				FUN_00607FD0(window);
+				Slide_Pending_Dialog(window);
 				ValidateRect(window, NULL);
 				return TRUE;
 

@@ -58,7 +58,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 void __fastcall Load_Side_Score_Screen_Art(int side);
 void Free_Side_Score_Screen_Art(void);
 void __fastcall Draw_Side_Score_Screen(Surface * surface, Rect const * rect);
-int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
+int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
@@ -84,7 +84,7 @@ void STLScoreScreen::Present(void)
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	Draw_Side_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	FUN_0060D380(0x103, Score_Dialog_Proc, false);
+	Dialog_Box(0x103, Score_Dialog_Proc, false);
 	Draw_Side_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	Free_Side_Score_Screen_Art();

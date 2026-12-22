@@ -50,10 +50,10 @@
 extern int VideoModeWidth;
 extern int VideoModeHeight;
 
-extern const int DAT_007F5BE0;
-extern const int DAT_007F5BE4;
-extern const int DAT_007F5BEC;
-extern const int DAT_007F5BF0;
+extern const int LowResWidth;
+extern const int StandardResWidth;
+extern const int LowResHeight;
+extern const int StandardResHeight;
 extern PKey FastKey;
 
 void __fastcall Free_Loading_Screen_Palettes(void);
@@ -112,9 +112,9 @@ void LoadProgressMgr::Compute_Rects(void)
 {
 	int render_width = VideoModeWidth;
 	bool low_res = render_width == 640;
-	int width = low_res ? DAT_007F5BE0 : DAT_007F5BE4;
+	int width = low_res ? LowResWidth : StandardResWidth;
 	if (Session.Type == GAME_NORMAL) {
-		int height = (low_res ? DAT_007F5BEC : DAT_007F5BF0) - 80;
+		int height = (low_res ? LowResHeight : StandardResHeight) - 80;
 		int x = (render_width - width) / 2;
 		int y = (VideoModeHeight - height - 80) / 2;
 		LoadScreenSHPRect.Width = LoadBarSHPRect.Width = TitleBarRect.Width = width;
@@ -129,7 +129,7 @@ void LoadProgressMgr::Compute_Rects(void)
 		LoadScreenSHPRect.Y = y;
 		LoadScreenSHPRect.Height = 40;
 	} else {
-		int height = low_res ? DAT_007F5BEC : DAT_007F5BF0;
+		int height = low_res ? LowResHeight : StandardResHeight;
 		LoadBarSHPRect.Set((render_width - width) / 2, (VideoModeHeight - height) / 2, width, height);
 	}
 }
@@ -140,7 +140,7 @@ Point2D LoadProgressMgr::Text_Origin(void)
 	Point2D p;
 	if (Session.Type == GAME_NORMAL) {
 		p.X = LoadScreenSHPRect.X;
-		if (VideoModeWidth == DAT_007F5BE0) {
+		if (VideoModeWidth == LowResWidth) {
 			p.X += 0x54;
 		} else {
 			p.X += 0xa4;
@@ -148,7 +148,7 @@ Point2D LoadProgressMgr::Text_Origin(void)
 		p.Y = LoadScreenSHPRect.Y + 7;
 	} else {
 		p = Rect_Top_Left(&LoadBarSHPRect);
-		if (VideoModeWidth == DAT_007F5BE0) {
+		if (VideoModeWidth == LowResWidth) {
 			p.X += 0xc;
 			p.Y += 0x100;
 		} else {
@@ -164,7 +164,7 @@ int LoadProgressMgr::Get_Row_Width(void)
 {
 	int result = -1;
 	if (Session.Type != GAME_NORMAL) {
-		result = 0x146 + ((VideoModeWidth != DAT_007F5BE0) ? 0x50 : 0);
+		result = 0x146 + ((VideoModeWidth != LowResWidth) ? 0x50 : 0);
 	}
 	return result;
 }
@@ -236,9 +236,9 @@ void __fastcall Load_Coop_Load_Screen_Palette(char const * name);
 static inline void __fastcall FUN_00554100(Rect * rect)
 {
 	int width = VideoModeWidth;
-	int box_width = DAT_007F5BE4;
+	int box_width = StandardResWidth;
 	if (width >= box_width) {
-		int dy = (VideoModeHeight - DAT_007F5BF0) / 2;
+		int dy = (VideoModeHeight - StandardResHeight) / 2;
 		int dx = (width - box_width) / 2;
 		rect->X += dx;
 		rect->Y += dy;
@@ -249,7 +249,7 @@ static inline void __fastcall FUN_00554100(Rect * rect)
 static inline Rect __fastcall FUN_00554150(void)
 {
 	Rect rect;
-	if (VideoModeWidth == DAT_007F5BE0) {
+	if (VideoModeWidth == LowResWidth) {
 		rect = Rect(0x10, 0xeb, 200, 20);
 	} else {
 		rect = Rect(0x14, 0x12c, 200, 20);
@@ -422,7 +422,7 @@ static wchar_t const * Country_Brief(int country)
 static Rect Coop_Brief_Rect(void)
 {
 	Rect rect;
-	if (VideoModeWidth == DAT_007F5BE0) {
+	if (VideoModeWidth == LowResWidth) {
 		rect.X = 0x10;
 		rect.Y = 0x7e;
 		rect.Width = 0x13e;
@@ -449,7 +449,7 @@ static void Upper_Case(wchar_t * text)
 static Rect Brief_Rect(void)
 {
 	Rect rect;
-	if (VideoModeWidth == DAT_007F5BE0) {
+	if (VideoModeWidth == LowResWidth) {
 		rect.X = 0x10;
 		rect.Y = 0x7e;
 		rect.Width = 0x13e;
@@ -469,7 +469,7 @@ static Rect Brief_Rect(void)
 // FUNCTION: GAMEMD 0x00552D60
 void LoadProgressMgr::Draw(void)
 {
-	bool low_res = (VideoModeWidth == DAT_007F5BE0);
+	bool low_res = (VideoModeWidth == LowResWidth);
 	ProgressSurface = new BSurface(VideoModeWidth, VideoModeHeight, 2);
 	if (ProgressSurface == NULL) {
 		return;
@@ -568,7 +568,7 @@ void LoadProgressMgr::Draw(void)
 		}
 		if (found == false) {
 			char const * suffix;
-			if (VideoModeWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == LowResWidth) {
 				suffix = DAT_008297D4;
 			} else {
 				suffix = DAT_008297D8;
@@ -602,7 +602,7 @@ void LoadProgressMgr::Draw(void)
 
 		wchar_t const * country_name = Country_Name(country);
 		Rect name_rect;
-		if (VideoModeWidth == DAT_007F5BE0) {
+		if (VideoModeWidth == LowResWidth) {
 			name_rect.Set(0x181, 0x1b4, 200, 20);
 		} else {
 			name_rect.Set(0x21c, 0x136, 200, 20);
@@ -618,7 +618,7 @@ void LoadProgressMgr::Draw(void)
 			wcscpy(unit_name, Country_Unit_Name(country));
 			Upper_Case(unit_name);
 			Rect unit_rect;
-			if (VideoModeWidth == DAT_007F5BE0) {
+			if (VideoModeWidth == LowResWidth) {
 				unit_rect.Set(0x10, 0x48, 200, 20);
 			} else {
 				unit_rect.Set(0x14, 0x5a, 200, 20);

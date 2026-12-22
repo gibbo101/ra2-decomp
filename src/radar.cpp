@@ -2059,13 +2059,13 @@ void RadarClass::Complete_Radar_Refresh(void)
 
 extern HouseClass * ObserverHouse;
 int Player_Control_ID(int side);
-LRESULT FUN_00603DD0(HWND window, bool allied);
+LRESULT Set_Check_Box_Variant(HWND window, bool allied);
 namespace UI
 {
 int StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 void Request_Alliance(int);
-LRESULT FUN_00603DB0(HWND window, bool enabled);
+LRESULT Set_Check_Box_Skinned(HWND window, bool enabled);
 static int DiplomacyNameIDs[8] = {1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048};
 static int DiplomacyKillsIDs[8] = {1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056};
 static int DiplomacyAllianceIDs[8] = {-1, 1743, 1744, 1745, 1746, 1747, 1748, 1749};
@@ -2130,10 +2130,10 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
 					ShowWindow(allianceControl, SW_HIDE);
 				} else {
-					FUN_00603DB0(allianceControl, true);
+					Set_Check_Box_Skinned(allianceControl, true);
 					bool ally = PlayerPtr->Is_Ally(house);
 					SendMessage(allianceControl, BM_SETCHECK, ally, 0);
-					FUN_00603DD0(allianceControl, house->Is_Ally(PlayerPtr));
+					Set_Check_Box_Variant(allianceControl, house->Is_Ally(PlayerPtr));
 					hasAllianceControls = true;
 					if (Session.MultiplayerObserver || !house->Is_Human_Player()) {
 						EnableWindow(allianceControl, FALSE);
@@ -2244,7 +2244,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 }
 
 Surface * Country_Flag(int index);
-void FUN_00603D30(HWND window, Surface * surface);
+void Set_Control_Image(HWND window, Surface * surface);
 
 
 // FUNCTION: GAMEMD 0x00658330
@@ -2278,7 +2278,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 		if (house == ObserverHouse) {
 			surface = Country_Flag(-3);
 		}
-		FUN_00603D30(flag, surface);
+		Set_Control_Image(flag, surface);
 
 		if (DiplomacyAllianceIDs[index] != -1) {
 			HWND alliance = GetDlgItem(dialog, DiplomacyAllianceIDs[index]);
@@ -2292,7 +2292,7 @@ void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
 				SendMessage(alliance, BM_SETCHECK, ally, 0);
 			}
 			bool allied = house->Is_Ally(PlayerPtr);
-			FUN_00603DD0(alliance, allied);
+			Set_Check_Box_Variant(alliance, allied);
 		}
 
 		if (house->IsGiverUpper) {

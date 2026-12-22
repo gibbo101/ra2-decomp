@@ -101,9 +101,9 @@ const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
 // SYNTHETIC: GAMEMD 0x005E2410 SYMBOL
 // _$E2
 
-int __fastcall FUN_00623F60(HWND listbox, int index, WideWstring * text);
-void FUN_0060B350(HWND button);
-void FUN_00607FD0(HWND dialog);
+int __fastcall Get_List_Item_Wide_Text(HWND listbox, int index, WideWstring * text);
+void Move_Bottom_Button(HWND button);
+void Slide_Pending_Dialog(HWND dialog);
 namespace UI { void RegisterWindow(HWND window, int id); }
 
 
@@ -383,7 +383,7 @@ void Add_Chat_Dot(void)
 		int count = SendMessage(msg, LB_GETCOUNT, 0, 0);
 		WideWstring text;
 		if (count > 0) {
-			FUN_00623F60(msg, count - 1, &text);
+			Get_List_Item_Wide_Text(msg, count - 1, &text);
 		}
 		if (text.length() < 0x24) {
 			SendMessage(msg, LB_DELETESTRING, count - 1, 0);
@@ -458,7 +458,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 			HWND ok = GetDlgItem(dialog, 1);
 			SetWindowLong(ok, GWL_STYLE, GetWindowLong(ok, GWL_STYLE) | WS_VISIBLE);
 			if (large) {
-				FUN_0060B350(ok);
+				Move_Bottom_Button(ok);
 			}
 		} else if (type == 1) {
 			HWND ok = GetDlgItem(dialog, 1);
@@ -489,7 +489,7 @@ int CALLBACK ODMessageBox_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return(TRUE);
 
@@ -1898,10 +1898,10 @@ int Scenario_Dialog(HWND top)
 bool MapListBusy = false;
 bool ModeWarningShown = false;
 int LastGameModeRow = -1;
-bool FUN_00608070(HWND dialog);
+bool Play_Dialog_Move_Out(HWND dialog);
 namespace OwnerDraw { void __fastcall Paint(HWND window); }
 bool RunOpenAnimationIfNeeded(HWND dialog);
-void __fastcall FUN_0060AAA0(HWND dialog);
+void __fastcall Start_Text_Reveals(HWND dialog);
 void __fastcall Fill_Game_Mode_List(HWND list, int mode);
 
 bool Accept_Map_Selection(HWND dialog);
@@ -1968,7 +1968,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 	case WM_PAINT:
 		OwnerDraw::Paint(window);
 		Draw_Preview_Start_Points(window);
-		FUN_00607FD0(window);
+		Slide_Pending_Dialog(window);
 		ValidateRect(window, NULL);
 		break;
 
@@ -1982,7 +1982,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 			WS_Destroy_Dialog(window, 2);
 			break;
 		case 0x583: {
-			FUN_00608070(window);
+			Play_Dialog_Move_Out(window);
 			ShowWindow(window, SW_HIDE);
 			int scenario = CreateRandomMap();
 			if (scenario != -1) {
@@ -2037,7 +2037,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 
 	case 0x4ec:
 		Darken_Surface(NULL, true);
-		FUN_0060AAA0(window);
+		Start_Text_Reveals(window);
 		break;
 
 	case 0x4e9: {
@@ -3647,7 +3647,7 @@ void __fastcall Lock_Slots(HWND dialog, int arg)
 }
 
 #include "srfcache.h"
-void __fastcall FUN_00603D30(HWND item, Surface * surface);
+void __fastcall Set_Control_Image(HWND item, Surface * surface);
 int __fastcall Slot_Color_Control_Id(int index);
 int __fastcall Is_Slot_Ready(int index);
 
@@ -3664,7 +3664,7 @@ void __fastcall Refresh_Slot_Images(HWND dialog)
 		} else if (Is_Slot_Ready(i) == 1) {
 			surface = SurfaceCache.GetSurface(NetShareAcceptPCX, NULL);
 		}
-		FUN_00603D30(item, surface);
+		Set_Control_Image(item, surface);
 	}
 }
 
@@ -3676,7 +3676,7 @@ static inline void Update_Country_Flags(HWND dialog)
 		int item_id = Player_Control_ID(i);
 		HWND item = GetDlgItem(dialog, item_id);
 		Surface * flag = Country_Flag(Slot_Country(i));
-		FUN_00603D30(item, flag);
+		Set_Control_Image(item, flag);
 	}
 }
 
@@ -4868,14 +4868,14 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 	Session.Options.Goodies = opts->CratesAppear;
 }
 
-int __fastcall FUN_00623EA0(HWND window, WideWstring * text);
+int __fastcall Get_Control_Wide_Text(HWND window, WideWstring * text);
 unsigned char __fastcall FUN_007B7D90(WideWstring * text);
 
 // FUNCTION: GAMEMD 0x005EDD00
 WideWstring __fastcall Limit_Name_Text(HWND edit)
 {
 	WideWstring text;
-	FUN_00623EA0(edit, &text);
+	Get_Control_Wide_Text(edit, &text);
 	unsigned int limit = 0x78;
 	if (!FUN_007B7D90(&text)) {
 		for (limit = 0; limit < text.length(); limit++) {
@@ -5021,7 +5021,7 @@ void Write_Observer_Mode(void)
 	RA2MDINI.Save(file, false);
 }
 
-void __fastcall FUN_00603D30(HWND item, Surface * surface);
+void __fastcall Set_Control_Image(HWND item, Surface * surface);
 
 // FUNCTION: GAMEMD 0x005EE200
 void __fastcall Update_Observer_Controls(HWND dialog)
@@ -5038,7 +5038,7 @@ void __fastcall Update_Observer_Controls(HWND dialog)
 			surface = SurfaceCache.GetSurface("wolnob.pcx", NULL);
 		}
 		item = GetDlgItem(dialog, 0x75f);
-		FUN_00603D30(item, surface);
+		Set_Control_Image(item, surface);
 		item = GetDlgItem(dialog, 0x6cd);
 		if (item) {
 			wchar_t const * text;

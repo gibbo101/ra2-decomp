@@ -207,7 +207,7 @@ void __fastcall Fill_Start_Combos(HWND dialog);
 void __fastcall Fill_Team_Combos(HWND dialog);
 void __fastcall Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-bool FUN_00608070(HWND dialog);
+bool Play_Dialog_Move_Out(HWND dialog);
 
 inline int Skirmish_Spot_Limit(int count)
 {
@@ -417,7 +417,7 @@ allied:
 			int old_mode = Session.Options.MPModeIndex;
 			strcpy((char *)buffer, Session.ScenarioFileName);
 			wcscpy(buffer, Session.Options.ScenarioDescription);
-			FUN_00608070(window);
+			Play_Dialog_Move_Out(window);
 			ShowWindow(window, SW_HIDE);
 			if (Scenario_Dialog(MainWindow) == IDCANCEL) {
 				Session.Options.MPModeIndex = old_mode;
@@ -678,7 +678,7 @@ namespace UI {
 
 void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int code);
 int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lparam);
-char FUN_006067A0(HWND dialog);
+char Get_Skip_Draw(HWND dialog);
 int __fastcall Side_Combo_Player(int id);
 int __fastcall Color_Combo_Player(int id);
 int __fastcall Start_Combo_Player(int id);
@@ -704,7 +704,7 @@ BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 		case WM_PAINT:
 			if (MultiplayerMapPreview) {
-				if (!FUN_006067A0(GetDlgItem(window, 0x468))) {
+				if (!Get_Skip_Draw(GetDlgItem(window, 0x468))) {
 					MultiplayerMapPreview->Blit_Preview(window);
 				}
 			}

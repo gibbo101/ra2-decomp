@@ -555,7 +555,7 @@ namespace UI {
 namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
-void FUN_00607FD0(HWND dialog);
+void Slide_Pending_Dialog(HWND dialog);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __cdecl PMessagePrintf(int color, wchar_t const * text, ...);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
@@ -574,10 +574,10 @@ void Init_Start_Entries(void);
 void __fastcall Select_Player_Color(HWND dialog, int side);
 void __fastcall Set_Start_Entry_Count(int count);
 void Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
-void __fastcall FUN_0060CBA0(HWND dialog);
+void __fastcall Set_Top_Panel_Animation_Flag(HWND dialog);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall Load_Random_Map_Preview(HWND dialog);
-void __fastcall FUN_0060CC00(HWND dialog);
+void __fastcall Clear_Top_Panel_Animation_Flag(HWND dialog);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 
 inline void _Set_Text(HWND dialog, int id, wchar_t const * text)
@@ -772,11 +772,11 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			}
 			Set_Game_Mode_Item_Text(window, Session.MPGameMode);
 			if (HasNextMission) {
-				FUN_0060CBA0(window);
+				Set_Top_Panel_Animation_Flag(window);
 				Set_Skirmish_Dialog_Text(window);
 				Load_Random_Map_Preview(window);
 			} else {
-				FUN_0060CC00(window);
+				Clear_Top_Panel_Animation_Flag(window);
 			}
 			LocalPlayerReady = false;
 			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
@@ -909,7 +909,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 		case WM_PAINT:
 			Draw_Preview_Start_Points(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return(0);
 
@@ -1060,9 +1060,9 @@ int __fastcall Campaign_Score_Slot_Start(int index)
 #include "srfcache.h"
 void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
 void __fastcall Select_Start_Combo(HWND dialog, int combo, int value);
-void __fastcall FUN_00603D30(HWND item, Surface * surface);
+void __fastcall Set_Control_Image(HWND item, Surface * surface);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
-int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
+int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 void Call_Back(void);
 
 // FUNCTION: GAMEMD 0x0046F8F0
@@ -1102,12 +1102,12 @@ void __fastcall Campaign_Score_Update_Ready_Icons(HWND dialog)
 			if (item != NULL) {
 				if (PlayerReadyFlags[i]) {
 					if (i == 0) {
-						FUN_00603D30(item, first);
+						Set_Control_Image(item, first);
 					} else {
-						FUN_00603D30(item, second);
+						Set_Control_Image(item, second);
 					}
 				} else {
-					FUN_00603D30(item, NULL);
+					Set_Control_Image(item, NULL);
 				}
 			}
 		}
@@ -1432,7 +1432,7 @@ namespace OwnerDraw {
 	void __fastcall Paint(HWND window);
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
-void __fastcall FUN_00607FD0(HWND window);
+void __fastcall Slide_Pending_Dialog(HWND window);
 wchar_t CampaignFinalTitle[32];
 int CampaignScoreNumber;
 
@@ -1529,7 +1529,7 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 		case WM_PAINT:
 			OwnerDraw::Paint(window);
-			FUN_00607FD0(window);
+			Slide_Pending_Dialog(window);
 			break;
 
 		case 0x497:
@@ -1591,7 +1591,7 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 	Load_Side_Score_Screen_Art(side);
 	Load_Multiplayer_Score_Screen_Art(side);
 	Darken_Surface(NULL, true);
-	FUN_0060D380(0xbc7, Campaign_End_Score_Dialog_Proc, 0);
+	Dialog_Box(0xbc7, Campaign_End_Score_Dialog_Proc, 0);
 	Free_Multiplayer_Score_Screen_Art();
 	Free_Side_Score_Screen_Art();
 }

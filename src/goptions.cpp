@@ -337,7 +337,7 @@ int Abort_Dialog(void)
 
 int AbortLeaveResult = 0;
 int AbortRestartResult = 0;
-extern void __fastcall FUN_00603E40(HWND dialog, int value);
+extern void __fastcall Set_Tooltip_Variant(HWND dialog, int value);
 
 // FUNCTION: GAMEMD 0x004F18B0
 BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -397,8 +397,8 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 				ShowWindow(restart, SW_HIDE);
 			}
 		}
-		FUN_00603E40(leave, AbortLeaveResult);
-		FUN_00603E40(restart, AbortRestartResult);
+		Set_Tooltip_Variant(leave, AbortLeaveResult);
+		Set_Tooltip_Variant(restart, AbortRestartResult);
 		break;
 	}
 	return FALSE;

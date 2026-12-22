@@ -94,7 +94,7 @@ static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
 #include "house.h"
 #include "lightcon.h"
 
-extern const int DAT_007F5BE4;
+extern const int StandardResWidth;
 extern const int WideScreenThreshold;
 
 // FUNCTION: GAMEMD 0x00640710
@@ -194,7 +194,7 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 		}
 
 		Rect framerect;
-		if (VideoModeWidth == DAT_007F5BE4) {
+		if (VideoModeWidth == StandardResWidth) {
 			framerect = Rect(499, 379, 216, 166);
 		} else if (VideoModeWidth == WideScreenThreshold) {
 			framerect = Rect(570, 424, 300, 260);

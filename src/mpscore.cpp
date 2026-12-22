@@ -59,7 +59,7 @@ void __fastcall Load_Multiplayer_Score_Screen_Art(int side);
 void Free_Multiplayer_Score_Screen_Art(void);
 void __fastcall Draw_Multiplayer_Score_Screen(Surface * surface, Rect const * rect);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
-int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
+int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 MPlayerScoreType * DAT_00ABF958[8];
@@ -89,7 +89,7 @@ void MPScoreScreen::Present(void)
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	FUN_0060D380(0x108, FUN_005C9B10, false);
+	Dialog_Box(0x108, FUN_005C9B10, false);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	Free_Multiplayer_Score_Screen_Art();
@@ -211,7 +211,7 @@ namespace UI {
 #include "windlg.h"
 extern int WestwoodOnline_GameID;
 extern Surface * AlternateSurface;
-void __fastcall FUN_00603D30(HWND item, Surface * surface);
+void __fastcall Set_Control_Image(HWND item, Surface * surface);
 void __fastcall Inset_Rect(Rect * rect, int dx, int dy);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 Surface * __fastcall FUN_005CA110(int index);
@@ -277,7 +277,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 				item = GetDlgItem(window, header);
 				Surface * surface = FUN_005CA110(i);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 			}
 			for (i = 0; i < Session.NumScores; i++) {
@@ -288,7 +288,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 				item = GetDlgItem(window, flag);
 				Surface * surface = FUN_005CA110(i + 2);
 				if (item && surface) {
-					FUN_00603D30(item, surface);
+					Set_Control_Image(item, surface);
 				}
 				int id = MPScoreControls[i][0];
 				wchar_t * name = DAT_00ABF958[i]->Name;

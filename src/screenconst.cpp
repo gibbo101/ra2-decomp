@@ -4,11 +4,11 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 // Screen dimensions and interface layout constants.
-extern const int DAT_007F5BE0 = 640;
-extern const int DAT_007F5BE4 = 800;
+extern const int LowResWidth = 640;
+extern const int StandardResWidth = 800;
 extern const int WideScreenThreshold = 1024;
-extern const int DAT_007F5BEC = 480;
-extern const int DAT_007F5BF0 = 600;
+extern const int LowResHeight = 480;
+extern const int StandardResHeight = 600;
 extern const int DAT_007F5BF4 = 768;
 extern const int SidebarWidth = 168;
 extern const int TabBarHeight = 32;

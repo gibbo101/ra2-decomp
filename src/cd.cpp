@@ -26,7 +26,7 @@ DiskID CD::RequiredCD = DISK_ANY;
 // SYNTHETIC: GAMEMD 0x00479080 SYMBOL
 // _$E4
 
-bool __fastcall FUN_00623CD0(wchar_t const * text);
+bool __fastcall Prompt_Dialog(wchar_t const * text);
 
 void __cdecl DebugString(char const * format, ...);
 
@@ -94,7 +94,7 @@ bool CD::Request_Disk(DiskID disk)
 
 	bool res = true;
 
-	if (!FUN_00623CD0(StringTable::LoadString("TXT_INSERT_CD_DIALOG", NULL, "D:\\ra2mdpost\\CD.CPP", 0xa4))) {
+	if (!Prompt_Dialog(StringTable::LoadString("TXT_INSERT_CD_DIALOG", NULL, "D:\\ra2mdpost\\CD.CPP", 0xa4))) {
 		res = false;
 	}
 

@@ -218,7 +218,7 @@ void Init_Random(void);
 #include "animtype.h"
 
 DebugPage * __fastcall FUN_005BC450(int page);
-void __fastcall FUN_0060D430(void);
+void __fastcall Init_Owner_Draw(void);
 void __fastcall Load_All_Art(void);
 int __fastcall FUN_00406B10(int enable);
 static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
@@ -869,7 +869,7 @@ bool Start_Network_Session(void);
 int __fastcall FUN_0077B2A0(bool returning);
 void Load_Side_Animation_Art(void);
 void Free_Side_Animation_Art(void);
-int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
+int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
 void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
@@ -1049,7 +1049,7 @@ restart:
 
 				case 1:
 					Game::ObserverMode = false;
-					selection = FUN_0060D380(0x100, Single_Player_Dialog_Proc, true);
+					selection = Dialog_Box(0x100, Single_Player_Dialog_Proc, true);
 					break;
 
 				case 2:
@@ -1065,7 +1065,7 @@ restart:
 					break;
 
 				case 4:
-					selection = FUN_0060D380(0x101, FUN_0052D790, true);
+					selection = Dialog_Box(0x101, FUN_0052D790, true);
 					break;
 
 				case 5:
@@ -1095,7 +1095,7 @@ restart:
 					break;
 
 				case 14: {
-					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)FUN_0060D380(0x129, Movie_List_Dialog_Proc, true);
+					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)Dialog_Box(0x129, Movie_List_Dialog_Proc, true);
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
 							Play_Movie(movie->Filename, THEME_NONE, 1, 1, 1, 0);
@@ -5802,7 +5802,7 @@ static bool Bootstrap(void)
 	}
 
 	BitText::Instance = new BitText;
-	FUN_0060D430();
+	Init_Owner_Draw();
 	Load_All_Art();
 	FUN_00406B10(AudioAllowed);
 	Keyboard->Clear();

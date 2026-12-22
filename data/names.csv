@@ -63,8 +63,6 @@ address,name,symbol,evidence
 0x007C8B3D,operator delete,??3@YAXPAX@Z,YRpp CRT.h _delete; the call target of operator delete in matched 0x0063EE30
 0x005F7090,ObjectTypeClass::ObjectTypeClass,??0ObjectTypeClass@@QAE@PBD@Z,YRpp ObjectTypeClass.h ObjectTypeClass(const char*); passes its argument to AbstractTypeClass(char const *) at matched 0x00410800
 0x005F7320,ObjectTypeClass::ObjectTypeClass,??0ObjectTypeClass@@QAE@ABVNoInitClass@@@Z,passes its argument to AbstractTypeClass(NoInitClass const &) at matched 0x00410960; the call target of new (this) VoxelAnimTypeClass(NoInitClass()) in matched 0x0074B810
-0x0060B000,FUN_0060B000,?FUN_0060B000@@YIXPAUHWND__@@ABVPoint2D@@@Z,Aligns a sidebar button with the button strip
-0x0060B1D0,FUN_0060B1D0,?FUN_0060B1D0@@YIXPAUHWND__@@ABVPoint2D@@@Z,Positions a sidebar control using its dialog margin
 0x0050B730,HouseClass::Is_Human_Player,?Is_Human_Player@HouseClass@@QBE_NXZ,All 54 calls with this decorated symbol resolve to 0x0050B730. Its campaign path tests IsHuman or IsPlayerControl and its multiplayer path returns IsHuman. The TibSun HouseClass::Is_Human_Player definition emits the same 35 bytes in the YR House module.
 0x0050B6F0,HouseClass::Is_Player_Control,,byte-identical to TibSun's body; called by 0x007404B0 UnitClass::What_Action
 0x004ADFF0,DisplayClass::All_To_Look,?All_To_Look@DisplayClass@@QAEX_N0@Z,TibSun All_To_Look body; Encroach_Shadow at 0x004ACAC0+0xDC and Encroach_Fog at 0x004ACBC0+0x3E call the matched FUN_004ADFF0 implementation
@@ -785,10 +783,6 @@ address,name,symbol,evidence
 0x00B048E0,BriefingButtonShape,,"same global as Red Alert 2 1.006 0x00AB6350 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048F8,IsOptionsButtonShapeLoaded,,"same global as Red Alert 2 1.006 0x00AB6368 (inferred: referenced by matched src/radar.cpp (3 references)), which RedAlert2 rebuilds byte for byte"
 0x00B048AC,OptionsButtonShape,,"same global as Red Alert 2 1.006 0x00AB6318 (inferred: referenced by matched src/radar.cpp (4 references)), which RedAlert2 rebuilds byte for byte"
-0x007F5BE0,LowResWidth,?DAT_007F5BE0@@3HB,LoadProgressMgr::Compute_Rects selects the 640-pixel width when VideoModeWidth is 640. CD operand 0x00552B22 corresponds to RA2 1.006 operand 0x005359F2 at value address 0x007ADD68.
-0x007F5BE4,StandardResWidth,?DAT_007F5BE4@@3HB,LoadProgressMgr::Compute_Rects selects the 800-pixel width outside low-resolution mode. CD operand 0x00552B2F corresponds to RA2 1.006 operand 0x005359FF at value address 0x007ADD6C.
-0x007F5BEC,LowResHeight,?DAT_007F5BEC@@3HB,LoadProgressMgr::Compute_Rects pairs this 480-pixel height with LowResWidth. CD operand 0x00552B40 corresponds to RA2 1.006 operand 0x00535A10 at value address 0x007ADD74.
-0x007F5BF0,StandardResHeight,?DAT_007F5BF0@@3HB,LoadProgressMgr::Compute_Rects pairs this 600-pixel height with StandardResWidth. CD operand 0x00552B47 corresponds to RA2 1.006 operand 0x00535A17 at value address 0x007ADD78.
 0x007F5BF4,WideScreenHeight,?DAT_007F5BF4@@3HB,GadgetClass::Extract_Gadget_At initializes its search rectangle with WideScreenThreshold and this 768-pixel height. CD operand 0x004E15AA corresponds to RA2 1.006 operand 0x004CF29A at value address 0x007ADD7C.
 0x007F5BFC,TabBarHeight,?TabBarHeight@@3HB,TabClass::AI uses this 32-pixel height minus two for its mouse area. The sidebar adds the same height at 0x006A516F. CD operand 0x006D06E8 corresponds to RA2 1.006 operand 0x006A0F98 at value address 0x007ADD84.
 0x007F5BF8,SidebarWidth,,"same global as Red Alert 2 1.006 0x007ADD80 (inferred: referenced by matched src/radar.cpp (5 references)), which RedAlert2 rebuilds byte for byte"
@@ -797,8 +791,6 @@ address,name,symbol,evidence
 0x008391F4,BriefingButtonShapeName,?BriefingButtonShapeName@@3PBDB,Radar loads DIPLOBTN.SHP at operand 0x00652F46. Base RA2 uses the same filename pointer at 0x007EE064.
 0x008391F8,OptionsButtonShapeName,?OptionsButtonShapeName@@3PBDB,Radar loads OPTBTN.SHP at operand 0x00652F67. Base RA2 uses the same filename pointer at 0x007EE068.
 0x00833650,DAT_00833650,?DAT_00833650@@3HA,VC6 emits 72 at the start of ownrdraw.obj .data before the dbak6440.pcx pointer. Resolving all nine filename pointers gives a unique 53-byte match here.
-0x00833654,DBAK6440_PCX_Filename,?DAT_00833654@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
-0x00833674,SDWRNANM_SHP_Filename,?DAT_00833674@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
 0x00B0FA68,RadarAnimShape,,"same global as Red Alert 2 1.006 0x00AC1070 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00B0F9E0,RadarFrameShape,,"same global as Red Alert 2 1.006 0x00AC0FF0 (inferred: referenced by matched src/radar.cpp (1 reference);), which RedAlert2 rebuilds byte for byte"
 0x00753580,Remove_Speech_Hold,?Remove_Speech_Hold@@YIXXZ,Matched 33-byte speech hold decrement; volatile counter accesses verified across vox.
@@ -7254,7 +7246,6 @@ address,name,symbol,evidence
 0x0067BD30,TGet_Class<AircraftTypeClass const>,?TGet_Class@@YIPBVAircraftTypeClass@@ABVCCINIClass@@PBD1PBV1@@Z,TechnoTypeClass::Read_INI call at 0x00714EAE targets the earlier verified Rules COMDAT
 0x0087F6D0,ObserverSidebarDrawer,?ObserverSidebarDrawer@@3PAVConvertClass@@A,Sidebar constructs this conversion table from the observer palette and uses it to draw the observer logo and flags. The pointer follows the other conversion tables in CD storage.
 0x007E9AD0,CLSID_RocketLocomotion,_CLSID_RocketLocomotion,The compiled 16-byte Rocket CLSID equals the retail GUID. The operands at 0x006633E2 and 0x006BD213 independently agree.
-0x00833658,RADTRANS_SHP_Filename,?DAT_00833658@@3PBDB,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
 0x0083365C,BTRANSTP_SHP_Filename,?DAT_0083365C@@3PAPBDA,CD 1.001 points to BTRANSTP.SHP at 0x008336DC. The corresponding base RA2 pointer is at 0x007E8D24 in the same ordered run.
 0x00833660,BTRANSMD_SHP_Filename,,CD 1.001 points to BTRANSMD.SHP at 0x008336CC. The corresponding base RA2 pointer is at 0x007E8D28 in the same ordered run.
 0x00833664,BTRANSBT_SHP_Filename,,CD 1.001 points to BTRANSBT.SHP at 0x008336BC. The corresponding base RA2 pointer is at 0x007E8D2C in the same ordered run.
@@ -8065,3 +8056,103 @@ address,name,symbol,evidence
 0x00AC11C8,MapListBusy,?MapListBusy@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set while the scenario dialog refills its lists.
 0x00AC11C9,ModeWarningShown,?ModeWarningShown@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set once the scenario dialog has said why a game mode cannot be picked.
 0x00AC11CC,LobbyExtraSlot,?LobbyExtraSlot@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. 1 when the observer takes a slot of its own beyond the scenario's.
+0x00600CA0,Text_Reveal_Delay,?Text_Reveal_Delay@@YIHPAUHWND__@@0@Z,Inferred name. The timer interval between steps of a label that types its text out (StaticTextRevealDelay).
+0x006015E0,Text_Reveal_Step,?Text_Reveal_Step@@YIHPAUHWND__@@0@Z,Inferred name. How many characters a typed-out label gains each step (StaticTextRevealStep).
+0x00601D20,Text_Reveal_Color_Length,?Text_Reveal_Color_Length@@YIHPAUHWND__@@0@Z,"Inferred name. How many characters behind the newest one are still colored (StaticColorAdjust), which the reveal runs past the text by."
+0x00602490,Is_Text_Reveal_Control,?Is_Text_Reveal_Control@@YI_NPAUHWND__@@0@Z,Inferred name. True for a label that types its text out.
+0x00603810,Control_Image,?Control_Image@@YIHPAUHWND__@@0@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The picture for an image control, always none."
+0x00603870,Control_Animation_Shape,?Control_Animation_Shape@@YIPAVSHPStruct@@PAUHWND__@@0AA_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Loads the shape file of an animated control.
+0x00603AA0,Control_Alpha,?Control_Alpha@@YIHPAUHWND__@@0@Z,Inferred name. How far the background behind a control is dimmed (WinData::alpha).
+0x00603D30,Set_Control_Image,?Set_Control_Image@@YIXPAUHWND__@@PAVSurface@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005E1F30. Gives a control a picture and redraws it.
+0x00603DB0,Set_Check_Box_Skinned,?Set_Check_Box_Skinned@@YIJPAUHWND__@@_N@Z,"Inferred name. Sends message 0x4e5, which stores WinData::skinned of a check box."
+0x00603DD0,Set_Check_Box_Variant,?Set_Check_Box_Variant@@YIJPAUHWND__@@_N@Z,"Inferred name. Sends message 0x4e6, which stores WinData::variant of a check box. The diplomacy dialog uses it for the other side's alliance."
+0x00603DF0,Get_Check_Box_Variant,?Get_Check_Box_Variant@@YI_NPAUHWND__@@@Z,"Inferred name. Sends message 0x4e7, which returns WinData::variant of a check box."
+0x00603E10,Item_From_Point,?Item_From_Point@@YIJPAUHWND__@@HH@Z,"Inferred name. Sends message 0x4e8, which returns the list item at a point or -1."
+0x00603E40,Set_Tooltip_Variant,?Set_Tooltip_Variant@@YIXPAUHWND__@@H@Z,"Inferred name. Stores WinData::TooltipVariant, which picks between tooltips in GetTooltipStringLabel."
+0x00603EA0,Get_Tooltip_Variant,?Get_Tooltip_Variant@@YIHPAUHWND__@@@Z,"Inferred name. Returns WinData::TooltipVariant, or -1."
+0x00603F00,Get_Item_Tip_Text,?Get_Item_Tip_Text@@YI?AVWideWstring@@PAUHWND__@@0H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005E2100. Asks a dialog for the tooltip of a control's list item.
+0x00603F60,Get_Control_Tip_Text,?Get_Control_Tip_Text@@YI?AVWideWstring@@PAUHWND__@@0@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005E2160. Asks a dialog for a control's tooltip.
+0x00603FC0,Get_Item_Tip_Text_At,?Get_Item_Tip_Text_At@@YI?AVWideWstring@@PAUHWND__@@0GG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Asks a dialog for the tooltip of the list item at a point.
+0x00604060,Control_Tooltip,?Control_Tooltip@@YI?AVWideWstring@@PAUHWND__@@0@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The text of the label GetTooltipStringLabel returns, or an empty string."
+0x00606740,Set_Skip_Draw,?Set_Skip_Draw@@YIXPAUHWND__@@_N@Z,"Inferred name. Stores WinData::skipDraw, which stops a window from painting."
+0x006067A0,Get_Skip_Draw,?Get_Skip_Draw@@YIDPAUHWND__@@@Z,Inferred name. Returns WinData::skipDraw.
+0x00606800,Hide_Slide_Control_Proc,?Hide_Slide_Control_Proc@@YGHPAUHWND__@@J@Z,Inferred name. Stops or resumes the painting of one control that is hidden while its dialog slides.
+0x006071C0,Hide_Slide_Controls,?Hide_Slide_Controls@@YIHPAUHWND__@@@Z,Inferred name. Stops the painting of the controls that are hidden while a dialog slides.
+0x006071D0,Show_Slide_Controls,?Show_Slide_Controls@@YIHPAUHWND__@@@Z,Inferred name. Resumes the painting of the controls that Hide_Slide_Controls stopped.
+0x00607FD0,Slide_Pending_Dialog,?Slide_Pending_Dialog@@YIXPAUHWND__@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Plays the slide-out that Play_Dialog_Move_Out asked for, from the dialog's paint handler."
+0x00608070,Play_Dialog_Move_Out,?Play_Dialog_Move_Out@@YI_NPAUHWND__@@@Z,Inferred name. Slides a dialog out with Rule->GUIMoveOutSound and waits until it is done.
+0x00608380,Enable_Dialog_Slide,?Enable_Dialog_Slide@@YIXPAUHWND__@@@Z,"Inferred name. Sets WinData::HasOpenAnimation, which lets a dialog slide in and out."
+0x006083E0,Disable_Dialog_Slide,?Disable_Dialog_Slide@@YIXPAUHWND__@@@Z,Inferred name. Clears WinData::HasOpenAnimation.
+0x00608440,Set_Dialog_Waiting,?Set_Dialog_Waiting@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Marks a dialog as waiting for the online service.
+0x006084A0,Clear_Dialog_Waiting,?Clear_Dialog_Waiting@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Clears the mark Set_Dialog_Waiting makes.
+0x00608500,Select_Control_Rect,?Select_Control_Rect@@YI_NPAUHWND__@@0PAV?$TRect@H@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the fixed rectangle of a control that has one at the current resolution.
+0x00608CD0,Is_Sidebar_Control,?Is_Sidebar_Control@@YI_NPAUHWND__@@0@Z,Inferred name. True for a control that belongs in the button strip on the right of its dialog.
+0x006096A0,Is_Sidebar_Button,?Is_Sidebar_Button@@YI_NPAUHWND__@@0@Z,Inferred name. True for an owner-drawn button that Is_Sidebar_Control accepts.
+0x00609730,Is_Bottom_Control,?Is_Bottom_Control@@YI_NPAUHWND__@@0@Z,"Inferred name. True for the control at the bottom of the button strip, such as Back."
+0x00609AA0,Is_Bottom_Button,?Is_Bottom_Button@@YI_NPAUHWND__@@0@Z,Inferred name. True for an owner-drawn button that Is_Bottom_Control accepts.
+0x00609B30,Is_Hint_Line,?Is_Hint_Line@@YI_NPAUHWND__@@0@Z,"Inferred name. True for control 0x695, the line that shows the tooltip of the control under the mouse."
+0x00609BC0,Is_Menu_Sidebar_Button,?Is_Menu_Sidebar_Button@@YI_NPAUHWND__@@0@Z,"Inferred name. True for a button of the strip outside a game, which ClassifyLayoutBand puts in band 1."
+0x00609CF0,Is_Game_Sidebar_Button,?Is_Game_Sidebar_Button@@YI_NPAUHWND__@@0@Z,"Inferred name. True for a button of the strip during a game, which ClassifyLayoutBand puts in band 2."
+0x00609E20,Is_Popup_Button,?Is_Popup_Button@@YI_NPAUHWND__@@0@Z,"Inferred name. True for a button of a dialog without the strip, which ClassifyLayoutBand puts in band 3."
+0x0060A100,Is_Version_Text,?Is_Version_Text@@YI_NPAUHWND__@@0@Z,Inferred name. True for control 0x71d of the main menu, where the version is written.
+0x0060A180,Count_Sidebar_Control_Proc,?Count_Sidebar_Control_Proc@@YGHPAUHWND__@@J@Z,Inferred name. Counts one visible sidebar button.
+0x0060A230,Count_Sidebar_Controls,?Count_Sidebar_Controls@@YIHPAUHWND__@@@Z,Inferred name. The number of visible sidebar buttons in a dialog.
+0x0060A250,Count_Bottom_Control_Proc,?Count_Bottom_Control_Proc@@YGHPAUHWND__@@J@Z,Inferred name. Counts one visible bottom button.
+0x0060A300,Has_Bottom_Control,?Has_Bottom_Control@@YIHPAUHWND__@@@Z,Inferred name. True when a dialog has a visible bottom button.
+0x0060A5A0,Classify_Layout_Bands,?Classify_Layout_Bands@@YIXPAUHWND__@@@Z,Inferred name. Runs ClassifyLayoutBand on every control of a dialog.
+0x0060AA50,Init_Control_Animations,?Init_Control_Animations@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Runs ResetControlDrawModeAndTimerProc on every control of a dialog.
+0x0060AAA0,Start_Text_Reveals,?Start_Text_Reveals@@YIXPAUHWND__@@@Z,"Inferred name. Starts typing out every label Is_Text_Reveal_Control accepts, once the dialog has slid in."
+0x0060AF40,Init_Compact_Dialog_Controls,?Init_Compact_Dialog_Controls@@YIXPAUHWND__@@@Z,Inferred name. Runs InitCompactDialogControlsProc on every control of a dialog.
+0x0060AF50,Move_Control_To_Rect,?Move_Control_To_Rect@@YIXPAUHWND__@@PAV?$TRect@H@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves a control to a rectangle given for the standard resolution.
+0x0060B000,Move_Sidebar_Button,?Move_Sidebar_Button@@YIXPAUHWND__@@ABVPoint2D@@@Z,Inferred name. Aligns a sidebar button with the button strip.
+0x0060B1D0,Move_Sidebar_Control,?Move_Sidebar_Control@@YIXPAUHWND__@@ABVPoint2D@@@Z,Inferred name. Positions a sidebar control using its dialog margin.
+0x0060B350,Move_Bottom_Button,?Move_Bottom_Button@@YIXPAUHWND__@@@Z,Inferred name. Moves a button to the last place in the button strip.
+0x0060B420,Move_Bottom_Control,?Move_Bottom_Control@@YIXPAUHWND__@@@Z,Inferred name. Moves a control to just above the bottom panel.
+0x0060B550,Move_Hint_Line,?Move_Hint_Line@@YIXPAUHWND__@@@Z,Inferred name. Moves the tooltip line to the bottom left of its dialog.
+0x0060B610,Move_Version_Text,?Move_Version_Text@@YIXPAUHWND__@@@Z,Inferred name. Moves the control Is_Version_Text accepts to the bottom of the bottom panel.
+0x0060B740,Keep_Control_Position,?Keep_Control_Position@@YIXPAUHWND__@@@Z,Inferred name. Moves a control to where it already is in its dialog.
+0x0060B7A0,Centre_Control,?Centre_Control@@YIXPAUHWND__@@@Z,Inferred name. Shifts a control by half the space the dialog has beyond the standard resolution.
+0x0060B880,Is_Centred_Control,?Is_Centred_Control@@YI_NPAUHWND__@@0@Z,Inferred name. True for the controls of the dialogs whose layout Centre_Control shifts.
+0x0060B950,Adjust_Control_Position,?Adjust_Control_Position@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Corrects the position of single controls by a few pixels.
+0x0060C0C0,Move_Child_For_Resolution,?Move_Child_For_Resolution@@YGHPAUHWND__@@J@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves one control of a dialog to its place at the current resolution.
+0x0060C4E0,Control_Drawer,?Control_Drawer@@YIPAVConvertClass@@PAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns WinData::StaticShapeDrawer.
+0x0060C8D0,Get_Button_Animation_Flag,?Get_Button_Animation_Flag@@YIEPAUHWND__@@@Z,"Inferred name. Returns WinData::HasButtonAnimation, which UpdateButtonAnimationFlag stores."
+0x0060C9D0,Set_Button_Animation_Flag,?Set_Button_Animation_Flag@@YIXPAUHWND__@@@Z,Inferred name. Sets WinData::HasButtonAnimation.
+0x0060CA30,Clear_Button_Animation_Flag,?Clear_Button_Animation_Flag@@YIXPAUHWND__@@@Z,Inferred name. Clears WinData::HasButtonAnimation.
+0x0060CA90,Get_Top_Panel_Animation_Flag,?Get_Top_Panel_Animation_Flag@@YIEPAUHWND__@@@Z,"Inferred name. Returns WinData::HasTopPanelAnimation, which UpdateTopPanelAnimationFlag stores."
+0x0060CBA0,Set_Top_Panel_Animation_Flag,?Set_Top_Panel_Animation_Flag@@YIXPAUHWND__@@@Z,Inferred name. Sets WinData::HasTopPanelAnimation.
+0x0060CC00,Clear_Top_Panel_Animation_Flag,?Clear_Top_Panel_Animation_Flag@@YIXPAUHWND__@@@Z,Inferred name. Clears WinData::HasTopPanelAnimation.
+0x0060CC60,Get_Main_Screen_Animation_Flag,?Get_Main_Screen_Animation_Flag@@YIEPAUHWND__@@@Z,"Inferred name. Returns WinData::HasMainScreenAnimation, which UpdateMainScreenAnimationFlag stores."
+0x0060CD50,Get_Flag_D8,?Get_Flag_D8@@YIEPAUHWND__@@@Z,"Inferred name. Returns WinData::FlagD8, which UpdateFlagD8FromDialogID stores."
+0x0060CE40,Get_Dialog_Background,?Get_Dialog_Background@@YIPAVSHPStruct@@PAUHWND__@@@Z,Inferred name. Returns WinData::DialogBackground.
+0x0060CEA0,Get_Dialog_Background_Ex,?Get_Dialog_Background_Ex@@YIPAVSHPStruct@@PAUHWND__@@@Z,Inferred name. Returns WinData::DialogBackgroundEx.
+0x0060D380,Dialog_Box,?Dialog_Box@@YIHHP6GHPAUHWND__@@IIJ@Z_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005EAB60. Shows a dialog and waits for its result.
+0x0060D430,Init_Owner_Draw,?Init_Owner_Draw@@YIXXZ,Inferred name. Called when the game starts; does nothing.
+0x0060D440,Shutdown_Owner_Draw,?Shutdown_Owner_Draw@@YIXXZ,Inferred name. Called when the game ends; does nothing.
+0x0060D520,NewEditDefaultHandler,?NewEditDefaultHandler@@YGJPAUHWND__@@IIJ@Z,YRpp's name for this address. The window procedure the NewEdit class is registered with.
+0x006149B0,Edit_Text,?Edit_Text@@YIHPAUHWND__@@PAGHPAH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads an edit control's text as wide characters, with the caret's place in it."
+0x00623840,Clear_ComboBox,?Clear_ComboBox@@YIHPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Deletes every item of a combo box.
+0x00623880,Draw_Edit_Text,?Draw_Edit_Text@@YIXPAVSurface@@PAV?$TRect@H@@PAGHPAVBitFont@@IPAHHHHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Draws an edit control's text with its caret and any unfinished IME input.
+0x00623CD0,Prompt_Dialog,?Prompt_Dialog@@YI_NPBG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Asks a question and returns whether the player accepted.
+0x00623DA0,Prompt_Dialog_Proc,?Prompt_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,Inferred name. The dialog procedure of Prompt_Dialog.
+0x00623E00,Clear_List_Box,?Clear_List_Box@@YIHPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Deletes every item of a list box.
+0x00623E40,Get_Control_Text,?Get_Control_Text@@YIHPAUHWND__@@PAVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a control's text.
+0x00623EA0,Get_Control_Wide_Text,?Get_Control_Wide_Text@@YIHPAUHWND__@@PAVWideWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a control's text as wide characters.
+0x00623F00,Get_List_Item_Text,?Get_List_Item_Text@@YIHPAUHWND__@@HPAVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a list box item's text.
+0x00623F60,Get_List_Item_Wide_Text,?Get_List_Item_Wide_Text@@YIHPAUHWND__@@HPAVWideWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a list box item's text as wide characters.
+0x00623FC0,Get_Combo_Item_Text,?Get_Combo_Item_Text@@YIHPAUHWND__@@HPAVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a combo box item's text.
+0x00624020,Get_Combo_Item_Wide_Text,?Get_Combo_Item_Wide_Text@@YIHPAUHWND__@@HPAVWideWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads a combo box item's text as wide characters.
+0x006240A0,Set_Dialog_Waiting_Proc,?Set_Dialog_Waiting_Proc@@YGXPAUHWND__@@H@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Does what Set_Dialog_Waiting does, as an enumeration callback."
+0x006242B0,Has_Dimmed_Background,?Has_Dimmed_Background@@YI_NPAUHWND__@@@Z,"Inferred name. True for edit controls, list boxes and editable combo boxes, whose background Control_Alpha dims during a game."
+0x007F5BE0,LowResWidth,?LowResWidth@@3HB,LoadProgressMgr::Compute_Rects selects the 640-pixel width when VideoModeWidth is 640. CD operand 0x00552B22 corresponds to RA2 1.006 operand 0x005359F2 at value address 0x007ADD68.
+0x007F5BE4,StandardResWidth,?StandardResWidth@@3HB,LoadProgressMgr::Compute_Rects selects the 800-pixel width outside low-resolution mode. CD operand 0x00552B2F corresponds to RA2 1.006 operand 0x005359FF at value address 0x007ADD6C.
+0x007F5BEC,LowResHeight,?LowResHeight@@3HB,LoadProgressMgr::Compute_Rects pairs this 480-pixel height with LowResWidth. CD operand 0x00552B40 corresponds to RA2 1.006 operand 0x00535A10 at value address 0x007ADD74.
+0x007F5BF0,StandardResHeight,?StandardResHeight@@3HB,LoadProgressMgr::Compute_Rects pairs this 600-pixel height with StandardResWidth. CD operand 0x00552B47 corresponds to RA2 1.006 operand 0x00535A17 at value address 0x007ADD78.
+0x00833654,DBAK6440_PCX_Filename,?DBAK6440_PCX_Filename@@3PBDB,ODCacheImages caches dbak6440.pcx at operand 0x0061F211. The background draw retrieves the same filename at 0x006222B3. The corresponding RA2 pointer is at 0x007E8D1C.
+0x00833658,RADTRANS_SHP_Filename,?RADTRANS_SHP_Filename@@3PBDB,CD 1.001 points to RADTRANS.SHP at 0x008336EC. The corresponding base RA2 pointer is at 0x007E8D20 in the same ordered run.
+0x00833674,SDWRNANM_SHP_Filename,?SDWRNANM_SHP_Filename@@3PBDB,The branch for control 0x71C loads SDWRNANM.SHP at operand 0x006039FC. Its pointer follows TMBTTN.SHP in both YR and base RA2 at 0x007E8D3C.
+0x00AC1CAC,SidebarControlCount,?SidebarControlCount@@3HA,Inferred name. The count Count_Sidebar_Controls returns.
+0x00AC4894,BottomControlCount,?BottomControlCount@@3HA,Inferred name. The count Has_Bottom_Control tests.
+0x00AC48C8,EditCaretHidden,?EditCaretHidden@@3HA,Inferred name. NewEditHandler copies the caret's blink state here and Draw_Edit_Text leaves the caret out while it is set.
+0x00AC48D0,OwnerComboHandle,?OwnerComboHandle@@3PAUHWND__@@A,Name from TibSun ownrdraw.cpp: the combo box that owns the open drop-down window.
+0x00AC48D8,ODLastTooltipTime,?ODLastTooltipTime@@3HA,Name from TibSun ownrdraw.cpp: Start_Tooltip stores time(NULL) here.
