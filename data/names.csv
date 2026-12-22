@@ -7858,7 +7858,7 @@ address,name,symbol,evidence
 0x00730F30,All_To_Cheer_Command,?All_To_Cheer_Command@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5C50. The AllToCheer key and the command bar's cheer button call it.
 0x00730FE0,Scatter_Command,?Scatter_Command@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5D10. The ScatterObject key calls it.
 0x00731130,Group_Is_Selection,?Group_Is_Selection@@YI_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5E80. True when the selection is exactly the group.
-0x007311C0,Group_Select,?Group_Select@@YIXH@Z,"Inferred name. Selects the group in place of the selection, or calls Group_Reselect when the same group is picked again within 800 ms. The TeamSelect keys and the command bar's team buttons call it."
+0x007311C0,Group_Select,?Group_Select@@YIXH@Z,"Inferred name. Selects the group in place of the selection, or calls Group_Reselect when the same group is picked again within 800 ms. The TeamSelect keys and the command bar's team buttons call it. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Select_Team_Command."
 0x007315A0,Center_On_Base,?Center_On_Base@@YIXXZ,Inferred name. Moves the view to the player's base. The CenterBase key and TAction_CENTER_ON_BASE call it.
 0x00731840,Request_Alliance,?Request_Alliance@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F62D0. Queues an ALLY event for the house when the scenario and rules allow it.
 0x007318F0,Alliance_Command,?Alliance_Command@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6380. The ToggleAlliance key calls it for the selected object's owner.
@@ -7866,11 +7866,11 @@ address,name,symbol,evidence
 0x00731AA0,All_Can_Attack_Move,?All_Can_Attack_Move@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6520. Tests whether every selected object can attack on the move.
 0x00731AF0,Attack_Move_Command,?Attack_Move_Command@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6570. The command bar's attack move button calls it; it sets AttackMoveMode or says why it cannot.
 0x00731BE0,Attack_Move_Disarm,?Attack_Move_Disarm@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6660. Clears AttackMoveMode.
-0x00731BF0,Is_Attack_Move_Armed,?Is_Attack_Move_Armed@@YI_NXZ,"Inferred name. True when AttackMoveMode is set, or when the force-attack and select keys are held and every selected object can attack on the move."
-0x00731CB0,Attack_Move_Mouse,?Attack_Move_Mouse@@YIHXZ,Inferred name. The mouse shape display.cpp uses for the attack move actions.
-0x00731CC0,Guard_Area_Mouse,?Guard_Area_Mouse@@YIHXZ,Inferred name. The mouse shape display.cpp uses for ACTION_GUARD_AREA.
-0x00731CD0,Attack_Move_Mouse_Frame,?Attack_Move_Mouse_Frame@@YIHXZ,Inferred name. The mouse frame planmgr.cpp draws on an attack move line.
-0x00731CE0,Guard_Area_Mouse_Frame,?Guard_Area_Mouse_Frame@@YIHXZ,Inferred name. The mouse frame planmgr.cpp draws on a guard area line.
+0x00731BF0,Is_Attack_Move_Armed,?Is_Attack_Move_Armed@@YI_NXZ,"Inferred name. True when AttackMoveMode is set, or when the force-attack and select keys are held and every selected object can attack on the move. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Can_Force_Order."
+0x00731CB0,Attack_Move_Cursor,?Attack_Move_Cursor@@YIHXZ,Inferred name. The mouse shape display.cpp uses for the attack move actions. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Attack_Move_Action and Cursor_Type_71.
+0x00731CC0,Guard_Area_Cursor,?Guard_Area_Cursor@@YIHXZ,Inferred name. The mouse shape display.cpp uses for ACTION_GUARD_AREA. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Attack_Move_Shape and Cursor_Area_Guard.
+0x00731CD0,Attack_Move_Mouse_Frame,?Attack_Move_Mouse_Frame@@YIHXZ,Inferred name. The mouse frame planmgr.cpp draws on an attack move line. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Attack_Move_Mouse.
+0x00731CE0,Guard_Area_Mouse_Frame,?Guard_Area_Mouse_Frame@@YIHXZ,Inferred name. The mouse frame planmgr.cpp draws on a guard area line. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Attack_Move_Mouse_Small.
 0x00731CF0,Attack_Move_Cancel,?Attack_Move_Cancel@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6770. Clears AttackMoveMode when display.cpp finishes a click.
 0x00731D10,Selection_Scope_Message,?Selection_Scope_Message@@YIPAGPAG@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6790. Writes MSG:NothingSelected, MSG:SelAcrossMap or MSG:SelAcrossScreen."
 0x00731D90,Get_Selection_Info_Text,?Get_Selection_Info_Text@@YIXPAGPBG@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F6810. Writes the count, kind and total cost of the selection with MSG:UnitsWorth."
@@ -7897,3 +7897,33 @@ address,name,symbol,evidence
 0x00B0FE64,SelectAcrossMap,?SelectAcrossMap@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Selection_Scope_Message says MSG:SelAcrossMap when it is set.
 0x00B0FE6C,TypeSelectList,?TypeSelectList@@3PAV?$DynamicVectorClass@PAVTechnoClass@@@@A,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The objects the health, veterancy and cost commands cycle through."
 0x00B0FE70,LastTypeCost,?LastTypeCost@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cost Select_By_Cost picked last, passed back to Pick_Type_By_Cost."
+0x0046D360,Campaign_Score_Format_Time,?Campaign_Score_Format_Time@@YIXPAGH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465C20. Writes a time in seconds as TXT_TIME_FORMAT_HOURS.
+0x0046D400,Campaign_Score_Reset_Ready,?Campaign_Score_Reset_Ready@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465F50. Marks the first count players as not ready and the rest as ready.
+0x0046D430,Campaign_Score_Unready_Players,?Campaign_Score_Unready_Players@@YIXXZ,Inferred name. Marks every slot held by a human player as not ready.
+0x0046D460,Campaign_Score_All_Ready,?Campaign_Score_All_Ready@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465F80. True when all eight ready flags are set.
+0x0046D4A0,Campaign_Score_Send_Options,?Campaign_Score_Send_Options@@YIXXZ,Inferred name. The host sends every player the difficulty and slot choices. Its debug text is 'Sending Campaign Options...'.
+0x0046D650,Campaign_Score_Decode_Options,?Campaign_Score_Decode_Options@@YI_NXZ,Inferred name. Applies the options the host sent and returns whether any changed. Its debug text is 'Decoding Campaign Options...'.
+0x0046D810,Campaign_Score_Send_Slot,?Campaign_Score_Send_Slot@@YIXXZ,"Inferred name. Sends the host the player's own country, color and start in a CampaignSlot packet."
+0x0046D8B0,Campaign_Score_Decode_Slot,?Campaign_Score_Decode_Slot@@YI_NXZ,Inferred name. Applies a player's CampaignSlot packet to its slot and returns whether anything changed.
+0x0046DA20,Campaign_Score_Set_Number,?Campaign_Score_Set_Number@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465CC0. Writes a number into a control of the dialog.
+0x0046DA70,Compute_Scores,?Compute_Scores@CampaignScoreClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills Session.Score from the human players' houses.
+0x0046DC50,Campaign_Score_Sort,?Campaign_Score_Sort@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465EE0. Sorts CampaignScoreRows with Score_Compare.
+0x0046DCC0,Campaign_Score_Enable_Other_Players,?Campaign_Score_Enable_Other_Players@@YIXPAUHWND__@@_N@Z,"Inferred name. Enables or disables the name, country, color and start controls of the other human players."
+0x0046DD70,Campaign_Score_Enable_Local_Player,?Campaign_Score_Enable_Local_Player@@YIXPAUHWND__@@_N@Z,"Inferred name. Enables or disables the player's own controls and, for the host, the difficulty control."
+0x0046DE20,Campaign_Score_Show_Setup,?Campaign_Score_Show_Setup@@YIXPAUHWND__@@H@Z,Inferred name. Shows or hides the controls that set up the next mission. The dialog shows them when HasNextMission is set.
+0x0046DFD0,Campaign_Score_Dialog_Proc,?Campaign_Score_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00465FC0. The procedure of dialog 0xbc6.
+0x0046F5E0,Campaign_Score_Name_Control_Id,?Campaign_Score_Name_Control_Id@@YIHH@Z,"Inferred name. Returns the name control of a player slot, or -1."
+0x0046F600,Campaign_Score_Update_Names,?Campaign_Score_Update_Names@@YIXPAUHWND__@@@Z,Inferred name. Refreshes the name combo of each slot.
+0x0046F6D0,Campaign_Score_Update_Countries,?Campaign_Score_Update_Countries@@YIXPAUHWND__@@@Z,Inferred name. Selects each slot's country in its combo.
+0x0046F810,Campaign_Score_Slot_Color,?Campaign_Score_Slot_Color@@YIHH@Z,"Inferred name. Returns the color chosen for a slot, as Slot_Color does in netshare.cpp."
+0x0046F880,Campaign_Score_Slot_Start,?Campaign_Score_Slot_Start@@YIHH@Z,Inferred name. Returns the start position chosen for a slot.
+0x0046F8F0,Campaign_Score_Update_Colors,?Campaign_Score_Update_Colors@@YIXPAUHWND__@@@Z,"Inferred name. Selects each slot's color in its combo, the player's own first."
+0x0046FA20,Campaign_Score_Update_Ready_Icons,?Campaign_Score_Update_Ready_Icons@@YIXPAUHWND__@@@Z,Inferred name. Shows CampScoreHostPCX or CampScoreAcceptPCX beside each player that is ready.
+0x0046FAC0,Campaign_Score_Update_Starts,?Campaign_Score_Update_Starts@@YIXPAUHWND__@@@Z,Inferred name. Selects each slot's start position in its combo.
+0x0046FB50,Campaign_Score_Update_Buttons,?Campaign_Score_Update_Buttons@@YIXPAUHWND__@@@Z,Inferred name. Enables the Continue button (0x6d1) unless a player has left or this one is already ready.
+0x00470C40,Campaign_End_Score_Set_Number,?Campaign_End_Score_Set_Number@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00467240. Writes a number into a control of the dialog.
+0x00470C90,Campaign_End_Score_Format_Time,?Campaign_End_Score_Format_Time@@YIXPAGH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00467290. Writes a time in seconds as TXT_TIME_FORMAT_HOURS.
+0x00470D30,Campaign_End_Score_Dialog_Proc,?Campaign_End_Score_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x00467330. The procedure of dialog 0xbc7.
+0x00471400,Campaign_End_Score_Sort,?Campaign_End_Score_Sort@@YIXXZ,Inferred name. Sorts CampaignFinalScores with Score_Compare.
+0x0081B1E8,CampaignScoreDifficulty,?CampaignScoreDifficulty@@3HA,Inferred name. CampaignScoreClass::Show stores its fourth argument here; RobinDigitalPro/ra2-1001-decomp names that argument of the base Red Alert 2 twin difficulty.
+0x0081B1EC,CampaignControls,src/campscor.cpp::_CampaignControls,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The name, kills, lost, built, score and status controls of each player's row."

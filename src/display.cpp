@@ -1240,8 +1240,8 @@ void DisplayClass::Mouse_Right_Release(Point2D const & point)
 }
 
 int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object);
-int Attack_Move_Mouse(void);
-int Guard_Area_Mouse(void);
+int Attack_Move_Cursor(void);
+int Guard_Area_Cursor(void);
 
 // FUNCTION: GAMEMD 0x004AAE90
 void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * object, ActionType action, bool wsmall)
@@ -1358,7 +1358,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 			Set_Default_Mouse(MOUSE_NO_DEPLOY, wsmall);
 			break;
 		case ACTION_GUARD_AREA:
-			Set_Default_Mouse((MouseType)Guard_Area_Mouse(), wsmall);
+			Set_Default_Mouse((MouseType)Guard_Area_Cursor(), wsmall);
 			break;
 		case ACTION_NONE:
 			Set_Default_Mouse(MOUSE_NORMAL, wsmall);
@@ -1468,7 +1468,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 			break;
 		case ACTION_ATTACK_MOVE_NAV:
 		case ACTION_ATTACK_MOVE_TAR:
-			Set_Default_Mouse((MouseType)Attack_Move_Mouse(), wsmall);
+			Set_Default_Mouse((MouseType)Attack_Move_Cursor(), wsmall);
 			break;
 		}
 	} else {
@@ -1535,7 +1535,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 			Set_Default_Mouse(MOUSE_NO_REPAIR, wsmall);
 			break;
 		case ACTION_GUARD_AREA:
-			Set_Default_Mouse((MouseType)Guard_Area_Mouse(), wsmall);
+			Set_Default_Mouse((MouseType)Guard_Area_Cursor(), wsmall);
 			break;
 		case ACTION_ATTACK:
 			if (target != NULL && CurrentObject.Count() == 1 && CurrentObject[0]->Is_Techno() &&
@@ -1625,7 +1625,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 			break;
 		case ACTION_ATTACK_MOVE_NAV:
 		case ACTION_ATTACK_MOVE_TAR:
-			Set_Default_Mouse((MouseType)Attack_Move_Mouse(), wsmall);
+			Set_Default_Mouse((MouseType)Attack_Move_Cursor(), wsmall);
 			break;
 		case ACTION_DAMAGE:
 			break;

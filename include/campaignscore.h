@@ -13,7 +13,7 @@ class CampaignScoreClass
 		CampaignScoreClass(void);
 		virtual ~CampaignScoreClass(void);
 		virtual void Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, bool a7, int a8, wchar_t const * name);
-		void FUN_0046DA70(void);
+		void Compute_Scores(void);
 
 		int Field4;
 };

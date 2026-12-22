@@ -627,13 +627,13 @@ bool Is_Attack_Move_Armed(void)
 }
 
 // FUNCTION: GAMEMD 0x00731CB0
-int Attack_Move_Mouse(void)
+int Attack_Move_Cursor(void)
 {
 	return 0x47;
 }
 
 // FUNCTION: GAMEMD 0x00731CC0
-int Guard_Area_Mouse(void)
+int Guard_Area_Cursor(void)
 {
 	return 0x16;
 }
