@@ -872,7 +872,7 @@ void Free_Side_Animation_Art(void);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
-void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
+void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
 void Show_Who_Was_Responsible(void);
 extern unsigned char DAT_008A00A0;
@@ -1364,7 +1364,7 @@ restart:
 	}
 
 	if (Session.Type == GAME_INTERNET) {
-		FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_LOADING", NULL, "D:\\ra2mdpost\\Init.CPP", 0xBB1));
+		Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_LOADING", NULL, "D:\\ra2mdpost\\Init.CPP", 0xBB1));
 	}
 
 	Keyboard->Clear();
@@ -1397,7 +1397,7 @@ restart:
 		if (Session.Type != GAME_NORMAL || Debug_ForceScenario || Session.Play) {
 			if (!Start_Scenario(Scen->ScenarioName, true, CAMPAIGN_NONE)) {
 				if (Debug_Map) {
-					FUN_0078ABF0(false, L"");
+					Set_Chat_Auto_Reply(false, L"");
 					return(false);
 				} else {
 					goto restart;
@@ -1406,7 +1406,7 @@ restart:
 		} else {
 			if (!Start_Scenario(Campaigns[Scen->Campaign]->ScenarioName, true, Scen->Campaign)) {
 				if (Debug_Map) {
-					FUN_0078ABF0(false, L"");
+					Set_Chat_Auto_Reply(false, L"");
 					return(false);
 				} else {
 					goto restart;
@@ -1464,7 +1464,7 @@ restart:
 	Call_Back();
 
 	Hide_Mouse();
-	FUN_0078ABF0(false, L"");
+	Set_Chat_Auto_Reply(false, L"");
 
 	return(true);
 }

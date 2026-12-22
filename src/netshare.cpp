@@ -115,7 +115,7 @@ void __fastcall Net2EncodeGameopt(char * buffer);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 void Wol_Send_Start_Reminder(void);
 void Show_Joiner_Status(void);
-void FUN_007A27D0(void);
+void Wol_Reset_Ready(void);
 void FUN_005E2340(void);
 void FUN_005E23A0(void);
 void __cdecl DebugString(char const * format, ...);
@@ -765,7 +765,7 @@ void Handle_Reset_Ready(void)
 {
 	Session.unknown_2878 = false;
 	if (g_pChat != NULL) {
-		FUN_007A27D0();
+		Wol_Reset_Ready();
 	} else {
 		FUN_005E23A0();
 	}
@@ -895,10 +895,10 @@ extern NodeNameType * LobbyHardAIEntry;
 extern NodeNameType * LobbyWaitingEntry;
 extern NodeNameType * LobbyObserverEntry;
 bool Is_Channel_Owner(void);
-void __fastcall FUN_00793A10(char const * name, unsigned short port);
-void __fastcall FUN_00793930(char const * from, char const * to, int state);
+void __fastcall Store_Player_Port(char const * name, unsigned short port);
+void __fastcall Register_Connection_State(char const * from, char const * to, int state);
 void __fastcall Store_User_Ping(char const * name, int ping);
-bool FUN_0077CF40(void);
+bool Is_Matchmaking_Session(void);
 int __fastcall Assign_House_And_Color(Wstring const & who, int country, int color, int start, int team);
 void __fastcall Leave_Channel_With_Message(HWND window);
 int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start, int team);
@@ -978,7 +978,7 @@ bool DecodePubGameopt(char * options, char * name)
 						char buffer[128];
 						strcpy(buffer, &token[3]);
 						int state = token[2] - '0';
-						FUN_00793930(name, buffer, state);
+						Register_Connection_State(name, buffer, state);
 					}
 				}
 				break;
@@ -986,7 +986,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 			case '2': {
 				int port = atol(&token[2]);
-				FUN_00793A10(name, port);
+				Store_Player_Port(name, port);
 				break;
 			}
 
@@ -1333,7 +1333,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		bool same_scenario = true;
 		char * scenario_description = strtok(NULL, ",");
-		WideWstring description = (Session.Type == GAME_INTERNET && FUN_0077CF40()) ? WideWstring(L"") : Wide_From_7_Bit(scenario_description);
+		WideWstring description = (Session.Type == GAME_INTERNET && Is_Matchmaking_Session()) ? WideWstring(L"") : Wide_From_7_Bit(scenario_description);
 
 		token = strtok(NULL, ",");
 		int old_max = Session.ScenarioMaxPlayers;
@@ -1581,7 +1581,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 		free(string);
 
-		if (!(Session.Type == GAME_INTERNET && FUN_0077CF40())) {
+		if (!(Session.Type == GAME_INTERNET && Is_Matchmaking_Session())) {
 			DisplayGameopts(GameoptWindow(), FALSE);
 		}
 
@@ -1715,13 +1715,13 @@ void LBRestoreSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 	}
 }
 
-bool __fastcall FUN_0077D940(void);
-bool __fastcall FUN_0077D970(void);
+bool __fastcall Is_Current_Channel_Tournament(void);
+bool __fastcall Is_Current_Channel_Flag_8(void);
 // FUNCTION: GAMEMD 0x005E6440
 int Get_Lobby_Slot_Limit(void)
 {
 	if (Session.Type == GAME_INTERNET) {
-		if (FUN_0077D940() && !FUN_0077D970()) {
+		if (Is_Current_Channel_Tournament() && !Is_Current_Channel_Flag_8()) {
 			return(2);
 		}
 		return(6);
@@ -1757,9 +1757,9 @@ int Scenario_Slot_Limit(int index)
 		}
 	}
 	if (Session.Type == GAME_INTERNET) {
-		if (FUN_0077D970()) {
+		if (Is_Current_Channel_Flag_8()) {
 			count &= ~1;
-		} else if (FUN_0077D940()) {
+		} else if (Is_Current_Channel_Tournament()) {
 			count = 2;
 		}
 	}
@@ -2094,7 +2094,7 @@ bool MapGen_Call_Back(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
 bool __fastcall FUN_005DB650(int count, bool full, bool ai);
-bool __fastcall FUN_007A2800(int count, bool full, bool ai);
+bool __fastcall Lobby_Slots_Need_Confirm(int count, bool full, bool ai);
 bool __fastcall Skirmish_Has_Computer_After(int count);
 
 static inline int Find_Map_Index(MultiMission * data)
@@ -2138,9 +2138,9 @@ bool Accept_Map_Selection(HWND dialog)
 		}
 	}
 	if (Session.Type == GAME_INTERNET) {
-		if (FUN_0077D970()) {
+		if (Is_Current_Channel_Flag_8()) {
 			count &= ~1;
-		} else if (FUN_0077D940()) {
+		} else if (Is_Current_Channel_Tournament()) {
 			count = 2;
 		}
 	}
@@ -2153,7 +2153,7 @@ bool Accept_Map_Selection(HWND dialog)
 			eject = FUN_005DB650(count, first, second);
 			break;
 		case GAME_INTERNET:
-			eject = FUN_007A2800(count, first, second);
+			eject = Lobby_Slots_Need_Confirm(count, first, second);
 			break;
 		case GAME_SKIRMISH:
 			eject = Skirmish_Has_Computer_After(count);
@@ -3095,7 +3095,7 @@ void __fastcall Release_Slot_By_Address(IPXAddressClass * address)
 	int limit;
 
 	if (Session.Type == GAME_INTERNET) {
-		if (FUN_0077D940() && !FUN_0077D970()) {
+		if (Is_Current_Channel_Tournament() && !Is_Current_Channel_Flag_8()) {
 			limit = 2;
 		} else {
 			limit = 6;
@@ -3129,7 +3129,7 @@ void __fastcall Release_Slot_By_Name(char const * name)
 	int limit;
 
 	if (Session.Type == GAME_INTERNET) {
-		if (FUN_0077D940() && !FUN_0077D970()) {
+		if (Is_Current_Channel_Tournament() && !Is_Current_Channel_Flag_8()) {
 			limit = 2;
 		} else {
 			limit = 6;
@@ -3611,7 +3611,7 @@ void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enable)
 	if (slot < limit || slot == LobbyObserverSlot) {
 		ShowWindow(colorItem, SW_SHOW);
 		ShowWindow(startItem, SW_SHOW);
-		if (Session.Type != GAME_INTERNET || !FUN_0077D970()) {
+		if (Session.Type != GAME_INTERNET || !Is_Current_Channel_Flag_8()) {
 			ShowWindow(teamItem, SW_SHOW);
 		}
 	}
@@ -3942,7 +3942,7 @@ static inline void AddEntry(HWND combo, wchar_t const * text, NodeNameType * con
 // FUNCTION: GAMEMD 0x005EB060
 void __fastcall Refill_Slot_Combos(HWND dialog)
 {
-	bool aiAllowed = (Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !FUN_0077D940();
+	bool aiAllowed = (Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !Is_Current_Channel_Tournament();
 	int limit = Get_Lobby_Slot_Limit();
 	if (!LobbyObserverSlot) {
 		if (aiAllowed || limit < Get_Lobby_Slot_Limit_Plus_One()) {
@@ -4111,7 +4111,7 @@ void __fastcall Show_Slot_Controls(HWND dialog, int start, int count)
 		} else {
 			ShowWindow(item2, SW_SHOW);
 			ShowWindow(item4, SW_SHOW);
-			if (!(Session.Type == GAME_INTERNET && FUN_0077D970())) {
+			if (!(Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())) {
 				ShowWindow(item5, SW_SHOW);
 			}
 		}
@@ -4183,7 +4183,7 @@ void __fastcall Show_Observer_Slot_Controls(HWND dialog)
 			if (!closed) {
 				ShowWindow(item2, SW_SHOW);
 				ShowWindow(item4, SW_SHOW);
-				if (!(Session.Type == GAME_INTERNET && FUN_0077D970())) {
+				if (!(Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())) {
 					ShowWindow(item5, SW_SHOW);
 				}
 			} else {
@@ -4257,13 +4257,13 @@ void __fastcall Hide_Slot_Controls(HWND dialog, int start)
 // FUNCTION: GAMEMD 0x005EBDD0
 void __fastcall Change_Slot_Count(HWND dialog, int start, int end, MultiplayerGameMode * mode)
 {
-	if (Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_40() && !FUN_0077D940()) {
+	if (Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_40() && !Is_Current_Channel_Tournament()) {
 		int limit = Get_Lobby_Slot_Limit();
 		if (start > limit) {
 			start = limit;
 		}
 	}
-	if ((mode != NULL && !mode->vt_entry_40()) || FUN_0077D940()) {
+	if ((mode != NULL && !mode->vt_entry_40()) || Is_Current_Channel_Tournament()) {
 		int limit = Get_Lobby_Slot_Limit();
 		if (end > limit) {
 			end = limit;
@@ -4386,7 +4386,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 {
 	int maxslots = Scenario_Slot_Limit(scenario);
 	bool unlimited;
-	if ((Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !FUN_0077D940()) {
+	if ((Session.MPGameMode == NULL || Session.MPGameMode->vt_entry_40()) && !Is_Current_Channel_Tournament()) {
 		unlimited = true;
 	} else {
 		unlimited = false;
@@ -4738,7 +4738,7 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 	if (mode == NULL) {
 		mode = First_Game_Mode();
 	}
-	if ((FUN_0077D940() || FUN_0077D970()) && mode && mode->vt_entry_04()) {
+	if ((Is_Current_Channel_Tournament() || Is_Current_Channel_Flag_8()) && mode && mode->vt_entry_04()) {
 		Session.Options.MPModeIndex = opts->MPGameMode = First_Game_Mode()->MPModeIndex;
 		mode = Get_Current_Game_Mode();
 	}
@@ -4781,7 +4781,7 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 
 	int limit = 8;
 	if (Session.Type == GAME_INTERNET) {
-		limit = (FUN_0077D940() && !FUN_0077D970()) ? 2 : 6;
+		limit = (Is_Current_Channel_Tournament() && !Is_Current_Channel_Flag_8()) ? 2 : 6;
 	}
 	if (LobbyObserverSlot == 0 && limit < 8) {
 		limit++;
@@ -4789,7 +4789,7 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 	for (int i = 1; i < 8; i++) {
 		int id = Slot_Control_Id(i);
 		int kind = opts->SlotData[i][0];
-		if (FUN_0077D940() || LobbyObserverSlot == 0 || Game::ObserverMode) {
+		if (Is_Current_Channel_Tournament() || LobbyObserverSlot == 0 || Game::ObserverMode) {
 			if (kind == 4 || kind == 5 || kind == 6) {
 				kind = 2;
 			}

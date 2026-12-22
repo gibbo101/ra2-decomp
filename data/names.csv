@@ -1141,17 +1141,8 @@ address,name,symbol,evidence
 0x00B77E28,g_GameStarted,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) slot; OnGameStart sets 2 where TibSun L3662 sets true; Handle_Preview_Download/Poke_The_Host '!DAT_00B77E28' = TibSun 'if (g_GameStarted)'; debug ""Local user leaving channel after game start""; RA2 widens it to an int with values 0..2"
 0x00B76AE0,g_GameChannelList,?g_GameChannelList@@3V?$ArrayList@UChannel@@@@A,"OnChannelList caches game channels separately from g_UserChannels and restores latency by channel name. Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) 2nd clear; static-init order (3rd list, 2nd ArrayList<Channel>)"
 0x00B77E0C,g_ActiveLadder,,"Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291): '= &WDT dict' in the WDT branch, '= &General dict' otherwise = TibSun L1330/1336"
-0x0084A1BC,g_ServerType,?DAT_0084A1BC@@3HA,TibSun wonline.cpp resets g_ServerType to -1 and sets it before TXT_REQ_CHANLIST. Reset_WOL_Globals and Join_WOL_Lobby write -1 and 0x29 at operands 0x00780530 and 0x00787BFF.
-0x0084A210,g_HasJoinedLobby,?DAT_0084A210@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
-0x0084A23C,g_LastJoinedGameIndex,?DAT_0084A23C@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
-0x0084A240,g_LastSelectedGameIndex,?DAT_0084A240@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
 0x00B77E78,g_LastSelectedGameName,?g_LastSelectedGameName@@3PADA,WOL_Main_Dialog_Proc clears this buffer on initial selection at 0x0078C122 and compares and copies the selected channel name at 0x0078C12F and 0x0078C1AA.
-0x0084A214,DAT_0084A214,?DAT_0084A214@@3PADA,31 WOL code operands address the writable Lob_41_ string in the four-prefix run between the lobby flag and game SKU.
-0x0084A21C,DAT_0084A21C,?DAT_0084A21C@@3PADA,3 WOL code operands address the writable Lob_40_ string in the four-prefix run between the lobby flag and game SKU.
-0x0084A224,DAT_0084A224,?DAT_0084A224@@3PADA,2 WOL code operands address the writable Lob_35_ string in the four-prefix run between the lobby flag and game SKU.
-0x0084A22C,DAT_0084A22C,?DAT_0084A22C@@3PADA,1 WOL code operand addresses the writable Lob_39_ string in the four-prefix run between the lobby flag and game SKU.
 0x0084A234,g_GameSKU,?g_GameSKU@@3HA,Reset_WOL_Globals reads the product identifier at operand 0x00780455. The field starts at 0x2900 in YR and 0x2100 at 0x007FD370 in base RA2.
-0x0084A248,g_WaitDialogDelay,?DAT_0084A248@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
 0x0084A24C,TCPStateNames,?TCPStateNames@@3PAY0CA@DA,Thirteen 32-byte writable labels after the WOL port follow MIB TCP state indices 0 through 12 from ? to DELETE_TCB. The CD spells state 4 SEN_RECEIVED.
 0x00B761A8,g_LadderServerHost,,"OnServerList FUN_007A41C0 'LAD' branch strcpy(X, host) = TS 2789; FUN_00799D30 RequestLadderList/RequestHighscore(X, DAT_00B77A90, ...) = TS 3376 RequestLadderList(g_LadderServerHost, g_LadderServerPort, ...)"
 0x00B73E1C,g_Lobbies,,Reset_WOL_Globals (FUN_00780110 L1482 vs TibSun L1291) TXT_LOB_1.. loads = TibSun L1377; Handle_User_Leave lobby-name printf = TibSun L4731
@@ -7252,13 +7243,6 @@ address,name,symbol,evidence
 0x00833668,AMBTTN_SHP_Filename,?DAT_00833668@@3PAPBDA,CD 1.001 points to AMBTTN.SHP at 0x008336B0. The corresponding base RA2 pointer is at 0x007E8D30 in the same ordered run.
 0x0083366C,SMBTTN_SHP_Filename,,CD 1.001 points to SMBTTN.SHP at 0x008336A4. The corresponding base RA2 pointer is at 0x007E8D34 in the same ordered run.
 0x00833670,TMBTTN_SHP_Filename,,CD 1.001 points to TMBTTN.SHP at 0x00833698. The corresponding base RA2 pointer is at 0x007E8D38 in the same ordered run.
-0x0084A1C8,g_BuddyColumns[1],?DAT_0084A1C8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the mode cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 1 at 0x007FD30C.
-0x0084A1CC,g_BuddyColumns[2],?DAT_0084A1CC@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the password cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 2 at 0x007FD310.
-0x0084A1D0,g_BuddyColumns[3],?DAT_0084A1D0@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the game type cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 3 at 0x007FD314.
-0x0084A1D4,g_BuddyColumns[4],?DAT_0084A1D4@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the status cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 4 at 0x007FD318.
-0x0084A1D8,g_BuddyColumns[5],?DAT_0084A1D8@@3HA,Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
-0x00B765F0,g_BuddyNameWidth,?DAT_00B765F0@@3HA,The initializer stores g_BuddyColumns[1] - g_BuddyColumns[0] - 4 through operand 0x0077CE21. Buddy_Dialog_Proc reads the width at operand 0x0079E64A. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyNameWidth for this column.
-0x00B73E3C,g_BuddyStatusWidth,?DAT_00B73E3C@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.
 0x008A0DF0,Game::bDirect3DIsUseable,?bDirect3DIsUseable@Game@@3_NA,GScreenClass::Blit_Display tests this flag at 0x004F45B1 before BeginScene. The startup fallback clears it at 0x006BDD9A and 0x006BDE39.
 0x008A0DF4,Direct3D2Object,?DAT_008A0DF4@@3PAUIDirect3D2@@A,QueryInterface for IID_IDirect3D2 writes this pointer via 0x004C1624. CreateDevice uses it at 0x004C16B8.
 0x008A0DF8,Direct3DDevice,?DAT_008A0DF8@@3PAUIDirect3DDevice2@@A,CreateDevice for IID_IDirect3DHALDevice uses this output slot at 0x004C16BE. Blit_Display calls BeginScene and EndScene through it at 0x004F45D1 and 0x004F4744.
@@ -8195,3 +8179,135 @@ address,name,symbol,evidence
 0x0042E6D0,Shift_Cell,?Shift_Cell@BaseNodeClass@@QAEXVCell@@@Z,Inferred name. Moves a base node by an offset.
 0x0050E1B0,Has_Powered_Center,?Has_Powered_Center@HouseClass@@QAE_NPBVTechnoTypeClass@@@Z,"Inferred name. True when the house has a control center for its powered units. YRpp calls this address GainedPoweredCenter, which describes 0x0050E010."
 0x0050E430,Set_Components,?Set_Components@RGBClass@@QAEXEEE@Z,Inferred name. Sets the three color components. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Set.
+0x0077CF40,Is_Matchmaking_Session,?Is_Matchmaking_Session@@YI_NXZ,"Inferred name. True for the welcome screen choices that find the player an opponent: quick match, quick co-op and World Domination Tour."
+0x0077CF60,Is_Quick_Coop,?Is_Quick_Coop@@YI_NXZ,"Inferred name. True for welcome screen choice 2, whose button has the tooltip STT:QuickCoop."
+0x0077D350,Is_Buddy_Filter,?Is_Buddy_Filter@@YIHPBG@Z,Inferred name. True when the text starts with TXT_BUDDY_FILTER.
+0x0077D3A0,Is_Clan_Filter,?Is_Clan_Filter@@YIHPBG@Z,Inferred name. True when the text starts with TXT_CLAN_FILTER.
+0x0077D3F0,Is_Buddy,?Is_Buddy@@YI_NPAUUser@@@Z,Inferred name. True when the user is in g_BuddyList.
+0x0077D490,Is_Same_Squad,?Is_Same_Squad@@YI_NPAUUser@@0@Z,Inferred name. True when both users belong to the same battle clan.
+0x0077D4C0,Is_User_Shown,?Is_User_Shown@@YI_NPAUUser@@@Z,Inferred name. True when the DisplayBuddies and DisplayClan settings let the lobby show the user.
+0x0077D710,Wait_Callback_Thunk,?Wait_Callback_Thunk@@YI_NXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. A jump to WOL_Wait_Callback, for message boxes."
+0x0077D720,User_To_IPX_Address,?User_To_IPX_Address@@YI?AVIPXAddressClass@@PAUUser@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The network address of a user from its IP address.
+0x0077D820,Redraw_Game_Options,?Redraw_Game_Options@@YI_NXZ,Inferred name. The wait callback of DoFindPage: invalidates the game options window while the dialog is open.
+0x0077D8C0,Open_Battleclans_Page,?Open_Battleclans_Page@@YIXXZ,Inferred name. Opens the Battleclans web page.
+0x0077D8D0,Open_Battleclans_Page2,?Open_Battleclans_Page2@@YIXXZ,Inferred name. A second function that opens the Battleclans web page. Nothing calls it.
+0x0077D8E0,Open_Ladder_Page,?Open_Ladder_Page@@YIXXZ,Inferred name. Opens the Ladder web page.
+0x0077D8F0,Open_News_Page,?Open_News_Page@@YIXXZ,Inferred name. Opens the News web page.
+0x0077D900,Open_Manage_Page,?Open_Manage_Page@@YIXXZ,Inferred name. Opens the Manage web page.
+0x0077D940,Is_Current_Channel_Tournament,?Is_Current_Channel_Tournament@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Is_Channel_Tournament for the current channel.
+0x0077D970,Is_Current_Channel_Flag_8,?Is_Current_Channel_Flag_8@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Is_Channel_Flag_8 for the current channel.
+0x0077DA50,Get_Player_Ladder,?Get_Player_Ladder@@YIPAULadder@@PBG@Z,Inferred name. The ladder entry of the player with this name.
+0x0077F120,Wait_For_Channel_List,?Wait_For_Channel_List@@YI_NXZ,Inferred name. Waits until the channel list arrives.
+0x0077F520,Request_Chat_Channel_List,?Request_Chat_Channel_List@@YI_N_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Asks for the list of chat channels, waiting for it when told to."
+0x0077F710,Request_Game_Channel_List,?Request_Game_Channel_List@@YI_NE_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Asks for the list of game channels, waiting for it when told to."
+0x00781130,Is_Game_In_Sort_Pass,?Is_Game_In_Sort_Pass@@YI_NPAUChannel@@HHH@Z,Inferred name. The game list is filled in two passes. True when the chosen sort order puts this game in the given pass.
+0x00781380,Compare_Pings,?Compare_Pings@@YAHPBUSortEntry@@0@Z,Inferred name. Orders two games by ping.
+0x007813B0,Compare_Pings_Reversed,?Compare_Pings_Reversed@@YAHPBUSortEntry@@0@Z,"Inferred name. Orders two games by ping, the other way round."
+0x007813E0,Sort_Games_By_Ping,?Sort_Games_By_Ping@@YIXPAUSortEntry@@_N@Z,Inferred name. Sorts entries with Compare_Pings or Compare_Pings_Reversed. Nothing calls it.
+0x00781480,Refresh_Game_List,?Refresh_Game_List@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills the game list of the lobby.
+0x00781CC0,Compare_Users_By_Name,?Compare_Users_By_Name@@YAHPBUUserSort@@0@Z,"Inferred name. Orders two users by name, channel operators first."
+0x00781CF0,Compare_Users_By_Name_Reversed,?Compare_Users_By_Name_Reversed@@YAHPBUUserSort@@0@Z,Inferred name. As Compare_Users_By_Name with the names the other way round.
+0x00781D20,Sort_Users_By_Name,?Sort_Users_By_Name@@YIX_N@Z,Inferred name. Sorts the user list by name.
+0x00781FB0,Insert_User_By_Name,?Insert_User_By_Name@@YIXPAUUser@@_N@Z,Inferred name. Adds a user to the list in name order.
+0x00782320,Insert_User_By_Rank,?Insert_User_By_Rank@@YIXPAUUser@@_N@Z,Inferred name. Adds a user to the list in ladder rank order.
+0x00782BB0,Insert_User_By_Squad,?Insert_User_By_Squad@@YIXPAUUser@@_N@Z,Inferred name. Adds a user to the list in battle clan order.
+0x00783070,Insert_User,?Insert_User@@YIXPAUUser@@@Z,Inferred name. Adds a user to the list in the order g_UserListSortMode asks for.
+0x007830C0,Compare_Users_By_Rank,?Compare_Users_By_Rank@@YAHPBUUserRank@@0@Z,Inferred name. Orders two users by ladder rank.
+0x007831A0,Compare_Users_By_Rank_Reversed,?Compare_Users_By_Rank_Reversed@@YAHPBUUserRank@@0@Z,"Inferred name. As Compare_Users_By_Rank, the other way round."
+0x00783270,Sort_Users_By_Rank,?Sort_Users_By_Rank@@YIX_N@Z,Inferred name. Sorts the user list by ladder rank.
+0x00783520,Compare_Squads,?Compare_Squads@@YAHPBD0@Z,Inferred name. Orders two battle clan names.
+0x00783570,Compare_Squads_Reversed,?Compare_Squads_Reversed@@YAHPBD0@Z,"Inferred name. As Compare_Squads, the other way round."
+0x007835C0,Compare_Users_By_Squad,?Compare_Users_By_Squad@@YAHPBUUserSort@@0@Z,"Inferred name. Orders two users by battle clan, then by name."
+0x007836E0,Compare_Users_By_Squad_Reversed,?Compare_Users_By_Squad_Reversed@@YAHPBUUserSort@@0@Z,"Inferred name. As Compare_Users_By_Squad, the other way round."
+0x00783800,Sort_Users_By_Squad,?Sort_Users_By_Squad@@YIX_N@Z,Inferred name. Sorts the user list by battle clan.
+0x00783A90,Rank_Digit_Image,?Rank_Digit_Image@@YIPAVSurface@@H@Z,"Inferred name. The picture of one digit of a player's rank, number0.pcx to number9.pcx."
+0x00783B80,Rank_Image,?Rank_Image@@YIPAVSurface@@PAURankedUser@@@Z,Inferred name. The picture of a player's military rank.
+0x00786EF0,Handle_Connection_Error,?Handle_Connection_Error@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Shows why the login failed and offers the support page when there is one.
+0x00789960,Join_Game_Channel,?Join_Game_Channel@@YI_NPAUChannel@@_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Joins the channel of a game.
+0x00789B60,Host_Game,?Host_Game@@YI_NXZ,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x007459A0. Creates the channel of a new game and seats the player as its host.
+0x0078ABF0,Set_Chat_Auto_Reply,?Set_Chat_Auto_Reply@@YIX_NPBG@Z,Inferred name. Sets g_ChatAutoReplyEnabled and the message it sends.
+0x0078F6B0,Slot_From_Control_Id,?Slot_From_Control_Id@@YIHH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The player slot of a game options control, -1 for any other control."
+0x0078F720,Enforce_Tournament_Options,?Enforce_Tournament_Options@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the game options a tournament game requires.
+0x00793280,Player_Readiness_Dialog_Proc,?Player_Readiness_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The dialog with a check box for each player whose connection is ready.
+0x00793440,Close_Readiness_Dialog,?Close_Readiness_Dialog@@YIXXZ,Inferred name. Closes the dialog Open_Readiness_Dialog opens.
+0x00793460,Set_Connection_Status,?Set_Connection_Status@@YIXHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Records how a player's connection ended.
+0x00793930,Register_Connection_State,?Register_Connection_State@@YIXPBD0H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Records the state one player reports of its connection to another.
+0x00793A10,Store_Player_Port,?Store_Player_Port@@YIXPBDG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores the port a player reports.
+0x00793A70,Send_User_Port,?Send_User_Port@@YIXPBDG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Tells a user the port to use.
+0x00793B30,Send_Public_Options,?Send_Public_Options@@YIXHPBD@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sends game options to the whole channel.
+0x00793CD0,Queue_Peer_Timeout,?Queue_Peer_Timeout@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Queues the timeout of a connection to another player.
+0x00793D20,Start_Talking_To,?Start_Talking_To@@YIEHHH@Z,The name the function's own debug text and its caller's debug text give it.
+0x007947B0,Connect_Player_Pairs,?Connect_Player_Pairs@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the connection between every pair of players.
+0x00796DE0,Add_Test_Player_Ol_Cruddy,?Add_Test_Player_Ol_Cruddy@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Adds a test player with this name.
+0x00796ED0,Add_Test_Player_Potato,?Add_Test_Player_Potato@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Adds a test player with this name.
+0x007970D0,Start_Test_Game,?Start_Test_Game@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets up a network game between the test players. Nothing calls it.
+0x00798360,Open_Community_Page,?Open_Community_Page@@YIXXZ,Inferred name. Opens the Community web page the registry names.
+0x007983E0,Wonline_Select_Limited_Dialog_Proc,?Wonline_Select_Limited_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The online welcome screen without the My Information button, dialog 0x11C."
+0x007988C0,Wonline_Select_Dialog_Proc,?Wonline_Select_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The online welcome screen, dialog 0x10E."
+0x00798DE0,Run_Wonline_Selection_Dialog,?Run_Wonline_Selection_Dialog@@YIHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Runs the online welcome screen.
+0x00799080,My_Information_Dialog_Proc,?My_Information_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,"Inferred name. The dialog Load_My_Information_Art draws, 0x114: the player's nickname and profile."
+0x00799D30,Run_My_Information,?Run_My_Information@@YIHXZ,Inferred name. Runs the My Information dialog.
+0x0079BA60,Can_Join_Channel,?Can_Join_Channel@@YI_NPAUChannel@@_N1@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when the player may join a game.
+0x0079D4E0,Reset_Buddy_Lists,?Reset_Buddy_Lists@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Empties the buddy lists and asks for them again.
+0x0079DB50,WOL_Page_Reply_Dialog_Proc,?WOL_Page_Reply_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The dialog for paging a buddy and for answering a page, 0x11E."
+0x0079F140,Buddy_List_Main,?Buddy_List_Main@@YIH_N@Z,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x00759370. Runs the buddy list and the games joined from it.
+0x0079FC40,Start_Quick_Match,?Start_Quick_Match@@YIHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Runs a quick match, a quick co-op game or a World Domination Tour match."
+0x007A0690,Request_Match,?Request_Match@@YI_NXZ,Inferred name. Asks the matching server for an opponent and says WOL:RequestingMatch.
+0x007A0D10,Request_All_User_Pings,?Request_All_User_Pings@@YIXXZ,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x0075AF80. Asks for the ping of every user in the channel.
+0x007A0DD0,Clear_User_Ping,?Clear_User_Ping@@YIXPAUUser@@@Z,Inferred name. Clears the ping the game options show for a user. Nothing calls it.
+0x007A2600,WOL_Match_Found_Dialog_Proc,?WOL_Match_Found_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The dialog that says a match was found, 0x11F."
+0x007A27D0,Wol_Reset_Ready,?Wol_Reset_Ready@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Resets the ready button.
+0x007A2800,Lobby_Slots_Need_Confirm,?Lobby_Slots_Need_Confirm@@YI_NH_N0@Z,Inferred name. Slots_Need_Confirm for the open lobby dialog.
+0x0084A1BC,g_ServerType,?g_ServerType@@3HA,TibSun wonline.cpp resets g_ServerType to -1 and sets it before TXT_REQ_CHANLIST. Reset_WOL_Globals and Join_WOL_Lobby write -1 and 0x29 at operands 0x00780530 and 0x00787BFF.
+0x0084A1C8,g_Col_BuddyMode,?g_Col_BuddyMode@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the mode cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 1 at 0x007FD30C.
+0x0084A1CC,g_Col_BuddyPassword,?g_Col_BuddyPassword@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the password cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 2 at 0x007FD310.
+0x0084A1D0,g_Col_BuddyGameType,?g_Col_BuddyGameType@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the game type cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 3 at 0x007FD314.
+0x0084A1D4,g_Col_BuddyStatus,?g_Col_BuddyStatus@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the status cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 4 at 0x007FD318.
+0x0084A1D8,g_Col_BuddyPing,?g_Col_BuddyPing@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
+0x0084A210,g_HasJoinedLobby,?g_HasJoinedLobby@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
+0x0084A214,g_LobbyPrefix,?g_LobbyPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_41_, are chat lobbies."
+0x0084A21C,g_QuickMatchPrefix,?g_QuickMatchPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_40_, are for quick match."
+0x0084A224,g_WDTPrefix,?g_WDTPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_35_, have the same buddy status as a World Domination Tour game."
+0x0084A22C,g_QuickCoopPrefix,?g_QuickCoopPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_39_, are for quick co-op."
+0x0084A23C,g_LastJoinedGameIndex,?g_LastJoinedGameIndex@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
+0x0084A240,g_LastSelectedGameIndex,?g_LastSelectedGameIndex@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
+0x0084A248,g_WaitDialogDelay,?g_WaitDialogDelay@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
+0x00B73AE4,g_Col_GamePing,?g_Col_GamePing@@3HA,Name from TibSun wonline.cpp. The column of a game's user list with the ping.
+0x00B73E3C,g_BuddyStatusWidth,?g_BuddyStatusWidth@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.
+0x00B75E48,g_PlayerProfile,?g_PlayerProfile@@3V?$rc_ptr@VPlayerProfile@@@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The profile of the player who is logged in.
+0x00B76194,g_Col_RankTens,?g_Col_RankTens@@3HA,Inferred name. The column of the user list with the second digit of the rank.
+0x00B76198,g_Col_RankUnits,?g_Col_RankUnits@@3HA,Inferred name. The column of the user list with the last digit of the rank.
+0x00B7619C,g_Col_RankHundreds,?g_Col_RankHundreds@@3HA,Inferred name. The column of the user list with the first digit of the rank.
+0x00B7622C,g_BirthDateDayText,?g_BirthDateDayText@@3VWstring@@A,"Inferred name. The day typed into the birth date dialog, beside g_BirthDateMonthText."
+0x00B76438,g_Col_Rank,?g_Col_Rank@@3HA,Name from TibSun wonline.cpp. The column of the user list with the ladder rank.
+0x00B76470,g_Col_House,?g_Col_House@@3HA,Name from TibSun wonline.cpp. The column of a game's user list with the country.
+0x00B76474,g_DialogAllowPage,?g_DialogAllowPage@@3HA,"Inferred name. The options dialog's check box for g_AllowPage, named like g_DialogMusic."
+0x00B76478,g_PageReplyTimer,?g_PageReplyTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,"Inferred name. Started when a page arrives. While it runs, the page dialog opens with g_LastPagerName filled in."
+0x00B765EC,g_WOLRegistrationParentEmail,?g_WOLRegistrationParentEmail@@3VWstring@@A,Inferred name. The parent's e-mail address the new account dialog asks a young player for.
+0x00B765F0,g_BuddyNameWidth,?g_BuddyNameWidth@@3HA,The initializer stores g_BuddyColumns[1] - g_BuddyColumns[0] - 4 through operand 0x0077CE21. Buddy_Dialog_Proc reads the width at operand 0x0079E64A. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyNameWidth for this column.
+0x00B76604,g_Col_Squad,?g_Col_Squad@@3HA,Inferred name. The column of the user list with the battle clan.
+0x00B76608,g_BuddyChannels,?g_BuddyChannels@@3V?$Dictionary@VWstring@@UChannel@@@@A,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The channel each buddy is in, by name."
+0x00B76640,g_Highscores,?g_Highscores@@3V?$Dictionary@VWstring@@UHighscore@@@@A,"Inferred name. The high score of each player, by name."
+0x00B766B8,g_DialogAllowFind,?g_DialogAllowFind@@3HA,"Inferred name. The options dialog's check box for g_AllowFind, named like g_DialogMusic."
+0x00B766BC,g_Col_RankImage,?g_Col_RankImage@@3HA,Inferred name. The column of the user list with Rank_Image.
+0x00B768F8,g_DialogDisplayAsian,?g_DialogDisplayAsian@@3HA,"Inferred name. The options dialog's check box for g_DisplayAsian, named like g_DialogMusic."
+0x00B768FC,g_Col_Accept,?g_Col_Accept@@3HA,Name from TibSun wonline.cpp. The column of a game's user list that shows who has accepted.
+0x00B76908,g_BirthDateYearText,?g_BirthDateYearText@@3VWstring@@A,"Inferred name. The year typed into the birth date dialog, beside g_BirthDateMonthText."
+0x00B76958,g_DialogLangFilter,?g_DialogLangFilter@@3HA,"Inferred name. The options dialog's check box for g_LangFilter, named like g_DialogMusic."
+0x00B76AC0,g_DialogDisplayLatin,?g_DialogDisplayLatin@@3HA,"Inferred name. The options dialog's check box for g_DisplayLatin, named like g_DialogMusic."
+0x00B76AC8,g_Col_Coop,?g_Col_Coop@@3HA,"Inferred name. The column of the user list with cooperat.pcx, for players who finished every co-op campaign."
+0x00B76AF0,g_WOLDisplayBuddies,?g_WOLDisplayBuddies@@3_NA,"Inferred name. The DisplayBuddies setting, beside g_WOLDisplaySquad."
+0x00B76AF4,g_Col_GameObserver,?g_Col_GameObserver@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The column of the game list that shows room for an observer.
+0x00B76C1C,g_Col_LobbyName,?g_Col_LobbyName@@3HA,Inferred name. The column of the lobby list with the name.
+0x00B76C20,g_WOLRegistrationShareInfo,?g_WOLRegistrationShareInfo@@3HA,Inferred name. The new account dialog's check box for sharing the player's information.
+0x00B76E28,g_FindUserName,?g_FindUserName@@3PADA,Inferred name. The name the find command looks for.
+0x00B77790,g_DialogDisplaySquad,?g_DialogDisplaySquad@@3HA,"Inferred name. The options dialog's check box for g_WOLDisplaySquad, named like g_DialogMusic."
+0x00B77794,g_WOLRegistrationNick,?g_WOLRegistrationNick@@3VWstring@@A,"Inferred name. The nickname typed into the new account dialog, beside g_WOLRegistrationPassword."
+0x00B77798,g_DialogShowAllChannels,?g_DialogShowAllChannels@@3HA,"Inferred name. The options dialog's check box for g_ShowAllChannels, named like g_DialogMusic."
+0x00B7782C,g_PlayerBirthYear,?g_PlayerBirthYear@@3HA,"Inferred name. The number in g_BirthDateYearText, beside g_PlayerBirthDay."
+0x00B778FC,g_WOLRegistrationVerify,?g_WOLRegistrationVerify@@3VWstring@@A,"Inferred name. The password typed a second time, beside g_WOLRegistrationPassword."
+0x00B779C0,g_DisplayLatin,?g_DisplayLatin@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The DisplayLatin setting.
+0x00B779DC,g_DisplayAsian,?g_DisplayAsian@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The DisplayAsian setting.
+0x00B779F4,g_Col_Username,?g_Col_Username@@3HA,Name from TibSun wonline.cpp. The column of the user list with the name.
+0x00B77D68,g_Col_Gameinfo,?g_Col_Gameinfo@@3HA,Name from TibSun wonline.cpp. The column of a game's user list with the clan or the rank.
+0x00B77E90,g_NewNickTabCount,?g_NewNickTabCount@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Counts the tab key presses in the new account dialog.

@@ -367,7 +367,7 @@ inline ColorScheme * Color_Of(HouseClass * house)
 	return(ColorSchemes[house->Scheme]);
 }
 
-Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
+Ladder * __fastcall Get_Player_Ladder(wchar_t const * name);
 
 extern Rect __fastcall Get_Tactical_Area(void);
 extern const int SidebarWidth;
@@ -521,7 +521,7 @@ void SidebarClass::Init_IO(void)
 				DiplomacyWinStreak[DiplomacyNumHouses] = 0;
 
 				if (Session.Type == GAME_INTERNET) {
-					Ladder * stats = FUN_0077DA50(house->UIName);
+					Ladder * stats = Get_Player_Ladder(house->UIName);
 					if (stats) {
 						DiplomacyRung[DiplomacyNumHouses] = stats->rung;
 						DiplomacyPoints[DiplomacyNumHouses] = stats->points;
@@ -1721,7 +1721,7 @@ building:
 			HouseClass * house = Map.DiplomacyHouses[index];
 			if (house) {
 				if (Map.unknown_550C && Session.Type == GAME_INTERNET) {
-					Ladder * stats = FUN_0077DA50(house->UIName);
+					Ladder * stats = Get_Player_Ladder(house->UIName);
 					if (stats) {
 						Map.DiplomacyRung[index] = stats->rung;
 						Map.DiplomacyPoints[index] = stats->points;

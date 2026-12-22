@@ -56,7 +56,7 @@
 // _$E56
 
 static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
-bool __fastcall FUN_0077D940(void);
+bool __fastcall Is_Current_Channel_Tournament(void);
 int __fastcall Clear_ComboBox(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
 bool DAT_00ABFDD4;
@@ -195,7 +195,7 @@ void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 	}
 }
 
-bool __fastcall FUN_0077D970(void);
+bool __fastcall Is_Current_Channel_Flag_8(void);
 extern int LobbyObserverSlot;
 
 // FUNCTION: GAMEMD 0x005D6130
@@ -205,9 +205,9 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 	bool listed = Session.Type == 5;
 	for (int i = 0; i < Game_Mode_Count(); i++) {
 		MultiplayerGameMode *mode = Game_Modes()[i];
-		if (!mode->wolTourney && Session.Type == GAME_INTERNET && FUN_0077D940())
+		if (!mode->wolTourney && Session.Type == GAME_INTERNET && Is_Current_Channel_Tournament())
 			continue;
-		if (!mode->wolClanTourney && Session.Type == GAME_INTERNET && FUN_0077D970())
+		if (!mode->wolClanTourney && Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())
 			continue;
 		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->vt_entry_BC())
 			continue;
@@ -279,7 +279,7 @@ int MultiplayerGameMode::FirstValidMapIndex(void)
 		if (map->Is_Random_Map()) {
 			valid = IsAIAllowed();
 		} else {
-			if (!map->Get_Official() && FUN_0077D940()) {
+			if (!map->Get_Official() && Is_Current_Channel_Tournament()) {
 				continue;
 			}
 			valid = map->Supports_Game_Mode(MapFilter);
@@ -297,7 +297,7 @@ bool MultiplayerGameMode::IsMapAllowed(MultiMission const * map)
 	if (map->Is_Random_Map()) {
 		return(IsAIAllowed());
 	}
-	if (!map->Get_Official() && FUN_0077D940()) {
+	if (!map->Get_Official() && Is_Current_Channel_Tournament()) {
 		return(false);
 	}
 	return(map->Supports_Game_Mode(MapFilter));

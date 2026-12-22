@@ -52,7 +52,8 @@ def order(raw, entries, pieces, retail, callers):
     blocks = [s for s in obj.sections if s.name == ".bss" and s.data and not s.flags & SCN_LNK_COMDAT]
     if len(blocks) != 1 or blocks[0].flags != 0xC0400080 or len(entries) != 246:
         return None
-    slots = {normal_name(n): (va, w) for va, w, n in entries}
+    # VC6 may pad an ArrayList up to its neighbor. The type itself is 12 bytes.
+    slots = {normal_name(n): (va, 12 if "@@3V?$ArrayList@" in n else w) for va, w, n in entries}
     start, size, _, backed = retail.by_name[".data"]
     if (len(slots) != len(entries)
             or any(not start + backed <= va < va + w <= start + size for va, w in slots.values())
@@ -76,9 +77,8 @@ def order(raw, entries, pieces, retail, callers):
     ordered = sorted((va, w, n) for n, (va, w) in bindings.items())
     begin = ordered[0][0]
     end = ordered[-1][0] + ordered[-1][1]
-    queue = bindings.get("?g_ChanListQueue@@3V?$ArrayList@I@@A")
-    if (sum(w for _, w in bindings.values()) != 18380 or end > min(slots[n][0] for n in commons)
-            or not queue or queue[1] != 12):
+    if (sum(w for _, w in bindings.values()) != 18368 or end > min(slots[n][0] for n in commons)
+            or "?g_ChanListQueue@@3V?$ArrayList@I@@A" not in bindings):
         return None
 
     # WOnline owns this int but only Parse_Command_Line and FirewallHelperClass::Detect

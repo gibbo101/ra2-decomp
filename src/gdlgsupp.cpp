@@ -839,7 +839,7 @@ bool __fastcall Team_Entry_Taken(int slot)
 }
 
 MultiplayerGameMode * Get_Current_Game_Mode(void);
-bool __fastcall FUN_0077D970(void);
+bool __fastcall Is_Current_Channel_Flag_8(void);
 
 // FUNCTION: GAMEMD 0x004E5B60
 void __fastcall Fill_Team_Combo(HWND dialog, int id)
@@ -864,7 +864,7 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 	}
 	SendMessage(item, CB_SETCURSEL, 0, 0);
 	SendMessage(item, 0x4f1, 0, 0);
-	if (Session.Type == GAME_INTERNET && FUN_0077D970()) {
+	if (Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8()) {
 		ShowWindow(item, SW_HIDE);
 		HWND other = GetDlgItem(dialog, 0x794);
 		ShowWindow(other, SW_HIDE);
@@ -937,7 +937,7 @@ void __fastcall Select_Team_Combo(HWND dialog, int id, int wanted)
 			break;
 		}
 	}
-	if (Session.Type == GAME_INTERNET && FUN_0077D970()) {
+	if (Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8()) {
 		ShowWindow(item, SW_HIDE);
 		HWND other = GetDlgItem(dialog, 0x794);
 		ShowWindow(other, SW_HIDE);

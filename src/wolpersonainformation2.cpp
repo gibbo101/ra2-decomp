@@ -68,15 +68,15 @@ Wstring FUN_00779B50(void);
 Wstring FUN_00779DD0(void);
 void Clear_Channel_State(void);
 void Close_All_Dialogs(void);
-int FUN_00799D30(void);
+int Run_My_Information(void);
 void Read_WOL_Settings(void);
 void Apply_WOL_Settings(void);
 int Login_WOL(void);
 void Logout_WOnline(void);
 void Shutdown_Chat(void);
-int FUN_00798DE0(void);
-int FUN_0079FC40(void);
-int FUN_0079F140(bool first_time);
+int Run_Wonline_Selection_Dialog(void);
+int Start_Quick_Match(void);
+int Buddy_List_Main(bool first_time);
 int WDT_Setup_Game(bool first_time);
 void Open_Buddy_Dialog(void);
 int Join_WOL_Lobby(HWND window, bool first_time);
@@ -140,7 +140,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 		switch (Session.WOLWelcomeChoice) {
 		case 0:
 			first_time = false;
-			result = FUN_00798DE0();
+			result = Run_Wonline_Selection_Dialog();
 			done = result != 1;
 			break;
 		case 1:
@@ -148,7 +148,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 				Open_Buddy_Dialog();
 				Session.WOLWelcomeChoice = 0;
 			} else {
-				result = FUN_0079FC40();
+				result = Start_Quick_Match();
 				first_time = false;
 				if (result == 0) {
 					Session.WOLWelcomeChoice = 0;
@@ -162,7 +162,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 				Open_Buddy_Dialog();
 				Session.WOLWelcomeChoice = 0;
 			} else {
-				result = FUN_0079FC40();
+				result = Start_Quick_Match();
 				first_time = false;
 				if (result == 0) {
 					Session.WOLWelcomeChoice = 0;
@@ -195,7 +195,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			}
 			break;
 		case 5:
-			result = FUN_0079F140(first_time);
+			result = Buddy_List_Main(first_time);
 			first_time = false;
 			if (result == 0) {
 				if (Session.WOLWelcomeChoice == 5) {
@@ -207,7 +207,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			}
 			break;
 		case 6:
-			result = FUN_00799D30();
+			result = Run_My_Information();
 			first_time = false;
 			if (result == -2 || result == -1) {
 				Session.Type = GAME_NORMAL;

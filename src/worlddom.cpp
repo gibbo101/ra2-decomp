@@ -297,7 +297,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 bool WOL_Wait_Callback(void);
 bool Test_Display_Mode_Dialog(int width, int height);
 bool Request_WDT_Cycle(void);
-int FUN_0079FC40(void);
+int Start_Quick_Match(void);
 void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before, bool fullscreen);
 int WDTChosenSide;
 int DAT_00B77F98;
@@ -390,7 +390,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 					break;
 
 				case 5:
-					if (FUN_0079FC40() == 1) {
+					if (Start_Quick_Match() == 1) {
 						state = 6;
 					} else {
 						state = 4;

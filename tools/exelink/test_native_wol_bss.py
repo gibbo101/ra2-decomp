@@ -19,11 +19,12 @@ class WolBssTests(unittest.TestCase):
             0xB7617C: (4, 4, 4, 12, 4, 4, 4, 8, 128, 4, 4, 4, 4, 256, 256, 4, 4, 32, 8, 4, 4, 4, 4, 12),
             0xB76488: (136, 12), 0xB76520: (12,), 0xB76530: (56, 132, 4, 4),
             0xB765F8: (12, 4, 56, 56, 4), 0xB76680: (56, 4, 4, 512, 56) + (4,) * 7 + (64, 4, 4),
-            0xB76960: (16, 12), 0xB76980: (16, 56, 248, 4, 4, 4), 0xB76AD0: (16, 12, 4, 3),
+            0xB76960: (16, 12), 0xB76980: (12,), 0xB76990: (56, 248, 4, 4, 4),
+            0xB76AD0: (12,), 0xB76AE0: (12, 4, 3),
             0xB76AF4: (4, 8, 12, 4, 268, 4, 4, 512, 4, 12, 4, 4),
             0xB76E40: (2368,) + (4,) * 7, 0xB777A0: (12,), 0xB777B0: (108,),
             0xB77820: (12, 4, 16, 128, 8, 4, 4, 4),
-            0xB778D8: (16, 8, 4, 4, 4, 4, 12, 32, 4, 128, 12) + (4,) * 9 + (16, 4, 4, 12, 132, 4, 4, 4, 44, 4),
+            0xB778D8: (12,), 0xB778E8: (8, 4, 4, 4, 4, 12, 32, 4, 128, 12) + (4,) * 9 + (16, 4, 4, 12, 132, 4, 4, 4, 44, 4),
             0xB77AD0: (512, 4), 0xB77CD8: (8, 4, 4, 128, 4, 4, 4, 4),
             0xB77D80: (56, 4, 4, 1, 1, 2) + (4,) * 14, 0xB77E00: (4,) * 6, 0xB77E1C: (4, 4),
             0xB77E26: (1, 1, 4, 4, 16) + (4,) * 11, 0xB77E6C: (4, 4, 1, 2),
@@ -114,6 +115,10 @@ class WolBssTests(unittest.TestCase):
             sym = obj.by_index[rel.symbol]
             self.assertEqual((sym.name, sym.section, sym.value), (name, 0, size))
         self.assertEqual(order(ordered, entries), ordered)
+        # Alignment after a list in the compiled block is not part of the list.
+        padded = [(va, 16 if va == 0xB76520 else size, name) for va, size, name in entries]
+        self.assertNotEqual(padded, entries)
+        self.assertEqual(order(raw, padded), ordered)
         # The flag at B77E68 now spans the alignment up to the first timer.
         stale = [(va, 1 if va == 0xB77E68 else size, name) for va, size, name in entries]
         self.assertNotEqual(stale, entries)

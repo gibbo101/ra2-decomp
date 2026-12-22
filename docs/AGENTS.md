@@ -591,7 +591,7 @@ Each entry: what the diff showed, then the source change that fixed it.
 - A class's RTTI also names its real base: LoadProgressMgr derives from INoticeSink, which
   retired a stand-in callback class that only matched through a cast.
 - A call kept out of line only by a declared, never-defined overload (a `User const *`
-  copy of wonline's FUN_0077D4C0) is a stand-in: bank the function.
+  copy of wonline's Is_User_Shown) is a stand-in: bank the function.
 - `return (a && b);` in a bool function gives `mov eax,1` / `xor eax,eax`; `if` with
   `return 1;` and `return 0;` gives `mov al,1` (MPUnholyAllianceClass::vt_entry_14).
 - YRpp's enum values can be wrong for 1.001 (ACTION_REPAIR is 10, EATEN 11): prove an enum

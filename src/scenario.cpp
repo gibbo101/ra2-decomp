@@ -154,7 +154,7 @@ void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c
 void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall FUN_007781A0(void);
-void __fastcall FUN_0078ABF0(bool a, wchar_t const * text);
+void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
 
 #include "audattr.h"
 extern AudioAttribs * AudioGroupAttribs1;
@@ -382,7 +382,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 
 	if (!CD::Force_Available()) {
 		if (Session.Type == GAME_INTERNET) {
-			FUN_0078ABF0(false, L"");
+			Set_Chat_Auto_Reply(false, L"");
 		}
 		return(false);
 	}
@@ -412,7 +412,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	if (!Read_Scenario(name)) {
 		Show_Mouse();
 		if (Session.Type == GAME_INTERNET) {
-			FUN_0078ABF0(false, L"");
+			Set_Chat_Auto_Reply(false, L"");
 		}
 		return(false);
 	}
@@ -456,7 +456,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	TacticalActive = true;
 
 	if (Session.Type == GAME_INTERNET) {
-		FUN_0078ABF0(false, L"");
+		Set_Chat_Auto_Reply(false, L"");
 	}
 	return(true);
 }
@@ -1158,7 +1158,7 @@ void Do_Win(void)
 			Session.GamesPlayed++;
 
 			if (Session.Type == GAME_INTERNET) {
-				FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_SCORESCREEN", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x7e8));
+				Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_SCORESCREEN", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x7e8));
 			}
 
 			if (Session.MPGameMode != NULL) {
@@ -1189,12 +1189,12 @@ void Do_Win(void)
 				Session.MPGameMode->vt_entry_A4(true);
 			}
 			GameActive = false;
-			FUN_0078ABF0(false, L"");
+			Set_Chat_Auto_Reply(false, L"");
 			return;
 		}
 
 		Session.MPGameMode->vt_entry_AC();
-		FUN_0078ABF0(false, L"");
+		Set_Chat_Auto_Reply(false, L"");
 	}
 
 	Play_Movie(Scen->WinMovie, THEME_NONE, true, true, true);
@@ -1376,7 +1376,7 @@ void Do_Lose(void)
 			Session.GamesPlayed++;
 
 			if (Session.Type == GAME_INTERNET) {
-				FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_SCORESCREEN", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9bc));
+				Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_SCORESCREEN", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9bc));
 			}
 
 			if (Session.MPGameMode != NULL) {
@@ -1407,12 +1407,12 @@ void Do_Lose(void)
 				Session.MPGameMode->vt_entry_A4(false);
 			}
 			GameActive = false;
-			FUN_0078ABF0(false, L"");
+			Set_Chat_Auto_Reply(false, L"");
 			return;
 		}
 
 		Session.MPGameMode->vt_entry_AC();
-		FUN_0078ABF0(false, L"");
+		Set_Chat_Auto_Reply(false, L"");
 	}
 
 	Play_Movie(Scen->LoseMovie, THEME_NONE, true, true, true);
@@ -1420,7 +1420,7 @@ void Do_Lose(void)
 
 	if ((Session.Type == GAME_NORMAL && !Session.Play && WWMessageBox().Process(StringTable::LoadString("TXT_TO_REPLAY", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_YES", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), StringTable::LoadString("TXT_NO", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x9ff), NULL, false) == 0) || finished) {
 		if (Session.Type == GAME_INTERNET) {
-			FUN_0078ABF0(true, StringTable::LoadString("TXT_AWAY_LOADING", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0xa06));
+			Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_LOADING", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0xa06));
 		}
 
 		int saved_ai_players;
@@ -1454,7 +1454,7 @@ void Do_Lose(void)
 				}
 				GameActive = false;
 				if (Session.Type == GAME_INTERNET) {
-					FUN_0078ABF0(false, L"");
+					Set_Chat_Auto_Reply(false, L"");
 				}
 				return;
 			}
@@ -1491,7 +1491,7 @@ void Do_Lose(void)
 		Map.Render();
 
 		if (Session.Type == GAME_INTERNET) {
-			FUN_0078ABF0(false, L"");
+			Set_Chat_Auto_Reply(false, L"");
 		}
 	} else {
 		GameActive = false;
