@@ -3,6 +3,7 @@
 
 from bisect import bisect_left
 from collections import Counter, defaultdict
+from functools import cache
 import json
 import struct
 
@@ -215,29 +216,69 @@ def independent_bss(raw, obj, sections):
     return {}
 
 
-# Relative CD order. In geometry-only blocks these widths include the alignment
-# after Cell and Coord. Other modules may place globals between the constants.
-GEOMETRY_SLOTS = (
-    ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
-    ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
-    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_PIXELS_PER_LEPTON", 8),
-    ("_CELL_CENTER_COORD", 12), ("_BRIDGE_LEPTON_HEIGHT", 4),
-    ("_LEPTONS_PER_PIXEL", 8), ("_LEVEL_LEPTON_H", 4),
-)
-
-
-# Separate the object widths from the trailing alignment counted in placement.
-GEOMETRY_WIDTHS = dict(GEOMETRY_SLOTS, _CELL_NONE=4, _COORD_NONE=12)
+# Storage widths, excluding padding. Other globals can occupy the spaces
+# between these fields in mixed blocks.
+GEOMETRY_WIDTHS = {
+    "_CELL_DIAG_SLOPE_ANGLE": 8, "_CELL_LEPTON_DIAG": 8, "_CELL_SLOPE_ANGLE": 8,
+    "_LEPTONS_PER_PIXEL": 8, "_PIXELS_PER_LEPTON": 8, "_RAD_45": 8, "_RAD_60": 8, "_RAD_90": 8,
+    "_BRIDGE_LEPTON_HEIGHT": 4, "_LEVEL_LEPTON_H": 4,
+    "_CELL_CENTER_COORD": 12, "_CELL_NONE": 4, "_COORD_NONE": 12, "_RECT_NONE": 16,
+}
 GEOMETRY_PADDED = {"_CELL_NONE", "_COORD_NONE", "_CELL_CENTER_COORD"}
 
 
-# Some modules include the geometry constants without rect.h's rectangle.
-GEOMETRY_WITHOUT_RECT = tuple(slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE")
+def shared_geometry(bindings):
+    """Require the same relative order in every source-scoped copy, including partial runs."""
+    groups = defaultdict(dict)
+    seen = set()
+    for symbol, address in bindings.items():
+        source, sep, name = symbol.partition("::")
+        if sep and source.startswith("src/") and name in GEOMETRY_WIDTHS:
+            va = int(address, 16)
+            alignment = 8 if GEOMETRY_WIDTHS[name] == 8 else 4
+            if va % alignment or va in seen:
+                raise ValueError(f"misaligned or duplicate geometry address for {symbol}")
+            seen.add(va)
+            groups[source][name] = va
+
+    full = [group for group in groups.values() if len(group) == len(GEOMETRY_WIDTHS)]
+    if len(full) < 2:
+        raise ValueError("insufficient independent geometry blocks")
+    order = sorted(full[0], key=full[0].get)
+    for source, group in groups.items():
+        # Some modules omit rect.h. Others have only the rectangle, or
+        # keep their sentinels in separate storage (WOnline).
+        names = [name for name in order if name in group]
+        for left, right in zip(names, names[1:]):
+            if group[left] + GEOMETRY_WIDTHS[left] > group[right]:
+                raise ValueError(f"inconsistent geometry order in {source}: {left}, {right}")
+
+    # In unmixed blocks a Cell or Coord can include the alignment gap
+    # before the following double. Keep that separate from its C++ width.
+    slots = []
+    for i, name in enumerate(order):
+        width = GEOMETRY_WIDTHS[name]
+        if name in GEOMETRY_PADDED and i + 1 < len(order) and GEOMETRY_WIDTHS[order[i + 1]] == 8:
+            width = (width + 7) & -8
+        slots.append((name, width))
+    return tuple(slots)
+
+
+@cache
+def geometry_slots():
+    # Reuse prepare.py's unambiguous source bindings from data/names.csv.
+    from prepare import bindings
+    return shared_geometry(bindings())
+
+
+@cache
+def geometry_without_rect():
+    return tuple(slot for slot in geometry_slots() if slot[0] != "_RECT_NONE")
 
 
 def geometry_extent(entries, starts):
     """Recognize the complete geometry block at its verified placement."""
-    if len(entries) < len(GEOMETRY_WITHOUT_RECT):
+    if len(entries) < len(GEOMETRY_WIDTHS) - 1:
         return None
     slots = sorted(entries)
     begin = slots[0][0]
@@ -248,14 +289,14 @@ def geometry_extent(entries, starts):
     if i == len(starts) or (i + 1 < len(starts) and starts[i + 1] == starts[i]):
         return None
 
-    if len(slots) <= len(GEOMETRY_SLOTS):
-        expected = GEOMETRY_SLOTS
-        if len(slots) == len(GEOMETRY_WITHOUT_RECT):
+    if len(slots) <= len(GEOMETRY_WIDTHS):
+        expected = geometry_slots()
+        if len(slots) == len(GEOMETRY_WIDTHS) - 1:
             # The 13 constants occupy 108 bytes. Accept only a full 112-byte
             # contribution, never a resize into a following literal.
             if starts[i] != end + 4:
                 return None
-            expected = GEOMETRY_WITHOUT_RECT
+            expected = geometry_without_rect()
         cursor = begin
         for entry, (name, width) in zip(slots, expected):
             if entry != (cursor, width, name):
@@ -266,7 +307,7 @@ def geometry_extent(entries, starts):
     else:
         # Mixed blocks qualify only in place. reorder checks both dense
         # layouts and requires the COFF length to reach this exact boundary.
-        widths = dict(GEOMETRY_SLOTS)
+        widths = dict(geometry_slots())
         geometry = [(va, w, n) for va, w, n in slots if n in widths]
         if starts[i] != end + 4 or [n for _, _, n in geometry] != list(widths):
             return None
@@ -445,7 +486,7 @@ def keyboard_layouts(objects, by_owner, starts, retail, *, pending=None):
     entries = by_owner.get(warhead.name, ())
     geometry = tuple((n, w) for _, w, n in sorted(entries) if n in GEOMETRY_WIDTHS)
     other = [(w, n) for _, w, n in entries if n not in GEOMETRY_WIDTHS]
-    if (geometry != GEOMETRY_WITHOUT_RECT
+    if (geometry != geometry_without_rect()
             or other != [(24, "?Warheads@@3V?$DynamicVectorClass@PAVWarheadTypeClass@@@@A")]):
         return {}
     raw = read_object(warhead, pending)
@@ -593,7 +634,7 @@ def packed_geometry_size(entries, aligned=()):
 
 def interior_spans(entries):
     """Find candidate holes in mixed geometry, subject to both packing checks."""
-    if len(entries) < len(GEOMETRY_WITHOUT_RECT) + 2:
+    if len(entries) <= len(GEOMETRY_WIDTHS):
         return ()
     slots = sorted(entries)
     spans = []
@@ -716,10 +757,10 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     # Accept an exact-length mixed block, even with symbols out of order, once
     # both packings and the immediate neighbour are proven.
     if (starts is not None and not reserved and not compiled_widths and begin >= zero_fill
-            and len(sections) == 1 and len(slots) == len(entries) > len(GEOMETRY_SLOTS)
+            and len(sections) == 1 and len(slots) == len(entries) > len(GEOMETRY_WIDTHS)
             and size == end - begin and end % 4 == 0 and next_aligned_block(end, starts, 4)):
         geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
-        if (geometry == [n for n, _ in GEOMETRY_SLOTS]
+        if (geometry == [n for n, _ in geometry_slots()]
                 and starts[bisect_left(starts, begin):bisect_left(starts, end)] == [va for va, _, _ in slots]
                 and matches_packing(obj, block, slots, begin, end, ())):
             return begin, end, size
@@ -746,7 +787,7 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
         # addresses independently of the packing checks below.
         if (reserved != interior_spans(slots) or len(entries) != len(slots) + int(atl)
                 or len(folded) != len(sections) - 1
-                or len(slots) <= len(GEOMETRY_WITHOUT_RECT) or begin < zero_fill
+                or len(slots) < len(GEOMETRY_WIDTHS) or begin < zero_fill
                 or not text_supports_slots(retail, slots, reserved, obj)):
             return None
     if size == end - begin and not reserved:
@@ -758,7 +799,7 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
 
     # Resizing requires a known set of fields in both orders.
     geometry = [n for _, _, n in slots if n in GEOMETRY_WIDTHS]
-    expected = [n for n, _ in (GEOMETRY_SLOTS if "_RECT_NONE" in geometry else GEOMETRY_WITHOUT_RECT)]
+    expected = [n for n, _ in (geometry_slots() if "_RECT_NONE" in geometry else geometry_without_rect())]
     if (reserved or starts is None) and geometry != expected:
         return None
     if len(geometry) == len(slots) and (not literal_tail or len(geometry) == 1):
@@ -802,7 +843,7 @@ def matches_packing(obj, block, slots, begin, end, reserved, compiled_widths=Non
 
 def owner_draw_references(obj, slots):
     """Check the single unreferenced buffer documented in names.csv."""
-    if [n for _, _, n in slots if n in GEOMETRY_WIDTHS] != [n for n, _ in GEOMETRY_SLOTS]:
+    if [n for _, _, n in slots if n in GEOMETRY_WIDTHS] != [n for n, _ in geometry_slots()]:
         return None
     # The inferred byte array between SysTabHandler's buffer and the slope
     # has no code reference. Require both neighbours and its COFF footprint.
@@ -1082,8 +1123,11 @@ def stage(objects, objdir, out, placement, *, pending=None):
                         keep = size == end - begin or fits_before_next_block(extent, gaps, starts)
             if not extent and (complete or owner != "abstract.obj"):
                 extent, keep = geometry_extent(entries, starts) or (None, False)
-            if complete and owner == "abstract.obj" and extent != (0x887648, 0x8876C4, 128):
-                raise ValueError("unrecognized Abstract geometry block")
+            if complete and owner == "abstract.obj":
+                # The first complete geometry block follows the verified DepthBuffer pointer.
+                (address, width, _), = OWNER_ANCHORS["_zbuffer.obj"]
+                if not extent or extent[0] != address + width:
+                    raise ValueError("unrecognized Abstract geometry block")
             ordered = ordinary_block(raw, entries, owner, extent, gaps, complete and keep,
                                      retail, rows, placement["symbols"])
             if path in keyboard and ordered is None:
@@ -1094,7 +1138,7 @@ def stage(objects, objdir, out, placement, *, pending=None):
                 if ordered == raw:
                     continue
             if complete and owner in geometry:
-                if not keep or len(entries) != len(GEOMETRY_SLOTS):
+                if not keep or len(entries) != len(GEOMETRY_WIDTHS):
                     raise ValueError(f"unexpected geometry layout in {owner}")
                 if ordered == raw:
                     continue
@@ -1132,7 +1176,7 @@ def dialog_tables(entries):
     widths = {name: len(ops) * DIALOG_STRIDE for name, ops in DIALOG_STORES.items()}
     widths[DIALOG_TEAMS] += 4
     shared = 8 * DIALOG_STRIDE
-    expected = {name for name, _ in GEOMETRY_SLOTS} | widths.keys()
+    expected = GEOMETRY_WIDTHS.keys() | widths.keys()
     if (entries.keys() != expected
             or entries[DIALOG_STARTS][1] != shared or entries[DIALOG_COLORS][1] != shared
             or entries[DIALOG_TEAMS][1] != widths[DIALOG_TEAMS]):
@@ -1173,12 +1217,12 @@ def dialog_widths(raw, entries, retail):
     by_id = obj.coff.by_index
     geometry = {t.index: normal_name(t.name) for t in obj.coff.symbols
                 if t.section == block.number and t.name != ".bss" and normal_name(t.name) not in widths}
-    if (len(geometry) != len(GEOMETRY_SLOTS) or set(geometry.values()) != entries.keys() - widths.keys()
+    if (len(geometry) != len(GEOMETRY_WIDTHS) or set(geometry.values()) != entries.keys() - widths.keys()
             or any(by_id[i].storage != CLASS_STATIC for i in geometry)):
         raise ValueError("unexpected gdlgsupp startup definitions")
     crt, = [sec for sec in obj.coff.sections if sec.name == ".CRT$XCU"]
     ctors = [by_id[r.symbol] for r in crt.relocs]
-    if len(ctors) != len(GEOMETRY_SLOTS) or any(not x.name.startswith("_$E") for x in ctors):
+    if len(ctors) != len(GEOMETRY_WIDTHS) or any(not x.name.startswith("_$E") for x in ctors):
         raise ValueError("unexpected gdlgsupp constructor list")
     text, = {x.section for x in ctors}
     start, ranges = dialog_initializers(ctors, json.loads(paths.MANIFEST.read_text()))

@@ -16,6 +16,17 @@ from native_bss import block_entries, reorder, stage
 BINDINGS = {"_first": (0x900004, 4), "_second": (0x900000, 4)}
 
 
+# Independent CD expectations for the synthetic COFF fixtures.
+GEOMETRY_SLOTS = (
+    ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
+    ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
+    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_PIXELS_PER_LEPTON", 8),
+    ("_CELL_CENTER_COORD", 12), ("_BRIDGE_LEPTON_HEIGHT", 4),
+    ("_LEPTONS_PER_PIXEL", 8), ("_LEVEL_LEPTON_H", 4),
+)
+GEOMETRY_WITHOUT_RECT = tuple(slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE")
+
+
 def fixture(target="_first", first_size=4, extra_comdat=False, comdat_size=1, common=None):
     writer = ObjectWriter()
     if common:
@@ -220,7 +231,7 @@ class NativeBSSTests(unittest.TestCase):
 
     def test_keyboard_passes_through_between_verified_blocks(self):
         from coffgen import set_alignment
-        from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, KEYBOARD, KEYBOARD_SPAN, keyboard_layouts
+        from native_bss import KEYBOARD, KEYBOARD_SPAN, keyboard_layouts
 
         raw = set_alignment(self.group_fixture({KEYBOARD: (0,)}, 4), 1, 4)
         retail = SimpleNamespace(by_name={".data": (0x900000, 0x1000, 0, 0x100)})
@@ -323,8 +334,35 @@ class NativeBSSTests(unittest.TestCase):
         self.assertNotEqual(reordered, original)
         self.assertEqual(CoffObject(reordered).sections[1:], CoffObject(original).sections[1:])
 
+    def test_shared_geometry_matches_the_cd_slots(self):
+        from native_bss import geometry_slots
+        self.assertEqual(geometry_slots(), GEOMETRY_SLOTS)
+
+    def test_shared_geometry_requires_independent_agreement(self):
+        from native_bss import shared_geometry
+
+        def block(source, base, fields):
+            return {f"src/{source}.cpp::{name}": hex(base + 32 * i)
+                    for i, (name, _) in enumerate(fields)}
+
+        first = block("one", 0x900000, GEOMETRY_SLOTS)
+        other = block("two", 0x910000, GEOMETRY_SLOTS)
+        short = block("three", 0x920000, GEOMETRY_WITHOUT_RECT)
+        with self.assertRaises(ValueError):
+            shared_geometry({**first, **short})
+        rows = {**first, **short, **other}
+        self.assertEqual(shared_geometry(dict(reversed(rows.items()))), GEOMETRY_SLOTS)
+        with self.assertRaises(ValueError):
+            shared_geometry({**rows, "src/two.cpp::_RAD_90": first["src/one.cpp::_RAD_90"]})
+        with self.assertRaises(ValueError):
+            shared_geometry({**rows, "src/other.cpp::_RAD_45": "0x930004"})
+        for key in ("src/two.cpp::_RAD_90", "src/three.cpp::_RAD_90"):
+            for shift in (32, 40):
+                with self.assertRaises(ValueError):
+                    shared_geometry({**rows, key: hex(int(rows[key], 16) + shift)})
+
     def test_geometry_block_ends_at_the_next_contribution(self):
-        from native_bss import GEOMETRY_SLOTS, checked_reorder, geometry_extent
+        from native_bss import checked_reorder, geometry_extent
 
         begin = 0x8B3E98
         offsets = [16, 32, 48, 88, 8, 112, 72, 24, 0, 56, 96, 120, 64, 124]
@@ -366,7 +404,7 @@ class NativeBSSTests(unittest.TestCase):
             self.assertIsNone(geometry_extent(bad, starts + [begin + 128]))
 
     def test_geometry_without_rect_keeps_the_compiled_length(self):
-        from native_bss import GEOMETRY_SLOTS, geometry_extent
+        from native_bss import geometry_extent
 
         begin = 0x89C780  # brain.obj
         slots = [slot for slot in GEOMETRY_SLOTS if slot[0] != "_RECT_NONE"]
@@ -390,7 +428,7 @@ class NativeBSSTests(unittest.TestCase):
             self.assertIsNone(geometry_extent(bad, starts + [begin + 112]))
 
     def test_mixed_geometry_preserves_both_coff_lengths_only_at_an_aligned_boundary(self):
-        from native_bss import GEOMETRY_SLOTS, geometry_extent
+        from native_bss import geometry_extent
 
         begin = 0x87E8B0
         # AStar's search object sits between RAD_90 and RECT_NONE in the CD.
@@ -545,7 +583,6 @@ class NativeBSSTests(unittest.TestCase):
         # Match the VC6 offsets to the CD order, including the final dword.
         offsets = (56, 48, 96, 0, 112, 160, 168, 64, 40, 224, 216, 144, 228, 88, 32, 128, 200, 232, 136, 236, 120, 116)
         widths = (8, 8, 16, 32, 4, 8, 32, 24, 8, 4, 8, 12, 4, 8, 8, 8, 12, 4, 8, 4, 4, 4)
-        from native_bss import GEOMETRY_SLOTS
 
         positions = (0, 2, 4, 5, 8, 10, 11, 13, 14, 15, 16, 17, 18, 19)
         names = {i: name for i, (name, _) in zip(positions, GEOMETRY_SLOTS)}
@@ -752,7 +789,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertIsNone(compiled_extent(raw, bad, [base + 32], base))
 
     def test_exact_mixed_blocks_require_both_packings_and_a_unique_neighbour(self):
-        from native_bss import GEOMETRY_SLOTS, complete_block
+        from native_bss import complete_block
 
         base = 0x900000
         retail = SimpleNamespace(by_name={".data": (base, 256, 0, 0)})
@@ -850,7 +887,7 @@ class NativeBSSTests(unittest.TestCase):
             complete_block(raw, rows, "objtype.obj", retail, starts=[base + 20])
 
     def test_mixed_geometry_packing_explains_a_shorter_or_longer_section(self):
-        from native_bss import GEOMETRY_SLOTS, GEOMETRY_WITHOUT_RECT, compiled_extent
+        from native_bss import compiled_extent
 
         # The first vector follows the bridge height in VC6 and precedes the level height on CD.
         # Weapons follows the slope angle in VC6 and precedes the bridge height on CD.
@@ -888,7 +925,7 @@ class NativeBSSTests(unittest.TestCase):
             self.assertIsNone(compiled_extent(raw, rows, starts + [boundary], begin))
 
     def test_tooltip_and_voxel_animations_have_separate_rectangles(self):
-        from native_bss import GEOMETRY_SLOTS, compiled_extent, reorder
+        from native_bss import compiled_extent, reorder
 
         # _tooltip has a header rectangle and one pointer. LINK aligns _vanim.
         tips = self.group_fixture({"_RECT_NONE": (0,), "_tips": (16,)}, 20)
@@ -975,7 +1012,7 @@ class NativeBSSTests(unittest.TestCase):
                 return result.read_bytes()
 
     def test_mixed_geometry_gaps_require_matching_neighbours(self):
-        from native_bss import GEOMETRY_SLOTS, interior_spans, packed_geometry_size
+        from native_bss import interior_spans, packed_geometry_size
 
         rows = []
         end = 0x900000
@@ -992,7 +1029,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertIsNone(packed_geometry_size([(0, 1, "_x"), (1, 2, "_short")]))
 
     def test_required_geometry_gap_preserves_padded_end_and_rejects_collisions(self):
-        from native_bss import GEOMETRY_SLOTS, complete_block
+        from native_bss import complete_block
 
         base = 0x900000
         offset = 0
@@ -1063,7 +1100,7 @@ class NativeBSSTests(unittest.TestCase):
             self.assertFalse(accepts(bad))
 
     def test_dialog_gap_requires_the_letter_table_and_coordinate(self):
-        from native_bss import GEOMETRY_SLOTS, interior_spans
+        from native_bss import interior_spans
 
         rows = []
         offset = 0
@@ -1079,8 +1116,6 @@ class NativeBSSTests(unittest.TestCase):
         self.assertFalse(interior_spans(rows))
 
     def test_interior_word_needs_two_packings_and_unoccupied_storage(self):
-        from native_bss import GEOMETRY_SLOTS
-
         base = 0x900000
         left, right = "?left@@3HA", "?right@@3HA"
         fields = {}
@@ -1152,7 +1187,7 @@ class NativeBSSTests(unittest.TestCase):
                 complete_block(raw, overlapping, "dropship.obj", retail, starts=starts)
 
     def test_dialog_tables_require_the_two_startup_overlaps(self):
-        from native_bss import DIALOG_COLORS, DIALOG_STARTS, DIALOG_TEAMS, GEOMETRY_SLOTS, dialog_tables
+        from native_bss import DIALOG_COLORS, DIALOG_STARTS, DIALOG_TEAMS, dialog_tables
 
         entries = {name: (0x2000 + 16 * i, width) for i, (name, width) in enumerate(GEOMETRY_SLOTS)}
         entries.update({DIALOG_STARTS: (0x1000, 96), DIALOG_TEAMS: (0x1100, 64),
@@ -1300,7 +1335,7 @@ class NativeBSSTests(unittest.TestCase):
         self.assertEqual(reorder(original, bindings, reserved=spans), original)
 
     def test_owner_draw_needs_both_neighbours_and_an_unreferenced_buffer(self):
-        from native_bss import GEOMETRY_SLOTS, OWNER_ANCHORS, leading_layouts
+        from native_bss import OWNER_ANCHORS, leading_layouts
 
         anchor, = OWNER_ANCHORS["ownrdraw.obj"]
         buffer = "?DAT_00AC1BE0@@3PAEA"
