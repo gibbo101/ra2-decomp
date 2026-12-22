@@ -1048,7 +1048,7 @@ void FlyLocomotionClass::Take_Off(void)
 // FUNCTION: GAMEMD 0x004CFA70
 void FlyLocomotionClass::Land(void)
 {
-	if (LinkedTo->Get_Mission() != MISSION_ENTER && LinkedTo->FUN_00705D60()) {
+	if (LinkedTo->Get_Mission() != MISSION_ENTER && LinkedTo->Next_Planning_Node()) {
 		return;
 	}
 

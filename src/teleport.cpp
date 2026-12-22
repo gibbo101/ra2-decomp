@@ -547,7 +547,7 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Process_Delay(void)
 		LinkedTo->WarpingOut = false;
 		if (LinkedTo->TarCom == NULL) {
 			LinkedTo->Shorten_Targeting_Timer();
-			if (!LinkedTo->FUN_00709480()) {
+			if (!LinkedTo->Scan_For_Target()) {
 				LinkedTo->Enter_Idle_Mode(false, true);
 			}
 		}

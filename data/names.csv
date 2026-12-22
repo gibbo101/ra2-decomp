@@ -8355,3 +8355,32 @@ address,name,symbol,evidence
 0x00637030,Has_Looped,?Has_Looped@PlanningTokenClass@@QAE_NXZ,"Inferred name. Returns HasLooped, which Pop_Front sets when it puts a node back at the end of a looping path."
 0x00705D10,Set_Planning_Token,?Set_Planning_Token@TechnoClass@@QAEXPAVPlanningTokenClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets PlanningToken.
 0x00705D20,Get_Planning_Token,?Get_Planning_Token@TechnoClass@@QAEPAVPlanningTokenClass@@XZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns PlanningToken.
+0x007049C0,Draw_Action_Line_Between,?Draw_Action_Line_Between@TechnoClass@@QBEXVCoord@@0VRGBClass@@EE@Z,"Inferred name. Draws an action line between two points with a marker at each end. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Draw_Action_Line, which FootClass's override would hide here."
+0x00705860,Draw_Airstrike_Flare,?Draw_Airstrike_Flare@TechnoClass@@QAEXVCoord@@0@Z,Inferred name. Draws the red flickering line from a unit to the building it has marked for an airstrike.
+0x00705D60,Next_Planning_Node,?Next_Planning_Node@TechnoClass@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Calls TryNextPlanningTokenNode.
+0x00709460,Can_Fire_From_Here,?Can_Fire_From_Here@TechnoClass@@QBEHW4FireErrorType@@@Z,"Inferred name. False when the fire error is illegal, cannot or out of range."
+0x00709480,Scan_For_Target,?Scan_For_Target@TechnoClass@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Looks for a target when CanOpportunityFire allows it. A new target sets ShouldLoseTargetNow.
+0x0070DC50,Has_Turret_Tooltips,?Has_Turret_Tooltips@TechnoClass@@QBE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the type's HasTurretTooltips.
+0x0070DCE0,Has_Current_Turret,?Has_Current_Turret@TechnoClass@@QBE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when CurrentTurretNumber is set.
+0x0070DCF0,Get_Current_Turret_Number,?Get_Current_Turret_Number@TechnoClass@@QBEHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns CurrentTurretNumber.
+0x0070DD00,Turret_Changed,?Turret_Changed@TechnoClass@@QAEHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whether the turret changed since the last call, which it records in LastTurretNumber."
+0x0070DDC0,Get_Gattling_Stage,?Get_Gattling_Stage@TechnoClass@@QBEHXZ,Inferred name. Returns CurrentGattlingStage.
+0x0070DDF0,Get_Gattling_Value,?Get_Gattling_Value@TechnoClass@@QAEHXZ,Inferred name. Returns GattlingValue.
+0x0070DE20,Raise_Gattling_Value,?Raise_Gattling_Value@TechnoClass@@QAEXH@Z,Inferred name. Adds to GattlingValue. GattlingRateUp calls it.
+0x0070DE40,Lower_Gattling_Value,?Lower_Gattling_Value@TechnoClass@@QAEXH@Z,"Inferred name. Takes from GattlingValue, never below 0. GattlingRateDown calls it."
+0x0070E240,Is_Weapon_Valid,?Is_Weapon_Valid@TechnoClass@@QBE_NPBUWeaponDataStruct@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when the weapon slot holds a weapon.
+0x0070E260,Has_Turret_Weapon,?Has_Turret_Weapon@TechnoClass@@QBE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when GetTurretWeapon gives a weapon.
+0x0070E5A0,Update_Iron_Tint,?Update_Iron_Tint@TechnoClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Steps the Iron Curtain tint through its stages.
+0x0070E920,Update_Airstrike_Tint,?Update_Airstrike_Tint@TechnoClass@@QAEXXZ,Inferred name. Steps the tint of a building marked for an airstrike. Update_Iron_Tint does the same for the Iron Curtain.
+0x0070F1D0,Draw_Behind_Marker,?Draw_Behind_Marker@TechnoClass@@QAEXABVPoint2D@@ABV?$TRect@H@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Marks an object that stands behind something, with Rule->Behind or drawn lines."
+0x0070F890,Go_Berzerk,?Go_Berzerk@TechnoClass@@QAEXH@Z,"Inferred name. Sets Berzerk and its duration, leaves the team and hunts."
+0x0070FB50,Is_Bunkerable,?Is_Bunkerable@TechnoClass@@QBE_NXZ,Inferred name. Whether this unit can use a tank bunker. EnterTankBunker checks it first.
+0x0070FD70,Start_Drain,?Start_Drain@TechnoClass@@QAEXPAVBuildingClass@@@Z,Inferred name. Starts draining the building below. Stop_Drain is the reverse.
+0x0070FE40,Set_Drainer,?Set_Drainer@TechnoClass@@QAEXPAV1@@Z,Inferred name. Sets DrainingMe.
+0x0070FE50,Stop_Draining,?Stop_Draining@TechnoClass@@QAEXXZ,Inferred name. Ends this unit's own drain through Stop_Drain.
+0x0070FED0,Is_Drainable,?Is_Drainable@TechnoClass@@QBE_NXZ,Inferred name. Returns the type's Drainable.
+0x00710590,Shortest_Passenger_Range,?Shortest_Passenger_Range@TechnoClass@@QAEHXZ,Inferred name. The shortest weapon range among the passengers.
+0x00710600,Is_Mechanical_Unit,?Is_Mechanical_Unit@TechnoClass@@QBEHXZ,Inferred name. True for a unit whose type is not Organic.
+0x00710630,Is_Organic,?Is_Organic@TechnoClass@@QBEHXZ,Inferred name. True for infantry and for a unit whose type is Organic.
+0x00843128,ActionLineDash,?ActionLineDash@@3PA_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The dash pattern of an action line.
+0x0070DE00,Set_Gattling_Value,?Set_Gattling_Value@TechnoClass@@QAEXH@Z,Inferred name. Sets GattlingValue when the value is not negative. r-melvin/gagarin calls it SetGattlingValue.

@@ -3030,7 +3030,7 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 			start_coord = Turret_Coord();
 			end_coord = Predict_Target_Coord();
 			RGBClass color = DSurface::Deconstruct_Hicolor_Pixel(NormalDrawer->Convert_Pixel(RED));
-			FUN_007049C0(start_coord, end_coord, color, 0, 0);
+			Draw_Action_Line_Between(start_coord, end_coord, color, 0, 0);
 		} else {
 			start_coord = PositionCoord;
 			if (RouteQueue.Count() == 0) {
@@ -3042,7 +3042,7 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 				end_coord.Z = BRIDGE_LEPTON_HEIGHT + Map.Get_Height_GL(end_coord);
 			}
 			RGBClass color = DSurface::Deconstruct_Hicolor_Pixel(NormalDrawer->Convert_Pixel(GREEN));
-			FUN_007049C0(start_coord, end_coord, color, unknown, 0);
+			Draw_Action_Line_Between(start_coord, end_coord, color, unknown, 0);
 		}
 	}
 }
@@ -4348,7 +4348,7 @@ bool FootClass::GarrisonStructure(void)
 // FUNCTION: GAMEMD 0x004DFF40
 bool FootClass::EnterTankBunker(void)
 {
-	if (!FUN_0070FB50()) {
+	if (!Is_Bunkerable()) {
 		return(false);
 	}
 	BuildingClass * best = NULL;

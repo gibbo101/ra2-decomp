@@ -1000,7 +1000,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 					end.Z += fastmath::sin(angle) * 15.0;
 					end.X += fastmath::cos(angle * 0.37) * 15.0;
 					Coord start = techno->Fire_Coord(0, Coord(0, 0, 0));
-					techno->FUN_00705860(start, end);
+					techno->Draw_Airstrike_Flare(start, end);
 				}
 			}
 		}

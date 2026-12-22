@@ -157,7 +157,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	Transporter(NULL),
 	LastFireBulletFrame(-100),
 	CurrentTurretNumber(-1),
-	unknown_int_128(-1),
+	LastTurretNumber(-1),
 	BehindAnim(NULL),
 	DeployAnim(NULL),
 	InAir(false),
@@ -301,7 +301,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsUnusedGattlingSoundPlaying(false),
 	unknown_4D8(0),
 	unknown_bool_4F8(false),
-	unknown_4FC(::Frame),
+	LastTargetScanFrame(::Frame),
 	QueueUpToEnter(NULL),
 	EMPLockRemaining(0),
 	FiringRadBeam(NULL),
@@ -2394,8 +2394,8 @@ void TechnoClass::AI(void)
 	if (Techno_Type_Class()->IsGattling) {
 		FUN_00750D40(PositionCoord, &GattlingSoundController);
 	}
-	FUN_0070E5A0();
-	FUN_0070E920();
+	Update_Iron_Tint();
+	Update_Airstrike_Tint();
 	if (QueuedVoiceIndex != -1) {
 		if (!QueuedVoiceSoundController.GetEvent()) {
 			PlayingVoiceIndex = QueuedVoiceIndex;
@@ -2487,7 +2487,7 @@ void TechnoClass::AI(void)
 	Cell cell = Center_Coord().As_Cell();
 	CellClass & cover = Map[cell];
 	if (Techno_Type_Class()->CanBeHidden && cover.FUN_00487E00() && !Is_Target_Aircraft(this)) {
-		FUN_0070F1D0(point, rect);
+		Draw_Behind_Marker(point, rect);
 	} else if (BehindAnim) {
 		if (RTTI != RTTI_BUILDING) {
 			// The type lookup also occurs on the cleanup path.
@@ -2555,7 +2555,7 @@ void TechnoClass::AI(void)
 		if (MegaMissionIsAttackMove()) {
 			UpdateAttackMove();
 		} else if (Is_Moving_Guarding_Or_Harvesting()) {
-			FUN_00709480();
+			Scan_For_Target();
 		}
 	}
 	if (AttachedBomb && !IsInLimbo && AttachedBomb->Time_To_Explode()) {
@@ -3132,7 +3132,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 	if (weapon->DrainWeapon && techno && techno->DrainingMe) {
 		return FIRE_ILLEGAL;
 	}
-	if (weapon->DrainWeapon && techno && !techno->FUN_0070FED0()) {
+	if (weapon->DrainWeapon && techno && !techno->Is_Drainable()) {
 		return FIRE_ILLEGAL;
 	}
 	if (techno && techno->BunkerLinkedItem && techno->Fetch_RTTI() == RTTI_UNIT && weapon->Range < 384.0) {
@@ -3773,10 +3773,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		if (!(target->AbstractFlags & 1)) {
 			return(NULL);
 		}
-		if (!((TechnoClass *)target)->FUN_0070FED0()) {
+		if (!((TechnoClass *)target)->Is_Drainable()) {
 			return(NULL);
 		}
-		FUN_0070FD70((BuildingClass *)target);
+		Start_Drain((BuildingClass *)target);
 		Assign_Target(NULL);
 		return(NULL);
 	}
@@ -5662,12 +5662,12 @@ int TechnoClass::Get_Z_Adjust(void) const
 	return zadjust - 1;
 }
 
-bool DAT_00843128[16] = {
+bool ActionLineDash[16] = {
 	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
 };
 
 // FUNCTION: GAMEMD 0x007049C0
-void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned char a, unsigned char b) const
+void TechnoClass::Draw_Action_Line_Between(Coord start, Coord end, RGBClass color, unsigned char dashed, unsigned char draw_shadow) const
 {
 	Point2D start_point;
 	Point2D end_point;
@@ -5679,7 +5679,7 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	shadow_start.Y += 1;
 	Point2D shadow_end = end_point;
 	shadow_end.Y += 1;
-	char shadow = b;
+	char shadow = draw_shadow;
 	if (shadow) {
 		int black = NormalDrawer->Convert_Pixel(0);
 		CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), shadow_start)), black);
@@ -5693,10 +5693,10 @@ void TechnoClass::FUN_007049C0(Coord start, Coord end, RGBClass color, unsigned 
 	int pixel = ((color.Get_Red() >> DSurface::RedLeft) << DSurface::RedRight) | ((color.Get_Blue() >> DSurface::BlueLeft) << DSurface::BlueRight) | ((color.Get_Green() >> DSurface::GreenLeft) << DSurface::GreenRight);
 	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), start_point)), pixel);
 	CompositeSurface->Fill_Rect(Intersect(TacticalRect, Moved_Rect(Rect(-2, -2, 3, 3), end_point)), pixel);
-	if (a) {
+	if (dashed) {
 		int offset = (0x7FFFFFFF - Frame) % 15;
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
-			CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, pixel, DAT_00843128, offset, false);
+			CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, pixel, ActionLineDash, offset, false);
 		}
 	} else {
 		if (Clip_Line_To_Rect(start_point, end_point, clip)) {
@@ -5806,7 +5806,7 @@ void TechnoClass::Draw_Shaded_Line(Coord src, Coord dst, RGBClass color, unsigne
 }
 
 // FUNCTION: GAMEMD 0x00705860
-void TechnoClass::FUN_00705860(Coord start, Coord end)
+void TechnoClass::Draw_Airstrike_Flare(Coord start, Coord end)
 {
 	Point2D start_point;
 	Point2D end_point;
@@ -5939,7 +5939,7 @@ bool TechnoClass::IsNotWarpingIn(void) const
 }
 
 // FUNCTION: GAMEMD 0x00705D60
-bool TechnoClass::FUN_00705D60(void)
+bool TechnoClass::Next_Planning_Node(void)
 {
 	return(TryNextPlanningTokenNode());
 }
@@ -7263,7 +7263,7 @@ bool TechnoClass::CanOpportunityFire(void) const
 }
 
 // FUNCTION: GAMEMD 0x00709460
-int TechnoClass::FUN_00709460(FireErrorType error) const
+int TechnoClass::Can_Fire_From_Here(FireErrorType error) const
 {
 	if (error == FIRE_ILLEGAL || error == FIRE_CANT || error == FIRE_RANGE) {
 		return(false);
@@ -7272,12 +7272,12 @@ int TechnoClass::FUN_00709460(FireErrorType error) const
 }
 
 // FUNCTION: GAMEMD 0x00709480
-bool TechnoClass::FUN_00709480(void)
+bool TechnoClass::Scan_For_Target(void)
 {
 	bool result = false;
 	if (CanOpportunityFire()) {
 		AbstractClass * old = TarCom;
-		unknown_4FC = ::Frame;
+		LastTargetScanFrame = ::Frame;
 		if ((result = Target_Something_Nearby(Center_Coord(), THREAT_RANGE)) != false) {
 			if (TarCom != old) {
 				ShouldLoseTargetNow = true;
@@ -7401,7 +7401,7 @@ int TechnoClass::Is_Not_Guard_Or_Sticky(FireErrorType error) const
 // FUNCTION: GAMEMD 0x00709820
 bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat)
 {
-	unknown_4FC = ::Frame;
+	LastTargetScanFrame = ::Frame;
 	if (CurrentMission == MISSION_GUARD_AREA) {
 		int r = Scen->RandomNumber(0, 2);
 		TargetingTimer = Rule->GuardAreaTargetingDelay + r;
@@ -8793,7 +8793,7 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 }
 
 // FUNCTION: GAMEMD 0x0070DC50
-bool TechnoClass::FUN_0070DC50(void) const
+bool TechnoClass::Has_Turret_Tooltips(void) const
 {
 	return(Techno_Type_Class()->HasTurretTooltips);
 }
@@ -8819,22 +8819,22 @@ void TechnoClass::Set_Current_Weapon(int which)
 }
 
 // FUNCTION: GAMEMD 0x0070DCE0
-bool TechnoClass::FUN_0070DCE0(void) const
+bool TechnoClass::Has_Current_Turret(void) const
 {
 	return(CurrentTurretNumber != -1);
 }
 
 // FUNCTION: GAMEMD 0x0070DCF0
-int TechnoClass::FUN_0070DCF0(void) const
+int TechnoClass::Get_Current_Turret_Number(void) const
 {
 	return(CurrentTurretNumber);
 }
 
 // FUNCTION: GAMEMD 0x0070DD00
-int TechnoClass::FUN_0070DD00(void)
+int TechnoClass::Turret_Changed(void)
 {
-	int changed = CurrentTurretNumber != unknown_int_128;
-	unknown_int_128 = CurrentTurretNumber;
+	int changed = CurrentTurretNumber != LastTurretNumber;
+	LastTurretNumber = CurrentTurretNumber;
 	return(changed);
 }
 
@@ -8876,7 +8876,7 @@ int TechnoClass::IsNotSprayAttack2(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070DDC0
-int TechnoClass::FUN_0070DDC0(void) const
+int TechnoClass::Get_Gattling_Stage(void) const
 {
 	return(CurrentGattlingStage);
 }
@@ -8890,13 +8890,13 @@ void TechnoClass::SetCurrentWeaponStage(int stage)
 }
 
 // FUNCTION: GAMEMD 0x0070DDF0
-int TechnoClass::FUN_0070DDF0(void)
+int TechnoClass::Get_Gattling_Value(void)
 {
 	return(GattlingValue);
 }
 
 // FUNCTION: GAMEMD 0x0070DE00
-void TechnoClass::sub_70DE00(int value)
+void TechnoClass::Set_Gattling_Value(int value)
 {
 	if (value >= 0) {
 		GattlingValue = value;
@@ -8904,13 +8904,13 @@ void TechnoClass::sub_70DE00(int value)
 }
 
 // FUNCTION: GAMEMD 0x0070DE20
-void TechnoClass::FUN_0070DE20(int amount)
+void TechnoClass::Raise_Gattling_Value(int amount)
 {
 	GattlingValue += amount;
 }
 
 // FUNCTION: GAMEMD 0x0070DE40
-void TechnoClass::FUN_0070DE40(int amount)
+void TechnoClass::Lower_Gattling_Value(int amount)
 {
 	GattlingValue -= amount;
 	if (GattlingValue < 0 || amount == 0) {
@@ -8929,11 +8929,11 @@ void TechnoClass::GattlingRateUp(int rate)
 	} else {
 		threshold = Techno_Type_Class()->WeaponStage[stages - 1];
 	}
-	int value = FUN_0070DDF0();
+	int value = Get_Gattling_Value();
 	if (value < threshold) {
-		FUN_0070DE20(Techno_Type_Class()->RateUp * rate);
+		Raise_Gattling_Value(Techno_Type_Class()->RateUp * rate);
 	}
-	int stage = FUN_0070DDC0();
+	int stage = Get_Gattling_Stage();
 	WeaponTypeClass * weapon = Get_Class_Weapon_Data(stage * 2)->Weapon;
 	UnusedGattlingSoundController.Stop();
 	IsUnusedGattlingSoundPlaying = false;
@@ -8965,7 +8965,7 @@ void TechnoClass::GattlingRateDown(int rate)
 {
 	GattlingSoundController.EndLooping();
 	IsGattlingSoundPlaying = false;
-	FUN_0070DE40(Techno_Type_Class()->RateDown * rate);
+	Lower_Gattling_Value(Techno_Type_Class()->RateDown * rate);
 	int value = GattlingValue;
 	int stage = CurrentGattlingStage;
 	if (value == 0 && stage == 0) {
@@ -9033,13 +9033,13 @@ int TechnoClass::Is_Valid_Weapon_Index(int which) const
 }
 
 // FUNCTION: GAMEMD 0x0070E240
-bool TechnoClass::FUN_0070E240(WeaponDataStruct const * weapon) const
+bool TechnoClass::Is_Weapon_Valid(WeaponDataStruct const * weapon) const
 {
 	return(weapon != NULL && weapon->Weapon != NULL);
 }
 
 // FUNCTION: GAMEMD 0x0070E260
-bool TechnoClass::FUN_0070E260(void) const
+bool TechnoClass::Has_Turret_Weapon(void) const
 {
 	WeaponDataStruct const * weapon = GetTurretWeapon();
 	return(weapon != NULL && weapon->Weapon != NULL);
@@ -9175,7 +9175,7 @@ int TechnoClass::GetAirstrikeTintIntensity(int brightness) const
 }
 
 // FUNCTION: GAMEMD 0x0070E5A0
-void TechnoClass::FUN_0070E5A0(void)
+void TechnoClass::Update_Iron_Tint(void)
 {
 	if (IsIronCurtained()) {
 	switch (IronTintStage) {
@@ -9250,7 +9250,7 @@ void TechnoClass::FUN_0070E5A0(void)
 }
 
 // FUNCTION: GAMEMD 0x0070E920
-void TechnoClass::FUN_0070E920(void)
+void TechnoClass::Update_Airstrike_Tint(void)
 {
 	if (this != NULL && RTTI == RTTI_BUILDING && Airstrike != NULL && Airstrike->Target == ((RTTI == RTTI_BUILDING) ? this : NULL)) {
 	switch (AirstrikeTintStage) {
@@ -9562,7 +9562,7 @@ void TechnoClass::Set_Talker(TechnoClass * techno, TalkType bubble)
 }
 
 // FUNCTION: GAMEMD 0x0070F1D0
-void TechnoClass::FUN_0070F1D0(Point2D const &center, Rect const &rect)
+void TechnoClass::Draw_Behind_Marker(Point2D const &center, Rect const &rect)
 {
 	if (Visual_Character(false, NULL) == VISUAL_NORMAL && !BehindAnim) {
 		if (Rule->Behind) {
@@ -9674,7 +9674,7 @@ void TechnoClass::Guard(void)
 }
 
 // FUNCTION: GAMEMD 0x0070F890
-void TechnoClass::FUN_0070F890(int duration)
+void TechnoClass::Go_Berzerk(int duration)
 {
 	BerzerkDurationLeft = duration;
 	if (!Berzerk) {
@@ -9743,7 +9743,7 @@ Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 }
 
 // FUNCTION: GAMEMD 0x0070FB50
-bool TechnoClass::FUN_0070FB50(void) const
+bool TechnoClass::Is_Bunkerable(void) const
 {
 	if (!TClass->Bunkerable) {
 		return(false);
@@ -9805,7 +9805,7 @@ void TechnoClass::Deactivate(void)
 }
 
 // FUNCTION: GAMEMD 0x0070FD70
-void TechnoClass::FUN_0070FD70(BuildingClass * building)
+void TechnoClass::Start_Drain(BuildingClass * building)
 {
 	if (building != NULL && Get_Cell_Ptr()->Cell_Building() == building) {
 		building->DrainingMe = this;
@@ -9826,13 +9826,13 @@ void TechnoClass::FUN_0070FD70(BuildingClass * building)
 }
 
 // FUNCTION: GAMEMD 0x0070FE40
-void TechnoClass::FUN_0070FE40(TechnoClass * drainer)
+void TechnoClass::Set_Drainer(TechnoClass * drainer)
 {
 	DrainingMe = drainer;
 }
 
 // FUNCTION: GAMEMD 0x0070FE50
-void TechnoClass::FUN_0070FE50(void)
+void TechnoClass::Stop_Draining(void)
 {
 	Stop_Drain(this);
 }
@@ -9850,7 +9850,7 @@ bool BuildingClass::IsBeingDrained(void) const
 }
 
 // FUNCTION: GAMEMD 0x0070FED0
-bool TechnoClass::FUN_0070FED0(void) const
+bool TechnoClass::Is_Drainable(void) const
 {
 	return(Techno_Type_Class()->Drainable);
 }
@@ -10031,7 +10031,7 @@ void TechnoClass::SetTargetForPassengers(AbstractClass * target)
 }
 
 // FUNCTION: GAMEMD 0x00710590
-int TechnoClass::FUN_00710590(void)
+int TechnoClass::Shortest_Passenger_Range(void)
 {
 	int result = 0x7FFFFFFF;
 	TechnoClass * passenger = Cargo.Attached_Object();
@@ -10054,7 +10054,7 @@ bool TechnoClass::IsMindControlled(void) const
 }
 
 // FUNCTION: GAMEMD 0x00710600
-int TechnoClass::FUN_00710600(void) const
+int TechnoClass::Is_Mechanical_Unit(void) const
 {
 	if (Fetch_RTTI() == RTTI_UNIT && !Techno_Type_Class()->Organic) {
 		return(1);
@@ -10063,7 +10063,7 @@ int TechnoClass::FUN_00710600(void) const
 }
 
 // FUNCTION: GAMEMD 0x00710630
-int TechnoClass::FUN_00710630(void) const
+int TechnoClass::Is_Organic(void) const
 {
 	if (Fetch_RTTI() == RTTI_INFANTRY || (Fetch_RTTI() == RTTI_UNIT && Techno_Type_Class()->Organic)) {
 		return(1);

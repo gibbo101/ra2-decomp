@@ -841,7 +841,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 			if (techno->Fetch_RTTI() == RTTI_BUILDING) {
 				if (techno == Get_Cell_Ptr()->Cell_Building() && Transmit_Message(RADIO_IM_IN) == RADIO_ROGER) {
 					MissionAccumulateTime = 0;
-					sub_70DE00(0);
+					Set_Gattling_Value(0);
 					SetCurrentWeaponStage(0);
 					if (MindControlledBy != NULL && MindControlledBy->CaptureManager != NULL) {
 						MindControlledBy->CaptureManager->FreeUnit(this);
@@ -870,7 +870,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						ArchiveTarget = NULL;
 						IsOnBridge = false;
 						MissionAccumulateTime = 0;
-						sub_70DE00(0);
+						Set_Gattling_Value(0);
 						SetCurrentWeaponStage(0);
 						if (MindControlledBy != NULL && MindControlledBy->CaptureManager != NULL) {
 							MindControlledBy->CaptureManager->FreeUnit(this);
@@ -2705,7 +2705,7 @@ undeploy:
 		} else {
 			Do_Action((DoType)0x1b, true, false);
 			WeaponDataStruct const * weapon = GetDeployWeapon();
-			if (FUN_0070E240(weapon) && weapon->Weapon->AreaFire) {
+			if (Is_Weapon_Valid(weapon) && weapon->Weapon->AreaFire) {
 				if (Is_Type_Named("DESO")) {
 					delay = Class->DoControls[0x1b].Count + 1;
 				} else {

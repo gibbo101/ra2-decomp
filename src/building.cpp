@@ -486,7 +486,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			}
 			if (Class->Grinding) goto roger;
 			if (Class->Bunker) {
-				if (((TechnoClass *)from)->FUN_0070FB50()) {
+				if (((TechnoClass *)from)->Is_Bunkerable()) {
 					if (Transmit_Message(RADIO_ON_DEPOT, from) != RADIO_ROGER) {
 						return(RADIO_ROGER);
 					}
@@ -559,7 +559,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			}
 
 			if (Class->Bunker && ContainsLink((TechnoClass *)from)) {
-				if (!((TechnoClass *)from)->FUN_0070FB50()) {
+				if (!((TechnoClass *)from)->Is_Bunkerable()) {
 					return(RADIO_NEGATIVE);
 				}
 			}
@@ -1553,7 +1553,7 @@ void BuildingClass::AI(void)
 
 		if (!IsActive) return;
 
-		if (Techno_Type_Class()->IsGattling && FUN_0070DDF0() > 0) {
+		if (Techno_Type_Class()->IsGattling && Get_Gattling_Value() > 0) {
 			TurretAnimFrame++;
 		}
 
@@ -1564,9 +1564,9 @@ void BuildingClass::AI(void)
 		if (Get_Mission() != MISSION_ATTACK) {
 			if (Techno_Type_Class()->IsGattling) {
 				if (Frame - LastFireBulletFrame > Rule->GuardAreaTargetingDelay + 5) {
-					FUN_0070DE40(Class->RateDown);
-					int stage = FUN_0070DDF0();
-					int current = FUN_0070DDC0();
+					Lower_Gattling_Value(Class->RateDown);
+					int stage = Get_Gattling_Value();
+					int current = Get_Gattling_Stage();
 					if (current > 0) {
 						int threshold = Veterancy.Is_Elite() ? Class->EliteStage[current - 1] : Class->WeaponStage[current - 1];
 						if (stage < threshold) {
@@ -1575,7 +1575,7 @@ void BuildingClass::AI(void)
 					}
 				}
 			}
-			if (Techno_Type_Class()->IsGattling && FUN_0070DDF0() > 0) {
+			if (Techno_Type_Class()->IsGattling && Get_Gattling_Value() > 0) {
 				TurretAnimFrame++;
 			}
 		}
@@ -4616,7 +4616,7 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 	if (TarCom == NULL) {
 		Assign_Target(NULL);
 		SupportingPrisms = 0;
-		if (IsNotWarpingIn()) FUN_00705D60();
+		if (IsNotWarpingIn()) Next_Planning_Node();
 		if (Get_Mission() != MISSION_WAIT) {
 			QueueMission(MISSION_GUARD, false);
 			Commence();
@@ -4644,7 +4644,7 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 		case FIRE_AMMO:
 			Assign_Target(NULL);
 			SupportingPrisms = 0;
-			if (IsNotWarpingIn()) FUN_00705D60();
+			if (IsNotWarpingIn()) Next_Planning_Node();
 			if (Get_Mission() == MISSION_WAIT) return(1);
 			if (Class->IsGattling) {
 				GattlingRateDown(MissionAccumulateTime);
@@ -8410,7 +8410,7 @@ int BuildingClass::GetRadialIndicatorRange(void) const
 		range = Class->CloakRadiusInCells;
 	} else {
 		WeaponDataStruct const * weapon = TechnoClass::GetTurretWeapon();
-		if (FUN_0070E240(weapon) && weapon->Weapon->Range > 0) {
+		if (Is_Weapon_Valid(weapon) && weapon->Weapon->Range > 0) {
 			range = weapon->Weapon->Range / 256;
 		}
 	}

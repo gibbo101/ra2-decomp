@@ -334,12 +334,12 @@ void UnitClass::AI(void)
 	if (DrainTarget != NULL) {
 		if (::Frame % 16 == 2) {
 			if (Get_Cell_Ptr()->Cell_Building() != DrainTarget) {
-				FUN_0070FE50();
+				Stop_Draining();
 			}
 		}
 	}
 	if (DrainAnim != NULL && DrainTarget == NULL) {
-		FUN_0070FE50();
+		Stop_Draining();
 	}
 
 	if (TemporalTargetingMe != NULL) {
@@ -493,7 +493,7 @@ void UnitClass::Rotation_AI(void)
 
 		if (Class->IsTurretEquipped) {
 			WeaponDataStruct const * weapon = GetTurretWeapon();
-			if (FUN_0070E240(weapon) && !weapon->Weapon->OmniFire) {
+			if (Is_Weapon_Valid(weapon) && !weapon->Weapon->OmniFire) {
 				if (((YRWeaponDataStruct const *)weapon)->TurretLocked) {
 					SecondaryFacing.Set_Desired(PrimaryFacing.Current());
 				} else {
@@ -526,7 +526,7 @@ void UnitClass::Rotation_AI(void)
 				}
 				if (!(Class->IsSimpleDeployer && Deployed) && ready) {
 					WeaponDataStruct const * weapon = GetTurretWeapon();
-					bool locked = FUN_0070E240(weapon) && ((YRWeaponDataStruct const *)weapon)->TurretLocked;
+					bool locked = Is_Weapon_Valid(weapon) && ((YRWeaponDataStruct const *)weapon)->TurretLocked;
 					if (NavCom != NULL && !locked) {
 						if (!IsAttackedByLocomotor) {
 							SecondaryFacing.Set_Desired(GetTargetDirection(NavCom));
@@ -672,7 +672,7 @@ void UnitClass::Firing_AI(void)
 		}
 
 		if (Techno_Type_Class()->IsGattling) {
-			if (FUN_0070DDF0() > 0) {
+			if (Get_Gattling_Value() > 0) {
 				TurretAnimFrame++;
 			}
 		} else if (ok == FIRE_OK || ok == FIRE_REARM) {
@@ -684,7 +684,7 @@ void UnitClass::Firing_AI(void)
 	if (Techno_Type_Class()->IsGattling) {
 		GattlingRateDown(1);
 	}
-	if (Techno_Type_Class()->IsGattling && FUN_0070DDF0() > 0) {
+	if (Techno_Type_Class()->IsGattling && Get_Gattling_Value() > 0) {
 		TurretAnimFrame++;
 	}
 }
@@ -1670,7 +1670,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 				ArchiveTarget = NULL;
 				IsOnBridge = false;
 				MissionAccumulateTime = 0;
-				sub_70DE00(0);
+				Set_Gattling_Value(0);
 				SetCurrentWeaponStage(0);
 				if (MindControlledBy != NULL && MindControlledBy->CaptureManager != NULL) {
 					MindControlledBy->CaptureManager->FreeUnit(this);
@@ -1742,7 +1742,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 				ArchiveTarget = NULL;
 				IsOnBridge = false;
 				MissionAccumulateTime = 0;
-				sub_70DE00(0);
+				Set_Gattling_Value(0);
 				SetCurrentWeaponStage(0);
 				if (MindControlledBy != NULL && MindControlledBy->CaptureManager != NULL) {
 					MindControlledBy->CaptureManager->FreeUnit(this);
@@ -2056,7 +2056,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		tkey |= (turretframe & 0xff) << 16;
 	}
 
-	if (!drawclass->IsTurretEquipped && (!Has_Turret_Weapons() || !FUN_0070DCE0())) {
+	if (!drawclass->IsTurretEquipped && (!Has_Turret_Weapons() || !Has_Current_Turret())) {
 		voxl = &drawclass->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
 			main_matrix.Rotate_Y(-(BarrelPitch.Current().As_Radian32() - main_matrix.Get_Y_Rotation()));
@@ -2067,7 +2067,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		int charger = 0;
 		bool has_barrel;
 		if (Has_Turret_Weapons() && !Class->IsGattling) {
-			charger = FUN_0070DCF0();
+			charger = Get_Current_Turret_Number();
 			tkey |= charger << 24;
 			has_barrel = drawclass->ChargerBarrels[charger].VoxLib != NULL && drawclass->ChargerBarrels[charger].MotLib != NULL;
 		} else {
@@ -5370,7 +5370,7 @@ wchar_t const * UnitClass::Full_Name(void) const
 		}
 	}
 
-	if (Has_Turret_Weapons() && FUN_0070DC50()) {
+	if (Has_Turret_Weapons() && Has_Turret_Tooltips()) {
 		wchar_t const * tip = NULL;
 		FootClass * passenger = Cargo.Attached_Object();
 		if (passenger != NULL && passenger->Fetch_RTTI() == RTTI_INFANTRY) {
@@ -5378,7 +5378,7 @@ wchar_t const * UnitClass::Full_Name(void) const
 			if (((InfantryClass *)passenger)->Class->UseOwnName) {
 				own_name = true;
 			}
-			int kind = FUN_0070DCF0();
+			int kind = Get_Current_Turret_Number();
 			if (kind == 0) {
 				tip = StringTable::LoadString("Tip:Rocket", NULL, "D:\\ra2mdpost\\Unit.CPP", 0x2c90);
 			} else if (kind == 1 && !own_name) {
