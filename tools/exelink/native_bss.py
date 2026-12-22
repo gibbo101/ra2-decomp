@@ -219,9 +219,9 @@ def independent_bss(raw, obj, sections):
 GEOMETRY_SLOTS = (
     ("_RAD_90", 8), ("_RECT_NONE", 16), ("_CELL_NONE", 8), ("_CELL_LEPTON_DIAG", 8),
     ("_RAD_60", 8), ("_CELL_SLOPE_ANGLE", 8), ("_COORD_NONE", 16),
-    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_PIXELS_PER_LEPTON", 8),
+    ("_CELL_DIAG_SLOPE_ANGLE", 8), ("_RAD_45", 8), ("_MAP_LEPTON_TO_PIX", 8),
     ("_CELL_CENTER_COORD", 12), ("_BRIDGE_LEPTON_HEIGHT", 4),
-    ("_LEPTONS_PER_PIXEL", 8), ("_LEVEL_LEPTON_H", 4),
+    ("_MAP_PIX_TO_LEPTON", 8), ("_LEVEL_LEPTON_H", 4),
 )
 
 
@@ -1144,7 +1144,7 @@ def dialog_tables(entries):
                if any(entries[key][0] < va < entries[key][0] + width for key, width in widths.items())}
     rect = entries[DIALOG_STARTS][0] + shared
     angle = entries[DIALOG_COLORS][0] + shared
-    if aliases != {"_RECT_NONE": (rect, 16), "_RAD_45": (angle, 8), "_PIXELS_PER_LEPTON": (angle + 8, 8)}:
+    if aliases != {"_RECT_NONE": (rect, 16), "_RAD_45": (angle, 8), "_MAP_LEPTON_TO_PIX": (angle + 8, 8)}:
         raise ValueError("unexpected gdlgsupp startup aliases")
     return widths
 

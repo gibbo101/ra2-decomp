@@ -15,8 +15,8 @@ const int ISO_TILE_PIXEL_H = 30;
 const double ONE_RAD = M_PI / 180.0;
 
 const double CELL_LEPTON_DIAG = fastmath::sqrt(pow((double)CELL_LEPTON_H, 2) * 2);
-const double LEPTONS_PER_PIXEL = CELL_LEPTON_DIAG / ISO_TILE_SIZE;
-const double PIXELS_PER_LEPTON = 1.0 / LEPTONS_PER_PIXEL;
+const double MAP_PIX_TO_LEPTON = CELL_LEPTON_DIAG / ISO_TILE_SIZE;
+const double MAP_LEPTON_TO_PIX = 1.0 / MAP_PIX_TO_LEPTON;
 
 const double RAD_45 = ONE_RAD * 45;
 const double RAD_60 = ONE_RAD * 60;

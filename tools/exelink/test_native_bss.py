@@ -246,7 +246,7 @@ class NativeBSSTests(unittest.TestCase):
                 cursor += width
             by_owner["_warhead.obj"] = [(0x900400 + slots[n][0], w, n) for n, w in fields]
             # VC6 packs the two integers last, after the aligned doubles.
-            compiled = dict(slots, _BRIDGE_LEPTON_HEIGHT=(128,), _LEPTONS_PER_PIXEL=(120,),
+            compiled = dict(slots, _BRIDGE_LEPTON_HEIGHT=(128,), _MAP_PIX_TO_LEPTON=(120,),
                             _LEVEL_LEPTON_H=(132,))
             paths[3].write_bytes(self.group_fixture(compiled, 136))
             for starts in ([], [0x900484], [0x900488, 0x900488], [0x900490]):
@@ -1097,10 +1097,10 @@ class NativeBSSTests(unittest.TestCase):
             ("_COORD_NONE", 72, 120, 16),
             ("_CELL_DIAG_SLOPE_ANGLE", 24, 136, 8),
             ("_RAD_45", 0, 144, 8),
-            ("_PIXELS_PER_LEPTON", 56, 152, 8),
+            ("_MAP_LEPTON_TO_PIX", 56, 152, 8),
             ("_CELL_CENTER_COORD", 128, 160, 12),
             ("_BRIDGE_LEPTON_HEIGHT", 152, 172, 4),
-            ("_LEPTONS_PER_PIXEL", 64, 176, 8),
+            ("_MAP_PIX_TO_LEPTON", 64, 176, 8),
             ("_LEVEL_LEPTON_H", 188, 184, 4),
         ]
         rows = [(0x008A0868 + off, size, n) for n, _, off, size in fields]
@@ -1129,10 +1129,10 @@ class NativeBSSTests(unittest.TestCase):
         entries = {name: (0x2000 + 16 * i, width) for i, (name, width) in enumerate(GEOMETRY_SLOTS)}
         entries.update({DIALOG_STARTS: (0x1000, 96), DIALOG_TEAMS: (0x1100, 64),
                         DIALOG_COLORS: (0x1200, 96), "_RECT_NONE": (0x1060, 16),
-                        "_RAD_45": (0x1260, 8), "_PIXELS_PER_LEPTON": (0x1268, 8)})
+                        "_RAD_45": (0x1260, 8), "_MAP_LEPTON_TO_PIX": (0x1268, 8)})
         self.assertEqual(dialog_tables(entries), {DIALOG_STARTS: 108, DIALOG_TEAMS: 64, DIALOG_COLORS: 108})
         for name, value in [(DIALOG_STARTS, (0x1000, 108)), (DIALOG_TEAMS, (0x1100, 60)),
-                            ("_RECT_NONE", (0x1064, 16)), ("_PIXELS_PER_LEPTON", (0x1270, 8)),
+                            ("_RECT_NONE", (0x1064, 16)), ("_MAP_LEPTON_TO_PIX", (0x1270, 8)),
                             ("_CELL_NONE", (0x1104, 4)), ("_RAD_45", (0x1260, 4))]:
             with self.subTest(name=name), self.assertRaises(ValueError):
                 dialog_tables({**entries, name: value})
