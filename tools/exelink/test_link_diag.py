@@ -392,7 +392,7 @@ class LinkDiagTests(unittest.TestCase):
             lib.write_bytes(b"!<arch>\n" + header + body)
             self.assertEqual(link_diag.archive_symbols(lib), {"_a", "__imp__b@4"})
 
-    def test_retail_object_order_follows_the_module_table(self):
+    def test_retail_object_order_follows_functions_without_a_module_table(self):
         objdir = Path("/o")
         objects = [objdir / name for name in ("src/_astar.obj", "src/asmdata/fastmathtab.obj",
                                               "src/wpaudio/audattr.obj")]
@@ -422,12 +422,24 @@ class LinkDiagTests(unittest.TestCase):
             surface.write_bytes(writer.build())
             rows.extend([(".data", 0x2000, 1, "_flag", "global", surface.name),
                          (".data", 0x4000, 4, "_tile", "bss", surface.name)])
+            # The pooled strings in the two read-only inputs tie them to
+            # the writable block. Object names alone no longer place a run.
+            rows.extend([(".data", 0x1ffc, 4, "s", "string", source.name),
+                         (".data", 0x2004, 4, "t", "string", theater.name)])
+            anchors = []
+            for sec, start, end, kind in ((".rdata", 0x1000, 0x1008, "global"),
+                                          (".data", 0x1ffc, 0x2008, "global"),
+                                          (".data", 0x4000, 0x4004, "bss")):
+                anchors.extend([(sec, start - 4, 4, "left", kind, left.name),
+                                (sec, end, 4, "right", kind, right.name)])
             original = [left, right, theater, source, surface]
             expected = [left, source, surface, theater, right]
 
             def order(objects, symbols=rows, code=(left, right), read=None):
-                return link_diag.insert_data_objects(root, objects, code, {"symbols": symbols}, read)
+                return link_diag.insert_data_objects(objects, code, {"symbols": symbols + anchors}, read)
 
+            self.assertEqual(link_diag.insert_data_objects(original, {left, right},
+                                                          {"symbols": rows}), original)
             self.assertEqual(order(original), expected)
             self.assertEqual(order(expected), expected)
             for objects in ([right, left, surface, source, theater], original[1:], original[:-1],
@@ -435,13 +447,89 @@ class LinkDiagTests(unittest.TestCase):
                 self.assertEqual(order(objects), objects)
             self.assertEqual(order(original, code=(left, right, source)), original)
             self.assertEqual(order(original, read=lambda address, size: bytes(size)), original)
-            for i in range(len(rows)):
-                self.assertEqual(order(original, rows[:i] + rows[i+1:]), original)
+            for i, row in enumerate(rows):
+                if row[4] != "string":
+                    self.assertEqual(order(original, rows[:i] + rows[i+1:]), original)
             for extra in (rows[0], (".data", 0x4000, 4, "_other", "bss", "other.obj")):
                 self.assertEqual(order(original, rows + [extra]), original)
             writer.sections.append((".text", 0x60300020, b"\xc3", ["_code"], False))
             surface.write_bytes(writer.build())
             self.assertEqual(order(original), original)
+
+    def test_joined_storage_follows_references_and_rejects_opposite_orders(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, right, a, z = [root / (n + ".obj") for n in ("left", "right", "a", "z")]
+            for path in (a, z):
+                writer = ObjectWriter()
+                writer.sections.extend([(".data", 0xC0300040, b"abcd", ["_d"], False),
+                                        (".rdata", 0x40300040, b"efgh", ["_r"], False)])
+                path.write_bytes(writer.build())
+            original = [left, right, a, z]
+
+            def order(other):
+                rows = []
+                for sec, base, sym, pair in ((".data", 100, "_d", (z, a)), (".rdata", 200, "_r", other)):
+                    rows.extend((sec, base + i * 4, 4, sym, "global", path.name)
+                                for i, path in enumerate([left, *pair, right]))
+                return link_diag.insert_data_objects(original, {left, right}, {"symbols": rows[::-1]})
+
+            self.assertEqual(order((z, a)), [left, z, a, right])
+            self.assertEqual(order((a, z)), original)
+
+    def test_empty_masm_contribution_can_still_align_the_following_data(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            left, empty, right, data = [root / (n + ".obj") for n in ("a", "b", "c", "tag")]
+            writer = ObjectWriter()
+            writer.sections.append((".data", 0xC0300040, b"abcd", ["tag"], False))
+            data.write_bytes(writer.build())
+            original = [left, empty, right, data]
+
+            def order(flags, body=b""):
+                writer = ObjectWriter()
+                writer.sections.append((".data", flags, body, [], False))
+                empty.write_bytes(writer.build())
+                rows = [(".data", 0x100, 4, "pool", "string", left.name),
+                        (".data", 0x104, 4, "tag", "global", data.name),
+                        (".data", 0x110, 4, "next", "global", right.name)]
+                return link_diag.insert_data_objects(original, {left, empty, right}, {"symbols": rows})
+
+            self.assertEqual(order(0xC0300040), [left, empty, data, right])
+            self.assertEqual(order(0xC0500040), [left, data, empty, right])
+            self.assertEqual(order(0xC0300040, b"abcd"), original)
+
+    def test_ambiguous_basename_needs_a_single_section_contributor(self):
+        from coffgen import ObjectWriter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "other").mkdir()
+            left, right, data = [root / (n + ".obj") for n in ("a", "b", "data")]
+            other = root / "other" / left.name
+            writer = ObjectWriter()
+            writer.sections.append((".data", 0xC0300040, b"abcd", ["value"], False))
+            data.write_bytes(writer.build())
+            left.write_bytes(writer.build())
+            original = [other, left, right, data]
+            rows = [(".data", 0x100, 4, "prev", "global", left.name),
+                    (".data", 0x104, 4, "value", "global", data.name),
+                    (".data", 0x108, 4, "next", "global", right.name)]
+
+            def order():
+                return link_diag.insert_data_objects(original, {other, left, right}, {"symbols": rows})
+
+            self.assertEqual(order(), original)
+            other.write_bytes(writer.build())
+            self.assertEqual(order(), original)
+            writer.sections.clear()
+            writer.sections.append((".text", 0x60300020, b"\xc3", [], False))
+            other.write_bytes(writer.build())
+            self.assertEqual(order(), [other, left, data, right])
 
     def test_link_list_checks_interior_offsets_and_full_extent(self):
         from implib import _coff, _Names, _sym
@@ -460,7 +548,7 @@ class LinkDiagTests(unittest.TestCase):
                         (".data", 0x100, 8, "first", "global", data.name),
                         (".data", 0x100 + offset, size, "second", "global", data.name),
                         (".data", 0x114, 4, "next", "global", right.name)]
-                return link_diag.insert_data_objects(root, original, {left, right}, {"symbols": rows})
+                return link_diag.insert_data_objects(original, {left, right}, {"symbols": rows})
 
             self.assertEqual(order(8, 8), [left, data, right])
             for offset, size in [(4, 12), (12, 4), (8, 4), (8, 0)]:
@@ -484,7 +572,7 @@ class LinkDiagTests(unittest.TestCase):
                 rows = storage + [(".data", 200, 4, "_prev", "bss", before.name),
                                   (".data", 204, 4, "_b", "bss", data.name),
                                   (".data", 208, 4, "_next", "bss", after.name)]
-                return link_diag.insert_data_objects(root, objects, {left, mid, right},
+                return link_diag.insert_data_objects(objects, {left, mid, right},
                                                      {"symbols": rows + list(extra)})
 
             original = [left, mid, right, data]

@@ -152,11 +152,10 @@ class FullLayoutTests(unittest.TestCase):
         self.assertEqual(longest_increasing([3, 1, 2, 5, 4, 6]), [1, 2, 4, 5])
         self.assertEqual(longest_increasing([]), [])
 
-    def test_retail_order_uses_each_sources_main_module(self):
+    def test_retail_order_ignores_a_stray_inline_and_an_embedded_reconstruction(self):
         from order_probe import retail_order
-        modules = [(0x1000, 0x1fff), (0x2000, 0x2fff), (0x3000, 0x3fff)]
         rows = [dict(address=a, source=s) for a, s in [
             (0x1010, "late.cpp"), (0x3000, "late.cpp"), (0x3100, "late.cpp"),
             (0x2000, "mid.cpp"), (0x3080, "asm.asm"), (0x1000, "first.cpp")]]
-        order = retail_order(["asm.asm", "data.asm", "first.cpp", "late.cpp", "mid.cpp"], rows, modules)
+        order = retail_order(["asm.asm", "data.asm", "first.cpp", "late.cpp", "mid.cpp"], rows[::-1])
         self.assertEqual(order, ["first.cpp", "mid.cpp", "late.cpp", "asm.asm", "data.asm"])

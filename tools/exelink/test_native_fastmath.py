@@ -101,9 +101,18 @@ class NativeFastMathTests(unittest.TestCase):
         self.assertEqual(list(read_symbols(result)), [(i, ".data" if n == ".bss" else n, v, sec, cl, aux)
                                                        for i, n, v, sec, cl, aux in read_symbols(raw)])
 
-    def test_zero_array_moves_from_the_bss_run_to_the_end_of_the_tables(self):
+    def test_zero_array_is_placed_by_the_storage_run_before_staging(self):
+        from link_diag import insert_data_objects
+
         prefix, table, tail, codec = self.paths
-        first, aligned, last, following = self.stage([prefix, table, codec, tail])
+        left = prefix.with_name("previous.obj")
+        original = [left, codec, table, tail, prefix]
+        rows = [*self.rows, [".data", self.rows[0][1] - 4, 4, "_prev", "global", left.name]]
+        ordered = insert_data_objects(original, {left, codec}, {"symbols": rows}, self.fill)
+        self.assertEqual(ordered, [left, *self.paths])
+        self.assertEqual(self.stage([prefix, table, codec, tail]), [prefix, table, codec, tail])
+        self.assertEqual(list(self.out.iterdir()), [])
+        first, aligned, last, following = self.stage(ordered[1:])
         self.assertEqual((first, following), (prefix, codec))
         self.assertEqual((aligned.name, last.name), (table.name, tail.name))
         self.assertEqual(CoffObject(last.read_bytes()).sections[0].data, self.suffix)
