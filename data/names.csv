@@ -7365,6 +7365,11 @@ address,name,symbol,evidence
 0x00B778F4,g_WOLRegistrationPassword,?g_WOLRegistrationPassword@@3VWstring@@A,Inferred name. WOL_New_Nick_Dialog_Proc reads control 0x72C. The caller compares the password against the confirmation and passes it to RequestNewNick.
 0x00B77D70,g_MatchStateTimeout,?g_MatchStateTimeout@@3HA,Inferred name. Set_Match_State records the timeout alongside g_MatchStateTimestamp. The wait loop compares elapsed seconds against it unless it is -1.
 0x00B77E18,g_CommandLineRouterMode,?g_CommandLineRouterMode@@3HA,Inferred name. Parse_Command_Line sets 1 for -DLINK1 and 2 for -NETGEAR. FirewallHelperClass::Detect checks for 2 before setting the Netgear behavior bit.
+0x00B77E14,g_MatchFailureReason,?g_MatchFailureReason@@3HA,Inferred name. Set_Match_State stores its third argument here. The wait loop selects NoMatchingAgentFound for 1 and MatchTimeout for 2.
+0x00B77E30,g_LastPagerName,?g_LastPagerName@@3PADA,Inferred name. OnPaged copies the sender's name here. Reply_To_Last_Pager uses it as the recipient and Message_Input shows it in the reply prefix.
+0x00B77E68,g_RememberAccount,?g_RememberAccount@@3_NA,Inferred name. Wonline_Account_Dialog_Proc reads GUI:RememberAccount (1837) with BM_GETCHECK. The connection path tests this flag before StoreLogin.
+0x00B77E8C,g_FindPageLastControl,?g_FindPageLastControl@@3HA,Inferred name. WOL_Find_Page_Dialog_Proc records the last control ID. Editing the message after the name control (0x5C1) triggers RequestFind.
+0x00B77EA0,g_UpdatingLoginFields,?g_UpdatingLoginFields@@3_NA,Inferred name. Wonline_Account_Dialog_Proc sets this guard while filling the login fields and ignores nickname and password change notifications while it is set.
 0x006AF6C0,SlaveManagerClass::Update_Slaves,?Update_Slaves@SlaveManagerClass@@QAEXXZ,"Inferred name. Steps each slave's state: scan for ore, walk to it, harvest, return, reload, respawn. AI calls it every 10 frames."
 0x006AFD60,SlaveManagerClass::Update_Owner,?Update_Owner@SlaveManagerClass@@QAEXXZ,"Inferred name. Steps the miner's own state: find ore, drive there, deploy, send slaves out, pack up for nearer ore. AI calls it after Update_Slaves."
 0x006B0260,SlaveManagerClass::Is_Tiberium_Nearby,?Is_Tiberium_Nearby@SlaveManagerClass@@QAE_NXZ,Inferred name. Returns whether the owner's ScanForTiberium finds a cell within Rule->SlaveMinerShortScan.

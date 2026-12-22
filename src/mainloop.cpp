@@ -737,7 +737,7 @@ extern unsigned DAT_008373A0;
 extern BeaconManagerClass BeaconManager;
 extern wchar_t IMEResultString[];
 int DAT_00ABCE18 = 0;
-extern char DAT_00B77E30[];
+extern char g_LastPagerName[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 int __fastcall Parse_Page_Command(wchar_t * text);
@@ -938,8 +938,8 @@ void Message_Input(KeyNumType &input)
 							while (*p != 0 && wcsncmp(p, L" ", 1) == 0) {
 								p++;
 							}
-							swprintf(prefix, L"%s > %s", Session.Players[0]->Name, Narrow_To_Wide(DAT_00B77E30));
-							if (wcslen(Narrow_To_Wide(DAT_00B77E30)) == 0) {
+							swprintf(prefix, L"%s > %s", Session.Players[0]->Name, Narrow_To_Wide(g_LastPagerName));
+							if (wcslen(Narrow_To_Wide(g_LastPagerName)) == 0) {
 								Session.Messages.Add_Message(0, Session.PrefColor,
 									StringTable::LoadString("TXT_NAME_NOT_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2136),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
