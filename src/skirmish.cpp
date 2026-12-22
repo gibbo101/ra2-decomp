@@ -205,7 +205,7 @@ int __fastcall Team_Combo_Data(HWND dialog, int id, int index);
 void __fastcall Set_Start_Entry_Count(int count);
 void __fastcall Fill_Start_Combos(HWND dialog);
 void __fastcall Fill_Team_Combos(HWND dialog);
-void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
+void __fastcall Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 bool FUN_00608070(HWND dialog);
 
@@ -444,7 +444,7 @@ allied:
 				FUN_006ADDF0(window, old_scen, Session.Options.ScenarioIndex);
 				ShowWindow(window, SW_SHOW);
 				if (Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
-					FUN_005E2EF0(window, MultiplayerGameMode::Get(Session.Options.MPModeIndex));
+					Set_Game_Mode_Item_Text(window, MultiplayerGameMode::Get(Session.Options.MPModeIndex));
 					Set_Skirmish_Dialog_Text(window);
 					FUN_006ACD60(NULL);
 					if (Session.Scenarios[Session.Options.ScenarioIndex]->Is_Random_Map()) {
@@ -775,7 +775,7 @@ void __fastcall Select_Player_Color(HWND dialog, int side);
 void __fastcall Select_Player_Start(HWND dialog, int slot);
 void __fastcall Select_Player_Team(HWND dialog, int slot);
 void __fastcall Set_Start_Entry_Count(int count);
-void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
+void __fastcall Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void FUN_0058BB30(void);
 
@@ -905,7 +905,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	Session.MPGameMode = mode;
 	mode->vt_entry_20();
 	FUN_006ACD60(window);
-	FUN_005E2EF0(window, mode);
+	Set_Game_Mode_Item_Text(window, mode);
 	Set_Skirmish_Dialog_Text(window);
 	Clear_Vector(&Session.Players);
 

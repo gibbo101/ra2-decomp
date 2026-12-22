@@ -1693,7 +1693,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 
 #include "beacon.h"
 bool __fastcall Prep_For_Side(int side);
-void __fastcall FUN_005EE9D0(bool official);
+void __fastcall Assign_Starting_Points(bool official);
 void Clear_Radar_Events(void);
 extern BeaconManagerClass BeaconManager;
 extern CCINIClass UIMDINI;
@@ -1854,7 +1854,7 @@ again:
 
 		Session.MPGameMode->StartingPositionsToHouseBaseCells(official);
 		if (Session.WOLWelcomeChoice == 2) {
-			FUN_005EE9D0(official);
+			Assign_Starting_Points(official);
 		} else {
 			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
 		}

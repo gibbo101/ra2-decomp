@@ -268,13 +268,13 @@ void __fastcall Fill_Observer_Combo(HWND dialog, int id)
 }
 
 extern NodeNameType * LobbyObserverEntry;
-NodeNameType * __fastcall FUN_005E9B20(HWND dialog, int slot, int arg);
+NodeNameType * __fastcall Combo_Selected_Data(HWND dialog, int slot, int arg);
 
 // FUNCTION: GAMEMD 0x004E3B90
 void __fastcall Fill_Side_Combos(HWND dialog)
 {
 	for (int i = 0; i < 8; i++) {
-		NodeNameType * owner = FUN_005E9B20(dialog, i, -1);
+		NodeNameType * owner = Combo_Selected_Data(dialog, i, -1);
 		bool mine = false;
 		if (LobbyObserverEntry && owner == LobbyObserverEntry) {
 			mine = true;

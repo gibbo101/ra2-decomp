@@ -7985,3 +7985,83 @@ address,name,symbol,evidence
 0x00844B18,GreenPingPCX,?GreenPingPCX@@3PADA,"Inferred name. Points to pingg.pcx, which Ping_Image returns for 0."
 0x00844B1C,YellowPingPCX,?YellowPingPCX@@3PADA,"Inferred name. Points to pingy.pcx, which Ping_Image returns for 1."
 0x00844B20,RedPingPCX,?RedPingPCX@@3PADA,"Inferred name. Points to pingr.pcx, which Ping_Image returns for 2."
+0x005E9720,Is_Start_Taken,?Is_Start_Taken@@YI_NH@Z,"Inferred name. True when a player or computer slot has the start position, as Is_Color_Taken tests the color."
+0x005E9CE0,Set_Slot_Start,?Set_Slot_Start@@YIXPAUHWND__@@H@Z,"Inferred name. A start combo changed: stores the start position in its slot, as Set_Slot_Color does the color."
+0x005E2AC0,Add_Chat_Dot,?Add_Chat_Dot@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C3040. Appends a dot to the last line of the lobby's message list.
+0x005E2EF0,Set_Game_Mode_Item_Text,?Set_Game_Mode_Item_Text@@YIXPAUHWND__@@PAVMultiplayerGameMode@@@Z,Inferred name. Writes the game mode's name into control 0x6ec. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin 0x005C3450 Set_Item_Text.
+0x005E2F20,Set_Scenario_Item_Text,?Set_Scenario_Item_Text@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C3480. Writes the scenario's name into control 0x5a8.
+0x005E35A0,Send_Start_Reminder,?Send_Start_Reminder@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C3AE0. Sends every other player packet 0x28, which Handle_Start_Reminder answers."
+0x005E3630,Broadcast_Start_Reminder,?Broadcast_Start_Reminder@@YIXXZ,Inferred name. Calls Send_Start_Reminder in a network game and Wol_Send_Start_Reminder in an Internet game.
+0x005E36E0,Handle_Start_Reminder,?Handle_Start_Reminder@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C3C20. A guest is told that the host tried to start.
+0x005E3AB0,Cancel_Local_Accept,?Cancel_Local_Accept@@YIXXZ,"Inferred name. Takes back the local player's acceptance, tells the others with option A0 and enables the accept button when the player has the map."
+0x005E6470,Get_Lobby_Slot_Limit_Plus_One,?Get_Lobby_Slot_Limit_Plus_One@@YIHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C6550. The slot limit with room for one observer.
+0x005E7160,Accept_Map_Selection,?Accept_Map_Selection@@YI_NPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C71F0. Applies the map and game mode picked in the scenario dialog.
+0x005E8740,Is_Host_Player,?Is_Host_Player@@YI_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C8680. True when the player's name is the game's name.
+0x005E8A20,Free_Slot_Nodes,?Free_Slot_Nodes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Deletes the entries Init_Lobby_Entries made and clears the player list.
+0x005E8BF0,Find_Node,?Find_Node@@YIPAUNodeNameType@@PBG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Finds a fixed lobby entry or a player by name.
+0x005E8D40,Find_First_Player_Slot,?Find_First_Player_Slot@@YIHXZ,"meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x005C8C70. The slot of Session.Players[0], or -1."
+0x005E8D90,Set_Slot,?Set_Slot@@YIXHPAUNodeNameType@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts an entry in a slot.
+0x005E8DC0,Get_Slot_Names,?Get_Slot_Names@@YIXPAG@Z,Inferred name. Writes the comma-separated list that Set_Slot_Names reads. RobinDigitalPro/ra2-1001-decomp names the base Red Alert 2 twin Build_Player_Text.
+0x005E93F0,Is_Real_Player,?Is_Real_Player@@YI_NPAUNodeNameType@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C9320. True for a human player's entry.
+0x005E9470,Is_Seated_Entry,?Is_Seated_Entry@@YI_NPAUNodeNameType@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C93A0. True for a human or computer player's entry.
+0x005E96A0,Is_Color_Taken,?Is_Color_Taken@@YI_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when a player or computer slot has the color.
+0x005E97A0,Get_Entry_Kind,?Get_Entry_Kind@@YIHPAUNodeNameType@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C9650. The number of a fixed lobby entry, 2 for open to 7 for the observer."
+0x005E9800,Get_Kind_Entry,?Get_Kind_Entry@@YIPAUNodeNameType@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C96B0. The inverse of Get_Entry_Kind.
+0x005E9850,Clear_Accept_States,?Clear_Accept_States@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Enables the start button and clears every guest's acceptance.
+0x005E9B20,Combo_Selected_Data,?Combo_Selected_Data@@YIPAUNodeNameType@@PAUHWND__@@HH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C99D0. The entry a combo item stands for, the current one for -1."
+0x005E9C00,Set_Slot_Color,?Set_Slot_Color@@YIXPAUHWND__@@H@Z,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x005C9AB0. A color combo changed: stores the color in its slot.
+0x005E9DB0,Set_Slot_Team,?Set_Slot_Team@@YIXPAUHWND__@@H@Z,"Inferred name. A team combo changed: stores the team in its slot, as Set_Slot_Color does the color."
+0x005E9E00,Set_Slot_Teams,?Set_Slot_Teams@@YIXPAUHWND__@@@Z,Inferred name. Stores the team of every team combo in its slot.
+0x005E9E70,Update_Slot_Controls,?Update_Slot_Controls@@YIXPAUHWND__@@H_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C9B90. Enables or disables a slot's combos and shows the observer's fixed choices.
+0x005EA0D0,Unlock_Slots,?Unlock_Slots@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C9CF0. Enables every slot's control and the combos of one slot.
+0x005EA2A0,Refresh_Slot_Images,?Refresh_Slot_Images@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005C9EC0. Shows the host or accepted picture beside each slot.
+0x005EA3E0,Refresh_Slot_Settings,?Refresh_Slot_Settings@@YIXPAUHWND__@@_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CA000. Refreshes the slot controls whose lists changed, or all of them."
+0x005EA8E0,Is_Slot_Ready,?Is_Slot_Ready@@YIHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CA3B0. 1 for a computer player or a player who accepted.
+0x005EA920,Slot_Country,?Slot_Country@@YIHH@Z,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x005CA3F0. The country chosen for a slot.
+0x005EAA10,Slot_Start,?Slot_Start@@YIHH@Z,"Inferred name. The start position chosen for a slot, as Slot_Color returns the color."
+0x005EAA70,Slot_Team,?Slot_Team@@YIHH@Z,"Inferred name. The team chosen for a slot, as Slot_Color returns the color."
+0x005EAB30,Get_Slot_Colors,?Get_Slot_Colors@@YIXPAD@Z,Inferred name. Writes every slot's color into a comma-separated list.
+0x005EAC00,Get_Slot_Starts,?Get_Slot_Starts@@YIXPAD@Z,Inferred name. Writes every slot's start position into a comma-separated list.
+0x005EACD0,Get_Slot_Teams,?Get_Slot_Teams@@YIXPAD@Z,Inferred name. Writes every slot's team into a comma-separated list.
+0x005EADA0,Refresh_Slot_Starts,?Refresh_Slot_Starts@@YIXPAUHWND__@@@Z,"Inferred name. Selects every slot's start position in its combo, as Refresh_Slot_Colors does the color."
+0x005EAE40,Refresh_Slot_Teams,?Refresh_Slot_Teams@@YIXPAUHWND__@@@Z,"Inferred name. Selects every slot's team in its combo, as Refresh_Slot_Colors does the color."
+0x005EAEE0,Refresh_Slot_Colors,?Refresh_Slot_Colors@@YIXPAUHWND__@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CA540. Selects every slot's color in its combo, the first player's first."
+0x005EB7B0,Show_Slot_Controls,?Show_Slot_Controls@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CAE00. Shows the controls of a range of slots.
+0x005EBA00,Show_Observer_Slot_Controls,?Show_Observer_Slot_Controls@@YIXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CAFD0. Shows the controls of the observer's slot.
+0x005EBC00,Hide_Slot_Controls,?Hide_Slot_Controls@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CB170. Hides the controls of the slots from the given one on.
+0x005EBDD0,Change_Slot_Count,?Change_Slot_Count@@YIXPAUHWND__@@HHPAVMultiplayerGameMode@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CB300. Shows or hides slots when the number of them changes.
+0x005EBEC0,Open_Slots,?Open_Slots@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Opens and shows a range of slots.
+0x005EC290,Close_Slots,?Close_Slots@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Empties and hides the slots from the given one on.
+0x005EC9F0,Set_Slot_Node,?Set_Slot_Node@@YIXPAUHWND__@@HPAUNodeNameType@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts an entry in the slot of a control and tells the other players.
+0x005ED270,Select_Slot_Type,?Select_Slot_Type@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Selects a kind of entry in a slot's combo.
+0x005ED5A0,Load_Lobby_Options,?Load_Lobby_Options@@YIXPAUHWND__@@PAUSessionOptionsClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CCA30. Applies the saved game mode, map and slot settings that Save_Lobby_Options keeps."
+0x005EDDE0,Enable_Player_Combos,?Enable_Player_Combos@@YIXPAUHWND__@@_N@Z,meastes/redalert2-decomp's name for the base Red Alert 2 twin 0x005CD030. Enables or disables the first player's own combos.
+0x005EDEF0,Slot_Tag,?Slot_Tag@@YI?AVWstring@@PAUNodeNameType@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x005CD0E0. The network name of a fixed lobby entry, such as @Open@."
+0x005EDFC0,Slot_Tag_Node,?Slot_Tag_Node@@YIPAUNodeNameType@@PAVWideWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The inverse of Slot_Tag.
+0x005EE100,Is_Slot_Tag,?Is_Slot_Tag@@YI_NABVWstring@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when a name is one of the fixed entries' tags.
+0x005EE3A0,Update_Team_Controls,?Update_Team_Controls@@YIXXZ,Inferred name. Enables or disables the team combos by whether the game mode allows alliances.
+0x005EE510,Reset_Slot_Teams,?Reset_Slot_Teams@@YIXH@Z,"Inferred name. Gives one slot, or all of them, the game mode's default team."
+0x005EE6A0,Set_Slot_Starts,?Set_Slot_Starts@@YIXPAUHWND__@@@Z,Inferred name. Stores the start position of every start combo in its slot.
+0x005EE6F0,Pick_Starting_Point,?Pick_Starting_Point@@YIPAVCell@@PAV1@HPAV?$DynamicVectorClass@VCell@@@@PAE_N@Z,"Inferred name. Picks a free start position for a house, by its distance from those already taken."
+0x005EE9D0,Assign_Starting_Points,?Assign_Starting_Points@@YIX_N@Z,Inferred name. Gives every house its start position. Its debug text is 'Assigning Starting Points for house'.
+0x008316A4,LobbyObserverSlot,?LobbyObserverSlot@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The observer's slot, or -1."
+0x008316FC,LastGameModeRow,?LastGameModeRow@@3HA,Inferred name. The row of the game mode list the scenario dialog handled last.
+0x00831700,LobbySlotCount,?LobbySlotCount@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The number of slots the scenario gave the lobby last.
+0x00831704,OpenSlotTag,?OpenSlotTag@@3PBDB,"Inferred name. Points to @Open@, which Slot_Tag returns for the lobby entry."
+0x00831708,ClosedSlotTag,?ClosedSlotTag@@3PBDB,"Inferred name. Points to @Closed@, which Slot_Tag returns for the lobby entry."
+0x0083170C,WaitingSlotTag,?WaitingSlotTag@@3PBDB,"Inferred name. Points to @Waiting@, which Slot_Tag returns for the lobby entry."
+0x00831710,EasyAISlotTag,?EasyAISlotTag@@3PBDB,"Inferred name. Points to @EasyAI@, which Slot_Tag returns for the lobby entry."
+0x00831714,MediumAISlotTag,?MediumAISlotTag@@3PBDB,"Inferred name. Points to @MediumAI@, which Slot_Tag returns for the lobby entry."
+0x00831718,HardAISlotTag,?HardAISlotTag@@3PBDB,"Inferred name. Points to @HardAI@, which Slot_Tag returns for the lobby entry."
+0x0083171C,ObserverSlotTag,?ObserverSlotTag@@3PBDB,"Inferred name. Points to @OpenObserver@, which Slot_Tag returns for the lobby entry."
+0x00AC117C,OpenText,?OpenText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:Open text of the lobby entry.
+0x00AC1180,ClosedText,?ClosedText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:Closed text of the lobby entry.
+0x00AC1184,EasyAIText,?EasyAIText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:AIEasy text of the lobby entry.
+0x00AC1188,MediumAIText,?MediumAIText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:AINormal text of the lobby entry.
+0x00AC118C,HardAIText,?HardAIText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:AIHard text of the lobby entry.
+0x00AC1190,WaitingText,?WaitingText@@3PBGB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the GUI:Waiting text of the lobby entry.
+0x00AC1194,ObserverText,?ObserverText@@3PBGB,"Inferred name. Holds the GUI:OpenObserver text of the lobby entry, beside OpenText."
+0x00AC11C2,LocalPlayerHasMap,?LocalPlayerHasMap@@3_NA,"Inferred name. Cleared when the guest lacks the host's map (GUI:JoinerNoMap), which keeps the accept button disabled."
+0x00AC11C8,MapListBusy,?MapListBusy@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set while the scenario dialog refills its lists.
+0x00AC11C9,ModeWarningShown,?ModeWarningShown@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set once the scenario dialog has said why a game mode cannot be picked.
+0x00AC11CC,LobbyExtraSlot,?LobbyExtraSlot@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. 1 when the observer takes a slot of its own beyond the scenario's.

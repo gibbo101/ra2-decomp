@@ -61,11 +61,11 @@
 // SYNTHETIC: GAMEMD 0x005C12E0 SYMBOL
 // _$E49
 
-extern int DAT_008316A4;
+extern int LobbyObserverSlot;
 void __fastcall Fill_Side_Combos(HWND dialog);
 void Update_Network_Dialog_Preview(HWND dialog);
 void PumpGameopts(bool force, bool now);
-void __fastcall FUN_005E2EF0(HWND dialog, MultiplayerGameMode * mode);
+void __fastcall Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
 extern bool AdvanceToNextMission;
@@ -84,7 +84,7 @@ void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 
 char * __fastcall FUN_007350C0(wchar_t const * text);
 int UsedPlayerColors[8];
-void __fastcall FUN_005EBC00(HWND dialog, int count);
+void __fastcall Hide_Slot_Controls(HWND dialog, int count);
 int __fastcall Player_Side_Combo_ID(int index);
 void __fastcall Select_Side_Combo(HWND dialog, int slot, int value);
 bool __fastcall Is_Host(void);
@@ -269,7 +269,7 @@ int __fastcall FUN_005C1980(MPCooperative * coop)
 // FUNCTION: GAMEMD 0x005C1A10
 void MPCooperative::vt_entry_20(void)
 {
-	DAT_008316A4 = -1;
+	LobbyObserverSlot = -1;
 	DebugString("Sending observer slot of 8");
 	SendPublicGameopts("O8");
 	if (WS_Find_Dialog(0xc2) != NULL || WS_Find_Dialog(0xbc) != NULL) {
@@ -538,7 +538,7 @@ void MPCooperative::FUN_005C21D0(HWND dialog, bool show)
 {
 	bool ok = true;
 	if (show) {
-		FUN_005EBC00(dialog, 2);
+		Hide_Slot_Controls(dialog, 2);
 	}
 	if (Current) {
 		int campaign;
@@ -685,7 +685,7 @@ void MPCooperative::FUN_005C2500(HWND dialog)
 			Session.Slots[i]->Set_Country(value);
 		}
 	}
-	FUN_005EBC00(dialog, count);
+	Hide_Slot_Controls(dialog, count);
 	HWND options = GameoptWindow();
 	if (options) {
 		FUN_005C21D0(options, true);
@@ -1380,7 +1380,7 @@ void MPCooperative::vt_entry_90(void)
 		}
 		HWND options = GameoptWindow();
 		if (options) {
-			FUN_005E2EF0(options, this);
+			Set_Game_Mode_Item_Text(options, this);
 			Set_Skirmish_Dialog_Text(options);
 			Update_Network_Dialog_Preview(options);
 		}

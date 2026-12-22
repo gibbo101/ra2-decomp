@@ -196,7 +196,7 @@ void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 }
 
 bool __fastcall FUN_0077D970(void);
-extern int DAT_008316A4;
+extern int LobbyObserverSlot;
 
 // FUNCTION: GAMEMD 0x005D6130
 void __fastcall Fill_Game_Mode_List(HWND list, int id)
@@ -209,7 +209,7 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 			continue;
 		if (!mode->wolClanTourney && Session.Type == GAME_INTERNET && FUN_0077D970())
 			continue;
-		if (DAT_008316A4 == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->vt_entry_BC())
+		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->vt_entry_BC())
 			continue;
 		if (!listed || mode->vt_entry_40()) {
 			int item = SendMessage(list, 0x4CD, 0, (LPARAM)Game_Mode_Name(*mode).text());
