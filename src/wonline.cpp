@@ -11826,10 +11826,10 @@ struct tConnInfoStruct {
 	unsigned short RemotePort;
 };
 
-BOOL (__stdcall * SnmpExtensionInitPtr)(DWORD uptime, HANDLE * trap_event, AsnObjectIdentifier * first_region);
-BOOL (__stdcall * SnmpExtensionQueryPtr)(BYTE pdu_type, SnmpVarBindList * bind_list, AsnInteger32 * error_status, AsnInteger32 * error_index);
-LPVOID (__stdcall * SnmpUtilMemAllocPtr)(DWORD bytes);
-VOID (__stdcall * SnmpUtilMemFreePtr)(LPVOID mem);
+BOOL (__stdcall * SnmpExtensionInitProc)(DWORD uptime, HANDLE * trap_event, AsnObjectIdentifier * first_region);
+BOOL (__stdcall * SnmpExtensionQueryProc)(BYTE pdu_type, SnmpVarBindList * bind_list, AsnInteger32 * error_status, AsnInteger32 * error_index);
+LPVOID (__stdcall * SnmpUtilMemAllocProc)(DWORD bytes);
+VOID (__stdcall * SnmpUtilMemFreeProc)(LPVOID mem);
 
 #include "ownertalk.h"
 
@@ -12252,34 +12252,34 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 		return(false);
 	}
 
-	SnmpExtensionInitPtr = (BOOL (__stdcall *)(DWORD, HANDLE *, AsnObjectIdentifier *))GetProcAddress(mib_ii_dll, "SnmpExtensionInit");
-	SnmpExtensionQueryPtr = (BOOL (__stdcall *)(BYTE, SnmpVarBindList *, AsnInteger32 *, AsnInteger32 *))GetProcAddress(mib_ii_dll, "SnmpExtensionQuery");
-	SnmpUtilMemAllocPtr = (LPVOID (__stdcall *)(DWORD))GetProcAddress(snmpapi_dll, "SnmpUtilMemAlloc");
-	SnmpUtilMemFreePtr = (VOID (__stdcall *)(LPVOID))GetProcAddress(snmpapi_dll, "SnmpUtilMemFree");
-	if (SnmpExtensionInitPtr == NULL || SnmpExtensionQueryPtr == NULL || SnmpUtilMemAllocPtr == NULL || SnmpUtilMemFreePtr == NULL) {
+	SnmpExtensionInitProc = (BOOL (__stdcall *)(DWORD, HANDLE *, AsnObjectIdentifier *))GetProcAddress(mib_ii_dll, "SnmpExtensionInit");
+	SnmpExtensionQueryProc = (BOOL (__stdcall *)(BYTE, SnmpVarBindList *, AsnInteger32 *, AsnInteger32 *))GetProcAddress(mib_ii_dll, "SnmpExtensionQuery");
+	SnmpUtilMemAllocProc = (LPVOID (__stdcall *)(DWORD))GetProcAddress(snmpapi_dll, "SnmpUtilMemAlloc");
+	SnmpUtilMemFreeProc = (VOID (__stdcall *)(LPVOID))GetProcAddress(snmpapi_dll, "SnmpUtilMemFree");
+	if (SnmpExtensionInitProc == NULL || SnmpExtensionQueryProc == NULL || SnmpUtilMemAllocProc == NULL || SnmpUtilMemFreeProc == NULL) {
 		DebugString("Failed to get proc addresses for linked functions\n");
 		FreeLibrary(snmpapi_dll);
 		FreeLibrary(mib_ii_dll);
 		return(false);
 	}
 
-	SnmpVarBindList * bind_list_ptr = (SnmpVarBindList *)SnmpUtilMemAllocPtr(sizeof(SnmpVarBindList));
-	SnmpVarBind * bind_ptr = (SnmpVarBind *)SnmpUtilMemAllocPtr(sizeof(SnmpVarBind));
+	SnmpVarBindList * bind_list_ptr = (SnmpVarBindList *)SnmpUtilMemAllocProc(sizeof(SnmpVarBindList));
+	SnmpVarBind * bind_ptr = (SnmpVarBind *)SnmpUtilMemAllocProc(sizeof(SnmpVarBind));
 
 	DebugString("About to init INETMIB1.DLL\n");
-	int ok = SnmpExtensionInitPtr(GetTickCount(), &trap_handle, &first_supported_region);
+	int ok = SnmpExtensionInitProc(GetTickCount(), &trap_handle, &first_supported_region);
 
 	if (!ok) {
 		DebugString("Failed to init the .dll\n");
-		SnmpUtilMemFreePtr(bind_list_ptr);
-		SnmpUtilMemFreePtr(bind_ptr);
+		SnmpUtilMemFreeProc(bind_list_ptr);
+		SnmpUtilMemFreeProc(bind_ptr);
 		FreeLibrary(snmpapi_dll);
 		FreeLibrary(mib_ii_dll);
 		return(false);
 	}
 
 	unsigned int mib_ii_name[] = {1,3,6,1,2,1,6,13,1,1};
-	unsigned int * mib_ii_name_ptr = (unsigned int *)SnmpUtilMemAllocPtr(sizeof(mib_ii_name));
+	unsigned int * mib_ii_name_ptr = (unsigned int *)SnmpUtilMemAllocProc(sizeof(mib_ii_name));
 	memcpy(mib_ii_name_ptr, mib_ii_name, sizeof(mib_ii_name));
 
 	conn_entry_type_index = ARRAY_SIZE(mib_ii_name) - 1;
@@ -12294,10 +12294,10 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 
 	while (true) {
 
-		if (!SnmpExtensionQueryPtr(SNMP_PDU_GETNEXT, bind_list_ptr, &error_status, &error_index)) {
+		if (!SnmpExtensionQueryProc(SNMP_PDU_GETNEXT, bind_list_ptr, &error_status, &error_index)) {
 			DebugString("SnmpExtensionQuery returned false\n");
-			SnmpUtilMemFreePtr(bind_list_ptr);
-			SnmpUtilMemFreePtr(bind_ptr);
+			SnmpUtilMemFreeProc(bind_list_ptr);
+			SnmpUtilMemFreeProc(bind_ptr);
 			FreeLibrary(snmpapi_dll);
 			FreeLibrary(mib_ii_dll);
 			return(false);
@@ -12346,9 +12346,9 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 		}
 	}
 
-	SnmpUtilMemFreePtr(bind_list_ptr);
-	SnmpUtilMemFreePtr(bind_ptr);
-	SnmpUtilMemFreePtr(mib_ii_name_ptr);
+	SnmpUtilMemFreeProc(bind_list_ptr);
+	SnmpUtilMemFreeProc(bind_ptr);
+	SnmpUtilMemFreeProc(mib_ii_name_ptr);
 
 	DebugString("Got %d connections in list, parsing...\n", connection_list.Count());
 

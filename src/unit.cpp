@@ -2060,7 +2060,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		voxl = &drawclass->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
 			main_matrix.Rotate_Y(-(BarrelPitch.Current().As_Radian32() - main_matrix.Get_Y_Rotation()));
-			main_matrix.Translate(Get_Class_Weapon_Data(0)->FireFLH.X * PIXELS_PER_LEPTON, 0, Get_Class_Weapon_Data(0)->FireFLH.Z * PIXELS_PER_LEPTON);
+			main_matrix.Translate(Get_Class_Weapon_Data(0)->FireFLH.X * MAP_LEPTON_TO_PIX, 0, Get_Class_Weapon_Data(0)->FireFLH.Z * MAP_LEPTON_TO_PIX);
 			Draw_A_VXL(*voxl, frame, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, SHAPE_NORMAL, 0);
 		}
 	} else {
@@ -2083,7 +2083,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			turret_matrix = main_matrix;
 			barrel_matrix = main_matrix;
 		} else {
-			main_matrix.Translate_X(drawclass->TurretOffset * PIXELS_PER_LEPTON);
+			main_matrix.Translate_X(drawclass->TurretOffset * MAP_LEPTON_TO_PIX);
 			main_matrix.Rotate_Z(SecondaryFacing.Current().As_Radian32() - PrimaryFacing.Current().As_Radian32());
 
 			Matrix3D bmatrix = main_matrix;
