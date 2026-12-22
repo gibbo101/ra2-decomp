@@ -21,7 +21,7 @@
 
 extern CCToolTip * ToolTips;
 
-extern RGBClass DAT_00B0FA1C;
+extern RGBClass TooltipColor;
 
 // SYNTHETIC: GAMEMD 0x00478990 SYMBOL
 // _$E2
@@ -193,7 +193,7 @@ void CCToolTip::Draw(ToolTipText const * text)
 		if (bounds.Left + width > surface->Get_Width()) bounds.Left = surface->Get_Width() - width;
 		bounds.Right = bounds.Left + width;
 		bounds.Bottom = bounds.Top + height;
-		int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
+		int color = DSurface::Build_Hicolor_Pixel(TooltipColor);
 		drawrect.Set(bounds.Left, bounds.Top, width, height);
 		surface->Fill_Rect(drawrect, TBLACK);
 		surface->Draw_Rect(drawrect, color);

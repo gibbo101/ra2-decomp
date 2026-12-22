@@ -195,7 +195,7 @@ bool IsOptionsButtonShapeLoaded;
 #include "chronoscreen.h"
 void __fastcall Remove_Speech_Hold(void);
 
-ConvertClass * __fastcall FUN_0072F510(void);
+ConvertClass * __fastcall Get_Radar_Converter(void);
 
 struct ShpHeader {
 	short Zero;
@@ -211,7 +211,7 @@ struct FileSystem {
 #include "_tooltip.h"
 #include "cctooltip.h"
 
-extern RGBClass DAT_00B0FA1C;
+extern RGBClass TooltipColor;
 
 // FUNCTION: GAMEMD 0x00652CF0
 void RadarClass::One_Time(void)
@@ -315,7 +315,7 @@ void RadarClass::Init_For_House(void)
 	OptionsButtonRect.Height = ((ShpHeader *)OptionsButtonShape)->Height;
 	RadarAnim = RadarAnimShape;
 
-	RadPHeight = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C.Get_Red(), DAT_00B0FA1C.Get_Green(), DAT_00B0FA1C.Get_Blue());
+	RadPHeight = DSurface::Build_Hicolor_Pixel(TooltipColor.Get_Red(), TooltipColor.Get_Green(), TooltipColor.Get_Blue());
 }
 
 // FUNCTION: GAMEMD 0x00653010
@@ -396,7 +396,7 @@ void RadarClass::Draw_It(bool forced)
 		if (RadarState != RSTATE_ACTIVE) {
 			if (IsToRedraw == true || timer_fired) {
 				if (RadarAnimFrame >= 0 && RadarAnimFrame < ((ShpHeader *)RadarAnim)->Count) {
-					ConvertClass * drawer = FUN_0072F510();
+					ConvertClass * drawer = Get_Radar_Converter();
 					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, RadarAnimFrame, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 					LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 				}
@@ -417,7 +417,7 @@ void RadarClass::Draw_It(bool forced)
 					bool full = FullRedraw;
 					IsToRedraw = false;
 					if (full) {
-						ConvertClass * drawer = FUN_0072F510();
+						ConvertClass * drawer = Get_Radar_Converter();
 						Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 						Draw_Names();
 						LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
@@ -438,7 +438,7 @@ void RadarClass::Draw_It(bool forced)
 			default:
 				if (IsToRedraw) {
 					IsToRedraw = false;
-					ConvertClass * drawer = FUN_0072F510();
+					ConvertClass * drawer = Get_Radar_Converter();
 					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 0, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 					LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 				}
@@ -736,7 +736,7 @@ void RadarClass::Draw_Names(void)
 		return;
 	}
 
-	ConvertClass * drawer = FUN_0072F510();
+	ConvertClass * drawer = Get_Radar_Converter();
 	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 
 	y = RadOffX + 2;
@@ -1896,7 +1896,7 @@ void RadarClass::Render_Radar(void)
 
 		if (is_tactical) {
 			if (FullRedraw) {
-				ConvertClass * drawer = FUN_0072F510();
+				ConvertClass * drawer = Get_Radar_Converter();
 				LastDrawRect = RadarRect;
 				Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 			}
@@ -1979,7 +1979,7 @@ void RadarClass::Play_Movie(void)
 	}
 
 	if (FullRedraw == true && !unknown_bool_14BD) {
-		ConvertClass * drawer = FUN_0072F510();
+		ConvertClass * drawer = Get_Radar_Converter();
 		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 		LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 		DebugString("Radar: Movie full redrawn\n");

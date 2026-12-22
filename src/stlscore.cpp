@@ -55,9 +55,9 @@ extern int VideoModeHeight;
 
 extern Surface * HiddenSurface;
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
-void __fastcall FUN_0072D300(int side);
-void FUN_0072D350(void);
-void __fastcall FUN_0072E9F0(Surface * surface, Rect const * rect);
+void __fastcall Load_Side_Score_Screen_Art(int side);
+void Free_Side_Score_Screen_Art(void);
+void __fastcall Draw_Side_Score_Screen(Surface * surface, Rect const * rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
@@ -80,14 +80,14 @@ STLScoreScreen::STLScoreScreen(void)
 // FUNCTION: GAMEMD 0x006C8E80
 void STLScoreScreen::Present(void)
 {
-	FUN_0072D300(Scen->PlayerSideIndex);
+	Load_Side_Score_Screen_Art(Scen->PlayerSideIndex);
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
-	FUN_0072E9F0(HiddenSurface, &rect);
+	Draw_Side_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0060D380(0x103, Score_Dialog_Proc, false);
-	FUN_0072E9F0(HiddenSurface, &rect);
+	Draw_Side_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	FUN_0072D350();
+	Free_Side_Score_Screen_Art();
 }
 
 // FUNCTION: GAMEMD 0x006C8F10

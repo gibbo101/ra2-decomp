@@ -1387,11 +1387,11 @@ int Control_Volume(HWND dialog, HWND control)
 	return 0;
 }
 
-ConvertClass *FUN_0072E280(void);
-ConvertClass *FUN_0072E2A0(void);
-ConvertClass *FUN_0072DAC0(void);
-ConvertClass *FUN_0072DAD0(void);
-ConvertClass *FUN_0072D450(void);
+ConvertClass *Get_Shell_Converter(void);
+ConvertClass *Get_Shell2_Converter(void);
+ConvertClass *Get_FS_Animation_Converter(void);
+ConvertClass *Get_FS_Strip_Converter(void);
+ConvertClass *Get_Side_Score_Screen_Converter(void);
 ConvertClass *Get_Wait_Cylo_Converter(void);
 
 // FUNCTION: GAMEMD 0x006035F0
@@ -1406,7 +1406,7 @@ ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
 		type = 0;
 	}
 	int id = GetDlgCtrlID(control);
-	ConvertClass *drawer = FUN_0072E280();
+	ConvertClass *drawer = Get_Shell_Converter();
 
 	if (type == 0x94 ||
 		type == 0xd8 ||
@@ -1439,15 +1439,15 @@ ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
 		type == 0xbc6 ||
 		type == 0xbc7) {
 		if (id == 0x71c) {
-			drawer = FUN_0072E2A0();
+			drawer = Get_Shell2_Converter();
 		}
 	}
 	if (type == 0x94) {
 		if (id == 0x6ea) {
-			return FUN_0072DAC0();
+			return Get_FS_Animation_Converter();
 		}
 		if (id == 0x6ec) {
-			return FUN_0072DAD0();
+			return Get_FS_Strip_Converter();
 		}
 	}
 	if (type == 0x103) {
@@ -1456,7 +1456,7 @@ ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
 	if (type == 0xbc7) {
 typed:
 		if (id == 0x72b) {
-			return FUN_0072D450();
+			return Get_Side_Score_Screen_Converter();
 		}
 		return drawer;
 	}
@@ -1469,8 +1469,8 @@ typed:
 }
 
 extern SHPStruct *FSAnimationShape;
-extern SHPStruct *DAT_00B0FB10;
-extern SHPStruct *DAT_00B0FB30;
+extern SHPStruct *FSStripShape;
+extern SHPStruct *SideScoreScreenAnimShape;
 extern SHPStruct *WaitCyloAnimShape;
 
 // FUNCTION: GAMEMD 0x00603810
@@ -1534,7 +1534,7 @@ SHPStruct *FUN_00603870(HWND dialog, HWND control, bool &allocated)
 			return FSAnimationShape;
 		}
 		if (id == 0x6ec) {
-			return DAT_00B0FB10;
+			return FSStripShape;
 		}
 	}
 	if (type == 0x103) {
@@ -1543,7 +1543,7 @@ SHPStruct *FUN_00603870(HWND dialog, HWND control, bool &allocated)
 	if (type == 0xbc7) {
 typed:
 		if (id == 0x72b) {
-			return DAT_00B0FB30;
+			return SideScoreScreenAnimShape;
 		}
 		goto done;
 	}
@@ -1671,9 +1671,9 @@ WideWstring FUN_00604060(HWND window, HWND control)
 
 
 
-extern RGBClass DAT_00B0F9FC;
-extern RGBClass DAT_00B0FB14;
-extern RGBClass DAT_00B0FB19;
+extern RGBClass AlliedButtonDisabledColor;
+extern RGBClass SovietButtonDisabledColor;
+extern RGBClass YuriButtonDisabledColor;
 
 namespace Game { extern int ObserverMode; }
 static int PCXInitialized;
@@ -3092,22 +3092,22 @@ namespace OwnerDraw {
 	ConvertClass *GetSmallButtonAnimConvert(void);
 	void __fastcall DrawCampaignMenuTransition(HWND dialog, bool reverse);
 }
-extern SHPStruct *DAT_00B0FAF8;
-extern SHPStruct *DAT_00B0F9DC;
-extern SHPStruct *DAT_00B0FAC0;
-extern SHPStruct *DAT_00B0FB00;
-extern SHPStruct *DAT_00B0FB34;
-extern int DAT_00B0FA20;
-extern Rect *DAT_00B0FC10;
-extern Rect *DAT_00B0FC14;
-extern Rect *DAT_00B0FC18;
-extern Rect *DAT_00B0FC1C;
-extern Rect *DAT_00B0FC20;
-Point2D __fastcall FUN_0072A9C0(Rect const *rect);
+extern SHPStruct *SidePanelTopShape;
+extern SHPStruct *SidePanelButtonShape;
+extern SHPStruct *SidePanelTopTransitionShape;
+extern SHPStruct *SideScoreScreenTransitionShape;
+extern SHPStruct *SideScoreScreenBackdropShape;
+extern int SidePanelTileCount;
+extern Rect *SmallButtonAnimRect;
+extern Rect *SidePanelButtonRect;
+extern Rect *SidePanelTopTransitionRect;
+extern Rect *MainScreenRect;
+extern Rect *SidePanelTopRect;
+Point2D __fastcall Rect_Top_Left(Rect const *rect);
 void Audio_Update(void);
 int FUN_0060A230(HWND window);
 int FUN_0060A300(HWND window);
-extern Rect *DAT_00B0FC28;
+extern Rect *SidePanelBottomRect;
 extern const int DAT_007F5BE4;
 // A piece's slide phase at a step: -1 before it starts, -2 once its six frames are done.
 static inline int Slide_Phase(int delta)
@@ -3128,21 +3128,21 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 	record = Get_Data(dialog);
 	bool animate_top_panel = record ? record->HasTopPanelAnimation : false;
 
-	ConvertClass *drawer = FUN_0072E280();
+	ConvertClass *drawer = Get_Shell_Converter();
 	ConvertClass *button_convert = OwnerDraw::GetSmallButtonAnimConvert();
-	ShapeSet const *top_background_shape = (ShapeSet const *)DAT_00B0FAF8;
+	ShapeSet const *top_background_shape = (ShapeSet const *)SidePanelTopShape;
 	ShapeSet const *button_shape = (ShapeSet const *)OwnerDraw::SmallButtonAnimShape;
-	ShapeSet const *button_panel_shape = (ShapeSet const *)DAT_00B0F9DC;
-	ShapeSet const *top_panel_shape = (ShapeSet const *)DAT_00B0FAC0;
-	ConvertClass *main_screen_convert = FUN_0072D450();
-	ShapeSet const *main_screen_shape = (ShapeSet const *)DAT_00B0FB00;
-	int count = DAT_00B0FA20;
+	ShapeSet const *button_panel_shape = (ShapeSet const *)SidePanelButtonShape;
+	ShapeSet const *top_panel_shape = (ShapeSet const *)SidePanelTopTransitionShape;
+	ConvertClass *main_screen_convert = Get_Side_Score_Screen_Converter();
+	ShapeSet const *main_screen_shape = (ShapeSet const *)SideScoreScreenTransitionShape;
+	int count = SidePanelTileCount;
 	Rect window = AlternateSurface->Get_Rect();
-	Rect top_background = *DAT_00B0FC20;
-	Rect button_panel = *DAT_00B0FC14;
-	Rect top_panel = *DAT_00B0FC18;
-	Rect button_row = *DAT_00B0FC10;
-	Rect main_screen = *DAT_00B0FC1C;
+	Rect top_background = *SidePanelTopRect;
+	Rect button_panel = *SidePanelButtonRect;
+	Rect top_panel = *SidePanelTopTransitionRect;
+	Rect button_row = *SmallButtonAnimRect;
+	Rect main_screen = *MainScreenRect;
 
 	RECT client;
 	Get_Display_Rect(dialog, &client);
@@ -3213,7 +3213,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 
 	for (int step = 0; step < steps; step++) {
 		if (animate_buttons) {
-			Point2D point = FUN_0072A9C0(&button_panel);
+			Point2D point = Rect_Top_Left(&button_panel);
 			int phase = Slide_Phase(step - order[button_panel_index]);
 			if (phase == -1) {
 				Draw_Shape(*AlternateSurface, *drawer, button_panel_shape, reverse ? 6 : 0, point, window, SHAPE_WIN_REL);
@@ -3224,21 +3224,21 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 			}
 		}
 		if (animate_top_panel) {
-			Point2D point = FUN_0072A9C0(&top_panel);
+			Point2D point = Rect_Top_Left(&top_panel);
 			int phase = Slide_Phase(step - order[top_panel_index]);
 			if (phase == -1) {
 				Draw_Shape(*AlternateSurface, *drawer, top_background_shape, !reverse, point, window, SHAPE_WIN_REL);
 			} else if (phase == -2) {
 				Draw_Shape(*AlternateSurface, *drawer, top_background_shape, reverse ? 1 : 0, point, window, SHAPE_WIN_REL);
 			} else {
-				point = FUN_0072A9C0(&top_background);
+				point = Rect_Top_Left(&top_background);
 				Draw_Shape(*AlternateSurface, *drawer, top_background_shape, 1, point, window, SHAPE_WIN_REL);
-				point = FUN_0072A9C0(&top_panel);
+				point = Rect_Top_Left(&top_panel);
 				Draw_Shape(*AlternateSurface, *drawer, top_panel_shape, phase * dir + top_panel_frame, point, window, SHAPE_WIN_REL);
 			}
 		}
 		if (animate_buttons) {
-			Point2D point = FUN_0072A9C0(&button_panel);
+			Point2D point = Rect_Top_Left(&button_panel);
 			int phase = Slide_Phase(step - order[button_panel_index]);
 			if (phase == -2) {
 				if (reverse) {
@@ -3272,7 +3272,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 			}
 		}
 		if (any) {
-			Point2D point(button_row.X, DAT_00B0FC28->Y - button_row.Height);
+			Point2D point(button_row.X, SidePanelBottomRect->Y - button_row.Height);
 			int phase = Slide_Phase(step - order[count - 1]);
 			if (phase == -1) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 10 : 1, point, window, SHAPE_WIN_REL);
@@ -3283,18 +3283,18 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 			}
 		}
 		if (animate_main_screen) {
-			Point2D point = FUN_0072A9C0(&main_screen);
+			Point2D point = Rect_Top_Left(&main_screen);
 			int phase = Slide_Phase(step - order[main_screen_index]);
 			if (phase == -1) {
 				if (!reverse) {
 					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
-				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? (ShapeSet const *)DAT_00B0FB34 : main_screen_shape), 0, point, window, SHAPE_WIN_REL);
+				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? (ShapeSet const *)SideScoreScreenBackdropShape : main_screen_shape), 0, point, window, SHAPE_WIN_REL);
 			} else if (phase == -2) {
 				if (reverse) {
 					if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				}
-				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? main_screen_shape : (ShapeSet const *)DAT_00B0FB34), 0, point, window, SHAPE_WIN_REL);
+				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? main_screen_shape : (ShapeSet const *)SideScoreScreenBackdropShape), 0, point, window, SHAPE_WIN_REL);
 			} else {
 				if (VideoModeWidth >= DAT_007F5BE4) point.X += 0x50;
 				Draw_Shape(*AlternateSurface, *main_screen_convert, main_screen_shape, phase * dir + main_screen_frame, point, window, SHAPE_WIN_REL);
@@ -4400,18 +4400,18 @@ void __fastcall FUN_0060AF50(HWND window, Rect *rect)
 	InvalidateRect(window, NULL, FALSE);
 }
 
-extern Rect *DAT_00B0FC28;
-extern Rect *DAT_00B0FC50;
+extern Rect *SidePanelBottomRect;
+extern Rect *SideAddonRect;
 extern const int SidebarWidth;
 
 namespace OwnerDraw {
 extern SHPStruct *SmallButtonAnimShape;
 extern SHPStruct * SideButtonShape;
 }
-extern Rect *DAT_00B0FC24;
-extern Rect *DAT_00B0FC4C;
+extern Rect *SidePanelTileRect;
+extern Rect *Side3Rect;
 
-extern Rect *DAT_00B0FC48;
+extern Rect *Side2Rect;
 
 // FUNCTION: GAMEMD 0x0060B000
 void __fastcall FUN_0060B000(HWND window, Point2D const &size)
@@ -4441,7 +4441,7 @@ void __fastcall FUN_0060B000(HWND window, Point2D const &size)
 	if (compact) {
 		width = OwnerDraw::SideButtonShape->Get_Width();
 		height = OwnerDraw::SideButtonShape->Get_Height();
-		Rect *strip = DAT_00B0FC48;
+		Rect *strip = Side2Rect;
 		x = parent_rect.right - offset - parent_rect.left - 147;
 		HWND dialog = GetParent(window);
 		RECT parent2;
@@ -4453,7 +4453,7 @@ void __fastcall FUN_0060B000(HWND window, Point2D const &size)
 	} else {
 		width = OwnerDraw::SmallButtonAnimShape->Get_Width();
 		height = OwnerDraw::SmallButtonAnimShape->Get_Height();
-		Rect *strip = DAT_00B0FC24;
+		Rect *strip = SidePanelTileRect;
 		x = parent_rect.right - offset - parent_rect.left - 156;
 		int top = strip->Y;
 		int pos = rect.top - top - parent_rect.top + shift;
@@ -4527,9 +4527,9 @@ void __fastcall FUN_0060B350(HWND window)
 	h = OwnerDraw::SmallButtonAnimShape->Get_Height();
 	x = frame.right - dx - frame.left - 156;
 	{
-		int top = DAT_00B0FC24->Y;
-		int height = DAT_00B0FC24->Height;
-		y = top + ((DAT_00B0FC28->Y - top) / height - 1) * height;
+		int top = SidePanelTileRect->Y;
+		int height = SidePanelTileRect->Height;
+		y = top + ((SidePanelBottomRect->Y - top) / height - 1) * height;
 	}
 move_button:
 	MoveWindow(window, x, y, w, h, FALSE);
@@ -4538,7 +4538,7 @@ compact_button:
 	w = OwnerDraw::SideButtonShape->Get_Width();
 	h = OwnerDraw::SideButtonShape->Get_Height();
 	x = frame.right - dx - frame.left - 147;
-	y = DAT_00B0FC4C->Y - h;
+	y = Side3Rect->Y - h;
 	goto move_button;
 }
 
@@ -4561,7 +4561,7 @@ void __fastcall FUN_0060B420(HWND window)
 	int h = own.bottom - own.top;
 	int half = Sidebar_Margin(window, w);
 	int x = client.right - half - w - dx - client.left;
-	MoveWindow(window, x, compact ? DAT_00B0FC50->Y - h : DAT_00B0FC28->Y - h, w, h, FALSE);
+	MoveWindow(window, x, compact ? SideAddonRect->Y - h : SidePanelBottomRect->Y - h, w, h, FALSE);
 }
 
 // FUNCTION: GAMEMD 0x0060B550
@@ -4609,7 +4609,7 @@ void __fastcall FUN_0060B610(HWND window)
 	int h = own.bottom - own.top;
 	int half = Sidebar_Margin(window, w);
 	int x = client.right - half - w - dx - client.left;
-	MoveWindow(window, x, compact ? DAT_00B0FC50->Height + DAT_00B0FC50->Y - h : DAT_00B0FC28->Height + DAT_00B0FC28->Y - h, w, h, FALSE);
+	MoveWindow(window, x, compact ? SideAddonRect->Height + SideAddonRect->Y - h : SidePanelBottomRect->Height + SidePanelBottomRect->Y - h, w, h, FALSE);
 }
 
 namespace OwnerDraw {
@@ -5052,25 +5052,25 @@ ConvertClass * __fastcall Get_My_Information_Converter(void);
 ConvertClass * __fastcall Get_Custom_Match_Lobby_Converter(void);
 ConvertClass * __fastcall Get_Coop_Game_Setup_Converter(void);
 ConvertClass * __fastcall Get_Customize_Battle_Converter(void);
-ConvertClass * __fastcall FUN_0072D820(void);
-ConvertClass * __fastcall FUN_0072DAE0(void);
+ConvertClass * __fastcall Get_Multiplayer_Score_Screen_Converter(void);
+ConvertClass * __fastcall Get_FS_Backdrop_Converter(void);
 extern SHPStruct * MultiplaySelectionBackdropShape;
-extern SHPStruct * DAT_00B0FA04;
+extern SHPStruct * MainScreenShape;
 extern SHPStruct * CoopGameSetupBackdropShape;
 extern SHPStruct * NewNickBackdropShape;
 extern SHPStruct * BuddyListBackdropShape;
 extern SHPStruct * MyInformationBackdropShape;
 extern SHPStruct * RegistrationScreenBackdropShape;
-extern SHPStruct * DAT_00B0FA6C;
+extern SHPStruct * FSBackdropShape;
 extern SHPStruct * AutoLoginQueryBackdropShape;
 extern SHPStruct * QuickMatchBackdropShape;
 extern SHPStruct * CustomMatchLobbyBackdropShape;
 extern SHPStruct * CustomizeBattleBackdropShape;
 extern SHPStruct * LoginScreenBackdropShape;
-extern SHPStruct * DAT_00B0FB1C;
+extern SHPStruct * MultiplayerScoreScreenBackdropShape;
 extern SHPStruct * WOLOptionsBackdropShape;
-extern SHPStruct *DAT_00B0FB34;
-extern SHPStruct * DAT_00B0FB50;
+extern SHPStruct *SideScoreScreenBackdropShape;
+extern SHPStruct * MainScreenShape640;
 extern SHPStruct * WOLSoundOptionsBackdropShape;
 
 namespace OwnerDraw {
@@ -5085,81 +5085,81 @@ void __fastcall LoadNotInGameResources(HWND dialog)
 	char *p = (char *)data;
 	int type = *(int *)(p + 0x6c);
 	if (type == 0x94) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072DAE0();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FA6C;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA6C;
+		*(ConvertClass **)(p + 0x74) = Get_FS_Backdrop_Converter();
+		*(SHPStruct **)(p + 0xe0) = FSBackdropShape;
+		*(SHPStruct **)(p + 0xe4) = FSBackdropShape;
 	} else if (type == 0x103) {
-		*(int *)(p + 0x74) = (int)FUN_0072D450();
-		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
-		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
+		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
+		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
+		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
 	} else if (type == 0x108) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072D820();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB1C;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB1C;
+		*(ConvertClass **)(p + 0x74) = Get_Multiplayer_Score_Screen_Converter();
+		*(SHPStruct **)(p + 0xe0) = MultiplayerScoreScreenBackdropShape;
+		*(SHPStruct **)(p + 0xe4) = MultiplayerScoreScreenBackdropShape;
 	} else if (type == 0xbc6) {
-		*(int *)(p + 0x74) = (int)FUN_0072D450();
-		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
-		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
+		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
+		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
+		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
 	} else if (type == 0xbc7) {
-		*(int *)(p + 0x74) = (int)FUN_0072D450();
-		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
-		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
+		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
+		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
+		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
 	} else if (type == 0x6b) {
 		*(ConvertClass **)(p + 0x74) = Get_Customize_Battle_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = CustomizeBattleBackdropShape;
 	} else if (type == 0x102 || type == 0xbc || type == 0xbd || type == 0xc2 || type == 0xc9) {
 		*(ConvertClass **)(p + 0x74) = Get_Coop_Game_Setup_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = CoopGameSetupBackdropShape;
 	} else if (type == 0x113) {
 		*(ConvertClass **)(p + 0x74) = Get_Custom_Match_Lobby_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = CustomMatchLobbyBackdropShape;
 	} else if (type == 0x114) {
 		*(ConvertClass **)(p + 0x74) = Get_My_Information_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = MyInformationBackdropShape;
 	} else if (type == 0x10e || type == 0x11c) {
 		*(ConvertClass **)(p + 0x74) = Get_Multiplay_Selection_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = MultiplaySelectionBackdropShape;
 	} else if (type == 0x10f || type == 0x11d) {
 		*(ConvertClass **)(p + 0x74) = Get_Login_Screen_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = LoginScreenBackdropShape;
 	} else if (type == 0xe6 || type == 0xf3 || type == 0xf4) {
 		*(ConvertClass **)(p + 0x74) = Get_Registration_Screen_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = RegistrationScreenBackdropShape;
 	} else if (type == 0xe7) {
 		*(ConvertClass **)(p + 0x74) = Get_New_Nick_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = NewNickBackdropShape;
 	} else if (type == 0x116) {
 		*(ConvertClass **)(p + 0x74) = Get_Buddy_List_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = BuddyListBackdropShape;
 	} else if (type == 0x117) {
 		*(ConvertClass **)(p + 0x74) = Get_Quick_Match_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = QuickMatchBackdropShape;
 	} else if (type == 0x112) {
 		*(ConvertClass **)(p + 0x74) = Get_Auto_Login_Query_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = AutoLoginQueryBackdropShape;
 	} else if (type == 0x2bc) {
 		*(ConvertClass **)(p + 0x74) = Get_WOL_Options_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = WOLOptionsBackdropShape;
 	} else if (type == 0xd6) {
 		*(ConvertClass **)(p + 0x74) = Get_WOL_Sound_Options_Converter();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
 		*(SHPStruct **)(p + 0xe4) = WOLSoundOptionsBackdropShape;
 	} else {
-		*(int *)(p + 0x74) = (int)FUN_0072E280();
-		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA04;
+		*(int *)(p + 0x74) = (int)Get_Shell_Converter();
+		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
+		*(SHPStruct **)(p + 0xe4) = MainScreenShape;
 	}
 }
 }
@@ -5284,7 +5284,7 @@ extern HWND ComboDropActiveDropHwnd;
 int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8);
 }
 
-void __fastcall FUN_0072A9E0(Rect * rect, int amount);
+void __fastcall Inset_Rect(Rect * rect, int amount);
 void __fastcall Remove_Audio_File_Window(HWND window);
 BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam);
 
@@ -5601,7 +5601,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 					fill2.Y = row.Y;
 					fill2.Width = width;
 					fill2.Height = item_height;
-					FUN_0072A9E0(&fill2, 2);
+					Inset_Rect(&fill2, 2);
 					AlternateSurface->Fill_Rect(fill2, ODColorToHiColor(text_color));
 				}
 			}
@@ -6084,7 +6084,7 @@ void UpdateIMECompositionString(void);
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 bool __fastcall Is_Web_Browser_Visible(void);
 
-void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
+void __fastcall Inset_Rect(Rect * rect, int dx, int dy);
 
 // FUNCTION: GAMEMD 0x00610CA0
 LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -6649,8 +6649,8 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					char class_name[128];
 					GetClassName(window, class_name, sizeof(class_name));
 					if (strcmp(class_name, "ComboBox") == 0) {
-						FUN_0072AA10(&rect2, -1, -1);
-						FUN_0072AA10(&screen_rect, -1, -1);
+						Inset_Rect(&rect2, -1, -1);
+						Inset_Rect(&screen_rect, -1, -1);
 					}
 					VisibleSurface->Lock();
 					AlternateSurface->Lock();
@@ -6720,7 +6720,7 @@ extern SHPStruct * CloseButtonShape;
 ConvertClass *GetSideButtonConvert(void);
 ConvertClass *GetCloseButtonConvert(void);
 }
-extern RGBClass DAT_00B0FA94;
+extern RGBClass ShellButtonDisabledColor;
 
 // FUNCTION: GAMEMD 0x00612B70
 LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -6847,20 +6847,20 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 				if (Session.Is_In_Game()) {
 					int side = Scen->PlayerSideIndex;
 					if (side == 0) {
-						pixel = DSurface::Build_Hicolor_Pixel(DAT_00B0F9FC);
+						pixel = DSurface::Build_Hicolor_Pixel(AlliedButtonDisabledColor);
 					} else if (side == 1) {
-						pixel = DSurface::Build_Hicolor_Pixel(DAT_00B0FB14);
+						pixel = DSurface::Build_Hicolor_Pixel(SovietButtonDisabledColor);
 					} else {
-						pixel = DSurface::Build_Hicolor_Pixel(DAT_00B0FB19);
+						pixel = DSurface::Build_Hicolor_Pixel(YuriButtonDisabledColor);
 					}
 				} else {
-					pixel = DSurface::Build_Hicolor_Pixel(DAT_00B0FA94);
+					pixel = DSurface::Build_Hicolor_Pixel(ShellButtonDisabledColor);
 				}
 				RGBClass rgb = DSurface::Deconstruct_Hicolor_Pixel(pixel);
 				color = PALETTERGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
 			}
 
-			Point2D point = FUN_0072A9C0(&rect);
+			Point2D point = Rect_Top_Left(&rect);
 			Rect window_rect = AlternateSurface->Get_Rect();
 			if (convert && shape) {
 				Draw_Shape(*AlternateSurface, *convert, shape, frame, point, window_rect, SHAPE_WIN_REL);
@@ -8904,7 +8904,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 
 			if (data->UseItemColorOverrides && sel >= 0 && sel < 50 && data->ComboBox.itemColors[sel] >= 0) {
 				Rect fill = text_area;
-				FUN_0072A9E0(&fill, 2);
+				Inset_Rect(&fill, 2);
 				text_color = data->ComboBox.itemColors[sel];
 				AlternateSurface->Fill_Rect(fill, ODColorToHiColor(text_color));
 			}
@@ -11663,20 +11663,20 @@ void ODDrawBitsStrand(Rect const & rect, Surface & surface)
 
 class ConvertClass;
 namespace OwnerDraw { void Paint(HWND window); }
-extern SHPStruct * DAT_00B0FC80;
-extern SHPStruct * DAT_00B0FC84;
-extern SHPStruct * DAT_00B0FC88;
-extern SHPStruct * DAT_00B0FC8C;
-void __fastcall FUN_0072F540(Surface * surface, Rect const * rect, bool flag);
-bool FUN_0072E260(void);
-void __fastcall FUN_0072E450(Surface * surface, Rect const * rect, bool flag);
-void __fastcall FUN_0072E730(Surface * surface, Rect const * area, ConvertClass * convert, SHPStruct * shape800, SHPStruct * shape);
-void __fastcall FUN_0072E8C0(Surface * surface, Rect const * rect);
-void __fastcall FUN_0072E860(Surface * surface, Rect const * rect);
-void __fastcall FUN_0072E920(Surface * surface, Rect const * rect);
-ConvertClass * FUN_0072AFF0(void);
-ConvertClass * FUN_0072B010(void);
-ConvertClass * FUN_0072B030(void);
+extern SHPStruct * PopupBackdropShape;
+extern SHPStruct * AlliedPopupBackdropShape;
+extern SHPStruct * SovietPopupBackdropShape;
+extern SHPStruct * YuriPopupBackdropShape;
+void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * rect, bool flag);
+bool Is_Interface_Art_Loaded(void);
+void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool flag);
+void __fastcall Draw_Dialog_Backdrop(Surface * surface, Rect const * area, ConvertClass * convert, SHPStruct * shape800, SHPStruct * shape);
+void __fastcall Draw_Side_Panel_Top(Surface * surface, Rect const * rect);
+void __fastcall Draw_Side_Panel_Button(Surface * surface, Rect const * rect);
+void __fastcall Draw_Side_Score_Screen_Transition(Surface * surface, Rect const * rect);
+ConvertClass * Get_Dialog_Converter(void);
+ConvertClass * Get_Dialog_Y_Converter(void);
+ConvertClass * Get_Dialog_N_Converter(void);
 
 // FUNCTION: GAMEMD 0x00621E90
 void __fastcall OwnerDraw::Paint(HWND window)
@@ -11711,22 +11711,22 @@ void __fastcall OwnerDraw::Paint(HWND window)
 		int mode = entry->LayoutBand;
 		if (mode == 1) {
 			if (Session.Is_In_Game()) {
-				FUN_0072F540(surf, &rFull, false);
-			} else if (FUN_0072E260()) {
-				FUN_0072E450(surf, &rFull, !entry->Unknown_0D4);
+				Draw_Sidebar_Art(surf, &rFull, false);
+			} else if (Is_Interface_Art_Loaded()) {
+				Draw_Interface_Frame(surf, &rFull, !entry->Unknown_0D4);
 
 				ConvertClass *a = FUN_0060C4E0(window);
 				SHPStruct *b = FUN_0060CE40(window);
-				FUN_0072E730(surf, &rFull, a, b, FUN_0060CEA0(window));
+				Draw_Dialog_Backdrop(surf, &rFull, a, b, FUN_0060CEA0(window));
 
 				if (entry->HasTopPanelAnimation) {
-					FUN_0072E8C0(surf, &rFull);
+					Draw_Side_Panel_Top(surf, &rFull);
 				}
 				if (entry->HasButtonAnimation) {
-					FUN_0072E860(surf, &rFull);
+					Draw_Side_Panel_Button(surf, &rFull);
 				}
 				if (FUN_0060CC60(window)) {
-					FUN_0072E920(surf, &rFull);
+					Draw_Side_Score_Screen_Transition(surf, &rFull);
 				}
 			}
 		} else if (mode == 2) {
@@ -11740,18 +11740,18 @@ void __fastcall OwnerDraw::Paint(HWND window)
 			if (Session.Is_In_Game()) {
 				int theme = Scen->PlayerSideIndex;
 				if (theme == 0) {
-					shape = DAT_00B0FC84;
-					palette = FUN_0072AFF0();
+					shape = AlliedPopupBackdropShape;
+					palette = Get_Dialog_Converter();
 				} else if (theme == 1) {
-					shape = DAT_00B0FC88;
-					palette = FUN_0072AFF0();
+					shape = SovietPopupBackdropShape;
+					palette = Get_Dialog_Converter();
 				} else {
-					shape = DAT_00B0FC8C;
-					palette = FUN_0072B010();
+					shape = YuriPopupBackdropShape;
+					palette = Get_Dialog_Y_Converter();
 				}
 			} else {
-				shape = DAT_00B0FC80;
-				palette = FUN_0072B030();
+				shape = PopupBackdropShape;
+				palette = Get_Dialog_N_Converter();
 			}
 			Point2D position(0, 0);
 			if (palette && shape) {

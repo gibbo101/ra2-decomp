@@ -567,7 +567,7 @@ OWNER_ANCHORS = {
     "ownrdraw.obj": ((0xAC1BA0, 64, "_?string1@?1??SysTabHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PADA"),),
     "txtlabel2.obj": ((0xB0F9EC, 4, "?SideButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
                       (0xB0FACC, 4, "?CloseButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
-                      (0xB0FC58, 4, "?DAT_00B0FC58@@3PAV?$TRect@H@@A")),
+                      (0xB0FC58, 4, "?CommandBarRect@@3PAV?$TRect@H@@A")),
     "wonline.obj": ((0xB77E18, 4, native_wol_bss.ROUTER_MODE),),
 }
 

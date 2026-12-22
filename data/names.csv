@@ -7615,3 +7615,239 @@ address,name,symbol,evidence
 0x00B0FD51,WOLOptionsArtLoaded,?WOLOptionsArtLoaded@@3_NA,"Inferred name. Set by Load_WOL_Options_Art, cleared by Free_WOL_Options_Art."
 0x00B0FD5C,WOLSoundOptionsShapeAllocated,?WOLSoundOptionsShapeAllocated@@3_NA,Inferred name. The allocation flag Load_WOL_Sound_Options_Shape passes for WOLSoundOptions.shp; Free_WOL_Sound_Options_Shape deletes the shape only when it is set.
 0x00B0FD5D,WOLSoundOptionsArtLoaded,?WOLSoundOptionsArtLoaded@@3_NA,"Inferred name. Set by Load_WOL_Sound_Options_Art, cleared by Free_WOL_Sound_Options_Art."
+0x0072A9C0,Rect_Top_Left,?Rect_Top_Left@@YI?AVPoint2D@@PBV?$TRect@H@@@Z,Inferred name. Returns the rectangle's X and Y as a point.
+0x0072A9E0,Inset_Rect,?Inset_Rect@@YIXPAV?$TRect@H@@H@Z,Inferred name. Moves every edge of the rectangle inwards by the same amount.
+0x0072AA10,Inset_Rect,?Inset_Rect@@YIXPAV?$TRect@H@@HH@Z,Inferred name. Moves the edges of the rectangle inwards by a horizontal and a vertical amount.
+0x0072AC40,Free_All_Art,?Free_All_Art@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F1D20. Frees the popup dialog, interface and sidebar art."
+0x0072AD90,Get_Tactical_Area,?Get_Tactical_Area@@YI?AV?$TRect@H@@XZ,Inferred name. Returns the screen from Options less the 168-pixel sidebar and the 32-pixel bottom bar.
+0x0072AF10,Load_Popup_Dialog_Art,?Load_Popup_Dialog_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F20B0. Loads the popup dialog's shapes and palettes.
+0x0072AFD0,Free_Popup_Dialog_Art,?Free_Popup_Dialog_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2130. Frees the popup dialog's shapes and palettes.
+0x0072AFE0,Get_Dialog_Palette,?Get_Dialog_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns DialogPalette.
+0x0072AFF0,Get_Dialog_Converter,?Get_Dialog_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns DialogConverter.
+0x0072B000,Get_Dialog_Y_Palette,?Get_Dialog_Y_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns DialogYPalette.
+0x0072B010,Get_Dialog_Y_Converter,?Get_Dialog_Y_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns DialogYConverter.
+0x0072B020,Get_Dialog_N_Palette,?Get_Dialog_N_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns DialogNPalette.
+0x0072B030,Get_Dialog_N_Converter,?Get_Dialog_N_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns DialogNConverter.
+0x0072B040,Get_Main_Button_Palette,?Get_Main_Button_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns MainButtonPalette.
+0x0072B060,Load_Popup_Dialog_Shapes,?Load_Popup_Dialog_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2260. Loads the four popup dialog backdrops and the close button shape.
+0x0072B0D0,Load_Dialog_Palettes,?Load_Dialog_Palettes@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F22C0. Loads DIALOG.PAL, DIALOGY.PAL, DIALOGN.PAL and MAINBTTN.PAL."
+0x0072B130,Free_Popup_Dialog_Shapes,?Free_Popup_Dialog_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F22F0. Deletes the shapes Load_Popup_Dialog_Shapes loaded.
+0x0072B230,Free_Dialog_Palettes,?Free_Dialog_Palettes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2390. Deletes the palettes and converters Load_Dialog_Palettes loaded.
+0x0072B2F0,Get_Title_Bar_File,?Get_Title_Bar_File@@YIPBDHHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2400. Returns TTLBR640.SHP or TTLBR800.SHP by the screen width.
+0x0072B310,Get_Load_Bar_File,?Get_Load_Bar_File@@YIPBDHHH@Z,"Inferred name. Returns SPLDBRS.SHP or SPLDBRL.SHP by the screen width, which ldprgmgr.cpp loads into LoadBarSHP."
+0x0072B330,Get_Load_Screen_Palette,?Get_Load_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns LoadScreenPalette.
+0x0072B340,Get_Load_Screen_Converter,?Get_Load_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns LoadScreenConverter.
+0x0072B350,Get_Side_Load_Screen_Palette,?Get_Side_Load_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns SideLoadScreenPalette.
+0x0072B360,Get_Side_Load_Screen_Converter,?Get_Side_Load_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns SideLoadScreenConverter.
+0x0072B370,Get_Load_Bar_Palette,?Get_Load_Bar_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns LoadBarPalette.
+0x0072B380,Get_Load_Bar_Converter,?Get_Load_Bar_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns LoadBarConverter.
+0x0072B390,Load_Side_Load_Screen_Palette,?Load_Side_Load_Screen_Palette@@YIXPBD@Z,Inferred name. Replaces SideLoadScreenPalette and SideLoadScreenConverter with the named palette.
+0x0072B3E0,Load_Loading_Screen_Palettes,?Load_Loading_Screen_Palettes@@YIXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F24A0. Loads LDSCRN.PAL, the side's load screen palette and SPLDBR.PAL."
+0x0072B460,Free_Loading_Screen_Palettes,?Free_Loading_Screen_Palettes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2510. Deletes the palettes and converters Load_Loading_Screen_Palettes loaded.
+0x0072B4F0,Get_Multiplayer_Load_Screen_Palette,?Get_Multiplayer_Load_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns MultiplayerLoadScreenPalette.
+0x0072B500,Get_Multiplayer_Load_Screen_Converter,?Get_Multiplayer_Load_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns MultiplayerLoadScreenConverter.
+0x0072B510,Get_Coop_Load_Screen_Palette,?Get_Coop_Load_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns CoopLoadScreenPalette.
+0x0072B520,Get_Coop_Load_Screen_Converter,?Get_Coop_Load_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns CoopLoadScreenConverter.
+0x0072B530,Load_Multiplayer_Load_Screen_Palette,?Load_Multiplayer_Load_Screen_Palette@@YIXH@Z,"Inferred name. Loads MPLSOBS.PAL for an observer, or the palette of the player's country."
+0x0072B820,Load_Coop_Load_Screen_Palette,?Load_Coop_Load_Screen_Palette@@YIXPBD@Z,Inferred name. Replaces CoopLoadScreenPalette and CoopLoadScreenConverter with the named palette.
+0x0072B870,Free_Multiplayer_Load_Screen_Palettes,?Free_Multiplayer_Load_Screen_Palettes@@YIXXZ,Inferred name. Deletes the multiplayer and co-op load screen palettes and converters.
+0x0072D300,Load_Side_Score_Screen_Art,?Load_Side_Score_Screen_Art@@YIXH@Z,Inferred name. Loads the side's score screen shapes and palette unless SideScoreScreenLoaded is set.
+0x0072D350,Free_Side_Score_Screen_Art,?Free_Side_Score_Screen_Art@@YIXXZ,Inferred name. Frees what Load_Side_Score_Screen_Art loaded.
+0x0072D430,Is_Side_Score_Screen_Art_Loaded,?Is_Side_Score_Screen_Art_Loaded@@YI_NXZ,Inferred name. Returns SideScoreScreenLoaded.
+0x0072D440,Get_Side_Score_Screen_Palette,?Get_Side_Score_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns SideScoreScreenPalette.
+0x0072D450,Get_Side_Score_Screen_Converter,?Get_Side_Score_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns SideScoreScreenConverter.
+0x0072D460,Load_Side_Score_Screen_Shapes,?Load_Side_Score_Screen_Shapes@@YIXH@Z,"Inferred name. Loads the side's score screen backdrop, transition and animation shapes."
+0x0072D610,Load_Side_Score_Screen_Palette,?Load_Side_Score_Screen_Palette@@YIXH@Z,"Inferred name. Loads ASCORE.PAL, SSCORE.PAL or YSCORE.PAL."
+0x0072D650,Free_Side_Score_Screen_Shapes,?Free_Side_Score_Screen_Shapes@@YIXXZ,Inferred name. Deletes the shapes Load_Side_Score_Screen_Shapes loaded.
+0x0072D6F0,Free_Side_Score_Screen_Palette,?Free_Side_Score_Screen_Palette@@YIXXZ,Inferred name. Deletes SideScoreScreenPalette and SideScoreScreenConverter.
+0x0072D730,Load_Multiplayer_Score_Screen_Art,?Load_Multiplayer_Score_Screen_Art@@YIXH@Z,Inferred name. Loads the side's multiplayer score screen shape and palette unless MultiplayerScoreScreenLoaded is set.
+0x0072D780,Free_Multiplayer_Score_Screen_Art,?Free_Multiplayer_Score_Screen_Art@@YIXXZ,Inferred name. Frees what Load_Multiplayer_Score_Screen_Art loaded.
+0x0072D800,Is_Multiplayer_Score_Screen_Art_Loaded,?Is_Multiplayer_Score_Screen_Art_Loaded@@YI_NXZ,Inferred name. Returns MultiplayerScoreScreenLoaded.
+0x0072D810,Get_Multiplayer_Score_Screen_Palette,?Get_Multiplayer_Score_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns MultiplayerScoreScreenPalette.
+0x0072D820,Get_Multiplayer_Score_Screen_Converter,?Get_Multiplayer_Score_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns MultiplayerScoreScreenConverter.
+0x0072D830,Load_Multiplayer_Score_Screen_Shape,?Load_Multiplayer_Score_Screen_Shape@@YIXH@Z,Inferred name. Loads the side's multiplayer score screen shape for the video width.
+0x0072D8D0,Load_Multiplayer_Score_Screen_Palette,?Load_Multiplayer_Score_Screen_Palette@@YIXH@Z,"Inferred name. Loads MPASCRN.PAL, MPSSCRN.PAL or MPYSCRN.PAL."
+0x0072D910,Free_Multiplayer_Score_Screen_Shape,?Free_Multiplayer_Score_Screen_Shape@@YIXXZ,Inferred name. Deletes the shape Load_Multiplayer_Score_Screen_Shape loaded.
+0x0072D960,Free_Multiplayer_Score_Screen_Palette,?Free_Multiplayer_Score_Screen_Palette@@YIXXZ,Inferred name. Deletes MultiplayerScoreScreenPalette and MultiplayerScoreScreenConverter.
+0x0072D9A0,Load_Side_Animation_Art,?Load_Side_Animation_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2C40. Loads the side animation shapes and palettes.
+0x0072DAA0,Free_Side_Animation_Art,?Free_Side_Animation_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2D00. Frees the side animation shapes and palettes.
+0x0072DAB0,Get_FS_Screen_Palette,?Get_FS_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns FSScreenPalette.
+0x0072DAC0,Get_FS_Animation_Converter,?Get_FS_Animation_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns FSAnimationConverter.
+0x0072DAD0,Get_FS_Strip_Converter,?Get_FS_Strip_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns FSStripConverter.
+0x0072DAE0,Get_FS_Backdrop_Converter,?Get_FS_Backdrop_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns FSBackdropConverter.
+0x0072DAF0,Get_FS_Screen_Converter,?Get_FS_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns FSScreenConverter.
+0x0072DC20,Free_Side_Animation_Shapes,?Free_Side_Animation_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2ED0. Deletes the shapes Load_Side_Animation_Shapes loaded.
+0x0072DCF0,Free_Side_Animation_Palette,?Free_Side_Animation_Palette@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2F70. Deletes the palettes and converters Load_Side_Animation_Palette loaded.
+0x0072E260,Is_Interface_Art_Loaded,?Is_Interface_Art_Loaded@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F3460. Returns InterfaceArtLoaded.
+0x0072E270,Get_Shell_Palette,?Get_Shell_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns ShellPalette.
+0x0072E280,Get_Shell_Converter,?Get_Shell_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns ShellConverter.
+0x0072E290,Get_Shell2_Palette,?Get_Shell2_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns Shell2Palette.
+0x0072E2A0,Get_Shell2_Converter,?Get_Shell2_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns Shell2Converter.
+0x0072E2B0,Get_Small_Button_Anim_Palette,?Get_Small_Button_Anim_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns SmallButtonAnimPalette.
+0x0072E450,Draw_Interface_Frame,?Draw_Interface_Frame@@YIXPAVSurface@@PBV?$TRect@H@@_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F3650. Draws the side panel, its buttons and the lower screen of a full-screen dialog."
+0x0072E730,Draw_Dialog_Backdrop,?Draw_Dialog_Backdrop@@YIXPAVSurface@@PBV?$TRect@H@@PAVConvertClass@@PAVSHPStruct@@3@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F3930. Draws the given backdrop at MainScreenRect, choosing the shape by the video width."
+0x0072E860,Draw_Side_Panel_Button,?Draw_Side_Panel_Button@@YIXPAVSurface@@PBV?$TRect@H@@@Z,Inferred name. Draws SidePanelButtonShape at SidePanelButtonRect.
+0x0072E8C0,Draw_Side_Panel_Top,?Draw_Side_Panel_Top@@YIXPAVSurface@@PBV?$TRect@H@@@Z,Inferred name. Draws the second frame of SidePanelTopShape at SidePanelTopRect.
+0x0072E920,Draw_Side_Score_Screen_Transition,?Draw_Side_Score_Screen_Transition@@YIXPAVSurface@@PBV?$TRect@H@@@Z,Inferred name. Draws SideScoreScreenTransitionShape over the main screen.
+0x0072E990,Draw_Side_Score_Screen_Backdrop,?Draw_Side_Score_Screen_Backdrop@@YIXPAVSurface@@PBV?$TRect@H@@@Z,Inferred name. Draws SideScoreScreenBackdropShape at MainScreenRect.
+0x0072E9F0,Draw_Side_Score_Screen,?Draw_Side_Score_Screen@@YIXPAVSurface@@PBV?$TRect@H@@@Z,"Inferred name. Draws the interface borders, frame and side score screen backdrop."
+0x0072EA70,Draw_Multiplayer_Score_Screen_Backdrop,?Draw_Multiplayer_Score_Screen_Backdrop@@YIXPAVSurface@@PBV?$TRect@H@@@Z,Inferred name. Draws MultiplayerScoreScreenBackdropShape at MainScreenRect.
+0x0072EAD0,Draw_Multiplayer_Score_Screen,?Draw_Multiplayer_Score_Screen@@YIXPAVSurface@@PBV?$TRect@H@@@Z,"Inferred name. Draws the interface borders, frame and multiplayer score screen backdrop."
+0x0072EF60,Free_Interface_Shapes,?Free_Interface_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4160. Deletes the shapes Load_Interface_Shapes loaded.
+0x0072F140,Free_Interface_Palettes,?Free_Interface_Palettes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F42D0. Deletes the palettes and converters Load_Interface_Palettes loaded.
+0x0072F270,Load_Sidebar_Art,?Load_Sidebar_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4400. Loads the sidebar shapes and palettes and lays them out.
+0x0072F330,Free_Sidebar_Art,?Free_Sidebar_Art@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4450. Frees the sidebar shapes, palettes and rectangles."
+0x0072F350,Reload_Sidebar_Art,?Reload_Sidebar_Art@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F44D0. Frees the sidebar art and loads it again.
+0x0072F430,Is_Sidebar_Art_Loaded,?Is_Sidebar_Art_Loaded@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4590. Returns SidebarArtLoaded.
+0x0072F440,Select_Tooltip_Color,?Select_Tooltip_Color@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F45A0. Copies the side's colour into TooltipColor.
+0x0072F4A0,Get_Sidebar_Palette,?Get_Sidebar_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns SidebarPalette.
+0x0072F4C0,Get_Yuri_Flag_Palette,?Get_Yuri_Flag_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns YuriFlagPalette.
+0x0072F4D0,Get_Yuri_Flag_Converter,?Get_Yuri_Flag_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns YuriFlagConverter.
+0x0072F4E0,Get_Observer_Palette,?Get_Observer_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns ObserverPalette.
+0x0072F4F0,Get_Observer_Converter,?Get_Observer_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns ObserverConverter.
+0x0072F500,Get_Radar_Palette,?Get_Radar_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns RadarPalette.
+0x0072F510,Get_Radar_Converter,?Get_Radar_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns RadarConverter.
+0x0072F520,Get_UI_Background_Palette,?Get_UI_Background_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns UIBackgroundPalette.
+0x0072F530,Get_UI_Background_Converter,?Get_UI_Background_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns UIBackgroundConverter.
+0x0072F540,Draw_Sidebar_Art,?Draw_Sidebar_Art@@YIXPAVSurface@@PBV?$TRect@H@@_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4620. Draws the in-game menu background, sidebar and command bar."
+0x0072FA10,Load_Sidebar_Shapes,?Load_Sidebar_Shapes@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4B00. Loads the in-game menu background, radar, sidebar and command bar shapes."
+0x0072FBC0,Load_Sidebar_Palettes,?Load_Sidebar_Palettes@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F4C60. Loads the sidebar, radar, interface background, observer and Yuri flag palettes."
+0x00730100,Free_Sidebar_Shapes,?Free_Sidebar_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5150. Deletes the shapes Load_Sidebar_Shapes loaded.
+0x00730400,Free_Sidebar_Palettes,?Free_Sidebar_Palettes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5390. Deletes the palettes and converters Load_Sidebar_Palettes loaded.
+0x00730660,Reload_Sidebar_Shapes,?Reload_Sidebar_Shapes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5530. Frees the sidebar shapes and loads them again.
+0x00730670,Reload_Sidebar_Palettes,?Reload_Sidebar_Palettes@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F5540. Frees the sidebar palettes and loads them again.
+0x00730740,Get_Screen_Width,?Get_Screen_Width@@YIHXZ,Inferred name. Returns Options.ScreenWidth.
+0x00730750,Get_Screen_Height,?Get_Screen_Height@@YIHXZ,Inferred name. Returns Options.ScreenHeight.
+0x00B0F9D8,TooltipColorAllied,?TooltipColorAllied@@3VRGBClass@@A,Inferred name. Select_Tooltip_Color copies it for side 0.
+0x00B0F9DC,SidePanelButtonShape,?SidePanelButtonShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores SDMPBTN.SHP here.
+0x00B0F9E4,CommandBarTileCount,?CommandBarTileCount@@3HA,Inferred name. The number of CommandBarTileShape columns Layout_Sidebar_Art fits.
+0x00B0F9FC,AlliedButtonDisabledColor,?AlliedButtonDisabledColor@@3VRGBClass@@A,After YRpp's ButtonDisabledSide0 fields. A disabled button's text colour in game for side 0.
+0x00B0FA00,Side2BShape,?Side2BShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores SIDE2B.SHP here.
+0x00B0FA04,MainScreenShape,?MainScreenShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores MNSCRNL.SHP here.
+0x00B0FA1C,TooltipColor,?TooltipColor@@3VRGBClass@@A,YRpp's Drawing::TooltipColor. Select_Tooltip_Color sets it.
+0x00B0FA20,SidePanelTileCount,?SidePanelTileCount@@3HA,Inferred name. The number of SidePanelTileShape rows Layout_Interface_Art fits.
+0x00B0FA38,SidePanelBottomShape,?SidePanelBottomShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores SDBTM.SHP here.
+0x00B0FA3C,CommandBarSpacerShape,?CommandBarSpacerShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores LSPACER.SHP here.
+0x00B0FA48,SideAddonShape,?SideAddonShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores ADDON.SHP here.
+0x00B0FA50,UIBackgroundShape1024,?UIBackgroundShape1024@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores BKGDLG.SHP or BKGDLGY.SHP here.
+0x00B0FA54,LowerScreenShape,?LowerScreenShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores LWSCRNL.SHP here.
+0x00B0FA6C,FSBackdropShape,?FSBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Side_Animation_Shapes stores FSBKGDSM.SHP or FSBKGDLG.SHP here.
+0x00B0FA70,Side1Shape,?Side1Shape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores SIDE1.SHP here.
+0x00B0FA74,SidePanelTileShape,?SidePanelTileShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores SDBTNBKGD.SHP here.
+0x00B0FA78,CommandBarThumbTravel,?CommandBarThumbTravel@@3HA,Inferred name. The distance from the open thumb to the closed one.
+0x00B0FA8C,Side3Shape,?Side3Shape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores SIDE3.SHP here.
+0x00B0FA90,CommandBarThumbShape,?CommandBarThumbShape@@3PAVSHPStruct@@A,"Inferred name. Load_Sidebar_Shapes stores LENDCAP.SHP, which tab.cpp gives both thumb buttons."
+0x00B0FA94,ShellButtonDisabledColor,?ShellButtonDisabledColor@@3VRGBClass@@A,Inferred name. A disabled button's text colour outside a game.
+0x00B0FAA0,TooltipColorYuri,?TooltipColorYuri@@3VRGBClass@@A,Inferred name. Select_Tooltip_Color copies it for every other side.
+0x00B0FAA4,CommandBarThumbClosedX,?CommandBarThumbClosedX@@3HA,Inferred name. CommandBarThumbClosedRect's X.
+0x00B0FAA8,CommandBarTileShape,?CommandBarTileShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores BTTNBKGD.SHP here.
+0x00B0FABC,CommandBarRightCapShape,?CommandBarRightCapShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores RENDCAP.SHP here.
+0x00B0FAC0,SidePanelTopTransitionShape,?SidePanelTopTransitionShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores SDWRNTMP.SHP here.
+0x00B0FAC8,UIBackgroundShape800,?UIBackgroundShape800@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores BKGDMD.SHP or BKGDMDY.SHP here.
+0x00B0FAD4,UIBackgroundShape640,?UIBackgroundShape640@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores BKGDSM.SHP or BKGDSMY.SHP here.
+0x00B0FAD8,CommandBarThumbOpenX,?CommandBarThumbOpenX@@3HA,Inferred name. CommandBarThumbOpenRect's X.
+0x00B0FADC,Side2Count,?Side2Count@@3HA,Inferred name. The number of Side2Shape rows Layout_Sidebar_Art fits.
+0x00B0FAE8,LowerScreenShape640,?LowerScreenShape640@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores LWSCRNS.SHP here.
+0x00B0FAF8,SidePanelTopShape,?SidePanelTopShape@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores SDTP.SHP here.
+0x00B0FAFC,Side2Shape,?Side2Shape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores SIDE2.SHP here.
+0x00B0FB00,SideScoreScreenTransitionShape,?SideScoreScreenTransitionShape@@3PAVSHPStruct@@A,"Inferred name. Load_Side_Score_Screen_Shapes stores the side's ASCRT, SSCRT or SYCRT file."
+0x00B0FB04,TooltipColorSoviet,?TooltipColorSoviet@@3VRGBClass@@A,Inferred name. Select_Tooltip_Color copies it for side 1.
+0x00B0FB08,CreditsTabShape,?CreditsTabShape@@3PAVSHPStruct@@A,Inferred name. Load_Sidebar_Shapes stores CREDITS.SHP here.
+0x00B0FB10,FSStripShape,?FSStripShape@@3PAVSHPStruct@@A,Inferred name. Load_Side_Animation_Shapes stores FSSSM.SHP or FSSLG.SHP here.
+0x00B0FB14,SovietButtonDisabledColor,?SovietButtonDisabledColor@@3VRGBClass@@A,After YRpp's ButtonDisabledSide1 fields. A disabled button's text colour in game for side 1.
+0x00B0FB19,YuriButtonDisabledColor,?YuriButtonDisabledColor@@3VRGBClass@@A,After YRpp's ButtonDisabledSideOther fields. A disabled button's text colour in game for every other side.
+0x00B0FB1C,MultiplayerScoreScreenBackdropShape,?MultiplayerScoreScreenBackdropShape@@3PAVSHPStruct@@A,"Inferred name. Load_Multiplayer_Score_Screen_Shape stores the side's MPASCRN, MPSSCRN or MPYSCRN file."
+0x00B0FB30,SideScoreScreenAnimShape,?SideScoreScreenAnimShape@@3PAVSHPStruct@@A,"Inferred name. Load_Side_Score_Screen_Shapes stores the side's ASCRA, SSCRA or SYCRA file."
+0x00B0FB34,SideScoreScreenBackdropShape,?SideScoreScreenBackdropShape@@3PAVSHPStruct@@A,"Inferred name. Load_Side_Score_Screen_Shapes stores the side's ASCRBK, SSCRBK or SYCRBK file."
+0x00B0FB50,MainScreenShape640,?MainScreenShape640@@3PAVSHPStruct@@A,Inferred name. Load_Interface_Shapes stores MNSCRNS.SHP here.
+0x00B0FBC8,ShellPalette,?ShellPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of SHELL.PAL.
+0x00B0FBCC,ShellConverter,?ShellConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from SHELL.PAL.
+0x00B0FBD0,Shell2Palette,?Shell2Palette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of SHELL2.PAL.
+0x00B0FBD4,Shell2Converter,?Shell2Converter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from SHELL2.PAL.
+0x00B0FBD8,SmallButtonAnimPalette,?SmallButtonAnimPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of SDBTNANM.PAL.
+0x00B0FBDC,SmallButtonAnimConverter,?SmallButtonAnimConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from SDBTNANM.PAL.
+0x00B0FBE0,InterfaceArtLoaded,?InterfaceArtLoaded@@3_NA,"Inferred name. Set by Load_Interface_Art, cleared by Free_Interface_Art."
+0x00B0FBE4,SidebarPalette,?SidebarPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of SIDEBAR.PAL.
+0x00B0FBE8,SidebarConverter,?SidebarConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from SIDEBAR.PAL.
+0x00B0FBEC,UIBackgroundPalette,?UIBackgroundPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of UIBKGD.PAL or UIBKGDY.PAL.
+0x00B0FBF0,UIBackgroundConverter,?UIBackgroundConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from UIBKGD.PAL or UIBKGDY.PAL.
+0x00B0FBF4,RadarPalette,?RadarPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of SIDEBAR.PAL or RADARYURI.PAL for the radar.
+0x00B0FBF8,RadarConverter,?RadarConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from SIDEBAR.PAL or RADARYURI.PAL for the radar.
+0x00B0FBFC,ObserverPalette,?ObserverPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of OBSERVER.PAL.
+0x00B0FC00,ObserverConverter,?ObserverConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from OBSERVER.PAL.
+0x00B0FC04,YuriFlagPalette,?YuriFlagPalette@@3PAVPaletteClass@@A,"Inferred name. Holds the palette of YRII.PAL, which the observer sidebar draws Yuri's flag with."
+0x00B0FC08,YuriFlagConverter,?YuriFlagConverter@@3PAVConvertClass@@A,"Inferred name. Holds the converter made from YRII.PAL, which the observer sidebar draws Yuri's flag with."
+0x00B0FC0C,SidebarArtLoaded,?SidebarArtLoaded@@3_NA,"Inferred name. Set by Load_Sidebar_Art, cleared by Free_Sidebar_Art."
+0x00B0FC10,SmallButtonAnimRect,?SmallButtonAnimRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places the first button in the side panel here.
+0x00B0FC14,SidePanelButtonRect,?SidePanelButtonRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places SidePanelButtonShape here.
+0x00B0FC18,SidePanelTopTransitionRect,?SidePanelTopTransitionRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places SidePanelTopTransitionShape here.
+0x00B0FC1C,MainScreenRect,?MainScreenRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places MainScreenShape here.
+0x00B0FC20,SidePanelTopRect,?SidePanelTopRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places SidePanelTopShape here.
+0x00B0FC24,SidePanelTileRect,?SidePanelTileRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places the first SidePanelTileShape here.
+0x00B0FC28,SidePanelBottomRect,?SidePanelBottomRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places SidePanelBottomShape here.
+0x00B0FC2C,LowerScreenRect,?LowerScreenRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Interface_Art places LowerScreenShape here.
+0x00B0FC30,UIBackgroundRect,?UIBackgroundRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the in-game menu background here.
+0x00B0FC34,CreditsTabRect,?CreditsTabRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places CreditsTabShape here.
+0x00B0FC38,RadarFrameRect,?RadarFrameRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places RadarFrameShape here.
+0x00B0FC3C,RadarAnimRect,?RadarAnimRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places RadarAnimShape here.
+0x00B0FC40,RadarAreaRect,?RadarAreaRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the radar frame and radar together here.
+0x00B0FC44,Side1Rect,?Side1Rect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places Side1Shape here.
+0x00B0FC48,Side2Rect,?Side2Rect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the first Side2Shape here.
+0x00B0FC4C,Side3Rect,?Side3Rect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places Side3Shape here.
+0x00B0FC50,SideAddonRect,?SideAddonRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places SideAddonShape here.
+0x00B0FC54,SideStripRect,?SideStripRect@@3PAV?$TRect@H@@A,"Inferred name. Layout_Sidebar_Art places the sidebar below the radar, from Side1Shape to Side3Shape, here."
+0x00B0FC58,CommandBarRect,?CommandBarRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the 32-pixel bar below the tactical area here.
+0x00B0FC5C,CommandBarSpacerRect,?CommandBarSpacerRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places CommandBarSpacerShape here.
+0x00B0FC60,CommandBarThumbOpenRect,?CommandBarThumbOpenRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the thumb of the open command bar here.
+0x00B0FC64,CommandBarThumbClosedRect,?CommandBarThumbClosedRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the thumb of the closed command bar here.
+0x00B0FC68,CommandBarTileRect,?CommandBarTileRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places the first CommandBarTileShape here.
+0x00B0FC6C,CommandBarRightCapRect,?CommandBarRightCapRect@@3PAV?$TRect@H@@A,Inferred name. Layout_Sidebar_Art places CommandBarRightCapShape here.
+0x00B0FC70,SideScoreScreenBackdropShapeAllocated,?SideScoreScreenBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Score_Screen_Shapes passes for SideScoreScreenBackdropShape; the shape is deleted only when it is set.
+0x00B0FC71,SideScoreScreenTransitionShapeAllocated,?SideScoreScreenTransitionShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Score_Screen_Shapes passes for SideScoreScreenTransitionShape; the shape is deleted only when it is set.
+0x00B0FC72,SideScoreScreenAnimShapeAllocated,?SideScoreScreenAnimShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Score_Screen_Shapes passes for SideScoreScreenAnimShape; the shape is deleted only when it is set.
+0x00B0FC7D,MultiplayerScoreScreenBackdropShapeAllocated,?MultiplayerScoreScreenBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Multiplayer_Score_Screen_Shape passes for MultiplayerScoreScreenBackdropShape; the shape is deleted only when it is set.
+0x00B0FC80,PopupBackdropShape,?PopupBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Popup_Dialog_Shapes stores PUDLGBGN.SHP here.
+0x00B0FC84,AlliedPopupBackdropShape,?AlliedPopupBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Popup_Dialog_Shapes stores PUDLGBGA.SHP here.
+0x00B0FC88,SovietPopupBackdropShape,?SovietPopupBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Popup_Dialog_Shapes stores PUDLGBGS.SHP here.
+0x00B0FC8C,YuriPopupBackdropShape,?YuriPopupBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Popup_Dialog_Shapes stores PUDLGBGY.SHP here.
+0x00B0FC90,PopupBackdropShapeAllocated,?PopupBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Popup_Dialog_Shapes passes for PopupBackdropShape; the shape is deleted only when it is set.
+0x00B0FC91,AlliedPopupBackdropShapeAllocated,?AlliedPopupBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Popup_Dialog_Shapes passes for AlliedPopupBackdropShape; the shape is deleted only when it is set.
+0x00B0FC92,SovietPopupBackdropShapeAllocated,?SovietPopupBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Popup_Dialog_Shapes passes for SovietPopupBackdropShape; the shape is deleted only when it is set.
+0x00B0FC93,YuriPopupBackdropShapeAllocated,?YuriPopupBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Popup_Dialog_Shapes passes for YuriPopupBackdropShape; the shape is deleted only when it is set.
+0x00B0FC94,CloseButtonShapeAllocated,?CloseButtonShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Popup_Dialog_Shapes passes for CloseButtonShape; the shape is deleted only when it is set.
+0x00B0FC95,SmallButtonAnimShapeAllocated,?SmallButtonAnimShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SmallButtonAnimShape; the shape is deleted only when it is set.
+0x00B0FC96,SidePanelButtonShapeAllocated,?SidePanelButtonShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SidePanelButtonShape; the shape is deleted only when it is set.
+0x00B0FC97,SidePanelTopTransitionShapeAllocated,?SidePanelTopTransitionShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SidePanelTopTransitionShape; the shape is deleted only when it is set.
+0x00B0FC98,MainScreenShape640Allocated,?MainScreenShape640Allocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for MainScreenShape640; the shape is deleted only when it is set.
+0x00B0FC99,MainScreenShapeAllocated,?MainScreenShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for MainScreenShape; the shape is deleted only when it is set.
+0x00B0FC9A,SidePanelTopShapeAllocated,?SidePanelTopShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SidePanelTopShape; the shape is deleted only when it is set.
+0x00B0FC9B,SidePanelTileShapeAllocated,?SidePanelTileShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SidePanelTileShape; the shape is deleted only when it is set.
+0x00B0FC9C,SidePanelBottomShapeAllocated,?SidePanelBottomShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for SidePanelBottomShape; the shape is deleted only when it is set.
+0x00B0FC9D,LowerScreenShape640Allocated,?LowerScreenShape640Allocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for LowerScreenShape640; the shape is deleted only when it is set.
+0x00B0FC9E,LowerScreenShapeAllocated,?LowerScreenShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Interface_Shapes passes for LowerScreenShape; the shape is deleted only when it is set.
+0x00B0FC9F,SideButtonShapeAllocated,?SideButtonShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for SideButtonShape; the shape is deleted only when it is set.
+0x00B0FCA0,UIBackgroundShape640Allocated,?UIBackgroundShape640Allocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for UIBackgroundShape640; the shape is deleted only when it is set.
+0x00B0FCA1,UIBackgroundShape800Allocated,?UIBackgroundShape800Allocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for UIBackgroundShape800; the shape is deleted only when it is set.
+0x00B0FCA2,UIBackgroundShape1024Allocated,?UIBackgroundShape1024Allocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for UIBackgroundShape1024; the shape is deleted only when it is set.
+0x00B0FCA3,CreditsTabShapeAllocated,?CreditsTabShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for CreditsTabShape; the shape is deleted only when it is set.
+0x00B0FCA4,RadarFrameShapeAllocated,?RadarFrameShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for RadarFrameShape; the shape is deleted only when it is set.
+0x00B0FCA5,RadarAnimShapeAllocated,?RadarAnimShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for RadarAnimShape; the shape is deleted only when it is set.
+0x00B0FCA6,Side1ShapeAllocated,?Side1ShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for Side1Shape; the shape is deleted only when it is set.
+0x00B0FCA7,Side2ShapeAllocated,?Side2ShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for Side2Shape; the shape is deleted only when it is set.
+0x00B0FCA8,Side2BShapeAllocated,?Side2BShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for Side2BShape; the shape is deleted only when it is set.
+0x00B0FCA9,Side3ShapeAllocated,?Side3ShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for Side3Shape; the shape is deleted only when it is set.
+0x00B0FCAA,SideAddonShapeAllocated,?SideAddonShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for SideAddonShape; the shape is deleted only when it is set.
+0x00B0FCAB,CommandBarSpacerShapeAllocated,?CommandBarSpacerShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for CommandBarSpacerShape; the shape is deleted only when it is set.
+0x00B0FCAC,CommandBarThumbShapeAllocated,?CommandBarThumbShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for CommandBarThumbShape; the shape is deleted only when it is set.
+0x00B0FCAD,CommandBarTileShapeAllocated,?CommandBarTileShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for CommandBarTileShape; the shape is deleted only when it is set.
+0x00B0FCAE,CommandBarRightCapShapeAllocated,?CommandBarRightCapShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Sidebar_Shapes passes for CommandBarRightCapShape; the shape is deleted only when it is set.
+0x00B0FCB0,FSAnimationPalette,?FSAnimationPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of FSALG.PAL.
+0x00B0FCB4,FSAnimationConverter,?FSAnimationConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from FSALG.PAL.
+0x00B0FCB8,FSStripPalette,?FSStripPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of FSSLG.PAL.
+0x00B0FCBC,FSStripConverter,?FSStripConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from FSSLG.PAL.
+0x00B0FCC0,FSBackdropPalette,?FSBackdropPalette@@3PAVPaletteClass@@A,Inferred name. Holds the palette of FSBKGDLG.PAL.
+0x00B0FCC4,FSBackdropConverter,?FSBackdropConverter@@3PAVConvertClass@@A,Inferred name. Holds the converter made from FSBKGDLG.PAL.
+0x00B0FCC8,FSAnimationShapeAllocated,?FSAnimationShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Animation_Shapes passes for FSAnimationShape; the shape is deleted only when it is set.
+0x00B0FCCA,FSStripShapeAllocated,?FSStripShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Animation_Shapes passes for FSStripShape; the shape is deleted only when it is set.
+0x00B0FCCC,FSBackdropShapeAllocated,?FSBackdropShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Side_Animation_Shapes passes for FSBackdropShape; the shape is deleted only when it is set.
+0x00B0FD68,MultiplayerLoadScreenPaletteKind,?MultiplayerLoadScreenPaletteKind@@3HA,Inferred name. Load_Multiplayer_Load_Screen_Palette sets it to 1 for a country palette and 2 for the observer palette.

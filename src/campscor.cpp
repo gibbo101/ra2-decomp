@@ -1162,8 +1162,8 @@ int CampaignScoreCount;
 int CampaignReadyCount;
 wchar_t CampaignTitle[32];
 BOOL CALLBACK FUN_0046DFD0(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void __fastcall FUN_0072D300(int side);
-void FUN_0072D350(void);
+void __fastcall Load_Side_Score_Screen_Art(int side);
+void Free_Side_Score_Screen_Art(void);
 void Windows_Message_Handler(void);
 bool __fastcall Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
@@ -1190,7 +1190,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	}
 	FUN_0046DA70();
 	FUN_0046DC50();
-	FUN_0072D300(Scen->PlayerSideIndex);
+	Load_Side_Score_Screen_Art(Scen->PlayerSideIndex);
 	Darken_Surface(NULL, true);
 	if (Session.Type == GAME_INTERNET) {
 		Ipx.Global_Channel_Clear_FieldC8();
@@ -1370,7 +1370,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	if (Session.Type == GAME_INTERNET) {
 		Ipx.Global_Channel_Set_FieldC8();
 	}
-	FUN_0072D350();
+	Free_Side_Score_Screen_Art();
 }
 
 extern MPlayerScoreType * CampaignFinalScores[];
@@ -1565,10 +1565,10 @@ void FUN_00471400(void)
 	}
 }
 
-void __fastcall FUN_0072D300(int side);
-void __fastcall FUN_0072D730(int side);
-void FUN_0072D780(void);
-void FUN_0072D350(void);
+void __fastcall Load_Side_Score_Screen_Art(int side);
+void __fastcall Load_Multiplayer_Score_Screen_Art(int side);
+void Free_Multiplayer_Score_Screen_Art(void);
+void Free_Side_Score_Screen_Art(void);
 extern wchar_t CampaignFinalTitle[];
 extern int CampaignScoreNumber;
 int CALLBACK FUN_00470D30(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -1588,12 +1588,12 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 	CampaignDifficulty = a7;
 	CampaignTotalTime = a6;
 	int side = Scen->PlayerSideIndex;
-	FUN_0072D300(side);
-	FUN_0072D730(side);
+	Load_Side_Score_Screen_Art(side);
+	Load_Multiplayer_Score_Screen_Art(side);
 	Darken_Surface(NULL, true);
 	FUN_0060D380(0xbc7, FUN_00470D30, 0);
-	FUN_0072D780();
-	FUN_0072D350();
+	Free_Multiplayer_Score_Screen_Art();
+	Free_Side_Score_Screen_Art();
 }
 
 // SYNTHETIC: GAMEMD 0x00471500

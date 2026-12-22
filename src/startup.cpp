@@ -364,7 +364,7 @@ void Mono_Window_Shutdown(void);
 void FUN_005F77F0(void);
 void FUN_0060D440(void);
 void Planning_Shutdown(void);
-void FUN_0072AC40(void);
+void Free_All_Art(void);
 void FUN_00730970(void);
 void Audio_Shutdown(void);
 
@@ -942,7 +942,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	FUN_005F77F0();
 	FUN_0060D440();
 	Planning_Shutdown();
-	FUN_0072AC40();
+	Free_All_Art();
 	FUN_00730970();
 	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();
@@ -1326,7 +1326,7 @@ void __cdecl Prog_End(void)
 	FUN_005F77F0();
 	FUN_0060D440();
 	Planning_Shutdown();
-	FUN_0072AC40();
+	Free_All_Art();
 	FUN_00730970();
 	LoadProgressMgr::Destroy();
 	Free_Mouse_Shapes();

@@ -670,7 +670,7 @@ void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* call
 bool Wait_For_Players_To_Load(void);
 namespace Game { namespace Network { extern int Tournament;  } }
 #include "ownertalk.h"
-ConvertClass * __fastcall FUN_0072B380(void);
+ConvertClass * __fastcall Get_Load_Bar_Converter(void);
 void __fastcall Multiplayer_Last_Minute_Fixups(bool official);
 
 // FUNCTION: GAMEMD 0x00684620
@@ -737,7 +737,7 @@ bool Read_Scenario(char const * fname)
 		LoadProgressMgr::Create()->Load_Mixes();
 
 		if (Session.Type == GAME_NORMAL) {
-			Progress.Set_Graphic_Data("SPLDBR.SHP", NULL, FUN_0072B380());
+			Progress.Set_Graphic_Data("SPLDBR.SHP", NULL, Get_Load_Bar_Converter());
 		} else {
 			Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
 		}

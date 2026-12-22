@@ -369,7 +369,7 @@ inline ColorScheme * Color_Of(HouseClass * house)
 
 Ladder * __fastcall FUN_0077DA50(wchar_t const * name);
 
-extern Rect __fastcall FUN_0072AD90(void);
+extern Rect __fastcall Get_Tactical_Area(void);
 extern const int SidebarWidth;
 extern const int TabBarHeight;
 
@@ -384,7 +384,7 @@ void SidebarClass::FUN_006A5130(bool full)
 			SidebarRect.Height = TacticalRect.Y + TacticalRect.Height + TabBarHeight - 158;
 		}
 	} else {
-		Rect bounds = FUN_0072AD90();
+		Rect bounds = Get_Tactical_Area();
 		SidebarRect.X = bounds.X + bounds.Width;
 		SidebarRect.Y = 158;
 		SidebarRect.Width = SidebarWidth;
@@ -543,15 +543,15 @@ void SidebarClass::Init_IO(void)
 
 extern ConvertClass * ObserverSidebarDrawer;
 
-PaletteClass * __fastcall FUN_0072F4A0(void);
-PaletteClass * __fastcall FUN_0072F4E0(void);
+PaletteClass * __fastcall Get_Sidebar_Palette(void);
+PaletteClass * __fastcall Get_Observer_Palette(void);
 
 // FUNCTION: GAMEMD 0x006A5840
 void SidebarClass::Init_For_House(void)
 {
 	BASECLASS::Init_For_House();
 
-	PaletteClass palette = *FUN_0072F4A0();
+	PaletteClass palette = *Get_Sidebar_Palette();
 	if (SidebarDrawer) {
 		delete SidebarDrawer;
 		SidebarDrawer = NULL;
@@ -590,7 +590,7 @@ void SidebarClass::Init_For_House(void)
 	SidebarBottomShape = (ShapeSet const *)FileSystem::LoadWholeFileEx("SIDE3.SHP", DAT_00B0B48A);
 	DAT_00B0B474 = FileSystem::LoadWholeFileEx("ADDON.SHP", DAT_00B0B48B);
 
-	PaletteClass observer = *FUN_0072F4E0();
+	PaletteClass observer = *Get_Observer_Palette();
 	if (ObserverSidebarDrawer) {
 		delete ObserverSidebarDrawer;
 		ObserverSidebarDrawer = NULL;
@@ -1819,9 +1819,9 @@ int SidebarClass::StripClass::FUN_006A94F0(int index)
 	return progress;
 }
 
-extern RGBClass DAT_00B0FA1C;
+extern RGBClass TooltipColor;
 wchar_t DAT_00B078B0[128];
-ConvertClass * FUN_0072F4D0(void);
+ConvertClass * Get_Yuri_Flag_Converter(void);
 void __fastcall Print_Cameo_Text(wchar_t const * text, Point2D const & point, Rect const & window, int width);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 
@@ -1975,7 +1975,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 
 					if (hover) {
 						Rect box(x, y, 60, 48);
-						RGBClass color = DAT_00B0FA1C;
+						RGBClass color = TooltipColor;
 						int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 						SidebarSurface->Draw_Rect(rect, box, pixel);
 					}
@@ -1992,7 +1992,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						Print_Cameo_Text(name, Point2D(x, y + 36), cliprect, 60);
 					}
 
-					int color = DSurface::Build_Hicolor_Pixel(DAT_00B0FA1C);
+					int color = DSurface::Build_Hicolor_Pixel(TooltipColor);
 					bool hasqueuecount = false;
 					if (obj != NULL) {
 						FactoryClass * builder = PlayerPtr->Fetch_Factory(obj->Fetch_RTTI(), obj->Naval, 0);
@@ -2096,7 +2096,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						}
 						if (flag != NULL) {
 							if (country == 9) {
-								ConvertClass * drawer = FUN_0072F4D0();
+								ConvertClass * drawer = Get_Yuri_Flag_Converter();
 								Rect rect(0, 0, x + flag->Get_Width() + 70, y + flag->Get_Height() + 70);
 								Draw_Shape(*SidebarSurface, *drawer, flag, 0, Point2D(x + 70, y + 70), rect, SHAPE_WIN_REL);
 							} else {

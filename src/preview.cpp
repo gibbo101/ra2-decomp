@@ -87,7 +87,7 @@ static ShapeSet * Load_Shape_File(char const * name, bool & allocated)
 	return static_cast<ShapeSet *>(FileSystem::LoadWholeFileEx(name, allocated));
 }
 
-ConvertClass * FUN_0072E280(void);
+ConvertClass * Get_Shell_Converter(void);
 
 static inline int Min_Ref(int a, int b) { return (b < a) ? b : a; }
 
@@ -119,7 +119,7 @@ void MapPreviewClass::Blit_Preview(HWND window)
 
 		bool allocated = false;
 		static ShapeSet * button = Load_Shape_File("STARTBUT.SHP", allocated);
-		ConvertClass * convert = FUN_0072E280();
+		ConvertClass * convert = Get_Shell_Converter();
 		ColorScheme * scheme = Fetch_Scheme_By_Name("Yellow", 1);
 
 		if (Scen->NumberStartingPoints > 0 && Scen->NumberStartingPoints <= 8) {

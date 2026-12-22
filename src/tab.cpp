@@ -129,12 +129,12 @@ ShapeButtonClass * TabClass::Get_Button(int button)
 	return result;
 }
 
-extern Rect * DAT_00B0FC68;
-extern Rect * DAT_00B0FC60;
-extern Rect * DAT_00B0FC64;
-extern Rect * DAT_00B0FC6C;
+extern Rect * CommandBarTileRect;
+extern Rect * CommandBarThumbOpenRect;
+extern Rect * CommandBarThumbClosedRect;
+extern Rect * CommandBarRightCapRect;
 class SHPStruct;
-extern SHPStruct * DAT_00B0FA90;
+extern SHPStruct * CommandBarThumbShape;
 int DAT_00B0CC38;
 int DAT_00B0CC24;
 int DAT_00B0CB54;
@@ -147,12 +147,12 @@ struct FileSystem {
 };
 
 
-bool __fastcall FUN_0072F430(void);
+bool __fastcall Is_Sidebar_Art_Loaded(void);
 
 // FUNCTION: GAMEMD 0x006CFD60
 Rect TabClass::Get_Button_Rect(int button)
 {
-	Rect r = *DAT_00B0FC68;
+	Rect r = *CommandBarTileRect;
 	return Rect(CommandButtonSlots[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
 }
 
@@ -160,8 +160,8 @@ Rect TabClass::Get_Button_Rect(int button)
 void __fastcall Set_Command_Count(int count)
 {
 	DAT_00B0CB54 = count;
-	int x = DAT_00B0FC6C->X - DAT_00B0FC68->Width * count;
-	int limit = DAT_00B0FC60->X + DAT_00B0FC60->Width;
+	int x = CommandBarRightCapRect->X - CommandBarTileRect->Width * count;
+	int limit = CommandBarThumbOpenRect->X + CommandBarThumbOpenRect->Width;
 	if (x > limit) {
 		DAT_00B0CC2C = x;
 	} else {
@@ -231,7 +231,7 @@ void TabClass::DisposeOfArt(void)
 }
 
 #include "scenario.h"
-extern Rect * DAT_00B0FC58;
+extern Rect * CommandBarRect;
 int DAT_00B0CD38;
 int DAT_00B0CB50;
 int DAT_00B0CD10;
@@ -247,8 +247,8 @@ void TabClass::Init_For_House(void)
 	DAT_00B0CD38 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Width();
 	DAT_00B0CB50 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Height();
 
-	Rect r = *DAT_00B0FC68;
-	DAT_00B0CC2C = DAT_00B0FC6C->X - DAT_00B0CB54 * r.Width;
+	Rect r = *CommandBarTileRect;
+	DAT_00B0CC2C = CommandBarRightCapRect->X - DAT_00B0CB54 * r.Width;
 	int side = Scen->PlayerSideIndex;
 	int yoff;
 	if (side == 0) {
@@ -258,7 +258,7 @@ void TabClass::Init_For_House(void)
 	} else {
 		yoff = 0;
 	}
-	DAT_00B0CC24 = DAT_00B0FC58->Y + yoff;
+	DAT_00B0CC24 = CommandBarRect->Y + yoff;
 	DAT_00B0CD10 = r.Width - DAT_00B0CD38;
 	DAT_00B0CC38 = DAT_00B0CD10 + DAT_00B0CD38;
 	Credits.Current = 0;
@@ -269,7 +269,7 @@ void TabClass::Init_IO(void)
 {
 	BASECLASS::Init_IO();
 
-	if (!Debug_Map && FUN_0072F430()) {
+	if (!Debug_Map && Is_Sidebar_Art_Loaded()) {
 		Setup_Command_Buttons();
 		FUN_006D1130();
 	}
@@ -320,7 +320,7 @@ bool TabClass::Activate(int control)
 
 
 
-extern Rect * DAT_00B0FC58;
+extern Rect * CommandBarRect;
 extern const int TabBarHeight;
 extern int AttackMoveCommandIndex;
 extern int BeaconCommandIndex;
@@ -359,7 +359,7 @@ void TabClass::AI(KeyNumType & input, Point2D const & xy)
 		Flag_To_Redraw();
 	}
 
-	Rect area(DAT_00B0FC58->X, DAT_00B0FC58->Y, TacticalRect.Width, TabBarHeight - 2);
+	Rect area(CommandBarRect->X, CommandBarRect->Y, TacticalRect.Width, TabBarHeight - 2);
 	if (area.Is_Point_Within(xy)) {
 		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 	}
@@ -432,12 +432,12 @@ void __fastcall SetToolTip(ShapeButtonClass * button, char const * text)
 	}
 }
 
-extern SHPStruct * DAT_00B0FB08;
+extern SHPStruct * CreditsTabShape;
 
-extern SHPStruct * DAT_00B0FA3C;
-extern SHPStruct * DAT_00B0FAA8;
-extern SHPStruct * DAT_00B0FABC;
-extern int DAT_00B0F9E4;
+extern SHPStruct * CommandBarSpacerShape;
+extern SHPStruct * CommandBarTileShape;
+extern SHPStruct * CommandBarRightCapShape;
+extern int CommandBarTileCount;
 
 // FUNCTION: GAMEMD 0x006D0A20
 void TabClass::Draw_It(bool complete)
@@ -460,7 +460,7 @@ void TabClass::Draw_It(bool complete)
 		drawn_count = 0;
 	} else {
 		Point2D mouse = MouseCursor->Get_Mouse_Point();
-		if (DAT_00B0FC58->Is_Point_Within(mouse)) {
+		if (CommandBarRect->Is_Point_Within(mouse)) {
 			mouse_inside = true;
 			if (mouse.X != last_spot.X || mouse.Y != last_spot.Y)
 				redraw = true;
@@ -489,26 +489,26 @@ drawn:
 		if (redraw) {
 			Rect view = LogicalSurface->Get_Rect();
 			Point2D where(0, 0);
-			where.X = DAT_00B0FC58->X;
-			where.Y = DAT_00B0FC58->Y;
+			where.X = CommandBarRect->X;
+			where.Y = CommandBarRect->Y;
 			Rect narrow = view;
-			narrow.Width = DAT_00B0FC58->Width;
+			narrow.Width = CommandBarRect->Width;
 			Surface *surface = LogicalSurface;
-			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FA3C, 0, where, narrow);
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)CommandBarSpacerShape, 0, where, narrow);
 			if (ThumbActive) {
-				where.X = DAT_00B0FC60->X;
-				where.Y = DAT_00B0FC60->Y;
+				where.X = CommandBarThumbOpenRect->X;
+				where.Y = CommandBarThumbOpenRect->Y;
 			} else {
-				where.X = DAT_00B0FC64->X;
-				where.Y = DAT_00B0FC64->Y;
+				where.X = CommandBarThumbClosedRect->X;
+				where.Y = CommandBarThumbClosedRect->Y;
 			}
-			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FA90, 0, where, view);
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)CommandBarThumbShape, 0, where, view);
 			if (ThumbActive) {
-				where.X = DAT_00B0FC68->X;
-				where.Y = DAT_00B0FC58->Y;
-				for (int tile = 0; tile < DAT_00B0F9E4; tile++) {
-					Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FAA8, 0, where, view);
-					where.X += DAT_00B0FC68->Width;
+				where.X = CommandBarTileRect->X;
+				where.Y = CommandBarRect->Y;
+				for (int tile = 0; tile < CommandBarTileCount; tile++) {
+					Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)CommandBarTileShape, 0, where, view);
+					where.X += CommandBarTileRect->Width;
 				}
 				for (int slot = 0; slot < 25; slot++) {
 					ShapeButtonClass *button = Get_Button(slot);
@@ -518,8 +518,8 @@ drawn:
 					}
 				}
 			}
-			where.X = DAT_00B0FC6C->X;
-			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)DAT_00B0FABC, 0, where, view);
+			where.X = CommandBarRightCapRect->X;
+			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)CommandBarRightCapShape, 0, where, view);
 			if (ThumbActive)
 				CommandBarStatics::ButtonA.Draw_Me(1);
 			else
@@ -544,7 +544,7 @@ drawn:
 // FUNCTION: GAMEMD 0x006D0E60
 void TabClass::Draw_Credits_Tab(void)
 {
-	ShapeSet const * shape = (ShapeSet const *)DAT_00B0FB08;
+	ShapeSet const * shape = (ShapeSet const *)CreditsTabShape;
 	Draw_Shape(*SidebarSurface, *SidebarDrawer, shape, 0, Point2D(0, 0), SidebarSurface->Get_Rect());
 	SidebarClass::IsToBlitSidebar = true;
 }
@@ -605,7 +605,7 @@ void TabClass::Setup_Command_Buttons(void)
 		((ShapeButtonClass *)p)->ShapeButtonClass::Set_Shape(NULL, 0, 0);
 	}
 
-	Rect r = *DAT_00B0FC64;
+	Rect r = *CommandBarThumbClosedRect;
 	int limit = r.X + r.Width;
 	for (int i = 0; i < 25; i++) {
 		ShapeButtonClass * button = Get_Button(i);
@@ -636,15 +636,15 @@ void TabClass::Setup_Command_Buttons(void)
 // FUNCTION: GAMEMD 0x006D1130
 void __cdecl FUN_006D1130(void)
 {
-	ShapeSet const * shape = (ShapeSet const *)DAT_00B0FA90;
+	ShapeSet const * shape = (ShapeSet const *)CommandBarThumbShape;
 
 	Init_Shape_Button(&CommandBarStatics::ButtonA, 0xF0, 5);
-	Rect ra = *DAT_00B0FC60;
+	Rect ra = *CommandBarThumbOpenRect;
 	CommandBarStatics::ButtonA.Set_Position(ra.X, ra.Y);
 	CommandBarStatics::ButtonA.Set_Shape(shape, 0, 0);
 
 	Init_Shape_Button(&CommandBarStatics::ButtonB, 0xF1, 5);
-	Rect rb = *DAT_00B0FC64;
+	Rect rb = *CommandBarThumbClosedRect;
 	CommandBarStatics::ButtonB.Set_Position(rb.X, rb.Y);
 	CommandBarStatics::ButtonB.Set_Shape(shape, 0, 0);
 }

@@ -32,7 +32,7 @@ Surface * __fastcall FUN_004E3560(int index);
 Rect __fastcall Get_Title_Screen_Area(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 BOOL Get_Display_Rect(HWND window, LPRECT rect);
-void __fastcall FUN_0072A9E0(Rect * rect, int amount);
+void __fastcall Inset_Rect(Rect * rect, int amount);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 extern Surface * AlternateSurface;
 #include "srfcache.h"
@@ -374,7 +374,7 @@ void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface,
 	shape.X = pos.X + 3;
 	shape.Y = pos.Y + 3;
 	Rect fill = shape;
-	FUN_0072A9E0(&fill, -3);
+	Inset_Rect(&fill, -3);
 	ConvertClass * drawer;
 	if (scheme == 0) {
 		scheme = Fetch_Scheme_By_Name("DarkRed");

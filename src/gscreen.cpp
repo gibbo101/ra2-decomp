@@ -281,7 +281,7 @@ void GScreenClass::Blit_Display(void)
 }
 
 extern bool TacticalActive;
-extern Rect * DAT_00B0FC58;
+extern Rect * CommandBarRect;
 
 // FUNCTION: GAMEMD 0x004F4780
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect)
@@ -366,13 +366,13 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 	if (TacticalActive) {
 		bool showing = ToolTips != NULL && ToolTips->IsToolTipShowing();
 		if (!Map.unknown_byte_5546 && Map.ScreenY == 0 && !showing) {
-			dest_rect.Height -= DAT_00B0FC58->Height;
-			src_rect.Height -= DAT_00B0FC58->Height;
+			dest_rect.Height -= CommandBarRect->Height;
+			src_rect.Height -= CommandBarRect->Height;
 		}
 	}
 
 	if (Map.ScreenX != 0) {
-		Rect fill_rect(screen_pt.x, screen_pt.y, abs(Map.ScreenX), surface->Get_Height() - DAT_00B0FC58->Height);
+		Rect fill_rect(screen_pt.x, screen_pt.y, abs(Map.ScreenX), surface->Get_Height() - CommandBarRect->Height);
 		fill_rect.X = Map.ScreenX < 0 ? dest_rect.X + dest_rect.Width : dest_rect.X - Map.ScreenX;
 
 		VisibleSurface->Fill_Rect(VisibleSurface->Get_Rect(), fill_rect, 0);

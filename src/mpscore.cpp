@@ -55,9 +55,9 @@ extern int VideoModeWidth;
 extern int VideoModeHeight;
 
 extern Surface * HiddenSurface;
-void __fastcall FUN_0072D730(int side);
-void FUN_0072D780(void);
-void __fastcall FUN_0072EAD0(Surface * surface, Rect const * rect);
+void __fastcall Load_Multiplayer_Score_Screen_Art(int side);
+void Free_Multiplayer_Score_Screen_Art(void);
+void __fastcall Draw_Multiplayer_Score_Screen(Surface * surface, Rect const * rect);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -85,14 +85,14 @@ MPScoreScreen::MPScoreScreen(void)
 // FUNCTION: GAMEMD 0x005C9720
 void MPScoreScreen::Present(void)
 {
-	FUN_0072D730(Scen->PlayerSideIndex);
+	Load_Multiplayer_Score_Screen_Art(Scen->PlayerSideIndex);
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
-	FUN_0072EAD0(HiddenSurface, &rect);
+	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	FUN_0060D380(0x108, FUN_005C9B10, false);
-	FUN_0072EAD0(HiddenSurface, &rect);
+	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	FUN_0072D780();
+	Free_Multiplayer_Score_Screen_Art();
 }
 
 // FUNCTION: GAMEMD 0x005C97B0
@@ -212,7 +212,7 @@ namespace UI {
 extern int WestwoodOnline_GameID;
 extern Surface * AlternateSurface;
 void __fastcall FUN_00603D30(HWND item, Surface * surface);
-void __fastcall FUN_0072AA10(Rect * rect, int dx, int dy);
+void __fastcall Inset_Rect(Rect * rect, int dx, int dy);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 Surface * __fastcall FUN_005CA110(int index);
 
@@ -328,7 +328,7 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 			item = GetDlgItem(window, last_id);
 			Get_Display_Rect(item, &last);
 			Rect rect(first.left, first.top, last.right - first.left, last.bottom - first.top);
-			FUN_0072AA10(&rect, -4, -8);
+			Inset_Rect(&rect, -4, -8);
 			ODFillRectTrans(&rect, AlternateSurface, 0, 0x9f);
 			break;
 	}

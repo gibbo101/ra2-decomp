@@ -867,8 +867,8 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 int Main_Menu(unsigned int timeout);
 bool Start_Network_Session(void);
 int __fastcall FUN_0077B2A0(bool returning);
-void FUN_0072D9A0(void);
-void FUN_0072DAA0(void);
+void Load_Side_Animation_Art(void);
+void Free_Side_Animation_Art(void);
 int __fastcall FUN_0060D380(int resource, DLGPROC proc, bool focus);
 void __fastcall FUN_0053F1F0(int value);
 bool Skirmish_Mode_Dialog(void);
@@ -900,7 +900,7 @@ static CampaignType Choose_Campaign(void)
 		}
 	}
 
-	FUN_0072D9A0();
+	Load_Side_Animation_Art();
 	CampaignAudio.Init();
 	CampaignAudioTime = 0;
 	CampaignHoverID = 0;
@@ -928,7 +928,7 @@ static CampaignType Choose_Campaign(void)
 	while (CampaignAudio.GetEvent() && CampaignAudioTime > AudioGetTime()) {
 		Call_Back();
 	}
-	FUN_0072DAA0();
+	Free_Side_Animation_Art();
 	return((CampaignType)pick.Choice);
 }
 
@@ -4773,8 +4773,8 @@ extern MFCD * DAT_00884E74;
 extern MFCD * DAT_00884E78;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
-void FUN_0072F350(void);
-void __fastcall FUN_0072F440(int side);
+void Reload_Sidebar_Art(void);
+void __fastcall Select_Tooltip_Color(int side);
 
 #include "diskswap.h"
 
@@ -4849,8 +4849,8 @@ bool __fastcall Prep_For_Side(int side)
 		DAT_00884E78 = new MFCD(name, &FastKey);
 	}
 
-	FUN_0072F350();
-	FUN_0072F440(disk);
+	Reload_Sidebar_Art();
+	Select_Tooltip_Color(disk);
 
 	CCFileClass uimd("UIMD.INI");
 	if (UIMDINI.Load(uimd, false, false)) {
