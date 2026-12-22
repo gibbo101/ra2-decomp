@@ -1367,7 +1367,7 @@ void InfantryClass::AI(void)
 			}
 
 			if (SlaveOwner != NULL && SlaveOwner->SlaveManager != NULL && (TechnoClass *)building == SlaveOwner) {
-				if (SlaveOwner->SlaveManager->FUN_006B0880(this, Get_Cell_Ptr())) {
+				if (SlaveOwner->SlaveManager->Can_Slave_Enter(this, Get_Cell_Ptr())) {
 					goto no_scatter;
 				}
 			}
@@ -1518,7 +1518,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 				}
 			}
 
-			if (SlaveOwner != NULL && SlaveOwner->SlaveManager != NULL && obj == SlaveOwner && SlaveOwner->SlaveManager->FUN_006B0880((TechnoClass *)this, (CellClass *)cellptr)) {
+			if (SlaveOwner != NULL && SlaveOwner->SlaveManager != NULL && obj == SlaveOwner && SlaveOwner->SlaveManager->Can_Slave_Enter((TechnoClass *)this, (CellClass *)cellptr)) {
 				vehicleflag = false;
 				obj = obj->Next;
 				continue;

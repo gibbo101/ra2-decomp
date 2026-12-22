@@ -522,7 +522,7 @@ bool WalkLocomotionClass::Mark_Head_To(Coord const & coord)
 		if (LinkedTo->SlaveOwner != NULL && LinkedTo->SlaveOwner->SlaveManager != NULL) {
 			if (Map[coord].Cell_Techno() == LinkedTo->SlaveOwner) {
 				InfantryClass * infantry = As_Infantry(LinkedTo);
-				if (LinkedTo->SlaveOwner->SlaveManager->FUN_006B0880(infantry, &Map[coord])) {
+				if (LinkedTo->SlaveOwner->SlaveManager->Can_Slave_Enter(infantry, &Map[coord])) {
 					any_spot = true;
 				}
 			}
