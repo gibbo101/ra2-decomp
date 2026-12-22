@@ -86,15 +86,13 @@ def file_backed_zeros(raw, section):
 def stage(objects, out, placement, read_retail):
     """Keep the compiled prefix and supply the file-backed zeros after the tables."""
     names = [p.name for p in objects]
-    run = [PREFIX, TABLES, CODEC]
-    if any(names.count(name) != 1 for name in (*run, TAIL)) or not read_retail or not placement:
+    run = [PREFIX, TABLES, TAIL, CODEC]
+    if any(names.count(name) != 1 for name in run) or not read_retail or not placement:
         return objects
-    after = objects[names.index(TAIL)]
-    result = [p for p in objects if p != after]
-    index = next(i for i, p in enumerate(result) if p.name == run[0])
-    if [p.name for p in result[index:index + 3]] != run:
+    index = names.index(PREFIX)
+    if names[index:index + len(run)] != run:
         return objects
-    before, table, codec = result[index:index + 3]
+    before, table, after, codec = objects[index:index + len(run)]
     slots = mapped_run(placement)
     if not slots or slots[TABLES][0][0] % 16 != 4:
         return objects
@@ -110,9 +108,10 @@ def stage(objects, out, placement, read_retail):
     aligned = out / "fastmath-storage" / table.name
     aligned.parent.mkdir(exist_ok=True)
     aligned.write_bytes(set_alignment(raw, tables.number, 4))
+    result = list(objects)
     result[index + 1] = aligned
     # VC6 emits the zero array as BSS. The CD stores it in the file before wCODECIndexTab.
     tail = aligned.parent / after.name
     tail.write_bytes(file_backed_zeros(*zeros))
-    result.insert(index + 2, tail)
+    result[index + 2] = tail
     return result

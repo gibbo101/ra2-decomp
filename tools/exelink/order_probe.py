@@ -7,7 +7,8 @@ link_diag.py uses the map and layout functions here to measure a complete unpinn
 """
 import argparse
 from bisect import bisect_left
-from collections import Counter, defaultdict
+from collections import defaultdict
+from itertools import groupby
 import csv
 from functools import lru_cache
 from pathlib import Path
@@ -127,24 +128,24 @@ def layout(rows, linked):
             "final_delta": placed[-1][1] - placed[-1][0] if placed else 0}
 
 
-def read_modules(path):
-    with Path(path).open() as f:
-        return [(int(r["first"], 16), int(r["last"], 16)) for r in csv.DictReader(f)]
+def retail_order(sources, rows):
+    """Use the first function in each source's longest run, ignoring embedded assembly.
 
-
-def retail_order(sources, rows, modules):
-    """Sources in the original's module order: each sorts by its first function inside the
-    module holding most of its functions. Sources with no function keep their order at the end."""
-    starts = [first for first, _ in modules]
-    by_source = defaultdict(list)
-    for row in rows:
-        by_source[row["source"]].append(row["address"])
-    keys = {}
-    for source, addresses in by_source.items():
-        module = Counter(bisect_left(starts, a + 1) - 1 for a in addresses).most_common(1)[0][0]
-        keys[source] = (module, min(a for a in addresses if bisect_left(starts, a + 1) - 1 == module))
-    known = sorted((s for s in sources if s in keys), key=keys.__getitem__)
-    return known + [s for s in sources if s not in keys]
+    A lone inline definition can be attributed to a later source (Coord in
+    TAction). Single-function reconstructions inside Cell and Convert belong
+    between their neighbours and must not break their owner's run.
+    """
+    runs = {}
+    ordered = sorted(rows, key=lambda row: row["address"])
+    for assembly in (False, True):
+        group = (r for r in ordered if r["source"].endswith(".asm") == assembly)
+        for source, entries in groupby(group, key=lambda row: row["source"]):
+            first = next(entries)["address"]
+            length = 1 + sum(1 for _ in entries)
+            if source not in runs or length > runs[source][0]:
+                runs[source] = length, first
+    known = sorted((s for s in sources if s in runs), key=lambda s: runs[s][1])
+    return known + [s for s in sources if s not in runs]
 
 
 def compare(rows, entries):

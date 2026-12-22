@@ -81,14 +81,25 @@ uv run tools/exelink/link_diag.py --strict --retail-order --opt NOREF \
   --objdir build/exelink/obj_grouped_<profile> --out build/exelink/layout
 ```
 
-- `--retail-order` passes the objects in the original's module order. Each source sorts by
-  its first function inside the module of `data/modules.csv` holding most of its functions.
-  With a placement map, an individual data-only input can go between two
-  consecutive code inputs if they are its immediate storage neighbors in at
-  least one section and all other sections agree. Five runs still need
-  explicit neighbors in `link_diag.DATA_RUNS` because they contain multiple
-  data inputs or lack adjacent anchors. Every run needs complete, non-overlapping
-  definitions for every storage block. Ambiguous gaps keep the default order.
+- `--retail-order` uses the manifest to order code inputs. It takes the start of
+  each source's longest consecutive run of functions, counting C++ and assembly
+  separately so that embedded reconstructions do not split a C++ run. This keeps
+  a single early inline from pulling TAction in front of Progress. The native
+  link no longer reads `data/modules.csv`.
+
+  With a placement map, data-only objects form runs between code inputs in
+  each section. Pooled strings provide ordering evidence, including the strings
+  around the dialog labels. Runs that share an object must fit the same gap and
+  agree on relative order. File-backed zeros belong with initialized data for
+  ordering, even when the compiler puts the definition in BSS. The fast-math
+  pass still adjusts alignment and backs the zero array, but no longer moves it.
+
+  When multiple gaps are equivalent, LINK can take the run in the last one
+  before an alignment would push it past its address. Even an empty MASM
+  section can impose alignment. Missing anchors, conflicting constraints,
+  unverified storage or competing groups leave the affected inputs in place.
+  Several input sequences can produce the same executable.
+
   The import libraries then precede the runtime libraries, so the game's import thunks
   start the library tail as in the original.
   When the prepared retail image is available, the linker also orders adjacent

@@ -14,7 +14,7 @@ globals, vtables and RTTI, CRT/toolchain-library names, and DLL imports. It
 needs the toolchain and the object build, never the retail binary.
 
 A strict link also compares every manifest function's linked address with the original's
-(report key "layout"). --retail-order gives LINK the objects in the original's module order and
+(report key "layout"). --retail-order orders code inputs by their function runs and
 the import libraries before the runtime. It also interleaves reconstructed assembly
 with its original neighbours when those functions share a grouped C++ section.
 --opt replaces the /OPT switches. --keep-manifest retains externally defined manifest
@@ -42,8 +42,10 @@ Usage:
 """
 
 import argparse
-from bisect import bisect_left
-from collections import Counter, defaultdict
+from collections import defaultdict
+from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
+from itertools import groupby
 import hashlib
 import json
 import os
@@ -197,17 +199,6 @@ def project_rows():
             for r in prepare.manifest_rows()]
 
 
-# Only runs with multiple data inputs or missing immediate storage neighbours.
-# Paths are relative to src/, with the subdirectory where basenames repeat.
-DATA_RUNS = (
-    ("_milsectmr", "_mission", "_mixfile"),
-    ("_script", "_source", "_surface", "_theater", "_timer"),
-    ("gdlgsupp", "gdlglabels", "ra2_i", "getcd"),
-    ("vqalib/task", "vqalib/vertag", "vqalib/timer"),
-    ("isoasm", "fastmathdata", "asmdata/fastmathtab", "olsosdec"),
-)
-
-
 def verified_data_object(path, slots, read_retail):
     """Check each storage block against its full inventory of mapped definitions."""
     from coff import CoffObject, STORAGE_EXTERNAL
@@ -249,83 +240,170 @@ def verified_data_object(path, slots, read_retail):
     return bool(seen) and seen == slots.keys()
 
 
-def data_gap(sections, ranges, positions):
-    """Require consecutive code neighbours in one section and agreement in all others."""
-    bounds = []
-    for section, rows in sections.items():
-        first = bisect_left(ranges, (min(rows)[0],))
-        last = first + len(rows)  # verified_data_object checks contiguity before insertion
-        if not first or last >= len(ranges):
+@dataclass(frozen=True)
+class StorageRun:
+    section: str
+    start: int
+    names: tuple
+    left: str
+    right: str
+
+
+def storage_runs(ranges, data, invalid):
+    """Group neighbouring data inputs in each section, including pooled strings."""
+    for section, spans in ranges.items():
+        spans.sort()
+        end, previous = 0, None
+        for lo, hi, name in spans:
+            if lo < end:
+                invalid.update((previous, name))
+            if hi > end:
+                end, previous = hi, name
+
+        i = 0
+        for is_data, group in groupby(spans, key=lambda span: span[2] in data):
+            first = i
+            if not is_data:
+                i += sum(1 for _ in group)
+                continue
+            names = []
+            for _, _, name in group:
+                if not names or names[-1] != name:
+                    names.append(name)
+                i += 1
+            if not first or i == len(spans) or len(set(names)) != len(names):
+                invalid.update(names)
+                continue
+            yield StorageRun(section, spans[first][0], tuple(names), spans[first - 1][2], spans[i][2])
+
+
+def joined_runs(runs):
+    """Runs sharing an object must move together, even across different sections."""
+    groups = []
+    for run in runs:
+        names = set(run.names)
+        constraints = [run]
+        separate = []
+        for group, spans in groups:
+            if group.isdisjoint(names):
+                separate.append((group, spans))
+            else:
+                names.update(group)
+                constraints.extend(spans)
+        groups = [*separate, (names, constraints)]
+    return groups
+
+
+def storage_gap(ordered, code, by_name, runs, invalid):
+    """Intersect the permitted gaps. Never cross an unaccounted contribution."""
+    from coff import CoffObject
+    from coffgen import section_alignment
+
+    def contributions(path, section):
+        raw = path.read_bytes()
+        return [(len(s.data), section_alignment(raw, s.number))
+                for s in CoffObject(raw).sections if s.name == section]
+
+    def anchor(owner, section):
+        # DetProc's archive and replacement share a basename. Only one
+        # contributes data. Missing objects cannot resolve such a tie.
+        paths = by_name[owner]
+        if owner in invalid or not paths:
             return None
-        left, right = ranges[first - 1], ranges[last]
-        if (left[3] != section or right[3] != section
-                or left[2] not in positions or right[2] not in positions):
+        if len(paths) > 1:
+            if not all(p.is_file() for p in paths):
+                return None
+            paths = [p for p in paths if contributions(p, section)]
+        if len(paths) == 1 and paths[0] in code:
+            return ordered.index(paths[0])
+        return None
+
+    lo, hi = 0, len(ordered)
+    for run in runs:
+        left, right = anchor(run.left, run.section), anchor(run.right, run.section)
+        if left is None or right is None:
             return None
-        bounds.append((positions[left[2]] + 1, positions[right[2]]))
-    for start, stop in bounds:
-        if start == stop and all(lo <= start <= hi for lo, hi in bounds):
-            return start
-    return None
+        lo, hi = max(lo, left + 1), min(hi, right)
+    if lo > hi:
+        return None
+    # Prefer the last equivalent gap. Even an empty MASM section can
+    # advance LINK's cursor past the start of the run (VQA version tag).
+    gap = hi
+    for i in range(lo, hi):
+        path = ordered[i]
+        if path not in code or not path.is_file():
+            return None
+        for run in runs:
+            for size, alignment in contributions(path, run.section):
+                if size:
+                    return None
+                if run.start % alignment:
+                    gap = min(gap, i)
+    return ordered[gap]
 
 
-def insert_data_objects(objdir, ordered, code, placement, read_retail=None):
-    """Insert complete runs only. Never change the order of code-bearing inputs."""
-    owners = Counter(p.name for p in ordered)
-    slots = defaultdict(lambda: defaultdict(list))
-    for section, va, size, name, kind, owner in placement["symbols"]:
-        if size > 0 and kind not in ("string", "initialiser"):
-            slots[owner][".bss" if kind == "bss" else section].append((va, va + size, name))
-    ranges = sorted((lo, hi, owner, section) for owner, sections in slots.items()
-                    for section, rows in sections.items() for lo, hi, _ in rows)
-    overlap = set()
-    end, previous = 0, None
-    for lo, hi, owner, _ in ranges:
-        if lo < end:
-            overlap.update((previous, owner))
-        if hi > end:
-            end, previous = hi, owner
-
-    runs = [[objdir / "src" / (name + ".obj") for name in run] for run in DATA_RUNS]
-    reserved = {p for run in runs for p in run[1:-1]}
-    positions = {p.name: i for i, p in enumerate(ordered)
-                 if p in code and owners[p.name] == 1 and p.name not in overlap}
-    candidates = defaultdict(list)
+def insert_data_objects(ordered, code, placement, read_retail=None):
+    """Place complete runs whose verified storage and code neighbours agree."""
+    by_name = defaultdict(list)
     for path in ordered:
-        if (path in code or path in reserved or owners[path.name] != 1
-                or path.name in overlap or path.name not in slots):
+        by_name[path.name].append(path)
+    slots = defaultdict(lambda: defaultdict(list))
+    ranges = defaultdict(list)
+    # A compiler BSS symbol before the end of known initialized data
+    # (the zero array after sqrt_tab) belongs to the file-backed run.
+    symbols = placement["symbols"]
+    initialized_end = max((va + size for section, va, size, _, kind, _ in symbols
+                           if section == ".data" and size > 0 and kind not in ("initialiser", "bss")), default=0)
+    for section, va, size, name, kind, owner in symbols:
+        if size <= 0 or kind == "initialiser":
             continue
-        gap = data_gap(slots[path.name], ranges, positions)
-        if gap is not None:
-            candidates[ordered[gap]].append([path])
+        storage = ".bss" if kind == "bss" else section
+        file_backed = section == ".data" and va + size <= initialized_end
+        ranges[section if file_backed else storage].append((va, va + size, owner))
+        # LINK selects the pooled copy separately from the ordinary block.
+        if kind != "string":
+            slots[owner][storage].append((va, va + size, name))
 
-    for before, *middle, after in runs:
-        if (before in code and after in code and before in ordered and after in ordered
-                and ordered.index(before) + 1 == ordered.index(after)):
-            candidates[after].append(middle)
+    data = {p.name: p for p in ordered if p not in code and len(by_name[p.name]) == 1}
+    invalid = set()
+    candidates = defaultdict(list)
+    for names, runs in joined_runs(storage_runs(ranges, data, invalid)):
+        if names & invalid:
+            continue
+        # Respect every observed order. Independent inputs (e.g. read-only
+        # and writable neighbours) break ties in filename order.
+        dependencies = {name: set() for name in sorted(names)}
+        for run in runs:
+            for before, after in zip(run.names, run.names[1:]):
+                dependencies[after].add(before)
+        try:
+            middle = list(TopologicalSorter(dependencies).static_order())
+        except CycleError:
+            continue
+        after = storage_gap(ordered, code, by_name, runs, invalid)
+        if after is not None:
+            candidates[after].append([data[n] for n in middle])
 
     inserts = {}
     moved = set()
     for after, choices in candidates.items():
-        if len(choices) != 1:
-            continue
-        middle, = choices
-        if all(p not in code and p in ordered and owners[p.name] == 1 and p.name not in overlap
-               and verified_data_object(p, slots[p.name], read_retail) for p in middle):
-            inserts[after] = middle
-            moved.update(middle)
+        if len(choices) == 1:
+            middle, = choices
+            if all(p.is_file() and verified_data_object(p, slots[p.name], read_retail) for p in middle):
+                inserts[after] = middle
+                moved.update(middle)
     return [p for path in ordered if path not in moved for p in (*inserts.get(path, ()), path)]
 
 
 def retail_object_order(objdir, objects, rows, placement=None, read_retail=None):
     sources = [o.relative_to(objdir).with_suffix("").as_posix() for o in objects]
     stems = {Path(r["source"]).with_suffix("").as_posix(): r["source"] for r in rows}
-    ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows,
-                                       order_probe.read_modules(paths.ROOT / "data/modules.csv"))
+    ordered = order_probe.retail_order([stems.get(s, s) for s in sources], rows)
     paths_in_order = [objdir / Path(s).with_suffix(".obj") for s in ordered]
     if placement is None:
         return paths_in_order
     code_objects = {objdir / Path(s).with_suffix(".obj") for s in stems}
-    return insert_data_objects(objdir, paths_in_order, code_objects, placement, read_retail)
+    return insert_data_objects(paths_in_order, code_objects, placement, read_retail)
 
 
 def warn_vc6_dxguid(found):
