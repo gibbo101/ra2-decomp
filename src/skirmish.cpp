@@ -617,8 +617,8 @@ void __fastcall FUN_006AE080(HWND dialog, int first)
 class Surface;
 
 BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void FUN_0072CF40(void);
-void FUN_0072CF90(void);
+void Load_Coop_Game_Setup_Art(void);
+void Free_Coop_Game_Setup_Art(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
@@ -639,7 +639,7 @@ bool Skirmish_Mode_Dialog(void)
 		HouseTypes[i]->Read_INI(*RuleINI);
 	}
 
-	FUN_0072CF40();
+	Load_Coop_Game_Setup_Art();
 
 	HWND dialog = UI::BeginDialog(0x102, Skirmish_Dialog_Proc, 0);
 	if (dialog) {
@@ -661,7 +661,7 @@ bool Skirmish_Mode_Dialog(void)
 		MultiplayerMapPreview = NULL;
 	}
 
-	FUN_0072CF90();
+	Free_Coop_Game_Setup_Art();
 	Session.Write_MultiPlayer_Settings();
 
 	if (result == 0x5c0) {

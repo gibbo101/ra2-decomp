@@ -7430,3 +7430,188 @@ address,name,symbol,evidence
 0x0072B050,OwnerDraw::GetCloseButtonConvert,?GetCloseButtonConvert@OwnerDraw@@YIPAVConvertClass@@XZ,"YRpp's name. Returns MainButtonConverter, which OwnerDrawButtonHandler draws CloseButtonShape with."
 0x008427D0,CommandNames,?CommandNames@@3PAPBDA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The 11 command bar button names Command_From_Name searches.
 0x008427CC,NoAdvancedCommand,?NoAdvancedCommand@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The -1 Command_From_Name returns for an unknown name.
+0x0072B8E0,Load_WOL_Sound_Options_Art,?Load_WOL_Sound_Options_Art@@YIXXZ,Inferred name. Loads WOLSoundOptions.shp and WOLSoundOptions.PAL unless WOLSoundOptionsArtLoaded is set.
+0x0072B930,Free_WOL_Sound_Options_Art,?Free_WOL_Sound_Options_Art@@YIXXZ,Inferred name. Frees what Load_WOL_Sound_Options_Art loaded.
+0x0072B9B0,Is_WOL_Sound_Options_Art_Loaded,?Is_WOL_Sound_Options_Art_Loaded@@YI_NXZ,Inferred name. Returns WOLSoundOptionsArtLoaded.
+0x0072B9C0,Get_WOL_Sound_Options_Palette,?Get_WOL_Sound_Options_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns WOLSoundOptionsPalette.
+0x0072B9D0,Get_WOL_Sound_Options_Converter,?Get_WOL_Sound_Options_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns WOLSoundOptionsConverter.
+0x0072B9E0,Load_WOL_Sound_Options_Shape,?Load_WOL_Sound_Options_Shape@@YIXXZ,Inferred name. Loads WOLSoundOptions.shp.
+0x0072BA10,Load_WOL_Sound_Options_Palette,?Load_WOL_Sound_Options_Palette@@YIXXZ,Inferred name. Loads WOLSoundOptions.PAL into WOLSoundOptionsPalette and WOLSoundOptionsConverter.
+0x0072BA30,Free_WOL_Sound_Options_Shape,?Free_WOL_Sound_Options_Shape@@YIXXZ,Inferred name. Deletes WOLSoundOptionsBackdropShape if it was allocated.
+0x0072BA80,Free_WOL_Sound_Options_Palette,?Free_WOL_Sound_Options_Palette@@YIXXZ,Inferred name. Deletes WOLSoundOptionsPalette and WOLSoundOptionsConverter.
+0x0072BAC0,Load_WOL_Options_Art,?Load_WOL_Options_Art@@YIXXZ,Inferred name. Loads WOLOptions.shp and WOLOptions.PAL unless WOLOptionsArtLoaded is set.
+0x0072BB10,Free_WOL_Options_Art,?Free_WOL_Options_Art@@YIXXZ,Inferred name. Frees what Load_WOL_Options_Art loaded.
+0x0072BB90,Is_WOL_Options_Art_Loaded,?Is_WOL_Options_Art_Loaded@@YI_NXZ,Inferred name. Returns WOLOptionsArtLoaded.
+0x0072BBA0,Get_WOL_Options_Palette,?Get_WOL_Options_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns WOLOptionsPalette.
+0x0072BBB0,Get_WOL_Options_Converter,?Get_WOL_Options_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns WOLOptionsConverter.
+0x0072BBC0,Load_WOL_Options_Shape,?Load_WOL_Options_Shape@@YIXXZ,Inferred name. Loads WOLOptions.shp.
+0x0072BBF0,Load_WOL_Options_Palette,?Load_WOL_Options_Palette@@YIXXZ,Inferred name. Loads WOLOptions.PAL into WOLOptionsPalette and WOLOptionsConverter.
+0x0072BC10,Free_WOL_Options_Shape,?Free_WOL_Options_Shape@@YIXXZ,Inferred name. Deletes WOLOptionsBackdropShape if it was allocated.
+0x0072BC60,Free_WOL_Options_Palette,?Free_WOL_Options_Palette@@YIXXZ,Inferred name. Deletes WOLOptionsPalette and WOLOptionsConverter.
+0x0072BCA0,Load_Auto_Login_Query_Art,?Load_Auto_Login_Query_Art@@YIXXZ,Inferred name. Loads AutoLoginQuery.shp and AutoLoginQuery.PAL unless AutoLoginQueryArtLoaded is set.
+0x0072BCF0,Free_Auto_Login_Query_Art,?Free_Auto_Login_Query_Art@@YIXXZ,Inferred name. Frees what Load_Auto_Login_Query_Art loaded.
+0x0072BD70,Is_Auto_Login_Query_Art_Loaded,?Is_Auto_Login_Query_Art_Loaded@@YI_NXZ,Inferred name. Returns AutoLoginQueryArtLoaded.
+0x0072BD80,Get_Auto_Login_Query_Palette,?Get_Auto_Login_Query_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns AutoLoginQueryPalette.
+0x0072BD90,Get_Auto_Login_Query_Converter,?Get_Auto_Login_Query_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns AutoLoginQueryConverter.
+0x0072BDA0,Load_Auto_Login_Query_Shape,?Load_Auto_Login_Query_Shape@@YIXXZ,Inferred name. Loads AutoLoginQuery.shp.
+0x0072BDD0,Load_Auto_Login_Query_Palette,?Load_Auto_Login_Query_Palette@@YIXXZ,Inferred name. Loads AutoLoginQuery.PAL into AutoLoginQueryPalette and AutoLoginQueryConverter.
+0x0072BDF0,Free_Auto_Login_Query_Shape,?Free_Auto_Login_Query_Shape@@YIXXZ,Inferred name. Deletes AutoLoginQueryBackdropShape if it was allocated.
+0x0072BE40,Free_Auto_Login_Query_Palette,?Free_Auto_Login_Query_Palette@@YIXXZ,Inferred name. Deletes AutoLoginQueryPalette and AutoLoginQueryConverter.
+0x0072BE80,Load_Quick_Match_Art,?Load_Quick_Match_Art@@YIXXZ,Inferred name. Loads quickmatch.shp and quickmatch.PAL unless QuickMatchArtLoaded is set.
+0x0072BED0,Free_Quick_Match_Art,?Free_Quick_Match_Art@@YIXXZ,Inferred name. Frees what Load_Quick_Match_Art loaded.
+0x0072BF50,Is_Quick_Match_Art_Loaded,?Is_Quick_Match_Art_Loaded@@YI_NXZ,Inferred name. Returns QuickMatchArtLoaded.
+0x0072BF60,Get_Quick_Match_Palette,?Get_Quick_Match_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns QuickMatchPalette.
+0x0072BF70,Get_Quick_Match_Converter,?Get_Quick_Match_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns QuickMatchConverter.
+0x0072BF80,Load_Quick_Match_Shape,?Load_Quick_Match_Shape@@YIXXZ,Inferred name. Loads quickmatch.shp.
+0x0072BFB0,Load_Quick_Match_Palette,?Load_Quick_Match_Palette@@YIXXZ,Inferred name. Loads quickmatch.PAL into QuickMatchPalette and QuickMatchConverter.
+0x0072BFD0,Free_Quick_Match_Shape,?Free_Quick_Match_Shape@@YIXXZ,Inferred name. Deletes QuickMatchBackdropShape if it was allocated.
+0x0072C020,Free_Quick_Match_Palette,?Free_Quick_Match_Palette@@YIXXZ,Inferred name. Deletes QuickMatchPalette and QuickMatchConverter.
+0x0072C060,Load_Buddy_List_Art,?Load_Buddy_List_Art@@YIXXZ,Inferred name. Loads BuddyList.shp and BuddyList.PAL unless BuddyListArtLoaded is set.
+0x0072C0B0,Free_Buddy_List_Art,?Free_Buddy_List_Art@@YIXXZ,Inferred name. Frees what Load_Buddy_List_Art loaded.
+0x0072C130,Is_Buddy_List_Art_Loaded,?Is_Buddy_List_Art_Loaded@@YI_NXZ,Inferred name. Returns BuddyListArtLoaded.
+0x0072C140,Get_Buddy_List_Palette,?Get_Buddy_List_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns BuddyListPalette.
+0x0072C150,Get_Buddy_List_Converter,?Get_Buddy_List_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns BuddyListConverter.
+0x0072C160,Load_Buddy_List_Shape,?Load_Buddy_List_Shape@@YIXXZ,Inferred name. Loads BuddyList.shp.
+0x0072C190,Load_Buddy_List_Palette,?Load_Buddy_List_Palette@@YIXXZ,Inferred name. Loads BuddyList.PAL into BuddyListPalette and BuddyListConverter.
+0x0072C1B0,Free_Buddy_List_Shape,?Free_Buddy_List_Shape@@YIXXZ,Inferred name. Deletes BuddyListBackdropShape if it was allocated.
+0x0072C200,Free_Buddy_List_Palette,?Free_Buddy_List_Palette@@YIXXZ,Inferred name. Deletes BuddyListPalette and BuddyListConverter.
+0x0072C240,Load_New_Nick_Art,?Load_New_Nick_Art@@YIXXZ,Inferred name. Loads NewNick2.shp and NewNick2.PAL unless NewNickArtLoaded is set.
+0x0072C290,Free_New_Nick_Art,?Free_New_Nick_Art@@YIXXZ,Inferred name. Frees what Load_New_Nick_Art loaded.
+0x0072C310,Is_New_Nick_Art_Loaded,?Is_New_Nick_Art_Loaded@@YI_NXZ,Inferred name. Returns NewNickArtLoaded.
+0x0072C320,Get_New_Nick_Palette,?Get_New_Nick_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns NewNickPalette.
+0x0072C330,Get_New_Nick_Converter,?Get_New_Nick_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns NewNickConverter.
+0x0072C340,Load_New_Nick_Shape,?Load_New_Nick_Shape@@YIXXZ,Inferred name. Loads NewNick2.shp.
+0x0072C370,Load_New_Nick_Palette,?Load_New_Nick_Palette@@YIXXZ,Inferred name. Loads NewNick2.PAL into NewNickPalette and NewNickConverter.
+0x0072C390,Free_New_Nick_Shape,?Free_New_Nick_Shape@@YIXXZ,Inferred name. Deletes NewNickBackdropShape if it was allocated.
+0x0072C3E0,Free_New_Nick_Palette,?Free_New_Nick_Palette@@YIXXZ,Inferred name. Deletes NewNickPalette and NewNickConverter.
+0x0072C420,Load_Registration_Screen_Art,?Load_Registration_Screen_Art@@YIXXZ,Inferred name. Loads RegistrationScreen.shp and RegistrationScreen.PAL unless RegistrationScreenArtLoaded is set.
+0x0072C470,Free_Registration_Screen_Art,?Free_Registration_Screen_Art@@YIXXZ,Inferred name. Frees what Load_Registration_Screen_Art loaded.
+0x0072C4F0,Is_Registration_Screen_Art_Loaded,?Is_Registration_Screen_Art_Loaded@@YI_NXZ,Inferred name. Returns RegistrationScreenArtLoaded.
+0x0072C500,Get_Registration_Screen_Palette,?Get_Registration_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns RegistrationScreenPalette.
+0x0072C510,Get_Registration_Screen_Converter,?Get_Registration_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns RegistrationScreenConverter.
+0x0072C520,Load_Registration_Screen_Shape,?Load_Registration_Screen_Shape@@YIXXZ,Inferred name. Loads RegistrationScreen.shp.
+0x0072C550,Load_Registration_Screen_Palette,?Load_Registration_Screen_Palette@@YIXXZ,Inferred name. Loads RegistrationScreen.PAL into RegistrationScreenPalette and RegistrationScreenConverter.
+0x0072C570,Free_Registration_Screen_Shape,?Free_Registration_Screen_Shape@@YIXXZ,Inferred name. Deletes RegistrationScreenBackdropShape if it was allocated.
+0x0072C5C0,Free_Registration_Screen_Palette,?Free_Registration_Screen_Palette@@YIXXZ,Inferred name. Deletes RegistrationScreenPalette and RegistrationScreenConverter.
+0x0072C600,Load_Login_Screen_Art,?Load_Login_Screen_Art@@YIXXZ,Inferred name. Loads LoginScreen.shp and LoginScreen.PAL unless LoginScreenArtLoaded is set.
+0x0072C650,Free_Login_Screen_Art,?Free_Login_Screen_Art@@YIXXZ,Inferred name. Frees what Load_Login_Screen_Art loaded.
+0x0072C6D0,Is_Login_Screen_Art_Loaded,?Is_Login_Screen_Art_Loaded@@YI_NXZ,Inferred name. Returns LoginScreenArtLoaded.
+0x0072C6E0,Get_Login_Screen_Palette,?Get_Login_Screen_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns LoginScreenPalette.
+0x0072C6F0,Get_Login_Screen_Converter,?Get_Login_Screen_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns LoginScreenConverter.
+0x0072C700,Load_Login_Screen_Shape,?Load_Login_Screen_Shape@@YIXXZ,Inferred name. Loads LoginScreen.shp.
+0x0072C730,Load_Login_Screen_Palette,?Load_Login_Screen_Palette@@YIXXZ,Inferred name. Loads LoginScreen.PAL into LoginScreenPalette and LoginScreenConverter.
+0x0072C750,Free_Login_Screen_Shape,?Free_Login_Screen_Shape@@YIXXZ,Inferred name. Deletes LoginScreenBackdropShape if it was allocated.
+0x0072C7A0,Free_Login_Screen_Palette,?Free_Login_Screen_Palette@@YIXXZ,Inferred name. Deletes LoginScreenPalette and LoginScreenConverter.
+0x0072C7E0,Load_Multiplay_Selection_Art,?Load_Multiplay_Selection_Art@@YIXXZ,Inferred name. Loads MultiplaySelection.shp and MultiplaySelection.PAL unless MultiplaySelectionArtLoaded is set.
+0x0072C830,Free_Multiplay_Selection_Art,?Free_Multiplay_Selection_Art@@YIXXZ,Inferred name. Frees what Load_Multiplay_Selection_Art loaded.
+0x0072C8B0,Is_Multiplay_Selection_Art_Loaded,?Is_Multiplay_Selection_Art_Loaded@@YI_NXZ,Inferred name. Returns MultiplaySelectionArtLoaded.
+0x0072C8C0,Get_Multiplay_Selection_Palette,?Get_Multiplay_Selection_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns MultiplaySelectionPalette.
+0x0072C8D0,Get_Multiplay_Selection_Converter,?Get_Multiplay_Selection_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns MultiplaySelectionConverter.
+0x0072C8E0,Load_Multiplay_Selection_Shape,?Load_Multiplay_Selection_Shape@@YIXXZ,Inferred name. Loads MultiplaySelection.shp.
+0x0072C910,Load_Multiplay_Selection_Palette,?Load_Multiplay_Selection_Palette@@YIXXZ,Inferred name. Loads MultiplaySelection.PAL into MultiplaySelectionPalette and MultiplaySelectionConverter.
+0x0072C930,Free_Multiplay_Selection_Shape,?Free_Multiplay_Selection_Shape@@YIXXZ,Inferred name. Deletes MultiplaySelectionBackdropShape if it was allocated.
+0x0072C980,Free_Multiplay_Selection_Palette,?Free_Multiplay_Selection_Palette@@YIXXZ,Inferred name. Deletes MultiplaySelectionPalette and MultiplaySelectionConverter.
+0x0072C9C0,Load_My_Information_Art,?Load_My_Information_Art@@YIXXZ,Inferred name. Loads MnScrnLMyInformation.shp and MnScrnLMyInformation.PAL unless MyInformationArtLoaded is set.
+0x0072CA10,Free_My_Information_Art,?Free_My_Information_Art@@YIXXZ,Inferred name. Frees what Load_My_Information_Art loaded.
+0x0072CA90,Is_My_Information_Art_Loaded,?Is_My_Information_Art_Loaded@@YI_NXZ,Inferred name. Returns MyInformationArtLoaded.
+0x0072CAA0,Get_My_Information_Palette,?Get_My_Information_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns MyInformationPalette.
+0x0072CAB0,Get_My_Information_Converter,?Get_My_Information_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns MyInformationConverter.
+0x0072CAC0,Load_My_Information_Shape,?Load_My_Information_Shape@@YIXXZ,Inferred name. Loads MnScrnLMyInformation.shp.
+0x0072CAF0,Load_My_Information_Palette,?Load_My_Information_Palette@@YIXXZ,Inferred name. Loads MnScrnLMyInformation.PAL into MyInformationPalette and MyInformationConverter.
+0x0072CB10,Free_My_Information_Shape,?Free_My_Information_Shape@@YIXXZ,Inferred name. Deletes MyInformationBackdropShape if it was allocated.
+0x0072CB60,Free_My_Information_Palette,?Free_My_Information_Palette@@YIXXZ,Inferred name. Deletes MyInformationPalette and MyInformationConverter.
+0x0072CBA0,Load_Wait_Cylo_Art,?Load_Wait_Cylo_Art@@YIXXZ,Inferred name. Loads WAITCYLO.SHP and WAITCYLO.PAL unless WaitCyloArtLoaded is set.
+0x0072CBE0,Free_Wait_Cylo_Art,?Free_Wait_Cylo_Art@@YIXXZ,Inferred name. Frees what Load_Wait_Cylo_Art loaded.
+0x0072CC60,Is_Wait_Cylo_Art_Loaded,?Is_Wait_Cylo_Art_Loaded@@YI_NXZ,Inferred name. Returns WaitCyloArtLoaded.
+0x0072CC70,Get_Wait_Cylo_Palette,?Get_Wait_Cylo_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns WaitCyloPalette.
+0x0072CC80,Get_Wait_Cylo_Converter,?Get_Wait_Cylo_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns WaitCyloConverter.
+0x0072CC90,Load_Wait_Cylo_Shape,?Load_Wait_Cylo_Shape@@YIXXZ,Inferred name. Loads WAITCYLO.SHP.
+0x0072CCB0,Load_Wait_Cylo_Palette,?Load_Wait_Cylo_Palette@@YIXXZ,Inferred name. Loads WAITCYLO.PAL into WaitCyloPalette and WaitCyloConverter.
+0x0072CCD0,Free_Wait_Cylo_Shape,?Free_Wait_Cylo_Shape@@YIXXZ,Inferred name. Deletes WaitCyloAnimShape if it was allocated.
+0x0072CD20,Free_Wait_Cylo_Palette,?Free_Wait_Cylo_Palette@@YIXXZ,Inferred name. Deletes WaitCyloPalette and WaitCyloConverter.
+0x0072CD60,Load_Custom_Match_Lobby_Art,?Load_Custom_Match_Lobby_Art@@YIXXZ,Inferred name. Loads MnScrnLCustomMatchLobby.shp and MnScrnLCustomMatchLobby.pal unless CustomMatchLobbyArtLoaded is set.
+0x0072CDB0,Free_Custom_Match_Lobby_Art,?Free_Custom_Match_Lobby_Art@@YIXXZ,Inferred name. Frees what Load_Custom_Match_Lobby_Art loaded.
+0x0072CE30,Is_Custom_Match_Lobby_Art_Loaded,?Is_Custom_Match_Lobby_Art_Loaded@@YI_NXZ,Inferred name. Returns CustomMatchLobbyArtLoaded.
+0x0072CE40,Get_Custom_Match_Lobby_Palette,?Get_Custom_Match_Lobby_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns CustomMatchLobbyPalette.
+0x0072CE50,Get_Custom_Match_Lobby_Converter,?Get_Custom_Match_Lobby_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns CustomMatchLobbyConverter.
+0x0072CE60,Load_Custom_Match_Lobby_Shape,?Load_Custom_Match_Lobby_Shape@@YIXXZ,Inferred name. Loads MnScrnLCustomMatchLobby.shp.
+0x0072CE90,Load_Custom_Match_Lobby_Palette,?Load_Custom_Match_Lobby_Palette@@YIXXZ,Inferred name. Loads MnScrnLCustomMatchLobby.pal into CustomMatchLobbyPalette and CustomMatchLobbyConverter.
+0x0072CEB0,Free_Custom_Match_Lobby_Shape,?Free_Custom_Match_Lobby_Shape@@YIXXZ,Inferred name. Deletes CustomMatchLobbyBackdropShape if it was allocated.
+0x0072CF00,Free_Custom_Match_Lobby_Palette,?Free_Custom_Match_Lobby_Palette@@YIXXZ,Inferred name. Deletes CustomMatchLobbyPalette and CustomMatchLobbyConverter.
+0x0072CF40,Load_Coop_Game_Setup_Art,?Load_Coop_Game_Setup_Art@@YIXXZ,Inferred name. Loads MnScrnLCoopGameSetup.shp and MnScrnLCoopGameSetup.PAL unless CoopGameSetupArtLoaded is set.
+0x0072CF90,Free_Coop_Game_Setup_Art,?Free_Coop_Game_Setup_Art@@YIXXZ,Inferred name. Frees what Load_Coop_Game_Setup_Art loaded.
+0x0072D010,Is_Coop_Game_Setup_Art_Loaded,?Is_Coop_Game_Setup_Art_Loaded@@YI_NXZ,Inferred name. Returns CoopGameSetupArtLoaded.
+0x0072D020,Get_Coop_Game_Setup_Palette,?Get_Coop_Game_Setup_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns CoopGameSetupPalette.
+0x0072D030,Get_Coop_Game_Setup_Converter,?Get_Coop_Game_Setup_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns CoopGameSetupConverter.
+0x0072D040,Load_Coop_Game_Setup_Shape,?Load_Coop_Game_Setup_Shape@@YIXXZ,Inferred name. Loads MnScrnLCoopGameSetup.shp.
+0x0072D070,Load_Coop_Game_Setup_Palette,?Load_Coop_Game_Setup_Palette@@YIXXZ,Inferred name. Loads MnScrnLCoopGameSetup.PAL into CoopGameSetupPalette and CoopGameSetupConverter.
+0x0072D090,Free_Coop_Game_Setup_Shape,?Free_Coop_Game_Setup_Shape@@YIXXZ,Inferred name. Deletes CoopGameSetupBackdropShape if it was allocated.
+0x0072D0E0,Free_Coop_Game_Setup_Palette,?Free_Coop_Game_Setup_Palette@@YIXXZ,Inferred name. Deletes CoopGameSetupPalette and CoopGameSetupConverter.
+0x0072D120,Load_Customize_Battle_Art,?Load_Customize_Battle_Art@@YIXXZ,Inferred name. Loads MnScrnLCustomizeBattle.shp and MnScrnLCustomizeBattle.PAL unless CustomizeBattleArtLoaded is set.
+0x0072D170,Free_Customize_Battle_Art,?Free_Customize_Battle_Art@@YIXXZ,Inferred name. Frees what Load_Customize_Battle_Art loaded.
+0x0072D1F0,Is_Customize_Battle_Art_Loaded,?Is_Customize_Battle_Art_Loaded@@YI_NXZ,Inferred name. Returns CustomizeBattleArtLoaded.
+0x0072D200,Get_Customize_Battle_Palette,?Get_Customize_Battle_Palette@@YIPAVPaletteClass@@XZ,Inferred name. Returns CustomizeBattlePalette.
+0x0072D210,Get_Customize_Battle_Converter,?Get_Customize_Battle_Converter@@YIPAVConvertClass@@XZ,Inferred name. Returns CustomizeBattleConverter.
+0x0072D220,Load_Customize_Battle_Shape,?Load_Customize_Battle_Shape@@YIXXZ,Inferred name. Loads MnScrnLCustomizeBattle.shp.
+0x0072D250,Load_Customize_Battle_Palette,?Load_Customize_Battle_Palette@@YIXXZ,Inferred name. Loads MnScrnLCustomizeBattle.PAL into CustomizeBattlePalette and CustomizeBattleConverter.
+0x0072D270,Free_Customize_Battle_Shape,?Free_Customize_Battle_Shape@@YIXXZ,Inferred name. Deletes CustomizeBattleBackdropShape if it was allocated.
+0x0072D2C0,Free_Customize_Battle_Palette,?Free_Customize_Battle_Palette@@YIXXZ,Inferred name. Deletes CustomizeBattlePalette and CustomizeBattleConverter.
+0x0072DBC0,Load_Side_Animation_Palette,?Load_Side_Animation_Palette@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin 0x006F2EB0, which loads FSSCRN.PAL. Loads the palettes for the shapes Load_Side_Animation_Shapes loads."
+0x00B0F9E8,MultiplaySelectionBackdropShape,?MultiplaySelectionBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Multiplay_Selection_Shape stores MultiplaySelection.shp here.
+0x00B0FA18,CoopGameSetupBackdropShape,?CoopGameSetupBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Coop_Game_Setup_Shape stores MnScrnLCoopGameSetup.shp here.
+0x00B0FA30,NewNickBackdropShape,?NewNickBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_New_Nick_Shape stores NewNick2.shp here.
+0x00B0FA4C,BuddyListBackdropShape,?BuddyListBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Buddy_List_Shape stores BuddyList.shp here.
+0x00B0FA60,MyInformationBackdropShape,?MyInformationBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_My_Information_Shape stores MnScrnLMyInformation.shp here.
+0x00B0FA64,RegistrationScreenBackdropShape,?RegistrationScreenBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Registration_Screen_Shape stores RegistrationScreen.shp here.
+0x00B0FA98,AutoLoginQueryBackdropShape,?AutoLoginQueryBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Auto_Login_Query_Shape stores AutoLoginQuery.shp here.
+0x00B0FA9C,QuickMatchBackdropShape,?QuickMatchBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Quick_Match_Shape stores quickmatch.shp here.
+0x00B0FAAC,CustomMatchLobbyBackdropShape,?CustomMatchLobbyBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Custom_Match_Lobby_Shape stores MnScrnLCustomMatchLobby.shp here.
+0x00B0FAB8,CustomizeBattleBackdropShape,?CustomizeBattleBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Customize_Battle_Shape stores MnScrnLCustomizeBattle.shp here.
+0x00B0FAD0,WaitCyloAnimShape,?WaitCyloAnimShape@@3PAVSHPStruct@@A,Inferred name. Load_Wait_Cylo_Shape stores WAITCYLO.SHP here.
+0x00B0FB0C,LoginScreenBackdropShape,?LoginScreenBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_Login_Screen_Shape stores LoginScreen.shp here.
+0x00B0FB2C,WOLOptionsBackdropShape,?WOLOptionsBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_WOL_Options_Shape stores WOLOptions.shp here.
+0x00B0FB54,WOLSoundOptionsBackdropShape,?WOLSoundOptionsBackdropShape@@3PAVSHPStruct@@A,Inferred name. Load_WOL_Sound_Options_Shape stores WOLSoundOptions.shp here.
+0x00B0FC73,WaitCyloShapeAllocated,?WaitCyloShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Wait_Cylo_Shape passes for WAITCYLO.SHP; Free_Wait_Cylo_Shape deletes the shape only when it is set.
+0x00B0FC74,WaitCyloPalette,?WaitCyloPalette@@3PAVPaletteClass@@A,Inferred name. Load_Wait_Cylo_Palette passes this address for WAITCYLO.PAL.
+0x00B0FC78,WaitCyloConverter,?WaitCyloConverter@@3PAVConvertClass@@A,Inferred name. Load_Wait_Cylo_Palette passes this address for WAITCYLO.PAL.
+0x00B0FC7C,WaitCyloArtLoaded,?WaitCyloArtLoaded@@3_NA,"Inferred name. Set by Load_Wait_Cylo_Art, cleared by Free_Wait_Cylo_Art."
+0x00B0FCCD,CustomizeBattleShapeAllocated,?CustomizeBattleShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Customize_Battle_Shape passes for MnScrnLCustomizeBattle.shp; Free_Customize_Battle_Shape deletes the shape only when it is set.
+0x00B0FCCE,CustomizeBattleArtLoaded,?CustomizeBattleArtLoaded@@3_NA,"Inferred name. Set by Load_Customize_Battle_Art, cleared by Free_Customize_Battle_Art."
+0x00B0FCD0,CustomizeBattlePalette,?CustomizeBattlePalette@@3PAVPaletteClass@@A,Inferred name. Load_Customize_Battle_Palette passes this address for MnScrnLCustomizeBattle.PAL.
+0x00B0FCD4,CustomizeBattleConverter,?CustomizeBattleConverter@@3PAVConvertClass@@A,Inferred name. Load_Customize_Battle_Palette passes this address for MnScrnLCustomizeBattle.PAL.
+0x00B0FCD8,CoopGameSetupShapeAllocated,?CoopGameSetupShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Coop_Game_Setup_Shape passes for MnScrnLCoopGameSetup.shp; Free_Coop_Game_Setup_Shape deletes the shape only when it is set.
+0x00B0FCD9,CoopGameSetupArtLoaded,?CoopGameSetupArtLoaded@@3_NA,"Inferred name. Set by Load_Coop_Game_Setup_Art, cleared by Free_Coop_Game_Setup_Art."
+0x00B0FCDC,CoopGameSetupPalette,?CoopGameSetupPalette@@3PAVPaletteClass@@A,Inferred name. Load_Coop_Game_Setup_Palette passes this address for MnScrnLCoopGameSetup.PAL.
+0x00B0FCE0,CoopGameSetupConverter,?CoopGameSetupConverter@@3PAVConvertClass@@A,Inferred name. Load_Coop_Game_Setup_Palette passes this address for MnScrnLCoopGameSetup.PAL.
+0x00B0FCE4,CustomMatchLobbyShapeAllocated,?CustomMatchLobbyShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Custom_Match_Lobby_Shape passes for MnScrnLCustomMatchLobby.shp; Free_Custom_Match_Lobby_Shape deletes the shape only when it is set.
+0x00B0FCE5,CustomMatchLobbyArtLoaded,?CustomMatchLobbyArtLoaded@@3_NA,"Inferred name. Set by Load_Custom_Match_Lobby_Art, cleared by Free_Custom_Match_Lobby_Art."
+0x00B0FCE8,CustomMatchLobbyPalette,?CustomMatchLobbyPalette@@3PAVPaletteClass@@A,Inferred name. Load_Custom_Match_Lobby_Palette passes this address for MnScrnLCustomMatchLobby.pal.
+0x00B0FCEC,CustomMatchLobbyConverter,?CustomMatchLobbyConverter@@3PAVConvertClass@@A,Inferred name. Load_Custom_Match_Lobby_Palette passes this address for MnScrnLCustomMatchLobby.pal.
+0x00B0FCF0,MyInformationShapeAllocated,?MyInformationShapeAllocated@@3_NA,Inferred name. The allocation flag Load_My_Information_Shape passes for MnScrnLMyInformation.shp; Free_My_Information_Shape deletes the shape only when it is set.
+0x00B0FCF1,MyInformationArtLoaded,?MyInformationArtLoaded@@3_NA,"Inferred name. Set by Load_My_Information_Art, cleared by Free_My_Information_Art."
+0x00B0FCF4,MyInformationPalette,?MyInformationPalette@@3PAVPaletteClass@@A,Inferred name. Load_My_Information_Palette passes this address for MnScrnLMyInformation.PAL.
+0x00B0FCF8,MyInformationConverter,?MyInformationConverter@@3PAVConvertClass@@A,Inferred name. Load_My_Information_Palette passes this address for MnScrnLMyInformation.PAL.
+0x00B0FCFC,MultiplaySelectionShapeAllocated,?MultiplaySelectionShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Multiplay_Selection_Shape passes for MultiplaySelection.shp; Free_Multiplay_Selection_Shape deletes the shape only when it is set.
+0x00B0FCFD,MultiplaySelectionArtLoaded,?MultiplaySelectionArtLoaded@@3_NA,"Inferred name. Set by Load_Multiplay_Selection_Art, cleared by Free_Multiplay_Selection_Art."
+0x00B0FD00,MultiplaySelectionPalette,?MultiplaySelectionPalette@@3PAVPaletteClass@@A,Inferred name. Load_Multiplay_Selection_Palette passes this address for MultiplaySelection.PAL.
+0x00B0FD04,MultiplaySelectionConverter,?MultiplaySelectionConverter@@3PAVConvertClass@@A,Inferred name. Load_Multiplay_Selection_Palette passes this address for MultiplaySelection.PAL.
+0x00B0FD08,LoginScreenShapeAllocated,?LoginScreenShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Login_Screen_Shape passes for LoginScreen.shp; Free_Login_Screen_Shape deletes the shape only when it is set.
+0x00B0FD09,LoginScreenArtLoaded,?LoginScreenArtLoaded@@3_NA,"Inferred name. Set by Load_Login_Screen_Art, cleared by Free_Login_Screen_Art."
+0x00B0FD0C,LoginScreenPalette,?LoginScreenPalette@@3PAVPaletteClass@@A,Inferred name. Load_Login_Screen_Palette passes this address for LoginScreen.PAL.
+0x00B0FD10,LoginScreenConverter,?LoginScreenConverter@@3PAVConvertClass@@A,Inferred name. Load_Login_Screen_Palette passes this address for LoginScreen.PAL.
+0x00B0FD14,RegistrationScreenShapeAllocated,?RegistrationScreenShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Registration_Screen_Shape passes for RegistrationScreen.shp; Free_Registration_Screen_Shape deletes the shape only when it is set.
+0x00B0FD15,RegistrationScreenArtLoaded,?RegistrationScreenArtLoaded@@3_NA,"Inferred name. Set by Load_Registration_Screen_Art, cleared by Free_Registration_Screen_Art."
+0x00B0FD18,RegistrationScreenPalette,?RegistrationScreenPalette@@3PAVPaletteClass@@A,Inferred name. Load_Registration_Screen_Palette passes this address for RegistrationScreen.PAL.
+0x00B0FD1C,RegistrationScreenConverter,?RegistrationScreenConverter@@3PAVConvertClass@@A,Inferred name. Load_Registration_Screen_Palette passes this address for RegistrationScreen.PAL.
+0x00B0FD20,NewNickShapeAllocated,?NewNickShapeAllocated@@3_NA,Inferred name. The allocation flag Load_New_Nick_Shape passes for NewNick2.shp; Free_New_Nick_Shape deletes the shape only when it is set.
+0x00B0FD21,NewNickArtLoaded,?NewNickArtLoaded@@3_NA,"Inferred name. Set by Load_New_Nick_Art, cleared by Free_New_Nick_Art."
+0x00B0FD2C,BuddyListShapeAllocated,?BuddyListShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Buddy_List_Shape passes for BuddyList.shp; Free_Buddy_List_Shape deletes the shape only when it is set.
+0x00B0FD2D,BuddyListArtLoaded,?BuddyListArtLoaded@@3_NA,"Inferred name. Set by Load_Buddy_List_Art, cleared by Free_Buddy_List_Art."
+0x00B0FD38,QuickMatchShapeAllocated,?QuickMatchShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Quick_Match_Shape passes for quickmatch.shp; Free_Quick_Match_Shape deletes the shape only when it is set.
+0x00B0FD39,QuickMatchArtLoaded,?QuickMatchArtLoaded@@3_NA,"Inferred name. Set by Load_Quick_Match_Art, cleared by Free_Quick_Match_Art."
+0x00B0FD44,AutoLoginQueryShapeAllocated,?AutoLoginQueryShapeAllocated@@3_NA,Inferred name. The allocation flag Load_Auto_Login_Query_Shape passes for AutoLoginQuery.shp; Free_Auto_Login_Query_Shape deletes the shape only when it is set.
+0x00B0FD45,AutoLoginQueryArtLoaded,?AutoLoginQueryArtLoaded@@3_NA,"Inferred name. Set by Load_Auto_Login_Query_Art, cleared by Free_Auto_Login_Query_Art."
+0x00B0FD50,WOLOptionsShapeAllocated,?WOLOptionsShapeAllocated@@3_NA,Inferred name. The allocation flag Load_WOL_Options_Shape passes for WOLOptions.shp; Free_WOL_Options_Shape deletes the shape only when it is set.
+0x00B0FD51,WOLOptionsArtLoaded,?WOLOptionsArtLoaded@@3_NA,"Inferred name. Set by Load_WOL_Options_Art, cleared by Free_WOL_Options_Art."
+0x00B0FD5C,WOLSoundOptionsShapeAllocated,?WOLSoundOptionsShapeAllocated@@3_NA,Inferred name. The allocation flag Load_WOL_Sound_Options_Shape passes for WOLSoundOptions.shp; Free_WOL_Sound_Options_Shape deletes the shape only when it is set.
+0x00B0FD5D,WOLSoundOptionsArtLoaded,?WOLSoundOptionsArtLoaded@@3_NA,"Inferred name. Set by Load_WOL_Sound_Options_Art, cleared by Free_WOL_Sound_Options_Art."

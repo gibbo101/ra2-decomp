@@ -1392,7 +1392,7 @@ ConvertClass *FUN_0072E2A0(void);
 ConvertClass *FUN_0072DAC0(void);
 ConvertClass *FUN_0072DAD0(void);
 ConvertClass *FUN_0072D450(void);
-ConvertClass *FUN_0072CC80(void);
+ConvertClass *Get_Wait_Cylo_Converter(void);
 
 // FUNCTION: GAMEMD 0x006035F0
 ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
@@ -1462,7 +1462,7 @@ typed:
 	}
 	if (type == 0xc4) {
 		if (id == 0x7a9) {
-			return FUN_0072CC80();
+			return Get_Wait_Cylo_Converter();
 		}
 	}
 	return drawer;
@@ -1471,7 +1471,7 @@ typed:
 extern SHPStruct *FSAnimationShape;
 extern SHPStruct *DAT_00B0FB10;
 extern SHPStruct *DAT_00B0FB30;
-extern SHPStruct *DAT_00B0FAD0;
+extern SHPStruct *WaitCyloAnimShape;
 
 // FUNCTION: GAMEMD 0x00603810
 int FUN_00603810(HWND dialog, HWND control)
@@ -1549,7 +1549,7 @@ typed:
 	}
 	if (type == 0xc4) {
 		if (id == 0x7a9) {
-			return DAT_00B0FAD0;
+			return WaitCyloAnimShape;
 		}
 	}
 done:
@@ -5039,39 +5039,39 @@ SHPStruct *__fastcall FUN_0060CEA0(HWND dialog)
 	return 0;
 }
 
-ConvertClass * __fastcall FUN_0072B9D0(void);
-ConvertClass * __fastcall FUN_0072BBB0(void);
-ConvertClass * __fastcall FUN_0072BD90(void);
-ConvertClass * __fastcall FUN_0072BF70(void);
-ConvertClass * __fastcall FUN_0072C150(void);
-ConvertClass * __fastcall FUN_0072C330(void);
-ConvertClass * __fastcall FUN_0072C510(void);
-ConvertClass * __fastcall FUN_0072C6F0(void);
-ConvertClass * __fastcall FUN_0072C8D0(void);
-ConvertClass * __fastcall FUN_0072CAB0(void);
-ConvertClass * __fastcall FUN_0072CE50(void);
-ConvertClass * __fastcall FUN_0072D030(void);
-ConvertClass * __fastcall FUN_0072D210(void);
+ConvertClass * __fastcall Get_WOL_Sound_Options_Converter(void);
+ConvertClass * __fastcall Get_WOL_Options_Converter(void);
+ConvertClass * __fastcall Get_Auto_Login_Query_Converter(void);
+ConvertClass * __fastcall Get_Quick_Match_Converter(void);
+ConvertClass * __fastcall Get_Buddy_List_Converter(void);
+ConvertClass * __fastcall Get_New_Nick_Converter(void);
+ConvertClass * __fastcall Get_Registration_Screen_Converter(void);
+ConvertClass * __fastcall Get_Login_Screen_Converter(void);
+ConvertClass * __fastcall Get_Multiplay_Selection_Converter(void);
+ConvertClass * __fastcall Get_My_Information_Converter(void);
+ConvertClass * __fastcall Get_Custom_Match_Lobby_Converter(void);
+ConvertClass * __fastcall Get_Coop_Game_Setup_Converter(void);
+ConvertClass * __fastcall Get_Customize_Battle_Converter(void);
 ConvertClass * __fastcall FUN_0072D820(void);
 ConvertClass * __fastcall FUN_0072DAE0(void);
-extern SHPStruct * DAT_00B0F9E8;
+extern SHPStruct * MultiplaySelectionBackdropShape;
 extern SHPStruct * DAT_00B0FA04;
-extern SHPStruct * DAT_00B0FA18;
-extern SHPStruct * DAT_00B0FA30;
-extern SHPStruct * DAT_00B0FA4C;
-extern SHPStruct * DAT_00B0FA60;
-extern SHPStruct * DAT_00B0FA64;
+extern SHPStruct * CoopGameSetupBackdropShape;
+extern SHPStruct * NewNickBackdropShape;
+extern SHPStruct * BuddyListBackdropShape;
+extern SHPStruct * MyInformationBackdropShape;
+extern SHPStruct * RegistrationScreenBackdropShape;
 extern SHPStruct * DAT_00B0FA6C;
-extern SHPStruct * DAT_00B0FA98;
-extern SHPStruct * DAT_00B0FA9C;
-extern SHPStruct * DAT_00B0FAAC;
-extern SHPStruct * DAT_00B0FAB8;
-extern SHPStruct * DAT_00B0FB0C;
+extern SHPStruct * AutoLoginQueryBackdropShape;
+extern SHPStruct * QuickMatchBackdropShape;
+extern SHPStruct * CustomMatchLobbyBackdropShape;
+extern SHPStruct * CustomizeBattleBackdropShape;
+extern SHPStruct * LoginScreenBackdropShape;
 extern SHPStruct * DAT_00B0FB1C;
-extern SHPStruct * DAT_00B0FB2C;
+extern SHPStruct * WOLOptionsBackdropShape;
 extern SHPStruct *DAT_00B0FB34;
 extern SHPStruct * DAT_00B0FB50;
-extern SHPStruct * DAT_00B0FB54;
+extern SHPStruct * WOLSoundOptionsBackdropShape;
 
 namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CF00
@@ -5105,57 +5105,57 @@ void __fastcall LoadNotInGameResources(HWND dialog)
 		*(int *)(p + 0xe0) = (int)DAT_00B0FB34;
 		*(int *)(p + 0xe4) = (int)DAT_00B0FB34;
 	} else if (type == 0x6b) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072D210();
+		*(ConvertClass **)(p + 0x74) = Get_Customize_Battle_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FAB8;
+		*(SHPStruct **)(p + 0xe4) = CustomizeBattleBackdropShape;
 	} else if (type == 0x102 || type == 0xbc || type == 0xbd || type == 0xc2 || type == 0xc9) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072D030();
+		*(ConvertClass **)(p + 0x74) = Get_Coop_Game_Setup_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA18;
+		*(SHPStruct **)(p + 0xe4) = CoopGameSetupBackdropShape;
 	} else if (type == 0x113) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072CE50();
+		*(ConvertClass **)(p + 0x74) = Get_Custom_Match_Lobby_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FAAC;
+		*(SHPStruct **)(p + 0xe4) = CustomMatchLobbyBackdropShape;
 	} else if (type == 0x114) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072CAB0();
+		*(ConvertClass **)(p + 0x74) = Get_My_Information_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA60;
+		*(SHPStruct **)(p + 0xe4) = MyInformationBackdropShape;
 	} else if (type == 0x10e || type == 0x11c) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072C8D0();
+		*(ConvertClass **)(p + 0x74) = Get_Multiplay_Selection_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0F9E8;
+		*(SHPStruct **)(p + 0xe4) = MultiplaySelectionBackdropShape;
 	} else if (type == 0x10f || type == 0x11d) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072C6F0();
+		*(ConvertClass **)(p + 0x74) = Get_Login_Screen_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB0C;
+		*(SHPStruct **)(p + 0xe4) = LoginScreenBackdropShape;
 	} else if (type == 0xe6 || type == 0xf3 || type == 0xf4) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072C510();
+		*(ConvertClass **)(p + 0x74) = Get_Registration_Screen_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA64;
+		*(SHPStruct **)(p + 0xe4) = RegistrationScreenBackdropShape;
 	} else if (type == 0xe7) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072C330();
+		*(ConvertClass **)(p + 0x74) = Get_New_Nick_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA30;
+		*(SHPStruct **)(p + 0xe4) = NewNickBackdropShape;
 	} else if (type == 0x116) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072C150();
+		*(ConvertClass **)(p + 0x74) = Get_Buddy_List_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA4C;
+		*(SHPStruct **)(p + 0xe4) = BuddyListBackdropShape;
 	} else if (type == 0x117) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072BF70();
+		*(ConvertClass **)(p + 0x74) = Get_Quick_Match_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA9C;
+		*(SHPStruct **)(p + 0xe4) = QuickMatchBackdropShape;
 	} else if (type == 0x112) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072BD90();
+		*(ConvertClass **)(p + 0x74) = Get_Auto_Login_Query_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FA98;
+		*(SHPStruct **)(p + 0xe4) = AutoLoginQueryBackdropShape;
 	} else if (type == 0x2bc) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072BBB0();
+		*(ConvertClass **)(p + 0x74) = Get_WOL_Options_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB2C;
+		*(SHPStruct **)(p + 0xe4) = WOLOptionsBackdropShape;
 	} else if (type == 0xd6) {
-		*(ConvertClass **)(p + 0x74) = FUN_0072B9D0();
+		*(ConvertClass **)(p + 0x74) = Get_WOL_Sound_Options_Converter();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;
-		*(SHPStruct **)(p + 0xe4) = DAT_00B0FB54;
+		*(SHPStruct **)(p + 0xe4) = WOLSoundOptionsBackdropShape;
 	} else {
 		*(int *)(p + 0x74) = (int)FUN_0072E280();
 		*(SHPStruct **)(p + 0xe0) = DAT_00B0FB50;

@@ -693,8 +693,8 @@ void __cdecl DebugString(char const * format, ...);
 int __fastcall Request_To_Join(int index, char flag);
 void __fastcall Unjoin_Game(int game_index);
 BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void FUN_0072CF40(void);
-void FUN_0072CF90(void);
+void Load_Coop_Game_Setup_Art(void);
+void Free_Coop_Game_Setup_Art(void);
 void FUN_005E3630(void);
 void __fastcall Seat_First_Player(int slot);
 void __fastcall FUN_005E9E00(HWND dialog);
@@ -805,7 +805,7 @@ bool Net2Remote_Connect(void)
 				Unjoin_Game(CurGame);
 				JoinState = JOIN_NOTHING;
 				WS_Destroy_Dialog(WS_Top_Window(), 0);
-				FUN_0072CF90();
+				Free_Coop_Game_Setup_Art();
 				Reset_Slots();
 				game_list_dialog = WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_GAME_LIST, MainWindow, MPlayer_Game_List_Dialog_Proc, 0);
 				UI::RegisterWindow(game_list_dialog, IDD_MPLAYER_GAME_LIST);
@@ -846,7 +846,7 @@ bool Net2Remote_Connect(void)
 				JoinState = JOIN_NOTHING;
 				WS_Destroy_Dialog(NULL, 0);
 				_netresponse = 0;
-				FUN_0072CF90();
+				Free_Coop_Game_Setup_Art();
 				CurGame = 0;
 				Clear_Vector(&Session.Players);
 				Clear_Slot_Lists();
@@ -1009,7 +1009,7 @@ bool Net2Remote_Connect(void)
 
 				CurGame = Session.Games.Count() - 1;
 
-				FUN_0072CF40();
+				Load_Coop_Game_Setup_Art();
 				HWND host_dialog = WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_HOST, MainWindow, MPlayer_Host_Dialog_Proc, 0);
 				UI::RegisterWindow(host_dialog, IDD_MPLAYER_HOST);
 				SendMessage(host_dialog, OD_SETTOP, 0, 1);
@@ -1028,7 +1028,7 @@ bool Net2Remote_Connect(void)
 
 		if (_netresponse == 1 && WS_Top_Window_ID() == IDD_MPLAYER_GUEST) {
 			while (WS_Destroy_Dialog(NULL, 0) == true) {}
-			FUN_0072CF90();
+			Free_Coop_Game_Setup_Art();
 
 			if (JoinState == 3) {
 				if (!Net2ReadyToGo(0)) {
@@ -1233,7 +1233,7 @@ bool Net2Remote_Connect(void)
 			} while (num_responses < Session.Players.Count() - 1 && response_timer);
 
 			WS_Destroy_Dialog(NULL, 0);
-			FUN_0072CF90();
+			Free_Coop_Game_Setup_Art();
 			Darken_Surface(NULL, true);
 
 			if (send_scenario) {
@@ -2469,7 +2469,7 @@ static void Get_Join_Responses(void)
 				Clear_Slot_Lists();
 				Reset_Slots();
 				Seat_First_Player(Session.GPacket.PlayerInfo.Slot);
-				FUN_0072CF40();
+				Load_Coop_Game_Setup_Art();
 				dialog = WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_GUEST, MainWindow, MPlayer_Guest_Dialog_Proc, FALSE);
 				UI::RegisterWindow(dialog, IDD_MPLAYER_GUEST);
 				ShowWindow(dialog, SW_SHOWNORMAL);

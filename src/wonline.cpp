@@ -3309,7 +3309,7 @@ void __fastcall Store_User_Ping(char const * name, int ping);
 
 void __fastcall Set_Player_Ping(HWND dialog, int side, int flag);
 void FUN_005E9850(void);
-void FUN_0072CF90(void);
+void Free_Coop_Game_Setup_Art(void);
 void __fastcall Release_Slot_By_Name(char const * name);
 void __fastcall Close_Wonline_Wait(unsigned int mask);
 
@@ -3352,7 +3352,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address);
 bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 MultiplayerGameMode * First_Game_Mode(void);
 NodeNameType * __fastcall FUN_005E8BF0(wchar_t const * name);
-void FUN_0072CF40(void);
+void Load_Coop_Game_Setup_Art(void);
 bool __fastcall FUN_0079BA60(Channel * chan, bool flag, bool extra);
 BOOL CALLBACK FUN_0079DB50(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool FUN_007A0690(void);
@@ -4450,7 +4450,7 @@ public:
 				Session.GameName[0] = 0;
 				if (!Is_Internal_Session()) {
 					Darken_Surface(NULL, true);
-					FUN_0072CF40();
+					Load_Coop_Game_Setup_Art();
 					HWND dlg = WS_Create_Dialog(ProgramInstance, 0xC9, MainWindow, WOL_Guest_Dialog_Proc, FALSE);
 					UI::RegisterWindow(dlg, 0xC9);
 					HWND main = WS_Find_Dialog(0x113);
@@ -6312,7 +6312,7 @@ void __fastcall Handle_User_Leave(User *user)
 		HWND guest = WS_Find_Dialog(0xc9);
 		if (guest) {
 			WS_Destroy_Dialog(guest, 2);
-			FUN_0072CF90();
+			Free_Coop_Game_Setup_Art();
 			ShowWindow(guest, SW_HIDE);
 			OwnerDraw::SetUserData2(guest, 1);
 			if (Session.WOLWelcomeChoice == 4) {
@@ -6335,7 +6335,7 @@ void __fastcall Handle_User_Leave(User *user)
 		HWND game = WS_Find_Dialog(0xc2);
 		if (game) {
 			WS_Destroy_Dialog(game, 2);
-			FUN_0072CF90();
+			Free_Coop_Game_Setup_Art();
 			ShowWindow(game, SW_HIDE);
 			OwnerDraw::SetUserData2(game, 1);
 			if (Session.WOLWelcomeChoice == 4) {
@@ -6854,10 +6854,10 @@ void __fastcall FUN_00779C90(Wstring const & value);
 bool FUN_00779730(void);
 int __fastcall Request_And_Wait_Server_List(int sku);
 void Title_Screen_Restore(bool flag);
-void FUN_0072C600(void);
-void FUN_0072C650(void);
-void FUN_0072BCA0(void);
-void FUN_0072BCF0(void);
+void Load_Login_Screen_Art(void);
+void Free_Login_Screen_Art(void);
+void Load_Auto_Login_Query_Art(void);
+void Free_Auto_Login_Query_Art(void);
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern bool g_RememberAccount;
@@ -6950,7 +6950,7 @@ int Login_WOL(void)
 		DebugString("Creating login dlg\n");
 		SimpleWonlineDialogControl control;
 		int dialog_id = options.Is_Bit1_Clear() ? 0x10F : 0x11D;
-		FUN_0072C600();
+		Load_Login_Screen_Art();
 		Darken_Surface(NULL, true);
 		HWND window = UI::BeginDialog(dialog_id, Wonline_Account_Dialog_Proc, (int)&control);
 		OwnerDraw::Display_Dialog(window);
@@ -6963,7 +6963,7 @@ int Login_WOL(void)
 			Title_Screen_Restore(false);
 		}
 		UI::EndDialog(window);
-		FUN_0072C650();
+		Free_Login_Screen_Art();
 		if (control.F3() == 2) {
 			failed = true;
 		} else {
@@ -6997,9 +6997,9 @@ int Login_WOL(void)
 				}
 				Darken_Surface(NULL, true);
 				SimpleWonlineDialogControl next;
-				FUN_0072BCA0();
+				Load_Auto_Login_Query_Art();
 				Run_Dialog_Control(0x112, Wonline_Autologin_Dialog_Proc, &next);
-				FUN_0072BCF0();
+				Free_Auto_Login_Query_Art();
 				return 1;
 			}
 		}
@@ -7021,8 +7021,8 @@ extern char DAT_0084A210;
 void Play_WDT_Sound(ArrayList<Wstring> list);
 void FUN_0079D4E0(void);
 bool Start_Network_Session(void);
-void FUN_0072CD60(void);
-void FUN_0072CDB0(void);
+void Load_Custom_Match_Lobby_Art(void);
+void Free_Custom_Match_Lobby_Art(void);
 BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 static inline bool Is_WDT_Session(void)
@@ -7069,7 +7069,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 
 	if (win == 0) {
 		Darken_Surface(NULL, true);
-		FUN_0072CD60();
+		Load_Custom_Match_Lobby_Art();
 		win = UI::BeginDialog(0x113, WOL_Main_Dialog_Proc, 0);
 		if (g_MessageOfTheDay.length() > 0) {
 			char * motd = new char[g_MessageOfTheDay.length() + 1];
@@ -7189,7 +7189,7 @@ cleanup:
 	}
 	while (WS_Destroy_Dialog(NULL, 0)) {
 	}
-	FUN_0072CDB0();
+	Free_Custom_Match_Lobby_Art();
 	if (retval == 1) {
 		g_PlayingNetGame = 1;
 	}
@@ -7396,10 +7396,10 @@ HWND WS_Create_Dialog(HINSTANCE instance, int id, HWND parent, DLGPROC proc, BOO
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
 }
-void FUN_0072C240(void);
-void FUN_0072C290(void);
-void FUN_0072C420(void);
-void FUN_0072C470(void);
+void Load_New_Nick_Art(void);
+void Free_New_Nick_Art(void);
+void Load_Registration_Screen_Art(void);
+void Free_Registration_Screen_Art(void);
 BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int g_PlayerBirthMonthIndex;
@@ -7469,7 +7469,7 @@ void __fastcall NewLogin(HWND win)
 	}
 
 first_nick_retry:
-	FUN_0072C240();
+	Load_New_Nick_Art();
 	Darken_Surface(NULL, true);
 	dlg = WS_Create_Dialog(ProgramInstance, 0xE7, MainWindow, WOL_Begin_Nick_Dialog_Proc, FALSE);
 	UI::RegisterWindow(dlg, 0xE7);
@@ -7527,7 +7527,7 @@ first_nick_retry:
 		goto first_nick_retry;
 	}
 pick_dialog:
-	FUN_0072C420();
+	Load_Registration_Screen_Art();
 	if (g_UserAge < 13) {
 		dialog_id = 0xE6;
 	} else {
@@ -7616,12 +7616,12 @@ cant_connect:
 done:
 	ShowWindow(win, SW_SHOW);
 	OwnerDraw::SetUserData2(win, 0);
-	FUN_0072C470();
+	Free_Registration_Screen_Art();
 	} else {
 		ShowWindow(win, SW_SHOWNORMAL);
 		ShowWindow(win, SW_SHOW);
 		OwnerDraw::SetUserData2(win, 0);
-		FUN_0072C290();
+		Free_New_Nick_Art();
 	}
 }
 
@@ -7848,7 +7848,7 @@ static inline void Show_Game_Options(void)
 			Darken_Surface(NULL, true);
 		}
 		Darken_Surface(NULL, true);
-		FUN_0072CF40();
+		Load_Coop_Game_Setup_Art();
 		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
 		Session.MPGameMode->vt_entry_9C();
 		Session.MPGameMode->vt_entry_20();
@@ -8182,8 +8182,8 @@ extern char g_LastSelectedGameName[17];
 extern int DAT_0084A23C;
 extern int DAT_0084A240;
 void __fastcall FUN_00608440(HWND window);
-void FUN_0072BAC0(void);
-void FUN_0072BB10(void);
+void Load_WOL_Options_Art(void);
+void Free_WOL_Options_Art(void);
 bool FUN_00789B60(void);
 BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -8414,14 +8414,14 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				case 0x61F: {
 					OwnerDraw::DrawCampaignMenuTransition(window, false);
 					Darken_Surface(NULL, true);
-					FUN_0072BAC0();
+					Load_WOL_Options_Art();
 					HWND dialog = UI::BeginDialog(0x2BC, (DLGPROC)WOL_Options_Dialog_Proc, 0);
 					ShowWindow(dialog, SW_SHOWNORMAL);
 					int result = WS_Wait_Dialog(dialog, (bool (*)(void))FUN_0077D710, 0, 1, 1);
 					InvalidateRect(window, NULL, FALSE);
 					ShowWindow(window, SW_SHOW);
 					OwnerDraw::SetUserData2(window, 0);
-					FUN_0072BB10();
+					Free_WOL_Options_Art();
 					if (result == 2) {
 						Apply_WOL_Settings();
 					} else {
@@ -9473,8 +9473,8 @@ extern int * DAT_00B77E98;
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
 }
-void FUN_0072B8E0(void);
-void FUN_0072B930(void);
+void Load_WOL_Sound_Options_Art(void);
+void Free_WOL_Sound_Options_Art(void);
 #include "sounddlg.h"
 
 // FUNCTION: GAMEMD 0x0078EBC0
@@ -9590,11 +9590,11 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 					OwnerDraw::DrawCampaignMenuTransition(window, false);
 					Darken_Surface(NULL, true);
 					GameActive = false;
-					FUN_0072B8E0();
+					Load_WOL_Sound_Options_Art();
 					SoundControlsClass().Dialog();
 					ShowWindow(window, SW_SHOW);
 					OwnerDraw::SetUserData2(window, 0);
-					FUN_0072B930();
+					Free_WOL_Sound_Options_Art();
 					return FALSE;
 			}
 			break;
@@ -10043,7 +10043,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				MultiplayerMapPreview = 0;
 			}
 			WS_Destroy_Dialog(window, 2);
-			FUN_0072CF90();
+			Free_Coop_Game_Setup_Art();
 			ShowWindow(window, 0);
 			OwnerDraw::SetUserData2(window, 1);
 			g_pChat->RequestChannelLeave();
@@ -10706,7 +10706,7 @@ void __fastcall Leave_Channel_With_Message(HWND window)
 	}
 }
 
-void FUN_0072CBA0(void);
+void Load_Wait_Cylo_Art(void);
 BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x00791B10
@@ -10873,7 +10873,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case IDCANCEL:
 			if (!g_GameStarted && g_pChat->RequestChannelLeave() < 0) {
 				WS_Destroy_Dialog(window, 2);
-				FUN_0072CF90();
+				Free_Coop_Game_Setup_Art();
 			}
 			return FALSE;
 		case 0x5C2:
@@ -11072,7 +11072,7 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
 	} else if (id) {
 		HWND top = WS_Top_Window();
 		HWND input = GetDlgItem(top, 0x540);
-		FUN_0072CBA0();
+		Load_Wait_Cylo_Art();
 		dialog = WS_Create_Dialog(ProgramInstance, 0xC4, MainWindow, WOL_Waiting_Dialog_Proc, FALSE);
 		UI::RegisterWindow(dialog, 0xC4);
 		HWND list = GetDlgItem(dialog, 0x5B2);
@@ -13646,8 +13646,8 @@ BOOL CALLBACK FUN_007988C0(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	return FALSE;
 }
 
-void FUN_0072C7E0(void);
-void FUN_0072C830(void);
+void Load_Multiplay_Selection_Art(void);
+void Free_Multiplay_Selection_Art(void);
 
 // FUNCTION: GAMEMD 0x00798DE0
 int FUN_00798DE0(void)
@@ -13658,17 +13658,17 @@ int FUN_00798DE0(void)
 		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, NULL, NULL);
 		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 	}
-	FUN_0072C7E0();
+	Load_Multiplay_Selection_Art();
 	if (options.Is_Bit1_Clear()) {
 		SimpleWonlineDialogControl dialog;
 		Run_Dialog_Control(0x10E, FUN_007988C0, &dialog);
-		FUN_0072C830();
+		Free_Multiplay_Selection_Art();
 		int chosen = Session.WOLWelcomeChoice;
 		return chosen != 0;
 	}
 	SimpleWonlineDialogControl dialog;
 	Run_Dialog_Control(0x11C, FUN_007983E0, &dialog);
-	FUN_0072C830();
+	Free_Multiplay_Selection_Art();
 	int chosen = Session.WOLWelcomeChoice;
 	return chosen != 0;
 }
@@ -13705,8 +13705,8 @@ void __fastcall Fill_Locale_Combo(HWND combo)
 	}
 }
 
-void FUN_0072C9C0(void);
-void FUN_0072CA10(void);
+void Load_My_Information_Art(void);
+void Free_My_Information_Art(void);
 BOOL CALLBACK FUN_00799080(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 void __fastcall FUN_0077A8D0(HWND dialog, bool flag);
@@ -14034,10 +14034,10 @@ int FUN_00799D30(void)
 			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
 			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 		}
-		FUN_0072C9C0();
+		Load_My_Information_Art();
 		SimpleWonlineDialogControl control;
 		Run_Dialog_Control(0x114, FUN_00799080, &control);
-		FUN_0072CA10();
+		Free_My_Information_Art();
 		return Session.WOLWelcomeChoice != 0;
 	}
 	return result;
@@ -15474,8 +15474,8 @@ bool __fastcall Find_Channel(Wstring * name, ArrayList<Channel> * channels, Chan
 
 BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool __fastcall FUN_00789B60(void);
-void FUN_0072C060(void);
-void FUN_0072C0B0(void);
+void Load_Buddy_List_Art(void);
+void Free_Buddy_List_Art(void);
 
 // FUNCTION: GAMEMD 0x0079F140
 int FUN_0079F140(bool first_time)
@@ -15491,7 +15491,7 @@ int FUN_0079F140(bool first_time)
 	DAT_00B76608.clear();
 
 	while (true) {
-		FUN_0072C060();
+		Load_Buddy_List_Art();
 		SimpleWonlineDialogControl control;
 		Reset_Wait_Events();
 		HWND dialog = UI::BeginDialog(0x116, Buddy_Dialog_Proc, (int)&control);
@@ -15507,7 +15507,7 @@ int FUN_0079F140(bool first_time)
 				UI::EndDialog(dialog);
 				Session.unknown_10 = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C7B), 0, FUN_0077D710, 0);
-				FUN_0072C0B0();
+				Free_Buddy_List_Art();
 				return 0;
 			}
 			if (index == 5) {
@@ -15515,13 +15515,13 @@ int FUN_0079F140(bool first_time)
 				UI::EndDialog(dialog);
 				Session.unknown_10 = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C84), 0, FUN_0077D710, 0);
-				FUN_0072C0B0();
+				Free_Buddy_List_Art();
 				return 0;
 			}
 			Title_Screen_Restore(false);
 		}
 		UI::EndDialog(dialog);
-		FUN_0072C0B0();
+		Free_Buddy_List_Art();
 
 		switch (control.F3()) {
 			case 0x62B:
@@ -15690,8 +15690,8 @@ void __fastcall Set_Match_State(int a, int b, int c)
 	g_MatchStateTimestamp = time(NULL);
 }
 
-void FUN_0072BE80(void);
-void FUN_0072BED0(void);
+void Load_Quick_Match_Art(void);
+void Free_Quick_Match_Art(void);
 void Refresh_Buddy_Status(void);
 void Queue_User_Pings(void);
 bool Start_Match(void);
@@ -15741,7 +15741,7 @@ int FUN_0079FC40(void)
 		return 0;
 	}
 
-	FUN_0072BE80();
+	Load_Quick_Match_Art();
 	HWND dialog = WS_Create_Dialog(ProgramInstance, 0x117, MainWindow, WOL_Match_Wait_Dialog_Proc, FALSE);
 	UI::RegisterWindow(dialog, 0x117);
 	SendMessage(dialog, 0x4A9, 0, 1);
@@ -15822,7 +15822,7 @@ cleanup:
 
 done:
 	WS_Destroy_Dialog(dialog, 0);
-	FUN_0072BED0();
+	Free_Quick_Match_Art();
 	HWND match = WS_Find_Dialog(0x11F);
 	if (match) {
 		WS_Destroy_Dialog(match, 0);

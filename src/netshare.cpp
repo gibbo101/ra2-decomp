@@ -1809,8 +1809,8 @@ void FUN_0058BB30(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
-void FUN_0072D120(void);
-void FUN_0072D170(void);
+void Load_Customize_Battle_Art(void);
+void Free_Customize_Battle_Art(void);
 
 // FUNCTION: GAMEMD 0x005E66D0
 int Get_Selected_Scenario_Row(void)
@@ -1885,13 +1885,13 @@ bool Scenario_Select_Callback(void)
 int Scenario_Dialog(HWND top)
 {
 	Darken_Surface(NULL, true);
-	FUN_0072D120();
+	Load_Customize_Battle_Art();
 	ScenarioDialogHandle = WS_Create_Dialog(ProgramInstance, 0x6b, top, Scenario_DlgProc, FALSE);
 	UI::RegisterWindow(ScenarioDialogHandle, 0x6b);
 	SendMessage(ScenarioDialogHandle, 0x4a9, 0, 1);
 	ShowWindow(ScenarioDialogHandle, SW_NORMAL);
 	int result = WS_Wait_Dialog(ScenarioDialogHandle, Scenario_Select_Callback, 0, 1, 1);
-	FUN_0072D170();
+	Free_Customize_Battle_Art();
 	return(result);
 }
 
