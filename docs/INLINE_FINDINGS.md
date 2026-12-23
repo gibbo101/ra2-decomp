@@ -175,13 +175,13 @@ Headers unchanged. Source: V1, V2 (vanim.cpp), K1 (combat.cpp), K2 (bullet.cpp):
 
 | Helper | Expanded | Called | Where the calls are |
 |---|---:|---:|---|
-| operator[](Cell) | 424 | 74 | bridge code only: 2 of 8 in each Internal_Destroy_{Train,High}_Bridge_{EW,NS}_*; 1 in Repair_All_High_Bridges, Repair_Train_Bridge, Repair_Bridge, DestroyConcreteBridgeAt, DestroyWoodBridgeAt, Spring_Bridge_Destruction_Triggers, the Damage/Repair_Low_Bridge pieces; 4 of 5 in Destroy_Low_Bridge_Span/2_Span, Damage_Low_Bridge, FUN_0057CCF0, Repair_Low_Bridge_Span/2; 2 of 5 in FUN_00575220/540/870/BA0; 10 of 22 in Can_Repair_Bridge; 2 of 2 in Find_Water_Cells_Around |
+| operator[](Cell) | 424 | 74 | bridge code only: 2 of 8 in each Internal_Destroy_{Train,High}_Bridge_{EW,NS}_*; 1 in Repair_All_High_Bridges, Repair_Train_Bridge, Repair_Bridge, DestroyConcreteBridgeAt, DestroyWoodBridgeAt, Spring_Bridge_Destruction_Triggers, the Damage/Repair_Low_Bridge pieces; 4 of 5 in Destroy_Low_Bridge_Span/2_Span, Damage_Low_Bridge, Damage_Low_Bridge2, Repair_Low_Bridge_Span/2; 2 of 5 in Destroy_Low_Bridge_EW/540/870/BA0; 10 of 22 in Can_Repair_Bridge; 2 of 2 in Find_Water_Cells_Around |
 | operator[](Coord) | 3 | 3 | Find_Nearby_Shroud (3 of 4) |
 | In_Radar(Cell) | 26 | 8 | Get_High_Ground_Mask (7 of 9), Mark_Fill_Area (1 of 3) |
 | Is_Valid | 7 | 0 | |
 | Get_Cell_Zone_Index | 25 | 14 | Collapse_Cliff 2, Update_Cell_Subzones 2, Unregister_Subzone_Connection 4 (the first four; the last two expand), Register_Subzone_Connection 6 |
 | Get_Cell_Subzone_Index | 12 | 14 | inside expanded Get_Cell_Zone_Index, and all 6 in Register_Zone_Connection_Entries |
-| Is_Low_Bridge, Is_Low_Bridge2 | 31 each | 2 each | Repair_Low_Bridge_EW/NS, FUN_005800D0/600 |
+| Is_Low_Bridge, Is_Low_Bridge2 | 31 each | 2 each | Repair_Low_Bridge_EW/NS, Repair_Low_Bridge2_EW/NS |
 | Set_Bridge_Middle_State, Set_Bridge_End_State, Unregister_Subzone_Connections | 0 | 58, 32, 6 | always calls |
 
 - `mapgen.cpp` has 74 expansions and 37 calls to `My_In_Radar`. The eight ramp builders account for 36 calls. The other is at `0x00594BE9` in `Generate_Starting_Points`. `Get_Region` has 44 expansions and 2 calls (Split_Region), `Destroy_Cell_Regions` has 6 and 1 (Generate_Starting_Points), and `Sample_Truncated_Normal` and its local copy have 18 and 0.
@@ -194,7 +194,7 @@ TibSun's body (`cellnum = cell.X + cell.Y * MAP_CELL_H`; `cellnum >= 0 && cellnu
 | O0 TibSun (current) | 0 | |
 | O5 `cell.Y * MAP_CELL_H + cell.X` | 0 | no evidence either way |
 | O1 `&& Array[cellnum])` without `!= NULL` | 7 | (a): lighter; operator[] (Can_Repair_Bridge) and TPoint2D<short>::operator+ expand where the exe calls them |
-| O3 inverted test, invalid cell returned first | 4 | (a): heavier; Cell::Cell called where the exe expands it (Get_High_Ground_Mask, Damage_Low_Bridge_EW/NS, FUN_0057CF60) |
+| O3 inverted test, invalid cell returned first | 4 | (a): heavier; Cell::Cell called where the exe expands it (Get_High_Ground_Mask, Damage_Low_Bridge_EW/NS, Damage_Low_Bridge2_EW) |
 | O6 `else` branch / O7 nested `if`s | 12 each | (a), as O3 |
 | O2 `CellClass * ptr = Array[cellnum]` | 25 | (a) and (b) |
 The Coord overload, In_Radar and Is_Valid are TibSun's as written and every site matches; no variant was needed.

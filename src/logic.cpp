@@ -173,7 +173,7 @@ void LogicClass::AI(void)
 	}
 
 	if (Frame % 120 == 0) {
-		Map.FUN_00578100();
+		Map.Refresh_Shroud();
 	}
 
 	if (Scen->Special.IsFogOfWar && Rule->FogRate != 0 && Scen->FogTimer == 0) {

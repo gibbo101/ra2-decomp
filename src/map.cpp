@@ -4645,7 +4645,7 @@ void MapClass::DestroyConcreteBridgeAt(Cell const &cell)
 			if (Array[spancell.X + spancell.Y * 512] != 0) {
 				spanptr = &Map[spancell];
 				tile = spanptr->ITType - IsometricTileTypeClass::BridgeSet + 1;
-				if (FUN_005746C0(tile, spanptr)) {
+				if (Is_Bridge_Span_Start(tile, spanptr)) {
 					goto destroy_span;
 				}
 			}
@@ -4717,7 +4717,7 @@ bool Is_Bridge_Span_End(int tile, int dir, CellClass * cell)
 }
 
 // FUNCTION: GAMEMD 0x005746C0
-bool FUN_005746C0(int tile, CellClass * cell)
+bool Is_Bridge_Span_Start(int tile, CellClass * cell)
 {
 	if (tile == IsometricTileTypeClass::BridgeTopRight1 && cell->SubTile == 12) {
 		return true;
@@ -4746,19 +4746,19 @@ void MapClass::Destroy_Low_Bridge_Span(Cell const & cell)
 	int overlay = Map[cell].Overlay;
 	if (overlay >= 0x4A && overlay <= 0x52 || overlay >= 0x5C && overlay <= 0x5F || overlay == 0x64) {
 		if (!Is_Low_Bridge(cell + Cell(0, -1))) {
-			FUN_00575220(cell + Cell(0, 1));
+			Destroy_Low_Bridge_EW(cell + Cell(0, 1));
 		} else if (!Is_Low_Bridge(cell + Cell(0, -2))) {
-			FUN_00575220(cell);
+			Destroy_Low_Bridge_EW(cell);
 		} else {
-			FUN_00575220(cell + Cell(0, -1));
+			Destroy_Low_Bridge_EW(cell + Cell(0, -1));
 		}
 	} else if (overlay >= 0x53 && overlay <= 0x5B || overlay >= 0x60 && overlay <= 0x63 || overlay == 0x65) {
 		if (!Is_Low_Bridge(cell + Cell(-1, 0))) {
-			FUN_00575540(cell + Cell(1, 0));
+			Destroy_Low_Bridge_NS(cell + Cell(1, 0));
 		} else if (!Is_Low_Bridge(cell + Cell(-2, 0))) {
-			FUN_00575540(cell);
+			Destroy_Low_Bridge_NS(cell);
 		} else {
-			FUN_00575540(cell - Cell(1, 0));
+			Destroy_Low_Bridge_NS(cell - Cell(1, 0));
 		}
 	}
 }
@@ -4769,19 +4769,19 @@ void MapClass::Destroy_Low_Bridge2_Span(Cell const & cell)
 	int overlay = Map[cell].Overlay;
 	if (overlay >= 0xCD && overlay <= 0xD5 || overlay >= 0xDF && overlay <= 0xE2 || overlay == 0xE7) {
 		if (!Is_Low_Bridge2(cell + Cell(0, -1))) {
-			FUN_00575870(cell + Cell(0, 1));
+			Destroy_Low_Bridge2_EW(cell + Cell(0, 1));
 		} else if (!Is_Low_Bridge2(cell + Cell(0, -2))) {
-			FUN_00575870(cell);
+			Destroy_Low_Bridge2_EW(cell);
 		} else {
-			FUN_00575870(cell + Cell(0, -1));
+			Destroy_Low_Bridge2_EW(cell + Cell(0, -1));
 		}
 	} else if (overlay >= 0xD6 && overlay <= 0xDE || overlay >= 0xE3 && overlay <= 0xE6 || overlay == 0xE8) {
 		if (!Is_Low_Bridge2(cell + Cell(-1, 0))) {
-			FUN_00575BA0(cell + Cell(1, 0));
+			Destroy_Low_Bridge2_NS(cell + Cell(1, 0));
 		} else if (!Is_Low_Bridge2(cell + Cell(-2, 0))) {
-			FUN_00575BA0(cell);
+			Destroy_Low_Bridge2_NS(cell);
 		} else {
-			FUN_00575BA0(cell - Cell(1, 0));
+			Destroy_Low_Bridge2_NS(cell - Cell(1, 0));
 		}
 	}
 }
@@ -4861,7 +4861,7 @@ void MapClass::DestroyWoodBridgeAt(Cell const &cell)
 			if (Array[spancell.X + spancell.Y * 512] != 0) {
 				spanptr = &Map[spancell];
 				tile = spanptr->ITType - IsometricTileTypeClass::TrainBridgeSet + 1;
-				if (FUN_005746C0(tile, spanptr)) {
+				if (Is_Bridge_Span_Start(tile, spanptr)) {
 					goto destroy_span;
 				}
 			}
@@ -4906,7 +4906,7 @@ finished:
 }
 
 // FUNCTION: GAMEMD 0x00575220
-void MapClass::FUN_00575220(Cell const & cell)
+void MapClass::Destroy_Low_Bridge_EW(Cell const & cell)
 {
 	int back = 0;
 	Cell c = cell;
@@ -4961,7 +4961,7 @@ void MapClass::FUN_00575220(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x00575540
-void MapClass::FUN_00575540(Cell const & cell)
+void MapClass::Destroy_Low_Bridge_NS(Cell const & cell)
 {
 	int back = 0;
 	Cell c = cell;
@@ -5016,7 +5016,7 @@ void MapClass::FUN_00575540(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x00575870
-void MapClass::FUN_00575870(Cell const & cell)
+void MapClass::Destroy_Low_Bridge2_EW(Cell const & cell)
 {
 	int back = 0;
 	Cell c = cell;
@@ -5055,7 +5055,7 @@ void MapClass::FUN_00575870(Cell const & cell)
 			}
 		}
 		for (int j = 0; j < 3; j++) {
-			if (FUN_0057CCF0(c)) {
+			if (Damage_Low_Bridge2(c)) {
 				break;
 			}
 		}
@@ -5071,7 +5071,7 @@ void MapClass::FUN_00575870(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x00575BA0
-void MapClass::FUN_00575BA0(Cell const & cell)
+void MapClass::Destroy_Low_Bridge2_NS(Cell const & cell)
 {
 	int back = 0;
 	Cell c = cell;
@@ -5110,7 +5110,7 @@ void MapClass::FUN_00575BA0(Cell const & cell)
 			}
 		}
 		for (int j = 0; j < 3; j++) {
-			if (FUN_0057CCF0(c)) {
+			if (Damage_Low_Bridge2(c)) {
 				break;
 			}
 		}
@@ -5799,7 +5799,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 }
 
 // FUNCTION: GAMEMD 0x00577C90
-void MapClass::FUN_00577C90(HouseClass * house)
+void MapClass::Reset_Shroud_All(HouseClass * house)
 {
 	if (house != NULL) {
 		Houses[house->HeapID]->MapIsClear = false;
@@ -5918,7 +5918,7 @@ int MapClass::Get_Height_GL(Coord const & coord)
 }
 
 // FUNCTION: GAMEMD 0x00578100
-void MapClass::FUN_00578100(void)
+void MapClass::Refresh_Shroud(void)
 {
 	Reset_Iterator();
 	CellClass * cellptr = Iterate();
@@ -7579,7 +7579,7 @@ void MapClass::Spring_Low_Bridge_Destroyed_EW(Cell cell)
 }
 
 // FUNCTION: GAMEMD 0x0057CAB0
-int MapClass::FUN_0057CAB0(Cell const & cell)
+int MapClass::Get_Low_Bridge2_EW_Neighbor_Mask(Cell const & cell)
 {
 	OverlayType o1 = Map[cell + Cell(-1, 0)].Overlay;
 	OverlayType o2 = Map[cell + Cell(1, 0)].Overlay;
@@ -7659,27 +7659,27 @@ int MapClass::Get_Low_Bridge2_NS_Neighbor_Mask(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057CCF0
-bool MapClass::FUN_0057CCF0(Cell const & cell)
+bool MapClass::Damage_Low_Bridge2(Cell const & cell)
 {
 	OverlayType otype = Map[cell].Overlay;
 	if (otype >= LB2(1) && otype <= LB2(9) || otype >= LB2(19) && otype <= LB2(22) || otype == LB2(27)) {
 		if (!Is_Low_Bridge2(cell + Cell(0, -1))) {
-			return(FUN_0057CF60(cell + Cell(0, 1)));
+			return(Damage_Low_Bridge2_EW(cell + Cell(0, 1)));
 		} else {
 			if (!Is_Low_Bridge2(cell + Cell(0, -2))) {
-				return(FUN_0057CF60(cell));
+				return(Damage_Low_Bridge2_EW(cell));
 			} else {
-				return(FUN_0057CF60(cell - Cell(0, 1)));
+				return(Damage_Low_Bridge2_EW(cell - Cell(0, 1)));
 			}
 		}
 	} else if (otype >= LB2(10) && otype <= LB2(18) || otype >= LB2(23) && otype <= LB2(26) || otype == LB2(28)) {
 		if (!Is_Low_Bridge2(cell + Cell(-1, 0))) {
-			return(FUN_0057D530(cell + Cell(1, 0)));
+			return(Damage_Low_Bridge2_NS(cell + Cell(1, 0)));
 		} else {
 			if (!Is_Low_Bridge2(cell + Cell(-2, 0))) {
-				return(FUN_0057D530(cell));
+				return(Damage_Low_Bridge2_NS(cell));
 			} else {
-				return(FUN_0057D530(cell - Cell(1, 0)));
+				return(Damage_Low_Bridge2_NS(cell - Cell(1, 0)));
 			}
 		}
 	}
@@ -7687,7 +7687,7 @@ bool MapClass::FUN_0057CCF0(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057CF60
-bool MapClass::FUN_0057CF60(Cell const & cell)
+bool MapClass::Damage_Low_Bridge2_EW(Cell const & cell)
 {
 	CellClass * cellptr1 = &Map[cell];
 	CellClass * cellptr2 = &Map[cell - Cell(0, 1)];
@@ -7705,18 +7705,18 @@ bool MapClass::FUN_0057CF60(Cell const & cell)
 			cellptr2->Overlay = LB2(20);
 			cellptr3->Overlay = LB2(20);
 			cellptr1->Overlay = LB2(20);
-			FUN_0057E7A0(cell - Cell(1, 0));
+			Damage_Low_Bridge2_Piece_EW(cell - Cell(1, 0));
 		} else if (otype == LB2(21)) {
 			cellptr2->Overlay = LB2(22);
 			cellptr3->Overlay = LB2(22);
 			cellptr1->Overlay = LB2(22);
-			FUN_0057E7A0(cell + Cell(1, 0));
+			Damage_Low_Bridge2_Piece_EW(cell + Cell(1, 0));
 		} else if (otype < LB2(7)) {
 			cellptr2->Overlay = LB2(7);
 			cellptr3->Overlay = LB2(7);
 			cellptr1->Overlay = LB2(7);
-			FUN_0057E7A0(cell - Cell(1, 0));
-			FUN_0057E7A0(cell + Cell(1, 0));
+			Damage_Low_Bridge2_Piece_EW(cell - Cell(1, 0));
+			Damage_Low_Bridge2_Piece_EW(cell + Cell(1, 0));
 		} else if (otype < LB2(10)) {
 			cellptr2->Overlay = LB2(27);
 			cellptr3->Overlay = LB2(27);
@@ -7725,9 +7725,9 @@ bool MapClass::FUN_0057CF60(Cell const & cell)
 			Map.Radar_Background(cellptr3->CellID);
 			Map.Radar_Background(cellptr1->CellID);
 			kill = true;
-			FUN_0057E7A0(cell - Cell(1, 0));
-			FUN_0057E7A0(cell + Cell(1, 0));
-			FUN_0057DC20(cell);
+			Damage_Low_Bridge2_Piece_EW(cell - Cell(1, 0));
+			Damage_Low_Bridge2_Piece_EW(cell + Cell(1, 0));
+			Spring_Low_Bridge2_Destroyed_EW(cell);
 			didwork = true;
 			recalc_rect = Rect(cell.X - 1, cell.Y - 1, 3, 3);
 		} else {
@@ -7757,7 +7757,7 @@ bool MapClass::FUN_0057CF60(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057D530
-bool MapClass::FUN_0057D530(Cell const & cell)
+bool MapClass::Damage_Low_Bridge2_NS(Cell const & cell)
 {
 	CellClass * cellptr1 = &Map[cell];
 	CellClass * cellptr2 = &Map[cell - Cell(1, 0)];
@@ -7775,20 +7775,20 @@ bool MapClass::FUN_0057D530(Cell const & cell)
 			cellptr2->Overlay = replacement;
 			cellptr3->Overlay = replacement;
 			cellptr1->Overlay = replacement;
-			FUN_0057ED00(cell + Cell(0, 1));
+			Damage_Low_Bridge2_Piece_NS(cell + Cell(0, 1));
 		} else if (otype == LB2(25)) {
 			OverlayType const replacement = LB2(26);
 			cellptr2->Overlay = replacement;
 			cellptr3->Overlay = replacement;
 			cellptr1->Overlay = replacement;
-			FUN_0057ED00(cell - Cell(0, 1));
+			Damage_Low_Bridge2_Piece_NS(cell - Cell(0, 1));
 		} else if (otype < LB2(16)) {
 			OverlayType const replacement = LB2(16);
 			cellptr2->Overlay = replacement;
 			cellptr3->Overlay = replacement;
 			cellptr1->Overlay = replacement;
-			FUN_0057ED00(cell - Cell(0, 1));
-			FUN_0057ED00(cell + Cell(0, 1));
+			Damage_Low_Bridge2_Piece_NS(cell - Cell(0, 1));
+			Damage_Low_Bridge2_Piece_NS(cell + Cell(0, 1));
 		} else if (otype < LB2(19)) {
 			OverlayType const replacement = LB2(28);
 			cellptr2->Overlay = replacement;
@@ -7797,9 +7797,9 @@ bool MapClass::FUN_0057D530(Cell const & cell)
 			Map.Radar_Background(cellptr2->CellID);
 			Map.Radar_Background(cellptr3->CellID);
 			Map.Radar_Background(cellptr1->CellID);
-			FUN_0057ED00(cell - Cell(0, 1));
-			FUN_0057ED00(cell + Cell(0, 1));
-			FUN_0057DAF0(cell);
+			Damage_Low_Bridge2_Piece_NS(cell - Cell(0, 1));
+			Damage_Low_Bridge2_Piece_NS(cell + Cell(0, 1));
+			Spring_Low_Bridge2_Destroyed_NS(cell);
 			collapsed = true;
 			recalc_rect = Rect(cell.X - 1, cell.Y - 1, 3, 3);
 		} else {
@@ -7829,7 +7829,7 @@ bool MapClass::FUN_0057D530(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057DAF0
-void MapClass::FUN_0057DAF0(Cell cell)
+void MapClass::Spring_Low_Bridge2_Destroyed_NS(Cell cell)
 {
 	Cell tmp = cell;
 	OverlayType overlay;
@@ -7852,7 +7852,7 @@ void MapClass::FUN_0057DAF0(Cell cell)
 }
 
 // FUNCTION: GAMEMD 0x0057DC20
-void MapClass::FUN_0057DC20(Cell cell)
+void MapClass::Spring_Low_Bridge2_Destroyed_EW(Cell cell)
 {
 	Cell tmp = cell;
 	OverlayType overlay;
@@ -8025,7 +8025,7 @@ void MapClass::Damage_Low_Bridge_Piece_NS(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057E7A0
-void MapClass::FUN_0057E7A0(Cell const & cell)
+void MapClass::Damage_Low_Bridge2_Piece_EW(Cell const & cell)
 {
 	if (!Is_Low_Bridge2(cell)) {
 		return;
@@ -8057,7 +8057,7 @@ void MapClass::FUN_0057E7A0(Cell const & cell)
 		OVERLAY_NONE
 	};
 
-	int mask = FUN_0057CAB0(cell);
+	int mask = Get_Low_Bridge2_EW_Neighbor_Mask(cell);
 	OverlayType current = Map[cell].Overlay;
 
 	if (mask > 0) {
@@ -8100,7 +8100,7 @@ void MapClass::FUN_0057E7A0(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0057ED00
-void MapClass::FUN_0057ED00(Cell const & cell)
+void MapClass::Damage_Low_Bridge2_Piece_NS(Cell const & cell)
 {
 	if (!Is_Low_Bridge2(cell)) {
 		return;
@@ -8209,22 +8209,22 @@ void MapClass::Repair_Low_Bridge2_Span(Cell const & cell)
 
 	if (overlay >= LB2(1) && overlay <= LB2(9) || overlay >= LB2(19) && overlay <= LB2(22) || overlay == LB2(27)) {
 		if (!Is_Low_Bridge2(cell - Cell(0, 1))) {
-			FUN_005800D0(cell + Cell(0, 1));
+			Repair_Low_Bridge2_EW(cell + Cell(0, 1));
 		} else {
 			if (!Is_Low_Bridge2(cell - Cell(0, 2))) {
-				FUN_005800D0(cell);
+				Repair_Low_Bridge2_EW(cell);
 			} else {
-				FUN_005800D0(cell - Cell(0, 1));
+				Repair_Low_Bridge2_EW(cell - Cell(0, 1));
 			}
 		}
 	} else if (overlay >= LB2(10) && overlay <= LB2(18) || overlay >= LB2(23) && overlay <= LB2(26) || overlay == LB2(28)) {
 		if (!Is_Low_Bridge2(cell - Cell(1, 0))) {
-			FUN_00580600(cell + Cell(1, 0));
+			Repair_Low_Bridge2_NS(cell + Cell(1, 0));
 		} else {
 			if (!Is_Low_Bridge2(cell - Cell(2, 0))) {
-				FUN_00580600(cell);
+				Repair_Low_Bridge2_NS(cell);
 			} else {
-				FUN_00580600(cell - Cell(1, 0));
+				Repair_Low_Bridge2_NS(cell - Cell(1, 0));
 			}
 		}
 	}
@@ -8400,7 +8400,7 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x005800D0
-void MapClass::FUN_005800D0(Cell const & cell)
+void MapClass::Repair_Low_Bridge2_EW(Cell const & cell)
 {
 	Cell cellnum = cell;
 	bool changed = false;
@@ -8485,7 +8485,7 @@ void MapClass::FUN_005800D0(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x00580600
-void MapClass::FUN_00580600(Cell const & cell)
+void MapClass::Repair_Low_Bridge2_NS(Cell const & cell)
 {
 	Cell cellnum = cell;
 	Rect recalc_rect(0, 0, 0, 0);
@@ -10544,7 +10544,7 @@ bool MapClass::Damage_Bridge(Cell const & cell)
 	if (cptr->Overlay >= OVERLAY_LOWBRIDGE_01 && cptr->Overlay <= OVERLAY_LOWBRIDGE_26) {
 		result = Damage_Low_Bridge(cell);
 	} else if (cptr->Overlay >= 0xCD && cptr->Overlay <= 0xE6) {
-		result = FUN_0057CCF0(cell);
+		result = Damage_Low_Bridge2(cell);
 	} else {
 		IsometricTileType ittype = IsometricTileType(cptr->ITType - IsometricTileTypeClass::BridgeSet + 1);
 		CellClass * bcptr = cptr->Get_Bridge_Deck_CellClass();
@@ -11042,7 +11042,7 @@ int __fastcall Find_Compatible_Passability_Row(int zone, int other)
 }
 
 // FUNCTION: GAMEMD 0x00588AC0
-void __fastcall FUN_00588AC0(MapClass * map)
+void __fastcall Clear_Smudges(MapClass * map)
 {
 	map->Reset_Iterator();
 

@@ -94,8 +94,8 @@ class MapClass: public GScreenClass
 		bool PlacePowerupCrate(Cell cell, int powerup);
 		bool Remove_Crate(Cell const & cell);
 		void Shroud_The_Map(HouseClass * house);
-		void FUN_00577C90(HouseClass * house);
-		void FUN_00578100(void);
+		void Reset_Shroud_All(HouseClass * house);
+		void Refresh_Shroud(void);
 		void Reshroud(HouseClass * house);
 		void Reveal(HouseClass * house);
 		void Reveal_The_Map(HouseClass * house);
@@ -139,23 +139,23 @@ class MapClass: public GScreenClass
 		void DestroyWoodBridgeAt(Cell const & cell);
 		void Destroy_Low_Bridge_Span(Cell const & cell);
 		void Destroy_Low_Bridge2_Span(Cell const & cell);
-		void FUN_00575220(Cell const & cell);
-		void FUN_00575540(Cell const & cell);
-		void FUN_00575870(Cell const & cell);
-		void FUN_00575BA0(Cell const & cell);
+		void Destroy_Low_Bridge_EW(Cell const & cell);
+		void Destroy_Low_Bridge_NS(Cell const & cell);
+		void Destroy_Low_Bridge2_EW(Cell const & cell);
+		void Destroy_Low_Bridge2_NS(Cell const & cell);
 		bool FUN_0057BAA0(Cell const & cell);
-		bool FUN_0057CCF0(Cell const & cell);
-		bool FUN_0057CF60(Cell const & cell);
-		bool FUN_0057D530(Cell const & cell);
-		void FUN_0057E7A0(Cell const & cell);
-		void FUN_0057ED00(Cell const & cell);
+		bool Damage_Low_Bridge2(Cell const & cell);
+		bool Damage_Low_Bridge2_EW(Cell const & cell);
+		bool Damage_Low_Bridge2_NS(Cell const & cell);
+		void Damage_Low_Bridge2_Piece_EW(Cell const & cell);
+		void Damage_Low_Bridge2_Piece_NS(Cell const & cell);
 		void Repair_Low_Bridge2_Span(Cell const & cell);
-		void FUN_005800D0(Cell const & cell);
-		void FUN_00580600(Cell const & cell);
+		void Repair_Low_Bridge2_EW(Cell const & cell);
+		void Repair_Low_Bridge2_NS(Cell const & cell);
 		static bool Is_Low_Bridge2(Cell const & cell);
-		void FUN_0057DAF0(Cell cell);
-		void FUN_0057DC20(Cell cell);
-		static int FUN_0057CAB0(Cell const & cell);
+		void Spring_Low_Bridge2_Destroyed_NS(Cell cell);
+		void Spring_Low_Bridge2_Destroyed_EW(Cell cell);
+		static int Get_Low_Bridge2_EW_Neighbor_Mask(Cell const & cell);
 		static int Get_Low_Bridge2_NS_Neighbor_Mask(Cell const & cell);
 		void FUN_00576770(Cell const & cell);
 		void Update_Pathfinding_1(void);
@@ -210,8 +210,8 @@ class MapClass: public GScreenClass
 		static bool Is_Low_Bridge(Cell const & cell);
 		void Spring_Low_Bridge_EW_Call(Cell cell) { Spring_Low_Bridge_Destroyed_EW(cell); }
 		void Spring_Low_Bridge_NS_Call(Cell cell) { Spring_Low_Bridge_Destroyed_NS(cell); }
-		void Spring_Low_Bridge_EW2_Call(Cell cell) { FUN_0057DC20(cell); }
-		void Spring_Low_Bridge_NS2_Call(Cell cell) { FUN_0057DAF0(cell); }
+		void Spring_Low_Bridge_EW2_Call(Cell cell) { Spring_Low_Bridge2_Destroyed_EW(cell); }
+		void Spring_Low_Bridge_NS2_Call(Cell cell) { Spring_Low_Bridge2_Destroyed_NS(cell); }
 
 	public:
 
@@ -378,4 +378,4 @@ extern CellClass InvalidCell;
 int SubzoneHash(unsigned int const & key);
 extern int MZonePassability[MZONE_COUNT][PASSABLE_COUNT];
 bool Is_Bridge_Span_End(int tile, int dir, CellClass * cell);
-bool FUN_005746C0(int tile, CellClass * cell);
+bool Is_Bridge_Span_Start(int tile, CellClass * cell);

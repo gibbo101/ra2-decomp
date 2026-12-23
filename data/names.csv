@@ -143,7 +143,6 @@ address,name,symbol,evidence
 0x0057A0C0,MapClass::Build_All_Shores,?Build_All_Shores@MapClass@@QAE_NH_N@Z,TibSun Build_All_Shores water-mask and two-pass shoreline generation; YR adds flat_height as a second argument (ret 8); Seed_Land at 0x0059A6C0 calls this target
 0x0057BCF0,MapClass::Damage_Low_Bridge_EW,?Damage_Low_Bridge_EW@MapClass@@AAE_NABVCell@@@Z,East-west damage branch of MapClass::Damage_Low_Bridge
 0x0057C2B0,MapClass::Damage_Low_Bridge_NS,?Damage_Low_Bridge_NS@MapClass@@AAE_NABVCell@@@Z,North-south damage branch of MapClass::Damage_Low_Bridge
-0x0057CF60,MapClass::FUN_0057CF60,?FUN_0057CF60@MapClass@@QAE_NABVCell@@@Z,East-west damage branch of the second low-bridge overlay family
 0x0054F530,WWKeyboardClass::FUN_0054F530,,keyboard thiscall (ret 4) that ScoreClass::Input_Name 0x0068FBB0 calls on the key from Get; distinct from To_ASCII 0x0054F450
 0x0069DCF0,ShapeButtonClass::ShapeButtonClass,??0ShapeButtonClass@@QAE@XZ,no-argument constructor (plain ret); YRpp ShapeButtonClass.h JMP_THIS(0x69DCF0)
 0x0069DD30,ShapeButtonClass::ShapeButtonClass,??0ShapeButtonClass@@QAE@IPBVShapeSet@@HHHH_N@Z,seven-argument constructor (ret 0x1C); called by DropListClass::DropListClass 0x004B4E10
@@ -8384,3 +8383,21 @@ address,name,symbol,evidence
 0x00710630,Is_Organic,?Is_Organic@TechnoClass@@QBEHXZ,Inferred name. True for infantry and for a unit whose type is Organic.
 0x00843128,ActionLineDash,?ActionLineDash@@3PA_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The dash pattern of an action line.
 0x0070DE00,Set_Gattling_Value,?Set_Gattling_Value@TechnoClass@@QAEXH@Z,Inferred name. Sets GattlingValue when the value is not negative. r-melvin/gagarin calls it SetGattlingValue.
+0x005746C0,Is_Bridge_Span_Start,?Is_Bridge_Span_Start@@YI_NHPAVCellClass@@@Z,Inferred name. True for a bridge end tile where a span starts. The caller walks from here until Is_Bridge_Span_End.
+0x00575220,Destroy_Low_Bridge_EW,?Destroy_Low_Bridge_EW@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Destroys four pieces around the middle of an east-west low bridge.
+0x00575540,Destroy_Low_Bridge_NS,?Destroy_Low_Bridge_NS@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Destroys four pieces around the middle of a north-south low bridge.
+0x00575870,Destroy_Low_Bridge2_EW,?Destroy_Low_Bridge2_EW@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Destroy_Low_Bridge_EW for the second low bridge set.
+0x00575BA0,Destroy_Low_Bridge2_NS,?Destroy_Low_Bridge2_NS@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Destroy_Low_Bridge_NS for the second low bridge set.
+0x00577C90,Reset_Shroud_All,?Reset_Shroud_All@MapClass@@QAEXPAVHouseClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Raises every cell's shroud count, hides the cells no longer revealed, then lets units reveal again."
+0x00578100,Refresh_Shroud,?Refresh_Shroud@MapClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Hides the cells flagged IsToShroud and recomputes the shadow frames.
+0x0057CAB0,Get_Low_Bridge2_EW_Neighbor_Mask,?Get_Low_Bridge2_EW_Neighbor_Mask@MapClass@@SIHABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Get_Low_Bridge_EW_Neighbor_Mask for the second low bridge set.
+0x0057CCF0,Damage_Low_Bridge2,?Damage_Low_Bridge2@MapClass@@QAE_NABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Damage_Low_Bridge for the second low bridge set.
+0x0057CF60,Damage_Low_Bridge2_EW,?Damage_Low_Bridge2_EW@MapClass@@QAE_NABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Damage_Low_Bridge_EW for the second low bridge set.
+0x0057D530,Damage_Low_Bridge2_NS,?Damage_Low_Bridge2_NS@MapClass@@QAE_NABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Damage_Low_Bridge_NS for the second low bridge set.
+0x0057DAF0,Spring_Low_Bridge2_Destroyed_NS,?Spring_Low_Bridge2_Destroyed_NS@MapClass@@QAEXVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Spring_Low_Bridge_Destroyed_NS for the second low bridge set.
+0x0057DC20,Spring_Low_Bridge2_Destroyed_EW,?Spring_Low_Bridge2_Destroyed_EW@MapClass@@QAEXVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Spring_Low_Bridge_Destroyed_EW for the second low bridge set.
+0x0057E7A0,Damage_Low_Bridge2_Piece_EW,?Damage_Low_Bridge2_Piece_EW@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Damage_Low_Bridge_Piece_EW for the second low bridge set.
+0x0057ED00,Damage_Low_Bridge2_Piece_NS,?Damage_Low_Bridge2_Piece_NS@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Damage_Low_Bridge_Piece_NS for the second low bridge set.
+0x005800D0,Repair_Low_Bridge2_EW,?Repair_Low_Bridge2_EW@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Repair_Low_Bridge_EW for the second low bridge set.
+0x00580600,Repair_Low_Bridge2_NS,?Repair_Low_Bridge2_NS@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Repair_Low_Bridge_NS for the second low bridge set.
+0x00588AC0,Clear_Smudges,?Clear_Smudges@@YIXPAVMapClass@@@Z,Inferred name. Removes every smudge from the map. TAction_CLEAR_SMUDGES calls it.

@@ -70,7 +70,7 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall RecalcLighting(int r, int g, int b, bool tint);
-void __fastcall FUN_00588AC0(MapClass * map);
+void __fastcall Clear_Smudges(MapClass * map);
 int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall Index_IsMP(int index);
@@ -1199,7 +1199,7 @@ bool TActionClass::TAction_REVEAL_AROUND_WAYPOINT(HouseClass * , ObjectClass * ,
 		Cell waypoint = Scen->Get_Waypoint_Cell(Data.Value);
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
 		Map.Shroud_Gap_Area(Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H), Rule->RevealTriggerRadius);
-		Map.FUN_00578100();
+		Map.Refresh_Shroud();
 	}
 	return(true);
 }
@@ -1580,7 +1580,7 @@ bool TActionClass::TAction_ZOOM_OUT(HouseClass * , ObjectClass * , TriggerClass 
 // FUNCTION: GAMEMD 0x006E2950
 bool TActionClass::TAction_RESHROUD(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
-	Map.FUN_00577C90(house);
+	Map.Reset_Shroud_All(house);
 	return(true);
 }
 
@@ -1700,7 +1700,7 @@ bool TActionClass::TAction_CLEAR_LOCAL(HouseClass * , ObjectClass * , TriggerCla
 // FUNCTION: GAMEMD 0x006E2C20
 bool TActionClass::TAction_CLEAR_SMUDGES(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	FUN_00588AC0(&Map);
+	Clear_Smudges(&Map);
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 	return(true);
 }

@@ -451,7 +451,7 @@ int __fastcall Explosion_Damage(
 		if (cptr->Overlay >= 0xCD && cptr->Overlay <= 0xE6) {
 			if (warhead == Rule->IonCannonWarhead ||
 				Random_Pick(1, Rule->BridgeStrength) < strength) {
-				if (Map.FUN_0057CCF0(cell)) {
+				if (Map.Damage_Low_Bridge2(cell)) {
 					cptr->BecomeUntargetable();
 				}
 			}
