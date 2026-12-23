@@ -150,7 +150,7 @@ int ReconnectDisplayedTime = 0;
 
 int ReconnectResult;
 HWND ReconnectDialog;
-long DAT_00AFA418;
+long ReconnectElapsed;
 
 
 #pragma pack(push, 1)
@@ -446,8 +446,8 @@ void __fastcall Load_Interface_Art(void);
 void Mono_Window_Hide(void);
 void Mono_Window_Show(void);
 namespace FPSCounter { extern unsigned CurrentFrameRate; }
-int DAT_00AFA338[8];
-int DAT_00AFA42C[8];
+int MegamissionCounts[8];
+int MegamissionFrames[8];
 int SavedUnitCounts[64];
 void Reset_Ping_Counters(void);
 int __fastcall Send_Packets(ConnManClass *net, char *multi_packet_buf, int multi_packet_max, int max_ahead, int my_sent);
@@ -728,8 +728,8 @@ static void __fastcall Queue_AI_Multiplayer(void)
 			LatestFramesCRC[i] = 0;
 		Reset_Ping_Counters();
 		for (i = 0; i < 8; i++) {
-			DAT_00AFA338[i] = 0;
-			DAT_00AFA42C[i] = 0;
+			MegamissionCounts[i] = 0;
+			MegamissionFrames[i] = 0;
 			for (int j = 0; j < 8; j++) {
 				SavedUnitCounts[j * 8 + i] = 0;
 			}
@@ -894,7 +894,7 @@ unsigned short SentCommandCount;
 int __fastcall Process_Receive_Packet(ConnManClass *net, char *multi_packet_buf, int id, int packetlen, FrameSyncStruct *their, BasicTimerClass<SystemTimerClass> *timer);
 static int Breakup_Receive_Packet(void * buf, int bufsize);
 static int Extract_Uncompressed_Events(void * buf, int bufsize);
-extern unsigned long DAT_00AC5210[8];
+extern unsigned long RouterResponseTimes[8];
 RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_time);
 
 // FUNCTION: GAMEMD 0x00648350
@@ -1150,7 +1150,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 	int i;
 	wchar_t buf[512];
 
-	DAT_00AFA418 = timer->Value();
+	ReconnectElapsed = timer->Value();
 	for (i = 0; i < num_conn; i++) {
 		SyncBarFrameSync[i] = their[i];
 	}
@@ -1739,7 +1739,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 					}
 					unsigned long response = timing->ResponseTime;
 					their[player].unknown2 = response;
-					DAT_00AC5210[player] = response;
+					RouterResponseTimes[player] = response;
 					if (most <= response) {
 						most = response;
 					}
@@ -1891,7 +1891,7 @@ void __fastcall Draw_Sync_Bars(HWND window)
 		if (i == 0) {
 			progress = 0;
 		} else {
-			progress = DAT_00AFA418 - SyncBarFrameSync[playerid].unknown1;
+			progress = ReconnectElapsed - SyncBarFrameSync[playerid].unknown1;
 		}
 		unsigned short color = DSurface::Build_Hicolor_Pixel(0, 200, 0);
 		if (progress > 240) {
@@ -2247,9 +2247,9 @@ int __fastcall Handle_Timeout(ConnManClass *net, FrameSyncStruct *their)
 	return(1);
 }
 
-extern int DAT_00AFA338[8];
-extern int DAT_00AFA42C[8];
-xTargetClass DAT_00AC5230[8][128];
+extern int MegamissionCounts[8];
+extern int MegamissionFrames[8];
+xTargetClass MegamissionLists[8][128];
 
 // FUNCTION: GAMEMD 0x0064B4D0
 bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, EventClass::EventData::MegaMissionData * mission, xTargetClass * targets, bool store)
@@ -2259,9 +2259,9 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 
 	if (*type > 1) {
 		for (i = 0; i < 8; i++) {
-			if (*type == DAT_00AFA338[i]) {
-				if (memcmp(&DAT_00AC5230[i][0], &mission->Whom, sizeof(xTargetClass)) == 0 &&
-					memcmp(&DAT_00AC5230[i][1], targets, DAT_00AFA338[i] * sizeof(xTargetClass) - sizeof(xTargetClass)) == 0) {
+			if (*type == MegamissionCounts[i]) {
+				if (memcmp(&MegamissionLists[i][0], &mission->Whom, sizeof(xTargetClass)) == 0 &&
+					memcmp(&MegamissionLists[i][1], targets, MegamissionCounts[i] * sizeof(xTargetClass) - sizeof(xTargetClass)) == 0) {
 					if (store) {
 						*size += sizeof(xTargetClass) - *type * sizeof(xTargetClass);
 					}
@@ -2282,11 +2282,11 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 		int slot = -1;
 		int oldest = -1;
 		for (i = 0; i < 8; i++) {
-			if (DAT_00AFA42C[i] == 0) {
+			if (MegamissionFrames[i] == 0) {
 				slot = i;
 				break;
 			}
-			int age = Frame - DAT_00AFA42C[i];
+			int age = Frame - MegamissionFrames[i];
 			if (age > oldest) {
 				oldest = age;
 				slot = i;
@@ -2297,17 +2297,17 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 		}
 
 		DebugString("Compress: Saving new megamission list with %d units to slot %d\n", *type, slot);
-		DAT_00AFA42C[slot] = Frame;
-		DAT_00AC5230[slot][0] = mission->Whom;
-		memcpy(&DAT_00AC5230[slot][1], targets, *type * sizeof(xTargetClass) - sizeof(xTargetClass));
-		DAT_00AFA338[slot] = *type;
+		MegamissionFrames[slot] = Frame;
+		MegamissionLists[slot][0] = mission->Whom;
+		memcpy(&MegamissionLists[slot][1], targets, *type * sizeof(xTargetClass) - sizeof(xTargetClass));
+		MegamissionCounts[slot] = *type;
 		mission->Slot = slot;
 	}
 	return(found);
 }
 
 extern QueueClass<EventClass, (MAX_EVENTS * 2)> MirrorList;
-unsigned int DAT_008373A0 = 0xffffffff;
+unsigned int LastEventDelay = 0xffffffff;
 int CountOtherUndefeatedHumanHouses(HouseClass * house);
 void __fastcall Spread_Units_Around_Cell(int start, int count);
 void __fastcall Dump_Packet_Too_Late_Stuff(EventClass *event);
@@ -2487,7 +2487,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 }
 
 
-xTargetClass DAT_00AFA468[64][128];
+xTargetClass MegaMissionTargets[64][128];
 
 
 // FUNCTION: GAMEMD 0x0064BDD0
@@ -2554,7 +2554,7 @@ int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
 					datasize = sizeof(eventdata.Data.MegaMission.Whom);
 					DebugString("Decoding new MEGAMISSION\n");
 					index = eventdata.Data.MegaMission.Slot + sender * 8;
-					DAT_00AFA468[index][0] = eventdata.Data.MegaMission.Whom;
+					MegaMissionTargets[index][0] = eventdata.Data.MegaMission.Whom;
 					units = 1;
 					SavedUnitCounts[index] = units;
 					if (!eventdata.Frame || !eventdata.Type) {
@@ -2562,7 +2562,7 @@ int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
 					}
 					if (numunits) {
 						src = (xTargetClass *)(((char *)buf) + pos);
-						dest = &DAT_00AFA468[index][units];
+						dest = &MegaMissionTargets[index][units];
 						while (numunits) {
 							if (!DoList.Add(eventdata)) {
 								return(-1);
@@ -2593,12 +2593,12 @@ int __fastcall Extract_Compressed_Events(void * buf, int bufsize)
 					leftover -= (datasize + sizeof(eventdata.Type));
 					datasize = sizeof(eventdata.Data.MegaMission.Whom);
 					reused = 1;
-					eventdata.Data.MegaMission.Whom = DAT_00AFA468[index][0];
+					eventdata.Data.MegaMission.Whom = MegaMissionTargets[index][0];
 					if (!eventdata.Frame || !eventdata.Type) {
 						DebugString("Frame %d:Empty megamission decoded from slot %d. Player %d\n", Frame, eventdata.Data.MegaMission.Slot, sender);
 					}
 					if (numunits) {
-						from = &DAT_00AFA468[index][reused];
+						from = &MegaMissionTargets[index][reused];
 						while (numunits) {
 							if (!DoList.Add(eventdata)) {
 								return(-1);
@@ -2768,7 +2768,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 
 					if (DoList[j].ID == PlayerPtr->HeapID) {
 						unsigned long timing = DoList.Timing(j);
-						DAT_008373A0 = timeGetTime() - timing;
+						LastEventDelay = timeGetTime() - timing;
 						DoList[j].Execute();
 					} else if (DoList[j].Type == EventClass::EXIT) {
 						DebugString("Processing EXIT event on frame %d\n", Frame);
@@ -2832,7 +2832,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 				}
 				else {
 					unsigned long timing = DoList.Timing(j);
-					DAT_008373A0 = timeGetTime() - timing;
+					LastEventDelay = timeGetTime() - timing;
 					if (DoList[j].Type == EventClass::MEGAMISSION) {
 						MirrorList.Add(DoList[j]);
 					} else {
@@ -3891,13 +3891,13 @@ static void Queue_Playback(void)
 
 
 
-int DAT_00AFA26C;
+int SyncRandomNumber;
 
 // FUNCTION: GAMEMD 0x00650A90
 void __fastcall Fill_Sync_State(int index)
 {
 	if (!Game::EnableMPSyncDebug) {
-		DAT_00AFA26C = Scen->RandomNumber();
+		SyncRandomNumber = Scen->RandomNumber();
 		return;
 	}
 
@@ -4447,7 +4447,7 @@ void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 
 
 // FUNCTION: GAMEMD 0x006521C0
-bool __fastcall FUN_006521C0(EventClass event)
+bool __fastcall Add_Outgoing_Event(EventClass event)
 {
 	event.Frame = Frame;
 	if (!OutList.Add(event)) {
@@ -4459,7 +4459,7 @@ bool __fastcall FUN_006521C0(EventClass event)
 
 
 // FUNCTION: GAMEMD 0x00652230
-void __fastcall FUN_00652230(EventClass *event)
+void __fastcall Schedule_Event_Next_Frame(EventClass *event)
 {
 	unsigned int next = ::Frame + 1;
 	if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
@@ -4572,4 +4572,4 @@ static int Extract_Uncompressed_Events(void * buf, int bufsize)
 	return count;
 }
 
-unsigned long DAT_00AC5210[8];
+unsigned long RouterResponseTimes[8];

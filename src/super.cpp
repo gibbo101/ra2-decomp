@@ -75,7 +75,7 @@ VoxType __fastcall Vox_From_Name(char const * name);
 
 // SYNTHETIC: GAMEMD 0x006CAE00 SYMBOL
 // _$E155
-Cell DAT_00B0C038[9] = {
+Cell CellAndNeighbors[9] = {
 	Cell(0, 0), Cell(1, 0), Cell(1, -1), Cell(0, -1), Cell(-1, -1),
 	Cell(-1, 0), Cell(-1, 1), Cell(0, 1), Cell(1, 1)
 };
@@ -603,7 +603,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			new AnimClass(Rule->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 			new AnimClass(Rule->ChronoBlast, from + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 			for (int index = 0; index < 9; index++) {
-				Cell const & offset = DAT_00B0C038[index];
+				Cell const & offset = CellAndNeighbors[index];
 				ObjectClass * object;
 				if (Map[ChronoMapCoords + offset].IsUnderBridge) {
 					object = Map[ChronoMapCoords + offset].Cell_Bridge_Occupier();
@@ -719,7 +719,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				}
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
 				for (int index = 0; index < 9; index++) {
-					Cell const & offset = DAT_00B0C038[index];
+					Cell const & offset = CellAndNeighbors[index];
 					ObjectClass * object;
 					if (Map[cell + offset].IsUnderBridge) {
 						object = Map[cell + offset].Cell_Bridge_Occupier();
@@ -902,7 +902,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					Explosion_Damage(coord, 10000, NULL, Rule->MutateExplosionWarhead, false, House);
 				} else {
 					for (int index = 0; index < 9; index++) {
-						Cell const & offset = DAT_00B0C038[index];
+						Cell const & offset = CellAndNeighbors[index];
 						ObjectClass * object = Map[cell + offset].IsUnderBridge ? Map[cell + offset].BridgeOccupierPtr : Map[cell + offset].OccupierPtr;
 						while (object != NULL) {
 							ObjectClass * next = object->Next;

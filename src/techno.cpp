@@ -2486,7 +2486,7 @@ void TechnoClass::AI(void)
 	Point2D point;
 	Cell cell = Center_Coord().As_Cell();
 	CellClass & cover = Map[cell];
-	if (Techno_Type_Class()->CanBeHidden && cover.FUN_00487E00() && !Is_Target_Aircraft(this)) {
+	if (Techno_Type_Class()->CanBeHidden && cover.Is_Covered_By_Building() && !Is_Target_Aircraft(this)) {
 		Draw_Behind_Marker(point, rect);
 	} else if (BehindAnim) {
 		if (RTTI != RTTI_BUILDING) {
@@ -2858,7 +2858,7 @@ void TechnoClass::Cloaking_AI(bool)
 {
 	if (Cloak == UNCLOAKED) {
 		if ((Is_Allowed_To_Recloak() && !Is_Immobilized()) || Has_Ability(ABILITY_CLOAK)) {
-			RadioClass * radio = FUN_0065AD30(0);
+			RadioClass * radio = Radio_Link(0);
 			if (radio == NULL || !(radio->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)radio)->Class->IsWeaponsFactory)) {
 				CloakingDevice.Graphic_Logic();
 				if (Is_Ready_To_Cloak()) {
@@ -3143,7 +3143,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 		UnitClass const * unit;
 		if (Fetch_RTTI() == RTTI_UNIT) unit = (UnitClass const *)this;
 		else unit = NULL;
-		if (unit->FUN_00746DB0()) {
+		if (unit->Is_Deploy_In_Progress()) {
 			return FIRE_ILLEGAL;
 		}
 	}
@@ -3157,7 +3157,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 		UnitClass * unit;
 		if (target->Fetch_RTTI() == RTTI_UNIT) unit = (UnitClass *)target;
 		else unit = NULL;
-		if (unit->FUN_00746DB0()) {
+		if (unit->Is_Deploy_In_Progress()) {
 			return FIRE_ILLEGAL;
 		}
 	}
@@ -3623,8 +3623,8 @@ none:
 	beam->Set_Color(color);
 	beam->Set_Z_Adjust(zadjust);
 	if (type == 2) {
-		beam->FUN_00659540(1);
-		beam->FUN_00659550(true);
+		beam->Set_Frame_Step(1);
+		beam->Set_Continuous(true);
 		if (target != NULL && (target->AbstractFlags & 1)) {
 			beam->Owner = As_Techno(target);
 			As_Techno(target)->FiringRadBeam = beam;
@@ -4592,7 +4592,7 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		case RTTI_UNIT: {
 			UnitClass const * unit = (UnitClass const *)this;
 			if (IsUnderEMP() || unit->CurrentTube >= TUBE_FIRST) return(false);
-			if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsSimpleDeployer && BunkerLinkedItem == NULL && !unit->FUN_00746D00()) return(false);
+			if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsSimpleDeployer && BunkerLinkedItem == NULL && !unit->Has_Deploy_Fire()) return(false);
 			if (unit->Class->DeploysInto != NULL && unit->ParasiteEatingMe != NULL) return(false);
 			if (unit->Class->DeploysInto != NULL && unit->Class->DeploysInto->IsConstructionYard && MindControlledBy != NULL) return(false);
 			if (unit->Class->Max_Passengers() > 0) {
@@ -4619,7 +4619,7 @@ bool TechnoClass::Can_Deploy_Now(void) const
 			InfantryClass const * infantry = (InfantryClass const *)this;
 			if (infantry->Has_Undeploy_Delay() && (infantry->Is_Deploying() || infantry->Doing == 0x1f)) return(false);
 			if (infantry->Has_Undeploy_Delay() && infantry->Arm) return(false);
-			return(infantry->FUN_005224E0());
+			return(infantry->Is_Deployer());
 		}
 		default:
 			if (IsUnderEMP() || TClass->Max_Passengers() == 0) return(false);
@@ -4759,7 +4759,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 		}
 		Assign_Target(NULL);
 		Assign_Destination(NULL, true);
-		if (!(this != NULL && Fetch_RTTI() == RTTI_UNIT && As_Unit(this)->FUN_00746DB0())) {
+		if (!(this != NULL && Fetch_RTTI() == RTTI_UNIT && As_Unit(this)->Is_Deploy_In_Progress())) {
 			ArchivedTarget = NULL;
 		}
 		if (CurrentMission != MISSION_DECONSTRUCTION) {
@@ -4830,7 +4830,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 		if (!IsInLimbo) {
 			if (!(Fetch_RTTI() == RTTI_BUILDING && CurrentMission == MISSION_UNLOAD && ((BuildingClass *)this)->Class->IsWeaponsFactory)) {
 				TechnoClass * radio;
-				if (FUN_0065AD30(0) == NULL || (radio = FUN_0065AD30(0))->Fetch_RTTI() != RTTI_BUILDING || !((BuildingClass *)radio)->Class->IsWeaponsFactory) {
+				if (Radio_Link(0) == NULL || (radio = Radio_Link(0))->Fetch_RTTI() != RTTI_BUILDING || !((BuildingClass *)radio)->Class->IsWeaponsFactory) {
 					Assign_Destination(NULL, true);
 					Assign_Target(NULL);
 					Enter_Idle_Mode(false, true);
@@ -5562,7 +5562,7 @@ int TechnoClass::Get_Z_Adjust(void) const
 	if (RTTI == RTTI_UNIT) {
 		UnitClass const *unit = static_cast<UnitClass const *>(this);
 		if (unit->IsTethered) {
-			BuildingClass *building = (BuildingClass *)unit->FUN_0065AD40(0);
+			BuildingClass *building = (BuildingClass *)unit->Radio_Link_Const(0);
 			if (building->RTTI == RTTI_BUILDING && building->Get_Mission() == MISSION_UNLOAD) {
 				return zadjust2 - 3;
 			}
@@ -6542,7 +6542,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			ArchivedTarget = NULL;
 		}
 		if (CaptureManager != NULL) {
-			CaptureManager->FUN_00471F90((AbstractClass *)target);
+			CaptureManager->Detach_Target((AbstractClass *)target);
 		}
 	}
 
@@ -6551,7 +6551,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 	}
 
 	if (TemporalImUsing != NULL) {
-		TemporalImUsing->FUN_0071AB60((AbstractClass *)target);
+		TemporalImUsing->Detach_Techno((AbstractClass *)target);
 	}
 
 	if (Airstrike != NULL && Airstrike->Owner == this) {
@@ -9701,7 +9701,7 @@ Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 		for (int radius = 1; radius < rad; radius++) {
 			for (int x = -radius; x <= radius; x++) {
 				cell = center + Cell(x, -radius);
-				if (Map[cell].FUN_00487DF0()) {
+				if (Map[cell].Is_Tiberium_Land()) {
 					int value = Map[cell].Tiberium_Value();
 					if (value > bestvalue) {
 						bestvalue = value;
@@ -9710,7 +9710,7 @@ Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 				}
 
 				cell = center + Cell(x, +radius);
-				if (Map[cell].FUN_00487DF0()) {
+				if (Map[cell].Is_Tiberium_Land()) {
 					int value = Map[cell].Tiberium_Value();
 					if (value > bestvalue) {
 						bestvalue = value;
@@ -9719,7 +9719,7 @@ Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 				}
 
 				cell = center + Cell(-radius, x);
-				if (Map[cell].FUN_00487DF0()) {
+				if (Map[cell].Is_Tiberium_Land()) {
 					int value = Map[cell].Tiberium_Value();
 					if (value > bestvalue) {
 						bestvalue = value;
@@ -9728,7 +9728,7 @@ Cell TechnoClass::ScanForTiberium(int rad, bool allow_weighted)
 				}
 
 				cell = center + Cell(+radius, x);
-				if (Map[cell].FUN_00487DF0()) {
+				if (Map[cell].Is_Tiberium_Land()) {
 					int value = Map[cell].Tiberium_Value();
 					if (value > bestvalue) {
 						bestvalue = value;
@@ -9788,8 +9788,8 @@ void TechnoClass::Reactivate()
 // FUNCTION: GAMEMD 0x0070FC90
 void TechnoClass::Deactivate(void)
 {
-	if (IsTethered && FUN_0065AD30(0) != NULL) {
-		if (Get_Cell_Ptr()->Cell_Building() == FUN_0065AD30(0)) {
+	if (IsTethered && Radio_Link(0) != NULL) {
+		if (Get_Cell_Ptr()->Cell_Building() == Radio_Link(0)) {
 			return;
 		}
 	}
@@ -9937,7 +9937,7 @@ void TechnoClass::ImbueLocomotor(FootClass * target, CLSID clsid)
 					target->Team->Remove(target, -1, false);
 				}
 				target->IsAttackedByLocomotor = true;
-				TechnoClass * contact = target->FUN_0065AD30(0);
+				TechnoClass * contact = target->Radio_Link(0);
 				if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING) {
 					target->SendToEachLink(RADIO_OVER_OUT);
 				}

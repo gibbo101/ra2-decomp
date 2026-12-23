@@ -94,7 +94,7 @@ extern DynamicVectorClass<FootClass *> Feet;
 #define Foots Feet
 namespace Unsorted { extern Cell CellSpreadTable[];  }
 extern HouseClass * ObserverHouse;
-ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
+ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 
 // SYNTHETIC: GAMEMD 0x004F4EE0 SYMBOL
 // _$E2
@@ -854,7 +854,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 			if (ABQuantity.Value(building) > 0) goto classify;
 		}
 		for (int lab = 0; lab < SecretLabs.Count(); lab++) {
-			if (SecretLabs[lab]->FUN_00459840() == ttype) goto classify;
+			if (SecretLabs[lab]->Get_Secret_Production() == ttype) goto classify;
 		}
 
 		if (ttype->Level == -1) return(0);
@@ -2685,7 +2685,7 @@ void HouseClass::Blowup_All(void)
 		TechnoClass * techno = Technos[i];
 		HouseClass * owner = techno->GetOriginalOwner();
 
-		if (owner == techno->House || (owner == this && (techno->MindControlledBy == NULL || !techno->MindControlledBy->CaptureManager->FUN_00472330(techno)))) {
+		if (owner == techno->House || (owner == this && (techno->MindControlledBy == NULL || !techno->MindControlledBy->CaptureManager->MakeOriginalOwnerCivilian(techno)))) {
 			if (owner == this && techno != last) {
 				int damage = techno->Strength;
 				if (techno->TemporalTargetingMe) techno->TemporalTargetingMe->JustLetGo();
@@ -4223,7 +4223,7 @@ HRESULT STDMETHODCALLTYPE HouseClass::All_To_Hunt(void)
 					techno->QueueMission(MISSION_HUNT, false);
 				} else if (techno->Fetch_RTTI() == RTTI_BUILDING) {
 					if (techno->GetOccupantCount() > 0) {
-						((BuildingClass *)techno)->FUN_00457DE0(true, false);
+						((BuildingClass *)techno)->Eject_Occupants(true, false);
 					}
 				}
 			}
@@ -8166,7 +8166,7 @@ Cell HouseClass::PickIonCannonTarget(void)
 // FUNCTION: GAMEMD 0x0050D170
 Cell HouseClass::PickTargetByType(QuarryType quarry)
 {
-	ThreatType threat = FUN_00645BB0(quarry);
+	ThreatType threat = Quarry_To_Threat(quarry);
 	int index;
 	TeamClass * team = NULL;
 	for (index = 0; index < Teams.Count(); index++) {

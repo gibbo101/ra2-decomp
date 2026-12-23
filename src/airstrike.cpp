@@ -110,7 +110,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			}
 			ClearTarget();
 			while (FirstObject != NULL) {
-				FUN_0041DC80(FirstObject);
+				RemovePlane(FirstObject);
 			}
 			if (Target != NULL && (Target->AbstractFlags & 1)) {
 				As_Techno(Target)->Airstrike = NULL;
@@ -119,7 +119,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			return;
 		}
 		if (foot != NULL && foot->Airstrike == this) {
-			FUN_0041DC80(foot);
+			RemovePlane(foot);
 			return;
 		}
 		if (object != NULL && object->Airstrike == this) {
@@ -133,7 +133,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 				foot->Airstrike = NULL;
 			}
 		} else if (ptr != NULL && (ptr->AbstractFlags & 4) && ((FootClass *)ptr)->Airstrike == this) {
-			FUN_0041DC80((FootClass *)ptr);
+			RemovePlane((FootClass *)ptr);
 		}
 	}
 }
@@ -175,7 +175,7 @@ HRESULT STDMETHODCALLTYPE AirstrikeClass::GetClassID(CLSID * retval)
 }
 
 // FUNCTION: GAMEMD 0x0041D7E0
-bool AirstrikeClass::FUN_0041D7E0(ObjectClass * target)
+bool AirstrikeClass::CanStartMission(ObjectClass * target)
 {
 	int recharge = Owner->Veterancy.Is_Elite() ? EliteAirstrikeRechargeTime : AirstrikeRechargeTime;
 	if (!IsOnMission && (int)TeamDissolveFrame + recharge <= ::Frame) {
@@ -191,7 +191,7 @@ bool AirstrikeClass::FUN_0041D7E0(ObjectClass * target)
 void AirstrikeClass::StartMission(ObjectClass * target)
 {
 	if (!IsOnMission) {
-		FUN_0041D860(target);
+		LaunchPlanes(target);
 	} else if (target != Target) {
 		ResetTarget(target);
 	}
@@ -207,7 +207,7 @@ void AirstrikeClass::StartMission(ObjectClass * target)
 extern int __fastcall Create_Airstrike_Planes(HouseClass * house, int type, int count, MissionType mission, AbstractClass * target, AbstractClass * destination, int infantrytype, int infantrycount, AirstrikeClass * sender);
 
 // FUNCTION: GAMEMD 0x0041D860
-void AirstrikeClass::FUN_0041D860(ObjectClass * target)
+void AirstrikeClass::LaunchPlanes(ObjectClass * target)
 {
 	IsOnMission = true;
 	unknown_bool_3D = true;
@@ -343,7 +343,7 @@ void AirstrikeClass::AI(void)
 }
 
 // FUNCTION: GAMEMD 0x0041DC60
-void AirstrikeClass::FUN_0041DC60(void)
+void AirstrikeClass::CountReleasedPlane(void)
 {
 	PlanesReleased++;
 	if (PlanesReleased >= PlanesLeft) {
@@ -352,7 +352,7 @@ void AirstrikeClass::FUN_0041DC60(void)
 }
 
 // FUNCTION: GAMEMD 0x0041DC80
-void AirstrikeClass::FUN_0041DC80(FootClass * foot)
+void AirstrikeClass::RemovePlane(FootClass * foot)
 {
 	FootClass * current = FirstObject;
 	int i = 0;
@@ -377,12 +377,12 @@ void AirstrikeClass::FUN_0041DC80(FootClass * foot)
 		}
 	}
 	if (PlanesLeft <= 0) {
-		FUN_0041DD10();
+		EndMission();
 	}
 }
 
 // FUNCTION: GAMEMD 0x0041DD10
-void AirstrikeClass::FUN_0041DD10(void)
+void AirstrikeClass::EndMission(void)
 {
 	TeamDissolveFrame = ::Frame;
 	IsOnMission = false;

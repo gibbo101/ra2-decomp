@@ -494,7 +494,7 @@ void WaveClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			((WaveClass *)this)->Draw_Sonic(point, cliprect);
 			break;
 		case 3:
-			((WaveClass *)this)->FUN_007602E0(point, cliprect);
+			((WaveClass *)this)->Draw_Magnetic_Wave(point, cliprect);
 			break;
 		case WAVE_BIG_LASER:
 		case WAVE_LASER:
@@ -681,7 +681,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 }
 
 // FUNCTION: GAMEMD 0x00760190
-void WaveClass::FUN_00760190(int x, int xoff, int y, unsigned short * buffer) const
+void WaveClass::Set_Magnetic_Pixel(int x, int xoff, int y, unsigned short * buffer) const
 {
 	int radius = RadiusTable[y][abs(x - WaveStartMiddle.X - xoff)];
 	int amplitude = abs(SineTable2[WaveEC + radius]);
@@ -700,7 +700,7 @@ void WaveClass::FUN_00760190(int x, int xoff, int y, unsigned short * buffer) co
 }
 
 // FUNCTION: GAMEMD 0x007602E0
-void WaveClass::FUN_007602E0(Point2D const & point, Rect const & cliprect)
+void WaveClass::Draw_Magnetic_Wave(Point2D const & point, Rect const & cliprect)
 {
 	int y;
 	unsigned short zval;
@@ -763,7 +763,7 @@ void WaveClass::FUN_007602E0(Point2D const & point, Rect const & cliprect)
 							ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (x = xleft; x <= xstop; x++) {
 								if (*(unsigned short *)zoffset > zval) {
-									FUN_00760190(x, xoff, ypos, dest);
+									Set_Magnetic_Pixel(x, xoff, ypos, dest);
 								}
 								zoffset += 2;
 								dest++;
@@ -793,7 +793,7 @@ void WaveClass::FUN_007602E0(Point2D const & point, Rect const & cliprect)
 							for (x = xleft; x <= xstop; depth_position.X++, x++, dest++) {
 								depth_address = DepthBuffer->Get_Buffer_Offset(depth_position);
 								if (*(unsigned short *)depth_address > zval) {
-									FUN_00760190(x, xoff, ypos, dest);
+									Set_Magnetic_Pixel(x, xoff, ypos, dest);
 								}
 							}
 						}
@@ -828,7 +828,7 @@ void WaveClass::FUN_007602E0(Point2D const & point, Rect const & cliprect)
 							ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (x = xstop; x >= xleft; x--) {
 								if (*(unsigned short *)zoffset > zval) {
-									FUN_00760190(x, xoff, ypos, dest);
+									Set_Magnetic_Pixel(x, xoff, ypos, dest);
 								}
 								zoffset -= 2;
 								dest--;
@@ -858,7 +858,7 @@ void WaveClass::FUN_007602E0(Point2D const & point, Rect const & cliprect)
 							for (x = xstop; x >= xleft; depth_position.X--, x--, dest--) {
 								depth_address = DepthBuffer->Get_Buffer_Offset(depth_position);
 								if (*(unsigned short *)depth_address > zval) {
-									FUN_00760190(x, xoff, ypos, dest);
+									Set_Magnetic_Pixel(x, xoff, ypos, dest);
 								}
 							}
 						}
@@ -1034,7 +1034,7 @@ void WaveClass::Sonic_AI(void)
 }
 
 // FUNCTION: GAMEMD 0x007610A0
-void WaveClass::FUN_007610A0(void)
+void WaveClass::Magnetic_AI(void)
 {
 	Update_Wave();
 	WaveEC -= 1;

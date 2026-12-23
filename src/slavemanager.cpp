@@ -181,27 +181,27 @@ void SlaveManagerClass::Update_Slaves(void)
 				break;
 			}
 			case 2:
-				if (slave->Get_Cell_Ptr()->FUN_00487DF0()) {
-					slave->FUN_00522D00();
+				if (slave->Get_Cell_Ptr()->Is_Tiberium_Land()) {
+					slave->Start_Harvesting();
 					node->State = 3;
 				} else if (slave->NavCom == NULL) {
 					node->State = 1;
 				}
 				break;
 			case 3:
-				if (slave->FUN_00522D30()) {
+				if (slave->Is_Fully_Loaded()) {
 					slave->Assign_Archive_Target(slave->Get_Cell_Ptr());
 					slave->Assign_Destination(&Map[Get_Dock_Cell()]);
 					slave->QueueMission(MISSION_MOVE, false);
 					node->State = 4;
 					break;
 				}
-				if (!slave->Get_Cell_Ptr()->FUN_00487DF0()) {
-					slave->FUN_00522D20();
+				if (!slave->Get_Cell_Ptr()->Is_Tiberium_Land()) {
+					slave->Stop_Harvesting();
 					node->State = 1;
 					break;
 				}
-				if (!slave->FUN_00522FC0()) {
+				if (!slave->Is_Harvesting()) {
 					node->State = 1;
 				}
 				break;
@@ -218,7 +218,7 @@ void SlaveManagerClass::Update_Slaves(void)
 						slave->QueueMission(MISSION_MOVE, false);
 					}
 				} else {
-					slave->FUN_00522D50(Owner);
+					slave->Unload_Tiberium(Owner);
 					slave->Limbo();
 					int reload = ReloadRate;
 					node->RespawnTimer = CDTimerClass<FrameTimerClass>(reload);

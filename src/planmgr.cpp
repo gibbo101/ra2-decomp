@@ -44,7 +44,7 @@ void __fastcall Planning_Connect_Selection(void);
 
 extern Rect __fastcall Get_Title_Screen_Area(void);
 Coord __fastcall Planning_Event_Coord(EventClass const & event);
-void __fastcall FUN_00652230(EventClass * event);
+void __fastcall Schedule_Event_Next_Frame(EventClass * event);
 extern ConvertClass * MouseDrawer;
 #include "mouse.h"
 
@@ -1457,7 +1457,7 @@ bool PlanningSelectionHandled;
 bool PlanningLoopSelectionHandled;
 int PlanningRejectedHoverAddress;
 bool PlanningRefusalMessageShown;
-void __fastcall FUN_006DA740(Tactical * tactical);
+void __fastcall Unselect_All_Objects(Tactical * tactical);
 int PlanningPendingRefusal;
 
 static inline void Reset_Planning_Command_Flags(void)
@@ -1540,7 +1540,7 @@ void __fastcall Planning_Free_Nodes(void)
 {
 	for (int i = PlanningTokenClass::OwnedEventVector.Count() - 1; i >= 0; i--) {
 		EventClass * event = PlanningTokenClass::OwnedEventVector[i];
-		FUN_00652230(event);
+		Schedule_Event_Next_Frame(event);
 		PlanningTokenClass::OwnedEventVector.Delete_Index(i);
 		delete event;
 	}
@@ -1624,7 +1624,7 @@ void __fastcall Planning_Queue_Node(PlanningNodeClass * node)
 }
 
 
-bool __fastcall FUN_006521C0(EventClass event);
+bool __fastcall Add_Outgoing_Event(EventClass event);
 
 // FUNCTION: GAMEMD 0x00637920
 void __fastcall Planning_Process_Queue(void)
@@ -1654,7 +1654,7 @@ void __fastcall Planning_End(void)
 {
 	if (PlanningNodeClass::PlanningModeActive) {
 		EventClass event(PlayerPtr->HeapID, EventClass::PLAN_COMMIT);
-		FUN_006521C0(event);
+		Add_Outgoing_Event(event);
 		PlanningHoverNode = 0;
 		PlanningSelectedNode = 0;
 		PlanningHighlightedNode = 0;
@@ -1711,7 +1711,7 @@ void __fastcall Planning_Send_Delete_Event(PlanningNodeClass * node)
 	AbstractClass * object = target->As_Abstract();
 	if (object) {
 		EventClass remove(PlayerPtr->HeapID, EventClass::PLAN_NODE_DELETE, TargetClass(object));
-		FUN_006521C0(remove);
+		Add_Outgoing_Event(remove);
 	}
 }
 
@@ -1729,7 +1729,7 @@ void __fastcall Planning_Send_Event(EventClass event)
 {
 	if (event.Type == EventClass::MEGAMISSION) {
 		event.Data.MegaMission.IsPlanningEvent = true;
-		FUN_006521C0(event);
+		Add_Outgoing_Event(event);
 	}
 }
 
@@ -2212,7 +2212,7 @@ void __fastcall Planning_Send_Pair(AbstractClass * source, PlanningNodeClass * n
 	AbstractClass * object = First_Target_Object(&event);
 	if (object) {
 		EventClass connect(PlayerPtr->HeapID, EventClass::PLAN_CONNECT, TargetClass(source), TargetClass(object));
-		FUN_006521C0(connect);
+		Add_Outgoing_Event(connect);
 	}
 }
 
@@ -2577,7 +2577,7 @@ void __fastcall Planning_Set_Pending_Refusal(int value)
 // FUNCTION: GAMEMD 0x0063A4B0
 void __fastcall Planning_Refuse_Command(int kind)
 {
-	FUN_006DA740(TacticalMap);
+	Unselect_All_Objects(TacticalMap);
 	if (kind == 0) {
 		Planning_Refuse("MSG:PostTerminatingCommand");
 	} else if (kind == 1) {

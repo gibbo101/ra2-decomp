@@ -11,7 +11,7 @@ externdef	?Get_Buffer_Offset@ABuffer@@QAEIVPoint2D@@@Z:near
 externdef	?Scen@@3PAVScenarioClass@@A:dword
 externdef	?AlphaBuffer@@3PAVABuffer@@A:dword
 externdef	?TacticalRect@@3V?$TRect@H@@A:dword
-externdef	?DAT_007E4EB8@@3HB:dword
+externdef	?ShroudTransparent@@3HB:dword
 
 externdef	??_C@_07BIFH@FOG?4SHP?$AA@:byte
 
@@ -30,7 +30,7 @@ Get_Buffer_Offset	textequ	<?Get_Buffer_Offset@ABuffer@@QAEIVPoint2D@@@Z>
 Scen		textequ	<?Scen@@3PAVScenarioClass@@A>
 AlphaBuffer	textequ	<?AlphaBuffer@@3PAVABuffer@@A>
 TacticalRect	textequ	<?TacticalRect@@3V?$TRect@H@@A>
-SKIP_PIXEL	textequ	<?DAT_007E4EB8@@3HB>
+SKIP_PIXEL	textequ	<?ShroudTransparent@@3HB>
 
 		.code
 

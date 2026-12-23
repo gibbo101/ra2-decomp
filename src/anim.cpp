@@ -93,7 +93,7 @@ namespace FPSCounter { extern unsigned CurrentFrameRate; }
 namespace Detail { unsigned GetMinFrameRate(void); }
 #include "texture3d.h"
 
-extern Texture3DCache * DAT_008A0E10;
+extern Texture3DCache * TextureCache;
 
 // SYNTHETIC: GAMEMD 0x00421CB0 SYMBOL
 // _$E10
@@ -437,8 +437,8 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		tri[1].Set_Vertex(0, top_left.X, top_left.Y, upper_z, 0.0f, 0.0f);
 		tri[1].Set_Vertex(1, bottom_right.X, bottom_right.Y, lower_z, 1.0f, 1.0f);
 		tri[1].Set_Vertex(2, bottom_right.X, top_left.Y, upper_z, 1.0f, 0.0f);
-		DAT_008A0E10->Add(tri[0]);
-		DAT_008A0E10->Add(tri[1]);
+		TextureCache->Add(tri[0]);
+		TextureCache->Add(tri[1]);
 		return;
 	}
 	if (FPSCounter::CurrentFrameRate < Detail::GetMinFrameRate() && Type->DetailLevel > 1) {
@@ -958,13 +958,13 @@ void AnimClass::Attach_To(ObjectClass * owner)
 }
 
 // FUNCTION: GAMEMD 0x00424C90
-void AnimClass::FUN_00424C90(BulletClass * bullet)
+void AnimClass::Set_Attached_Bullet(BulletClass * bullet)
 {
 	AttachedBullet = bullet;
 }
 
 // FUNCTION: GAMEMD 0x00424CA0
-void AnimClass::FUN_00424CA0(HouseClass * house)
+void AnimClass::Set_Owner_House(HouseClass * house)
 {
 	Owner = house;
 }

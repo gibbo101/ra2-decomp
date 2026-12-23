@@ -378,9 +378,9 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 					case 8: {
 						AnimClass * anim = new AnimClass(Rule->InfantryVirus, PositionCoord);
 						if (source != NULL) {
-							anim->FUN_00424CA0(source->House);
+							anim->Set_Owner_House(source->House);
 						} else if (house != NULL) {
-							anim->FUN_00424CA0(house);
+							anim->Set_Owner_House(house);
 						}
 						delthis = true;
 						break;
@@ -402,10 +402,10 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						Set_Occupy_Bit(PositionCoord);
 						AnimClass * anim = new AnimClass(Rule->InfantryMutate, PositionCoord);
 						if (source != NULL) {
-							anim->FUN_00424CA0(source->House);
+							anim->Set_Owner_House(source->House);
 							anim->LightConvert = ColorSchemes[source->House->Scheme]->Converter;
 						} else if (house != NULL) {
-							anim->FUN_00424CA0(house);
+							anim->Set_Owner_House(house);
 							anim->LightConvert = ColorSchemes[house->Scheme]->Converter;
 						}
 						anim->Set_Occupy_Bit(anim->PositionCoord);
@@ -499,7 +499,7 @@ int InfantryClass::Shape_Number(void) const
 
 #include "filesystem.h"
 
-ShapeSet const * DAT_00A8F244;
+ShapeSet const * InfantryShadowShape;
 
 
 
@@ -595,14 +595,14 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 			}
 
 			if (height > 0) {
-				if (DAT_00A8F244 == NULL) {
-					DAT_00A8F244 = (ShapeSet const *)FileSystem::LoadFile("INFSHDW.SHP", false);
+				if (InfantryShadowShape == NULL) {
+					InfantryShadowShape = (ShapeSet const *)FileSystem::LoadFile("INFSHDW.SHP", false);
 				}
-				if (DAT_00A8F244 != NULL) {
+				if (InfantryShadowShape != NULL) {
 					Draw_Shape(
 						*LogicalSurface,
 						*NormalDrawer,
-						DAT_00A8F244,
+						InfantryShadowShape,
 						1,
 						point + Point2D(0, -IonBlastYDrawOffset) + Point2D(0, TacticalMap->Z_Lepton_To_Pixel(height)),
 						cliprect,
@@ -644,7 +644,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 				if (building->Tag) {
 					building->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
 				}
-				FUN_00522910(building);
+				Enter_Occupiable(building);
 				return;
 			}
 		}
@@ -3708,7 +3708,7 @@ bool InfantryClass::Is_Renovator(void) const
 }
 
 // FUNCTION: GAMEMD 0x005224E0
-bool InfantryClass::FUN_005224E0(void) const
+bool InfantryClass::Is_Deployer(void) const
 {
 	return(Class->Deployer);
 }
@@ -3726,7 +3726,7 @@ bool InfantryClass::Is_Deploying(void) const
 }
 
 // FUNCTION: GAMEMD 0x00522540
-bool InfantryClass::FUN_00522540(void) const
+bool InfantryClass::Is_Deploy_Fire(void) const
 {
 	return(Class->DeployFire);
 }
@@ -3854,7 +3854,7 @@ bool InfantryClass::IsDeployed(void) const
 }
 
 // FUNCTION: GAMEMD 0x00522910
-void InfantryClass::FUN_00522910(BuildingClass * building)
+void InfantryClass::Enter_Occupiable(BuildingClass * building)
 {
 	if (Class->Occupier) {
 		Limbo();
@@ -3950,7 +3950,7 @@ bool InfantryClass::Is_Dying(void)
 }
 
 // FUNCTION: GAMEMD 0x00522D00
-void InfantryClass::FUN_00522D00(void)
+void InfantryClass::Start_Harvesting(void)
 {
 	if (CurrentMission != MISSION_HARVEST) {
 		QueueMission(MISSION_HARVEST, false);
@@ -3958,13 +3958,13 @@ void InfantryClass::FUN_00522D00(void)
 }
 
 // FUNCTION: GAMEMD 0x00522D20
-void InfantryClass::FUN_00522D20(void)
+void InfantryClass::Stop_Harvesting(void)
 {
 	QueueMission(MISSION_GUARD, false);
 }
 
 // FUNCTION: GAMEMD 0x00522D30
-bool InfantryClass::FUN_00522D30(void)
+bool InfantryClass::Is_Fully_Loaded(void)
 {
 	if (Tiberium_Load() == 1.0) {
 		return(true);
@@ -3973,7 +3973,7 @@ bool InfantryClass::FUN_00522D30(void)
 }
 
 // FUNCTION: GAMEMD 0x00522D50
-void InfantryClass::FUN_00522D50(TechnoClass * building)
+void InfantryClass::Unload_Tiberium(TechnoClass * building)
 {
 	bool unloaded = false;
 	int slot = Storage.First_Used_Slot();
@@ -4016,7 +4016,7 @@ int InfantryClass::Do_MISSION_HARVEST(void)
 		return(1);
 	}
 	CellClass * cell = Get_Cell_Ptr();
-	if (cell->FUN_00487DF0() && Tiberium_Load() != 1.0) {
+	if (cell->Is_Tiberium_Land() && Tiberium_Load() != 1.0) {
 		if (Doing != 0x26) {
 			Do_Action((DoType)0x26, false, false);
 		}
@@ -4033,7 +4033,7 @@ int InfantryClass::Do_MISSION_HARVEST(void)
 }
 
 // FUNCTION: GAMEMD 0x00522FC0
-bool InfantryClass::FUN_00522FC0(void)
+bool InfantryClass::Is_Harvesting(void)
 {
 	return(Get_Mission() == MISSION_HARVEST);
 }

@@ -2248,7 +2248,7 @@ void Set_Control_Image(HWND window, Surface * surface);
 
 
 // FUNCTION: GAMEMD 0x00658330
-void RadarClass::FUN_00658330(HWND dialog, int index, HouseClass * house)
+void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house)
 {
 	int kills_id = DiplomacyKillsIDs[index];
 	int name_id = DiplomacyNameIDs[index];
@@ -2336,13 +2336,13 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 			} else if (house->Class->IsMultiplayPassive) {
 				continue;
 			}
-			FUN_00658330(dialog, i, house);
+			Update_Diplomacy_Row(dialog, i, house);
 		}
 	}
 	HouseClass * player = Houses[local];
 	HouseClass * first = Houses[0];
-	FUN_00658330(dialog, 0, player);
-	FUN_00658330(dialog, local, first);
+	Update_Diplomacy_Row(dialog, 0, player);
+	Update_Diplomacy_Row(dialog, local, first);
 }
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
@@ -2355,7 +2355,7 @@ extern bool UserInputLocked;
 #include "scenario.h"
 
 // FUNCTION: GAMEMD 0x006586D0
-void RadarClass::FUN_006586D0(void)
+void RadarClass::Diplomacy_Dialog(void)
 {
 	int result;
 

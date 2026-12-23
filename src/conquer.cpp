@@ -164,7 +164,7 @@ void Ingame_Menu_Dialog(void)
 					break;
 
 				case 8:
-					Map.FUN_006586D0();
+					Map.Diplomacy_Dialog();
 					if (SpecialDialog == 8) {
 						SpecialDialog = SDLG_NONE;
 					}

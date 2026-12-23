@@ -90,7 +90,7 @@ class AITriggerTypeClass : public AbstractTypeClass
 		bool IronCurtainCharged(HouseClass *house, HouseClass *enemy) const;
 		bool ChronoSphereCharged(HouseClass *house, HouseClass *enemy) const;
 		bool HouseCredits(HouseClass *house, HouseClass *enemy) const;
-		bool FUN_0041FEE0(TeamTypeClass *team, HouseClass *house, HouseClass *enemy) const;
+		bool Can_Reach_Enemy(TeamTypeClass *team, HouseClass *house, HouseClass *enemy) const;
 
 	private:
 

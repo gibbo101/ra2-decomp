@@ -162,7 +162,7 @@ void TemporalClass::AI(void)
 	}
 
 	if (Target == NULL) {
-		FUN_0071ADB0();
+		Clear_Links();
 	} else {
 		new AnimClass(Rule->WarpAway, Coord(Target->Position), 0, 1, ShapeFlags_Type(0x600), 0, false);
 	}
@@ -216,7 +216,7 @@ void TemporalClass::AI(void)
 		}
 	}
 
-	FUN_0071ADB0();
+	Clear_Links();
 }
 
 // FUNCTION: GAMEMD 0x0071AB10
@@ -239,7 +239,7 @@ int TemporalClass::GetWarpPerStep(int helpercount)
 #include "vox.h"
 
 // FUNCTION: GAMEMD 0x0071AB60
-void TemporalClass::FUN_0071AB60(AbstractClass * ptr)
+void TemporalClass::Detach_Techno(AbstractClass * ptr)
 {
 	if (ptr == Owner) {
 		if (Target != NULL) {
@@ -247,7 +247,7 @@ void TemporalClass::FUN_0071AB60(AbstractClass * ptr)
 			Target = NULL;
 		}
 	} else if (ptr == Target) {
-		FUN_0071ADB0();
+		Clear_Links();
 	}
 }
 
@@ -282,7 +282,7 @@ void TemporalClass::LetGo(void)
 }
 
 // FUNCTION: GAMEMD 0x0071ACB0
-void TemporalClass::FUN_0071ACB0(void)
+void TemporalClass::Release_Target(void)
 {
 	if (Target != NULL) {
 		Target->TemporalTargetingMe = NULL;
@@ -341,7 +341,7 @@ void TemporalClass::JustLetGo(void)
 }
 
 // FUNCTION: GAMEMD 0x0071ADB0
-void TemporalClass::FUN_0071ADB0(void)
+void TemporalClass::Clear_Links(void)
 {
 	Target = NULL;
 	PrevTemporal = NULL;
@@ -393,7 +393,7 @@ bool TemporalClass::CanWarpTarget(TechnoClass * target)
 		return(false);
 	}
 	if (target->Fetch_RTTI() == RTTI_UNIT) {
-		RadioClass * contact = target->FUN_0065AD30(0);
+		RadioClass * contact = target->Radio_Link(0);
 		if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)contact)->Class->IsWeaponsFactory) {
 			if (Map[target->Get_Coord()].Cell_Building() == contact) {
 				return(false);

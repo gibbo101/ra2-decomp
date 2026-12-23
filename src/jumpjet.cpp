@@ -374,7 +374,7 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 		DirType dir;
 		Facing.Set_Desired(Direction_To(dir, LinkedTo->PositionCoord, HeadToCoord));
 
-		TechnoClass * contact = LinkedTo->FUN_0065AD30(0);
+		TechnoClass * contact = LinkedTo->Radio_Link(0);
 		if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING) {
 			BuildingTypeClass * btype = ((BuildingClass *)contact)->Class;
 			if (btype->IsWeaponsFactory || btype->IsGDIBarracks || btype->IsNODBarracks || btype->IsYuriBarracks) {

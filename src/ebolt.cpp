@@ -81,7 +81,7 @@ void EBolt::ClearOwner(void)
 }
 
 // FUNCTION: GAMEMD 0x004C1E70
-void __stdcall FUN_004C1E70(Coord start, Coord end, int color, int start_depth, int end_depth)
+void __stdcall Draw_Bolt_Line(Coord start, Coord end, int color, int start_depth, int end_depth)
 {
 	Point2D p1;
 	Point2D p2;
@@ -183,9 +183,9 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 				memcpy(ends, mids, sizeof(ends));
 				end_z = mid_z;
 			} else {
-				FUN_004C1E70(starts[1], ends[1], color, start_z, end_z);
-				FUN_004C1E70(starts[2], ends[2], color, start_z, end_z);
-				FUN_004C1E70(starts[0], ends[0], 15, start_z, end_z);
+				Draw_Bolt_Line(starts[1], ends[1], color, start_z, end_z);
+				Draw_Bolt_Line(starts[2], ends[2], color, start_z, end_z);
+				Draw_Bolt_Line(starts[0], ends[0], 15, start_z, end_z);
 				if (--depth < 0) break;
 				seg--;
 				memcpy(ends, seg->End, sizeof(ends));
@@ -216,7 +216,7 @@ void EBolt::Draw(void)
 }
 
 // FUNCTION: GAMEMD 0x004C2830
-void EBolt::FUN_004C2830(void)
+void EBolt::Update_All_Bolts(void)
 {
 	for (int i = ActiveBoltList.Count() - 1; i >= 0; i--) {
 		EBolt * bolt = ActiveBoltList[i];
@@ -235,7 +235,7 @@ void EBolt::FUN_004C2830(void)
 }
 
 // FUNCTION: GAMEMD 0x004C29E0
-void __fastcall FUN_004C29E0(void)
+void __fastcall Delete_All_Bolts(void)
 {
 	for (int i = 0; i < ActiveBoltList.Count(); i++) {
 		delete ActiveBoltList[i];

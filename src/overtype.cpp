@@ -139,8 +139,8 @@ Cell const * OverlayTypeClass::Occupy_List(bool) const
 #include "mixfile.h"
 #include "filesystem.h"
 
-void FUN_005F9710(char * name);
-void FUN_005F96B0(char * name, TheaterType theater);
+void Generic_Theater_Name(char * name);
+void Theater_Name_Fixup(char * name, TheaterType theater);
 
 // FUNCTION: GAMEMD 0x005FE530
 bool OverlayTypeClass::Create_And_Place(Cell const & cell, HouseClass *) const
@@ -175,15 +175,15 @@ void OverlayTypeClass::Init(TheaterType theater)
 				_makepath(fullname, NULL, NULL, overlay.GraphicName, Theaters[theater].Suffix);
 				overlay.ImageData = FileSystem::LoadFile(fullname, true);
 				if (overlay.ImageData == NULL) {
-					FUN_005F9710(fullname);
+					Generic_Theater_Name(fullname);
 					overlay.ImageData = FileSystem::LoadFile(fullname, true);
 				}
 			} else if (overlay.IsNewTheater) {
 				_makepath(fullname, NULL, NULL, overlay.GraphicName, ".SHP");
-				FUN_005F96B0(fullname, theater);
+				Theater_Name_Fixup(fullname, theater);
 				overlay.ImageData = FileSystem::LoadFile(fullname, true);
 				if (overlay.ImageData == NULL) {
-					FUN_005F9710(fullname);
+					Generic_Theater_Name(fullname);
 					overlay.ImageData = FileSystem::LoadFile(fullname, true);
 				}
 			}
@@ -284,7 +284,7 @@ HRESULT STDMETHODCALLTYPE OverlayTypeClass::Load(IStream * stream)
 				_makepath(fullname, NULL, NULL, GraphicName, Theaters[Scen->Theater].Suffix);
 			} else {
 				_makepath(fullname, NULL, NULL, GraphicName, ".SHP");
-				FUN_005F96B0(fullname, Scen->Theater);
+				Theater_Name_Fixup(fullname, Scen->Theater);
 			}
 
 			if (ImageData == NULL) {
@@ -360,7 +360,7 @@ void const * OverlayTypeClass::Get_Image_Data(void) const
 	} else {
 		if (IsNewTheater) {
 			_makepath(fullname, NULL, NULL, GraphicName, ".SHP");
-			FUN_005F96B0(fullname, Scen->Theater);
+			Theater_Name_Fixup(fullname, Scen->Theater);
 		}
 	}
 

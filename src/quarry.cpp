@@ -41,7 +41,7 @@ char const * Name_From_Quarry(QuarryType quarry)
 }
 
 // FUNCTION: GAMEMD 0x00645BB0
-ThreatType __fastcall FUN_00645BB0(QuarryType quarry)
+ThreatType __fastcall Quarry_To_Threat(QuarryType quarry)
 {
 	switch (quarry) {
 		case QUARRY_ANYTHING:

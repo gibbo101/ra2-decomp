@@ -90,7 +90,7 @@ class ScenarioClass {
 		void Clear_All_Waypoints(void);
 
 		int Get_House_Index(int index) const;
-		void FUN_0068C050(void);
+		void Assign_Secret_Production(void);
 
 	public:
 

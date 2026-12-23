@@ -40,10 +40,10 @@ class CaptureManagerClass : public AbstractClass
 		void DecideUnitFate(TechnoClass * techno);
 		void FreeAll(void);
 		bool FreeUnit(TechnoClass * techno);
-		bool FUN_00472330(TechnoClass * techno);
-		bool FUN_004722E0(void) const;
+		bool MakeOriginalOwnerCivilian(TechnoClass * techno);
+		bool CanControlOnlyOne(void) const;
 		bool CannotControlAnyMore(void);
-		bool FUN_00471F90(AbstractClass * ptr);
+		bool Detach_Target(AbstractClass * ptr);
 		int GetControlledCount(void) const;
 		HouseClass * GetOriginalOwner(TechnoClass * techno) const;
 		bool CanCapture(TechnoClass * techno);

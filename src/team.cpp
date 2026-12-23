@@ -87,7 +87,7 @@
 // SYNTHETIC: GAMEMD 0x006E8A70 SYMBOL
 // _$E41
 
-ThreatType __fastcall FUN_00645BB0(QuarryType quarry);
+ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 
 #include "ion.h"
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
@@ -1801,7 +1801,7 @@ void TeamClass::TMission_ATTACK(TeamMissionClass * mission, bool)
 	if (MissionTarget == NULL && Member != NULL) {
 		FootClass const * candidate = Fetch_A_Leader();
 
-		ThreatType threat = FUN_00645BB0(mission->Data.Quarry);
+		ThreatType threat = Quarry_To_Threat(mission->Data.Quarry);
 		AbstractClass * found = candidate->Greatest_Threat(threat, candidate->PositionCoord, Class->OnlyTargetHouseEnemy);
 		Assign_Mission_Target(found);
 		if (MissionTarget == NULL || !Ammo_Check()) IsNextMission = true;
@@ -1876,7 +1876,7 @@ void TeamClass::TMission_DEPLOY(TeamMissionClass * mission, bool)
 		if (_Is_It_Playing(obj)) {
 			bool deploys = obj->RTTI == RTTI_UNIT && ((UnitClass *)obj)->Class->DeploysInto != NULL;
 			bool simple = obj->RTTI == RTTI_UNIT && ((UnitClass *)obj)->Class->IsSimpleDeployer;
-			bool infdeploy = obj->RTTI == RTTI_INFANTRY && ((InfantryClass *)obj)->FUN_005224E0();
+			bool infdeploy = obj->RTTI == RTTI_INFANTRY && ((InfantryClass *)obj)->Is_Deployer();
 
 			if (deploys) {
 				UnitClass * unit = (UnitClass *)obj;
@@ -2889,7 +2889,7 @@ void TeamClass::TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool)
 		}
 		if (sphere != NULL && warp != NULL) {
 			if (sphere->IsReady && house->Power_Fraction() >= 1.0) {
-				ThreatType threat = FUN_00645BB0(mission->Data.Quarry);
+				ThreatType threat = Quarry_To_Threat(mission->Data.Quarry);
 				AbstractClass * target = leader->Greatest_Threat(threat, leader->PositionCoord, Class->OnlyTargetHouseEnemy);
 				if (target != NULL) {
 					_Fire_Super(house, sphere, Zone->Center_Coord().As_Cell());

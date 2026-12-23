@@ -91,7 +91,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 int TeamEvent = 0;
 int TeamNumber = 0;
-int DAT_00ABCE04 = 0;
+int LastNetFrameTimer = 0;
 bool ScenarioClass::WasGameSaved = false;
 bool InMainLoop = false;
 
@@ -111,7 +111,7 @@ void Enter_Main_Loop(void)
 }
 
 // FUNCTION: GAMEMD 0x0055CC10
-void FUN_0055CC10(void)
+void Leave_Main_Loop(void)
 {
 	InMainLoop = false;
 }
@@ -321,7 +321,7 @@ bool __fastcall Main_Loop_End(void)
 
 extern bool UserInputLocked;
 extern bool GameInFocus;
-unsigned DAT_00ABCE14 = 0;
+unsigned ScrollKeys = 0;
 extern unsigned FramesThisSecond;
 namespace FPSCounter {
 extern unsigned CurrentFrameRate;
@@ -334,9 +334,9 @@ extern unsigned TotalTimeElapsed;
 #include "object.h"
 #include "target.h"
 #include "_keyboar.h"
-extern bool DAT_00A8EDDC;
-int DAT_0082A030 = 21;
-float DAT_0082A034 = 2.5f;
+extern bool SpeedControlEnabled;
+int ScrollSpeed = 21;
+float ScrollBoost = 2.5f;
 extern int ScenarioInputUnlockFrame;
 extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
@@ -480,7 +480,7 @@ bool Main_Loop(void)
 				FrameTimer = 60 / Session.DesiredFrameRate;
 				NetFrameTimer = 1000 / Session.DesiredFrameRate;
 			}
-			DAT_00ABCE04 = NetFrameTimer;
+			LastNetFrameTimer = NetFrameTimer;
 
 			int maxahead = Session.MaxAhead;
 			int worst_latency = 0;
@@ -505,7 +505,7 @@ bool Main_Loop(void)
 				}
 			}
 		}
-	} else if (Session.Type == GAME_NORMAL && !DAT_00A8EDDC) {
+	} else if (Session.Type == GAME_NORMAL && !SpeedControlEnabled) {
 		Options.GameSpeed = 2;
 		FrameTimer = 2;
 	} else {
@@ -569,23 +569,23 @@ bool Main_Loop(void)
 
 	Logic.AI();
 
-	int scroll = DAT_0082A030;
+	int scroll = ScrollSpeed;
 	if (Keyboard->Down(Options.KeySelect1) || Keyboard->Down(Options.KeySelect2)) {
-		scroll = scroll * DAT_0082A034;
+		scroll = scroll * ScrollBoost;
 	} else if (Keyboard->Down(Options.KeyForceAttack1) || Keyboard->Down(Options.KeyForceAttack2)) {
 		scroll = Map.PlayRect.Width > Map.PlayRect.Height ? Map.PlayRect.Width : Map.PlayRect.Height;
 		scroll <<= 8;
 	}
-	if (DAT_00ABCE14 & 0x100) {
+	if (ScrollKeys & 0x100) {
 		Map.Scroll_Map(FACING_W, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x1000) {
+	if (ScrollKeys & 0x1000) {
 		Map.Scroll_Map(FACING_E, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x01) {
+	if (ScrollKeys & 0x01) {
 		Map.Scroll_Map(FACING_N, scroll, true);
 	}
-	if (DAT_00ABCE14 & 0x10) {
+	if (ScrollKeys & 0x10) {
 		Map.Scroll_Map(FACING_S, scroll, true);
 	}
 
@@ -665,13 +665,13 @@ void Keyboard_Process(KeyNumType & input)
 	} else if (plain == KN_TAB) {
 		Map.Zoom_Mode_Control();
 	} else if (plain == KN_LEFT) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x100) : (DAT_00ABCE14 | 0x100);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x100) : (ScrollKeys | 0x100);
 	} else if (plain == KN_RIGHT) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x1000) : (DAT_00ABCE14 | 0x1000);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x1000) : (ScrollKeys | 0x1000);
 	} else if (plain == KN_UP) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~1) : (DAT_00ABCE14 | 1);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~1) : (ScrollKeys | 1);
 	} else if (plain == KN_DOWN) {
-		DAT_00ABCE14 = (input & KN_RLSE_BIT) ? (DAT_00ABCE14 & ~0x10) : (DAT_00ABCE14 | 0x10);
+		ScrollKeys = (input & KN_RLSE_BIT) ? (ScrollKeys & ~0x10) : (ScrollKeys | 0x10);
 	}
 }
 
@@ -725,7 +725,7 @@ void Sync_Delay(void)
 
 // SYNTHETIC: GAMEMD 0x0055E410 SYMBOL
 // _$E146
-extern unsigned DAT_008373A0;
+extern unsigned LastEventDelay;
 
 #include "_keyboar.h"
 #include "houstype.h"
@@ -736,7 +736,7 @@ extern unsigned DAT_008373A0;
 #include "stringtable.h"
 extern BeaconManagerClass BeaconManager;
 extern wchar_t IMEResultString[];
-int DAT_00ABCE18 = 0;
+int ChatTarget = 0;
 extern char g_LastPagerName[];
 char * __fastcall FUN_007350C0(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
@@ -791,11 +791,11 @@ void Message_Input(KeyNumType &input)
 			} else {
 				swprintf(txt, StringTable::LoadString("TXT_FROM", 0, "D:\\ra2mdpost\\MainLoop.CPP", 1865), PlayerPtr->UIName);
 				if (ascii == '\r') {
-					DAT_00ABCE18 = 1;
+					ChatTarget = 1;
 				} else if (ascii == '\\') {
-					DAT_00ABCE18 = 3;
+					ChatTarget = 3;
 				} else if (ascii == '\b') {
-					DAT_00ABCE18 = 2;
+					ChatTarget = 2;
 				}
 			}
 			input = KN_NONE;
@@ -824,7 +824,7 @@ void Message_Input(KeyNumType &input)
 	} else if (rc == 2 && Session.Type != GAME_NORMAL) {
 		if (copy_input == KN_ESC) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
-			DAT_00ABCE18 = 0;
+			ChatTarget = 0;
 		} else {
 			Map.Flag_To_Redraw();
 		}
@@ -989,17 +989,17 @@ void Message_Input(KeyNumType &input)
 				}
 
 				count = Houses.Count();
-				if (Session.MultiplayerObserver && (DAT_00ABCE18 == 1 || DAT_00ABCE18 == 2)) {
+				if (Session.MultiplayerObserver && (ChatTarget == 1 || ChatTarget == 2)) {
 					for (i = 0; i < count; i++) {
 						HouseClass *house = Houses[i];
 						if (house && house->Class->IsMultiplay
-							&& ((!Session.PlayerChatEnabled[i] && DAT_00ABCE18 == 1)
-								|| (!Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && DAT_00ABCE18 == 2))) {
+							&& ((!Session.PlayerChatEnabled[i] && ChatTarget == 1)
+								|| (!Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && ChatTarget == 2))) {
 							int scheme = GadgetClass::Get_Color_Scheme();
 							Session.Messages.Add_Message(0, 0,
 								StringTable::LoadString("TXT_OBSERVER_CANT_SEND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2234),
 								scheme, TPF_TEXT, (int)(Rule->MessageDelay * TICKS_PER_MINUTE), true);
-							DAT_00ABCE18 = 0;
+							ChatTarget = 0;
 							break;
 						}
 					}
@@ -1008,9 +1008,9 @@ void Message_Input(KeyNumType &input)
 				for (i = 0; i < count; i++) {
 					HouseClass *house = Houses[i];
 					if (house && house->Class->IsMultiplay
-						&& ((Session.PlayerChatEnabled[i] && DAT_00ABCE18 == 1)
-							|| (Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && DAT_00ABCE18 == 2)
-							|| DAT_00ABCE18 == 3)) {
+						&& ((Session.PlayerChatEnabled[i] && ChatTarget == 1)
+							|| (Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && ChatTarget == 2)
+							|| ChatTarget == 3)) {
 						int connections = Ipx.Num_Connections();
 						for (int j = 0; j < connections; j++) {
 							int id = Ipx.Connection_ID(j);
@@ -1044,7 +1044,7 @@ void Message_Input(KeyNumType &input)
 	}
 
 	if (rc == 3) {
-		DAT_00ABCE18 = 0;
+		ChatTarget = 0;
 	}
 }
 
@@ -1053,8 +1053,8 @@ void Multiplayer_Debug_Print(bool)
 {
 	wchar_t buffer[256];
 
-	if (DAT_008373A0 != -1) {
-		double seconds = (double)DAT_008373A0 * 0.001;
+	if (LastEventDelay != -1) {
+		double seconds = (double)LastEventDelay * 0.001;
 		Fancy_Text_Print_Wide(L"%.2f", CompositeSurface, &Rect(0, 0, 500, 15), &Point2D(100, 0), ColorSchemes[GadgetClass::Get_Color_Scheme()], 0x1F, TextPrintType(6), seconds, Scen->ScenarioName);
 	}
 
@@ -1087,7 +1087,7 @@ void Multiplayer_Debug_Print(bool)
 		swprintf(buffer, L"NFT : %d", NetFrameTimer);
 		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 372), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
 
-		swprintf(buffer, L"LNFT : %d", DAT_00ABCE04);
+		swprintf(buffer, L"LNFT : %d", LastNetFrameTimer);
 		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 382), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
 
 		Ipx.Multiplayer_Debug_Print();

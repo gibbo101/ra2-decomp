@@ -41,8 +41,8 @@ char const * TRIG_DIFFICULTIES[DIFF_COUNT] = {
 	"Hard"
 };
 
-char const * DAT_00818114 = "<none>";
-char const * DAT_00818118 = "<all>";
+char const * NONE_STRING = "<none>";
+char const * ALL_STRING = "<all>";
 #include "side.h"
 
 // SYNTHETIC: GAMEMD 0x0041E160 SYMBOL
@@ -320,10 +320,10 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 		return(false);
 	}
 
-	if (!FUN_0041FEE0(TeamTypeOne, house, enemy)) {
+	if (!Can_Reach_Enemy(TeamTypeOne, house, enemy)) {
 		return(false);
 	}
-	if (TeamTypeTwo != NULL && !FUN_0041FEE0(TeamTypeTwo, house, enemy)) {
+	if (TeamTypeTwo != NULL && !Can_Reach_Enemy(TeamTypeTwo, house, enemy)) {
 		return(false);
 	}
 
@@ -748,7 +748,7 @@ bool AITriggerTypeClass::Read_INI(CCINIClass & ini)
 		objname[sizeof(objname)-1] = 0;
 		strtrim(objname);
 		TeamTypeOne = NULL;
-		if (strcmpi(objname, DAT_00818114) != 0) {
+		if (strcmpi(objname, NONE_STRING) != 0) {
 			TeamTypeOne = TeamTypeClass::From_Name(objname);
 		}
 
@@ -762,9 +762,9 @@ bool AITriggerTypeClass::Read_INI(CCINIClass & ini)
 		TrigHouse = AITRIG_HOUSE_NONE;
 		House = HOUSE_NONE;
 
-		if (strcmpi(objname, DAT_00818118) == 0) {
+		if (strcmpi(objname, ALL_STRING) == 0) {
 			TrigHouse = AITRIG_HOUSE_ALL;
-		} else if (strcmpi(objname, DAT_00818114) != 0) {
+		} else if (strcmpi(objname, NONE_STRING) != 0) {
 			House = HouseTypeClass::From_Name(objname);
 			if (House != HOUSE_NONE) {
 				TrigHouse = AITRIG_HOUSE_INDEX;
@@ -896,7 +896,7 @@ bool AITriggerTypeClass::Read_INI(CCINIClass & ini)
 			teamname[sizeof(teamname)-1] = 0;
 			strtrim(teamname);
 			TeamTypeTwo = NULL;
-			if (strcmpi(teamname, DAT_00818114) != 0) {
+			if (strcmpi(teamname, NONE_STRING) != 0) {
 				TeamTypeTwo = TeamTypeClass::From_Name(teamname);
 			}
 		}
@@ -935,10 +935,10 @@ bool AITriggerTypeClass::Write_INI(CCINIClass & ini) const
 	char paramstr[INIClass::MAX_LINE_LENGTH];
 	char buf[INIClass::MAX_LINE_LENGTH];
 
-	const char *ininame1 = DAT_00818114;
-	const char *ininame2 = DAT_00818114;
-	const char *housname = DAT_00818114;
-	const char *condname = DAT_00818114;
+	const char *ininame1 = NONE_STRING;
+	const char *ininame2 = NONE_STRING;
+	const char *housname = NONE_STRING;
+	const char *condname = NONE_STRING;
 
 	if (TeamTypeOne != NULL) {
 		ininame1 = (const char *)TeamTypeOne->IniName;
@@ -956,7 +956,7 @@ bool AITriggerTypeClass::Write_INI(CCINIClass & ini) const
 			break;
 
 		case AITRIG_HOUSE_ALL: {
-			housname = DAT_00818118;
+			housname = ALL_STRING;
 			break;
 		}
 	}
@@ -1071,7 +1071,7 @@ void AITriggerTypeClass::Record_Failure(void)
 }
 
 // FUNCTION: GAMEMD 0x0041FEE0
-bool AITriggerTypeClass::FUN_0041FEE0(TeamTypeClass *team, HouseClass *house, HouseClass *enemy) const
+bool AITriggerTypeClass::Can_Reach_Enemy(TeamTypeClass *team, HouseClass *house, HouseClass *enemy) const
 {
 	if (!team->field_F0 || enemy == NULL) {
 		return(true);

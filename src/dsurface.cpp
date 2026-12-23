@@ -56,7 +56,7 @@ LPDIRECTDRAW2 DAT_008A0E00 = NULL;
 Texture3D * DAT_008A0E04 = NULL;
 Texture3D * DAT_008A0E08 = NULL;
 Texture3D * DAT_008A0E0C = NULL;
-Texture3DCache * DAT_008A0E10 = NULL;
+Texture3DCache * TextureCache = NULL;
 
 bool DirectDrawWrap::DoSmth = false;
 namespace Game { bool bDirect3DIsUseable = false; }
@@ -3073,9 +3073,9 @@ int FUN_004C16A0(void)
 			result = surface->GetSurfaceDesc(&desc);
 			if (result == DD_OK) {
 				DAT_008A0E08 = new Texture3D(desc.dwWidth, desc.dwHeight, 1);
-				DAT_008A0E10 = new Texture3DCache;
+				TextureCache = new Texture3DCache;
 
-				if (DAT_008A0E08 == NULL || DAT_008A0E10 == NULL) return(-1);
+				if (DAT_008A0E08 == NULL || TextureCache == NULL) return(-1);
 				return(0);
 			}
 			goto done;
@@ -3090,11 +3090,11 @@ done:
 // FUNCTION: GAMEMD 0x004C19B0
 void FUN_004C19B0(void)
 {
-	Texture3DCache * cache = DAT_008A0E10;
+	Texture3DCache * cache = TextureCache;
 	if (cache != NULL) {
 		cache->FUN_004A3640();
 		operator delete(cache);
-		DAT_008A0E10 = NULL;
+		TextureCache = NULL;
 	}
 	Texture3D * texture = DAT_008A0E0C;
 	if (texture != NULL) {

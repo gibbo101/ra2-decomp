@@ -1860,7 +1860,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass * from, RadioMessageType 
 
 		case RADIO_RUN_AWAY:
 			if (HasAnyLink()) {
-				if (NavCom == FUN_0065AD30(0)) {
+				if (NavCom == Radio_Link(0)) {
 					Assign_Destination(NULL);
 				}
 			}
@@ -1916,7 +1916,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass * from, RadioMessageType 
 // FUNCTION: GAMEMD 0x004D9290
 int FootClass::Do_MISSION_ENTER(void)
 {
-	TechnoClass * contact = FUN_0065AD30(0);
+	TechnoClass * contact = Radio_Link(0);
 	if (contact == NULL) {
 		contact = Dynamic_Cast<TechnoClass *>(ArchiveTarget);
 	}
@@ -2026,7 +2026,7 @@ void FootClass::Detach_All(bool all)
 	}
 
 	if (!all) {
-		TechnoClass * contact = FUN_0065AD30(0);
+		TechnoClass * contact = Radio_Link(0);
 		if (contact != NULL && !House->Is_Ally(contact)) {
 			Transmit_Message(RADIO_OVER_OUT);
 		}
@@ -2267,9 +2267,9 @@ bool FootClass::Can_Demolish(void) const
 		case RTTI_UNIT:
 		case RTTI_AIRCRAFT:
 			if (HasAnyLink() &&
-				FUN_0065AD40(0)->RTTI == RTTI_BUILDING &&
-				((BuildingClass *)FUN_0065AD40(0))->Class->IsCanUnitRepair &&
-				Coord_Distance(Center_Coord(), FUN_0065AD40(0)->Center_Coord()) < CELL_LEPTON / 2) {
+				Radio_Link_Const(0)->RTTI == RTTI_BUILDING &&
+				((BuildingClass *)Radio_Link_Const(0))->Class->IsCanUnitRepair &&
+				Coord_Distance(Center_Coord(), Radio_Link_Const(0)->Center_Coord()) < CELL_LEPTON / 2) {
 
 				return(true);
 			}
@@ -2340,7 +2340,7 @@ void FootClass::Queue_Navigation_List(AbstractClass * target)
 		}
 
 		if (NavCom == NULL && Mission == MISSION_GUARD) {
-			TechnoClass *tptr = FUN_0065AD30(0);
+			TechnoClass *tptr = Radio_Link(0);
 			if (tptr == NULL || tptr->RTTI != RTTI_BUILDING || !((BuildingClass*)tptr)->Class->IsWeaponsFactory) {
 				Enter_Idle_Mode();
 			}
@@ -2512,7 +2512,7 @@ void FootClass::AI(void)
 				return;
 			}
 			UnitClass * unit = (this == NULL) ? NULL : (RTTI == RTTI_UNIT) ? (UnitClass *)this : NULL;
-			if ((Locomotion->Is_Moving_Now() && !IsWarpingIn()) || (TarCom != NULL && Techno_Type_Class()->HoverAttack && unit != NULL && !unit->FUN_00746D80())) {
+			if ((Locomotion->Is_Moving_Now() && !IsWarpingIn()) || (TarCom != NULL && Techno_Type_Class()->HoverAttack && unit != NULL && !unit->Is_Deployed())) {
 				if (Frame % Techno_Type_Class()->WalkRate == 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
 					TotalFramesWalked++;
 					goto walked;
@@ -2877,7 +2877,7 @@ void FootClass::Link_DropPod(void)
 bool FootClass::Is_Docked_For_Repair(void)
 {
 	if (NavCom == NULL && TarCom == NULL) {
-		TechnoClass * whom = FUN_0065AD30(0);
+		TechnoClass * whom = Radio_Link(0);
 		BuildingClass * bptr = NULL;
 		if (whom != NULL && whom->RTTI == RTTI_BUILDING) {
 			bptr = (BuildingClass *)whom;
@@ -3047,12 +3047,12 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 	}
 }
 
-bool DAT_00822540[16] = {
+bool HouseActionLineDash[16] = {
 	true, true, true, true, true, false, false, false, true, true, true, true, true, false, false, false,
 };
 
 // FUNCTION: GAMEMD 0x004DC340
-void FootClass::FUN_004DC340(void)
+void FootClass::Draw_House_Action_Line(void)
 {
 	RGBClass white(255, 255, 255);
 	RGBClass color;
@@ -3105,7 +3105,7 @@ void FootClass::FUN_004DC340(void)
 			color.Adjust(phase & 0xff, white);
 		}
 		int offset = (-(int)now >> 5) & 0xf;
-		CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), DAT_00822540, offset, false);
+		CompositeSurface->Draw_Masked_Dashed_Line(start_point, end_point, DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue()), HouseActionLineDash, offset, false);
 	}
 }
 
@@ -3545,7 +3545,7 @@ bool FootClass::Is_LZ_Clear(AbstractClass * target) const
 	if (object) {
 		if ((TechnoClass const *)this == object) return(true);
 
-		if (FUN_0065AD40(0) == object) {
+		if (Radio_Link_Const(0) == object) {
 			return(true);
 		}
 		if (Techno_Type_Class()->Spawned) {
@@ -4285,7 +4285,7 @@ bool FootClass::EnterBioReactor(void)
 		return(false);
 	}
 	ShouldEnterAbsorber = true;
-	if (FUN_0065AD30(0) != best && QueueUpToEnter != best) {
+	if (Radio_Link(0) != best && QueueUpToEnter != best) {
 		QueueMission(MISSION_ENTER, false);
 		Assign_Destination(best, true);
 	}
@@ -4356,7 +4356,7 @@ bool FootClass::EnterTankBunker(void)
 	for (int index = House->Bunkers.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = House->Bunkers[index];
 		int dist = (Center_Coord() - building->Center_Coord()).Length();
-		if (dist < bestdist && !building->FUN_0065AD30(0) && !building->BunkerLinkedItem) {
+		if (dist < bestdist && !building->Radio_Link(0) && !building->BunkerLinkedItem) {
 			bestdist = dist;
 			best = building;
 		}

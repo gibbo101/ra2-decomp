@@ -1486,7 +1486,7 @@ void CellClass::Draw_Overlay_Shadow(Point2D const & xpoint, Rect const & cliprec
 		ShapeSet const * rshape;
 		int rframe;
 		if (Rubble == NULL) return;
-		if (!Rubble->FUN_0045F1D0(&rshape, &rframe)) return;
+		if (!Rubble->Get_Rubble_Shadow(&rshape, &rframe)) return;
 		Draw_Shape(*LogicalSurface, *Drawer, rshape, rframe, point, cliprect,
 			ShapeFlags_Type(0x4601), NULL, -2 - yoffset);
 		return;
@@ -1578,7 +1578,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 		} else if (otype->IsRubble) {
 			ShapeSet const * rubble_shape;
 			int frame;
-			if (!Rubble || !Rubble->FUN_0045F160(&rubble_shape, &frame)) return;
+			if (!Rubble || !Rubble->Get_Rubble_Shape(&rubble_shape, &frame)) return;
 			Draw_Shape(*LogicalSurface, *Drawer, rubble_shape, frame, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		} else {
 			Draw_Shape(*LogicalSurface, *Drawer, shape, OverlayData, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
@@ -1612,7 +1612,7 @@ Rect CellClass::Overlay_Render_Rect(void) const
 	} else if (overlay->IsRubble) {
 		image = NULL;
 		if (Rubble) {
-			Rubble->FUN_0045F160(&image, &frame);
+			Rubble->Get_Rubble_Shape(&image, &frame);
 		}
 	} else {
 		image = (ShapeSet const *)overlay->Get_Image_Data();
@@ -4509,7 +4509,7 @@ bool CellClass::TryAssignJumpjet(FootClass * foot)
 }
 
 // FUNCTION: GAMEMD 0x00487DF0
-bool CellClass::FUN_00487DF0(void) const
+bool CellClass::Is_Tiberium_Land(void) const
 {
 	if (Land == LAND_TIBERIUM) {
 		return(true);
@@ -4518,7 +4518,7 @@ bool CellClass::FUN_00487DF0(void) const
 }
 
 // FUNCTION: GAMEMD 0x00487E00
-bool CellClass::FUN_00487E00(void) const
+bool CellClass::Is_Covered_By_Building(void) const
 {
 	if (GameActive) {
 		ObjectClass * object = Cell_Occupier();
@@ -4575,4 +4575,4 @@ template TRect<int> const Union<int>(TRect<int> const &, TRect<int> const &);
 // TEMPLATE: GAMEMD 0x00488080
 // ??0?$VectorClass@PAVFoggedObjectClass@@@@QAE@HPBQAVFoggedObjectClass@@@Z
 
-extern int const DAT_007E4EB8 = 0xFE;
+extern int const ShroudTransparent = 0xFE;

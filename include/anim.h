@@ -116,8 +116,8 @@ class AnimClass : public ObjectClass, public StageClass
 
 		Coord Next_Flaming_Guy_Coord(void);
 		bool Is_Valid_Flaming_Guy_Cell(Cell const & cell);
-		void FUN_00424C90(BulletClass * bullet);
-		void FUN_00424CA0(HouseClass * house);
+		void Set_Attached_Bullet(BulletClass * bullet);
+		void Set_Owner_House(HouseClass * house);
 
 		virtual BounceResultType Bounce_AI(void);
 		virtual int Stage_Count(void) const;

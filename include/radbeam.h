@@ -25,8 +25,8 @@ class RadBeam
 		void Set_Amplitude(double amplitude);
 		void FUN_00659510(double value);
 		void FUN_00659530(int value);
-		void FUN_00659540(int value);
-		void FUN_00659550(bool value);
+		void Set_Frame_Step(int value);
+		void Set_Continuous(bool value);
 		void Hide(void);
 		unsigned char Is_Visible(void);
 		void Set_Segment_Length(int value);

@@ -1031,7 +1031,7 @@ void AircraftClass::Drop_Off_Cargo(void)
 		unit->UpdateSight(0, 0, 0, 0, 0);
 		Map.RevealArea3(PositionCoord, unit->LastSightRange - 3, unit->LastSightRange + 3, false);
 		Cell nearby = Nearby_Location();
-		if (FUN_0065AD30(0) == unit) {
+		if (Radio_Link(0) == unit) {
 			Transmit_Message(RADIO_UNTETHER);
 			Transmit_Message(RADIO_OVER_OUT);
 		}
@@ -1071,7 +1071,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				(!target->Is_Techno() || target->Owner_HouseClass()->Is_Ally(this))
 				&& target->RTTI == RTTI_UNIT) {
 				DebugString("Do_MISSION_MOVE_Carryall - VALIDATE_LZ - target != NULL\n");
-				if (FUN_0065AD30(0) != target) {
+				if (Radio_Link(0) != target) {
 					Transmit_Message(RADIO_OVER_OUT);
 				}
 				if (Transmit_Message(RADIO_HELLO, target) == RADIO_ROGER) {
@@ -1108,7 +1108,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 			return(1);
 
 		case FLY_TO_LZ:
-			if (NavCom != NULL && !Is_Target_Cell(NavCom) && FUN_0065AD30(0) != NavCom) {
+			if (NavCom != NULL && !Is_Target_Cell(NavCom) && Radio_Link(0) != NavCom) {
 				DebugString("Do_MISSION_MOVE_Carryall - FLY_TO_LZ - Lost contact\n");
 				Status = VALIDATE_LZ;
 				return(1);
@@ -1153,7 +1153,7 @@ int AircraftClass::Do_MISSION_MOVE_Carryall(void)
 				DebugString("Do_MISSION_MOVE_Carryall - LAND - Picking up cargo\n");
 				Mark(MARK_UP);
 				UnitClass * unit = Map[(Coord const &)PositionCoord].Cell_Unit(Map[(Coord const &)PositionCoord].IsUnderBridge);
-				if (unit != NULL && unit == FUN_0065AD30(0)) {
+				if (unit != NULL && unit == Radio_Link(0)) {
 					DebugString("Do_MISSION_MOVE_Carryall - LAND - Got Cell_Unit\n");
 					if (Transmit_Message(RADIO_NEED_TO_MOVE) == RADIO_ROGER) {
 						DebugString("Do_MISSION_MOVE_Carryall - LAND - RADIO_NEED_TO_MOVE got RADIO_ROGER\n");
@@ -2105,7 +2105,7 @@ proceed:
 							Transmit_Message(RADIO_OVER_OUT, from);
 							return(RADIO_ROGER);
 						}
-						FUN_0065AD30(0)->Unselect();
+						Radio_Link(0)->Unselect();
 					}
 				}
 				return(RADIO_ROGER);
@@ -2365,7 +2365,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 				switch (Transmit_Message(RADIO_IM_IN)) {
 					case RADIO_ROGER:
 						if (Class->IsCarryall && Cargo.Is_Something_Attached()) {
-							TechnoClass * contact = FUN_0065AD30(0);
+							TechnoClass * contact = Radio_Link(0);
 							TechnoClass * cargo = Cargo.Detach_Object();
 							Transmit_Message(RADIO_OVER_OUT);
 							if (cargo->Transmit_Message(RADIO_HELLO, contact) == RADIO_ROGER) {
@@ -2384,7 +2384,7 @@ int AircraftClass::Do_MISSION_ENTER(void)
 
 					case RADIO_ATTACH:
 						Limbo();
-						FUN_0065AD30(0)->Cargo.Attach(this);
+						Radio_Link(0)->Cargo.Attach(this);
 						break;
 
 					default:
@@ -2523,7 +2523,7 @@ int AircraftClass::Do_MISSION_GUARD(void)
 	}
 
 	if (Ammo != -1 && Ammo < (Class->MaxAmmo / 2) && HasAnyLink()) {
-		if (FUN_0065AD30(0)->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)FUN_0065AD30(0))->Class->IsCanUnitReload) {
+		if (Radio_Link(0)->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)Radio_Link(0))->Class->IsCanUnitReload) {
 			return(1);
 		}
 	}
@@ -2685,7 +2685,7 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 						Locomotion->Power_On();
 					}
 
-					if (FUN_0065AD30(0) == (TechnoClass *)occupier && dest != FUN_0065AD30(0)) {
+					if (Radio_Link(0) == (TechnoClass *)occupier && dest != Radio_Link(0)) {
 						Transmit_Message(RADIO_OVER_OUT);
 					}
 				}
@@ -2913,7 +2913,7 @@ void AircraftClass::Detach(AbstractClass const * target, bool all)
 LONG STDMETHODCALLTYPE AircraftClass::Landing_Altitude(void)
 {
 	if (Class->IsCarryall && !Cargo.Is_Something_Attached() && HasAnyLink()) {
-		TechnoClass * tptr = FUN_0065AD40(0);
+		TechnoClass * tptr = Radio_Link_Const(0);
 		if (Get_Mission() == MISSION_ENTER) {
 			if (tptr != NULL && tptr->Fetch_RTTI() == RTTI_BUILDING) {
 				BuildingClass * bptr = (BuildingClass *)tptr;
@@ -2935,7 +2935,7 @@ LONG STDMETHODCALLTYPE AircraftClass::Landing_Altitude(void)
 LONG STDMETHODCALLTYPE AircraftClass::Landing_Direction(void)
 {
 	if (HasAnyLink()) {
-		TechnoClass * tptr = FUN_0065AD40(0);
+		TechnoClass * tptr = Radio_Link_Const(0);
 		return(tptr->PrimaryFacing.Current().As_Dir8());
 	}
 	if (Cargo.Is_Something_Attached()) {

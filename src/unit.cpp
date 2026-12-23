@@ -783,7 +783,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 			Assign_Target(NULL);
 			QueueMission(MISSION_SLEEP, false);
 			Clear_Navigation_List();
-			if (!IsTethered || FUN_0065AD30(0) == NULL) {
+			if (!IsTethered || Radio_Link(0) == NULL) {
 				Transmit_Message(RADIO_HELLO, from);
 				Transmit_Message(RADIO_TETHER);
 			}
@@ -816,7 +816,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				Locomotion->Do_Turn((DirStruct &)DirType(DIR_E));
 			} else {
 				if (!Locomotion->Is_Moving()) {
-					TechnoClass * whom = FUN_0065AD30(0);
+					TechnoClass * whom = Radio_Link(0);
 					if (IsTethered && whom != NULL) {
 						if (whom->Fetch_RTTI() == RTTI_BUILDING && Get_Mission() == MISSION_ENTER) {
 							Transmit_Message(RADIO_IM_IN, whom);
@@ -838,7 +838,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				return(RADIO_NEGATIVE);
 			}
 
-			if (FUN_0065AD30(0) != from) {
+			if (Radio_Link(0) != from) {
 				if (_Has_Room(Class->MaxPassengers, Cargo, from) && from->Techno_Type_Class()->Size <= Class->SizeLimit) {
 					if (!HasAnyLink()) {
 						Transmit_Message(RADIO_HELLO, from);
@@ -934,7 +934,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 	bool select = (IsSelected && House->Is_Player_Control());
 
 	if (!forced) {
-		TechnoClass * contact = FUN_0065AD30(0);
+		TechnoClass * contact = Radio_Link(0);
 		if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)contact)->Class->IsWeaponsFactory) {
 			if (Map[Get_Coord()].Cell_Building() == contact) {
 				return(RESULT_NONE);
@@ -1275,7 +1275,7 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 		order = MISSION_GUARD;
 	}
 
-	TechnoClass * contact = FUN_0065AD30(0);
+	TechnoClass * contact = Radio_Link(0);
 	if (CurrentMission == MISSION_ENTER && contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING) {
 		BuildingClass * building = (contact->Fetch_RTTI() == RTTI_BUILDING) ? (BuildingClass *)contact : NULL;
 		if (building->Class->Bunker && Get_Cell_Ptr()->Cell_Building() != contact) {
@@ -1599,7 +1599,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 	}
 
 	if (why == PCP_END) {
-		TechnoClass * whom = FUN_0065AD30(0);
+		TechnoClass * whom = Radio_Link(0);
 
 		if (Class->PoweredUnit && !House->Has_Powered_Center(Class) && Get_Cell_Ptr()->Cell_Building() == NULL) {
 			Deactivate();
@@ -1766,7 +1766,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 		}
 
 		if (IsTethered && (Get_Mission() != MISSION_ENTER ||
-				(Dynamic_Cast<TechnoClass *>(NavCom) != NULL && FUN_0065AD30(0) != NavCom)
+				(Dynamic_Cast<TechnoClass *>(NavCom) != NULL && Radio_Link(0) != NavCom)
 				) &&
 				Get_Mission() != MISSION_UNLOAD) {
 
@@ -1779,7 +1779,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			}
 
 			if (Map[(Coord const &)PositionCoord].Cell_Building() == NULL || arrived) {
-				TechnoClass * contact = FUN_0065AD30(0);
+				TechnoClass * contact = Radio_Link(0);
 				if (arrived || contact == NULL || contact->RTTI != RTTI_BUILDING || !static_cast<BuildingClass *>(contact)->Class->IsWeaponsFactory || Map[(Coord const &)PositionCoord].Cell_Building() != contact) {
 					RadioMessageType response = Transmit_Message(RADIO_UNLOADED);
 					if (response == RADIO_RUN_AWAY) {
@@ -1849,14 +1849,14 @@ void UnitClass::Per_Cell_Process(PCPType why)
 		}
 
 		if (Class->Harvester && Get_Mission() != MISSION_UNLOAD && CurrentMission != MISSION_ENTER && MissionQueue != MISSION_ENTER && !IsDumping) {
-			TechnoClass * radio = FUN_0065AD30(0);
+			TechnoClass * radio = Radio_Link(0);
 			if (radio != NULL && radio->What_Am_I() == RTTI_BUILDING && static_cast<BuildingClass *>(radio)->Class->IsRefinery) {
 				Transmit_Message(RADIO_OVER_OUT);
 			}
 		}
 
 		if (Class->Weeder && Get_Mission() != MISSION_UNLOAD && CurrentMission != MISSION_ENTER && MissionQueue != MISSION_ENTER && !IsDumping) {
-			TechnoClass * radio = FUN_0065AD30(0);
+			TechnoClass * radio = Radio_Link(0);
 			if (radio != NULL && radio->What_Am_I() == RTTI_BUILDING && static_cast<BuildingClass *>(radio)->Class->IsWeeder) {
 				Transmit_Message(RADIO_OVER_OUT);
 			}
@@ -1904,7 +1904,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 bool UnitClass::Render(Rect & rect, bool forced, bool extras_only) const
 {
 	if (IsTethered) {
-		TechnoClass * link = FUN_0065AD40(0);
+		TechnoClass * link = Radio_Link_Const(0);
 		if (link->Fetch_RTTI() == RTTI_BUILDING && (link->Get_Mission() == MISSION_UNLOAD || link->MissionQueue == MISSION_UNLOAD)) {
 			if (link->Door.Is_Door_Opening() || link->Door.Is_Door_Closing() || link->Door.Is_Door_Open() || link->Door.Is_Door_Closed()) {
 				return(false);
@@ -1935,7 +1935,7 @@ void UnitClass::Unit_Blit_Voxel(Surface * surface, Point2D drawpoint, Rect clipr
 		if (Is_Z_Fudge_Bridge() && Get_Z_Fudge_Column() == 0) {
 			fudge = true;
 		} else {
-			TechnoClass * radio = FUN_0065AD40(0);
+			TechnoClass * radio = Radio_Link_Const(0);
 			if (NavCom != NULL) {
 				if (radio != NULL && radio->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)radio)->Class->IsWeaponsFactory) {
 					fudge = true;
@@ -3063,7 +3063,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const *cellptr, FacingType dir, int
 			}
 			TechnoClass *contact = obj->Is_Techno() ? static_cast<TechnoClass *>(obj) : NULL;
 			if (ContainsLink(contact) && obj->RTTI == RTTI_BUILDING &&
-			    !static_cast<BuildingClass *>(obj)->FUN_00458A00(cellptr)) {
+			    !static_cast<BuildingClass *>(obj)->Is_Impassable_Cell(cellptr)) {
 				obj = obj->Next;
 				continue;
 			}
@@ -3101,7 +3101,7 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const *cellptr, FacingType dir, int
 					continue;
 				}
 				if ((building->Class->IsCanUnitRepair || building->Class->Bunker) &&
-				    cellptr->Cell_Building() == building && !building->FUN_00458A00(cellptr)) {
+				    cellptr->Cell_Building() == building && !building->Is_Impassable_Cell(cellptr)) {
 					obj = obj->Next;
 					continue;
 				}
@@ -3737,7 +3737,7 @@ FireErrorType UnitClass::Can_Fire(AbstractClass * target, int which, bool check_
 	}
 
 	if (fire == FIRE_OK) {
-		if (IsTethered && FUN_0065AD40(0)->Fetch_RTTI() == RTTI_BUILDING) {
+		if (IsTethered && Radio_Link_Const(0)->Fetch_RTTI() == RTTI_BUILDING) {
 			return(FIRE_CANT);
 		}
 
@@ -3971,12 +3971,12 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		}
 	}
 
-	if (HasAnyLink() && Class->Max_Passengers() > 0 && FUN_0065AD30(0)->RTTI == RTTI_INFANTRY && target != NULL && (target->AbstractFlags & 1) && !ContainsLink((TechnoClass *)target)) {
+	if (HasAnyLink() && Class->Max_Passengers() > 0 && Radio_Link(0)->RTTI == RTTI_INFANTRY && target != NULL && (target->AbstractFlags & 1) && !ContainsLink((TechnoClass *)target)) {
 		Transmit_Message(RADIO_OVER_OUT);
 	}
 
-	if (target != NULL && HasAnyLink() && Get_Mission() == MISSION_SLEEP && IsTethered && FUN_0065AD30(0)->RTTI == RTTI_AIRCRAFT) {
-		AircraftClass * a = (AircraftClass *)FUN_0065AD30(0);
+	if (target != NULL && HasAnyLink() && Get_Mission() == MISSION_SLEEP && IsTethered && Radio_Link(0)->RTTI == RTTI_AIRCRAFT) {
+		AircraftClass * a = (AircraftClass *)Radio_Link(0);
 		if (a->Class->IsCarryall) {
 			a->Assign_Destination(NULL);
 			Transmit_Message(RADIO_UNTETHER);
@@ -4134,7 +4134,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 	}
 
 	if (Class->Teleporter && !IsImmobilized && LocomotorSource == NULL && !IsAttackedByLocomotor) {
-		TechnoClass * contact = FUN_0065AD30(0);
+		TechnoClass * contact = Radio_Link(0);
 		IPersistPtr persist(Locomotion);
 		CLSID clsid;
 		persist->GetClassID(&clsid);
@@ -4218,7 +4218,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 
 	if (b != NULL) {
 		if (b->Class->IsCanUnitRepair) {
-			if (b->HasAnyLink() && b->FUN_0065AD30(0) != this) {
+			if (b->HasAnyLink() && b->Radio_Link(0) != this) {
 				ArchiveTarget = target;
 			} else {
 				if (Transmit_Message(RADIO_HELLO, b) == RADIO_ROGER) {
@@ -4233,7 +4233,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 			}
 		}
 		if (b->Class->Bunker) {
-			if (!b->HasAnyLink() || b->FUN_0065AD30(0) == this) {
+			if (!b->HasAnyLink() || b->Radio_Link(0) == this) {
 				if (Transmit_Message(RADIO_HELLO, b) == RADIO_ROGER) {
 					if (Transmit_Message(RADIO_DOCKING) == RADIO_ROGER) {
 						BASECLASS::Assign_Destination(target, immediate);
@@ -4247,7 +4247,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 		}
 	}
 
-	BuildingClass * wf = (BuildingClass *)FUN_0065AD30(0);
+	BuildingClass * wf = (BuildingClass *)Radio_Link(0);
 	if (Is_Target_Building(wf) && wf->Class->IsWeaponsFactory && CurrentMission != MISSION_ENTER) {
 		if (LocomotorSource == NULL) {
 			Cell exitcell = wf->Get_Coord().As_Cell() + Cell(4, 1);
@@ -4265,11 +4265,11 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 	}
 
 	if (b != NULL && Class->Dock.Count() > 0 && Class->Dock.Is_In_List(b->Class) && RTTI == RTTI_UNIT && (Class->Harvester || Class->Weeder) && Get_Mission() != MISSION_UNLOAD) {
-		if (FUN_0065AD30(0) != b && !b->HasAnyLink() && Transmit_Message(RADIO_HELLO, b) == RADIO_ROGER && Get_Mission() != MISSION_ENTER && Get_Mission() != MISSION_HARVEST) {
+		if (Radio_Link(0) != b && !b->HasAnyLink() && Transmit_Message(RADIO_HELLO, b) == RADIO_ROGER && Get_Mission() != MISSION_ENTER && Get_Mission() != MISSION_HARVEST) {
 			QueueMission(MISSION_ENTER, false);
 			target = NULL;
 		} else {
-			if (Is_Target_Building(target) && FUN_0065AD30(0) != target) {
+			if (Is_Target_Building(target) && Radio_Link(0) != target) {
 				Cell nearby = Map.Nearby_Location(b->Get_Coord().As_Cell(), SPEED_WHEEL, Map.Get_Cell_Zone(&b->Get_Coord().As_Cell(), Class->MZone, false), Class->MZone, false, Point2D(1, 1), false, true, false, false);
 				if (nearby != CELL_NONE) {
 					target = &Map[nearby];
@@ -4674,7 +4674,7 @@ bool UnitClass::Ready_To_Next_Mission(void) const
 		return(false);
 	}
 
-	RadioClass * radio = FUN_0065AD40(0);
+	RadioClass * radio = Radio_Link_Const(0);
 	if (radio != NULL) {
 		if (radio->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)radio)->Class->IsWeaponsFactory && MissionQueue != MISSION_MOVE && MissionQueue != MISSION_ENTER) {
 			return(false);
@@ -5317,7 +5317,7 @@ void UnitClass::UpdateDisguise(void)
 {
 	bool still = false;
 	if (!IsDisguised()) {
-		if (!Locomotion->Is_Moving() && Class->DisguiseWhenStill && FUN_0065AD30(0) == NULL) {
+		if (!Locomotion->Is_Moving() && Class->DisguiseWhenStill && Radio_Link(0) == NULL) {
 			still = true;
 		}
 	}
@@ -5427,13 +5427,13 @@ int UnitClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 }
 
 // FUNCTION: GAMEMD 0x00746D00
-bool UnitClass::FUN_00746D00(void) const
+bool UnitClass::Has_Deploy_Fire(void) const
 {
 	return(Class->DeployFire);
 }
 
 // FUNCTION: GAMEMD 0x00746D10
-bool UnitClass::FUN_00746D10(void) const
+bool UnitClass::Can_Simple_Deploy(void) const
 {
 	if (!Class->IsSimpleDeployer) {
 		return(false);
@@ -5452,19 +5452,19 @@ void UnitClass::Destroy(void)
 }
 
 // FUNCTION: GAMEMD 0x00746D80
-bool UnitClass::FUN_00746D80(void) const
+bool UnitClass::Is_Deployed(void) const
 {
 	return(Deployed);
 }
 
 // FUNCTION: GAMEMD 0x00746D90
-bool UnitClass::FUN_00746D90(void) const
+bool UnitClass::Is_Deployed_Or_Deploying(void) const
 {
 	return(Deployed || Deploying);
 }
 
 // FUNCTION: GAMEMD 0x00746DB0
-bool UnitClass::FUN_00746DB0(void) const
+bool UnitClass::Is_Deploy_In_Progress(void) const
 {
 	return(Deploying || Undeploying);
 }

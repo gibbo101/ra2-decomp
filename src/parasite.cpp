@@ -397,7 +397,7 @@ void ParasiteClass::Detach(AbstractClass const * target, bool all)
 			Owner->Delete_Me();
 			return;
 		}
-		Coord coord = FUN_0062AC30();
+		Coord coord = Get_Exit_Coord();
 		ScenarioInit++;
 		if (coord != COORD_NONE && Owner->Unlimbo(coord, Victim->PrimaryFacing.Current().As_Dir256())) {
 			ScenarioInit--;
@@ -568,7 +568,7 @@ bool ParasiteClass::CanExistOnVictimCell(void) const
 }
 
 // FUNCTION: GAMEMD 0x0062AC30
-Coord ParasiteClass::FUN_0062AC30(void)
+Coord ParasiteClass::Get_Exit_Coord(void)
 {
 	if (Victim == NULL) {
 		return COORD_NONE;

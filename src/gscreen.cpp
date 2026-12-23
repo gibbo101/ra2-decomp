@@ -70,7 +70,7 @@ namespace Game { extern bool bDirect3DIsUseable; }
 extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
 extern Texture3D * DAT_008A0E08;
 extern Texture3D * DAT_008A0E0C;
-extern Texture3DCache * DAT_008A0E10;
+extern Texture3DCache * TextureCache;
 extern bool SuppressVisibleSurfaceUpdate;
 
 // SYNTHETIC: GAMEMD 0x004F4200 SYMBOL
@@ -252,7 +252,7 @@ void GScreenClass::Blit_Display(void)
 	if (Game::bDirect3DIsUseable && DAT_008A0E08 != NULL && DAT_008A0DF8->BeginScene() == 0) {
 		if (DAT_008A0E08->FUN_004A33A0(NULL) == 0) {
 			if (DAT_008A0E0C == NULL || DAT_008A0E0C->FUN_004A33A0(NULL) == 0) {
-				if (DAT_008A0E10 != NULL) {
+				if (TextureCache != NULL) {
 					if (DAT_008A0E0C != NULL) {
 						Triangle3D a;
 						Triangle3D b;
@@ -264,10 +264,10 @@ void GScreenClass::Blit_Display(void)
 						b.Set_Vertex(0, 0.0f, 0.0f, 0.01f, 0.0f, 0.0f);
 						b.Set_Vertex(1, 255.0f, 255.0f, 0.01f, 1.0f, 1.0f);
 						b.Set_Vertex(2, 255.0f, 0.0f, 0.01f, 1.0f, 0.0f);
-						DAT_008A0E10->Add(a);
-						DAT_008A0E10->Add(b);
+						TextureCache->Add(a);
+						TextureCache->Add(b);
 					}
-					DAT_008A0E10->Flush(CompositeSurface->Get_DD_Surface());
+					TextureCache->Flush(CompositeSurface->Get_DD_Surface());
 				}
 			}
 		}

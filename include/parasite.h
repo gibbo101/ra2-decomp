@@ -47,7 +47,7 @@ class ParasiteClass : public AbstractClass
 
 		void Clear_Grapple(void);
 		void Reset_Grapple_Counters(void);
-		Coord FUN_0062AC30(void);
+		Coord Get_Exit_Coord(void);
 		bool UpdateGrapple(void);
 		void UpdateSquid(void);
 		void ExitUnit(void);

@@ -1143,7 +1143,7 @@ void IPXManagerClass::Store_Stats(void)
 
 #include "dsurface.h"
 
-extern unsigned long DAT_00AC5210[8];
+extern unsigned long RouterResponseTimes[8];
 
 // FUNCTION: GAMEMD 0x00542620
 void IPXManagerClass::Multiplayer_Debug_Print(void)
@@ -1224,7 +1224,7 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 375), ColorSchemes[scheme], 0, TextPrintType(0x19));
 
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
-				swprintf(buffer, L"Rout resp: %d", 1000 * DAT_00AC5210[i] / TIMER_SECOND);
+				swprintf(buffer, L"Rout resp: %d", 1000 * RouterResponseTimes[i] / TIMER_SECOND);
 				Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 383), ColorSchemes[scheme], 0, TextPrintType(0x19));
 			}
 		}

@@ -856,10 +856,10 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Is_Ion_Sensitive(void)
 {
 	BuildingClass *bptr;
 	if (LinkedTo->HasAnyLink()) {
-		BuildingClass * ptr = (BuildingClass *)LinkedTo->FUN_0065AD30(0);
+		BuildingClass * ptr = (BuildingClass *)LinkedTo->Radio_Link(0);
 
 		if (ptr->Fetch_RTTI() == RTTI_BUILDING) {
-			ptr = (BuildingClass *)LinkedTo->FUN_0065AD30(0);
+			ptr = (BuildingClass *)LinkedTo->Radio_Link(0);
 			if (ptr->Class->IsWeaponsFactory) {
 				return(false);
 			}

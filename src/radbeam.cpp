@@ -200,13 +200,13 @@ void RadBeam::FUN_00659530(int value)
 }
 
 // FUNCTION: GAMEMD 0x00659540
-void RadBeam::FUN_00659540(int value)
+void RadBeam::Set_Frame_Step(int value)
 {
 	FrameStep = value;
 }
 
 // FUNCTION: GAMEMD 0x00659550
-void RadBeam::FUN_00659550(bool value)
+void RadBeam::Set_Continuous(bool value)
 {
 	unknown_58 = value;
 }

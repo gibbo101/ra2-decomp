@@ -1602,7 +1602,7 @@ bool LogDump_Print = false;
 
 int ReadyToQuit = 0;
 
-bool DAT_00A8EDDC = false;
+bool SpeedControlEnabled = false;
 
 
 int NewMaxAheadFrame2;

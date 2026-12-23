@@ -220,7 +220,7 @@ void ObjectTypeClass::One_Time(void)
 }
 
 // FUNCTION: GAMEMD 0x005F77F0
-void FUN_005F77F0(void)
+void Free_One_Time(void)
 {
 	if (OwnsSelectShapes) {
 		delete [] (SHPReference *)ObjectTypeClass::SelectShapes;
@@ -651,8 +651,8 @@ void ObjectTypeClass::Fetch_Aux_Voxel_Image(void)
 	}
 }
 
-void FUN_005F96B0(char * name, TheaterType theater);
-void FUN_005F9710(char * name);
+void Theater_Name_Fixup(char * name, TheaterType theater);
+void Generic_Theater_Name(char * name);
 
 // FUNCTION: GAMEMD 0x005F9070
 void ObjectTypeClass::Fetch_Normal_Image(void)
@@ -675,7 +675,7 @@ void ObjectTypeClass::Fetch_Normal_Image(void)
 	if (IsTheater) {
 		_makepath(fullname, NULL, NULL, GraphicName, Theaters[Scen->Theater].Suffix);
 	} else if (IsNewTheater) {
-		FUN_005F96B0(fullname, Scen->Theater);
+		Theater_Name_Fixup(fullname, Scen->Theater);
 	}
 
 	if (ImageAllocated && ImageData != NULL) {
@@ -687,13 +687,13 @@ void ObjectTypeClass::Fetch_Normal_Image(void)
 	if (RTTI == RTTI_OVERLAYTYPE || RTTI == RTTI_ANIMTYPE) {
 		ImageData = FileSystem::LoadFile(fullname, true);
 		if (ImageData == NULL) {
-			FUN_005F9710(fullname);
+			Generic_Theater_Name(fullname);
 			ImageData = FileSystem::LoadFile(fullname, true);
 		}
 	} else if (RTTI != RTTI_SMUDGETYPE && RTTI != RTTI_TERRAINTYPE) {
 		ImageData = FileSystem::LoadFile(fullname, false);
 		if (ImageData == NULL) {
-			FUN_005F9710(fullname);
+			Generic_Theater_Name(fullname);
 			ImageData = FileSystem::LoadFile(fullname, false);
 		}
 	}
@@ -759,7 +759,7 @@ bool ObjectTypeClass::Read_INI(CCINIClass & ini)
 }
 
 // FUNCTION: GAMEMD 0x005F96B0
-void FUN_005F96B0(char * name, TheaterType theater)
+void Theater_Name_Fixup(char * name, TheaterType theater)
 {
 	if (theater != THEATER_NONE) {
 		char first = name[0];
@@ -775,7 +775,7 @@ void FUN_005F96B0(char * name, TheaterType theater)
 }
 
 // FUNCTION: GAMEMD 0x005F9710
-void FUN_005F9710(char * name)
+void Generic_Theater_Name(char * name)
 {
 	name[1] = 'G';
 }

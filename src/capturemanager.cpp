@@ -230,7 +230,7 @@ bool CaptureManagerClass::CaptureUnit(AbstractClass * target)
 }
 
 // FUNCTION: GAMEMD 0x00471F90
-bool CaptureManagerClass::FUN_00471F90(AbstractClass * ptr)
+bool CaptureManagerClass::Detach_Target(AbstractClass * ptr)
 {
 	for (int index = ControlNodes.Count() - 1; index >= 0; index--) {
 		ControlNode * node = ControlNodes[index];
@@ -329,7 +329,7 @@ int CaptureManagerClass::GetControlledCount(void) const
 }
 
 // FUNCTION: GAMEMD 0x004722E0
-bool CaptureManagerClass::FUN_004722E0(void) const
+bool CaptureManagerClass::CanControlOnlyOne(void) const
 {
 	return MaxControlNodes == 1;
 }
@@ -348,7 +348,7 @@ HouseClass * CaptureManagerClass::GetOriginalOwner(TechnoClass * techno) const
 #include "houstype.h"
 
 // FUNCTION: GAMEMD 0x00472330
-bool CaptureManagerClass::FUN_00472330(TechnoClass * techno)
+bool CaptureManagerClass::MakeOriginalOwnerCivilian(TechnoClass * techno)
 {
 	int count = Houses.Count();
 	SideType side = SideClass::From_Name("Civilian");
@@ -375,10 +375,10 @@ bool CaptureManagerClass::FUN_00472330(TechnoClass * techno)
 #include "team.h"
 #include "teamtype.h"
 #include "dbgprint.h"
-char const * DAT_0081B528[4] = {
+char const * AICaptureReasonNames[4] = {
 	"Low on Money", "Low on Power", "Unit is Wounded", "Nothing Special",
 };
-char const * DAT_0081B538[6] = {
+char const * AICaptureDecisionNames[6] = {
 	"<Don't care>", "Add To Team", "Put in Grinder", "Put in Bio Reactor",
 	"Go to Hunt", "Do Nothing",
 };
@@ -438,13 +438,13 @@ void CaptureManagerClass::DecideUnitFate(TechnoClass * techno)
 		decision++;
 		sum += list->GetItem(i++);
 	}
-	DebugString("AICapture: I think (%s) so I roll a %d and decide (%s) with a %s.\n", DAT_0081B528[reason], roll, DAT_0081B538[decision], techno->Techno_Type_Class()->Full_Name());
+	DebugString("AICapture: I think (%s) so I roll a %d and decide (%s) with a %s.\n", AICaptureReasonNames[reason], roll, AICaptureDecisionNames[decision], techno->Techno_Type_Class()->Full_Name());
 
 	if (Owner != NULL && (Owner->AbstractFlags & 4) && ((FootClass *)Owner)->Team != NULL) {
 		int forced = ((FootClass *)Owner)->Team->Class->MindControlDecision;
 		if (forced != 0) {
 			decision = forced;
-			DebugString("AICapture: Capturer's Team overrides with (%s).\n", DAT_0081B538[forced]);
+			DebugString("AICapture: Capturer's Team overrides with (%s).\n", AICaptureDecisionNames[forced]);
 		}
 	}
 

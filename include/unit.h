@@ -133,11 +133,11 @@ class UnitClass : public FootClass
 		virtual void ReceiveGunner(FootClass * gunner) override;
 		virtual void RemoveGunner(FootClass * gunner) override;
 		virtual bool Deploy_To_Fire(void) const override;
-		bool FUN_00746D00(void) const;
-		bool FUN_00746D10(void) const;
-		bool FUN_00746D80(void) const;
-		bool FUN_00746D90(void) const;
-		bool FUN_00746DB0(void) const;
+		bool Has_Deploy_Fire(void) const;
+		bool Can_Simple_Deploy(void) const;
+		bool Is_Deployed(void) const;
+		bool Is_Deployed_Or_Deploying(void) const;
+		bool Is_Deploy_In_Progress(void) const;
 		void Disguise_As_Type(ObjectTypeClass * type);
 		void UpdateDisguise(void);
 		virtual void Overrun_Square(Cell const & cell, bool threaten=true) override;

@@ -319,7 +319,7 @@ bool FlyLocomotionClass::Landing_Takeoff_AI(void)
 					} else  {
 						LinkedTo->Transmit_Message(RADIO_UNTETHER);
 
-						if (LinkedTo->HasAnyLink() && LinkedTo->NavCom && LinkedTo->NavCom != LinkedTo->FUN_0065AD30(0)) {
+						if (LinkedTo->HasAnyLink() && LinkedTo->NavCom && LinkedTo->NavCom != LinkedTo->Radio_Link(0)) {
 							LinkedTo->Transmit_Message(RADIO_OVER_OUT);
 						}
 					}
@@ -809,7 +809,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 				}
 			}
 
-			if (LinkedTo->Center_Coord().As_Cell() == DestinationCoord.As_Cell() || Map[DestinationCoord.As_Cell()].Cell_Building() == LinkedTo->FUN_0065AD30(0)) {
+			if (LinkedTo->Center_Coord().As_Cell() == DestinationCoord.As_Cell() || Map[DestinationCoord.As_Cell()].Cell_Building() == LinkedTo->Radio_Link(0)) {
 				IsMoving = false;
 				Move_To(COORD_NONE);
 				LinkedTo->Assign_Destination(NULL, true);

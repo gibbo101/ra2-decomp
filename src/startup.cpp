@@ -361,7 +361,7 @@ extern MixFileClass * DAT_00884DFC;
 extern MixFileClass * DAT_00884E00;
 extern MixFileClass * DAT_00884E04;
 void Mono_Window_Shutdown(void);
-void FUN_005F77F0(void);
+void Free_One_Time(void);
 void Shutdown_Owner_Draw(void);
 void Planning_Shutdown(void);
 void Free_All_Art(void);
@@ -939,7 +939,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	Map.TabClass::DisposeOfArt();
 	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
-	FUN_005F77F0();
+	Free_One_Time();
 	Shutdown_Owner_Draw();
 	Planning_Shutdown();
 	Free_All_Art();
@@ -1323,7 +1323,7 @@ void __cdecl Prog_End(void)
 	Map.TabClass::DisposeOfArt();
 	SchemeLibrary_Destroy();
 	Mono_Window_Shutdown();
-	FUN_005F77F0();
+	Free_One_Time();
 	Shutdown_Owner_Draw();
 	Planning_Shutdown();
 	Free_All_Art();

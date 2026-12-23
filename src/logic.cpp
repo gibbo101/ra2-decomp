@@ -92,7 +92,7 @@ void __fastcall Set_Frame_Rate_Limit(int value)
 }
 
 // FUNCTION: GAMEMD 0x0055AF50
-void __fastcall FUN_0055AF50(int value)
+void __fastcall Set_Buffer_Zone_Width(int value)
 {
 	Detail::BufferZoneWidth = value;
 }
@@ -303,7 +303,7 @@ void LogicClass::Detach(AbstractClass const * target, bool all)
 }
 
 // FUNCTION: GAMEMD 0x0055B8F0
-void FUN_0055B8F0(void)
+void Submitted_Objects_AI(void)
 {
 	int index;
 	for (index = Anims.Count() - 1; index >= 0; index--) {

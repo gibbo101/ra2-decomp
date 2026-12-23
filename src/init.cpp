@@ -1774,7 +1774,7 @@ extern unsigned char DAT_00A8ED6B;
 int AudioRecordingMode;
 extern unsigned char DAT_0089E3A0;
 namespace Game { extern unsigned char EnableMPSyncDebug; }
-extern bool DAT_00A8EDDC;
+extern bool SpeedControlEnabled;
 extern int g_CommandLineRouterMode;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
@@ -1887,7 +1887,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 		}
 
 		if (strstr(string, "-SPEEDCONTROL")) {
-			DAT_00A8EDDC = true;
+			SpeedControlEnabled = true;
 		}
 		if (strstr(string, "-DLINK1")) {
 			g_CommandLineRouterMode = 1;
@@ -4453,7 +4453,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 }
 
 void __fastcall SHPUnloadAll(void);
-void __fastcall FUN_004C29E0(void);
+void __fastcall Delete_All_Bolts(void);
 
 #include "beacon.h"
 
@@ -4601,7 +4601,7 @@ void Delete_All_Objects(void)
 		delete Terrains[0];
 	}
 	Process_Deferred_Deletion();
-	FUN_004C29E0();
+	Delete_All_Bolts();
 	LineTrail::Delete_All();
 	LaserDrawClass::All_Clear();
 	while (AbstractTypes.Count()) {

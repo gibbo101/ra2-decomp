@@ -158,8 +158,8 @@ void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
 
 #include "audattr.h"
 extern AudioAttribs * AudioGroupAttribs1;
-int DAT_0083D834 = 16384;
-bool DAT_00B054CC;
+int VolumeBeforePause = 16384;
+bool InputLockedBeforeHold;
 extern int ScenarioInputUnlockFrame;
 extern bool UserInputLocked;
 void __fastcall FUN_00406F00(void);
@@ -465,7 +465,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 void Pause_Scenario(void)
 {
 	FUN_00406F00();
-	DAT_0083D834 = AudioLevelGetVal(&AudioGroupAttribs1->VolumeLevel);
+	VolumeBeforePause = AudioLevelGetVal(&AudioGroupAttribs1->VolumeLevel);
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
@@ -499,8 +499,8 @@ void Resume_Scenario(void)
 		ToolTips->Activate(Options.ToolTips);
 	}
 
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, DAT_0083D834);
-	DAT_0083D834 = 0x4000;
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, VolumeBeforePause);
+	VolumeBeforePause = 0x4000;
 	Pause_Ingame_Movie(false);
 	Audio_Resume_All();
 }
@@ -523,8 +523,8 @@ void __fastcall Hold_Scenario(int seconds)
 			Scen->ElapsedTimer.Stop();
 		}
 
-		DAT_00B054CC = Scen->IsInputLocked;
-		if (!DAT_00B054CC) {
+		InputLockedBeforeHold = Scen->IsInputLocked;
+		if (!InputLockedBeforeHold) {
 			Lock_Scenario_Input();
 		}
 	}
@@ -542,7 +542,7 @@ void Release_Scenario(void)
 		return;
 	}
 
-	if (!DAT_00B054CC) {
+	if (!InputLockedBeforeHold) {
 		Unlock_Scenario_Input();
 	}
 
@@ -664,7 +664,7 @@ void __fastcall Reset_Command_Timers(void);
 
 
 void __fastcall Set_Frame_Rate_Limit(int value);
-void __fastcall FUN_0055AF50(int value);
+void __fastcall Set_Buffer_Zone_Width(int value);
 
 void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* callback)(void));
 bool Wait_For_Players_To_Load(void);
@@ -962,7 +962,7 @@ void Fill_In_Data(void)
 	}
 
 	Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
-	FUN_0055AF50(Rule->DetailBufferZoneWidth);
+	Set_Buffer_Zone_Width(Rule->DetailBufferZoneWidth);
 }
 
 // FUNCTION: GAMEMD 0x00685120
@@ -1000,7 +1000,7 @@ void Clear_Scenario(void)
 
 	Scen->UniqueID = 1000 * 1000;
 	Scen->RandomNumber.unknown_00 = true;
-	DAT_0083D834 = 0x4000;
+	VolumeBeforePause = 0x4000;
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	Sound_Clear_Static();
 
@@ -1687,7 +1687,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 		Session.MPGameMode->AllyTeams();
 		Session.MPGameMode->vt_entry_8C();
 	}
-	Scen->FUN_0068C050();
+	Scen->Assign_Secret_Production();
 	memset(Session.PlayerChatEnabled, true, sizeof(Session.PlayerChatEnabled));
 }
 
@@ -1698,7 +1698,7 @@ void Clear_Radar_Events(void);
 extern BeaconManagerClass BeaconManager;
 extern CCINIClass UIMDINI;
 
-int FUN_0068BFE0(void);
+int Player_Side(void);
 
 // FUNCTION: GAMEMD 0x00686B20
 bool Read_Scenario_INI(CCINIClass & ini, bool is_mapgen)
@@ -1895,7 +1895,7 @@ again:
 
 	ScenarioCRC = 0;
 
-	int side = FUN_0068BFE0();
+	int side = Player_Side();
 
 	if (Session.Type == GAME_NORMAL) {
 		HouseClass::Read_All(ini);
@@ -3408,7 +3408,7 @@ char const * ScenarioClass::First_Unused_Waypoint_Name(void) const
 }
 
 // FUNCTION: GAMEMD 0x0068BFE0
-int FUN_0068BFE0(void)
+int Player_Side(void)
 {
 	int result = 0;
 
@@ -3438,7 +3438,7 @@ int ScenarioClass::Get_House_Index(int index) const
 extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 
 // FUNCTION: GAMEMD 0x0068C050
-void ScenarioClass::FUN_0068C050(void)
+void ScenarioClass::Assign_Secret_Production(void)
 {
 	TechnoTypeClass const * type = NULL;
 	if (SecretLaboratoryVector.Count() > 0 && Rule->SecretSum > 0 && Rule->SecretSum >= SecretLaboratoryVector.Count()) {

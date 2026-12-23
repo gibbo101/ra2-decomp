@@ -449,7 +449,7 @@ void BaseClass::Mark_Node_Placed(BuildingClass const * obj)
 }
 
 // FUNCTION: GAMEMD 0x0042F340
-BaseNodeClass * BaseClass::FUN_0042F340(BuildingTypeClass const * type)
+BaseNodeClass * BaseClass::Find_Unplaced_Node(BuildingTypeClass const * type)
 {
 	int id = type->HeapID;
 	for (int i = 0; i < Nodes.Count(); i++) {

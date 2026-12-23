@@ -122,7 +122,7 @@ static TechnoClass * _Who_Can_Pop_Out_Of(Cell origin)
 			ptr = &ptr->Adjacent_Cell(FacingType(f));
 		}
 		BuildingClass * building = ptr->Cell_Building();
-		if (building && building->Strength > 0 && building->FUN_00459CA0()) {
+		if (building && building->Strength > 0 && building->Has_Free_Exit_Cell()) {
 			candidate = building;
 		}
 	}

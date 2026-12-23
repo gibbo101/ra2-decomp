@@ -952,7 +952,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 		Draw_Objects(true);
 		SpotLightClass::Draw_All();
 		LaserDrawClass::Draw_All();
-		EBolt::FUN_004C2830();
+		EBolt::Update_All_Bolts();
 		LineTrail::Process_All();
 		RadBeam::Update_All();
 		Draw_Radial_Indicators();
@@ -978,7 +978,7 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 				}
 			} else {
 				if (Building_Player_Detector_Covers_Target(techno) && techno->Is_Foot() && !techno->IsInLimbo) {
-					((FootClass *)techno)->FUN_004DC340();
+					((FootClass *)techno)->Draw_House_Action_Line();
 				}
 				if (planning) continue;
 			}
@@ -2792,7 +2792,7 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 }
 
 // FUNCTION: GAMEMD 0x006DA740
-void __fastcall FUN_006DA740(Tactical * tactical)
+void __fastcall Unselect_All_Objects(Tactical * tactical)
 {
 	while (CurrentObject.Count()) {
 		CurrentObject[0]->Unselect();
@@ -2801,7 +2801,7 @@ void __fastcall FUN_006DA740(Tactical * tactical)
 }
 
 // FUNCTION: GAMEMD 0x006DA770
-bool __fastcall FUN_006DA770(Tactical *)
+bool __fastcall Unselect_Foreign_Object(Tactical *)
 {
 	if (CurrentObject.Count() == 1) {
 		ObjectClass * object = CurrentObject[0];

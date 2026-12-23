@@ -232,13 +232,13 @@ void RadioClass::SendToEachLink(RadioMessageType command)
 }
 
 // FUNCTION: GAMEMD 0x0065AD30
-TechnoClass * RadioClass::FUN_0065AD30(int index)
+TechnoClass * RadioClass::Radio_Link(int index)
 {
 	return RadioLinks[index];
 }
 
 // FUNCTION: GAMEMD 0x0065AD40
-TechnoClass * RadioClass::FUN_0065AD40(int index) const
+TechnoClass * RadioClass::Radio_Link_Const(int index) const
 {
 	return RadioLinks[index];
 }

@@ -40,7 +40,7 @@ namespace UI {
 }
 
 extern CCToolTip * ToolTips;
-extern bool DAT_00A8EDDC;
+extern bool SpeedControlEnabled;
 extern int FUN_00407000(void);
 extern BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
@@ -193,7 +193,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 	switch (message) {
 		case 0x497:
 			handle = GetDlgItem(window, 0x529);
-			if (Session.Type == GAME_NORMAL && !DAT_00A8EDDC) {
+			if (Session.Type == GAME_NORMAL && !SpeedControlEnabled) {
 				ShowWindow(handle, SW_HIDE);
 				Tmp = GetDlgItem(window, 0x714);
 				ShowWindow(Tmp, SW_HIDE);

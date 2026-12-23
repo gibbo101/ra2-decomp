@@ -1355,7 +1355,7 @@ bool Get_Savefile_Info(char const * name, SaveVersionInfo * info)
 }
 
 // FUNCTION: GAMEMD 0x0067FDC0
-void FUN_0067FDC0(void)
+void MPlayer_Save_Message(void)
 {
 }
 

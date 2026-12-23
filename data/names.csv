@@ -390,7 +390,7 @@ address,name,symbol,evidence
 0x00ABDFB8,RMGGaussian,?RMGGaussian@@3VNormalDistribution@@A,"Matched initializer 0x0058B780 establishes HasSpare, Spare and Random_Fraction callback at 0x00ABDFB8+0/8/12/16"
 0x00AA0738,IsometricTileTypeClass::WaterSet,?WaterSet@IsometricTileTypeClass@@2W4IsometricTileType@@A,Existing matched Seed_Land 0x0059A6C0 uses WaterSet at offsets 0x21 and0x7b independently of new Seed_Lake
 0x00B04A60,TrackedRadBeamList,?TrackedRadBeamList@@3V?$DynamicVectorClass@PAVRadBeam@@@@A,Inferred. RadBeam::Allocate at 0x00659110 registers new beams here. RadBeam::Update_All walks this vector and removes expired beams. Initializer at 0x00659090.
-0x00ABC7F8,LaserDrawClass::FUN_005509F0::_beam_offsets,src/laser.cpp::_?_beam_offsets@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
+0x00ABC7F8,LaserDrawClass::Draw_House_Color::_beam_offsets,src/laser.cpp::_?_beam_offsets@?1??Draw_House_Color@LaserDrawClass@@QAEXXZ@4PAVPoint2D@@A,Retail initializes all 16 Point2D entries at 0x00550A15-0x00550B19; the facing-indexed reads at 0x00550D42-0x00550D64 select pairs of points.
 0x00B0EAA8,TechnoClass::Fire_At::_spray_coords,src/techno.cpp::_?_spray_coords@?CG@??Fire_At@TechnoClass@@UAEPAVBulletClass@@PAVAbstractClass@@H@Z@4PAVCoord@@A,Retail initializes all eight Coord triples at 0x006FDFBE-0x006FE087; 0x006FE110-0x006FE11A indexes the table with a 12-byte stride.
 0x00A8EF78,HouseClass::Where_To_Place_Building::scan_offsets,src/house.cpp::_?scan_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506742-0x005067FC; the initial placement reads X at 0x00506914. Values and use match scan_offsets in TibSun house.cpp.
 0x00A8EFA8,HouseClass::Where_To_Place_Building::step_offsets,src/house.cpp::_?step_offsets@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4PAV3@A,Retail initializes eight Cells at 0x00506841-0x005068E6; 0x00506A4A and 0x00506A52 add X and Y to the running position. Values and use match step_offsets in TibSun house.cpp.
@@ -1769,7 +1769,6 @@ address,name,symbol,evidence
 0x008B3FC0,GameDialogTeamEntries,?GameDialogTeamEntries@@3PAUGDLetterEntry@@A,The initializer at 0x004E5AC0 stores LETTER_A through LETTER_D in 12-byte records. The team combo operands at 0x004E5C1B and 0x004E5C3D delimit the first four entries.
 0x008B4038,GameDialogColors,?GameDialogColors@@3PAUGDColorEntry@@A,Init_Color_Entries stores the Gold abbreviation at 0x004E43E8 and Gray at 0x004E44AF. Combo_Color checks the owner field at offset 8 in each of the nine 12-byte records.
 0x008B3F14,Game_Time,?Game_Time@@3VGameTimeClass@@A,Matched initializer _$E2 in src/gametime.cpp initializes it; 3 references in 3 matched functions agree
-0x00A8F244,InfantryShadowShape,?DAT_00A8F244@@3PBVShapeSet@@B,InfantryClass::Draw_It tests this pointer at 0x005194F0 and stores the INFSHDW.SHP load result at 0x00519507. It reads the same pointer for Draw_Shape at 0x00519569.
 0x00A8ECD8,DropPodVoxel,?DropPodVoxel@@3UVoxelDataStruct@@A,Matched initializer _$E353 in src/globals.cpp initializes it; 3 references in 2 matched functions agree
 0x00B05478,ScenUnusedTimer,?ScenUnusedTimer@@3V?$CDTimerClass@VSystemTimerClass@@@@A,Matched initializer _$E279 in src/scenario.cpp initializes it; 3 references in 1 matched function agree
 0x00B77F54,g_WDTUnusedPointer1,?g_WDTUnusedPointer1@@3V?$WDTPointer@D@@A,TibSun worlddom.cpp g_WDTUnusedPointer1. Initializer 0x007B0090 and exit callback 0x007B00B0 and accessors 0x007B0310 and 0x007B0320 use the same owning pointer.
@@ -3989,7 +3988,6 @@ address,name,symbol,evidence
 0x0089C880,LEPTONS_PER_PIXEL,src/building.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/building.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C830,RAD_60,src/building.cpp::_RAD_60,Matched initializer _$E14 in src/building.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C7F8,RAD_90,src/building.cpp::_RAD_90,Matched initializer _$E17 in src/building.cpp initializes it; 2 references in 2 matched functions agree
-0x00818CA0,DAT_00818CA0,src/building.cpp::_DAT_00818CA0,Its 16 initial bytes in src/building.cpp equal the exe's here; 2 references in 1 matched function agree
 0x00818CC8,DrawRadialIndicator::intensities,src/building.cpp::_?intensities@?BD@??DrawRadialIndicator@@YIXVCoord@@VRGBClass@@M_N222@Z@4PANA,Its 32 initial bytes in src/building.cpp equal the exe's here; 2 references in 1 matched function agree
 0x0089D360,LEPTONS_PER_PIXEL,src/builtype.cpp::_LEPTONS_PER_PIXEL,Matched initializer _$E5 in src/builtype.cpp initializes it; 2 references in 2 matched functions agree
 0x0089C8C0,RAD_60,src/builtype.cpp::_RAD_60,Matched initializer _$E14 in src/builtype.cpp initializes it; 2 references in 2 matched functions agree
@@ -6162,7 +6160,7 @@ address,name,symbol,evidence
 0x00A8F004,HouseClass::Where_To_Place_Building::initialization_flags,src/house.cpp::<guard>@?DJ@??Where_To_Place_Building@HouseClass@@QAE?AVCell@@PAVBuildingTypeClass@@P6IHABV2@ABV3@HH@ZH@Z@4EA,0x005060B0 reads this byte at 0x0050670F and writes it at 0x00506727 to guard the scan and step offset arrays. All 4 operands agree.
 0x00A9F9A9,ion::initializer_005395C0::initialization_flags,src/ion.cpp::<guard>@0x005395C0,The initializer at 0x005395C0 tests this guard byte at 0x005395C2 and sets it at 0x005395E3.
 0x00A9FAD8,ionblast::initializer_0053CAB0::initialization_flags,src/ionblast.cpp::<guard>@0x0053CAB0,The initializer at 0x0053CAB0 tests this guard byte at 0x0053CAB2 and sets it at 0x0053CAD3.
-0x00ABC7C8,LaserDrawClass::FUN_005509F0::initialization_flags,src/laser.cpp::<guard>@?1??FUN_005509F0@LaserDrawClass@@QAEXXZ@4EA,0x005509F0 reads this byte at 0x005509F7 and writes it at 0x00550B0A to guard the local offsets array.
+0x00ABC7C8,LaserDrawClass::Draw_House_Color::initialization_flags,src/laser.cpp::<guard>@?1??Draw_House_Color@LaserDrawClass@@QAEXXZ@4EA,0x005509F0 reads this byte at 0x005509F7 and writes it at 0x00550B0A to guard the local offsets array.
 0x00ABDFB0,mapgen::initializer_0058BC70::initialization_flags,src/mapgen.cpp::<guard>@0x0058BC70,The initializer at 0x0058BC70 tests this guard byte at 0x0058BC72 and sets it at 0x0058BC93.
 0x00AC1470,objtype::initializer_005F7030::initialization_flags,src/objtype.cpp::<guard>@0x005F7030,The initializer at 0x005F7030 tests this guard byte at 0x005F7032 and sets it at 0x005F7053.
 0x00AC4B61,planmgr::initializer_00633620::initialization_flags,src/planmgr.cpp::<guard>@0x00633620,The initializer at 0x00633620 tests this guard byte at 0x00633622 and sets it at 0x00633643.
@@ -7250,7 +7248,6 @@ address,name,symbol,evidence
 0x008A0E04,RadialTexture,?DAT_008A0E04@@3PAVTexture3D@@A,Setup at 0x004C16A0 builds the 256 by 256 radial intensity texture and uploads its pixels via 0x004C18E7. Texture3DCache::Flush reads it at 0x004A370B.
 0x008A0E08,Direct3DZBuffer,?DAT_008A0E08@@3PAVTexture3D@@A,Setup at 0x004C16A0 stores a type 1 Texture3D at 0x004C1950. Its constructor requests a 16-bit Z buffer. Texture3DCache::Flush attaches its surface via 0x004A36D8.
 0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
-0x008A0E10,TextureCache,?DAT_008A0E10@@3PAVTexture3DCache@@A,Setup stores the new Texture3DCache at 0x004C1983. Blit_Display adds two triangles via 0x004F4710 and 0x004F4720 then flushes via 0x004F4739.
 0x00A9F9B8,TimeWarpAudio,?TimeWarpAudio@@3UAudioController@@A,The time warp starts this controller with LetsDoTheTimeWarpOutAgain at 0x0053B460 and reuses it for the return sound at 0x0053B560.
 0x00A9FA98,TimeWarpTicksLeft,?TimeWarpTicksLeft@@3HA,0x0053B560 decrements this phase countdown and reloads it with 45 or the saved duration.
 0x00A9FAA0,TimeWarpTwist,?TimeWarpTwist@@3MA,The time warp at 0x0053BBA0 accumulates the twist speed into this angle factor and scales it by distance.
@@ -8401,3 +8398,105 @@ address,name,symbol,evidence
 0x005800D0,Repair_Low_Bridge2_EW,?Repair_Low_Bridge2_EW@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Repair_Low_Bridge_EW for the second low bridge set.
 0x00580600,Repair_Low_Bridge2_NS,?Repair_Low_Bridge2_NS@MapClass@@QAEXABVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Repair_Low_Bridge_NS for the second low bridge set.
 0x00588AC0,Clear_Smudges,?Clear_Smudges@@YIXPAVMapClass@@@Z,Inferred name. Removes every smudge from the map. TAction_CLEAR_SMUDGES calls it.
+0x00448070,Become_Primary,?Become_Primary@BuildingClass@@QAE_N_N@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes this the primary factory of its kind when the house has none, or takes the role over from the present one when asked to."
+0x004545D0,Enable_Powered_Anims,?Enable_Powered_Anims@BuildingClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Runs the powered animations again and brings back those that need power to show.
+0x00454730,Enable_Special_Powered_Anims,?Enable_Special_Powered_Anims@BuildingClass@@QAEXXZ,Inferred name. Ends the low power animation and starts the PoweredSpecial ones. Update_Power_State calls it when power is back.
+0x004547C0,Disable_Powered_Anims,?Disable_Powered_Anims@BuildingClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Pauses the powered animations and ends those that need power to show.
+0x00454930,Disable_Special_Powered_Anims,?Disable_Special_Powered_Anims@BuildingClass@@QAEXXZ,Inferred name. Starts the low power animation and ends the PoweredSpecial ones. It reverses Enable_Special_Powered_Anims.
+0x004549B0,Update_Power_State,?Update_Power_State@BuildingClass@@QAEXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Brings the cloak generator, gap generator, powered units and animations in line with whether the building has power."
+0x00457DE0,Eject_Occupants,?Eject_Occupants@BuildingClass@@QAEX_N0@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts the garrison out on the first free cell next to the building. With no free cell they die, unless forced out."
+0x00458200,Update_Garrison_Owner,?Update_Garrison_Owner@BuildingClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives an abandoned civilian building back to the civilians and a garrisoned one to its first occupant's house.
+0x00458330,Refresh_State_Animations,?Refresh_State_Animations@BuildingClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Restarts the running idle and active animations to suit the building's present state.
+0x004587D0,Exit_New_Object,?Exit_New_Object@BuildingClass@@QAE_NPBVObjectTypeClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Creates one object of the type for this house and sends it out of the building.
+0x00458A00,Is_Impassable_Cell,?Is_Impassable_Cell@BuildingClass@@QAE_NPBVCellClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whether the cell is in one of this building's impassable rows.
+0x00459840,Get_Secret_Production,?Get_Secret_Production@BuildingClass@@QBEPBVTechnoTypeClass@@XZ,"Inferred name. Returns the type a secret lab unlocks: its fixed SecretInfantry, SecretUnit or SecretBuilding, else SecretProduction. HouseClass::Can_Build checks it."
+0x00459CA0,Has_Free_Exit_Cell,?Has_Free_Exit_Cell@BuildingClass@@QBE_NXZ,"Inferred name. True when a cell of the type's exit list is on the map, unoccupied and passable on foot."
+0x00818CA0,LaserFenceFacingBits,src/building.cpp::_LaserFenceFacingBits,Inferred name. The LaserFenceFrame bit for each of the four facings. TibSun's building.cpp has the table as the local _facing_bits.
+0x00818CB8,ExplosionFacings,?ExplosionFacings@@3PAW4FacingType@@A,Inferred name. The four facings in which an exploding building looks for explosive overlays. TibSun's building.cpp has the table as the local _facings.
+0x005224E0,Is_Deployer,?Is_Deployer@InfantryClass@@QBE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the type's Deployer.
+0x00522540,Is_Deploy_Fire,?Is_Deploy_Fire@InfantryClass@@QBE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the type's DeployFire.
+0x00522910,Enter_Occupiable,?Enter_Occupiable@InfantryClass@@QAEXPAVBuildingClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. An occupier garrisons the building. An assaulter kills its occupants and steps aside.
+0x00522D00,Start_Harvesting,?Start_Harvesting@InfantryClass@@QAEXXZ,Inferred name. Queues the harvest mission unless it is already running. The slave manager calls it when a slave reaches ore.
+0x00522D20,Stop_Harvesting,?Stop_Harvesting@InfantryClass@@QAEXXZ,Inferred name. Queues the guard mission. The slave manager calls it when the slave's cell has no ore left.
+0x00522D30,Is_Fully_Loaded,?Is_Fully_Loaded@InfantryClass@@QAE_NXZ,Inferred name. True when Tiberium_Load is 1.
+0x00522D50,Unload_Tiberium,?Unload_Tiberium@InfantryClass@@QAEXPAVTechnoClass@@@Z,"Inferred name. Empties the storage into the house of the given object, with the ore purifier bonus."
+0x00522FC0,Is_Harvesting,?Is_Harvesting@InfantryClass@@QAE_NXZ,Inferred name. True when the mission is harvest.
+0x00A8F244,InfantryShadowShape,?InfantryShadowShape@@3PBVShapeSet@@B,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The INFSHDW.SHP shape, loaded on first use. data/names.csv already gives this name."
+0x00746D00,Has_Deploy_Fire,?Has_Deploy_Fire@UnitClass@@QBE_NXZ,Inferred name. Returns the type's DeployFire.
+0x00746D10,Can_Simple_Deploy,?Can_Simple_Deploy@UnitClass@@QBE_NXZ,Inferred name. True for a simple deployer that is on the ground or whose type can deploy to land.
+0x00746D80,Is_Deployed,?Is_Deployed@UnitClass@@QBE_NXZ,Inferred name. Returns Deployed.
+0x00746D90,Is_Deployed_Or_Deploying,?Is_Deployed_Or_Deploying@UnitClass@@QBE_NXZ,Inferred name. True when Deployed or Deploying is set.
+0x00746DB0,Is_Deploy_In_Progress,?Is_Deploy_In_Progress@UnitClass@@QBE_NXZ,Inferred name. True while the unit is deploying or undeploying.
+0x0041D7E0,CanStartMission,?CanStartMission@AirstrikeClass@@QAE_NPAVObjectClass@@@Z,"Inferred name. True when the recharge time has passed since the last mission, or when the target is not the present one. The bullet code checks it before StartMission."
+0x0041D860,LaunchPlanes,?LaunchPlanes@AirstrikeClass@@QAEXPAVObjectClass@@@Z,"Inferred name. Creates the strike's planes, sets the target and marks a building target. StartMission calls it when no mission is running."
+0x0041DC60,CountReleasedPlane,?CountReleasedPlane@AirstrikeClass@@QAEXXZ,Inferred name. Counts one more plane in PlanesReleased and notes when all of them are.
+0x0041DC80,RemovePlane,?RemovePlane@AirstrikeClass@@QAEXPAVFootClass@@@Z,Inferred name. Takes a plane out of the strike's list and calls EndMission when none are left.
+0x0041DD10,EndMission,?EndMission@AirstrikeClass@@QAEXXZ,"Inferred name. Records the frame the strike ended, from which the recharge runs, and clears IsOnMission."
+0x0071AB60,Detach_Techno,?Detach_Techno@TemporalClass@@QAEXPAVAbstractClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Lets go of the target when the owner is removed, and forgets the target when that is removed."
+0x0071ACB0,Release_Target,?Release_Target@TemporalClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Frees the target without touching the rest of the chain.
+0x0071ADB0,Clear_Links,?Clear_Links@TemporalClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Forgets the target and both neighbours in the chain. Here it also puts the owner in its idle mode.
+0x00659540,Set_Frame_Step,?Set_Frame_Step@RadBeam@@QAEXH@Z,Inferred name. Sets FrameStep.
+0x00659550,Set_Continuous,?Set_Continuous@RadBeam@@QAEX_N@Z,Inferred name. Sets the flag that makes Draw_Pulse follow the target and run back and forth instead of ending after its period.
+0x00471F90,Detach_Target,?Detach_Target@CaptureManagerClass@@QAE_NPAVAbstractClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Drops the control node of an object that is being removed.
+0x004722E0,CanControlOnlyOne,?CanControlOnlyOne@CaptureManagerClass@@QBE_NXZ,Inferred name. True when MaxControlNodes is 1.
+0x00472330,MakeOriginalOwnerCivilian,?MakeOriginalOwnerCivilian@CaptureManagerClass@@QAE_NPAVTechnoClass@@@Z,Inferred name. Records the civilian house as the original owner of a controlled object. HouseClass::Blowup_All uses it for a defeated house's units.
+0x0081B528,AICaptureReasonNames,?AICaptureReasonNames@@3PAPBDA,Inferred name. The reason texts of the AICapture debug message in DecideUnitFate.
+0x0081B538,AICaptureDecisionNames,?AICaptureDecisionNames@@3PAPBDA,Inferred name. The decision texts of the AICapture debug messages in DecideUnitFate.
+0x00760190,Set_Magnetic_Pixel,?Set_Magnetic_Pixel@WaveClass@@ABEXHHHPAG@Z,Inferred name. Tints one pixel of a magnetic wave. Set_Sonic_Pixel does the same for a sonic one.
+0x007602E0,Draw_Magnetic_Wave,?Draw_Magnetic_Wave@WaveClass@@QAEXABVPoint2D@@ABV?$TRect@H@@@Z,"Inferred name. Draws a wave of type 3, whose shape Draw_Magnetic sets up. Draw_Sonic does the same for a sonic one."
+0x007610A0,Magnetic_AI,?Magnetic_AI@WaveClass@@AAEXXZ,"Inferred name. The per frame logic of a wave of type 3, as AI has it inline. Sonic_AI does the same for a sonic one."
+0x004C1E70,Draw_Bolt_Line,?Draw_Bolt_Line@@YGXVCoord@@0HHH@Z,"Inferred name. Draws one depth shaded line of a bolt. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin EBolt::Draw_Line, a name other code here already uses."
+0x004C2830,Update_All_Bolts,?Update_All_Bolts@EBolt@@SIXXZ,"Inferred name. Moves each bolt to its owner's firing point, draws it and deletes the spent ones. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin EBolt::Update_All, a name other classes here already use."
+0x004C29E0,Delete_All_Bolts,?Delete_All_Bolts@@YIXXZ,"Inferred name. Deletes every bolt and empties the list. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin EBolt::Delete_All, a name other classes here already use."
+0x005F77F0,Free_One_Time,?Free_One_Time@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Frees the shapes that One_Time allocated.
+0x005F96B0,Theater_Name_Fixup,?Theater_Name_Fixup@@YIXPADW4TheaterType@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts the theater's letter in an art name.
+0x005F9710,Generic_Theater_Name,?Generic_Theater_Name@@YIXPAD@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts the generic theater letter G in an art name.
+0x0045F160,Get_Rubble_Shape,?Get_Rubble_Shape@BuildingTypeClass@@QAE_NPAPBVShapeSet@@PAH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the shape and frame that show the building as rubble.
+0x0045F1D0,Get_Rubble_Shadow,?Get_Rubble_Shadow@BuildingTypeClass@@QAE_NPAPBVShapeSet@@PAH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the shape and frame of the rubble's shadow.
+0x00487DF0,Is_Tiberium_Land,?Is_Tiberium_Land@CellClass@@QBE_NXZ,Inferred name. True when the land type is tiberium.
+0x00487E00,Is_Covered_By_Building,?Is_Covered_By_Building@CellClass@@QBE_NXZ,Inferred name. Whether a building's height covers the cell. A building standing in the cell does not count itself. The techno code uses it for the behind marker.
+0x007E4EB8,ShroudTransparent,?ShroudTransparent@@3HB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The pixel value that Draw_Shroud_Or_Fog_Shape skips.
+0x00424C90,Set_Attached_Bullet,?Set_Attached_Bullet@AnimClass@@QAEXPAVBulletClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets AttachedBullet.
+0x00424CA0,Set_Owner_House,?Set_Owner_House@AnimClass@@QAEXPAVHouseClass@@@Z,"Inferred name. Sets Owner. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Set_Owner, a name other classes here already use."
+0x008A0E10,TextureCache,?TextureCache@@3PAVTexture3DCache@@A,Inferred name. The Texture3DCache that batches the 3D triangles. data/names.csv already gives this name.
+0x006DA740,Unselect_All_Objects,?Unselect_All_Objects@@YIXPAVTactical@@@Z,"Inferred name. Unselects every selected object and resets the select-next mode. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Tactical::Unselect_All, a name conquer.cpp already uses here."
+0x006DA770,Unselect_Foreign_Object,?Unselect_Foreign_Object@@YI_NPAVTactical@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Unselects a lone selected object that the player does not control.
+0x0055AF50,Set_Buffer_Zone_Width,?Set_Buffer_Zone_Width@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets Detail::BufferZoneWidth.
+0x0055B8F0,Submitted_Objects_AI,?Submitted_Objects_AI@@YIXXZ,"Inferred name. Runs AI for every animation, light, bullet, techno, particle system, terrain, voxel animation and wave that is submitted to a layer."
+0x00658330,Update_Diplomacy_Row,?Update_Diplomacy_Row@RadarClass@@QAEXPAUHWND__@@HPAVHouseClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills one row of the diplomacy dialog for a house.
+0x006586D0,Diplomacy_Dialog,?Diplomacy_Dialog@RadarClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Opens the diplomacy dialog and runs it until it closes.
+0x0065AD30,Radio_Link,?Radio_Link@RadioClass@@QAEPAVTechnoClass@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the radio link at an index.
+0x0065AD40,Radio_Link_Const,?Radio_Link_Const@RadioClass@@QBEPAVTechnoClass@@H@Z,"Inferred name. The const form of Radio_Link. RobinDigitalPro/ra2-1001-decomp overloads one name for the two, but some non-const code here calls this one."
+0x0068BFE0,Player_Side,?Player_Side@@YIHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The campaign's CD number in a campaign, else the side of the first player's country."
+0x0068C050,Assign_Secret_Production,?Assign_Secret_Production@ScenarioClass@@QAEXXZ,"Inferred name. Gives each secret lab a different random type from the secret infantry, unit and building lists."
+0x0083D834,VolumeBeforePause,?VolumeBeforePause@@3HA,Inferred name. The audio group volume that Pause_Scenario saves and Resume_Scenario restores.
+0x00B054CC,InputLockedBeforeHold,?InputLockedBeforeHold@@3_NA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whether the input was already locked when Hold_Scenario ran, so that Release_Scenario leaves it locked."
+0x006521C0,Add_Outgoing_Event,?Add_Outgoing_Event@@YI_NVEventClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stamps the event with the present frame and adds it to OutList.
+0x00652230,Schedule_Event_Next_Frame,?Schedule_Event_Next_Frame@@YIXPAVEventClass@@@Z,Inferred name. Stamps the event with the next frame it can run on and puts it at the head of DoList.
+0x008373A0,LastEventDelay,?LastEventDelay@@3IA,Inferred name. The milliseconds between the arrival of the last executed event and its execution. Multiplayer_Debug_Print shows it.
+0x00AC5210,RouterResponseTimes,?RouterResponseTimes@@3PAKA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The packet router response time per connection, shown as Rout resp in the connection statistics."
+0x00AC5230,MegamissionLists,?MegamissionLists@@3PAY0IA@VxTargetClass@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The unit lists that Compress_Megamission_List caches.
+0x00AFA26C,SyncRandomNumber,?SyncRandomNumber@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The random number Fill_Sync_State draws when the sync debugging is off.
+0x00AFA338,MegamissionCounts,?MegamissionCounts@@3PAHA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The number of units in each cached megamission list.
+0x00AFA418,ReconnectElapsed,?ReconnectElapsed@@3JA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The reconnect dialog's timer value, from which the players' progress bars are worked out."
+0x00AFA42C,MegamissionFrames,?MegamissionFrames@@3PAHA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The frame each megamission list was cached, 0 for a free slot."
+0x00AFA468,MegaMissionTargets,?MegaMissionTargets@@3PAY0IA@VxTargetClass@@A,"YRpp's name. The received unit lists, eight slots per player, that a repeated megamission takes its units from."
+0x0055CC10,Leave_Main_Loop,?Leave_Main_Loop@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Clears InMainLoop. Enter_Main_Loop sets it.
+0x0082A030,ScrollSpeed,?ScrollSpeed@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The distance the map scrolls per frame while an arrow key is held.
+0x0082A034,ScrollBoost,?ScrollBoost@@3MA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The factor on ScrollSpeed while a selection key is held.
+0x00A8EDDC,SpeedControlEnabled,?SpeedControlEnabled@@3_NA,Inferred name. Set by -SPEEDCONTROL. It shows the game speed control in a campaign and lets its value count.
+0x00ABCE04,LastNetFrameTimer,?LastNetFrameTimer@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The value NetFrameTimer was last set to, shown as LNFT in the debug display."
+0x00ABCE14,ScrollKeys,?ScrollKeys@@3IA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The bits of the arrow keys now held.
+0x00ABCE18,ChatTarget,?ChatTarget@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whom a typed message goes to: 1 the players with chat on, 2 allies, 3 everybody."
+0x0041FEE0,Can_Reach_Enemy,?Can_Reach_Enemy@AITriggerTypeClass@@ABE_NPAVTeamTypeClass@@PAVHouseClass@@1@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whether the team can travel from the house's base to the enemy's base.
+0x00818114,NONE_STRING,?NONE_STRING@@3PBDB,Name from TibSun aitrig.cpp. The text <none> of the AI trigger INI lines.
+0x00818118,ALL_STRING,?ALL_STRING@@3PBDB,Name from TibSun aitrig.cpp. The text <all> of the AI trigger INI lines.
+0x00B0C038,CellAndNeighbors,?CellAndNeighbors@@3PAVCell@@A,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The offsets of a cell and its eight neighbours, used for the three by three area of a super weapon."
+0x006301F0,Set_System_Lifetime,?Set_System_Lifetime@ParticleSystemClass@@QAEXH@Z,Inferred name. Sets Lifetime. The refinery smoke code calls it.
+0x005509F0,Draw_House_Color,?Draw_House_Color@LaserDrawClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Draws a laser whose IsHouseColor is set. Draw_It hands such a beam to it.
+0x004DC340,Draw_House_Action_Line,?Draw_House_Action_Line@FootClass@@QAEXXZ,"Inferred name. Draws a pulsing dashed line in the owner's colour from an enemy unit to its target or destination. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Draw_Action_Line, which is the virtual here."
+0x00822540,HouseActionLineDash,?HouseActionLineDash@@3PA_NA,Inferred name. The dash pattern of Draw_House_Action_Line. ActionLineDash is the one for the player's own lines.
+0x00645BB0,Quarry_To_Threat,?Quarry_To_Threat@@YI?AW4ThreatType@@W4QuarryType@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Converts a team script's quarry to the threat to scan for.
+0x0062AC30,Get_Exit_Coord,?Get_Exit_Coord@ParasiteClass@@QAE?AVCoord@@XZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Where the owner comes out of its victim: the victim's place, or a free spot in the cell it faces."
+0x0042F340,Find_Unplaced_Node,?Find_Unplaced_Node@BaseClass@@QAEPAVBaseNodeClass@@PBVBuildingTypeClass@@@Z,Inferred name. Finds the first base node of the building type that is not placed yet.
+0x0067FDC0,MPlayer_Save_Message,?MPlayer_Save_Message@@YIXXZ,"Name from TibSun saveload.cpp. Empty there too, and in the same place at the end of the file."
