@@ -127,7 +127,7 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id);
 
 void __fastcall Enable_Player_Combos(HWND window, bool flag);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 bool __fastcall Is_Slot_Tag(Wstring const & name);
 char SerialNumber[SERIAL_MAX];
 extern wchar_t const * OpenText;
@@ -474,7 +474,7 @@ void __fastcall Net2EncodeGameopt(char *out)
 		int start = entry->Get_Start();
 		int team = entry->Get_Team();
 		wchar_t const *player_name = Session.Players[i]->Name;
-		sprintf(useroptions + strlen(useroptions), "%s,%d,%d,%d,%d,%x,%x,%x,", FUN_007350C0(player_name), country, color,
+		sprintf(useroptions + strlen(useroptions), "%s,%d,%d,%d,%d,%x,%x,%x,", Wide_To_Narrow(player_name), country, color,
 		        start, team, 0, 0, 0);
 	}
 	useroptions[strlen(useroptions) - 1] = ':';
@@ -506,7 +506,7 @@ void __fastcall Net2SetAccept(char * who, int status)
 
 	int offset = -1;
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (strcmpi(FUN_007350C0(Session.Players[i]->Name), who) == 0) {
+		if (strcmpi(Wide_To_Narrow(Session.Players[i]->Name), who) == 0) {
 			offset = i;
 			break;
 		}
@@ -531,7 +531,7 @@ int __fastcall Net2GetAccept(char * who)
 
 	int offset = -1;
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (strcmpi(FUN_007350C0(Session.Players[i]->Name), who) == 0) {
+		if (strcmpi(Wide_To_Narrow(Session.Players[i]->Name), who) == 0) {
 			offset = i;
 		}
 	}
@@ -547,7 +547,7 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 {
 	int offset = -1;
 	for (int i = 0; i < 8; i++) {
-		char * name = FUN_007350C0(Session.Slots[i]->Name);
+		char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 		if (strcmpi(name, who) == 0) {
 			offset = i;
 			break;
@@ -947,7 +947,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			for (i = 0; i < Session.Games.Count(); i++) {
-				if (ok && !stricmp(FUN_007350C0(Session.Games[i]->Name), Session.Handle)) {
+				if (ok && !stricmp(Wide_To_Narrow(Session.Games[i]->Name), Session.Handle)) {
 					ODMessageBox(StringTable::LoadString("TXT_GAMENAME_MUSTBE_UNIQUE", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x68d), 0, Net2Callback);
 					ok = false;
 					break;
@@ -1342,7 +1342,7 @@ void __fastcall Send_Chat_Message(HWND window, int printcolor, int color);
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool flag);
 WideWstring __fastcall Limit_Name_Text(HWND edit);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 
 // FUNCTION: GAMEMD 0x005DDBD0
 BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -1418,8 +1418,8 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 				edit = GetDlgItem(window, 0x541);
 				SendMessage(edit, 0x4b2, 0, (LPARAM)name);
 			}
-			if (strcmp(FUN_007350C0(name), Session.Handle) != 0) {
-				strcpy(Session.Handle, FUN_007350C0(name));
+			if (strcmp(Wide_To_Narrow(name), Session.Handle) != 0) {
+				strcpy(Session.Handle, Wide_To_Narrow(name));
 				Send_Join_Queries(0, 0, 1, 0);
 				_Net2DisplayUsers(false);
 			}
@@ -2046,13 +2046,13 @@ int __fastcall Request_To_Join(int index, char flag)
 		return(false);
 	}
 
-	if (strcmp(Session.Handle, FUN_007350C0(OpenText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(ClosedText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(EasyAIText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(MediumAIText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(HardAIText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(WaitingText)) == 0 ||
-		strcmp(Session.Handle, FUN_007350C0(ObserverText)) == 0 ||
+	if (strcmp(Session.Handle, Wide_To_Narrow(OpenText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(ClosedText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(EasyAIText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(MediumAIText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(HardAIText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(WaitingText)) == 0 ||
+		strcmp(Session.Handle, Wide_To_Narrow(ObserverText)) == 0 ||
 		Is_Slot_Tag(Session.Handle)) {
 		PMessagePrintf(ColorSystem, StringTable::LoadString("ERROR:NameIsReservedWord", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xe9e));
 		VocClass::PlayGlobal(Rule->SystemError, 1.0f, 0x2000);
@@ -2162,7 +2162,7 @@ void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 		memset (&packet, 0, sizeof(GlobalPacketType));
 
 		packet.Command = NET_QUERY_PLAYER;
-		strcpy (packet.Name, FUN_007350C0(Session.Games[CurGame]->Name));
+		strcpy (packet.Name, Wide_To_Narrow(Session.Games[CurGame]->Name));
 
 		Ipx.Send_Global_Message (&packet,
 			sizeof(GlobalPacketType), 0, NULL);
@@ -2208,12 +2208,12 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 
 	if (packet->Command == NET_QUERY_GAME && Session.NetStealth == 0) {
 		if (wcslen(Session.GameName) > 0 &&
-			(!Session.NetOpen || !stricmp(Session.Handle, FUN_007350C0(Session.GameName)))) {
-			if (stricmp(Session.Handle, FUN_007350C0(Session.GameName)) == 0 || ScenarioActive) {
+			(!Session.NetOpen || !stricmp(Session.Handle, Wide_To_Narrow(Session.GameName)))) {
+			if (stricmp(Session.Handle, Wide_To_Narrow(Session.GameName)) == 0 || ScenarioActive) {
 				memset(&mypacket, 0, sizeof(GlobalPacketType));
 
 				mypacket.Command = NET_ANSWER_GAME;
-				strcpy(mypacket.Name, FUN_007350C0(Session.GameName));
+				strcpy(mypacket.Name, Wide_To_Narrow(Session.GameName));
 				mypacket.GameInfo.IsOpen = Session.NetOpen;
 
 				Ipx.Send_Global_Message(&mypacket, sizeof(GlobalPacketType), 1, address, 0, 0);
@@ -2223,7 +2223,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		}
 		return true;
 	} else if (packet->Command == NET_QUERY_PLAYER &&
-		!stricmp(packet->Name, FUN_007350C0(Session.GameName)) &&
+		!stricmp(packet->Name, Wide_To_Narrow(Session.GameName)) &&
 		wcslen(Session.GameName) > 0 && Session.NetStealth == 0 && JoinState >= JOIN_CONFIRMED) {
 		memset(&mypacket, 0, sizeof(GlobalPacketType));
 
@@ -2245,7 +2245,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 
 		Ipx.Send_Global_Message(&mypacket, sizeof(GlobalPacketType), 1, address, 0, 0);
 
-		if (!stricmp(packet->Name, FUN_007350C0(Session.Players[0]->Name))) {
+		if (!stricmp(packet->Name, Wide_To_Narrow(Session.Players[0]->Name))) {
 			PumpGameopts(true, true);
 			if (Session.MPGameMode) {
 				Session.MPGameMode->vt_entry_60();
@@ -2316,7 +2316,7 @@ static void Get_Join_Responses(void)
 		if (Session.GPacket.Command == NET_ANSWER_GAME) {
 			found = 0;
 			for (i = 1; i < Session.Games.Count(); i++) {
-				if (!stricmp(FUN_007350C0(Session.Games[i]->Name), Session.GPacket.Name)) {
+				if (!stricmp(Wide_To_Narrow(Session.Games[i]->Name), Session.GPacket.Name)) {
 					found = 1;
 
 					Session.Games[i]->Game.LastTime = TickCount;
@@ -2564,7 +2564,7 @@ static void Get_Join_Responses(void)
 
 		if (Session.GPacket.Command == NET_PUB_GAMEOPT) {
 			for (i = 0; i < Session.Players.Count(); i++) {
-				if (!stricmp(FUN_007350C0(Session.Players[i]->Name), Session.GPacket.Name)) {
+				if (!stricmp(Wide_To_Narrow(Session.Players[i]->Name), Session.GPacket.Name)) {
 					if (i != -1 && !Net2GameStarted) {
 						DecodePubGameopt(Session.GPacket.Options.Buf, Session.GPacket.Name);
 					}
@@ -2577,7 +2577,7 @@ static void Get_Join_Responses(void)
 		if (Session.GPacket.Command == NET_PRIV_GAMEOPT) {
 			char * opts = strdup(Session.GPacket.Message.Buf);
 			for (i = 0; i < 8; i++) {
-				char * name = FUN_007350C0(Session.Slots[i]->Name);
+				char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 				if (!stricmp(name, Session.GPacket.Name)) {
 					if (i != -1 && !Net2GameStarted) {
 						char * tok;
@@ -2644,7 +2644,7 @@ static void Get_Join_Responses(void)
 
 		if (Session.GPacket.Command == NET_SIGN_OFF) {
 			for (i = 1; i < Session.Games.Count(); i++) {
-				if (!stricmp(FUN_007350C0(Session.Games[i]->Name), Session.GPacket.Name) &&
+				if (!stricmp(Wide_To_Narrow(Session.Games[i]->Name), Session.GPacket.Name) &&
 					Session.Games[i]->Address == Session.GAddress) {
 					if (i == CurGame) {
 						Clear_Slot_Lists();
@@ -2802,7 +2802,7 @@ static void Get_Join_Responses(void)
 				found = 0;
 				resend = 0;
 				for (i = 1; i < Session.Players.Count(); i++) {
-					if (!stricmp(FUN_007350C0(Session.Players[i]->Name), Session.GPacket.Name)) {
+					if (!stricmp(Wide_To_Narrow(Session.Players[i]->Name), Session.GPacket.Name)) {
 						if (Session.Players[i]->Address != Session.GAddress) {
 							found = 1;
 						} else {
@@ -2811,7 +2811,7 @@ static void Get_Join_Responses(void)
 						break;
 					}
 				}
-				if (!stricmp(FUN_007350C0(Session.Players[0]->Name), Session.GPacket.Name)) {
+				if (!stricmp(Wide_To_Narrow(Session.Players[0]->Name), Session.GPacket.Name)) {
 					found = 1;
 				}
 
@@ -3147,7 +3147,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			int w = Team_Combo_Data(window, sd, -1);
 			char buffer[64];
 			sprintf(buffer, "R%d,%d,%d,%d", x, y, z, w);
-			SendPrivateGameopts(FUN_007350C0(Session.GameName), buffer);
+			SendPrivateGameopts(Wide_To_Narrow(Session.GameName), buffer);
 			return(0);
 		}
 		}

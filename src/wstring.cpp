@@ -1350,14 +1350,14 @@ WideWstring __fastcall Int_To_WideString_Width(int value, int width)
 	return(WideWstring(buf));
 }
 
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int length);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int length);
 
 // FUNCTION: GAMEMD 0x007B7ED0
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text)
 {
 	int len = text.length();
 	wchar_t * wide = new wchar_t[len + 1];
-	FUN_00735060(wide, text.get(), len);
+	Char_To_Wide(wide, text.get(), len);
 	WideWstring tmp(wide);
 	delete[](wide);
 	return(tmp);

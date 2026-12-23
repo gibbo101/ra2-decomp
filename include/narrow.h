@@ -2,10 +2,10 @@
 // Copyright 2026 ra2-decomp contributors
 #pragma once
 
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 
 // The narrow copy of `text`, valid until eight later conversions have reused its buffer.
 inline char * Narrow_Text(wchar_t const * text)
 {
-	return FUN_007350C0(text);
+	return Wide_To_Narrow(text);
 }

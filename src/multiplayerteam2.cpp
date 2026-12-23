@@ -235,8 +235,8 @@ int FirewallHelperClass::Detect(bool * detected)
 	do {
 		char * mangler_name_ptr = &_manglername[namenum][0];
 		if (ManglerServerCount > namenum) {
-			mangler_name_ptr = DAT_00B73E44[namenum];
-			mangler_port = DAT_00B76338[namenum];
+			mangler_name_ptr = ManglerServerNames[namenum];
+			mangler_port = ManglerServerPorts[namenum];
 			DebugString("Using mangler from servserv\n");
 		}
 		namenum++;
@@ -621,8 +621,8 @@ unsigned short FirewallHelperClass::Get_Next_Mangled_Source_Port(unsigned short 
 	unsigned char maddress[4];
 
 	if (ManglerServerCount > 0) {
-		strcpy(mangler_name, DAT_00B73E44[CurrentManglerServer]);
-		mangler_port = DAT_00B76338[CurrentManglerServer];
+		strcpy(mangler_name, ManglerServerNames[CurrentManglerServer]);
+		mangler_port = ManglerServerPorts[CurrentManglerServer];
 		DebugString("Using mangler from servserv\n");
 	}
 

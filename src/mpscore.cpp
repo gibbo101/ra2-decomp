@@ -60,9 +60,9 @@ void Free_Multiplayer_Score_Screen_Art(void);
 void __fastcall Draw_Multiplayer_Score_Screen(Surface * surface, Rect const * rect);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
-int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
-MPlayerScoreType * DAT_00ABF958[8];
+MPlayerScoreType * SortedScores[8];
 int DAT_00ABF9F4;
 int DAT_00ABF9F8 = 0;
 
@@ -78,7 +78,7 @@ MPScoreScreen::MPScoreScreen(void)
 {
 	DAT_00ABF9F8 = DAT_00ABF9F4 = 0;
 	for (int i = 0; i < 8; i++) {
-		DAT_00ABF958[i] = NULL;
+		SortedScores[i] = NULL;
 	}
 }
 
@@ -89,7 +89,7 @@ void MPScoreScreen::Present(void)
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	Dialog_Box(0x108, FUN_005C9B10, false);
+	Dialog_Box(0x108, MPScore_Dialog_Proc, false);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	Free_Multiplayer_Score_Screen_Art();
@@ -111,7 +111,7 @@ void __fastcall Format_Time(wchar_t * buffer, int seconds)
 }
 
 // FUNCTION: GAMEMD 0x005C9850
-void __fastcall FUN_005C9850(HWND dialog, int id, int value)
+void __fastcall Set_Dialog_Number(HWND dialog, int id, int value)
 {
 	wchar_t text[32];
 	swprintf(text, L"%d", value);
@@ -180,14 +180,14 @@ void MP_Tally_Scores(void)
 int __cdecl Sort_Scores(void const * a, void const * b);
 
 // FUNCTION: GAMEMD 0x005C9AA0
-void FUN_005C9AA0(void)
+void MP_Score_Sort(void)
 {
 	int count = Session.NumScores;
 	for (int i = 0; i < count; i++) {
-		DAT_00ABF958[i] = &Session.Score[i];
+		SortedScores[i] = &Session.Score[i];
 	}
 	if (count > 1) {
-		qsort(DAT_00ABF958, count, 4, Sort_Scores);
+		qsort(SortedScores, count, 4, Sort_Scores);
 	}
 }
 
@@ -214,7 +214,7 @@ extern Surface * AlternateSurface;
 void __fastcall Set_Control_Image(HWND item, Surface * surface);
 void __fastcall Inset_Rect(Rect * rect, int dx, int dy);
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
-Surface * __fastcall FUN_005CA110(int index);
+Surface * __fastcall Get_MP_Score_Bar(int index);
 
 static int MPScoreControls[MAX_MULTI_NAMES][5] = {
 	{ 0x411, 0x419, 0x6a3, 0x6a5, 0x6a6 },
@@ -226,11 +226,11 @@ static int MPScoreControls[MAX_MULTI_NAMES][5] = {
 	{ 0x417, 0x41f, 0x6b5, 0x6b6, 0x6b7 },
 	{ 0x418, 0x420, 0x6b8, 0x6b9, 0x6ba },
 };
-static int DAT_0082FDFC[2] = { 0x790, 0x791 };
-static int DAT_0082FE04[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
+static int MPScoreHeaderIDs[2] = { 0x790, 0x791 };
+static int MPScorePlayerFlagIDs[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
 
 // FUNCTION: GAMEMD 0x005C9B10
-int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	wchar_t text[32];
 	RECT first;
@@ -267,49 +267,49 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 			SendMessage(item, 0x4b2, 0, (LPARAM)text);
 			MP_Tally_Scores();
 			for (i = 0; i < Session.NumScores; i++) {
-				DAT_00ABF958[i] = &Session.Score[i];
+				SortedScores[i] = &Session.Score[i];
 			}
 			if (Session.NumScores > 1) {
-				qsort(DAT_00ABF958, Session.NumScores, 4, Sort_Scores);
+				qsort(SortedScores, Session.NumScores, 4, Sort_Scores);
 			}
 			for (i = 0; i < 2; i++) {
-				int header = DAT_0082FDFC[i];
+				int header = MPScoreHeaderIDs[i];
 				item = GetDlgItem(window, header);
-				Surface * surface = FUN_005CA110(i);
+				Surface * surface = Get_MP_Score_Bar(i);
 				if (item && surface) {
 					Set_Control_Image(item, surface);
 				}
 			}
 			for (i = 0; i < Session.NumScores; i++) {
-				ColorScheme * scheme = ColorSchemes[DAT_00ABF958[i]->Scheme];
+				ColorScheme * scheme = ColorSchemes[SortedScores[i]->Scheme];
 				RGBClass rgb = scheme->HSV;
 				COLORREF color = RGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
-				int flag = DAT_0082FE04[i];
+				int flag = MPScorePlayerFlagIDs[i];
 				item = GetDlgItem(window, flag);
-				Surface * surface = FUN_005CA110(i + 2);
+				Surface * surface = Get_MP_Score_Bar(i + 2);
 				if (item && surface) {
 					Set_Control_Image(item, surface);
 				}
 				int id = MPScoreControls[i][0];
-				wchar_t * name = DAT_00ABF958[i]->Name;
+				wchar_t * name = SortedScores[i]->Name;
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x4b2, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = MPScoreControls[i][1];
-				FUN_005C9850(window, id, DAT_00ABF958[i]->Kills[0]);
+				Set_Dialog_Number(window, id, SortedScores[i]->Kills[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = MPScoreControls[i][2];
-				FUN_005C9850(window, id, DAT_00ABF958[i]->Lost[0]);
+				Set_Dialog_Number(window, id, SortedScores[i]->Lost[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = MPScoreControls[i][3];
-				FUN_005C9850(window, id, DAT_00ABF958[i]->Built[0]);
+				Set_Dialog_Number(window, id, SortedScores[i]->Built[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 				id = MPScoreControls[i][4];
-				FUN_005C9850(window, id, DAT_00ABF958[i]->Score[0]);
+				Set_Dialog_Number(window, id, SortedScores[i]->Score[0]);
 				item = GetDlgItem(window, id);
 				SendMessage(item, 0x498, 0, color);
 			}
@@ -336,132 +336,132 @@ int CALLBACK FUN_005C9B10(HWND window, UINT message, WPARAM wparam, LPARAM lpara
 }
 
 #include "srfcache.h"
-extern char * DAT_00844B24;
-extern char * DAT_00844B28;
-extern char * DAT_00844B2C;
-extern char * DAT_00844B30;
-extern char * DAT_00844B34;
-extern char * DAT_00844B38;
-extern char * DAT_00844B3C;
-extern char * DAT_00844B40;
-extern char * DAT_00844B44;
-extern char * DAT_00844B48;
-extern char * DAT_00844B4C;
-extern char * DAT_00844B50;
-extern char * DAT_00844B54;
-extern char * DAT_00844B58;
-extern char * DAT_00844B5C;
-extern char * DAT_00844B60;
-extern char * DAT_00844B64;
-extern char * DAT_00844B68;
-extern char * DAT_00844B6C;
-extern char * DAT_00844B70;
-extern char * DAT_00844B74;
-extern char * DAT_00844B78;
-extern char * DAT_00844B7C;
-extern char * DAT_00844B80;
-extern char * DAT_00844B84;
-extern char * DAT_00844B88;
-extern char * DAT_00844B8C;
-extern char * DAT_00844B90;
-extern char * DAT_00844B94;
-extern char * DAT_00844B98;
+extern char * AlliedScoreBar01PCX;
+extern char * AlliedScoreBar02PCX;
+extern char * AlliedScoreBar03PCX;
+extern char * AlliedScoreBar04PCX;
+extern char * AlliedScoreBar05PCX;
+extern char * AlliedScoreBar06PCX;
+extern char * AlliedScoreBar07PCX;
+extern char * AlliedScoreBar08PCX;
+extern char * AlliedScoreBar09PCX;
+extern char * AlliedScoreBar10PCX;
+extern char * SovietScoreBar01PCX;
+extern char * SovietScoreBar02PCX;
+extern char * SovietScoreBar03PCX;
+extern char * SovietScoreBar04PCX;
+extern char * SovietScoreBar05PCX;
+extern char * SovietScoreBar06PCX;
+extern char * SovietScoreBar07PCX;
+extern char * SovietScoreBar08PCX;
+extern char * SovietScoreBar09PCX;
+extern char * SovietScoreBar10PCX;
+extern char * YuriScoreBar01PCX;
+extern char * YuriScoreBar02PCX;
+extern char * YuriScoreBar03PCX;
+extern char * YuriScoreBar04PCX;
+extern char * YuriScoreBar05PCX;
+extern char * YuriScoreBar06PCX;
+extern char * YuriScoreBar07PCX;
+extern char * YuriScoreBar08PCX;
+extern char * YuriScoreBar09PCX;
+extern char * YuriScoreBar10PCX;
 
 // FUNCTION: GAMEMD 0x005CA110
-Surface * __fastcall FUN_005CA110(int index)
+Surface * __fastcall Get_MP_Score_Bar(int index)
 {
 	if (Scen->PlayerSideIndex == 0) {
 		if (index == 0) {
-			return SurfaceCache.GetSurface(DAT_00844B24, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar01PCX, NULL);
 		}
 		if (index == 1) {
-			return SurfaceCache.GetSurface(DAT_00844B28, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar02PCX, NULL);
 		}
 		if (index == 2) {
-			return SurfaceCache.GetSurface(DAT_00844B2C, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar03PCX, NULL);
 		}
 		if (index == 3) {
-			return SurfaceCache.GetSurface(DAT_00844B30, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar04PCX, NULL);
 		}
 		if (index == 4) {
-			return SurfaceCache.GetSurface(DAT_00844B34, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar05PCX, NULL);
 		}
 		if (index == 5) {
-			return SurfaceCache.GetSurface(DAT_00844B38, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar06PCX, NULL);
 		}
 		if (index == 6) {
-			return SurfaceCache.GetSurface(DAT_00844B3C, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar07PCX, NULL);
 		}
 		if (index == 7) {
-			return SurfaceCache.GetSurface(DAT_00844B40, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar08PCX, NULL);
 		}
 		if (index == 8) {
-			return SurfaceCache.GetSurface(DAT_00844B44, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar09PCX, NULL);
 		}
 		if (index == 9) {
-			return SurfaceCache.GetSurface(DAT_00844B48, NULL);
+			return SurfaceCache.GetSurface(AlliedScoreBar10PCX, NULL);
 		}
 	} else if (Scen->PlayerSideIndex == 1) {
 		if (index == 0) {
-			return SurfaceCache.GetSurface(DAT_00844B4C, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar01PCX, NULL);
 		}
 		if (index == 1) {
-			return SurfaceCache.GetSurface(DAT_00844B50, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar02PCX, NULL);
 		}
 		if (index == 2) {
-			return SurfaceCache.GetSurface(DAT_00844B54, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar03PCX, NULL);
 		}
 		if (index == 3) {
-			return SurfaceCache.GetSurface(DAT_00844B58, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar04PCX, NULL);
 		}
 		if (index == 4) {
-			return SurfaceCache.GetSurface(DAT_00844B5C, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar05PCX, NULL);
 		}
 		if (index == 5) {
-			return SurfaceCache.GetSurface(DAT_00844B60, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar06PCX, NULL);
 		}
 		if (index == 6) {
-			return SurfaceCache.GetSurface(DAT_00844B64, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar07PCX, NULL);
 		}
 		if (index == 7) {
-			return SurfaceCache.GetSurface(DAT_00844B68, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar08PCX, NULL);
 		}
 		if (index == 8) {
-			return SurfaceCache.GetSurface(DAT_00844B6C, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar09PCX, NULL);
 		}
 		if (index == 9) {
-			return SurfaceCache.GetSurface(DAT_00844B70, NULL);
+			return SurfaceCache.GetSurface(SovietScoreBar10PCX, NULL);
 		}
 	} else if (Scen->PlayerSideIndex == 2) {
 		if (index == 0) {
-			return SurfaceCache.GetSurface(DAT_00844B74, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar01PCX, NULL);
 		}
 		if (index == 1) {
-			return SurfaceCache.GetSurface(DAT_00844B78, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar02PCX, NULL);
 		}
 		if (index == 2) {
-			return SurfaceCache.GetSurface(DAT_00844B7C, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar03PCX, NULL);
 		}
 		if (index == 3) {
-			return SurfaceCache.GetSurface(DAT_00844B80, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar04PCX, NULL);
 		}
 		if (index == 4) {
-			return SurfaceCache.GetSurface(DAT_00844B84, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar05PCX, NULL);
 		}
 		if (index == 5) {
-			return SurfaceCache.GetSurface(DAT_00844B88, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar06PCX, NULL);
 		}
 		if (index == 6) {
-			return SurfaceCache.GetSurface(DAT_00844B8C, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar07PCX, NULL);
 		}
 		if (index == 7) {
-			return SurfaceCache.GetSurface(DAT_00844B90, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar08PCX, NULL);
 		}
 		if (index == 8) {
-			return SurfaceCache.GetSurface(DAT_00844B94, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar09PCX, NULL);
 		}
 		if (index == 9) {
-			return SurfaceCache.GetSurface(DAT_00844B98, NULL);
+			return SurfaceCache.GetSurface(YuriScoreBar10PCX, NULL);
 		}
 	}
 	return NULL;

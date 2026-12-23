@@ -39,7 +39,7 @@ class StringTable
 };
 
 int StringTable::MaxLabelLen = 0;
-int DAT_00B1CF60 = 0;
+int StrOption = 0;
 char * StringTable::FileName = NULL;
 int StringTable::LabelCount = 0;
 int StringTable::ValueCount = 0;
@@ -47,11 +47,11 @@ CSFLabel * StringTable::Labels = NULL;
 wchar_t ** StringTable::Values = NULL;
 char ** StringTable::ExtraValues = NULL;
 int StringTable::IsLoaded = 0;
-int DAT_00B1CF84 = 0;
+int JabberOption = 0;
 CSFString * StringTable::LastLoadedString = NULL;
-void * DAT_00B1CF8C = NULL;
+void * StringChunkList = NULL;
 
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 
 // SYNTHETIC: GAMEMD 0x00734430 SYMBOL
@@ -83,7 +83,7 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text);
 // SYNTHETIC: GAMEMD 0x00734620 SYMBOL
 // _$E41
 
-CSFLanguage DAT_00845678[] = {
+CSFLanguage Languages[] = {
 	{CSF_US, "US", "us", "e"},
 	{CSF_UK, "UK", "uk", "e"},
 	{CSF_GERMAN, "German", "ge", "g"},
@@ -100,7 +100,7 @@ CSFLanguage DAT_00845678[] = {
 // FUNCTION: GAMEMD 0x00734640
 CSFLanguage const * __fastcall StringTable::GetLanguage(CSFLanguages language)
 {
-	for (CSFLanguage const * entry = DAT_00845678; entry->Index != CSF_UNKNOWN; entry++) {
+	for (CSFLanguage const * entry = Languages; entry->Index != CSF_UNKNOWN; entry++) {
 		if (entry->Index == language) {
 			return entry;
 		}
@@ -301,11 +301,11 @@ int __fastcall StringTable::ReadFile(char const *name)
 void StringTable::Unload(void)
 {
 	void ** node;
-	while ((node = (void **)DAT_00B1CF8C) != NULL) {
-		DAT_00B1CF8C = *node;
+	while ((node = (void **)StringChunkList) != NULL) {
+		StringChunkList = *node;
 		delete node;
 	}
-	DAT_00B1CF8C = NULL;
+	StringChunkList = NULL;
 
 	if (Values) {
 		for (int i = 0; i < ValueCount; i++) {
@@ -377,7 +377,7 @@ wchar_t const * StringTable::LoadString(char const * label, char ** extra, char 
 // FUNCTION: GAMEMD 0x00734F20
 int Is_Language_English(void)
 {
-	char const * letter = DAT_00845678[StringTable::Language].Letter;
+	char const * letter = Languages[StringTable::Language].Letter;
 	if (!letter) {
 		return 1;
 	}
@@ -385,39 +385,39 @@ int Is_Language_English(void)
 }
 
 // FUNCTION: GAMEMD 0x00734F50
-void __fastcall FUN_00734F50(int value)
+void __fastcall Set_Jabber_Option(int value)
 {
-	if (DAT_00B1CF84 != value) {
+	if (JabberOption != value) {
 		StringTable::Unload();
-		DAT_00B1CF84 = value;
+		JabberOption = value;
 		StringTable::LoadFile(StringTable::FileName);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00734F80
-void __fastcall FUN_00734F80(int value)
+void __fastcall Set_Str_Option(int value)
 {
-	if (DAT_00B1CF60 != value) {
+	if (StrOption != value) {
 		StringTable::Unload();
-		DAT_00B1CF60 = value;
+		StrOption = value;
 		StringTable::LoadFile(StringTable::FileName);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00734FB0
-int FUN_00734FB0(void)
+int Get_Jabber_Option(void)
 {
-	return DAT_00B1CF84;
+	return JabberOption;
 }
 
 // FUNCTION: GAMEMD 0x00734FC0
-int FUN_00734FC0(void)
+int Get_Str_Option(void)
 {
-	return DAT_00B1CF60;
+	return StrOption;
 }
 
 // FUNCTION: GAMEMD 0x00734FD0
-int FUN_00734FD0(void)
+int Is_String_Table_Loaded(void)
 {
 	return StringTable::IsLoaded;
 }
@@ -433,7 +433,7 @@ int __fastcall Wide_Message_Box(HWND window, wchar_t const * text, wchar_t const
 }
 
 // FUNCTION: GAMEMD 0x00735060
-void __fastcall FUN_00735060(wchar_t * dest, char const * src, int max)
+void __fastcall Char_To_Wide(wchar_t * dest, char const * src, int max)
 {
 	while (*src && max) {
 		*dest++ = (unsigned char)*src++;
@@ -458,19 +458,19 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int max)
 
 char WideToNarrowTextBuffers[8][0x400];
 wchar_t NarrowToWideTextBuffers[8][0x400];
-int DAT_00B1CF90 = 0;
-int DAT_00B1CF94 = 0;
+int NarrowIndex = 0;
+int WideIndex = 0;
 
 // FUNCTION: GAMEMD 0x007350C0
-char * __fastcall FUN_007350C0(wchar_t const * text)
+char * __fastcall Wide_To_Narrow(wchar_t const * text)
 {
 	if (!text) {
 		return NULL;
 	}
-	char * buffer = WideToNarrowTextBuffers[DAT_00B1CF90];
+	char * buffer = WideToNarrowTextBuffers[NarrowIndex];
 	WideToCharString(buffer, text, 0x400);
 	buffer[0x3FF] = 0;
-	DAT_00B1CF90 = (DAT_00B1CF90 + 1) & 7;
+	NarrowIndex = (NarrowIndex + 1) & 7;
 	return buffer;
 }
 
@@ -480,10 +480,10 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 	if (!text) {
 		return NULL;
 	}
-	wchar_t * buffer = NarrowToWideTextBuffers[DAT_00B1CF94];
-	FUN_00735060(buffer, text, 0x400);
+	wchar_t * buffer = NarrowToWideTextBuffers[WideIndex];
+	Char_To_Wide(buffer, text, 0x400);
 	buffer[0x3FF] = 0;
-	DAT_00B1CF94 = (DAT_00B1CF94 + 1) & 7;
+	WideIndex = (WideIndex + 1) & 7;
 	return buffer;
 }
 

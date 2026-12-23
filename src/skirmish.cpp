@@ -64,8 +64,8 @@ void __fastcall Select_Side_Combo(HWND dialog, int id, int value);
 void __fastcall Select_Color_Combo(HWND dialog, int id, int value);
 void __fastcall Select_Start_Combo(HWND dialog, int id, int value);
 void __fastcall Select_Team_Combo(HWND dialog, int id, int value);
-void __fastcall FUN_006ADF00(HWND dialog, int first, int count);
-void __fastcall FUN_006AE080(HWND dialog, int first);
+void __fastcall Skirmish_Show_Players(HWND dialog, int first, int count);
+void __fastcall Skirmish_Hide_Players(HWND dialog, int first);
 
 // SYNTHETIC: GAMEMD 0x006ACB40 SYMBOL
 // _$E58
@@ -126,7 +126,7 @@ bool __fastcall Skirmish_Has_Computer_After(int first)
 }
 
 // FUNCTION: GAMEMD 0x006ACD60
-void __fastcall FUN_006ACD60(HWND dialog)
+void __fastcall Skirmish_Enable_Team_Combos(HWND dialog)
 {
 	if (dialog == NULL) {
 		dialog = WS_Find_Dialog(0x102);
@@ -164,7 +164,7 @@ void __fastcall FUN_006ACD60(HWND dialog)
 }
 
 // FUNCTION: GAMEMD 0x006ACE80
-void __fastcall FUN_006ACE80(HWND dialog, int first)
+void __fastcall Skirmish_Reset_Team_Combos(HWND dialog, int first)
 {
 	if (dialog != NULL && Session.MPGameMode != NULL) {
 		int begin = 1;
@@ -192,8 +192,8 @@ void __fastcall FUN_006ACE80(HWND dialog, int first)
 
 
 MultiplayerGameMode * First_Game_Mode(void);
-void __fastcall FUN_006ADC20(HWND dialog, int id);
-void __fastcall FUN_006ADDF0(HWND dialog, int from, int to);
+void __fastcall Skirmish_Update_Player(HWND dialog, int id);
+void __fastcall Skirmish_Update_Player_Count(HWND dialog, int from, int to);
 int __fastcall Side_Combo_Player(int id);
 void __fastcall Show_Player_Flag(HWND dialog, int side);
 void __fastcall Color_Combo_Changed(HWND dialog, int id);
@@ -228,8 +228,8 @@ void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int c
 
 	switch (id) {
 		case 0x50b: case 0x50e: case 0x516: case 0x51a: case 0x51b: case 0x51c: case 0x51d:
-			FUN_006ADC20(window, id);
-			FUN_006ACD60(NULL);
+			Skirmish_Update_Player(window, id);
+			Skirmish_Enable_Team_Combos(NULL);
 			break;
 
 		case 0x617:
@@ -441,12 +441,12 @@ allied:
 				Set_Start_Entry_Count(Skirmish_Spot_Limit(RandomMapWaypointCount(Session.Options.ScenarioIndex)));
 				Fill_Start_Combos(window);
 				Fill_Team_Combos(window);
-				FUN_006ADDF0(window, old_scen, Session.Options.ScenarioIndex);
+				Skirmish_Update_Player_Count(window, old_scen, Session.Options.ScenarioIndex);
 				ShowWindow(window, SW_SHOW);
 				if (Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
 					Set_Game_Mode_Item_Text(window, MultiplayerGameMode::Get(Session.Options.MPModeIndex));
 					Set_Skirmish_Dialog_Text(window);
-					FUN_006ACD60(NULL);
+					Skirmish_Enable_Team_Combos(NULL);
 					if (Session.Scenarios[Session.Options.ScenarioIndex]->Is_Random_Map()) {
 						if (MultiplayerMapPreview != NULL) {
 							delete MultiplayerMapPreview;
@@ -491,7 +491,7 @@ allied:
 }
 
 // FUNCTION: GAMEMD 0x006ADC20
-void __fastcall FUN_006ADC20(HWND dialog, int id)
+void __fastcall Skirmish_Update_Player(HWND dialog, int id)
 {
 	int slot = AI_Combo_Index(id) + 1;
 	int color = Player_Color_Combo_ID(slot);
@@ -499,7 +499,7 @@ void __fastcall FUN_006ADC20(HWND dialog, int id)
 	int start = Player_Start_Combo_ID(slot);
 	int team = Player_Team_Combo_ID(slot);
 
-	FUN_006ACE80(dialog, slot);
+	Skirmish_Reset_Team_Combos(dialog, slot);
 
 	int sel = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
 	int data = SendDlgItemMessage(dialog, id, CB_GETITEMDATA, sel, 0);
@@ -521,7 +521,7 @@ void __fastcall FUN_006ADC20(HWND dialog, int id)
 }
 
 // FUNCTION: GAMEMD 0x006ADDF0
-void __fastcall FUN_006ADDF0(HWND dialog, int from, int to)
+void __fastcall Skirmish_Update_Player_Count(HWND dialog, int from, int to)
 {
 	int fromCount;
 	if (from == -1) {
@@ -536,22 +536,22 @@ void __fastcall FUN_006ADDF0(HWND dialog, int from, int to)
 		bool fromRandom = Session.Scenarios[from]->Is_Random_Map();
 		bool toRandom = Session.Scenarios[to]->Is_Random_Map();
 		if (fromRandom && toRandom) {
-			FUN_006AE080(dialog, 1);
-			FUN_006ADF00(dialog, 1, toCount - 1);
+			Skirmish_Hide_Players(dialog, 1);
+			Skirmish_Show_Players(dialog, 1, toCount - 1);
 		}
 	}
 
 	if (delta > 0) {
-		FUN_006ADF00(dialog, fromCount, delta);
+		Skirmish_Show_Players(dialog, fromCount, delta);
 	} else if (delta < 0) {
-		FUN_006AE080(dialog, toCount);
+		Skirmish_Hide_Players(dialog, toCount);
 	}
 
-	FUN_006ACE80(dialog, 0);
+	Skirmish_Reset_Team_Combos(dialog, 0);
 }
 
 // FUNCTION: GAMEMD 0x006ADF00
-void __fastcall FUN_006ADF00(HWND dialog, int first, int count)
+void __fastcall Skirmish_Show_Players(HWND dialog, int first, int count)
 {
 	int end = first + count;
 	for (int i = first; i < end; i++) {
@@ -573,12 +573,12 @@ void __fastcall FUN_006ADF00(HWND dialog, int first, int count)
 		ShowWindow(hStart, SW_SHOW);
 		ShowWindow(hTeam, SW_SHOW);
 		ShowWindow(hFlag, SW_SHOW);
-		FUN_006ADC20(dialog, id);
+		Skirmish_Update_Player(dialog, id);
 	}
 }
 
 // FUNCTION: GAMEMD 0x006AE080
-void __fastcall FUN_006AE080(HWND dialog, int first)
+void __fastcall Skirmish_Hide_Players(HWND dialog, int first)
 {
 	int i;
 	for (i = first; i < 8; i++) {
@@ -590,7 +590,7 @@ void __fastcall FUN_006AE080(HWND dialog, int first)
 				break;
 			}
 		}
-		FUN_006ADC20(dialog, id);
+		Skirmish_Update_Player(dialog, id);
 	}
 	for (i = first; i < 8; i++) {
 		int id = AI_Combo_ID(i - 1);
@@ -782,7 +782,7 @@ void FUN_0058BB30(void);
 // FUNCTION: GAMEMD 0x006AE6E0
 int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lparam)
 {
-	Session.Options.FUN_0069B540();
+	Session.Options.Reset_AI();
 
 	HWND handle = GetDlgItem(window, 0x6a0);
 	if (handle) {
@@ -899,12 +899,12 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	Set_Start_Entry_Count(Skirmish_Spot_Limit(RandomMapWaypointCount(Session.Options.ScenarioIndex)));
 	Fill_Start_Combos(window);
 	Fill_Team_Combos(window);
-	FUN_006ACE80(window, 0);
-	FUN_006ADDF0(window, -1, Session.Options.ScenarioIndex);
+	Skirmish_Reset_Team_Combos(window, 0);
+	Skirmish_Update_Player_Count(window, -1, Session.Options.ScenarioIndex);
 
 	Session.MPGameMode = mode;
 	mode->vt_entry_20();
-	FUN_006ACD60(window);
+	Skirmish_Enable_Team_Combos(window);
 	Set_Game_Mode_Item_Text(window, mode);
 	Set_Skirmish_Dialog_Text(window);
 	Clear_Vector(&Session.Players);

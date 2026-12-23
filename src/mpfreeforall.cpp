@@ -95,11 +95,11 @@ bool FreeForAll::vt_entry_18(void)
 void FreeForAll::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 {
 	Clear_ComboBox(hwnd);
-	MultiplayerTeam * team = FUN_005D6620(index);
+	MultiplayerTeam * team = GetTeam(index);
 	if (team) {
 		team->AddToList(hwnd);
 	}
-	team = FUN_005D6620(-1);
+	team = GetTeam(-1);
 	if (team) {
 		team->AddToList(hwnd);
 	}

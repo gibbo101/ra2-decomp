@@ -519,7 +519,7 @@ struct GameOptionsType {
 	bool		MCVRedeploy;
 	wchar_t		ScenarioDescription [45];
 
-	void FUN_0069B540(void);
+	void Reset_AI(void);
 	bool Save(IStream * stream) const;
 	bool Load(IStream * stream);
 
@@ -587,7 +587,7 @@ class SessionClass
 		int Random_Color(void);
 		int Chosen_House(void) const;
 		int Chosen_Color(void) const;
-		int FUN_0069B740(void) const;
+		int Chosen_Start(void) const;
 		void Set_Side(int side, bool random);
 		void Set_Color(int color, bool random);
 		void Assign_Random_Choices(void);
@@ -597,7 +597,7 @@ class SessionClass
 		int Player_To_Slot(int index);
 		int Name_To_Slot(char const * name);
 		int Slot_To_Player(int slot);
-		void FUN_0069BD60(void);
+		void Allocate_Player_Ports(void);
 		bool Is_In_Game(void) const;
 
 		bool Log_To_File(FILE *out);

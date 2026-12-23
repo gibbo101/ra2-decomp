@@ -5186,7 +5186,7 @@ int __fastcall GetDialogID(HWND dialog)
 }
 }
 
-void __fastcall FUN_0052B9B0(HWND dialog);
+void __fastcall Show_Title_Movie(HWND dialog);
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
 	void __fastcall EndDialog(HWND window);
@@ -5204,7 +5204,7 @@ int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus)
 		SetForegroundWindow(dialog);
 		Keyboard->Clear();
 		if (focus) {
-			FUN_0052B9B0(dialog);
+			Show_Title_Movie(dialog);
 		}
 		while (result == 0) {
 			Windows_Message_Handler();
@@ -8358,8 +8358,8 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 void ODDrawEdgeGlows(Surface & surface, Rect const & rect, BOOL raised, int count, int left_alpha, int top_alpha, int right_alpha, int bottom_alpha);
 void ODDrawArrowBitmap(Surface * surface, Rect const & rect, BOOL upward, BOOL pressed, bool dark);
 
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
-char * __fastcall FUN_007350C0(wchar_t const * text);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 static inline WNDPROC Find_Original_Proc(HWND &window)
 {
 	WNDPROC proc = NULL;
@@ -8587,7 +8587,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	case 0x4B8:
 	case 0x4B9:
 	case 0x4BA:
-		FUN_00735060(converted, (char const *)lparam, 0x1400);
+		Char_To_Wide(converted, (char const *)lparam, 0x1400);
 		lparam = (LPARAM)converted;
 		// Fall through to the wide-character search.
 
@@ -8630,13 +8630,13 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			if (!wide) {
 				result = CallWindowProc(proc, window, CB_ADDSTRING, 0, lparam);
 			} else {
-				result = CallWindowProc(proc, window, CB_ADDSTRING, 0, (LPARAM)FUN_007350C0((wchar_t const *)lparam));
+				result = CallWindowProc(proc, window, CB_ADDSTRING, 0, (LPARAM)Wide_To_Narrow((wchar_t const *)lparam));
 			}
 		} else {
 			if (!wide) {
 				result = CallWindowProc(proc, window, CB_INSERTSTRING, wparam, lparam);
 			} else {
-				result = CallWindowProc(proc, window, CB_INSERTSTRING, wparam, (LPARAM)FUN_007350C0((wchar_t const *)lparam));
+				result = CallWindowProc(proc, window, CB_INSERTSTRING, wparam, (LPARAM)Wide_To_Narrow((wchar_t const *)lparam));
 			}
 		}
 		pass_on = false;
@@ -8656,7 +8656,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			if (wide) {
 				wcscpy(node->text, (wchar_t const *)lparam);
 			} else {
-				FUN_00735060(node->text, (char const *)lparam, -1);
+				Char_To_Wide(node->text, (char const *)lparam, -1);
 			}
 			result = CallWindowProc(proc, window, CB_SETITEMDATA, index, (LPARAM)node);
 			if (result != CB_ERR && result != CB_ERRSPACE) {
@@ -9001,7 +9001,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		case WM_USER + 196:
 		case WM_USER + 197:
 		case WM_USER + 198:
-			FUN_00735060(converted, (char const *)lparam, 0x1400);
+			Char_To_Wide(converted, (char const *)lparam, 0x1400);
 			lparam = (LPARAM)converted;
 		case WM_USER + 201:
 		case WM_USER + 202:
@@ -9099,13 +9099,13 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				if (!wide_messages) {
 					result = CallWindowProc(previous, window, LB_ADDSTRING, 0, lparam);
 				} else {
-					result = CallWindowProc(previous, window, LB_ADDSTRING, 0, (LPARAM)FUN_007350C0((wchar_t *)lparam));
+					result = CallWindowProc(previous, window, LB_ADDSTRING, 0, (LPARAM)Wide_To_Narrow((wchar_t *)lparam));
 				}
 			} else {
 				if (!wide_messages) {
 					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, lparam);
 				} else {
-					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, (LPARAM)FUN_007350C0((wchar_t *)lparam));
+					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, (LPARAM)Wide_To_Narrow((wchar_t *)lparam));
 				}
 			}
 			if (result == -1 || result == -2) break;
@@ -9124,7 +9124,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 					if (wide_messages) {
 						wcscpy(node->text, (wchar_t *)lparam);
 					} else {
-						FUN_00735060(node->text, (char *)lparam, -1);
+						Char_To_Wide(node->text, (char *)lparam, -1);
 					}
 					result = CallWindowProc(previous, window, LB_SETITEMDATA, position, (LPARAM)node);
 				} else {

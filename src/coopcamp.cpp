@@ -18,13 +18,13 @@
 
 char QPEncodedOutputBuffer[1024];
 char QPDecodedOutputBuffer[1024];
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 #include "dbgprint.h"
 void __fastcall SendPublicGameopts(char const * text);
 char CampaignIniBuffer[128];
 
 char __fastcall Hex_Digit(int nibble);
-void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second);
+void __fastcall Fill_Coop_Score(MPlayerScoreType * stats, bool second);
 
 static inline int HexValue(char c)
 {
@@ -72,7 +72,7 @@ static inline int HexValue(char c)
 // _$E71
 // SYNTHETIC: GAMEMD 0x0049B420 SYMBOL
 // _$E69
-CoopCampSource_0049E4F0 DAT_0089F518;
+CoopCampSource_0049E4F0 CoopCampaignList;
 
 #include "stringtable.h"
 #include "scenario.h"
@@ -116,7 +116,7 @@ char * __fastcall Quoted_Printable_Encode(char const * text)
 }
 
 // FUNCTION: GAMEMD 0x0049B540
-char * __fastcall FUN_0049B540(char const * text)
+char * __fastcall Quoted_Printable_Decode(char const * text)
 {
 	char * out = QPDecodedOutputBuffer;
 	for (; *text; text++, out++) {
@@ -141,7 +141,7 @@ char * __fastcall FUN_0049B540(char const * text)
 }
 
 // FUNCTION: GAMEMD 0x0049B610
-CoopCampaignClass * CoopCampaignClass::FUN_0049B610(void)
+CoopCampaignClass * CoopCampaignClass::Init_Empty(void)
 {
 	Name[0] = 0;
 	Map[0] = 0;
@@ -167,7 +167,7 @@ CoopCampaignClass * CoopCampaignClass::FUN_0049B610(void)
 }
 
 // FUNCTION: GAMEMD 0x0049B660
-CoopCampaignClass * CoopCampaignClass::FUN_0049B660(wchar_t const * name, wchar_t const * map)
+CoopCampaignClass * CoopCampaignClass::Init_For_Players(wchar_t const * name, wchar_t const * map)
 {
 	Set_Players(name, map);
 	House1 = -2;
@@ -192,7 +192,7 @@ CoopCampaignClass * CoopCampaignClass::FUN_0049B660(wchar_t const * name, wchar_
 }
 
 // FUNCTION: GAMEMD 0x0049B720
-void CoopCampaignClass::FUN_0049B720(void)
+void CoopCampaignClass::Free_Maps(void)
 {
 	if (Items) {
 		for (int i = 0; i < ItemCount; i++) {
@@ -208,19 +208,19 @@ void CoopCampaignClass::FUN_0049B720(void)
 void CoopCampaignClass::Set_Players(wchar_t const * name, wchar_t const * map)
 {
 	if (name) {
-		strcpy(Name, FUN_007350C0(name));
+		strcpy(Name, Wide_To_Narrow(name));
 	} else {
 		Name[0] = 0;
 	}
 	if (map) {
-		strcpy(Map, FUN_007350C0(map));
+		strcpy(Map, Wide_To_Narrow(map));
 	} else {
 		Map[0] = 0;
 	}
 }
 
 // FUNCTION: GAMEMD 0x0049B7E0
-void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second)
+void __fastcall Fill_Coop_Score(MPlayerScoreType * stats, bool second)
 {
 	int count = Houses.Count();
 	for (int i = 0; i < count; i++) {
@@ -258,7 +258,7 @@ void __fastcall FUN_0049B7E0(MPlayerScoreType * stats, bool second)
 				if (stats->Wins <= 0) {
 					result = "Loser";
 				}
-				char * name = FUN_007350C0(stats->Name);
+				char * name = Wide_To_Narrow(stats->Name);
 				DebugString("@@@@ %s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",
 					name, result, stats->Scheme, stats->Lost[0], stats->Kills[0], stats->Built[0], stats->Score[0]);
 				return;
@@ -289,10 +289,10 @@ bool CoopCampaignClass::Next_Map(void)
 	char gameTime[256];
 	char totalTime[256];
 	DebugString("@@@@ NextMap\n");
-	FUN_0049B7E0(&first, false);
-	FUN_0049B7E0(&second, true);
-	if (!strcmp(Name, FUN_007350C0(first.Name))) {
-		DebugString("@@@@ %s is local\n", FUN_007350C0(first.Name));
+	Fill_Coop_Score(&first, false);
+	Fill_Coop_Score(&second, true);
+	if (!strcmp(Name, Wide_To_Narrow(first.Name))) {
+		DebugString("@@@@ %s is local\n", Wide_To_Narrow(first.Name));
 		Kills1 += first.Kills[0];
 		Kills2 += second.Kills[0];
 		Built1 += first.Built[0];
@@ -302,7 +302,7 @@ bool CoopCampaignClass::Next_Map(void)
 		Score1 += first.Score[0];
 		Score2 += second.Score[0];
 	} else {
-		DebugString("@@@@ Assuming %s is local\n", FUN_007350C0(second.Name));
+		DebugString("@@@@ Assuming %s is local\n", Wide_To_Narrow(second.Name));
 		Kills2 += first.Kills[0];
 		Kills1 += second.Kills[0];
 		Built2 += first.Built[0];
@@ -361,10 +361,10 @@ bool CoopCampaignClass::Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list
 		list->Delete_Index(0);
 	}
 	MPlayerScoreType * a = (MPlayerScoreType *)operator new(0x70);
-	FUN_0049B7E0(a, false);
+	Fill_Coop_Score(a, false);
 	MPlayerScoreType * b = (MPlayerScoreType *)operator new(0x70);
-	FUN_0049B7E0(b, true);
-	if (strcmp(Name, FUN_007350C0(a->Name)) != 0) {
+	Fill_Coop_Score(b, true);
+	if (strcmp(Name, Wide_To_Narrow(a->Name)) != 0) {
 		MPlayerScoreType * t = a;
 		a = b;
 		b = t;
@@ -405,7 +405,7 @@ bool CoopCampaignClass::Clear_Saved_Campaign(void)
 }
 
 // FUNCTION: GAMEMD 0x0049C0D0
-bool CoopCampaignClass::FUN_0049C0D0(void)
+bool CoopCampaignClass::Load_Saved_Campaign(void)
 {
 	if (!Name[0] || !Map[0]) {
 		return false;
@@ -438,15 +438,15 @@ bool CoopCampaignClass::FUN_0049C0D0(void)
 	Score2 = ini.Get_Int(section, "Score2", 0);
 	Time = ini.Get_Int(section, "Time", 0);
 	campaign = CampaignType;
-	if (!DAT_0089F518.Loaded) {
-		DAT_0089F518.FUN_0049DB00();
+	if (!CoopCampaignList.Loaded) {
+		CoopCampaignList.Load_Campaign_List();
 	}
-	if (campaign < 0 || campaign >= DAT_0089F518.EntryCount) {
+	if (campaign < 0 || campaign >= CoopCampaignList.EntryCount) {
 		ItemCount = 0;
 		return false;
 	}
 	{
-	CoopCampEntry * entry = &DAT_0089F518.Entries[campaign];
+	CoopCampEntry * entry = &CoopCampaignList.Entries[campaign];
 	ItemCount = entry->MapCount;
 	Items = (void **)operator new(entry->MapCount << 2);
 	for (int n = 0; n < ItemCount; n++) {
@@ -460,11 +460,11 @@ bool CoopCampaignClass::FUN_0049C0D0(void)
 }
 
 // FUNCTION: GAMEMD 0x0049C5A0
-bool CoopCampaignClass::FUN_0049C5A0(void)
+bool CoopCampaignClass::Save_Campaign(void)
 {
 	if (!Field6C || !Name[0] || !Map[0]) return false;
 	CoopCampEntry * entry;
-	if (!DAT_0089F518.FUN_0049E3B0(CampaignType, &entry)) return false;
+	if (!CoopCampaignList.Get_Campaign(CampaignType, &entry)) return false;
 	if (ItemCount == CurrentMap) return true;
 	{
 		char section[100];
@@ -514,11 +514,11 @@ bool CoopCampaignClass::FUN_0049C5A0(void)
 }
 
 // FUNCTION: GAMEMD 0x0049CAF0
-bool CoopCampaignClass::FUN_0049CAF0(int index)
+bool CoopCampaignClass::Load_Campaign(int index)
 {
-	if (!DAT_0089F518.Loaded) DAT_0089F518.FUN_0049DB00();
-	if (index < 0 || index >= DAT_0089F518.EntryCount) return false;
-	CoopCampEntry * entry = &DAT_0089F518.Entries[index];
+	if (!CoopCampaignList.Loaded) CoopCampaignList.Load_Campaign_List();
+	if (index < 0 || index >= CoopCampaignList.EntryCount) return false;
+	CoopCampEntry * entry = &CoopCampaignList.Entries[index];
 	Field6C = true;
 	CurrentMap = -1;
 	Kills1 = 0;
@@ -532,7 +532,7 @@ bool CoopCampaignClass::FUN_0049CAF0(int index)
 	Time = 0;
 
 	if (CampaignType != index) {
-		FUN_0049B720();
+		Free_Maps();
 		Items = NULL;
 		ItemCount = 0;
 		Items = new void *[entry->MapCount];
@@ -570,9 +570,9 @@ bool CoopCampaignClass::Add_Score(int index, int time, MPlayerScoreType first, M
 // FUNCTION: GAMEMD 0x0049CCF0
 bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
-	if (!DAT_0089F518.Loaded) DAT_0089F518.FUN_0049DB00();
-	if (index >= 0 && index < DAT_0089F518.EntryCount) {
-		CoopCampEntry * entry = &DAT_0089F518.Entries[index];
+	if (!CoopCampaignList.Loaded) CoopCampaignList.Load_Campaign_List();
+	if (index >= 0 && index < CoopCampaignList.EntryCount) {
+		CoopCampEntry * entry = &CoopCampaignList.Entries[index];
 		CurrentMap = -1;
 		Kills1 = 0;
 		Kills2 = 0;
@@ -586,7 +586,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 		if (entry->MapCount != picks.Count()) return false;
 		CampaignType = index;
 		Field6C = true;
-		FUN_0049B720();
+		Free_Maps();
 		Items = NULL;
 		ItemCount = 0;
 		Items = new void *[picks.Count()];
@@ -686,7 +686,7 @@ bool CoopCampaignClass::Get_Player2(int * house, int * color)
 }
 
 // FUNCTION: GAMEMD 0x0049D120
-bool CoopCampaignClass::FUN_0049D120(void)
+bool CoopCampaignClass::Has_Saved_Campaign(void)
 {
 	if (!Name[0] || !Map[0]) {
 		return false;
@@ -736,7 +736,7 @@ bool CoopCampaignClass::Send_Campaign_Options(void)
 		return false;
 	}
 	CoopCampEntry * entry;
-	if (!DAT_0089F518.FUN_0049E3B0(CampaignType, &entry)) {
+	if (!CoopCampaignList.Get_Campaign(CampaignType, &entry)) {
 		return false;
 	}
 	char line[0x190];
@@ -787,7 +787,7 @@ CoopCampSource_0049E4F0::CoopCampSource_0049E4F0(void)
 }
 
 // FUNCTION: GAMEMD 0x0049DB00
-void CoopCampSource_0049E4F0::FUN_0049DB00(void)
+void CoopCampSource_0049E4F0::Load_Campaign_List(void)
 {
 	char key[48];
 	char section[0x80];
@@ -892,10 +892,10 @@ void CoopCampSource_0049E4F0::FUN_0049DB00(void)
 }
 
 // FUNCTION: GAMEMD 0x0049E3B0
-bool CoopCampSource_0049E4F0::FUN_0049E3B0(int index, CoopCampEntry ** out)
+bool CoopCampSource_0049E4F0::Get_Campaign(int index, CoopCampEntry ** out)
 {
 	if (!Loaded) {
-		FUN_0049DB00();
+		Load_Campaign_List();
 	}
 	if (index >= 0 && index < EntryCount) {
 		*out = &Entries[index];
@@ -906,10 +906,10 @@ bool CoopCampSource_0049E4F0::FUN_0049E3B0(int index, CoopCampEntry ** out)
 }
 
 // FUNCTION: GAMEMD 0x0049E400
-bool CoopCampSource_0049E4F0::FUN_0049E400(char const * name, CoopCampEntry ** out)
+bool CoopCampSource_0049E4F0::Find_Campaign_By_Map(char const * name, CoopCampEntry ** out)
 {
 	if (!Loaded) {
-		FUN_0049DB00();
+		Load_Campaign_List();
 	}
 	for (int i = 0; i < EntryCount; i++) {
 		for (int j = 0; j < 3; j++) {
@@ -925,10 +925,10 @@ bool CoopCampSource_0049E4F0::FUN_0049E400(char const * name, CoopCampEntry ** o
 }
 
 // FUNCTION: GAMEMD 0x0049E4F0
-bool CoopCampSource_0049E4F0::FUN_0049E4F0(int * count)
+bool CoopCampSource_0049E4F0::Get_Count(int * count)
 {
 	if (!Loaded) {
-		FUN_0049DB00();
+		Load_Campaign_List();
 	}
 	*count = EntryCount;
 	return Loaded;
@@ -971,7 +971,7 @@ CoopCampSource_0049E4F0::~CoopCampSource_0049E4F0(void)
 bool CoopCampSource_0049E4F0::Copy_Description_Names(DynamicVectorClass<wchar_t *> * list)
 {
 	if (!Loaded) {
-		FUN_0049DB00();
+		Load_Campaign_List();
 	}
 	if (Loaded) {
 		list->Resize(EntryCount, 0);

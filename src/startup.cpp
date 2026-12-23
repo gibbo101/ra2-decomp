@@ -356,10 +356,10 @@ namespace Unsorted { HANDLE AppMutex; }
 namespace CopyProtection { void ShutDown(void); }
 extern MixFileClass * MultiMDMix;
 extern MixFileClass * MultiMix;
-extern MixFileClass * DAT_00884DF8;
+extern MixFileClass * GameMDMix;
 extern MixFileClass * DAT_00884DFC;
-extern MixFileClass * DAT_00884E00;
-extern MixFileClass * DAT_00884E04;
+extern MixFileClass * LanguageMix;
+extern MixFileClass * LanguageMDMix;
 void Mono_Window_Shutdown(void);
 void Free_One_Time(void);
 void Shutdown_Owner_Draw(void);
@@ -757,8 +757,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		Init_Keys();
 		DiskID cur_cd = CD::Get_Required_Disk();
 		CD::Set_Required_Disk(DISK_LOCAL);
-		DAT_00884E04 = new MixFileClass("LANGMD.MIX", &FastKey);
-		DAT_00884E00 = new MixFileClass("LANGUAGE.MIX", &FastKey);
+		LanguageMDMix = new MixFileClass("LANGMD.MIX", &FastKey);
+		LanguageMix = new MixFileClass("LANGUAGE.MIX", &FastKey);
 		CD::Set_Required_Disk(cur_cd);
 		atexit(Prog_End);
 		Start_Mouse_Thread();
@@ -959,36 +959,36 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 #include "convert.h"
 extern ConvertClass * SidebarDrawer;
 extern ConvertClass * ObserverSidebarDrawer;
-extern MixFileClass * DAT_00884E08;
-extern MixFileClass * DAT_00884E0C;
-extern MixFileClass * DAT_00884E10;
-extern MixFileClass * DAT_00884E14;
-extern MixFileClass * DAT_00884E18;
-extern MixFileClass * DAT_00884E1C;
-extern MixFileClass * DAT_00884E20;
-extern MixFileClass * DAT_00884E24;
-extern MixFileClass * DAT_00884E28;
-extern MixFileClass * DAT_00884E2C;
+extern MixFileClass * TheaterData;
+extern MixFileClass * TheaterMDData;
+extern MixFileClass * TheaterDat;
+extern MixFileClass * GenericMix;
+extern MixFileClass * GenericMDMix;
+extern MixFileClass * IsometricTheaterData;
+extern MixFileClass * IsometricTheaterMDData;
+extern MixFileClass * IsoGenericMix;
+extern MixFileClass * IsoGenericMDMix;
+extern MixFileClass * MoviesMix;
 struct VirtualObject { virtual ~VirtualObject(); };
 extern VirtualObject * DAT_00884E30;
-extern MixFileClass * DAT_00884E34;
-extern MixFileClass * DAT_00884E38;
+extern MixFileClass * MainMix;
+extern MixFileClass * ConquerMDMix;
 extern MixFileClass * DAT_00884E3C;
-extern MixFileClass * DAT_00884E40;
-extern MixFileClass * DAT_00884E44;
-extern MixFileClass * DAT_00884E48;
+extern MixFileClass * CameoMDMix;
+extern MixFileClass * CameoMix;
+extern MixFileClass * CacheMDMix;
 extern MixFileClass * DAT_00884E4C;
-extern MixFileClass * DAT_00884E50;
-extern MixFileClass * DAT_00884E54;
-extern MixFileClass * DAT_00884E58;
-extern MixFileClass * DAT_00884E5C;
-extern MixFileClass * DAT_00884E60;
-extern MixFileClass * DAT_00884E64;
+extern MixFileClass * LocalMDMix;
+extern MixFileClass * LocalMix;
+extern MixFileClass * NeutralMDMix;
+extern MixFileClass * NeutralMix;
+extern MixFileClass * MapsMDMix;
+extern MixFileClass * MapsMix;
 extern MixFileClass * DAT_00884E68;
 extern VirtualObject * DAT_00884E6C;
-extern MixFileClass * DAT_00884E70;
-extern MixFileClass * DAT_00884E74;
-extern MixFileClass * DAT_00884E78;
+extern MixFileClass * SideCMDMix;
+extern MixFileClass * SideCMix;
+extern MixFileClass * SideNCMix;
 #include "bsurface.h"
 extern BSurface * CloakingSurface;
 extern ConvertClass * EightBitDrawer;
@@ -1141,41 +1141,41 @@ void __cdecl Prog_End(void)
 	}
 	TileDrawers.Clear();
 
-	if (DAT_00884E08 != NULL) {
-		delete DAT_00884E08;
-		DAT_00884E08 = NULL;
+	if (TheaterData != NULL) {
+		delete TheaterData;
+		TheaterData = NULL;
 	}
-	if (DAT_00884E0C != NULL) {
-		delete DAT_00884E0C;
-		DAT_00884E0C = NULL;
+	if (TheaterMDData != NULL) {
+		delete TheaterMDData;
+		TheaterMDData = NULL;
 	}
-	if (DAT_00884E10 != NULL) {
-		delete DAT_00884E10;
-		DAT_00884E10 = NULL;
+	if (TheaterDat != NULL) {
+		delete TheaterDat;
+		TheaterDat = NULL;
 	}
-	if (DAT_00884E14 != NULL) {
-		delete DAT_00884E14;
-		DAT_00884E14 = NULL;
+	if (GenericMix != NULL) {
+		delete GenericMix;
+		GenericMix = NULL;
 	}
-	if (DAT_00884E18 != NULL) {
-		delete DAT_00884E18;
-		DAT_00884E18 = NULL;
+	if (GenericMDMix != NULL) {
+		delete GenericMDMix;
+		GenericMDMix = NULL;
 	}
-	if (DAT_00884E1C != NULL) {
-		delete DAT_00884E1C;
-		DAT_00884E1C = NULL;
+	if (IsometricTheaterData != NULL) {
+		delete IsometricTheaterData;
+		IsometricTheaterData = NULL;
 	}
-	if (DAT_00884E20 != NULL) {
-		delete DAT_00884E20;
-		DAT_00884E20 = NULL;
+	if (IsometricTheaterMDData != NULL) {
+		delete IsometricTheaterMDData;
+		IsometricTheaterMDData = NULL;
 	}
-	if (DAT_00884E24 != NULL) {
-		delete DAT_00884E24;
-		DAT_00884E24 = NULL;
+	if (IsoGenericMix != NULL) {
+		delete IsoGenericMix;
+		IsoGenericMix = NULL;
 	}
-	if (DAT_00884E28 != NULL) {
-		delete DAT_00884E28;
-		DAT_00884E28 = NULL;
+	if (IsoGenericMDMix != NULL) {
+		delete IsoGenericMDMix;
+		IsoGenericMDMix = NULL;
 	}
 	if (IsometricTileTypeClass::CellShadowShapes != NULL) {
 		delete IsometricTileTypeClass::CellShadowShapes;
@@ -1201,33 +1201,33 @@ void __cdecl Prog_End(void)
 		delete PreviewSurface;
 		PreviewSurface = NULL;
 	}
-	if (DAT_00884E2C != NULL) {
-		delete DAT_00884E2C;
-		DAT_00884E2C = NULL;
+	if (MoviesMix != NULL) {
+		delete MoviesMix;
+		MoviesMix = NULL;
 	}
 	if (DAT_00884E30 != NULL) {
 		delete DAT_00884E30;
 		DAT_00884E30 = NULL;
 	}
-	if (DAT_00884E34 != NULL) {
-		delete DAT_00884E34;
-		DAT_00884E34 = NULL;
+	if (MainMix != NULL) {
+		delete MainMix;
+		MainMix = NULL;
 	}
 	if (DAT_00884E3C != NULL) {
 		delete DAT_00884E3C;
 		DAT_00884E3C = NULL;
 	}
-	if (DAT_00884E38 != NULL) {
-		delete DAT_00884E38;
-		DAT_00884E38 = NULL;
+	if (ConquerMDMix != NULL) {
+		delete ConquerMDMix;
+		ConquerMDMix = NULL;
 	}
-	if (DAT_00884E44 != NULL) {
-		delete DAT_00884E44;
-		DAT_00884E44 = NULL;
+	if (CameoMix != NULL) {
+		delete CameoMix;
+		CameoMix = NULL;
 	}
-	if (DAT_00884E40 != NULL) {
-		delete DAT_00884E40;
-		DAT_00884E40 = NULL;
+	if (CameoMDMix != NULL) {
+		delete CameoMDMix;
+		CameoMDMix = NULL;
 	}
 	while (ExpandMix.Count() > 0) {
 		delete ExpandMix[0];
@@ -1237,25 +1237,25 @@ void __cdecl Prog_End(void)
 		delete DAT_00884E4C;
 		DAT_00884E4C = NULL;
 	}
-	if (DAT_00884E48 != NULL) {
-		delete DAT_00884E48;
-		DAT_00884E48 = NULL;
+	if (CacheMDMix != NULL) {
+		delete CacheMDMix;
+		CacheMDMix = NULL;
 	}
-	if (DAT_00884E54 != NULL) {
-		delete DAT_00884E54;
-		DAT_00884E54 = NULL;
+	if (LocalMix != NULL) {
+		delete LocalMix;
+		LocalMix = NULL;
 	}
-	if (DAT_00884E50 != NULL) {
-		delete DAT_00884E50;
-		DAT_00884E50 = NULL;
+	if (LocalMDMix != NULL) {
+		delete LocalMDMix;
+		LocalMDMix = NULL;
 	}
-	if (DAT_00884E5C != NULL) {
-		delete DAT_00884E5C;
-		DAT_00884E5C = NULL;
+	if (NeutralMix != NULL) {
+		delete NeutralMix;
+		NeutralMix = NULL;
 	}
-	if (DAT_00884E58 != NULL) {
-		delete DAT_00884E58;
-		DAT_00884E58 = NULL;
+	if (NeutralMDMix != NULL) {
+		delete NeutralMDMix;
+		NeutralMDMix = NULL;
 	}
 	if (DAT_00884E68 != NULL) {
 		delete DAT_00884E68;
@@ -1269,13 +1269,13 @@ void __cdecl Prog_End(void)
 		delete ExpandYROMix[0];
 		ExpandYROMix.Delete_Index(0);
 	}
-	if (DAT_00884E64 != NULL) {
-		delete DAT_00884E64;
-		DAT_00884E64 = NULL;
+	if (MapsMix != NULL) {
+		delete MapsMix;
+		MapsMix = NULL;
 	}
-	if (DAT_00884E60 != NULL) {
-		delete DAT_00884E60;
-		DAT_00884E60 = NULL;
+	if (MapsMDMix != NULL) {
+		delete MapsMDMix;
+		MapsMDMix = NULL;
 	}
 	if (MultiMix != NULL) {
 		delete MultiMix;
@@ -1285,33 +1285,33 @@ void __cdecl Prog_End(void)
 		delete MultiMDMix;
 		MultiMDMix = NULL;
 	}
-	if (DAT_00884E74 != NULL) {
-		delete DAT_00884E74;
-		DAT_00884E74 = NULL;
+	if (SideCMix != NULL) {
+		delete SideCMix;
+		SideCMix = NULL;
 	}
-	if (DAT_00884E70 != NULL) {
-		delete DAT_00884E70;
-		DAT_00884E70 = NULL;
+	if (SideCMDMix != NULL) {
+		delete SideCMDMix;
+		SideCMDMix = NULL;
 	}
-	if (DAT_00884E78 != NULL) {
-		delete DAT_00884E78;
-		DAT_00884E78 = NULL;
+	if (SideNCMix != NULL) {
+		delete SideNCMix;
+		SideNCMix = NULL;
 	}
 	if (DAT_00884DFC != NULL) {
 		delete DAT_00884DFC;
 		DAT_00884DFC = NULL;
 	}
-	if (DAT_00884DF8 != NULL) {
-		delete DAT_00884DF8;
-		DAT_00884DF8 = NULL;
+	if (GameMDMix != NULL) {
+		delete GameMDMix;
+		GameMDMix = NULL;
 	}
-	if (DAT_00884E00 != NULL) {
-		delete DAT_00884E00;
-		DAT_00884E00 = NULL;
+	if (LanguageMix != NULL) {
+		delete LanguageMix;
+		LanguageMix = NULL;
 	}
-	if (DAT_00884E04 != NULL) {
-		delete DAT_00884E04;
-		DAT_00884E04 = NULL;
+	if (LanguageMDMix != NULL) {
+		delete LanguageMDMix;
+		LanguageMDMix = NULL;
 	}
 
 	if (TacticalMap != NULL) {

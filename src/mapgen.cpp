@@ -142,7 +142,7 @@ bool (*RMGCallback)() = MapGen_Call_Back;
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 char * CalcRandomMapDigest(void);
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
-extern int FUN_00734FD0(void);
+extern int Is_String_Table_Loaded(void);
 int StartingPointCount;
 int MapPreviewMinY;
 int MapPreviewMinX;
@@ -2929,7 +2929,7 @@ MapSeedClass::MapSeedClass(void) :
 	Extension = "SED";
 	MapDescription[0] = L'\0';
 	Description = MapDescription;
-	if (FUN_00734FD0()) {
+	if (Is_String_Table_Loaded()) {
 		Reload_Description();
 	}
 }

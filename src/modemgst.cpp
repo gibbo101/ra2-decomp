@@ -74,7 +74,7 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 // SYNTHETIC: GAMEMD 0x005B4970 SYMBOL
 // _$E46
 
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 
@@ -354,7 +354,7 @@ void ModemGuest::InitDialog(void)
 		ModemRXString[79] = 0;
 	}
 	if (strlen(ModemRXString)) {
-		FUN_00735060(text, ModemRXString, -1);
+		Char_To_Wide(text, ModemRXString, -1);
 		DrawMessage(text, -1, L"");
 	}
 	ModemRXString[0] = 0;
@@ -1017,7 +1017,7 @@ bool ModemGuest::StartGame(bool load_game)
 
 	who = new NodeNameType;
 	if (who != NULL) {
-		FUN_00735060(who->Name, Session.Handle, -1);
+		Char_To_Wide(who->Name, Session.Handle, -1);
 		who->Player.House = Session.House;
 		who->Player.Color = Session.PrefColor;
 		who->Player.ProcessTime = -1;

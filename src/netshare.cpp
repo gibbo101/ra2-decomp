@@ -788,7 +788,7 @@ void SendPublicGameopts(char const * options)
 		packet.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
 			NodeNameType * node = Session.Players[i];
-			DebugString("Sending public game options to %s\n", FUN_007350C0(node->Name));
+			DebugString("Sending public game options to %s\n", Wide_To_Narrow(node->Name));
 			Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &node->Address, 0, 0);
 			Call_Back();
 		}
@@ -812,7 +812,7 @@ void SendPrivateGameopts(char const * player, char const * options)
 		Session.GPacket.Options.Color = Session.Chosen_Color();
 		Session.GPacket.Options.NameCRC = Compute_Name_CRC_W(Session.GameName);
 		for (int i = 1; i < Session.Players.Count(); i++) {
-			if (stricmp(FUN_007350C0(Session.Players[i]->Name), player) == 0) {
+			if (stricmp(Wide_To_Narrow(Session.Players[i]->Name), player) == 0) {
 				DebugString("Sending private game options to %ls\n", Session.Players[i]);
 				Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[i]->Address, 0, 0);
 				Call_Back();
@@ -836,7 +836,7 @@ void Set_Player_Map_State(char * name, int status)
 		status = 1;
 	}
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (stricmp(FUN_007350C0(Session.Players[i]->Name), name) == 0) {
+		if (stricmp(Wide_To_Narrow(Session.Players[i]->Name), name) == 0) {
 			if (i != -1) {
 				Session.Players[i]->Slot.Unknown7F = status;
 				if (status == 0) {
@@ -974,7 +974,7 @@ bool DecodePubGameopt(char * options, char * name)
 		switch (token[1]) {
 			case '1': {
 				for (int i = 0; i < 8; i++) {
-					if (stricmp(name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+					if (stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						char buffer[128];
 						strcpy(buffer, &token[3]);
 						int state = token[2] - '0';
@@ -1175,7 +1175,7 @@ bool DecodePubGameopt(char * options, char * name)
 				}
 				for (int m = 0; m <= Game_Mode_Total(); m++) {
 					if (MultiplayerGameMode::Get(m) != NULL) {
-						DebugString("Setting Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
+						DebugString("Setting Campaign info for Mode %d: %s\n", m, Wide_To_Narrow(MultiplayerGameMode::Get(m)->UIName.text()));
 						if (MultiplayerGameMode::Get(m)->vt_entry_58(index, picks, map, mapname)) {
 							MultiplayerGameMode::Get(m)->vt_entry_5C(a, b, (unsigned)stats);
 						}
@@ -1185,7 +1185,7 @@ bool DecodePubGameopt(char * options, char * name)
 				DebugString("@@@@ Decoding cooperative campaign game options %s\n", options);
 				for (int m = 0; m <= Game_Mode_Total(); m++) {
 					if (MultiplayerGameMode::Get(m) != NULL) {
-						DebugString("Handling Campaign info for Mode %d: %s\n", m, FUN_007350C0(MultiplayerGameMode::Get(m)->UIName.text()));
+						DebugString("Handling Campaign info for Mode %d: %s\n", m, Wide_To_Narrow(MultiplayerGameMode::Get(m)->UIName.text()));
 						if (length < 3) {
 							free(string);
 							return(false);
@@ -1504,7 +1504,7 @@ bool DecodePubGameopt(char * options, char * name)
 			if (address != 0 && Session.Type == GAME_INTERNET) {
 				int i;
 				for (i = 0; i < 8; i++) {
-					if (stricmp(handle, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+					if (stricmp(handle, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						unsigned long net = 0;
 						NetNodeType node;
 						memset(node, 0, sizeof(node));
@@ -1627,7 +1627,7 @@ bool DecodePubGameopt(char * options, char * name)
 }
 
 
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 
 static inline void LBGetText(HWND win, int index, wchar_t * wide, char * narrow)
 {
@@ -1635,7 +1635,7 @@ static inline void LBGetText(HWND win, int index, wchar_t * wide, char * narrow)
 		SendMessage(win, 0x4b6, index, (LPARAM)wide);
 	} else {
 		SendMessage(win, 0x4b7, index, (LPARAM)narrow);
-		FUN_00735060(wide, narrow, -1);
+		Char_To_Wide(wide, narrow, -1);
 	}
 }
 
@@ -1668,7 +1668,7 @@ void LBSaveSelections(HWND win, Dictionary<WideWstring,bool> & lbdict)
 					SendMessage(win, 0x4b6, i, (LPARAM)wide);
 				} else {
 					SendMessage(win, 0x4b7, i, (LPARAM)narrow);
-					FUN_00735060(wide, narrow, -1);
+					Char_To_Wide(wide, narrow, -1);
 				}
 				key = wide;
 				bool value = true;
@@ -2507,12 +2507,12 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 							}
 							DebugString(
 								"Player %s has different local and external IPs - no preview download possible\n",
-								FUN_007350C0(
+								Wide_To_Narrow(
 									Session.Players[peer]->Name));
 						} else {
 							DebugString(
 								"Player %s has a NAT - no preview download possible\n",
-								FUN_007350C0(
+								Wide_To_Narrow(
 									Session.Players[peer]->Name));
 						}
 						goto no_preview;
@@ -2851,7 +2851,7 @@ void Reset_Slots(void)
 {
 	Fill_Slots();
 	Session.LocalSlot = -1;
-	Session.Options.FUN_0069B540();
+	Session.Options.Reset_AI();
 	PreviousLobbyNameList[0] = 0;
 	LobbyNameList[0] = 0;
 }
@@ -3141,7 +3141,7 @@ void __fastcall Release_Slot_By_Name(char const * name)
 		limit++;
 	}
 	for (int i = 0; i < 8; i++) {
-		if (Session.Slots[i] && stricmp(name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+		if (Session.Slots[i] && stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 			if (Session.Slots[i]->Slot.SpectatorFlag == -1) {
 				Session.Slots[i] = LobbyObserverEntry;
 			} else {

@@ -672,7 +672,7 @@ int WestwoodOnline_Tournament;
 // FUNCTION: GAMEMD 0x0077DA50
 Ladder * __fastcall Get_Player_Ladder(wchar_t const * name)
 {
-	Wstring key(FUN_007350C0(name));
+	Wstring key(Wide_To_Narrow(name));
 	key.toLower();
 	Ladder * result = new Ladder;
 	if (!result) {
@@ -944,8 +944,8 @@ void Encode_Game_Options(char * out)
 		int port_base = 0;
 		for (int j = 0; j < 8; j++) {
 			const wchar_t * slot_name = Session.Slots[j]->Name;
-			char * player_name = FUN_007350C0(Session.Players[i]->Name);
-			if (stricmp(player_name, FUN_007350C0(slot_name)) == 0) {
+			char * player_name = Wide_To_Narrow(Session.Players[i]->Name);
+			if (stricmp(player_name, Wide_To_Narrow(slot_name)) == 0) {
 				NetNumType net;
 				NetNodeType node;
 				unsigned short socket;
@@ -2818,7 +2818,7 @@ Surface * __fastcall Rank_Image(RankedUser * user)
 #include "multiplayer.h"
 
 void __fastcall Refresh_Slot_Settings(HWND dialog, bool flag);
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 int g_Col_Username;
 int g_Col_Squad;
 int g_Col_Rank;
@@ -2902,7 +2902,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 
 			thecell.type = OwnerDraw::CellData::TEXT;
 			thecell.hint.set(StringTable::LoadString("TXT_UNRANKED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x104A));
-			FUN_00735060(info, (char *)user.name, -1);
+			Char_To_Wide(info, (char *)user.name, -1);
 			thecell.string.set(info);
 
 			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
@@ -2956,7 +2956,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 			if (strlen((char *)user.squadabbrev)) {
 				wchar_t squadname[200];
 				swprintf(rank_string, L"[%hs]", user.squadabbrev);
-				FUN_00735060(squadname, (char *)user.squadname, -1);
+				Char_To_Wide(squadname, (char *)user.squadname, -1);
 				thecell.hint.set(squadname);
 			}
 			thecell.string.set(rank_string);
@@ -3029,7 +3029,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 				SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(g_Col_RankImage, i), (LPARAM)&thecell);
 
 				int campaigns = 0;
-				DAT_0089F518.FUN_0049E4F0(&campaigns);
+				CoopCampaignList.Get_Count(&campaigns);
 				int mask = (1 << campaigns) - 1;
 				if ((score.accomplishments & mask) == mask && campaigns > 0) {
 					thecell.type = OwnerDraw::CellData::SURFACE;
@@ -3081,9 +3081,9 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 
 			thecell.type = OwnerDraw::CellData::TEXT;
 			if (strlen((char *)user.squadabbrev) != 0) {
-				FUN_00735060(info, (char *)user.squadname, -1);
+				Char_To_Wide(info, (char *)user.squadname, -1);
 				thecell.hint.set(info);
-				FUN_00735060(info, (char *)user.squadabbrev, -1);
+				Char_To_Wide(info, (char *)user.squadabbrev, -1);
 			} else {
 				if (g_ActiveLadder->getValue(ladder_name, ladder)) {
 					swprintf(info, L"(%s %d)", StringTable::LoadString("TXT_RANK", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1162), ladder.rung);
@@ -3516,7 +3516,7 @@ public:
 
 				thecell.type = OwnerDraw::CellData::TEXT;
 				wchar_t wide_name[0x1400];
-				FUN_00735060(wide_name, (char *)temp->login_name, -1);
+				Char_To_Wide(wide_name, (char *)temp->login_name, -1);
 				thecell.string.set(wide_name);
 				SendMessage(rung_list, 0x4A8, MAKEWPARAM(g_Col_Name, row), (LPARAM)&thecell);
 
@@ -3680,7 +3680,7 @@ public:
 		}
 		if (message) {
 			wchar_t text[0x1400];
-			FUN_00735060(text, message, -1);
+			Char_To_Wide(text, message, -1);
 			ODMessageBox(text, 0, Wait_Callback_Thunk, 0);
 		} else {
 			ODMessageBox(L"Unknown Status", 0, Wait_Callback_Thunk, 0);
@@ -3783,10 +3783,10 @@ extern char g_GameServerHost[];
 int g_GameServerPort;
 char g_OnlineAltScoresHostName[128];
 int g_OnlineAltScoresPortNumber;
-char DAT_00B73E44[64][128];
+char ManglerServerNames[64][128];
 extern int g_CommandLineRouterMode;
 extern int ManglerServerCount;
-int DAT_00B76338[64];
+int ManglerServerPorts[64];
 #include "ccrand.h"
 
 extern int icons_loaded;
@@ -3977,8 +3977,8 @@ public:
 			} else if (stricmp((char *)tmp->connlabel, "MGL") == 0) {
 				DebugString("MGL entry in server list\n");
 				if (!mangler_found) {
-					memset(DAT_00B73E44, 0, sizeof(DAT_00B73E44));
-					memset(DAT_00B76338, 0, sizeof(DAT_00B76338));
+					memset(ManglerServerNames, 0, sizeof(ManglerServerNames));
+					memset(ManglerServerPorts, 0, sizeof(ManglerServerPorts));
 					ManglerServerCount = 0;
 					mangler_found = true;
 				}
@@ -3988,12 +3988,12 @@ public:
 				strtok(manglerdata, ";");
 				char * host = strtok(NULL, ";");
 				if (host != NULL) {
-					strcpy(DAT_00B73E44[ManglerServerCount], host);
+					strcpy(ManglerServerNames[ManglerServerCount], host);
 					char * port = strtok(NULL, ";");
 					if (port != NULL) {
-						DAT_00B76338[ManglerServerCount] = atol(port);
+						ManglerServerPorts[ManglerServerCount] = atol(port);
 					}
-					DebugString("Got mangler server from servserv - address is %s ; %d\n", DAT_00B73E44[ManglerServerCount], DAT_00B76338[ManglerServerCount]);
+					DebugString("Got mangler server from servserv - address is %s ; %d\n", ManglerServerNames[ManglerServerCount], ManglerServerPorts[ManglerServerCount]);
 					ManglerServerCount++;
 				}
 				delete mangler;
@@ -4238,7 +4238,7 @@ public:
 		char * line = strtok(buffer, "\n");
 		while (line) {
 			wchar_t wide[1024];
-			FUN_00735060(wide, line, -1);
+			Char_To_Wide(wide, line, -1);
 			PMessagePrintf(ColorSystem, wide);
 			line = strtok(NULL, "\n");
 		}
@@ -4295,7 +4295,7 @@ public:
 		wchar_t joinname[64];
 		joinname[0] = 0;
 		if (channel) {
-			FUN_00735060(joinname, (char *)channel->name, -1);
+			Char_To_Wide(joinname, (char *)channel->name, -1);
 			if (strncmp((char *)channel->name, g_LobbyPrefix, 7) == 0) {
 				int lobby = atol((char *)channel->name + strlen(g_LobbyPrefix));
 				int d = lobby / 8;
@@ -4919,7 +4919,7 @@ public:
 			DebugString("Starting a %d player game.\n", Session.NumPlayers);
 			User *host = Get_Channel_Host();
 			if (host)
-				FUN_00735060(Session.MasterPlayerName, (char *)host->name, -1);
+				Char_To_Wide(Session.MasterPlayerName, (char *)host->name, -1);
 			Session.MasterPlayerID = -1;
 			Session.NumConnectionPairs = Build_Player_Pairs(Session.ConnectionPairs);
 		}
@@ -5020,7 +5020,7 @@ public:
 				unsigned int port = atol(options + 2);
 				DebugString("Player %s is telling us we should send to port %d\n", (char *)user->name, port & 0xFFFF);
 				for (int i = 0; i < 8; ++i) {
-					if (!stricmp(FUN_007350C0(Session.Slots[i]->Name), (char *)user->name)) {
+					if (!stricmp(Wide_To_Narrow(Session.Slots[i]->Name), (char *)user->name)) {
 						Session.unknown_2E18[i] = (unsigned short)port;
 						break;
 					}
@@ -6277,7 +6277,7 @@ void __fastcall Handle_User_Leave(User *user)
 			DebugString("Local user leaving channel after game start\n");
 		}
 		wchar_t name[64];
-		FUN_00735060(name, (char *)g_CurrentChannel.name, -1);
+		Char_To_Wide(name, (char *)g_CurrentChannel.name, -1);
 		if (strncmp((char *)g_CurrentChannel.name, g_LobbyPrefix, 7) == 0) {
 			int number = atol((char *)g_CurrentChannel.name + strlen(g_LobbyPrefix));
 			int page = number / 8;
@@ -6370,7 +6370,7 @@ void __fastcall Handle_User_Leave(User *user)
 	}
 	if (user) {
 		for (int slot = 0; slot < 8; ++slot) {
-			if (Session.Slots[slot] && !strcmp(FUN_007350C0(Session.Slots[slot]->Name), (char *)user->name)) {
+			if (Session.Slots[slot] && !strcmp(Wide_To_Narrow(Session.Slots[slot]->Name), (char *)user->name)) {
 				HWND lobby = GameoptWindow();
 				if (lobby) {
 					Set_Player_Ping(lobby, slot, -1);
@@ -6409,7 +6409,7 @@ void __fastcall Handle_User_Leave(User *user)
 	if (g_CurrentChannel.type != 0) {
 		Release_Slot_By_Name((char *)user->name);
 		for (int player = 0; player < Session.Players.Count(); ++player) {
-			if (!stricmp(FUN_007350C0(Session.Players[player]->Name), (char *)user->name)) {
+			if (!stricmp(Wide_To_Narrow(Session.Players[player]->Name), (char *)user->name)) {
 				NodeNameType *entry = Session.Players[player];
 				Session.Players.Delete_Index(player);
 				Session.Remove_Player_Port(player);
@@ -6421,7 +6421,7 @@ void __fastcall Handle_User_Leave(User *user)
 			if (!Session.Slots[slot] || !Is_Real_Player(Session.Slots[slot])) {
 				g_PlayerPings[slot] = -1;
 			}
-			char *name = FUN_007350C0(Session.Slots[slot]->Name);
+			char *name = Wide_To_Narrow(Session.Slots[slot]->Name);
 			Store_User_Ping(name, g_PlayerPings[slot]);
 		}
 		if (g_IsChannelCreator) {
@@ -7260,7 +7260,7 @@ int __fastcall Pick_Lobby(bool flag)
 			ini.Get_String("Europe", entry, def, buf, sizeof(def));
 		}
 		ini.Get_String(buf, "Name", "A territory", name, sizeof(buf));
-		FUN_00735060(wide_name, name, -1);
+		Char_To_Wide(wide_name, name, -1);
 		_tername = wcsdup(wide_name);
 		delete mix;
 	}
@@ -7991,8 +7991,8 @@ int __fastcall Parse_Online_Command(wchar_t * input)
 		}
 		name[length] = 0;
 		if (wcslen(name) > 0) {
-			strcpy((char *)user.name, FUN_007350C0(name));
-			strcpy(g_FindUserName, FUN_007350C0(name));
+			strcpy((char *)user.name, Wide_To_Narrow(name));
+			strcpy(g_FindUserName, Wide_To_Narrow(name));
 			g_pChat->RequestFind(&user);
 			result = 1;
 		} else {
@@ -8063,7 +8063,7 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 			}
 			if (!muted) {
 				if (wcslen(cursor) > 0) {
-					strcpy((char *)user.name, FUN_007350C0(name));
+					strcpy((char *)user.name, Wide_To_Narrow(name));
 					g_pChat->RequestUnicodePage(&user, cursor);
 				}
 				result = 1;
@@ -8896,7 +8896,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 							if (Is_Multiplayer_Observer()) {
 								for (int i = 0; i < Session.Players.Count(); i++) {
 									NodeNameType * who = Session.Players[i];
-									if (stricmp(FUN_007350C0(who->Name), (char *)userL.name) == 0) {
+									if (stricmp(Wide_To_Narrow(who->Name), (char *)userL.name) == 0) {
 										muted = true;
 										break;
 									}
@@ -9286,29 +9286,29 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						item = GetDlgItem(window, 0x62E);
 						if (item) {
 							Get_Control_Text(item, &g_BirthDateMonthText);
-							if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
+							if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3ADF))) == 0) {
 								g_PlayerBirthMonthIndex = 0;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE1))) == 0) {
 								g_PlayerBirthMonthIndex = 1;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE3))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE3))) == 0) {
 								g_PlayerBirthMonthIndex = 2;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE5))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE5))) == 0) {
 								g_PlayerBirthMonthIndex = 3;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE7))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE7))) == 0) {
 								g_PlayerBirthMonthIndex = 4;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE9))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AE9))) == 0) {
 								g_PlayerBirthMonthIndex = 5;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEB))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEB))) == 0) {
 								g_PlayerBirthMonthIndex = 6;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AED))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AED))) == 0) {
 								g_PlayerBirthMonthIndex = 7;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEF))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AEF))) == 0) {
 								g_PlayerBirthMonthIndex = 8;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF1))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF1))) == 0) {
 								g_PlayerBirthMonthIndex = 9;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF3))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF3))) == 0) {
 								g_PlayerBirthMonthIndex = 10;
-							} else if (stricmp(g_BirthDateMonthText.get(), FUN_007350C0(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF5))) == 0) {
+							} else if (stricmp(g_BirthDateMonthText.get(), Wide_To_Narrow(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3AF5))) == 0) {
 								g_PlayerBirthMonthIndex = 11;
 							}
 						} else {
@@ -9692,7 +9692,7 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	Wstring player_name;
 	Ladder player_ladder;
 	memset(&player_ladder, 0, sizeof(player_ladder));
-	player_name.set(FUN_007350C0(name));
+	player_name.set(Wide_To_Narrow(name));
 	player_name.toLower();
 	bool player_found = g_ActiveLadder && g_ActiveLadder->getValue(player_name, player_ladder);
 	Ladder squad_ladder;
@@ -9701,7 +9701,7 @@ wchar_t * __fastcall Player_Info_Tooltip(wchar_t const * name)
 	User user;
 	for (int index = 0; index < g_UserList.length(); ++index) {
 		g_UserList.get(user, index);
-		if (strcmp((char *)user.name, FUN_007350C0(name)) == 0) break;
+		if (strcmp((char *)user.name, Wide_To_Narrow(name)) == 0) break;
 	}
 	bool has_squad = false;
 	bool squad_found = false;
@@ -10306,7 +10306,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				if (LobbyObserverSlot >= 0) {
 					NodeNameType *node = Session.Slots[LobbyObserverSlot];
 					if (Is_Seated_Entry(node) && node->Slot.SpectatorFlag == -1) {
-						char *name = FUN_007350C0(node->Name);
+						char *name = Wide_To_Narrow(node->Name);
 						strncpy(observer, name, 10);
 						observer[9] = 0;
 					}
@@ -11420,7 +11420,7 @@ void Report_Connection_Errors(void)
 	}
 	int host_slot = -1;
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (stricmp(FUN_007350C0(Session.Players[i]->Name), (char *)host->name) == 0) {
+		if (stricmp(Wide_To_Narrow(Session.Players[i]->Name), (char *)host->name) == 0) {
 			host_slot = i;
 			break;
 		}
@@ -11430,14 +11430,14 @@ void Report_Connection_Errors(void)
 		switch (g_ConnectionStatus[slot]) {
 			case 0:
 				reported = true;
-				DebugString("Player %s was unable to establish a connection\n", FUN_007350C0(Session.Players[slot]->Name));
+				DebugString("Player %s was unable to establish a connection\n", Wide_To_Narrow(Session.Players[slot]->Name));
 				swprintf(message, StringTable::LoadString("TXT_TALK_REPORTED_PROBLEM", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4998), Session.Players[slot]->Name);
 				PMessagePrintf(ColorSystem, message);
 				break;
 
 			case 1:
 				reported = true;
-				DebugString("Unable to connect to player %s\n", FUN_007350C0(Session.Players[slot]->Name));
+				DebugString("Unable to connect to player %s\n", Wide_To_Narrow(Session.Players[slot]->Name));
 				swprintf(message, StringTable::LoadString("TXT_TALK_LOCAL_PROBLEM", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x49A2), Session.Players[slot]->Name);
 				PMessagePrintf(ColorSystem, message);
 				break;
@@ -11448,7 +11448,7 @@ void Report_Connection_Errors(void)
 					DebugString("Unable to talk to the pserver port\n");
 					PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_TALK_FORWARDER_PROBLEM_GUES", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x49AD));
 				} else {
-					DebugString("Player %s was unable to connect to the pserver port\n", FUN_007350C0(Session.Players[slot]->Name));
+					DebugString("Player %s was unable to connect to the pserver port\n", Wide_To_Narrow(Session.Players[slot]->Name));
 					swprintf(message, StringTable::LoadString("TXT_TALK_FORWARDER_PROBLEM_HOST", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x49B0), Session.Players[slot]->Name);
 					PMessagePrintf(ColorSystem, message);
 				}
@@ -11535,10 +11535,10 @@ void __fastcall Register_Connection_State(char const * from, char const * to, in
 	int to_slot = -1;
 	DebugString("Registering connection state from %s to %s. conn_state = %d\n", from, to, state);
 	for (int i = 0; i < 8; i++) {
-		if (stricmp(FUN_007350C0(Session.Slots[i]->Name), from) == 0) {
+		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), from) == 0) {
 			from_slot = i;
 		}
-		if (stricmp(FUN_007350C0(Session.Slots[i]->Name), to) == 0) {
+		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), to) == 0) {
 			to_slot = i;
 		}
 	}
@@ -11559,7 +11559,7 @@ void __fastcall Store_Player_Port(char const * name, unsigned short port)
 {
 	DebugString("Player %s is telling us we should send to port %d\n", name, port);
 	for (int i = 0; i < 8; i++) {
-		if (stricmp(FUN_007350C0(Session.Slots[i]->Name), name) == 0) {
+		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), name) == 0) {
 			Session.unknown_2E18[i] = port;
 			return;
 		}
@@ -11608,7 +11608,7 @@ void Resend_Pending_Requests(void)
 			memset(&packet, 0, sizeof(packet));
 			packet.Command = NET_PING;
 			strcpy(packet.Name, g_NickName.get());
-			char const *name = FUN_007350C0(Session.Slots[Session.KeepAliveSlots[i]]->Name);
+			char const *name = Wide_To_Narrow(Session.Slots[Session.KeepAliveSlots[i]]->Name);
 			DebugString("Sending keepalive NET_PING packet to %s\n", name);
 			Ipx.Send_Global_Message_To_Name(&packet, 0x2F, 0, Session.Slots[Session.KeepAliveSlots[i]]->Name);
 			Session.KeepAliveTimers[i] = CDTimerClass<SystemTimerClass>(1200);
@@ -11639,8 +11639,8 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 	int session_players_index = -1;
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		const wchar_t * slot_name = Session.Slots[partner]->Name;
-		char * player_name = FUN_007350C0(Session.Players[i]->Name);
-		if (stricmp(player_name, FUN_007350C0(slot_name)) == 0) {
+		char * player_name = Wide_To_Narrow(Session.Players[i]->Name);
+		if (stricmp(player_name, Wide_To_Narrow(slot_name)) == 0) {
 			session_players_index = i;
 		}
 	}
@@ -11651,7 +11651,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 	}
 
 	for (int n = 0; n < MAX_PLAYERS && Session.unknown_2E28[n][0]; n++) {
-		if (stricmp(Session.unknown_2E28[n], FUN_007350C0(Session.Slots[partner]->Name)) == 0) {
+		if (stricmp(Session.unknown_2E28[n], Wide_To_Narrow(Session.Slots[partner]->Name)) == 0) {
 			DebugString("Behind the same NAT, mangling == false\n");
 			mangling = false;
 			break;
@@ -11700,7 +11700,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 				DebugString("Work out what my port will be.\n");
 				for (int p = 0; p < Session.Players.Count(); p++) {
 					const wchar_t * player_name = Session.Players[p]->Name;
-					char * name = FUN_007350C0(player_name);
+					char * name = Wide_To_Narrow(player_name);
 					if (stricmp(name, g_NickName.get()) == 0) {
 						unsigned short base_port = Session.PlayerPorts[p];
 						DebugString("My default port = %d\n", base_port);
@@ -11711,7 +11711,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 				}
 			}
 
-			Send_User_Port(FUN_007350C0(Session.Slots[partner]->Name), mangled_port);
+			Send_User_Port(Wide_To_Narrow(Session.Slots[partner]->Name), mangled_port);
 			my_mangled_port = mangled_port;
 		}
 
@@ -11743,7 +11743,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			}
 
 			const wchar_t * slot_name = Session.Slots[partner]->Name;
-			char * name = FUN_007350C0(slot_name);
+			char * name = Wide_To_Narrow(slot_name);
 			DebugString("Sending NET_PORT_PROBE packet to %s at port %d\n", name, Session.PlayerPorts[session_players_index]);
 			timeout = CDTimerClass<SystemTimerClass>(360);
 			resend_timer = CDTimerClass<SystemTimerClass>(0);
@@ -11765,7 +11765,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 							if (receive_packet.Command == NET_PORT_PROBE) {
 								DebugString("Got NET_PORT_PROBE packet\n");
 								if (Session.Players[session_players_index]->Address.Is_Same_Node(address)) {
-									if (stricmp(FUN_007350C0(Session.Slots[partner]->Name), receive_packet.Name) == 0) {
+									if (stricmp(Wide_To_Narrow(Session.Slots[partner]->Name), receive_packet.Name) == 0) {
 										DebugString("Got NET_PORT_PROBE packet from %s\n", receive_packet.Name);
 										Send_Public_Options(11, receive_packet.Name);
 										Mark_Player_Checked(session_players_index);
@@ -11807,7 +11807,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			break;
 		}
 		trying++;
-		Send_Public_Options(trying + 1, FUN_007350C0(Session.Slots[partner]->Name));
+		Send_Public_Options(trying + 1, Wide_To_Narrow(Session.Slots[partner]->Name));
 		DebugString("Trying again - trying = %d\n", trying);
 	} while (true);
 
@@ -11851,7 +11851,7 @@ bool Connect_Player_Pairs(void)
 	if (!Session.NumConnectionPairs) {
 		return false;
 	}
-	Session.FUN_0069BD60();
+	Session.Allocate_Player_Ports();
 	Mark_Player_Checked(0);
 	DebugString("Session.NumConnectionPairs = %d\n", Session.NumConnectionPairs);
 	for (int i = 0; i < Session.NumConnectionPairs; i++) {
@@ -11860,15 +11860,15 @@ bool Connect_Player_Pairs(void)
 		partner = -1;
 		NodeNameType * one = Session.Slots[first];
 		NodeNameType * two = Session.Slots[second];
-		char const * first_name = FUN_007350C0(one->Name);
-		DebugString("Connecting pair %d, %s and %s\n", i, first_name, FUN_007350C0(two->Name));
-		char const * name = FUN_007350C0(Session.Slots[first]->Name);
+		char const * first_name = Wide_To_Narrow(one->Name);
+		DebugString("Connecting pair %d, %s and %s\n", i, first_name, Wide_To_Narrow(two->Name));
+		char const * name = Wide_To_Narrow(Session.Slots[first]->Name);
 		if (stricmp(name, g_NickName.get()) == 0) {
 			partner = second;
 			tag = i * 2 + 1;
 			Session.ConnectionResults[i * 2] = 11;
 		}
-		name = FUN_007350C0(Session.Slots[second]->Name);
+		name = Wide_To_Narrow(Session.Slots[second]->Name);
 		if (stricmp(name, g_NickName.get()) == 0) {
 			partner = first;
 			tag = i * 2;
@@ -11998,7 +11998,7 @@ void Start_Game_Now(void)
 	User * host = Get_Channel_Host();
 	if (host) {
 		for (int h = 0; h < Session.Players.Count(); h++) {
-			if (stricmp(FUN_007350C0(Session.Players[h]->Name), (char *)host->name) == 0) {
+			if (stricmp(Wide_To_Narrow(Session.Players[h]->Name), (char *)host->name) == 0) {
 				Session.PacketRouterPort = Session.PlayerPorts[h];
 				break;
 			}
@@ -12430,7 +12430,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				DebugString("Packet is YR packet\n");
 
 				for (int i = 1; i < Session.Players.Count(); i++) {
-					if (Session.Players[i]->Address.Is_Same_Node(Session.GAddress) && stricmp(FUN_007350C0(Session.Players[i]->Name), Session.GPacket.Name) == 0) {
+					if (Session.Players[i]->Address.Is_Same_Node(Session.GAddress) && stricmp(Wide_To_Narrow(Session.Players[i]->Name), Session.GPacket.Name) == 0) {
 						if (!responses[i]) {
 							if (Session.GPacket.Command == NET_REQ_SCENARIO) {
 								DebugString("Packet type is NET_REQ_SCENARIO\n");
@@ -12593,7 +12593,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 						dont_go = true;
 						int k;
 						for (k = 0; k < Session.Players.Count(); k++) {
-							if (stricmp(FUN_007350C0(Session.Players[k]->Name), (char *)host->name) == 0) {
+							if (stricmp(Wide_To_Narrow(Session.Players[k]->Name), (char *)host->name) == 0) {
 								Set_Connection_Status(k, 3);
 								break;
 							}
@@ -12788,7 +12788,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 void Add_Test_Player_Ol_Cruddy(void)
 {
 	NodeNameType * who = new NodeNameType;
-	FUN_00735060(who->Name, "Ol Cruddy", -1);
+	Char_To_Wide(who->Name, "Ol Cruddy", -1);
 	who->Player.SquadID = -1;
 	who->Player.House = 0;
 	who->Player.Color = 3;
@@ -12811,7 +12811,7 @@ void Add_Test_Player_Ol_Cruddy(void)
 void Add_Test_Player_Potato(void)
 {
 	NodeNameType * who = new NodeNameType;
-	FUN_00735060(who->Name, "Potato", -1);
+	Char_To_Wide(who->Name, "Potato", -1);
 	who->Player.SquadID = -1;
 	who->Player.House = 0;
 	who->Player.Color = 0;
@@ -12834,7 +12834,7 @@ void Add_Test_Player_Potato(void)
 void Add_Test_Player_Potato_Too(void)
 {
 	NodeNameType * who = new NodeNameType;
-	FUN_00735060(who->Name, "PotatoToo", -1);
+	Char_To_Wide(who->Name, "PotatoToo", -1);
 	who->Player.SquadID = -1;
 	who->Player.House = 1;
 	who->Player.Color = 2;
@@ -12901,7 +12901,7 @@ void Start_Test_Game(void)
 	}
 	g_GameStarted = 2;
 	DebugString("Starting a %d player game.\n", Session.NumPlayers);
-	FUN_00735060(Session.MasterPlayerName, "PotatoToo", -1);
+	Char_To_Wide(Session.MasterPlayerName, "PotatoToo", -1);
 	Session.MasterPlayerID = -1;
 	Session.House = 0;
 	Seed = 1;
@@ -16011,7 +16011,7 @@ void __fastcall Clear_User_Ping(User * user)
 {
 	if (user) {
 		for (int i = 0; i < 8; i++) {
-			if (Session.Slots[i] && strcmp(FUN_007350C0(Session.Slots[i]->Name), (char *)user->name) == 0) {
+			if (Session.Slots[i] && strcmp(Wide_To_Narrow(Session.Slots[i]->Name), (char *)user->name) == 0) {
 				HWND window = GameoptWindow();
 				if (window) {
 					Set_Player_Ping(window, i, -1);
@@ -16029,7 +16029,7 @@ void Store_Slot_Pings(void)
 		if (!Session.Slots[i] || !Is_Real_Player(Session.Slots[i])) {
 			g_PlayerPings[i] = -1;
 		}
-		char const * name = FUN_007350C0(Session.Slots[i]->Name);
+		char const * name = Wide_To_Narrow(Session.Slots[i]->Name);
 		Store_User_Ping(name, g_PlayerPings[i]);
 	}
 }
@@ -16039,7 +16039,7 @@ void __fastcall Store_User_Ping(char const * name, int ping)
 {
 	DebugString("Got ping from gameoptions.  name = %s, ping = %d\n", name, ping);
 	for (int i = 0; i < 8; i++) {
-		if (Session.Slots[i] && strcmp(FUN_007350C0(Session.Slots[i]->Name), name) == 0) {
+		if (Session.Slots[i] && strcmp(Wide_To_Narrow(Session.Slots[i]->Name), name) == 0) {
 			g_PlayerPings[i] = ping;
 			HWND window = GameoptWindow();
 			if (window) {
@@ -16451,7 +16451,7 @@ void __fastcall Set_Player_Endpoint(char * name, char * ip, unsigned long second
 	sscanf(second_text, "%X", &third);
 	sscanf(third_text, "%X", &third_value);
 	for (int i = 0; i < 8; i++) {
-		if (stricmp(name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+		if (stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 			unsigned long net = 0;
 			unsigned char node[6];
 			memset(node, 0, 6);

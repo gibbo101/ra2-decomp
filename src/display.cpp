@@ -311,7 +311,7 @@ void DisplayClass::Set_Cursor_Shape(Cell const * list)
 // SYNTHETIC: GAMEMD 0x004A8D40 SYMBOL
 // _$E246
 // FUNCTION: GAMEMD 0x004A8D50
-void DisplayClass::FUN_004A8D50(Cell const * list)
+void DisplayClass::Set_Copy_Cursor_Shape(Cell const * list)
 {
 	if (CurrentFoundationCopy_Data) {
 		Mark_Foundation_Copy(CurrentFoundationCopy_CenterCell+CurrentFoundationCopy_TopLeftOffset, false);
@@ -1674,7 +1674,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				CurrentFoundationCopy_Data = CursorSize;
 				CurrentBuildingOwnerArrayIndexCopy = PendingHouse;
 				if (CurrentBuildingTypeCopy) {
-					Map.FUN_004A8D50(CurrentBuildingTypeCopy->Occupy_List(true));
+					Map.Set_Copy_Cursor_Shape(CurrentBuildingTypeCopy->Occupy_List(true));
 				}
 				Map.Set_Cursor_Shape(NULL);
 				Map.PendingObjectPtr = NULL;
@@ -2750,7 +2750,7 @@ void DisplayClass::Update_Cell_Colors(void)
 }
 
 extern bool ShowCursorCoordinates;
-wchar_t DAT_008A0630[100];
+wchar_t CursorCoordinateText[100];
 
 // FUNCTION: GAMEMD 0x004AE4F0
 char const * DisplayClass::Help_Text(int id)
@@ -2771,8 +2771,8 @@ char const * DisplayClass::Help_Text(int id)
 	Map.Resolve_Point(point, cell, coord, object, fog, shadow);
 
 	if (ShowCursorCoordinates) {
-		swprintf(DAT_008A0630, L"(%d,%d)", coord.X / 256, coord.Y / 256);
-		return((char const *)DAT_008A0630);
+		swprintf(CursorCoordinateText, L"(%d,%d)", coord.X / 256, coord.Y / 256);
+		return((char const *)CursorCoordinateText);
 	}
 
 	if (!Map[coord].IsMapped && MainWindow) {

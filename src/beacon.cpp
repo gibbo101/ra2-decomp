@@ -295,7 +295,7 @@ void BeaconManagerClass::Draw(Surface * surface, Rect bounds)
 #include "stringtable.h"
 #include "voc.h"
 #include "vox.h"
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 extern IPXManagerClass Ipx;
 
 // FUNCTION: GAMEMD 0x00430BA0
@@ -342,7 +342,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 
 			GlobalPacketType packet;
 			packet.Command = (NetCommandType)0x20;
-			strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+			strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 			packet.Beacon.X = coord.X;
 			packet.Beacon.Y = coord.Y;
 			packet.Beacon.Z = coord.Z;
@@ -504,7 +504,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 			}
 			if (beaconhouse == PlayerPtr->HeapID && selected) {
 				packet.Command = 0x21;
-				strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+				strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 				packet.House = (unsigned char)beaconhouse;
 				packet.ID = (unsigned char)k;
 				for (int p = 1; p < Session.Players.Count(); p++) {
@@ -562,7 +562,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 	}
 	if (selected && beacon->HouseID == PlayerPtr->HeapID && broadcast) {
 		packet.Command = 0x22;
-		strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+		strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 		if (message) {
 			wcsncpy(packet.Text, message, 128);
 		} else {

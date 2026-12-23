@@ -598,7 +598,7 @@ bool TechnoTypeClass::Is_Two_Shooter(void) const
 int __fastcall Palette_Scheme_Count(void);
 #include "dbgprint.h"
 void Exit_Process(int);
-bool FUN_00717AE0(VoxelLibrary * library);
+bool Is_Voxel_Library_Loaded(VoxelLibrary * library);
 
 static inline int Read_Sound(CCINIClass const & ini, char const * section, char const * key, int fallback)
 {
@@ -941,16 +941,16 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 		AttackCursorOnFriendlies = ini.Get_Bool(IniName, "AttackCursorOnFriendlies", AttackCursorOnFriendlies);
 		TurretRecoil = ini.Get_Bool(IniName, "TurretRecoil", TurretRecoil);
 		TurretAnimControl * turret = &TurretAnimData;
-		turret->FUN_00717A30(ini.Get_Int(IniName, "TurretTravel", turret->FUN_00717A40()));
-		turret->FUN_00717A50(ini.Get_Int(IniName, "TurretCompressFrames", turret->FUN_00717A70()));
-		turret->FUN_00717AB0(ini.Get_Int(IniName, "TurretHoldFrames", turret->FUN_00717AD0()));
-		turret->FUN_00717A80(ini.Get_Int(IniName, "TurretRecoverFrames", turret->FUN_00717AA0()));
+		turret->Set_Travel(ini.Get_Int(IniName, "TurretTravel", turret->Get_Travel()));
+		turret->Set_Compress_Frames(ini.Get_Int(IniName, "TurretCompressFrames", turret->Get_Compress_Frames()));
+		turret->Set_Hold_Frames(ini.Get_Int(IniName, "TurretHoldFrames", turret->Get_Hold_Frames()));
+		turret->Set_Recover_Frames(ini.Get_Int(IniName, "TurretRecoverFrames", turret->Get_Recover_Frames()));
 		TurretAnimControl * barrel = &BarrelAnimData;
 		*barrel = *turret;
-		barrel->FUN_00717A30(ini.Get_Int(IniName, "BarrelTravel", turret->FUN_00717A40()));
-		barrel->FUN_00717A50(ini.Get_Int(IniName, "BarrelCompressFrames", turret->FUN_00717A70()));
-		barrel->FUN_00717AB0(ini.Get_Int(IniName, "BarrelHoldFrames", turret->FUN_00717AD0()));
-		barrel->FUN_00717A80(ini.Get_Int(IniName, "BarrelRecoverFrames", turret->FUN_00717AA0()));
+		barrel->Set_Travel(ini.Get_Int(IniName, "BarrelTravel", turret->Get_Travel()));
+		barrel->Set_Compress_Frames(ini.Get_Int(IniName, "BarrelCompressFrames", turret->Get_Compress_Frames()));
+		barrel->Set_Hold_Frames(ini.Get_Int(IniName, "BarrelHoldFrames", turret->Get_Hold_Frames()));
+		barrel->Set_Recover_Frames(ini.Get_Int(IniName, "BarrelRecoverFrames", turret->Get_Recover_Frames()));
 		IsTiltsWhenCrushes = ini.Get_Bool(IniName, "TiltsWhenCrushes", IsTiltsWhenCrushes);
 		IsAccelerates = ini.Get_Bool(IniName, "Accelerates", IsAccelerates);
 		ZFudgeCliff = ini.Get_Int(IniName, "ZFudgeCliff", ZFudgeCliff);
@@ -1066,7 +1066,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 			Fetch_Aux_Voxel_Image();
 		}
 
-		if (Voxel.VoxLib != NULL && FUN_00717AE0(Voxel.VoxLib)) {
+		if (Voxel.VoxLib != NULL && Is_Voxel_Library_Loaded(Voxel.VoxLib)) {
 			VoxelCenterY = Voxel.VoxLib->Get_Layer_Info(0, 0).YSize * 0.5f + 0.5;
 			VoxelCenterX = Voxel.VoxLib->Get_Layer_Info(0, 0).XSize * 0.5f;
 		}
@@ -1453,7 +1453,7 @@ void TechnoTypeClass::Load_Palette(void)
 }
 
 // FUNCTION: GAMEMD 0x00717840
-void TechnoTypeClass::FUN_00717840(void)
+void TechnoTypeClass::Load_All_Palettes(void)
 {
 	for (int index = 0; index < TechnoTypes.Count(); index++) {
 		TechnoTypes[index]->Load_Palette();
@@ -1515,55 +1515,55 @@ inline AbilityFlagsType AbilityFlagsType::operator=(AbilityFlagsType const & tha
 }
 
 // FUNCTION: GAMEMD 0x00717A30
-inline void TurretControl::FUN_00717A30(int travel)
+inline void TurretControl::Set_Travel(int travel)
 {
 	Travel = travel;
 }
 
 // FUNCTION: GAMEMD 0x00717A40
-inline int TurretControl::FUN_00717A40(void) const
+inline int TurretControl::Get_Travel(void) const
 {
 	return(Travel);
 }
 
 // FUNCTION: GAMEMD 0x00717A50
-inline void TurretControl::FUN_00717A50(int frames)
+inline void TurretControl::Set_Compress_Frames(int frames)
 {
 	CompressFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717A70
-inline int TurretControl::FUN_00717A70(void) const
+inline int TurretControl::Get_Compress_Frames(void) const
 {
 	return(CompressFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717A80
-inline void TurretControl::FUN_00717A80(int frames)
+inline void TurretControl::Set_Recover_Frames(int frames)
 {
 	RecoverFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717AA0
-inline int TurretControl::FUN_00717AA0(void) const
+inline int TurretControl::Get_Recover_Frames(void) const
 {
 	return(RecoverFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717AB0
-inline void TurretControl::FUN_00717AB0(int frames)
+inline void TurretControl::Set_Hold_Frames(int frames)
 {
 	HoldFrames = (frames > 0) ? frames : 1;
 }
 
 // FUNCTION: GAMEMD 0x00717AD0
-inline int TurretControl::FUN_00717AD0(void) const
+inline int TurretControl::Get_Hold_Frames(void) const
 {
 	return(HoldFrames);
 }
 
 // FUNCTION: GAMEMD 0x00717AE0
-inline bool FUN_00717AE0(VoxelLibrary * library)
+inline bool Is_Voxel_Library_Loaded(VoxelLibrary * library)
 {
 	return(!library->Load_Failed());
 }

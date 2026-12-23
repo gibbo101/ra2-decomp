@@ -58,7 +58,7 @@ it.
   Their boxes can therefore show a state unrelated to those players' flags.
 
 - **Wonline user leave (0x00785740).** The ping refresh marks an empty player
-  slot with `-1` but still passes its null name through `FUN_007350C0` to
+  slot with `-1` but still passes its null name through `Wide_To_Narrow` to
   `FUN_007A0EA0` (0x00785DD6–0x00785DE9). The converter returns null, and the
   ping updater's inlined `strcmp` reads that pointer at 0x007A0ECF when it reaches
   a populated slot. A leave event with both empty and populated slots can

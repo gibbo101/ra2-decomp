@@ -1362,7 +1362,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				DebugString("Time to send IM_STILL_HERE packets\n");
 				StillHerePacketBuffer packet;
 				packet.StillHere.Command = NET_IM_STILL_HERE;
-				strncpy(packet.StillHere.Name, FUN_007350C0(Session.Players[0]->Name), sizeof(packet.StillHere.Name));
+				strncpy(packet.StillHere.Name, Wide_To_Narrow(Session.Players[0]->Name), sizeof(packet.StillHere.Name));
 				packet.StillHere.ID = PlayerPtr->HeapID;
 				IPXAddressClass address = Session.PacketRouterAddress;
 				address.Set_Port(Session.PacketRouterPort);
@@ -1711,7 +1711,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 						Calc_Frames_Behind(their, player);
 						if (Ipx.Connection_Name(mega->ID)) {
 							DebugString("Got MEGAFRAMEINFO frame update from %s. New frame = %d\n",
-										FUN_007350C0(Ipx.Connection_Name(mega->ID)), their[player].frame);
+										Wide_To_Narrow(Ipx.Connection_Name(mega->ID)), their[player].frame);
 						}
 						if (their[player].sent < mega->CommandCount) {
 							their[player].sent = mega->CommandCount;
@@ -1720,7 +1720,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 					} else {
 						if (Ipx.Connection_Name(mega->ID)) {
 							DebugString("Got useless MEGAFRAMEINFO frame update from %s. frame = %d\n",
-										FUN_007350C0(Ipx.Connection_Name(mega->ID)), their[player].frame);
+										Wide_To_Narrow(Ipx.Connection_Name(mega->ID)), their[player].frame);
 						}
 					}
 					if (!(mega->Flags & 1)) {
@@ -1960,7 +1960,7 @@ void __fastcall Propose_Kick_Player(HWND window, int id)
 
 	GlobalPacketType gpacket;
 	gpacket.Command = NET_PROPOSE_KICK;
-	strncpy(gpacket.Name, FUN_007350C0(Session.Players[0]->Name), 20);
+	strncpy(gpacket.Name, Wide_To_Narrow(Session.Players[0]->Name), 20);
 	gpacket.Kick.KickerID = Session.Players[0]->Player.ID;
 	gpacket.Kick.KickeeID = Session.Players[id]->Player.ID;
 
@@ -3204,7 +3204,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		HouseClass *housep = Houses[house];
 		HousesType type = housep->Class->HeapID;
 		int scheme = housep->Scheme;
-		char *name = FUN_007350C0(housep->UIName);
+		char *name = Wide_To_Narrow(housep->UIName);
 		fprintf(fp, "%s: IsHuman:%d  Color:%s  ID:%d  HouseType:%s  Edge:%d  Startallies:%d  Startspot:%d Visionary:%d MapIsClear:%d\n",
 			name,
 			housep->IsHuman,
@@ -3917,7 +3917,7 @@ void __fastcall Fill_Sync_State(int index)
 			sh->Name[0] = 0;
 			for (j = 0; j < Session.Players.Count(); j++) {
 				if (Session.Players[j]->Player.ID == i) {
-					strncpy(sh->Name, FUN_007350C0(Session.Players[j]->Name), sizeof(sh->Name));
+					strncpy(sh->Name, Wide_To_Narrow(Session.Players[j]->Name), sizeof(sh->Name));
 				}
 			}
 			if (sh->Name[0] == 0 && (_stricmp(Houses[i]->Class->IniName, "Neutral") == 0 ||
@@ -4493,9 +4493,9 @@ void Send_Port_Unreachable(void)
 			GlobalPacketType packet;
 			memset(&packet, 0, 0x2f);
 			packet.Command = (NetCommandType)0x2f;
-			strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+			strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 			char * name = OwnerTalk.Name_From_Index(i);
-			if (name && stricmp(name, FUN_007350C0(Session.Players[0]->Name)) != 0) {
+			if (name && stricmp(name, Wide_To_Narrow(Session.Players[0]->Name)) != 0) {
 				DebugString("Sending NET_PORT_UNREACHABLE to %s\n", name);
 				IPXAddressClass address = *OwnerTalk.Address_From_Name(name);
 				Ipx.Send_Global_Message(&packet, 0x2f, 1, &address, OwnerTalk.Port_From_Name(name));

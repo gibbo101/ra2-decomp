@@ -738,7 +738,7 @@ extern BeaconManagerClass BeaconManager;
 extern wchar_t IMEResultString[];
 int ChatTarget = 0;
 extern char g_LastPagerName[];
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 int __fastcall Parse_Page_Command(wchar_t * text);
 int __fastcall Parse_Online_Command(wchar_t * text);
@@ -977,7 +977,7 @@ void Message_Input(KeyNumType &input)
 				if (rc == 3 || rc == 4) {
 					Session.GPacket.Command = NET_MESSAGE;
 				}
-				strcpy(Session.GPacket.Name, FUN_007350C0(Session.Players[0]->Name));
+				strcpy(Session.GPacket.Name, Wide_To_Narrow(Session.Players[0]->Name));
 				Session.GPacket.Message.Color = Session.PrefColor;
 				Session.GPacket.Message.NameCRC = Compute_Name_CRC_W(Session.GameName);
 				Session.GPacket.Message.Recipients = 0;

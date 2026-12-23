@@ -39,14 +39,14 @@ struct TurretControl
 	int RecoverFrames;
 	int HoldFrames;
 
-	void FUN_00717A30(int travel);
-	int FUN_00717A40(void) const;
-	void FUN_00717A50(int frames);
-	int FUN_00717A70(void) const;
-	void FUN_00717A80(int frames);
-	int FUN_00717AA0(void) const;
-	void FUN_00717AB0(int frames);
-	int FUN_00717AD0(void) const;
+	void Set_Travel(int travel);
+	int Get_Travel(void) const;
+	void Set_Compress_Frames(int frames);
+	int Get_Compress_Frames(void) const;
+	void Set_Recover_Frames(int frames);
+	int Get_Recover_Frames(void) const;
+	void Set_Hold_Frames(int frames);
+	int Get_Hold_Frames(void) const;
 };
 
 struct TurretAnimControl : public TurretControl
@@ -514,7 +514,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		int Get_Turret_Weapon(int weapon) const;
 		Coord GetParticleSysOffset(void) const;
 		void Load_Palette(void);
-		static void FUN_00717840(void);
+		static void Load_All_Palettes(void);
 		virtual bool Read_INI(CCINIClass & ini) override;
 
 		WeaponDataStruct const * Get_Weapon(int which) const;

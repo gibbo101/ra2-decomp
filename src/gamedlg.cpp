@@ -32,7 +32,7 @@ namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x)
 extern char const * DAT_00822730[];
 extern char const * DAT_0082274C[];
 extern char const * DAT_00822768[];
-extern char const * DAT_00822774[];
+extern char const * Difficulty_Labels[];
 
 namespace UI {
 	HWND __fastcall BeginDialog(int id, DLGPROC proc, int extra);
@@ -306,7 +306,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 					name = DAT_00822768[index];
 					handle = GetDlgItem(window, 0x673);
 				} else if (GameActive == false && (HWND)lparam == GetDlgItem(window, 0x50F)) {
-					name = DAT_00822774[index];
+					name = Difficulty_Labels[index];
 					handle = GetDlgItem(window, 0x670);
 				} else {
 					break;
@@ -358,6 +358,6 @@ char const * DAT_00822768[3] = {
 	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
 };
 
-char const * DAT_00822774[3] = {
+char const * Difficulty_Labels[3] = {
 	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
 };

@@ -757,7 +757,7 @@ int IPXManagerClass::Service(void)
 									strncpy(name, gpacket->Name, MPLAYER_NAME_MAX);
 									for (i = 0; i < Session.Players.Count(); i++) {
 										wchar_t const *player_name = Session.Players[i]->Name;
-										if (stricmp(FUN_007350C0(player_name), name) == 0) {
+										if (stricmp(Wide_To_Narrow(player_name), name) == 0) {
 											if (Session.Players[i]->Address.Is_Same_Node(address) && Session.Players[i]->Address.Get_Port() == port) {
 												break;
 											}
@@ -775,7 +775,7 @@ int IPXManagerClass::Service(void)
 
 											for (int j = 0; j < NumConnections; j++) {
 												wchar_t const *conn_name = Connection[j]->Name;
-												if (stricmp(FUN_007350C0(conn_name), name) == 0) {
+												if (stricmp(Wide_To_Narrow(conn_name), name) == 0) {
 													Connection[j]->Address = address;
 													Connection[j]->Address.Set_Port(port);
 													DebugString("Set address for connection %d to %s\n", j, Connection[j]->Address.As_String(0));

@@ -16,7 +16,7 @@
 #include "tracker.h"
 #include "vector.h"
 
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 // SYNTHETIC: GAMEMD 0x0046C970 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0046C9A0 SYMBOL
@@ -90,7 +90,7 @@ bool CampaignClass::Read_INI(CCINIClass & ini)
 			char buffer[1024];
 			ini.Get_String(IniName, "Description", NULL, buffer, sizeof(buffer));
 			strcat(buffer, " - for debug/testing");
-			FUN_00735060(Description, buffer, -1);
+			Char_To_Wide(Description, buffer, -1);
 		}
 		return(true);
 	}

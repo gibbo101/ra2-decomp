@@ -139,7 +139,7 @@ extern NodeNameType * LobbyObserverEntry;
 
 bool Is_Host(void);
 #include "dbgprint.h"
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 HWND WS_Find_Dialog(int id);
 
 // FUNCTION: GAMEMD 0x0046D4A0
@@ -159,7 +159,7 @@ void Campaign_Score_Send_Options(void)
 			} else {
 				packet.CampaignOptions.Color[i] = packet.CampaignOptions.Country[i] = packet.CampaignOptions.Start[i] = -1;
 			}
-			char * name = FUN_007350C0(Session.Slots[i]->Name);
+			char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 			DebugString("Player %i %s: Start %i, Country %i, Color %i\n", i, name, packet.CampaignOptions.Start[i], packet.CampaignOptions.Country[i], packet.CampaignOptions.Color[i]);
 			packet.CampaignOptions.AICountry[i] = Session.Options.AISlots.Countries[i];
 			packet.CampaignOptions.AIColor[i] = Session.Options.AISlots.Colors[i];
@@ -213,7 +213,7 @@ bool Campaign_Score_Decode_Options(void)
 				}
 				Session.Slots[i]->Set_Color(color);
 			}
-			char * name = FUN_007350C0(Session.Slots[i]->Name);
+			char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 			DebugString("Player %i %s: Start %i, Country %i, Color %i\n", i, name, Session.Slots[i]->Get_Start(), Session.Slots[i]->Get_Country(), Session.Slots[i]->Get_Color());
 			if (Session.Options.AISlots.Countries[i] != Session.GPacket.CampaignOptions.AICountry[i]) {
 				changed = true;
@@ -596,7 +596,7 @@ inline void _Send_To_Players(NetCommandType command)
 	GlobalPacketType packet;
 	memset(&packet, 0, sizeof(packet));
 	packet.Command = command;
-	strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+	strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 	for (int i = 1; i < Session.Players.Count(); i++) {
 		Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Session.Players[i]->Name);
 		Ipx.Service();
@@ -1251,14 +1251,14 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			if (Session.GPacket.Command == 0x26) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
 						int id = CampaignControls[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_READY", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x628));
 						break;
 					}
 				}
 				for (i = 0; i < 8; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, true);
 						break;
 					}
@@ -1284,14 +1284,14 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			} else if (Session.GPacket.Command == 0x24) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
 						int id = CampaignControls[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_ABORTED", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x653));
 						break;
 					}
 				}
 				for (i = 0; i < 8; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, false);
 						Campaign_Score_Update_Ready_Icons(dialog);
 						Session.Slots[i] = LobbyOpenEntry;
@@ -1299,7 +1299,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 				}
 				for (i = 0; i < Session.Players.Count(); i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(Session.Players[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Players[i]->Name)) == 0) {
 						delete Session.Players[i];
 						Session.Players.Delete(Session.Players[i]);
 						break;
@@ -1313,14 +1313,14 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			} else if (Session.GPacket.Command == 0x25) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(CampaignScoreRows[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
 						int id = CampaignControls[i][5];
 						_Set_Text(dialog, id, StringTable::LoadString("TXT_WAITING", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x677));
 						break;
 					}
 				}
 				for (i = 0; i < 8; i++) {
-					if (strcmp(Session.GPacket.Name, FUN_007350C0(Session.Slots[i]->Name)) == 0) {
+					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, false);
 						break;
 					}

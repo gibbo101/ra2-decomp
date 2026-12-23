@@ -79,27 +79,27 @@ class SidebarClass : public PowerClass
 		bool Abandon_Production(RTTIType type, int id, FactoryClass * factory);
 		virtual bool Activate(int control);
 		bool Add(RTTIType type, int ID);
-		void FUN_006AC5F0(TechnoTypeClass const * type, int frames);
+		void Flash_Cameo(TechnoTypeClass const * type, int frames);
 		bool Sidebar_Click(KeyNumType & input, int x, int y);
 		void Recalc(void);
-		void FUN_006A5090(void);
-		void FUN_006A5ED0(void);
+		void Recalc_Side_Layout(void);
+		void Request_Redraw(void);
 		void OnTechnoDestroyed(TechnoClass * techno);
-		void FUN_006A60E0(int tab);
+		void Request_Column_Redraw(int tab);
 		bool FUN_006A6220(int control);
 		bool FUN_006A6290(int control);
 		bool AddCameo(RTTIType type, int id);
 		void UpdateScrollButtons(void);
 		int GetVisibleCameoCount(void);
-		void FUN_006A67A0(int tab);
-		void FUN_006A6820(int tab);
-		void FUN_006A74A0(int tab);
+		void Enable_Column_Button(int tab);
+		void Update_Column_Availability(int tab);
+		void Activate_Tab(int tab);
 		void SetTab(int tab);
 		void Start_Tab_Flash(int tab);
 		void Stop_Tab_Flash(int tab);
 		static int Cameos_Width(int count);
 		static int Cameos_Height(int count);
-		void FUN_006A5130(bool flag);
+		void Recalc_Layout(bool flag);
 		bool Factory_Link(FactoryClass * factory, RTTIType type, int id);
 
 		int Max_Visible(void);
@@ -136,7 +136,7 @@ class SidebarClass : public PowerClass
 
 				bool Add(RTTIType type, int ID);
 				bool Abandon_Production(FactoryClass const * factory);
-				bool Scroll(bool up, int amount); bool Scroll(bool up); void AddButtons(void); void RemoveButtons(void); int FUN_006A94F0(int index);
+				bool Scroll(bool up, int amount); bool Scroll(bool up); void AddButtons(void); void RemoveButtons(void); int Get_Progress(int index);
 				bool Page(bool up);
 				bool AI(KeyNumType & input, Point2D const & xy);
 				unsigned short const * Help_Text(int id);
@@ -148,11 +148,11 @@ class SidebarClass : public PowerClass
 				void Activate(void);
 				void Deactivate(void);
 				void Flag_To_Redraw(void);
-				void FUN_006A8710(RTTIType type, int id);
+				void Insert_Buildable(RTTIType type, int id);
 				bool SortsBefore(RTTIType type, int id, RTTIType otherType, int otherId);
 				bool Factory_Link(FactoryClass * factory, RTTIType type, int id);
-				bool FUN_006ABAC0(void);
-				void FUN_006AC740(int id, int frames);
+				bool Has_Buildables(void);
+				void Set_Flash(int id, int frames);
 				ShapeSet const * Get_Special_Cameo(SuperWeaponType type);
 
 				enum SideBarGeneralEnums {
@@ -303,7 +303,7 @@ class SidebarClass : public PowerClass
 		void RepaintSidebar(int tab);
 		static int GetObjectTabIdx(RTTIType type, int id, bool naval);
 		static int GetObjectTabIdxByCat(RTTIType type, int buildCat, bool naval);
-		int FUN_006ABD10(void);
+		int First_Used_Column(void);
 
 	private:
 		bool Activate_Repair(int control);
@@ -311,6 +311,6 @@ class SidebarClass : public PowerClass
 		bool Activate_Demolish(int control);
 		int Which_Column(RTTIType type);
 
+		bool IsDemolishActive;
 		bool IsRepairActive;
-		bool unknown_bool_5515;
 };

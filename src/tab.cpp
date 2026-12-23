@@ -135,10 +135,10 @@ extern Rect * CommandBarThumbClosedRect;
 extern Rect * CommandBarRightCapRect;
 class SHPStruct;
 extern SHPStruct * CommandBarThumbShape;
-int DAT_00B0CC38;
-int DAT_00B0CC24;
-int DAT_00B0CB54;
-int DAT_00B0CC2C;
+int SlotPitch;
+int SlotTop;
+int ButtonRows;
+int ButtonsLeft;
 int Team01CommandIndex;
 int Team03CommandIndex;
 
@@ -153,19 +153,19 @@ bool __fastcall Is_Sidebar_Art_Loaded(void);
 Rect TabClass::Get_Button_Rect(int button)
 {
 	Rect r = *CommandBarTileRect;
-	return Rect(CommandButtonSlots[button] * DAT_00B0CC38 + r.X, DAT_00B0CC24, r.Width, r.Height);
+	return Rect(CommandButtonSlots[button] * SlotPitch + r.X, SlotTop, r.Width, r.Height);
 }
 
 // FUNCTION: GAMEMD 0x006CFDB0
 void __fastcall Set_Command_Count(int count)
 {
-	DAT_00B0CB54 = count;
+	ButtonRows = count;
 	int x = CommandBarRightCapRect->X - CommandBarTileRect->Width * count;
 	int limit = CommandBarThumbOpenRect->X + CommandBarThumbOpenRect->Width;
 	if (x > limit) {
-		DAT_00B0CC2C = x;
+		ButtonsLeft = x;
 	} else {
-		DAT_00B0CC2C = limit;
+		ButtonsLeft = limit;
 	}
 }
 
@@ -232,11 +232,11 @@ void TabClass::DisposeOfArt(void)
 
 #include "scenario.h"
 extern Rect * CommandBarRect;
-int DAT_00B0CD38;
-int DAT_00B0CB50;
-int DAT_00B0CD10;
+int ButtonWidth;
+int ButtonHeight;
+int SlotGap;
 void __cdecl Load_Button_Shapes(void);
-void __cdecl FUN_006D1130(void);
+void __cdecl Setup_Thumb_Buttons(void);
 
 // FUNCTION: GAMEMD 0x006D02B0
 void TabClass::Init_For_House(void)
@@ -244,11 +244,11 @@ void TabClass::Init_For_House(void)
 	BASECLASS::Init_For_House();
 	Load_Button_Shapes();
 
-	DAT_00B0CD38 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Width();
-	DAT_00B0CB50 = ((ShapeSet const *)CommandButtonShapes[0])->Get_Height();
+	ButtonWidth = ((ShapeSet const *)CommandButtonShapes[0])->Get_Width();
+	ButtonHeight = ((ShapeSet const *)CommandButtonShapes[0])->Get_Height();
 
 	Rect r = *CommandBarTileRect;
-	DAT_00B0CC2C = CommandBarRightCapRect->X - DAT_00B0CB54 * r.Width;
+	ButtonsLeft = CommandBarRightCapRect->X - ButtonRows * r.Width;
 	int side = Scen->PlayerSideIndex;
 	int yoff;
 	if (side == 0) {
@@ -258,9 +258,9 @@ void TabClass::Init_For_House(void)
 	} else {
 		yoff = 0;
 	}
-	DAT_00B0CC24 = CommandBarRect->Y + yoff;
-	DAT_00B0CD10 = r.Width - DAT_00B0CD38;
-	DAT_00B0CC38 = DAT_00B0CD10 + DAT_00B0CD38;
+	SlotTop = CommandBarRect->Y + yoff;
+	SlotGap = r.Width - ButtonWidth;
+	SlotPitch = SlotGap + ButtonWidth;
 	Credits.Current = 0;
 }
 
@@ -271,7 +271,7 @@ void TabClass::Init_IO(void)
 
 	if (!Debug_Map && Is_Sidebar_Art_Loaded()) {
 		Setup_Command_Buttons();
-		FUN_006D1130();
+		Setup_Thumb_Buttons();
 	}
 }
 
@@ -634,7 +634,7 @@ void TabClass::Setup_Command_Buttons(void)
 }
 
 // FUNCTION: GAMEMD 0x006D1130
-void __cdecl FUN_006D1130(void)
+void __cdecl Setup_Thumb_Buttons(void)
 {
 	ShapeSet const * shape = (ShapeSet const *)CommandBarThumbShape;
 

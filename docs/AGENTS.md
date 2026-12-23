@@ -510,7 +510,7 @@ Each entry: what the diff showed, then the source change that fixed it.
 - A file-local helper whose body is a real function in the exe (a callback): define that
   function under its own marker and call it; VC6 inlines it where the original does (0x00610570).
 - A function matched with a callee's body written out cannot be inlined into its own
-  callers: call the callee (FUN_006A6820 calls SetTab, which StripClass::Recalc inlines).
+  callers: call the callee (Update_Column_Availability calls SetTab, which StripClass::Recalc inlines).
 - A callee inlined or called the opposite way to the exe, next to code that duplicates a
   real function's body: the source holds a hand-expanded copy; call the function
   (Discharged's StopPreclickAnim, Logout_WOnline's FUN_00792EC0, the scheme table's Release).

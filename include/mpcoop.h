@@ -66,13 +66,13 @@ class MPCooperative : public MultiplayerGameMode
 		virtual bool vt_entry_BC(void) override;
 		virtual Cell * AssignStartingPositionsToHouse(Cell * result, int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied) override;
 
-		void FUN_005C2500(HWND dialog);
-		void FUN_005C21D0(HWND dialog, bool flag);
-		bool FUN_005C3EC0(void);
-		int FUN_005C2D00(int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied);
+		void Refresh_Player_Sides(HWND dialog);
+		void Show_Campaign_Controls(HWND dialog, bool flag);
+		bool New_Campaign(void);
+		int Pick_Start_Position(int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied);
 		virtual int RandomHumanCountryIndex(void) override;
 		virtual int RandomAICountryIndex(void) override;
-		void FUN_005C23B0(HWND dialog, int control);
+		void Fill_Side_List(HWND dialog, int control);
 
 		CoopCampaignClass * Current;
 		int Field44;

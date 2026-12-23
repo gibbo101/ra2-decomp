@@ -2729,7 +2729,7 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 	}
 
 	if (target == Map.CurrentBuildingCopy) {
-		Map.FUN_004A8D50(NULL);
+		Map.Set_Copy_Cursor_Shape(NULL);
 		Map.CurrentBuildingCopy = NULL;
 		Map.CurrentBuildingTypeCopy = 0;
 		Map.CurrentBuildingOwnerArrayIndexCopy = HOUSE_NONE;

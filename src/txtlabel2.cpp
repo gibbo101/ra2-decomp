@@ -120,8 +120,8 @@ namespace OwnerDraw { SHPStruct * CloseButtonShape; }
 
 void * Load_Alloc_Data(FileClass & file);
 void __fastcall Load_Art_Palette(char const * name, PaletteClass ** palette, ConvertClass ** convert);
-bool FUN_00534E50(void);
-bool FUN_00534DE0(void);
+bool Load_Neutral_Mix(void);
+bool Release_Neutral_Mix(void);
 void __fastcall Layout_Interface_Art(int width, int height);
 void Free_Interface_Shapes(void);
 void Free_Interface_Palettes(void);
@@ -149,36 +149,36 @@ char * YuriFlagPCX = "yrii.pcx";
 char * GreenPingPCX = "pingg.pcx";
 char * YellowPingPCX = "pingy.pcx";
 char * RedPingPCX = "pingr.pcx";
-char * DAT_00844B24 = "mpascrnlbar01.pcx";
-char * DAT_00844B28 = "mpascrnlbar02.pcx";
-char * DAT_00844B2C = "mpascrnlbar03.pcx";
-char * DAT_00844B30 = "mpascrnlbar04.pcx";
-char * DAT_00844B34 = "mpascrnlbar05.pcx";
-char * DAT_00844B38 = "mpascrnlbar06.pcx";
-char * DAT_00844B3C = "mpascrnlbar07.pcx";
-char * DAT_00844B40 = "mpascrnlbar08.pcx";
-char * DAT_00844B44 = "mpascrnlbar09.pcx";
-char * DAT_00844B48 = "mpascrnlbar10.pcx";
-char * DAT_00844B4C = "mpsscrnlbar01.pcx";
-char * DAT_00844B50 = "mpsscrnlbar02.pcx";
-char * DAT_00844B54 = "mpsscrnlbar03.pcx";
-char * DAT_00844B58 = "mpsscrnlbar04.pcx";
-char * DAT_00844B5C = "mpsscrnlbar05.pcx";
-char * DAT_00844B60 = "mpsscrnlbar06.pcx";
-char * DAT_00844B64 = "mpsscrnlbar07.pcx";
-char * DAT_00844B68 = "mpsscrnlbar08.pcx";
-char * DAT_00844B6C = "mpsscrnlbar09.pcx";
-char * DAT_00844B70 = "mpsscrnlbar10.pcx";
-char * DAT_00844B74 = "mpyscrnlbar01.pcx";
-char * DAT_00844B78 = "mpyscrnlbar02.pcx";
-char * DAT_00844B7C = "mpyscrnlbar03.pcx";
-char * DAT_00844B80 = "mpyscrnlbar04.pcx";
-char * DAT_00844B84 = "mpyscrnlbar05.pcx";
-char * DAT_00844B88 = "mpyscrnlbar06.pcx";
-char * DAT_00844B8C = "mpyscrnlbar07.pcx";
-char * DAT_00844B90 = "mpyscrnlbar08.pcx";
-char * DAT_00844B94 = "mpyscrnlbar09.pcx";
-char * DAT_00844B98 = "mpyscrnlbar10.pcx";
+char * AlliedScoreBar01PCX = "mpascrnlbar01.pcx";
+char * AlliedScoreBar02PCX = "mpascrnlbar02.pcx";
+char * AlliedScoreBar03PCX = "mpascrnlbar03.pcx";
+char * AlliedScoreBar04PCX = "mpascrnlbar04.pcx";
+char * AlliedScoreBar05PCX = "mpascrnlbar05.pcx";
+char * AlliedScoreBar06PCX = "mpascrnlbar06.pcx";
+char * AlliedScoreBar07PCX = "mpascrnlbar07.pcx";
+char * AlliedScoreBar08PCX = "mpascrnlbar08.pcx";
+char * AlliedScoreBar09PCX = "mpascrnlbar09.pcx";
+char * AlliedScoreBar10PCX = "mpascrnlbar10.pcx";
+char * SovietScoreBar01PCX = "mpsscrnlbar01.pcx";
+char * SovietScoreBar02PCX = "mpsscrnlbar02.pcx";
+char * SovietScoreBar03PCX = "mpsscrnlbar03.pcx";
+char * SovietScoreBar04PCX = "mpsscrnlbar04.pcx";
+char * SovietScoreBar05PCX = "mpsscrnlbar05.pcx";
+char * SovietScoreBar06PCX = "mpsscrnlbar06.pcx";
+char * SovietScoreBar07PCX = "mpsscrnlbar07.pcx";
+char * SovietScoreBar08PCX = "mpsscrnlbar08.pcx";
+char * SovietScoreBar09PCX = "mpsscrnlbar09.pcx";
+char * SovietScoreBar10PCX = "mpsscrnlbar10.pcx";
+char * YuriScoreBar01PCX = "mpyscrnlbar01.pcx";
+char * YuriScoreBar02PCX = "mpyscrnlbar02.pcx";
+char * YuriScoreBar03PCX = "mpyscrnlbar03.pcx";
+char * YuriScoreBar04PCX = "mpyscrnlbar04.pcx";
+char * YuriScoreBar05PCX = "mpyscrnlbar05.pcx";
+char * YuriScoreBar06PCX = "mpyscrnlbar06.pcx";
+char * YuriScoreBar07PCX = "mpyscrnlbar07.pcx";
+char * YuriScoreBar08PCX = "mpyscrnlbar08.pcx";
+char * YuriScoreBar09PCX = "mpyscrnlbar09.pcx";
+char * YuriScoreBar10PCX = "mpyscrnlbar10.pcx";
 char const * DAT_00844B9C = "DIALOGN.PAL";
 char const * DAT_00844BA0 = "DIALOGY.PAL";
 char const * DAT_00844BA4 = "DIALOG.PAL";
@@ -2604,7 +2604,7 @@ void Load_Interface_Palettes(void);
 void Load_Interface_Art(void)
 {
 	if (!InterfaceArtLoaded) {
-		FUN_00534E50();
+		Load_Neutral_Mix();
 		Load_Interface_Shapes();
 		Load_Interface_Palettes();
 		Layout_Interface_Art(VideoModeWidth, VideoModeHeight);
@@ -2622,7 +2622,7 @@ void Free_Interface_Art(void)
 		Free_Interface_Shapes();
 		Free_Interface_Palettes();
 		Free_Interface_Rects();
-		FUN_00534DE0();
+		Release_Neutral_Mix();
 	}
 }
 

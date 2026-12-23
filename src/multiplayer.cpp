@@ -55,12 +55,12 @@
 // SYNTHETIC: GAMEMD 0x005D5AA0 SYMBOL
 // _$E56
 
-static char const * const DAT_007EED18 = "MultiplayerDialogSettings";
+static char const * const MultiplayerDialogSettingsName = "MultiplayerDialogSettings";
 bool __fastcall Is_Current_Channel_Tournament(void);
 int __fastcall Clear_ComboBox(HWND hwnd);
 MultiplayerTeam * __fastcall Create_Battle_Team(int index);
-bool DAT_00ABFDD4;
-bool DAT_00ABFDD5;
+bool ObserverStartAssigned;
+bool ObserverStartShared;
 #include "dbgprint.h"
 
 
@@ -97,11 +97,11 @@ MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring 
 	AlliesAllowed = true;
 	MustAlly = false;
 	GetINI();
-	if (INI != NULL && INI->Is_Present(DAT_007EED18)) {
-		wolTourney = INI->Get_Bool(DAT_007EED18, "WonlineTournamentAllowed", wolTourney);
-		wolClanTourney = INI->Get_Bool(DAT_007EED18, "WonlineClanTournamentAllowed", wolClanTourney);
-		AlliesAllowed = INI->Get_Bool(DAT_007EED18, "AlliesAllowed", AlliesAllowed);
-		MustAlly = INI->Get_Bool(DAT_007EED18, "MustAlly", MustAlly);
+	if (INI != NULL && INI->Is_Present(MultiplayerDialogSettingsName)) {
+		wolTourney = INI->Get_Bool(MultiplayerDialogSettingsName, "WonlineTournamentAllowed", wolTourney);
+		wolClanTourney = INI->Get_Bool(MultiplayerDialogSettingsName, "WonlineClanTournamentAllowed", wolClanTourney);
+		AlliesAllowed = INI->Get_Bool(MultiplayerDialogSettingsName, "AlliesAllowed", AlliesAllowed);
+		MustAlly = INI->Get_Bool(MultiplayerDialogSettingsName, "MustAlly", MustAlly);
 		if (MustAlly && !AlliesAllowed) {
 			MustAlly = false;
 		}
@@ -111,7 +111,7 @@ MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring 
 // FUNCTION: GAMEMD 0x005D5D20
 MultiplayerGameMode::~MultiplayerGameMode(void)
 {
-	FUN_005D6750();
+	Clear_Teams();
 	delete INI;
 }
 
@@ -347,7 +347,7 @@ void MultiplayerGameMode::DrawTeamDropdown(HWND hwnd, DynamicVectorClass<MultiMi
 void MultiplayerGameMode::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 {
 	Clear_ComboBox(hwnd);
-	FUN_005D6750();
+	Clear_Teams();
 	CreateMPTeams(&MPTeams);
 	if (index >= 0 && index < Session.Players.Count()) {
 		int slot = Session.Players[index]->Slot.SpectatorFlag;
@@ -363,10 +363,10 @@ void MultiplayerGameMode::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 }
 
 // FUNCTION: GAMEMD 0x005D6620
-MultiplayerTeam * MultiplayerGameMode::FUN_005D6620(int index)
+MultiplayerTeam * MultiplayerGameMode::GetTeam(int index)
 {
 	if (MPTeams.Count() < 3) {
-		FUN_005D6750();
+		Clear_Teams();
 		CreateMPTeams(&MPTeams);
 	}
 	for (int i = 0; i < MPTeams.Count(); i++) {
@@ -388,7 +388,7 @@ void MultiplayerGameMode::CreateMPTeams(DynamicVectorClass<MultiplayerTeam *> * 
 }
 
 // FUNCTION: GAMEMD 0x005D6750
-void MultiplayerGameMode::FUN_005D6750(void)
+void MultiplayerGameMode::Clear_Teams(void)
 {
 	for (int i = 0; i < MPTeams.Count(); i++) {
 		delete MPTeams[i];
@@ -443,13 +443,13 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 		i++;
 	}
 	if (i == coords->Count()) {
-		DAT_00ABFDD4 = false;
-		DAT_00ABFDD5 = false;
+		ObserverStartAssigned = false;
+		ObserverStartShared = false;
 		if (Is_Observer(Houses[house])) {
 			i = Scen->RandomNumber(0, coords->Count() - 1);
 			satisfied[i] = 1;
 			Scen->HouseIndices[i] = house;
-			DAT_00ABFDD4 = true;
+			ObserverStartAssigned = true;
 			DebugString("Observer observing random cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 			*result = (*coords)[i];
 			return(result);
@@ -461,15 +461,15 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 		*result = (*coords)[i];
 		return(result);
 	}
-	if (DAT_00ABFDD4 && !DAT_00ABFDD5) {
-		DAT_00ABFDD5 = true;
+	if (ObserverStartAssigned && !ObserverStartShared) {
+		ObserverStartShared = true;
 		Scen->HouseIndices[i] = house;
 		*result = (*coords)[i];
 		return(result);
 	}
 	if (Is_Observer(Houses[house])) {
-		DAT_00ABFDD5 = true;
-		DAT_00ABFDD4 = true;
+		ObserverStartShared = true;
+		ObserverStartAssigned = true;
 		DebugString("Observer Observing cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);
 		*result = (*coords)[i];
 		return(result);

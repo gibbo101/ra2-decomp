@@ -2193,7 +2193,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 							}
 							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, 0x2000);
 							if (!Debug_Map) {
-								Map.FUN_004A8D50(0);
+								Map.Set_Copy_Cursor_Shape(0);
 								Map.CurrentBuildingCopy = 0;
 								Map.CurrentBuildingTypeCopy = 0;
 							}
@@ -2227,7 +2227,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								Map.Resolve_Point(client, hit, hitcoord, target, fog, shadow);
 								Map.Set_Cursor_Pos(hit);
 							}
-							Map.FUN_004A8D50(0);
+							Map.Set_Copy_Cursor_Shape(0);
 							Map.CurrentBuildingCopy = 0;
 							Map.CurrentBuildingTypeCopy = 0;
 						}

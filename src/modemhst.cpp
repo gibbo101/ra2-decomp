@@ -52,13 +52,13 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
 // _$E2
 
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bool show_progress);
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 extern char ModemRXString[];
 extern Random2Class NonCriticalRandomNumber;
-void __fastcall FUN_00735060(wchar_t * dest, char const * source, int limit);
+void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 
 
 // Initialisers of geometry.h constants.
@@ -495,7 +495,7 @@ void ModemHost::InitDialog(void)
 	}
 
 	if (strlen(ModemRXString) > 0) {
-		FUN_00735060(rxstring, ModemRXString, -1);
+		Char_To_Wide(rxstring, ModemRXString, -1);
 		DrawMessage(rxstring, -1, L"");
 	}
 
@@ -712,7 +712,7 @@ void ModemHost::SetName(bool update)
 		if (!update) {
 			SendMessage(handle, 0x4b2, 0, (LPARAM)namebuf);
 		}
-		strcpy(Session.Handle, FUN_007350C0(namebuf));
+		strcpy(Session.Handle, Wide_To_Narrow(namebuf));
 		Transmit = true;
 		Changed = true;
 	}

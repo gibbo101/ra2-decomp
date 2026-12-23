@@ -455,11 +455,6 @@ address,name,symbol,evidence
 0x007CBB76,wcstoul,,"LIBCMT wcstol.obj: calls _wcstoxl 0x007CB9CF with flags 1; called by 0x006CA5A0, matched"
 0x0087F5D8,BombListInstance,,BombListClass global (YRpp BombListClass::Instance); built by _$E43 0x0040B540 and destroyed by _$E41 0x0040B5C0 with no $S guard
 0x00887308,VisibleSurface,,TibSun _surface.h VisibleSurface (YRpp DSurface::Primary); its neighbours sit at TibSun's surface offsets
-0x007EED18,MultiplayerDialogSettingsName,src/multiplayer.cpp::_DAT_007EED18,Points to MultiplayerDialogSettings at 0x0083079C. MultiplayerGameMode tests the section at 0x005D5C8A and reads four settings through the same pointer.
-0x00ABFDD4,ObserverStartAssigned,?DAT_00ABFDD4@@3_NA,AssignStartingPositionsToHouse clears this flag at 0x005D68D3 and sets it for the observer at a random cell (0x005D69D2) or an occupied one (0x005D6BA6).
-0x00ABFDD5,ObserverStartShared,?DAT_00ABFDD5@@3_NA,AssignStartingPositionsToHouse tests this flag at 0x005D69FC and sets it when a house takes the observer cell (0x005D6A09) or the observer takes an occupied cell (0x005D6BA1).
-0x00B73E44,ManglerServerNames,?DAT_00B73E44@@3PAY0IA@DA,OnServerList clears the host array at 0x007A499F and copies each mangler hostname into a 128-byte slot at 0x007A4A34. FirewallHelperClass::Detect loads the array address at 0x005D94E5.
-0x00B76338,ManglerServerPorts,?DAT_00B76338@@3PAHA,OnServerList clears the port array at 0x007A49B0 and stores the parsed port at 0x007A4A75. FirewallHelperClass::Detect loads the paired array address at 0x005D94DD.
 0x00B77E1C,ManglerServerCount,?ManglerServerCount@@3HA,OnServerList resets this count at 0x007A49A4 and increments it for each mangler host at 0x007A4AA7. FirewallHelperClass::Detect tests it at 0x005D94F7.
 0x00B77E20,CurrentManglerServer,?CurrentManglerServer@@3HA,OnServerList stores the selected index at 0x007A4B9E and logs CurrentManglerServer. Get_Next_Mangled_Source_Port reads it at 0x005DA140 to index both the name and port arrays.
 0x00ABCB78,AllLineTrails,,Inferred. LineTrail registers each instance here until its destructor removes it. LineTrail::Process_All walks this vector (YRpp LineTrail::Array).
@@ -571,50 +566,6 @@ address,name,symbol,evidence
 0x00886F90,SidebarRect,,YRpp Surface.h SidebarBounds; TibSun _rect.h SidebarRect; matched CCToolTip::Reset 0x00478DB0 uses the same X/Width fields
 0x0088731C,CompositeSurface,,YRpp Surface.h Composite; TibSun _surface.h CompositeSurface; CCToolTip::Draw 0x00478E30
 0x00A9FA9C,TimeWarpSnapshot,?TimeWarpSnapshot@@3PAVDSurface@@A,Matched setup 0x0053BAF0 stores its newly constructed DSurface here; matched teardown 0x0053BB80 deletes and clears the same pointer
-0x00B078B0,SidebarObserverHouseName,?DAT_00B078B0@@3PAGA,StripClass::Draw_It copies the observed house UI name to this buffer at 0x006AA2DA and prints it at 0x006AA397.
-0x00B079B0,SidebarDisabledHelpText,?DAT_00B079B0@@3PAGA,SidebarClass::Help_Text formats the disabled tooltip into this buffer at 0x006AC27E and returns it at 0x006AC28B.
-0x00B0B474,SidebarADDONShape,?DAT_00B0B474@@3PAXA,Init_For_House stores the ADDON.SHP pointer at 0x006A5A44. Draw_It reads it at 0x006A6E3B.
-0x00B0B478,SidebarAnimationLayer1,?DAT_00B0B478@@3PAXA,Draw_It draws this shape at 0x006A6F05 as layer 1 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5C76.
-0x00B0B47C,SidebarAnimationLayer2,?DAT_00B0B47C@@3PAXA,Draw_It draws this shape at 0x006A6F50 as layer 2 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5C93.
-0x00B0B480,SidebarAnimationLayer3,?DAT_00B0B480@@3PAXA,Draw_It draws this shape at 0x006A6F9B as layer 3 of the three shapes using the same animation frame. DisposeOfArt releases it at 0x006A5CAF.
-0x00B0B488,SidebarSIDE1ShapeAllocated,?DAT_00B0B488@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE1.SHP at 0x006A59F4. DisposeOfArt clears it at 0x006A5C12.
-0x00B0B489,SidebarSIDE2ShapeAllocated,?DAT_00B0B489@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE2.SHP at 0x006A5A08. DisposeOfArt clears it at 0x006A5C2F.
-0x00B0B48A,SidebarSIDE3ShapeAllocated,?DAT_00B0B48A@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for SIDE3.SHP at 0x006A5A1C. DisposeOfArt clears it at 0x006A5C4C.
-0x00B0B48B,SidebarADDONShapeAllocated,?DAT_00B0B48B@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for ADDON.SHP at 0x006A5A30. DisposeOfArt clears it at 0x006A5C68.
-0x00B0B48C,SidebarAnimationLayer1Allocated,?DAT_00B0B48C@@3_NA,DisposeOfArt tests this flag at 0x006A5C6E before deleting the shape at 0x00B0B478 and clears it at 0x006A5C85.
-0x00B0B48D,SidebarAnimationLayer2Allocated,?DAT_00B0B48D@@3_NA,DisposeOfArt tests this flag at 0x006A5C8B before deleting the shape at 0x00B0B47C and clears it at 0x006A5CA2.
-0x00B0B48E,SidebarAnimationLayer3Allocated,?DAT_00B0B48E@@3_NA,DisposeOfArt tests this flag at 0x006A5CA8 before deleting the shape at 0x00B0B480 and clears it at 0x006A5CBE.
-0x00B0B48F,SidebarGCLOCK2ShapeAllocated,?DAT_00B0B48F@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GCLOCK2.SHP at 0x006A58BB. DisposeOfArt clears it at 0x006A5CDB.
-0x00B0B490,SidebarOBSALLIShape,?DAT_00B0B490@@3PAXA,Init_For_House stores the OBSALLI.SHP pointer at 0x006A5ACC. Draw_It reads it at 0x006AA0E9.
-0x00B0B494,SidebarOBSSOVIShape,?DAT_00B0B494@@3PAXA,Init_For_House stores the OBSSOVI.SHP pointer at 0x006A5AE0. Draw_It reads it at 0x006AA0E2.
-0x00B0B498,SidebarOBSYURIShape,?DAT_00B0B498@@3PAXA,Init_For_House stores the OBSYURI.SHP pointer at 0x006A5AF4. Draw_It reads it at 0x006AA0DB.
-0x00B0B49C,SidebarRANIShape,?DAT_00B0B49C@@3PAXA,Init_For_House stores the RANI.SHP pointer at 0x006A5B08. Draw_It reads it at 0x006AA17F.
-0x00B0B4A0,SidebarOBSIShape,?DAT_00B0B4A0@@3PAXA,Init_For_House stores the OBSI.SHP pointer at 0x006A5B1C. Draw_It reads it at 0x006AA1CF.
-0x00B0B4A4,SidebarUSAIShape,?DAT_00B0B4A4@@3PAXA,Init_For_House stores the USAI.SHP pointer at 0x006A5B30. Draw_It reads it at 0x006AA187.
-0x00B0B4A8,SidebarJAPIShape,?DAT_00B0B4A8@@3PAXA,Init_For_House stores the JAPI.SHP pointer at 0x006A5B44. Draw_It reads it at 0x006AA18F.
-0x00B0B4AC,SidebarFRAIShape,?DAT_00B0B4AC@@3PAXA,Init_For_House stores the FRAI.SHP pointer at 0x006A5B58. Draw_It reads it at 0x006AA197.
-0x00B0B4B0,SidebarGERIShape,?DAT_00B0B4B0@@3PAXA,Init_For_House stores the GERI.SHP pointer at 0x006A5B6C. Draw_It reads it at 0x006AA19F.
-0x00B0B4B4,SidebarGBRIShape,?DAT_00B0B4B4@@3PAXA,Init_For_House stores the GBRI.SHP pointer at 0x006A5B80. Draw_It reads it at 0x006AA1A7.
-0x00B0B4B8,SidebarDJBIShape,?DAT_00B0B4B8@@3PAXA,Init_For_House stores the DJBI.SHP pointer at 0x006A5B94. Draw_It reads it at 0x006AA1AF.
-0x00B0B4BC,SidebarARBIShape,?DAT_00B0B4BC@@3PAXA,Init_For_House stores the ARBI.SHP pointer at 0x006A5BA8. Draw_It reads it at 0x006AA1B7.
-0x00B0B4C0,SidebarLATIShape,?DAT_00B0B4C0@@3PAXA,Init_For_House stores the LATI.SHP pointer at 0x006A5BBC. Draw_It reads it at 0x006AA1BF.
-0x00B0B4C4,SidebarRUSIShape,?DAT_00B0B4C4@@3PAXA,Init_For_House stores the RUSI.SHP pointer at 0x006A5BD0. Draw_It reads it at 0x006AA1C7.
-0x00B0B4C8,SidebarYRIIShape,?DAT_00B0B4C8@@3PAXA,Init_For_House stores the YRII.SHP pointer at 0x006A5BDC. Draw_It reads it at 0x006AA1D7.
-0x00B0B4CC,SidebarOBSALLIShapeAllocated,?DAT_00B0B4CC@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSALLI.SHP at 0x006A5AB3. DisposeOfArt clears it at 0x006A5CF8.
-0x00B0B4CD,SidebarOBSSOVIShapeAllocated,?DAT_00B0B4CD@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSSOVI.SHP at 0x006A5AC2. DisposeOfArt clears it at 0x006A5D14.
-0x00B0B4CE,SidebarOBSYURIShapeAllocated,?DAT_00B0B4CE@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSYURI.SHP at 0x006A5AD6. DisposeOfArt clears it at 0x006A5D31.
-0x00B0B4CF,SidebarRANIShapeAllocated,?DAT_00B0B4CF@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for RANI.SHP at 0x006A5AEA. DisposeOfArt clears it at 0x006A5D4E.
-0x00B0B4D0,SidebarOBSIShapeAllocated,?DAT_00B0B4D0@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for OBSI.SHP at 0x006A5AFE. DisposeOfArt clears it at 0x006A5E6C.
-0x00B0B4D1,SidebarUSAIShapeAllocated,?DAT_00B0B4D1@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for USAI.SHP at 0x006A5B12. DisposeOfArt clears it at 0x006A5D6A.
-0x00B0B4D2,SidebarJAPIShapeAllocated,?DAT_00B0B4D2@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for JAPI.SHP at 0x006A5B26. DisposeOfArt clears it at 0x006A5D87.
-0x00B0B4D3,SidebarFRAIShapeAllocated,?DAT_00B0B4D3@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for FRAI.SHP at 0x006A5B3A. DisposeOfArt clears it at 0x006A5DA4.
-0x00B0B4D4,SidebarGERIShapeAllocated,?DAT_00B0B4D4@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GERI.SHP at 0x006A5B4E. DisposeOfArt clears it at 0x006A5DC0.
-0x00B0B4D5,SidebarGBRIShapeAllocated,?DAT_00B0B4D5@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for GBRI.SHP at 0x006A5B62. DisposeOfArt clears it at 0x006A5DDD.
-0x00B0B4D6,SidebarDJBIShapeAllocated,?DAT_00B0B4D6@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for DJBI.SHP at 0x006A5B76. DisposeOfArt clears it at 0x006A5DFA.
-0x00B0B4D7,SidebarARBIShapeAllocated,?DAT_00B0B4D7@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for ARBI.SHP at 0x006A5B8A. DisposeOfArt clears it at 0x006A5E16.
-0x00B0B4D8,SidebarLATIShapeAllocated,?DAT_00B0B4D8@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for LATI.SHP at 0x006A5B9E. DisposeOfArt clears it at 0x006A5E33.
-0x00B0B4D9,SidebarRUSIShapeAllocated,?DAT_00B0B4D9@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for RUSI.SHP at 0x006A5BB2. DisposeOfArt clears it at 0x006A5E50.
-0x00B0B4DA,SidebarYRIIShapeAllocated,?DAT_00B0B4DA@@3_NA,Init_For_House passes this flag to LoadWholeFileEx for YRII.SHP at 0x006A5BC6. DisposeOfArt clears it at 0x006A5E89.
 0x00B0B4DC,SidebarRepairX,?SidebarRepairX@@3HA,The sidebar layout code sets this value at 0x006A52AE. Init_IO uses it as the Repair button X coordinate at 0x006A533F.
 0x00B0B4E0,SidebarRepairY,?SidebarRepairY@@3HA,The sidebar layout code sets this value at 0x006A50C7. Init_IO uses it as the Repair button Y coordinate at 0x006A533A.
 0x00B0B4E4,SidebarPowerOffsetX,?SidebarPowerOffsetX@@3HA,The sidebar layout code sets this value at 0x006A50A7. Init_IO uses it as the horizontal offset from Repair to Power at 0x006A53AE.
@@ -3008,7 +2959,7 @@ address,name,symbol,evidence
 0x0089E7C6,CellClass::Draw_Fog_Shape::shapes_loaded,src/cell.cpp::_?shapes_loaded@?1??Draw_Fog_Shape@CellClass@@QAEXABVPoint2D@@ABV?$TRect@H@@H@Z@4_NA,The matched cell.cpp operand at 0x0047F251 resolves to this static. All 2 operands agree on this base.
 0x0089F95C,CreditClass::AI::_last,src/credits.cpp::_?_last@?1??AI@CreditClass@@QAEX_N@Z@4HA,The matched credits.cpp operand at 0x004A2610 resolves to this static.
 0x008A0098,FirstPaletteSet,src/ddraw.cpp::_FirstPaletteSet,The matched ddraw.cpp operand at 0x004A47F3 resolves to this static. All 2 operands agree on this base.
-0x008A0298,DisplayClass::FUN_004A8D50::_list,src/display.cpp::_?_list@?7??FUN_004A8D50@DisplayClass@@QAEXPBVCell@@@Z@4PAV3@A,The matched display.cpp operand at 0x004A8DDD resolves to this static. All 3 operands agree on this base.
+0x008A0298,DisplayClass::Set_Copy_Cursor_Shape::_list,src/display.cpp::_?_list@?7??Set_Copy_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4PAV3@A,The matched display.cpp operand at 0x004A8DDD resolves to this static. All 3 operands agree on this base.
 0x008A041C,DisplayClass::Set_Cursor_Shape::_list,src/display.cpp::_?_list@?7??Set_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4PAV3@A,The matched display.cpp operand at 0x004A8C7D resolves to this static. All 3 operands agree on this base.
 0x008A37A0,EnlistedMemberClass::Build_INI_Entry::_buf,src/emember.cpp::_?_buf@?1??Build_INI_Entry@EnlistedMemberClass@@QBEPBDXZ@4PADA,The matched emember.cpp operand at 0x004C4FA0 resolves to this static. All 2 operands agree on this base.
 0x00A8EFE8,HouseClass::AI::random_side,src/house.cpp::_?random_side@?DP@??AI@HouseClass@@UAEXXZ@4HA,The matched house.cpp operand at 0x004F888E resolves to this static. All 2 operands agree on this base.
@@ -6151,7 +6102,7 @@ address,name,symbol,evidence
 0x008A03E1,display::initializer_004A8680::initialization_flags,src/display.cpp::<guard>@0x004A8680,The initializer at 0x004A8680 tests this guard byte at 0x004A8682 and sets it at 0x004A8693.
 0x008A03E0,display::initializer_004A8710::initialization_flags,src/display.cpp::<guard>@0x004A8710,The initializer at 0x004A8710 tests this guard byte at 0x004A8712 and sets it at 0x004A8720.
 0x008A0618,DisplayClass::Set_Cursor_Shape::initialization_flags,src/display.cpp::<guard>@?7??Set_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8BF0 reads this byte at 0x004A8C56 and writes it at 0x004A8C6A to guard the local Cell list.
-0x008A0619,DisplayClass::FUN_004A8D50::initialization_flags,src/display.cpp::<guard>@?7??FUN_004A8D50@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8D50 reads this byte at 0x004A8DB6 and writes it at 0x004A8DCA to guard the local Cell list.
+0x008A0619,DisplayClass::Set_Copy_Cursor_Shape::initialization_flags,src/display.cpp::<guard>@?7??Set_Copy_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z@4EA,0x004A8D50 reads this byte at 0x004A8DB6 and writes it at 0x004A8DCA to guard the local Cell list.
 0x008A3818,empulse::initializer_004C5250::initialization_flags,src/empulse.cpp::<guard>@0x004C5250,The initializer at 0x004C5250 tests this guard byte at 0x004C5252 and sets it at 0x004C5273.
 0x008B3CD5,fog::initializer_004D0790::initialization_flags,src/fog.cpp::<guard>@0x004D0790,The initializer at 0x004D0790 tests this guard byte at 0x004D0792 and sets it at 0x004D07B3.
 0x008B3CD4,fog::initializer_004D0820::initialization_flags,src/fog.cpp::<guard>@0x004D0820,The initializer at 0x004D0820 tests this guard byte at 0x004D0822 and sets it at 0x004D0838.
@@ -6663,8 +6614,6 @@ address,name,symbol,evidence
 0x0072E1B0,Relayout_Interface_Art,,"RobinDigitalPro/ra2-1001-decomp names RA2 1.001 RVA 0x2e83a0 ?Relayout_Interface_Art@@YIXHH@Z (src/m85/src/txtlabel2.cpp); unique pair, similarity 1.0, shape 0.8911; our independently typed signature equals the RA2 decorated one"
 0x0084E864,CPUModel,_CPUModel,Detect_MMX_Availability stores bits 7 through 4 of the leaf 1 EAX result here. Get_CPU_Type_Name uses the classifier that reads this byte at 0x004E61CA and 0x004E6230.
 0x0082FD5C,MPScoreControls,src/mpscore.cpp::_MPScoreControls,The multiplayer score dialog indexes eight rows of five control IDs. All 160 bytes agree with the base RA2 table at 0x007E5518.
-0x0082FDFC,MPScoreHeaderIDs,src/mpscore.cpp::_DAT_0082FDFC,The multiplayer score dialog reads these two control IDs at 0x005C9D8E and passes them to GetDlgItem before assigning the header surfaces.
-0x0082FE04,MPScorePlayerFlagIDs,src/mpscore.cpp::_DAT_0082FE04,The indexed load at 0x005C9E4F selects a player flag control for GetDlgItem. The preceding header loop also compares its end pointer with this address at 0x005C9DC5.
 0x00844BC0,DAT_00844BC0,?DAT_00844BC0@@3PBDB,Retail filename slot points to 0x008454C0 (MPLS.PAL) between the neighboring shell resource filename pointers.
 0x00844CBC,DAT_00844CBC,?DAT_00844CBC@@3PBDB,Retail filename slot points to 0x008451BC (FSBCSM.SHP) between the neighboring shell resource filename pointers.
 0x00844CC0,DAT_00844CC0,?DAT_00844CC0@@3PBDB,Retail filename slot points to 0x008451B0 (FSBCLG.SHP) between the neighboring shell resource filename pointers.
@@ -8500,3 +8449,231 @@ address,name,symbol,evidence
 0x0062AC30,Get_Exit_Coord,?Get_Exit_Coord@ParasiteClass@@QAE?AVCoord@@XZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Where the owner comes out of its victim: the victim's place, or a free spot in the cell it faces."
 0x0042F340,Find_Unplaced_Node,?Find_Unplaced_Node@BaseClass@@QAEPAVBaseNodeClass@@PBVBuildingTypeClass@@@Z,Inferred name. Finds the first base node of the building type that is not placed yet.
 0x0067FDC0,MPlayer_Save_Message,?MPlayer_Save_Message@@YIXXZ,"Name from TibSun saveload.cpp. Empty there too, and in the same place at the end of the file."
+0x006A5090,Recalc_Side_Layout,?Recalc_Side_Layout@SidebarClass@@QAEXXZ,Inferred name. Sets the sidebar positions that depend only on the player's side. RobinDigitalPro/ra2-1001-decomp has them inside Recalc_Layout in base Red Alert 2.
+0x006A5130,Recalc_Layout,?Recalc_Layout@SidebarClass@@QAEX_N@Z,Inferred name. Sets the sidebar rectangle and the positions measured from it. Base Red Alert 2 splits this work between Recalc_Layout and Recalc_Horizontal_Layout in RobinDigitalPro/ra2-1001-decomp.
+0x006A5ED0,Request_Redraw,?Request_Redraw@SidebarClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Marks the sidebar and the active tab for redraw and keeps them redrawing for two frames.
+0x006A60E0,Request_Column_Redraw,?Request_Column_Redraw@SidebarClass@@QAEXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Calls Request_Redraw when the tab is the active one.
+0x006A67A0,Enable_Column_Button,?Enable_Column_Button@SidebarClass@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Enables the tab button, starting the shutter animation when no tab had anything to build."
+0x006A6820,Update_Column_Availability,?Update_Column_Availability@SidebarClass@@QAEXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Disables the button of a tab with nothing to build and selects the first tab that has something.
+0x006A74A0,Activate_Tab,?Activate_Tab@SidebarClass@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the tab active, turns its button on and adds its cameo buttons. SetTab also turns the old tab off."
+0x006A8710,Insert_Buildable,?Insert_Buildable@StripClass@SidebarClass@@QAEXW4RTTIType@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts a new entry into the strip at its place in the sort order.
+0x006A94F0,Get_Progress,?Get_Progress@StripClass@SidebarClass@@QAEHH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The build progress to draw for an entry, smoothed towards its clock stage."
+0x006ABAC0,Has_Buildables,?Has_Buildables@StripClass@SidebarClass@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when the strip has anything to build.
+0x006ABD10,First_Used_Column,?First_Used_Column@SidebarClass@@QAEHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The first tab with anything to build, or -1."
+0x006AC5F0,Flash_Cameo,?Flash_Cameo@SidebarClass@@QAEXPBVTechnoTypeClass@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Finds the tab that holds a type and flashes the type's cameo for a number of frames.
+0x006AC740,Set_Flash,?Set_Flash@StripClass@SidebarClass@@QAEXHH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the frame on which the cameo of an object ID stops flashing.
+0x00B078B0,SidebarObserverHouseName,?SidebarObserverHouseName@@3PAGA,Inferred name. Holds the name of the house that the observer sidebar draws.
+0x00B079B0,SidebarDisabledHelpText,?SidebarDisabledHelpText@@3PAGA,Inferred name. Help_Text formats the tooltip of a disabled button here.
+0x00B07BC4,CameoHelpBuffer,?CameoHelpBuffer@@3PAGA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds the help text of a cameo, its name and cost."
+0x00B0B474,SidebarADDONShape,?SidebarADDONShape@@3PAXA,"Inferred name. Holds ADDON.SHP, drawn below the bottom of the sidebar."
+0x00B0B478,SidebarAnimationLayer1,?SidebarAnimationLayer1@@3PAXA,Inferred name. Layer 1 of the three shapes drawn over the cameos with one animation frame.
+0x00B0B47C,SidebarAnimationLayer2,?SidebarAnimationLayer2@@3PAXA,Inferred name. Layer 2 of the three shapes drawn over the cameos with one animation frame.
+0x00B0B480,SidebarAnimationLayer3,?SidebarAnimationLayer3@@3PAXA,Inferred name. Layer 3 of the three shapes drawn over the cameos with one animation frame.
+0x00B0B488,SidebarSIDE1ShapeAllocated,?SidebarSIDE1ShapeAllocated@@3_NA,"Inferred name. Set when SidebarShape, loaded from SIDE1.SHP, must be deleted."
+0x00B0B489,SidebarSIDE2ShapeAllocated,?SidebarSIDE2ShapeAllocated@@3_NA,"Inferred name. Set when SidebarMiddleShape, loaded from SIDE2.SHP, must be deleted."
+0x00B0B48A,SidebarSIDE3ShapeAllocated,?SidebarSIDE3ShapeAllocated@@3_NA,"Inferred name. Set when SidebarBottomShape, loaded from SIDE3.SHP, must be deleted."
+0x00B0B48B,SidebarADDONShapeAllocated,?SidebarADDONShapeAllocated@@3_NA,"Inferred name. Set when SidebarADDONShape, loaded from ADDON.SHP, must be deleted."
+0x00B0B48C,SidebarAnimationLayer1Allocated,?SidebarAnimationLayer1Allocated@@3_NA,Inferred name. Set when SidebarAnimationLayer1 must be deleted.
+0x00B0B48D,SidebarAnimationLayer2Allocated,?SidebarAnimationLayer2Allocated@@3_NA,Inferred name. Set when SidebarAnimationLayer2 must be deleted.
+0x00B0B48E,SidebarAnimationLayer3Allocated,?SidebarAnimationLayer3Allocated@@3_NA,Inferred name. Set when SidebarAnimationLayer3 must be deleted.
+0x00B0B48F,SidebarGCLOCK2ShapeAllocated,?SidebarGCLOCK2ShapeAllocated@@3_NA,"Inferred name. Set when GCLOCK2_SHP, loaded from GCLOCK2.SHP, must be deleted."
+0x00B0B490,SidebarOBSALLIShape,?SidebarOBSALLIShape@@3PAXA,"Inferred name. Holds OBSALLI.SHP, the Allied observer logo in the observer sidebar."
+0x00B0B494,SidebarOBSSOVIShape,?SidebarOBSSOVIShape@@3PAXA,"Inferred name. Holds OBSSOVI.SHP, the Soviet observer logo in the observer sidebar."
+0x00B0B498,SidebarOBSYURIShape,?SidebarOBSYURIShape@@3PAXA,"Inferred name. Holds OBSYURI.SHP, the Yuri observer logo in the observer sidebar."
+0x00B0B49C,SidebarRANIShape,?SidebarRANIShape@@3PAXA,"Inferred name. Holds RANI.SHP, the flag for a random country in the observer sidebar."
+0x00B0B4A0,SidebarOBSIShape,?SidebarOBSIShape@@3PAXA,"Inferred name. Holds OBSI.SHP, the flag for an observer in the observer sidebar."
+0x00B0B4A4,SidebarUSAIShape,?SidebarUSAIShape@@3PAXA,"Inferred name. Holds USAI.SHP, a country flag in the observer sidebar."
+0x00B0B4A8,SidebarJAPIShape,?SidebarJAPIShape@@3PAXA,"Inferred name. Holds JAPI.SHP, a country flag in the observer sidebar."
+0x00B0B4AC,SidebarFRAIShape,?SidebarFRAIShape@@3PAXA,"Inferred name. Holds FRAI.SHP, a country flag in the observer sidebar."
+0x00B0B4B0,SidebarGERIShape,?SidebarGERIShape@@3PAXA,"Inferred name. Holds GERI.SHP, a country flag in the observer sidebar."
+0x00B0B4B4,SidebarGBRIShape,?SidebarGBRIShape@@3PAXA,"Inferred name. Holds GBRI.SHP, a country flag in the observer sidebar."
+0x00B0B4B8,SidebarDJBIShape,?SidebarDJBIShape@@3PAXA,"Inferred name. Holds DJBI.SHP, a country flag in the observer sidebar."
+0x00B0B4BC,SidebarARBIShape,?SidebarARBIShape@@3PAXA,"Inferred name. Holds ARBI.SHP, a country flag in the observer sidebar."
+0x00B0B4C0,SidebarLATIShape,?SidebarLATIShape@@3PAXA,"Inferred name. Holds LATI.SHP, a country flag in the observer sidebar."
+0x00B0B4C4,SidebarRUSIShape,?SidebarRUSIShape@@3PAXA,"Inferred name. Holds RUSI.SHP, a country flag in the observer sidebar."
+0x00B0B4C8,SidebarYRIIShape,?SidebarYRIIShape@@3PAXA,"Inferred name. Holds YRII.SHP, a country flag in the observer sidebar."
+0x00B0B4CC,SidebarOBSALLIShapeAllocated,?SidebarOBSALLIShapeAllocated@@3_NA,Inferred name. Set when SidebarOBSALLIShape must be deleted.
+0x00B0B4CD,SidebarOBSSOVIShapeAllocated,?SidebarOBSSOVIShapeAllocated@@3_NA,Inferred name. Set when SidebarOBSSOVIShape must be deleted.
+0x00B0B4CE,SidebarOBSYURIShapeAllocated,?SidebarOBSYURIShapeAllocated@@3_NA,Inferred name. Set when SidebarOBSYURIShape must be deleted.
+0x00B0B4CF,SidebarRANIShapeAllocated,?SidebarRANIShapeAllocated@@3_NA,Inferred name. Set when SidebarRANIShape must be deleted.
+0x00B0B4D0,SidebarOBSIShapeAllocated,?SidebarOBSIShapeAllocated@@3_NA,Inferred name. Set when SidebarOBSIShape must be deleted.
+0x00B0B4D1,SidebarUSAIShapeAllocated,?SidebarUSAIShapeAllocated@@3_NA,Inferred name. Set when SidebarUSAIShape must be deleted.
+0x00B0B4D2,SidebarJAPIShapeAllocated,?SidebarJAPIShapeAllocated@@3_NA,Inferred name. Set when SidebarJAPIShape must be deleted.
+0x00B0B4D3,SidebarFRAIShapeAllocated,?SidebarFRAIShapeAllocated@@3_NA,Inferred name. Set when SidebarFRAIShape must be deleted.
+0x00B0B4D4,SidebarGERIShapeAllocated,?SidebarGERIShapeAllocated@@3_NA,Inferred name. Set when SidebarGERIShape must be deleted.
+0x00B0B4D5,SidebarGBRIShapeAllocated,?SidebarGBRIShapeAllocated@@3_NA,Inferred name. Set when SidebarGBRIShape must be deleted.
+0x00B0B4D6,SidebarDJBIShapeAllocated,?SidebarDJBIShapeAllocated@@3_NA,Inferred name. Set when SidebarDJBIShape must be deleted.
+0x00B0B4D7,SidebarARBIShapeAllocated,?SidebarARBIShapeAllocated@@3_NA,Inferred name. Set when SidebarARBIShape must be deleted.
+0x00B0B4D8,SidebarLATIShapeAllocated,?SidebarLATIShapeAllocated@@3_NA,Inferred name. Set when SidebarLATIShape must be deleted.
+0x00B0B4D9,SidebarRUSIShapeAllocated,?SidebarRUSIShapeAllocated@@3_NA,Inferred name. Set when SidebarRUSIShape must be deleted.
+0x00B0B4DA,SidebarYRIIShapeAllocated,?SidebarYRIIShapeAllocated@@3_NA,Inferred name. Set when SidebarYRIIShape must be deleted.
+0x0052B9B0,Show_Title_Movie,?Show_Title_Movie@@YIXPAUHWND__@@@Z,Inferred name. Moves the title movie control to the corner of the 800x600 menu area and starts the Ra2ts movie in it. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Show_Dialog_With_Flag.
+0x0052CB50,Play_First_Run_Intro,?Play_First_Run_Intro@@YIXXZ,"Inferred name. Plays the A00_F00E intro movie when the game runs from the installer, then draws the title screen."
+0x0052D790,Extras_Dialog_Proc,?Extras_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Handles the menu dialog that offers the movie list and the credits.
+0x005312A0,Draw_Loading_Screen,?Draw_Loading_Screen@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Draws the loading picture with the copyright and trademark texts and sets how long it stays up.
+0x00534DE0,Release_Neutral_Mix,?Release_Neutral_Mix@@YI_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Deletes NEUTRAL.MIX and NTRLMD.MIX.
+0x00534E50,Load_Neutral_Mix,?Load_Neutral_Mix@@YI_NXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Releases the two neutral archives, then loads NTRLMD.MIX and NEUTRAL.MIX."
+0x00822774,Difficulty_Labels,?Difficulty_Labels@@3PAPBDA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The string table names of the three difficulty levels.
+0x00825C20,PendingSideVoc,?PendingSideVoc@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The campaign select sound waiting to play, or -1."
+0x00825C68,CampaignAlliedStart,?CampaignAlliedStart@@3PBDB,"Inferred name. The name of the first Allied campaign scenario, all1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
+0x00825C6C,CampaignSovietStart,?CampaignSovietStart@@3PBDB,"Inferred name. The name of the first Soviet campaign scenario, sov1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
+0x00825C70,CampaignBootCampStart,?CampaignBootCampStart@@3PBDB,"Inferred name. The name of the first boot camp scenario, tut1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
+0x00825C74,SovietSelectVoc,?SovietSelectVoc@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The index of the SovietCampaignSelect sound.
+0x00825C78,AlliedSelectVoc,?AlliedSelectVoc@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The index of the AlliedCampaignSelect sound.
+0x00825C7C,BootCampSelectVoc,?BootCampSelectVoc@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The index of the BootCampSelect sound.
+0x00825C80,LastMovieSelection,?LastMovieSelection@@3HA,"Inferred name. The list entry last picked in the movie list dialog, selected again when it opens."
+0x00825C88,LastTauntTime,?LastTauntTime@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. When the player last sent a taunt. The next must wait five seconds.
+0x00825C8C,PerformanceProfile,?PerformanceProfile@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The overall rating of this machine, or -1 until Get_Performance_Profile has measured it."
+0x00884DF8,GameMDMix,?GameMDMix@@3PAVMixFileClass@@A,Inferred name. Holds RA2MD.MIX. MultiMDMix is named the same way.
+0x00884E08,TheaterData,?TheaterData@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the theater's main archive.
+0x00884E0C,TheaterMDData,?TheaterMDData@@3PAVMixFileClass@@A,"Inferred name. Holds the theater's MD archive, which only snow has. MultiMDMix is named the same way."
+0x00884E10,TheaterDat,?TheaterDat@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the archive named after the theater's suffix.
+0x00884E14,GenericMix,?GenericMix@@3PAVMixFileClass@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds GENERIC.MIX.
+0x00884E18,GenericMDMix,?GenericMDMix@@3PAVMixFileClass@@A,Inferred name. Holds GENERMD.MIX. MultiMDMix is named the same way.
+0x00884E1C,IsometricTheaterData,?IsometricTheaterData@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the theater's isometric tile archive.
+0x00884E20,IsometricTheaterMDData,?IsometricTheaterMDData@@3PAVMixFileClass@@A,Inferred name. Holds the theater's MD isometric tile archive. MultiMDMix is named the same way.
+0x00884E24,IsoGenericMix,?IsoGenericMix@@3PAVMixFileClass@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds ISOGEN.MIX.
+0x00884E28,IsoGenericMDMix,?IsoGenericMDMix@@3PAVMixFileClass@@A,Inferred name. Holds ISOGENMD.MIX. MultiMDMix is named the same way.
+0x00884E2C,MoviesMix,?MoviesMix@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the first movie archive.
+0x00884E38,ConquerMDMix,?ConquerMDMix@@3PAVMixFileClass@@A,Inferred name. Holds CONQMD.MIX. MultiMDMix is named the same way.
+0x00884E40,CameoMDMix,?CameoMDMix@@3PAVMixFileClass@@A,Inferred name. Holds CAMEOMD.MIX. MultiMDMix is named the same way.
+0x00884E44,CameoMix,?CameoMix@@3PAVMixFileClass@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds CAMEO.MIX.
+0x00884E48,CacheMDMix,?CacheMDMix@@3PAVMixFileClass@@A,Inferred name. Holds CACHEMD.MIX. MultiMDMix is named the same way.
+0x00884E50,LocalMDMix,?LocalMDMix@@3PAVMixFileClass@@A,Inferred name. Holds LOCALMD.MIX. MultiMDMix is named the same way.
+0x00884E54,LocalMix,?LocalMix@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds LOCAL.MIX.
+0x00884E58,NeutralMDMix,?NeutralMDMix@@3PAVMixFileClass@@A,Inferred name. Holds NTRLMD.MIX. MultiMDMix is named the same way.
+0x00884E5C,NeutralMix,?NeutralMix@@3PAVMixFileClass@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Holds NEUTRAL.MIX.
+0x00884E60,MapsMDMix,?MapsMDMix@@3PAVMixFileClass@@A,Inferred name. Holds the first MAPSMD archive. MultiMDMix is named the same way.
+0x00884E64,MapsMix,?MapsMix@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the first MAPS archive.
+0x00884E70,SideCMDMix,?SideCMDMix@@3PAVMixFileClass@@A,Inferred name. Holds the side's SIDEC MD archive. MultiMDMix is named the same way.
+0x00884E74,SideCMix,?SideCMix@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the side's SIDEC archive.
+0x00884E78,SideNCMix,?SideNCMix@@3PAVMixFileClass@@A,Name from TibSun _mixfile.cpp. Holds the side's SIDENC archive.
+0x0049B540,Quoted_Printable_Decode,?Quoted_Printable_Decode@@YIPADPBD@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Undoes Quoted_Printable_Encode. The result is in a static buffer.
+0x0049B610,Init_Empty,?Init_Empty@CoopCampaignClass@@QAEPAV1@XZ,"Inferred name. Sets up a campaign with no players, no maps and no scores and returns it."
+0x0049B660,Init_For_Players,?Init_For_Players@CoopCampaignClass@@QAEPAV1@PBG0@Z,Inferred name. Init_Empty with the names of the two players.
+0x0049B720,Free_Maps,?Free_Maps@CoopCampaignClass@@QAEXXZ,Inferred name. Frees the list of drawn map names. Callers do this before they delete the campaign or draw new maps.
+0x0049B7E0,Fill_Coop_Score,?Fill_Coop_Score@@YIXPAUMPlayerScoreType@@_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills in the score record of the first or second human player of the game just played.
+0x0049C0D0,Load_Saved_Campaign,?Load_Saved_Campaign@CoopCampaignClass@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Reads this pair of players' campaign back from coopsave.ini.
+0x0049C5A0,Save_Campaign,?Save_Campaign@CoopCampaignClass@@QAE_NXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Writes the maps, houses, colors and totals to coopsave.ini."
+0x0049CAF0,Load_Campaign,?Load_Campaign@CoopCampaignClass@@QAE_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Clears the totals and draws one of the three variants of each map of a campaign.
+0x0049D120,Has_Saved_Campaign,?Has_Saved_Campaign@CoopCampaignClass@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Whether coopsave.ini has a section for this pair of players.
+0x0049DB00,Load_Campaign_List,?Load_Campaign_List@CoopCampSource_0049E4F0@@QAEXXZ,Inferred name. Reads every campaign from CoopCampMD.ini. The other members call it when the list is not loaded yet.
+0x0049E3B0,Get_Campaign,?Get_Campaign@CoopCampSource_0049E4F0@@QAE_NHPAPAUCoopCampEntry@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the campaign at an index, or false."
+0x0049E400,Find_Campaign_By_Map,?Find_Campaign_By_Map@CoopCampSource_0049E4F0@@QAE_NPBDPAPAUCoopCampEntry@@@Z,Inferred name. Gives the campaign that has a map file among its map variants.
+0x0049E4F0,Get_Count,?Get_Count@CoopCampSource_0049E4F0@@QAE_NPAH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the number of campaigns and whether the list is loaded.
+0x0089F518,CoopCampaignList,?CoopCampaignList@@3VCoopCampSource_0049E4F0@@A,Inferred name. The cooperative campaigns that CoopCampMD.ini offers.
+0x00717840,Load_All_Palettes,?Load_All_Palettes@TechnoTypeClass@@SIXXZ,"Inferred name. Calls Load_Palette for every techno type. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Load_Techno_Palettes, outside the class."
+0x00717A30,Set_Travel,?Set_Travel@TurretControl@@QAEXH@Z,Inferred name. Sets Travel. Read_INI passes it the TurretTravel setting.
+0x00717A40,Get_Travel,?Get_Travel@TurretControl@@QBEHXZ,Inferred name. Returns Travel.
+0x00717A50,Set_Compress_Frames,?Set_Compress_Frames@TurretControl@@QAEXH@Z,"Inferred name. Sets CompressFrames, at least 1. Read_INI passes it the TurretCompressFrames setting."
+0x00717A70,Get_Compress_Frames,?Get_Compress_Frames@TurretControl@@QBEHXZ,Inferred name. Returns CompressFrames.
+0x00717A80,Set_Recover_Frames,?Set_Recover_Frames@TurretControl@@QAEXH@Z,"Inferred name. Sets RecoverFrames, at least 1. Read_INI passes it the TurretRecoverFrames setting."
+0x00717AA0,Get_Recover_Frames,?Get_Recover_Frames@TurretControl@@QBEHXZ,Inferred name. Returns RecoverFrames.
+0x00717AB0,Set_Hold_Frames,?Set_Hold_Frames@TurretControl@@QAEXH@Z,"Inferred name. Sets HoldFrames, at least 1. Read_INI passes it the TurretHoldFrames setting."
+0x00717AD0,Get_Hold_Frames,?Get_Hold_Frames@TurretControl@@QBEHXZ,Inferred name. Returns HoldFrames.
+0x00717AE0,Is_Voxel_Library_Loaded,?Is_Voxel_Library_Loaded@@YI_NPAVVoxelLibrary@@@Z,Inferred name. True when the voxel library did not fail to load.
+0x006ACD60,Skirmish_Enable_Team_Combos,?Skirmish_Enable_Team_Combos@@YIXPAUHWND__@@@Z,"Inferred name. Enables the team controls of the filled slots when the game mode allows alliances, and disables the rest."
+0x006ACE80,Skirmish_Reset_Team_Combos,?Skirmish_Reset_Team_Combos@@YIXPAUHWND__@@H@Z,"Inferred name. Sets the team of one computer slot, or of all of them, back to its default for the game mode."
+0x006ADC20,Skirmish_Update_Player,?Skirmish_Update_Player@@YIXPAUHWND__@@H@Z,"Inferred name. Enables a slot's color, side, start and team controls when it holds a computer player and clears them when it does not."
+0x006ADDF0,Skirmish_Update_Player_Count,?Skirmish_Update_Player_Count@@YIXPAUHWND__@@HH@Z,Inferred name. Shows or hides player slots when the map changes to one with a different number of start positions.
+0x006ADF00,Skirmish_Show_Players,?Skirmish_Show_Players@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Shows the controls of some players.
+0x006AE080,Skirmish_Hide_Players,?Skirmish_Hide_Players@@YIXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Empties and hides the controls of the players from this one on.
+0x005C1980,Find_Selected_Campaign,?Find_Selected_Campaign@@YIHPAVMPCooperative@@@Z,"Inferred name. The campaign whose first map is the selected scenario, or -1. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Find_Scenario."
+0x005C21D0,Show_Campaign_Controls,?Show_Campaign_Controls@MPCooperative@@QAEXPAUHWND__@@_N@Z,"Inferred name. Shows or hides the campaign description, the difficulty slider and its labels in the game options."
+0x005C23B0,Fill_Side_List,?Fill_Side_List@MPCooperative@@QAEXPAUHWND__@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills one side combo box with the countries the current map allows.
+0x005C2500,Refresh_Player_Sides,?Refresh_Player_Sides@MPCooperative@@QAEXPAUHWND__@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills the side combo box of every player and sets their countries to match the current map.
+0x005C2D00,Pick_Start_Position,?Pick_Start_Position@MPCooperative@@QAEHHPAV?$DynamicVectorClass@VCell@@@@PAE@Z,Inferred name. Picks a free start position for a house. Humans draw one of the cooperative human spots at random and the others take the next free spot.
+0x005C3EC0,New_Campaign,?New_Campaign@MPCooperative@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Replaces the current campaign with a new one at the first entry of the list.
+0x00734F50,Set_Jabber_Option,?Set_Jabber_Option@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores the -jabber option and loads the string table again when it changed.
+0x00734F80,Set_Str_Option,?Set_Str_Option@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores the -str or -nostr option and loads the string table again when it changed.
+0x00734FB0,Get_Jabber_Option,?Get_Jabber_Option@@YIHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns JabberOption.
+0x00734FC0,Get_Str_Option,?Get_Str_Option@@YIHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns StrOption.
+0x00734FD0,Is_String_Table_Loaded,?Is_String_Table_Loaded@@YIHXZ,Inferred name. Returns StringTable::IsLoaded. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin StringTable::Is_Initialized.
+0x00735060,Char_To_Wide,?Char_To_Wide@@YIXPAGPBDH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Copies narrow text into a wide buffer, up to a number of characters or -1 for all of it."
+0x007350C0,Wide_To_Narrow,?Wide_To_Narrow@@YIPADPBG@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns wide text as narrow text in one of eight buffers used in turn. Narrow_To_Wide is the reverse.
+0x00845678,Languages,?Languages@@3PAUCSFLanguage@@A,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The languages a string table can be in, with their names and letters."
+0x00B1CF60,StrOption,?StrOption@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set by -str and cleared by -nostr.
+0x00B1CF84,JabberOption,?JabberOption@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set by -jabber.
+0x00B1CF8C,StringChunkList,?StringChunkList@@3PAXA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. A linked list of texts that StringTable::Unload frees.
+0x00B1CF90,NarrowIndex,?NarrowIndex@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Which of the eight buffers Wide_To_Narrow uses next.
+0x00B1CF94,WideIndex,?WideIndex@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Which of the eight buffers Narrow_To_Wide uses next.
+0x00554100,Center_Area,?Center_Area@@YIXPAV?$TRect@H@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves an area laid out for an 800x600 screen to its place on a larger one.
+0x00554150,Get_Loading_Text_Area,?Get_Loading_Text_Area@@YI?AV?$TRect@H@@XZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Where the loading text goes.
+0x005541C0,Shade_Text_Area,?Shade_Text_Area@@YIXPBGPAVSurface@@VPoint2D@@HE_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Darkens the picture behind a text.
+0x00554280,Draw_Area_Text,?Draw_Area_Text@@YIXPBGPAVSurface@@PAV?$TRect@H@@GH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Draws a text inside an area.
+0x00554350,Copy_Surface,?Copy_Surface@LoadProgressMgr@@QAEXPAVSurface@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Copies the loading screen to a surface.
+0x00554370,Release,?Release@LoadProgressMgr@@QAEXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Frees the shapes, palettes, archives and surface of the loading screen."
+0x008297A8,UKShapeName,?UKShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the British loading picture, less its size."
+0x008297AC,CubaShapeName,?CubaShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the Cuban loading picture, less its size."
+0x008297B0,FranceShapeName,?FranceShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the French loading picture, less its size."
+0x008297B4,GermanyShapeName,?GermanyShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the German loading picture, less its size."
+0x008297B8,IraqShapeName,?IraqShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the Iraqi loading picture, less its size."
+0x008297BC,KoreaShapeName,?KoreaShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the Korean loading picture, less its size."
+0x008297C0,LibyaShapeName,?LibyaShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the Libyan loading picture, less its size."
+0x008297C4,RussiaShapeName,?RussiaShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the Russian loading picture, less its size."
+0x008297C8,USShapeName,?USShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the American loading picture, less its size."
+0x008297CC,ObserverShapeName,?ObserverShapeName@@3PBDB,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The file name of the observer loading picture, less its size."
+0x008297D0,YuriShapeName,?YuriShapeName@@3PBDB,"Inferred name. The file name of the Yuri loading picture, less its size. Named like its neighbours."
+0x008297D4,Suffix640,?Suffix640@@3PBDB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The size part of a loading picture name for a 640 wide screen.
+0x008297D8,Suffix800,?Suffix800@@3PBDB,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The size part of a loading picture name for a larger screen.
+0x005C9850,Set_Dialog_Number,?Set_Dialog_Number@@YIXPAUHWND__@@HH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Puts a number into a dialog control.
+0x005C9AA0,MP_Score_Sort,?MP_Score_Sort@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Fills SortedScores and sorts it.
+0x005C9B10,MPScore_Dialog_Proc,?MPScore_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Handles the multiplayer score dialog.
+0x005CA110,Get_MP_Score_Bar,?Get_MP_Score_Bar@@YIPAVSurface@@H@Z,Inferred name. Gives one of the ten score bar images for the player's side. The first two are the headers and the rest are the player rows.
+0x0082FDFC,MPScoreHeaderIDs,src/mpscore.cpp::_MPScoreHeaderIDs,Inferred name. The controls of the two header bars.
+0x0082FE04,MPScorePlayerFlagIDs,src/mpscore.cpp::_MPScorePlayerFlagIDs,Inferred name. The control of the bar behind each player row.
+0x00844B24,AlliedScoreBar01PCX,?AlliedScoreBar01PCX@@3PADA,Inferred name. The file name of the Allied score bar 1. Named like the other PCX names beside it.
+0x00844B28,AlliedScoreBar02PCX,?AlliedScoreBar02PCX@@3PADA,Inferred name. The file name of the Allied score bar 2. Named like the other PCX names beside it.
+0x00844B2C,AlliedScoreBar03PCX,?AlliedScoreBar03PCX@@3PADA,Inferred name. The file name of the Allied score bar 3. Named like the other PCX names beside it.
+0x00844B30,AlliedScoreBar04PCX,?AlliedScoreBar04PCX@@3PADA,Inferred name. The file name of the Allied score bar 4. Named like the other PCX names beside it.
+0x00844B34,AlliedScoreBar05PCX,?AlliedScoreBar05PCX@@3PADA,Inferred name. The file name of the Allied score bar 5. Named like the other PCX names beside it.
+0x00844B38,AlliedScoreBar06PCX,?AlliedScoreBar06PCX@@3PADA,Inferred name. The file name of the Allied score bar 6. Named like the other PCX names beside it.
+0x00844B3C,AlliedScoreBar07PCX,?AlliedScoreBar07PCX@@3PADA,Inferred name. The file name of the Allied score bar 7. Named like the other PCX names beside it.
+0x00844B40,AlliedScoreBar08PCX,?AlliedScoreBar08PCX@@3PADA,Inferred name. The file name of the Allied score bar 8. Named like the other PCX names beside it.
+0x00844B44,AlliedScoreBar09PCX,?AlliedScoreBar09PCX@@3PADA,Inferred name. The file name of the Allied score bar 9. Named like the other PCX names beside it.
+0x00844B48,AlliedScoreBar10PCX,?AlliedScoreBar10PCX@@3PADA,Inferred name. The file name of the Allied score bar 10. Named like the other PCX names beside it.
+0x00844B4C,SovietScoreBar01PCX,?SovietScoreBar01PCX@@3PADA,Inferred name. The file name of the Soviet score bar 1. Named like the other PCX names beside it.
+0x00844B50,SovietScoreBar02PCX,?SovietScoreBar02PCX@@3PADA,Inferred name. The file name of the Soviet score bar 2. Named like the other PCX names beside it.
+0x00844B54,SovietScoreBar03PCX,?SovietScoreBar03PCX@@3PADA,Inferred name. The file name of the Soviet score bar 3. Named like the other PCX names beside it.
+0x00844B58,SovietScoreBar04PCX,?SovietScoreBar04PCX@@3PADA,Inferred name. The file name of the Soviet score bar 4. Named like the other PCX names beside it.
+0x00844B5C,SovietScoreBar05PCX,?SovietScoreBar05PCX@@3PADA,Inferred name. The file name of the Soviet score bar 5. Named like the other PCX names beside it.
+0x00844B60,SovietScoreBar06PCX,?SovietScoreBar06PCX@@3PADA,Inferred name. The file name of the Soviet score bar 6. Named like the other PCX names beside it.
+0x00844B64,SovietScoreBar07PCX,?SovietScoreBar07PCX@@3PADA,Inferred name. The file name of the Soviet score bar 7. Named like the other PCX names beside it.
+0x00844B68,SovietScoreBar08PCX,?SovietScoreBar08PCX@@3PADA,Inferred name. The file name of the Soviet score bar 8. Named like the other PCX names beside it.
+0x00844B6C,SovietScoreBar09PCX,?SovietScoreBar09PCX@@3PADA,Inferred name. The file name of the Soviet score bar 9. Named like the other PCX names beside it.
+0x00844B70,SovietScoreBar10PCX,?SovietScoreBar10PCX@@3PADA,Inferred name. The file name of the Soviet score bar 10. Named like the other PCX names beside it.
+0x00844B74,YuriScoreBar01PCX,?YuriScoreBar01PCX@@3PADA,Inferred name. The file name of the Yuri score bar 1. Named like the other PCX names beside it.
+0x00844B78,YuriScoreBar02PCX,?YuriScoreBar02PCX@@3PADA,Inferred name. The file name of the Yuri score bar 2. Named like the other PCX names beside it.
+0x00844B7C,YuriScoreBar03PCX,?YuriScoreBar03PCX@@3PADA,Inferred name. The file name of the Yuri score bar 3. Named like the other PCX names beside it.
+0x00844B80,YuriScoreBar04PCX,?YuriScoreBar04PCX@@3PADA,Inferred name. The file name of the Yuri score bar 4. Named like the other PCX names beside it.
+0x00844B84,YuriScoreBar05PCX,?YuriScoreBar05PCX@@3PADA,Inferred name. The file name of the Yuri score bar 5. Named like the other PCX names beside it.
+0x00844B88,YuriScoreBar06PCX,?YuriScoreBar06PCX@@3PADA,Inferred name. The file name of the Yuri score bar 6. Named like the other PCX names beside it.
+0x00844B8C,YuriScoreBar07PCX,?YuriScoreBar07PCX@@3PADA,Inferred name. The file name of the Yuri score bar 7. Named like the other PCX names beside it.
+0x00844B90,YuriScoreBar08PCX,?YuriScoreBar08PCX@@3PADA,Inferred name. The file name of the Yuri score bar 8. Named like the other PCX names beside it.
+0x00844B94,YuriScoreBar09PCX,?YuriScoreBar09PCX@@3PADA,Inferred name. The file name of the Yuri score bar 9. Named like the other PCX names beside it.
+0x00844B98,YuriScoreBar10PCX,?YuriScoreBar10PCX@@3PADA,Inferred name. The file name of the Yuri score bar 10. Named like the other PCX names beside it.
+0x00ABF958,SortedScores,?SortedScores@@3PAPAUMPlayerScoreType@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The score table in order of score.
+0x0069B540,Reset_AI,?Reset_AI@GameOptionsType@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the number of computer players to 0 and clears their countries and colors.
+0x0069B740,Chosen_Start,?Chosen_Start@SessionClass@@QBEHXZ,"Inferred name. Returns the start position, or -2 when the player asked for a random one. Chosen_House and Chosen_Color do the same for the country and color."
+0x0069BD60,Allocate_Player_Ports,?Allocate_Player_Ports@SessionClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the players of an Internet game their port numbers and local addresses.
+0x0083ED20,SavedGameSpeed,?SavedGameSpeed@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The game speed from before the game started, which Leave_Game puts back, or -1 for none."
+0x00B73E44,ManglerServerNames,?ManglerServerNames@@3PAY0IA@DA,Inferred name. The host names of the port mangler servers.
+0x00B76338,ManglerServerPorts,?ManglerServerPorts@@3PAHA,Inferred name. The port of each server in ManglerServerNames.
+0x005D6620,GetTeam,?GetTeam@MultiplayerGameMode@@QAEPAVMultiplayerTeam@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The team with this index. It creates the teams first when there are fewer than three.
+0x005D6750,Clear_Teams,?Clear_Teams@MultiplayerGameMode@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Deletes every team.
+0x007EED18,MultiplayerDialogSettingsName,src/multiplayer.cpp::_MultiplayerDialogSettingsName,Inferred name. The name of the INI section that the game mode reads its settings from.
+0x00ABFDD4,ObserverStartAssigned,?ObserverStartAssigned@@3_NA,Inferred name. Set when an observer has been given a start position.
+0x00ABFDD5,ObserverStartShared,?ObserverStartShared@@3_NA,Inferred name. Set when an observer and a house share a start position.
+0x00884E00,LanguageMix,?LanguageMix@@3PAVMixFileClass@@A,Inferred name. Holds LANGUAGE.MIX. Named like the other archives.
+0x00884E04,LanguageMDMix,?LanguageMDMix@@3PAVMixFileClass@@A,Inferred name. Holds LANGMD.MIX. Named like the other archives.
+0x00884E34,MainMix,?MainMix@@3PAVMixFileClass@@A,"Inferred name. Holds MAIN.MIX, the archive on the disc. Named like the other archives."
+0x006D1130,Setup_Thumb_Buttons,?Setup_Thumb_Buttons@@YAXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Gives the two thumb buttons of the command bar their places and shapes.
+0x00B0CB50,ButtonHeight,?ButtonHeight@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The height of a command button shape. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CB54,ButtonRows,?ButtonRows@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The number of command buttons that Set_Command_Count was given. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CC24,SlotTop,?SlotTop@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The top of the command buttons. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CC2C,ButtonsLeft,?ButtonsLeft@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Where the row of command buttons starts. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CC38,SlotPitch,?SlotPitch@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The distance from one command button to the next. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CD10,SlotGap,?SlotGap@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The space between two command buttons. With the seven names together tab.obj's block of these variables has the exe's size.
+0x00B0CD38,ButtonWidth,?ButtonWidth@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The width of a command button shape. With the seven names together tab.obj's block of these variables has the exe's size.
+0x004A8D50,Set_Copy_Cursor_Shape,?Set_Copy_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set_Cursor_Shape for the second copy of the building footprint.
+0x008A0630,CursorCoordinateText,?CursorCoordinateText@@3PAGA,Inferred name. Holds the map position that Help_Text shows when ShowCursorCoordinates is on.

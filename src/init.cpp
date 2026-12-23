@@ -178,7 +178,7 @@ extern int VideoModeWidth;
 extern int VideoModeHeight;
 
 // FUNCTION: GAMEMD 0x0052B9B0
-void __fastcall FUN_0052B9B0(HWND dialog)
+void __fastcall Show_Title_Movie(HWND dialog)
 {
 	HWND control = GetDlgItem(dialog, 0x71A);
 	if (control) {
@@ -209,7 +209,7 @@ namespace Game {
 	extern int ObserverMode;
 }
 
-void FUN_0052CB50(void);
+void Play_First_Run_Intro(void);
 void Init_Random(void);
 
 #include "debugpage.h"
@@ -248,7 +248,7 @@ static bool Init_CDROM_Access(void);
 
 void __cdecl DebugStringNoPrefix(char const * text, ...);
 bool Init_Secondary_Mixfiles(void);
-void FUN_005312A0(void);
+void Draw_Loading_Screen(void);
 void Init_Campaigns(void);
 bool Init_Bulk_Data(void);
 bool Init_Rules(void);
@@ -289,7 +289,7 @@ int Init_Game(int, char *[])
 	}
 	DebugStringNoPrefix(" ...OK\n");
 	Play_Movie("EA_WWLOGO", THEME_NONE, 1, 1, 1, 0);
-	FUN_005312A0();
+	Draw_Loading_Screen();
 	DebugString("Init Campaigns\n");
 	Init_Campaigns();
 	DebugString("Init Heaps\n");
@@ -374,7 +374,7 @@ int Init_Game(int, char *[])
 	}
 	while (AudioGetTime() < TitlePageEndTime) {
 	}
-	FUN_0052CB50();
+	Play_First_Run_Intro();
 	Session.MaxPlayers = Rule->MaxPlayers;
 	GadgetClass::Set_Color_Scheme(DEFAULT_GADGET_SCHEME);
 	Session.GamesPlayed = 0;
@@ -401,7 +401,7 @@ int Init_Game(int, char *[])
 
 
 // FUNCTION: GAMEMD 0x0052CB50
-void FUN_0052CB50(void)
+void Play_First_Run_Intro(void)
 {
 	if (Special.IsFromInstall) {
 		Play_Movie("A00_F00E", THEME_NONE, 1, 1, 1, 0);
@@ -720,7 +720,7 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 }
 
 // FUNCTION: GAMEMD 0x0052D790
-BOOL CALLBACK FUN_0052D790(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Extras_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
@@ -761,7 +761,7 @@ BOOL CALLBACK FUN_0052D790(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	return(0);
 }
 
-extern int DAT_00825C80;
+extern int LastMovieSelection;
 
 // FUNCTION: GAMEMD 0x0052D870
 BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -778,7 +778,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 		case 0x497:
 			if (list) {
 				Options.Fill_Movie_List(list);
-				if (SendMessage(list, LB_SETCURSEL, DAT_00825C80, 0) == -1) {
+				if (SendMessage(list, LB_SETCURSEL, LastMovieSelection, 0) == -1) {
 					SendMessage(list, LB_SETCURSEL, 0, 0);
 				}
 			} else if (result) {
@@ -810,7 +810,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 	if (list && changed) {
 		int sel = SendMessage(list, LB_GETCURSEL, 0, 0);
-		DAT_00825C80 = sel;
+		LastMovieSelection = sel;
 		if (sel != -1) {
 			int data = SendMessage(list, LB_GETITEMDATA, sel, 0);
 			if (data && result) {
@@ -826,17 +826,17 @@ struct CampaignPick {
 	bool Done;
 };
 
-extern const char * DAT_00822774[];
+extern const char * Difficulty_Labels[];
 int CampaignHoverID;
 HWND CampaignPressedButton;
 unsigned __int64 CampaignAudioTime;
-extern int DAT_00825C20;
-extern int DAT_00825C74;
-extern int DAT_00825C78;
-extern int DAT_00825C7C;
-extern const char * DAT_00825C68;
-extern const char * DAT_00825C6C;
-extern const char * DAT_00825C70;
+extern int PendingSideVoc;
+extern int SovietSelectVoc;
+extern int AlliedSelectVoc;
+extern int BootCampSelectVoc;
+extern const char * CampaignAlliedStart;
+extern const char * CampaignSovietStart;
+extern const char * CampaignBootCampStart;
 unsigned char UseCampaignList;
 AudioController CampaignAudio;
 extern unsigned char DAT_00ABCE08;
@@ -910,10 +910,10 @@ static CampaignType Choose_Campaign(void)
 		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && UI::Updated() != true) {
-			if (DAT_00825C20 != -1 && CampaignAudioTime < AudioGetTime()) {
+			if (PendingSideVoc != -1 && CampaignAudioTime < AudioGetTime()) {
 				CampaignAudio.Stop();
-				VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &CampaignAudio);
-				DAT_00825C20 = -1;
+				VocClass::PlayGlobal(PendingSideVoc, 1.0f, 0x2000, &CampaignAudio);
+				PendingSideVoc = -1;
 			}
 			if (SurfacesRestored) {
 				SurfacesRestored = 0;
@@ -1065,7 +1065,7 @@ restart:
 					break;
 
 				case 4:
-					selection = Dialog_Box(0x101, FUN_0052D790, true);
+					selection = Dialog_Box(0x101, Extras_Dialog_Proc, true);
 					break;
 
 				case 5:
@@ -1490,7 +1490,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	switch (message) {
 		case WM_HSCROLL:
 			if ((HWND)lparam == GetDlgItem(window, 0x50F)) {
-				const char * label = DAT_00822774[HIWORD(wparam)];
+				const char * label = Difficulty_Labels[HIWORD(wparam)];
 				HWND item = GetDlgItem(window, 0x670);
 				SendMessage(item, 0x4B2, 0, (LPARAM)StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Init.CPP", 0x4E5));
 				return(0);
@@ -1538,24 +1538,24 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
 						SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
 						CampaignAudioTime = AudioGetTime() + 500;
-						DAT_00825C20 = -1;
+						PendingSideVoc = -1;
 						CampaignHoverID = 0;
 					}
 					if (id == 0x6EA) {
 						if (CampaignHoverID != id) {
-							DAT_00825C20 = DAT_00825C78;
+							PendingSideVoc = AlliedSelectVoc;
 							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
 							CampaignHoverID = id;
 						}
 					} else if (id == 0x6EC) {
 						if (CampaignHoverID != id) {
-							DAT_00825C20 = DAT_00825C74;
+							PendingSideVoc = SovietSelectVoc;
 							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
 							CampaignHoverID = id;
 						}
 					} else if (id == 0x6EB) {
 						if (CampaignHoverID != id) {
-							DAT_00825C20 = DAT_00825C7C;
+							PendingSideVoc = BootCampSelectVoc;
 						}
 						SendDlgItemMessage(window, 0x6EB, 0x4D3, 0, 0);
 						CampaignHoverID = 0x6EB;
@@ -1588,13 +1588,13 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, 8);
 					if (pick) {
 						if (id == 0x6EA) {
-							pick->Choice = CampaignClass::From_Name(DAT_00825C68);
+							pick->Choice = CampaignClass::From_Name(CampaignAlliedStart);
 							pick->Done = true;
 						} else if (id == 0x6EC) {
-							pick->Choice = CampaignClass::From_Name(DAT_00825C6C);
+							pick->Choice = CampaignClass::From_Name(CampaignSovietStart);
 							pick->Done = true;
 						} else if (id == 0x6EB) {
-							pick->Choice = CampaignClass::From_Name(DAT_00825C70);
+							pick->Choice = CampaignClass::From_Name(CampaignBootCampStart);
 							pick->Done = true;
 						}
 						if (pick->Done) {
@@ -1605,10 +1605,10 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							if (item) {
 								Options.Difficulty = SendMessage(item, 0x400, 0, 0);
 							}
-							if (DAT_00825C20 != -1) {
+							if (PendingSideVoc != -1) {
 								CampaignAudio.Stop();
-								VocClass::PlayGlobal(DAT_00825C20, 1.0f, 0x2000, &CampaignAudio);
-								DAT_00825C20 = -1;
+								VocClass::PlayGlobal(PendingSideVoc, 1.0f, 0x2000, &CampaignAudio);
+								PendingSideVoc = -1;
 							}
 						}
 					}
@@ -1638,9 +1638,9 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 		}
 
 		case 0x497: {
-			DAT_00825C74 = VocClass::FindIndex("SovietCampaignSelect");
-			DAT_00825C78 = VocClass::FindIndex("AlliedCampaignSelect");
-			DAT_00825C7C = VocClass::FindIndex("BootCampSelect");
+			SovietSelectVoc = VocClass::FindIndex("SovietCampaignSelect");
+			AlliedSelectVoc = VocClass::FindIndex("AlliedCampaignSelect");
+			BootCampSelectVoc = VocClass::FindIndex("BootCampSelect");
 
 			HWND list = GetDlgItem(window, 0x455);
 			if (UseCampaignList) {
@@ -1779,8 +1779,8 @@ extern int g_CommandLineRouterMode;
 extern unsigned char DAT_008175B0;
 extern unsigned char DAT_0089F978;
 extern bool Debug_Quiet;
-void __fastcall FUN_00734F50(int value);
-void __fastcall FUN_00734F80(int value);
+void __fastcall Set_Jabber_Option(int value);
+void __fastcall Set_Str_Option(int value);
 void __fastcall FUN_007B2720(int value);
 
 // FUNCTION: GAMEMD 0x0052F620
@@ -1793,15 +1793,15 @@ bool Parse_Command_Line(int argc, char * argv[])
 		char * string = strupr(argv[index]);
 
 		if (stricmp("-jabber", string) == 0) {
-			FUN_00734F50(1);
+			Set_Jabber_Option(1);
 			continue;
 		}
 		if (stricmp("-str", string) == 0) {
-			FUN_00734F80(1);
+			Set_Str_Option(1);
 			continue;
 		}
 		if (stricmp("-nostr", string) == 0) {
-			FUN_00734F80(0);
+			Set_Str_Option(0);
 			continue;
 		}
 		if (stricmp("-noaudio", string) == 0) {
@@ -2076,12 +2076,12 @@ bool Init_Expansion_Files(void)
 	return(true);
 }
 
-extern MFCD * DAT_00884DF8;
+extern MFCD * GameMDMix;
 extern MFCD * DAT_00884DFC;
-extern MFCD * DAT_00884E48;
+extern MFCD * CacheMDMix;
 extern MFCD * DAT_00884E4C;
-extern MFCD * DAT_00884E50;
-extern MFCD * DAT_00884E54;
+extern MFCD * LocalMDMix;
+extern MFCD * LocalMix;
 
 // FUNCTION: GAMEMD 0x005301A0
 bool Init_Bootstrap_Mixfiles(void)
@@ -2105,8 +2105,8 @@ bool Init_Bootstrap_Mixfiles(void)
 		}
 	}
 
-	DAT_00884DF8 = new MFCD("RA2MD.MIX", &FastKey);
-	if (DAT_00884DF8 == NULL) {
+	GameMDMix = new MFCD("RA2MD.MIX", &FastKey);
+	if (GameMDMix == NULL) {
 		return(false);
 	}
 	DAT_00884DFC = new MFCD("RA2.MIX", &FastKey);
@@ -2115,8 +2115,8 @@ bool Init_Bootstrap_Mixfiles(void)
 	}
 
 	DebugStringNoPrefix(" CACHE.MIX");
-	DAT_00884E48 = new MFCD("CACHEMD.MIX", &FastKey);
-	if ((DAT_00884E48 == NULL) || (MFCD::Cache("CACHEMD.MIX") == false)) {
+	CacheMDMix = new MFCD("CACHEMD.MIX", &FastKey);
+	if ((CacheMDMix == NULL) || (MFCD::Cache("CACHEMD.MIX") == false)) {
 		return(false);
 	}
 
@@ -2127,12 +2127,12 @@ bool Init_Bootstrap_Mixfiles(void)
 	}
 
 	DebugStringNoPrefix(" CACHE.MIX");
-	DAT_00884E50 = new MFCD("LOCALMD.MIX", &FastKey);
-	if (DAT_00884E50 == NULL) {
+	LocalMDMix = new MFCD("LOCALMD.MIX", &FastKey);
+	if (LocalMDMix == NULL) {
 		return(false);
 	}
-	DAT_00884E54 = new MFCD("LOCAL.MIX", &FastKey);
-	if (DAT_00884E54 == NULL) {
+	LocalMix = new MFCD("LOCAL.MIX", &FastKey);
+	if (LocalMix == NULL) {
 		return(false);
 	}
 
@@ -2141,19 +2141,19 @@ bool Init_Bootstrap_Mixfiles(void)
 	return(true);
 }
 
-extern MFCD * DAT_00884E38;
+extern MFCD * ConquerMDMix;
 extern MFCD * DAT_00884E3C;
-extern MFCD * DAT_00884E40;
-extern MFCD * DAT_00884E44;
-extern MFCD * DAT_00884E18;
-extern MFCD * DAT_00884E14;
-extern MFCD * DAT_00884E28;
-extern MFCD * DAT_00884E24;
-extern MFCD * DAT_00884E60;
-extern MFCD * DAT_00884E64;
+extern MFCD * CameoMDMix;
+extern MFCD * CameoMix;
+extern MFCD * GenericMDMix;
+extern MFCD * GenericMix;
+extern MFCD * IsoGenericMDMix;
+extern MFCD * IsoGenericMix;
+extern MFCD * MapsMDMix;
+extern MFCD * MapsMix;
 extern MFCD * MultiMDMix;
 extern MFCD * DAT_0087E738;
-extern MFCD * DAT_00884E2C;
+extern MFCD * MoviesMix;
 extern DynamicVectorClass<MFCD *> ExpandMapsMix;
 extern DynamicVectorClass<MFCD *> MoviesMixLocal;
 
@@ -2170,30 +2170,30 @@ bool Init_Secondary_Mixfiles(void)
 	int cd;
 
 	if (CCFileClass("CONQMD.MIX").Is_Available()) {
-		DAT_00884E38 = new MFCD("CONQMD.MIX", &FastKey);
+		ConquerMDMix = new MFCD("CONQMD.MIX", &FastKey);
 	}
 	DebugStringNoPrefix(" CONQMD.MIX");
-	if (DAT_00884E38 == NULL) return false;
+	if (ConquerMDMix == NULL) return false;
 
-	if (DAT_00884E18 != NULL) {
-		delete DAT_00884E18;
+	if (GenericMDMix != NULL) {
+		delete GenericMDMix;
 	}
 	MFCD * mix = new MFCD("GENERMD.MIX", &FastKey);
-	DAT_00884E18 = mix;
+	GenericMDMix = mix;
 	mix->Cache();
-	if (DAT_00884E14 != NULL) {
-		delete DAT_00884E14;
+	if (GenericMix != NULL) {
+		delete GenericMix;
 	}
-	DAT_00884E14 = new MFCD("GENERIC.MIX", &FastKey);
-	DAT_00884E14->Cache();
-	if (DAT_00884E28 != NULL) {
-		delete DAT_00884E28;
+	GenericMix = new MFCD("GENERIC.MIX", &FastKey);
+	GenericMix->Cache();
+	if (IsoGenericMDMix != NULL) {
+		delete IsoGenericMDMix;
 	}
-	DAT_00884E28 = new MFCD("ISOGENMD.MIX", &FastKey);
-	if (DAT_00884E24 != NULL) {
-		delete DAT_00884E24;
+	IsoGenericMDMix = new MFCD("ISOGENMD.MIX", &FastKey);
+	if (IsoGenericMix != NULL) {
+		delete IsoGenericMix;
 	}
-	DAT_00884E24 = new MFCD("ISOGEN.MIX", &FastKey);
+	IsoGenericMix = new MFCD("ISOGEN.MIX", &FastKey);
 
 	if (CCFileClass("CONQUER.MIX").Is_Available()) {
 		DAT_00884E3C = new MFCD("CONQUER.MIX", &FastKey);
@@ -2201,22 +2201,22 @@ bool Init_Secondary_Mixfiles(void)
 	DebugStringNoPrefix(" CONQUER.MIX");
 	if (DAT_00884E3C == NULL) return false;
 	if (CCFileClass("CAMEOMD.MIX").Is_Available()) {
-		DAT_00884E40 = new MFCD("CAMEOMD.MIX", &FastKey);
+		CameoMDMix = new MFCD("CAMEOMD.MIX", &FastKey);
 	}
 	DebugStringNoPrefix(" CAMEOMD.MIX");
-	if (DAT_00884E40 == NULL) return false;
+	if (CameoMDMix == NULL) return false;
 	if (CCFileClass("CAMEO.MIX").Is_Available()) {
-		DAT_00884E44 = new MFCD("CAMEO.MIX", &FastKey);
+		CameoMix = new MFCD("CAMEO.MIX", &FastKey);
 	}
 	DebugStringNoPrefix(" CAMEO.MIX");
-	if (DAT_00884E44 == NULL) return false;
+	if (CameoMix == NULL) return false;
 
 	cd = CD::Get_Current_Disk(60) + 1;
 	if (CD::Is_Override_Swap() == true) {
 		strcpy(name, "MAPSMD*.MIX");
 		if (CDFileClass::Find_First_File(name) == true) {
 			DebugStringNoPrefix(" %s", name);
-			DAT_00884E60 = new MFCD(name, &FastKey);
+			MapsMDMix = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
@@ -2229,7 +2229,7 @@ bool Init_Secondary_Mixfiles(void)
 			strcpy(name, "MAPS*.MIX");
 			if (CDFileClass::Find_First_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
-				DAT_00884E64 = new MFCD(name, &FastKey);
+				MapsMix = new MFCD(name, &FastKey);
 				while (CDFileClass::Find_Next_File(name) == true) {
 					DebugStringNoPrefix(" %s", name);
 					MFCD * mix = new MFCD(name, &FastKey);
@@ -2243,16 +2243,16 @@ bool Init_Secondary_Mixfiles(void)
 	} else {
 		sprintf(name, "MAPSMD%02d.MIX", cd);
 		if (CCFileClass(name).Is_Available()) {
-			DAT_00884E60 = new MFCD(name, &FastKey);
+			MapsMDMix = new MFCD(name, &FastKey);
 		}
 		DebugStringNoPrefix(" %s", name);
 		sprintf(name, "MAPS%02d.MIX", cd);
 		if (CCFileClass(name).Is_Available()) {
-			DAT_00884E64 = new MFCD(name, &FastKey);
+			MapsMix = new MFCD(name, &FastKey);
 		}
 		DebugStringNoPrefix(" %s", name);
 	}
-	if (DAT_00884E60 == NULL) return false;
+	if (MapsMDMix == NULL) return false;
 
 	if (CCFileClass("MULTIMD.MIX").Is_Available()) {
 		MultiMDMix = new MFCD("MULTIMD.MIX", &FastKey);
@@ -2293,7 +2293,7 @@ bool Init_Secondary_Mixfiles(void)
 		}
 		if (CDFileClass::Find_First_File(name) == true) {
 			DebugStringNoPrefix(" %s", name);
-			DAT_00884E2C = new MFCD(name, &FastKey);
+			MoviesMix = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
@@ -2305,7 +2305,7 @@ bool Init_Secondary_Mixfiles(void)
 		} else {
 			strcpy(name, "MOVIES*.MIX");
 			DebugStringNoPrefix(" %s", name);
-			DAT_00884E2C = new MFCD(name, &FastKey);
+			MoviesMix = new MFCD(name, &FastKey);
 			while (CDFileClass::Find_Next_File(name) == true) {
 				DebugStringNoPrefix(" %s", name);
 				MFCD * mix = new MFCD(name, &FastKey);
@@ -2318,16 +2318,16 @@ bool Init_Secondary_Mixfiles(void)
 	} else {
 		sprintf(name, "MOVMD%02d.MIX", cd);
 		if (CCFileClass(name).Is_Available()) {
-			DAT_00884E2C = new MFCD(name, &FastKey);
+			MoviesMix = new MFCD(name, &FastKey);
 		} else {
 			sprintf(name, "MOVIES%02d.MIX", cd);
 			if (CCFileClass(name).Is_Available()) {
-				DAT_00884E2C = new MFCD(name, &FastKey);
+				MoviesMix = new MFCD(name, &FastKey);
 			}
 		}
 		DebugStringNoPrefix(" %s", name);
 	}
-	return DAT_00884E2C ? true : false;
+	return MoviesMix ? true : false;
 }
 
 
@@ -2381,7 +2381,7 @@ static ShapeSet const * Load_Mouse_Shapes(bool & allocated)
 }
 
 // FUNCTION: GAMEMD 0x005312A0
-void FUN_005312A0(void)
+void Draw_Loading_Screen(void)
 {
 	CCFileClass file("GLSMD.PAL");
 	PaletteClass * pal = NULL;
@@ -2462,16 +2462,16 @@ void FUN_005312A0(void)
 // FUNCTION: GAMEMD 0x00531680
 bool Init_Bulk_Data(void)
 {
-	if (DAT_00884E38 == NULL || !DAT_00884E38->Cache()) {
+	if (ConquerMDMix == NULL || !ConquerMDMix->Cache()) {
 		return(false);
 	}
 	if (DAT_00884E3C == NULL || !DAT_00884E3C->Cache()) {
 		return(false);
 	}
-	if (DAT_00884E40 == NULL || !DAT_00884E40->Cache()) {
+	if (CameoMDMix == NULL || !CameoMDMix->Cache()) {
 		return(false);
 	}
-	if (DAT_00884E44 == NULL || !DAT_00884E44->Cache()) {
+	if (CameoMix == NULL || !CameoMix->Cache()) {
 		return(false);
 	}
 
@@ -2603,7 +2603,7 @@ void Version_Dialog(void)
 }
 
 char CheatInputBuffer[32];
-void __fastcall FUN_0052B9B0(HWND dialog);
+void __fastcall Show_Title_Movie(HWND dialog);
 
 static bool Cheat_Key_Process(char chr)
 {
@@ -2651,7 +2651,7 @@ int Main_Menu(unsigned int timeout)
 		OwnerDraw::Display_Dialog(dialog);
 		SetFocus(MainWindow);
 
-		FUN_0052B9B0(dialog);
+		Show_Title_Movie(dialog);
 
 		do {
 			if (UI::Updated()) {
@@ -2768,7 +2768,7 @@ void Center_On_Radar_Event(void);
 BuildingClass * Get_Structure_Tab_Object(void);
 BuildingClass * Get_Defense_Tab_Object(void);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
-extern int DAT_00825C88;
+extern int LastTauntTime;
 
 class CreateTeamCommandClass : public CommandClass
 {
@@ -2824,7 +2824,7 @@ class SetStructureTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[0].FUN_006ABAC0()) {
+			if (Map.Column[0].Has_Buildables()) {
 				Map.SetTab(0);
 				BuildingClass * building = Get_Structure_Tab_Object();
 				if (building != NULL) {
@@ -2855,7 +2855,7 @@ class SetDefenseTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[1].FUN_006ABAC0()) {
+			if (Map.Column[1].Has_Buildables()) {
 				Map.SetTab(1);
 				BuildingClass * building = Get_Defense_Tab_Object();
 				if (building != NULL) {
@@ -2886,7 +2886,7 @@ class SetInfantryTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[2].FUN_006ABAC0()) {
+			if (Map.Column[2].Has_Buildables()) {
 				Map.SetTab(2);
 			}
 		}
@@ -2913,7 +2913,7 @@ class SetUnitTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[3].FUN_006ABAC0()) {
+			if (Map.Column[3].Has_Buildables()) {
 				Map.SetTab(3);
 			}
 		}
@@ -3047,13 +3047,13 @@ class TauntCommandClass : public CommandClass
 			if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 				if (!Session.MultiplayerObserver) {
 					int now = timeGetTime();
-					if (DAT_00825C88 == -1 || now - DAT_00825C88 > 5000) {
+					if (LastTauntTime == -1 || now - LastTauntTime > 5000) {
 						if ((Session.LANTaunts && Session.Type == GAME_IPX) || (Session.WOLTaunts && Session.Type == GAME_INTERNET)) {
-							DAT_00825C88 = now;
+							LastTauntTime = now;
 
 							GlobalPacketType packet;
 							packet.Command = NetCommandType(0x1D);
-							strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+							strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 							packet.Taunt.Color = Session.PrefColor;
 							packet.Taunt.NameCRC = Compute_Name_CRC_W(Session.GameName);
 							unsigned char house = Session.Players[0]->Player.House << 4;
@@ -4616,11 +4616,11 @@ void Delete_All_Objects(void)
 	ScenarioInit--;
 }
 
-extern MFCD * DAT_00884E0C;
-extern MFCD * DAT_00884E08;
-extern MFCD * DAT_00884E10;
-extern MFCD * DAT_00884E20;
-extern MFCD * DAT_00884E1C;
+extern MFCD * TheaterMDData;
+extern MFCD * TheaterData;
+extern MFCD * TheaterDat;
+extern MFCD * IsometricTheaterMDData;
+extern MFCD * IsometricTheaterData;
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater);
 
 // FUNCTION: GAMEMD 0x005349C0
@@ -4646,38 +4646,38 @@ void __fastcall Init_Theater(TheaterType theater)
 	Session.Update_Progress(8);
 
 	if (Scen->Theater != LastTheater) {
-		if (DAT_00884E0C != NULL) {
-			delete DAT_00884E0C;
+		if (TheaterMDData != NULL) {
+			delete TheaterMDData;
 		}
-		DAT_00884E0C = NULL;
+		TheaterMDData = NULL;
 		if (Scen->Theater == THEATER_SNOW) {
-			DAT_00884E0C = new MFCD(n.rootmd, &FastKey);
-			DAT_00884E0C->Cache((Buffer const *)NULL);
+			TheaterMDData = new MFCD(n.rootmd, &FastKey);
+			TheaterMDData->Cache((Buffer const *)NULL);
 		}
 
-		if (DAT_00884E08 != NULL) {
-			delete DAT_00884E08;
+		if (TheaterData != NULL) {
+			delete TheaterData;
 		}
-		DAT_00884E08 = new MFCD(n.fullname, &FastKey);
+		TheaterData = new MFCD(n.fullname, &FastKey);
 
-		if (DAT_00884E10 != NULL) {
-			delete DAT_00884E10;
+		if (TheaterDat != NULL) {
+			delete TheaterDat;
 		}
-		DAT_00884E10 = new MFCD(n.shortname, &FastKey);
-		DAT_00884E10->Cache((Buffer const *)NULL);
+		TheaterDat = new MFCD(n.shortname, &FastKey);
+		TheaterDat->Cache((Buffer const *)NULL);
 
-		DAT_00884E08->Cache((Buffer const *)NULL);
+		TheaterData->Cache((Buffer const *)NULL);
 		Session.Update_Progress(6);
 
-		if (DAT_00884E20 != NULL) {
-			delete DAT_00884E20;
+		if (IsometricTheaterMDData != NULL) {
+			delete IsometricTheaterMDData;
 		}
-		DAT_00884E20 = new MFCD(n.palmd, &FastKey);
+		IsometricTheaterMDData = new MFCD(n.palmd, &FastKey);
 
-		if (DAT_00884E1C != NULL) {
-			delete DAT_00884E1C;
+		if (IsometricTheaterData != NULL) {
+			delete IsometricTheaterData;
 		}
-		DAT_00884E1C = new MFCD(n.isofullname, &FastKey);
+		IsometricTheaterData = new MFCD(n.isofullname, &FastKey);
 
 		Session.Update_Progress(12);
 
@@ -4728,49 +4728,49 @@ void __fastcall Init_Theater(TheaterType theater)
 		}
 
 		Set_Scheme_Table_Theater(theater);
-		TechnoTypeClass::FUN_00717840();
+		TechnoTypeClass::Load_All_Palettes();
 		Session.Update_Progress(25);
 	}
 }
 
-extern MFCD * DAT_00884E5C;
-extern MFCD * DAT_00884E58;
+extern MFCD * NeutralMix;
+extern MFCD * NeutralMDMix;
 
 // FUNCTION: GAMEMD 0x00534DE0
-bool FUN_00534DE0(void)
+bool Release_Neutral_Mix(void)
 {
-	if (DAT_00884E5C != NULL) {
-		DebugString("     Releasing %s\n", DAT_00884E5C->Filename);
-		delete DAT_00884E5C;
-		DAT_00884E5C = NULL;
+	if (NeutralMix != NULL) {
+		DebugString("     Releasing %s\n", NeutralMix->Filename);
+		delete NeutralMix;
+		NeutralMix = NULL;
 	}
-	if (DAT_00884E58 != NULL) {
-		DebugString("     Releasing %s\n", DAT_00884E58->Filename);
-		delete DAT_00884E58;
-		DAT_00884E58 = NULL;
+	if (NeutralMDMix != NULL) {
+		DebugString("     Releasing %s\n", NeutralMDMix->Filename);
+		delete NeutralMDMix;
+		NeutralMDMix = NULL;
 	}
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x00534E50
-bool FUN_00534E50(void)
+bool Load_Neutral_Mix(void)
 {
-	bool ready = DAT_00884E5C == NULL || FUN_00534DE0();
-	ready = ready && (DAT_00884E58 == NULL || FUN_00534DE0());
+	bool ready = NeutralMix == NULL || Release_Neutral_Mix();
+	ready = ready && (NeutralMDMix == NULL || Release_Neutral_Mix());
 	if (!ready) return(false);
-	DAT_00884E58 = new MFCD("NTRLMD.MIX", &FastKey);
-	if (DAT_00884E58 == NULL) return false;
+	NeutralMDMix = new MFCD("NTRLMD.MIX", &FastKey);
+	if (NeutralMDMix == NULL) return false;
 	DebugStringNoPrefix("LOADED NTRLMD.MIX");
-	DAT_00884E5C = new MFCD("NEUTRAL.MIX", &FastKey);
-	if (DAT_00884E5C == NULL) return false;
+	NeutralMix = new MFCD("NEUTRAL.MIX", &FastKey);
+	if (NeutralMix == NULL) return false;
 	DebugStringNoPrefix("LOADED NEUTRAL.MIX");
 	return true;
 }
 
 extern MFCD * DAT_00884E68;
-extern MFCD * DAT_00884E70;
-extern MFCD * DAT_00884E74;
-extern MFCD * DAT_00884E78;
+extern MFCD * SideCMDMix;
+extern MFCD * SideCMix;
+extern MFCD * SideNCMix;
 extern CCINIClass UIMDINI;
 void Set_EVA_Index(int index);
 void Reload_Sidebar_Art(void);
@@ -4805,48 +4805,48 @@ bool __fastcall Prep_For_Side(int side)
 		delete DAT_00884E68;
 		DAT_00884E68 = NULL;
 	}
-	if (DAT_00884E74 != NULL) {
-		DebugString("     Releasing %s\n", DAT_00884E74->Filename);
-		delete DAT_00884E74;
-		DAT_00884E74 = NULL;
+	if (SideCMix != NULL) {
+		DebugString("     Releasing %s\n", SideCMix->Filename);
+		delete SideCMix;
+		SideCMix = NULL;
 	}
-	if (DAT_00884E70 != NULL) {
-		DebugString("     Releasing %s\n", DAT_00884E70->Filename);
-		delete DAT_00884E70;
-		DAT_00884E70 = NULL;
+	if (SideCMDMix != NULL) {
+		DebugString("     Releasing %s\n", SideCMDMix->Filename);
+		delete SideCMDMix;
+		SideCMDMix = NULL;
 	}
-	if (DAT_00884E78 != NULL) {
-		DebugString("     Releasing %s\n", DAT_00884E78->Filename);
-		delete DAT_00884E78;
-		DAT_00884E78 = NULL;
+	if (SideNCMix != NULL) {
+		DebugString("     Releasing %s\n", SideNCMix->Filename);
+		delete SideNCMix;
+		SideNCMix = NULL;
 	}
 
 	sprintf(name, "SIDEC%02dMD.MIX", disk + 1);
 	DebugString("     Initilizing %s\n", name);
 	if (CCFileClass(name).Is_Available()) {
-		DAT_00884E70 = new MFCD(name, &FastKey);
+		SideCMDMix = new MFCD(name, &FastKey);
 	}
-	DAT_00884E70->Cache();
+	SideCMDMix->Cache();
 
 	sprintf(name, "SIDEC%02d.MIX", disk + 1);
 	DebugString("     Initilizing %s\n", name);
 	if (CCFileClass(name).Is_Available()) {
-		DAT_00884E74 = new MFCD(name, &FastKey);
-		if (DAT_00884E74 == NULL) {
+		SideCMix = new MFCD(name, &FastKey);
+		if (SideCMix == NULL) {
 			DebugString("     FAILED!\n");
 			return(false);
 		}
 	}
-	if (DAT_00884E74 == NULL) {
+	if (SideCMix == NULL) {
 		DebugString("     FAILED!\n");
 		return(false);
 	}
-	DAT_00884E74->Cache();
+	SideCMix->Cache();
 
 	sprintf(name, "SIDENC%02d.MIX", disk + 1);
 	DebugString("     Initilizing %s\n", name);
 	if (CCFileClass(name).Is_Available()) {
-		DAT_00884E78 = new MFCD(name, &FastKey);
+		SideNCMix = new MFCD(name, &FastKey);
 	}
 
 	Reload_Sidebar_Art();
@@ -4926,7 +4926,7 @@ ThemeType Fetch_Main_Menu_Theme(void)
 }
 
 extern IDirectDraw * DirectDrawObject;
-extern int DAT_00825C8C;
+extern int PerformanceProfile;
 int FUN_004E6190(void);
 int Get_RDTSC_CPU_Speed(void);
 char const * Get_CPU_Type_Name(void);
@@ -4934,7 +4934,7 @@ char const * Get_CPU_Type_Name(void);
 // FUNCTION: GAMEMD 0x005355D0
 int Get_Performance_Profile(void)
 {
-	if (DAT_00825C8C == -1) {
+	if (PerformanceProfile == -1) {
 		ProfileInfo[0] = 0;
 		CPUInfo[0] = 0;
 		RAMInfo[0] = 0;
@@ -5052,20 +5052,20 @@ int Get_Performance_Profile(void)
 		DebugString("Profile: VRAM speed:%d (%d blits per second)\n", speed_rating, blits * 2);
 		sprintf(BlitInfo, "%d blits per second\n", blits * 2);
 
-		DAT_00825C8C = cpu_rating;
-		if (DAT_00825C8C >= ram_rating) {
-			DAT_00825C8C = ram_rating;
+		PerformanceProfile = cpu_rating;
+		if (PerformanceProfile >= ram_rating) {
+			PerformanceProfile = ram_rating;
 		}
-		if (DAT_00825C8C >= vram_rating) {
-			DAT_00825C8C = vram_rating;
+		if (PerformanceProfile >= vram_rating) {
+			PerformanceProfile = vram_rating;
 		}
-		if (DAT_00825C8C >= speed_rating) {
-			DAT_00825C8C = speed_rating;
+		if (PerformanceProfile >= speed_rating) {
+			PerformanceProfile = speed_rating;
 		}
-		DebugString("Overall performance profile = %d\n", DAT_00825C8C);
-		sprintf(ProfileInfo, "Profile: %d\n", DAT_00825C8C);
+		DebugString("Overall performance profile = %d\n", PerformanceProfile);
+		sprintf(ProfileInfo, "Profile: %d\n", PerformanceProfile);
 	}
-	return(DAT_00825C8C);
+	return(PerformanceProfile);
 }
 
 // FUNCTION: GAMEMD 0x00535A60
@@ -5919,20 +5919,20 @@ char _cmd_buffer[128];
 
 
 
-int DAT_00825C20 = -1;
+int PendingSideVoc = -1;
 CheatEntryStruct OriginalCheats[] = {
 	{ &VisceroidsAsSnoBees, "PENGO", " PG", false },
 	{ &Just4Fun, "THETEAM", NULL, false },
 	{ &Options.AllowHiResModes, "HIRES", " RS", false },
 	{ &Debug_IngameModeChange, "TOGGLE", NULL, true },
 };
-const char * DAT_00825C68 = "all1";
-const char * DAT_00825C6C = "sov1";
-const char * DAT_00825C70 = "tut1";
-int DAT_00825C74 = -1;
-int DAT_00825C78 = -1;
-int DAT_00825C7C = -1;
-int DAT_00825C80 = -1;
+const char * CampaignAlliedStart = "all1";
+const char * CampaignSovietStart = "sov1";
+const char * CampaignBootCampStart = "tut1";
+int SovietSelectVoc = -1;
+int AlliedSelectVoc = -1;
+int BootCampSelectVoc = -1;
+int LastMovieSelection = -1;
 int DAT_00825C84 = -1;
-int DAT_00825C88 = -1;
-int DAT_00825C8C = -1;
+int LastTauntTime = -1;
+int PerformanceProfile = -1;

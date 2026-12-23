@@ -75,7 +75,7 @@ int Send_Timeout_For_Type(int type)
 #include "dbgprint.h"
 User * Get_Channel_Host(void);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
-char * __fastcall FUN_007350C0(wchar_t const * text);
+char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);
 
@@ -189,7 +189,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 	} else {
 		memset((void *)&net_send_packet, 0, sizeof(net_send_packet));
 		net_send_packet.Command = NET_FILE_INFO_ACK;
-		strcpy(net_send_packet.Name, FUN_007350C0(Session.Players[0]->Name));
+		strcpy(net_send_packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 		if (Session.Type == GAME_INTERNET) {
 			User * owner = Get_Channel_Host();
 			if (owner != NULL) {
@@ -403,7 +403,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 		net_file_info.Command = NET_FILE_INFO;
 		strcpy(net_file_info.ScenarioInfo.ShortFileName, file_name);
 		net_file_info.ScenarioInfo.FileLength = file_length;
-		strcpy(net_file_info.Name, FUN_007350C0(Session.Players[0]->Name));
+		strcpy(net_file_info.Name, Wide_To_Narrow(Session.Players[0]->Name));
 
 		if (send_to_all) {
 			for (int i = 1; i < Session.Players.Count(); i++) {
@@ -541,7 +541,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 					} else {
 						packet.BlockLength = MAX_SEND_FILE_PACKET_SIZE;
 					}
-					strcpy(packet.Name, FUN_007350C0(Session.Players[0]->Name));
+					strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 
 					file_length -= packet.BlockLength;
 

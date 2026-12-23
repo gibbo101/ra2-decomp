@@ -47,8 +47,8 @@ class MultiplayerGameMode
 		static MultiplayerGameMode * __fastcall Get(int index);
 		CCINIClass * GetINI(void);
 		bool IsMapAllowed(MultiMission const * map);
-		MultiplayerTeam * FUN_005D6620(int index);
-		void FUN_005D6750(void);
+		MultiplayerTeam * GetTeam(int index);
+		void Clear_Teams(void);
 		bool Create_Starting_Objects(void);
 
 		MultiplayerGameMode(NoInitClass const &) {}

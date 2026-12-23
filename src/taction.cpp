@@ -2307,7 +2307,7 @@ bool TActionClass::TAction_SWITCH_TAB(HouseClass * , ObjectClass * , TriggerClas
 	if (tab >= 4 || tab < 0) {
 		return(false);
 	}
-	if (!Map.Column[tab].FUN_006ABAC0()) {
+	if (!Map.Column[tab].Has_Buildables()) {
 		return(false);
 	}
 	Map.SetTab(tab);
@@ -2325,7 +2325,7 @@ bool TActionClass::TAction_FlashCameo(HouseClass * , ObjectClass * , TriggerClas
 		}
 	}
 	if (found < TechnoTypes.Count() && found >= 0) {
-		Map.FUN_006AC5F0(TechnoTypes[found], Data.Value);
+		Map.Flash_Cameo(TechnoTypes[found], Data.Value);
 		return(true);
 	}
 	return(false);

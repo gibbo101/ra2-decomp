@@ -846,7 +846,7 @@ bool Read_Scenario(char const * fname)
 
 	if (manager != NULL) {
 		Progress.Set_Callback(NULL);
-		manager->FUN_00554370();
+		manager->Release();
 	}
 
 	for (int house = Houses.Count() - 1; house >= 0; house--) {

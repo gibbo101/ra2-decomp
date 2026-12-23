@@ -3285,7 +3285,7 @@ void BuildingClass::Grand_Opening(bool captured)
 			}
 			if (Class->IsHelipad) {
 				House->AirportDocks += Class->NumberOfDocks;
-				Map.FUN_006A60E0(3);
+				Map.Request_Column_Redraw(3);
 			}
 
 			if (Class->SuperWeapon != SUPER_NONE) {
