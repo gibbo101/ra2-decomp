@@ -777,7 +777,7 @@ void __fastcall Select_Player_Team(HWND dialog, int slot);
 void __fastcall Set_Start_Entry_Count(int count);
 void __fastcall Set_Game_Mode_Item_Text(HWND dialog, MultiplayerGameMode * mode);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
-void FUN_0058BB30(void);
+void Set_Scenario_Preview_Info(void);
 
 // FUNCTION: GAMEMD 0x006AE6E0
 int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lparam)
@@ -955,7 +955,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	if (handle) SendMessage(handle, BM_SETCHECK, Session.Options.Goodies ? BST_CHECKED : BST_UNCHECKED, 0);
 
 	if (map->Is_Random_Map()) {
-		FUN_0058BB30();
+		Set_Scenario_Preview_Info();
 		delete MultiplayerMapPreview;
 		MultiplayerMapPreview = new MapPreviewClass;
 		MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");

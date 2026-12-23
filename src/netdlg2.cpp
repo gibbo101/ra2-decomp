@@ -107,7 +107,7 @@ void __fastcall DisplayGameopts(HWND window, int init);
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
-void FUN_0058BC20(void);
+void Clear_Starting_Points(void);
 
 int __fastcall Player_Side_Combo_ID(int index);
 int __fastcall Player_Color_Combo_ID(int index);
@@ -1285,7 +1285,7 @@ bool Net2ReadyToGo(int load_game)
 		if (Session.ScenarioIsOfficial && !Session.Is_Random_Map()) {
 			failed = true;
 		} else {
-			FUN_0058BC20();
+			Clear_Starting_Points();
 			if (!Get_File_From_Host(Session.ScenarioFileName, 3, true)) {
 				failed = true;
 			} else if (Session.Is_Random_Map() && !Get_File_From_Host(preview_name, 3, true)) {

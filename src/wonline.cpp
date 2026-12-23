@@ -12396,7 +12396,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
 bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
 bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bool show_progress);
-void FUN_0058BC20(void);
+void Clear_Starting_Points(void);
 
 // FUNCTION: GAMEMD 0x00795CD0
 int __fastcall Negotiate_Scenario_Transfer(bool go)
@@ -12555,7 +12555,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			} else {
 				while (WS_Destroy_Dialog(NULL, 0) == 1) {
 				}
-				FUN_0058BC20();
+				Clear_Starting_Points();
 				if (!Get_File_From_Host(Session.ScenarioFileName, GAME_INTERNET, true)) {
 					result = 2;
 					dont_go = true;

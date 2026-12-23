@@ -4273,12 +4273,6 @@ address,name,symbol,evidence
 0x007ED7E0,MapGeneratorClass::Seed_Vegetation::green,src/mapgen.cpp::_?green@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x007ED7E8,MapGeneratorClass::Seed_Vegetation::sand,src/mapgen.cpp::_?sand@?1??Seed_Vegetation@MapGeneratorClass@@QAEXXZ@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 1 matched function agree
 0x007ED800,MapGeneratorClass::Get_Forest_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Forest_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
-0x007ED720,RMGLandType1MinimumFraction,?DAT_007ED720@@3NB,Seed_Land_Type1 uses the lower bound on the land fraction (0.45). YR operand 0x0059AFEF and base RA2 operand 0x0057C7CF read the same double. Base RA2 storage: 0x007A5C58.
-0x007ED728,RMGLandType1MaximumFraction,?DAT_007ED728@@3NB,Seed_Land_Type1 uses the upper bound on the land fraction (0.5). YR operand 0x0059AFE9 and base RA2 operand 0x0057C7C9 read the same double. Base RA2 storage: 0x007A5C60.
-0x007ED730,RMGLandType1ChunkFraction,?DAT_007ED730@@3NB,Seed_Land_Type1 uses the fraction used to cap the generated chunk size (0.03). YR operand 0x0059B009 and base RA2 operand 0x0057C7E9 read the same double. Base RA2 storage: 0x007A5C68.
-0x007ED740,RMGLandType2MinimumFraction,?DAT_007ED740@@3NB,Seed_Land_Type2 uses the lower bound on the land fraction (0.15). YR operand 0x0059B246 and base RA2 operand 0x0057CA26 read the same double. Base RA2 storage: 0x007A5C78.
-0x007ED748,RMGLandType2MaximumFraction,?DAT_007ED748@@3NB,Seed_Land_Type2 uses the upper bound on the land fraction (0.2). YR operand 0x0059B240 and base RA2 operand 0x0057CA20 read the same double. Base RA2 storage: 0x007A5C80.
-0x007ED750,RMGLandType2ChunkFraction,?DAT_007ED750@@3NB,Seed_Land_Type2 uses the fraction used to cap the generated chunk size (0.06). YR operand 0x0059B263 and base RA2 operand 0x0057CA43 read the same double. Base RA2 storage: 0x007A5C88.
 0x007ED990,RMGRegionFillFloor,,Seed_Land_Type0 uses the floor added to the random region fill fraction (0.45). YR operand 0x0059AE87 and base RA2 operand 0x0057C667 read the same double. Base RA2 storage: 0x007A5ED0.
 0x007ED808,MapGeneratorClass::Get_Tile_Patch_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Tile_Patch_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
 0x007ED818,MapGeneratorClass::Get_Urban_Score::_random_range,src/mapgen.cpp::_?_random_range@?1??Get_Urban_Score@MapGeneratorClass@@QBENABVCell@@0@Z@4NB,Its 8 initial bytes in src/mapgen.cpp equal the exe's here; 2 references in 2 matched functions agree
@@ -7101,26 +7095,9 @@ address,name,symbol,evidence
 0x007EEF40,ColorPaged,?ColorPaged@@3KB,8 original operands in 2 matched functions resolve to this storage after accounting for the field offsets.
 0x00A8ED90,VisceroidsAsSnoBees,?VisceroidsAsSnoBees@@3_NA,OriginalCheats at 0x00825C28 points its PENGO entry at this byte; Cheat_Disable and Cheat_Key_Process use the table state pointers
 0x00ABECA0,seed_text,src/mapgen.cpp::_?seed_text@?1??Set_Settings@MapSeedClass@@QAEXPAUHWND__@@@Z@4PADA,MapSeedClass::Set_Settings at 0x00596E50 formats Seed and sends the same buffer to the dialog; the base RA2 function uses a 24-byte static buffer.
-0x0082B034,MapSeedMapTypeLabels,?DAT_0082B034@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by MapType at CD operand 0x00597052. All 5 pointers resolve in order from TXT_MAP_ARCHIPELAGO to TXT_MAP_MOUNTAINOUS.
-0x0082B048,MapSeedResourceLabels,?DAT_0082B048@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Resources at CD operand 0x005971C7. All 4 pointers resolve in order from TXT_RESOURCE_LOW to TXT_RESOURCE_EXTREME.
-0x0082B058,MapSeedTheaterLabels,?DAT_0082B058@@3PAPBDA,Retail slots at 0x0082B058 and 0x0082B05C point to TXT_THEATER_TEMPERATE and TXT_THEATER_SNOW between the resource and time-of-day string tables.
-0x0082B060,MapSeedTimeOfDayLabels,?DAT_0082B060@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Time at CD operand 0x00596EF3. All 4 pointers resolve in order from TXT_TIME_MORNING to TXT_TIME_NIGHT.
-0x0082B070,MapSeedMapSizeLabels,?DAT_0082B070@@3PAPBDA,MapSeedClass::Set_Settings indexes this table by Width at CD operand 0x00596FA1. All 4 pointers resolve in order from TXT_MAPSIZE_SMALL to TXT_MAPSIZE_VERY_LARGE.
-0x0082B080,MapSeedCliffsMin,?DAT_0082B080@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cliffs by map type at CD operand 0x005972E6.
-0x0082B094,MapSeedCliffsMax,?DAT_0082B094@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cliffs by map type at CD operand 0x005972DF.
-0x0082B0A8,MapSeedWaterAmountMin,?DAT_0082B0A8@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for WaterAmount by map type at CD operand 0x00597272.
-0x0082B0BC,MapSeedWaterAmountMax,?DAT_0082B0BC@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for WaterAmount by map type at CD operand 0x0059726B.
-0x0082B0D0,MapSeedAccessibilityMax,?DAT_0082B0D0@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Accessibility by map type at CD operand 0x005972C2.
 0x0082B0E4,DAT_0082B0E4,?DAT_0082B0E4@@3PAHA,Five integers initialized to 100 occupy mapgen.obj .data +0x1D0 between MapSeedAccessibilityMax and MapSeedCitiesMax. All 64 placed symbols agree on the section base 0x0082AF14.
-0x0082B0F8,MapSeedCitiesMax,?DAT_0082B0F8@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Cities by map type at CD operand 0x005972A5.
-0x0082B10C,MapSeedHillsMin,?DAT_0082B10C@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Hills by map type at CD operand 0x0059728F.
-0x0082B120,MapSeedHillsMax,?DAT_0082B120@@3PAHA,MapSeedClass::Randomize(int) reads the upper bound for Hills by map type at CD operand 0x00597288.
-0x0082B138,MapGenUrbanBuildingNames,?DAT_0082B138@@3PAPBDA,The CD operand at 0x005A65CB addresses the 18 urban type names from CITY01 to CITY18 in src/mapgen.cpp. All pointers and strings match in order.
-0x0082B180,MapGenUrbanUnitNames,?DAT_0082B180@@3PAPBDA,The CD operand at 0x005A69DB addresses the 7 urban type names from CIV1 to CAR in src/mapgen.cpp. All pointers and strings match in order.
 0x0082B19C,DAT_0082B19C,?DAT_0082B19C@@3PAHA,"The five integers 4, 6, 6, 3 and 0 occupy mapgen.obj .data +0x288 between the urban unit and rural building name tables. The relocated 1824-byte section matches retail uniquely at 0x0082AF14."
-0x00ABED18,MapSeedAccessibilityMin,?DAT_00ABED18@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Accessibility by map type at CD operand 0x005972C9.
 0x00ABED2C,DAT_00ABED2C,?DAT_00ABED2C@@3PAHA,Inferred five-int array between the accessibility and cities minimum tables. The corresponding maximum tables have an unused five-int array at 0x0082B0E4. No known direct references.
-0x00ABED40,MapSeedCitiesMin,?DAT_00ABED40@@3PAHA,MapSeedClass::Randomize(int) reads the lower bound for Cities by map type at CD operand 0x005972AC.
 0x007EDF8C,font_name,src/motlib.cpp::_?font_name@?1??Mono_Window_Create@@YIXXZ@4QBDB,Mono_Window_Create loads this read-only Courier string in the mov at 0x005BC58C
 0x00B75E58,PlayerState,src/wonline.cpp::?PlayerState@WOL@@3UReadinessDialogState@1@A,WOL server reset and copies address the first member. The cell initializer and player-ready stores independently identify offsets 248 and 252.
 0x00845550,LastGroupSelectionTime,?LastGroupSelectionTime@@3HA,0x007311C0 stores timeGetTime() after testing the elapsed time for repeated group selection
@@ -8797,3 +8774,42 @@ address,name,symbol,evidence
 0x00771780,Voices_Noop1,?Voices_Noop1@@YIXXZ,Name from TibSun wdtvoice.cpp. An empty function between Voices::Discard and Voices::Cleanup.
 0x00771790,Voices_Noop2,?Voices_Noop2@@YIXXZ,Name from TibSun wdtvoice.cpp. An empty function between Voices::Discard and Voices::Cleanup.
 0x0076F000,Find_Territory,?Find_Territory@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The territory of the map with this id.
+0x0058B7D0,Get_Starting_Point_Count,?Get_Starting_Point_Count@@YIHXZ,Inferred name. Returns StartingPointCount.
+0x0058B7E0,Get_Map_Preview_Min_X,?Get_Map_Preview_Min_X@@YIHXZ,Inferred name. Returns MapPreviewMinX.
+0x0058B7F0,Get_Map_Preview_Min_Y,?Get_Map_Preview_Min_Y@@YIHXZ,Inferred name. Returns MapPreviewMinY.
+0x0058B800,Get_Map_Preview_Width,?Get_Map_Preview_Width@@YIHXZ,Inferred name. Returns MapPreviewWidth.
+0x0058B810,Get_Map_Preview_Height,?Get_Map_Preview_Height@@YIHXZ,Inferred name. Returns MapPreviewHeight.
+0x0058B820,Compute_Map_Preview_Info,?Compute_Map_Preview_Info@@YIXXZ,"Inferred name. Works out the starting points and the bounds of the map preview after a map is generated, and copies them to the scenario."
+0x0058BB00,Get_Starting_Point_Position,?Get_Starting_Point_Position@@YI?AVPoint2D@@H@Z,"Inferred name. The preview position of a starting point, or 0,0 when there is none with this index."
+0x0058BB30,Set_Scenario_Preview_Info,?Set_Scenario_Preview_Info@@YIXXZ,Inferred name. Copies the starting points and the bounds of the map preview to the scenario.
+0x0058BC20,Clear_Starting_Points,?Clear_Starting_Points@@YIXXZ,Inferred name. Sets StartingPointCount to 0.
+0x0058BCD0,Is_Continent_Inland_Or_Mountain_Map,?Is_Continent_Inland_Or_Mountain_Map@@YI_NH@Z,"Inferred name. Tests for map types 1, 3 and 4. Named like Is_Mountain_Or_Inland_Map beside it."
+0x0058BD20,Is_Inland_Or_Mountain_Map,?Is_Inland_Or_Mountain_Map@@YI_NH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Tests for map types 3 and 4.
+0x0058BD80,Use_Nearest_Resource_Start,?Use_Nearest_Resource_Start@@YI_NHH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Tells Create_Tiberium whether the resource field nearest the start positions of a region holds gems, from the map type and the amount of resources."
+0x007ED6A8,RMGAngleScoreRandomRange,?RMGAngleScoreRandomRange@@3NB,Inferred name. The range of the random part of Get_Angle_Score.
+0x007ED720,RMGLandType1MinimumFraction,?RMGLandType1MinimumFraction@@3NB,Inferred name. The smallest share of the map that Seed_Land_Type1 makes land. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_minimum.
+0x007ED728,RMGLandType1MaximumFraction,?RMGLandType1MaximumFraction@@3NB,Inferred name. The largest share of the map that Seed_Land_Type1 makes land. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_maximum.
+0x007ED730,RMGLandType1ChunkFraction,?RMGLandType1ChunkFraction@@3NB,Inferred name. Limits the size of one piece of land in Seed_Land_Type1. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_chunk.
+0x007ED740,RMGLandType2MinimumFraction,?RMGLandType2MinimumFraction@@3NB,Inferred name. The smallest share of the map that Seed_Land_Type2 makes land. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_minimum.
+0x007ED748,RMGLandType2MaximumFraction,?RMGLandType2MaximumFraction@@3NB,Inferred name. The largest share of the map that Seed_Land_Type2 makes land. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_maximum.
+0x007ED750,RMGLandType2ChunkFraction,?RMGLandType2ChunkFraction@@3NB,Inferred name. Limits the size of one piece of land in Seed_Land_Type2. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _land_chunk.
+0x007ED778,RMGRiverRaiseChance,?RMGRiverRaiseChance@@3NB,Inferred name. The chance that Seed_River raises the land beside a river without a waterfall. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _raise_chance.
+0x007ED838,RMGRoadTileOffsetChance,?RMGRoadTileOffsetChance@@3NB,Inferred name. The chance that Find_Dirt_Road_Tile starts at the eighth tile of the two-way roads. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin _offset_chance.
+0x0082B030,MapSeedRebuildPreview,?MapSeedRebuildPreview@@3_NA,Inferred name. Tells the preview button to generate the map again. It is cleared for one press when a saved map is loaded. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin MapSeedPreviewFlag.
+0x0082B034,MapSeedMapTypeLabels,?MapSeedMapTypeLabels@@3PAPBDA,Inferred name. The string table names of the map types in the random map dialog.
+0x0082B048,MapSeedResourceLabels,?MapSeedResourceLabels@@3PAPBDA,Inferred name. The string table names of the resource amounts in the random map dialog.
+0x0082B058,MapSeedTheaterLabels,?MapSeedTheaterLabels@@3PAPBDA,Inferred name. The string table names of the theaters in the random map dialog.
+0x0082B060,MapSeedTimeOfDayLabels,?MapSeedTimeOfDayLabels@@3PAPBDA,Inferred name. The string table names of the times of day in the random map dialog.
+0x0082B070,MapSeedMapSizeLabels,?MapSeedMapSizeLabels@@3PAPBDA,Inferred name. The string table names of the map sizes in the random map dialog.
+0x0082B080,MapSeedCliffsMin,?MapSeedCliffsMin@@3PAHA,"Inferred name. The smallest cliff setting a random map can draw, by map type."
+0x0082B094,MapSeedCliffsMax,?MapSeedCliffsMax@@3PAHA,"Inferred name. The largest cliff setting a random map can draw, by map type."
+0x0082B0A8,MapSeedWaterAmountMin,?MapSeedWaterAmountMin@@3PAHA,"Inferred name. The smallest water setting a random map can draw, by map type."
+0x0082B0BC,MapSeedWaterAmountMax,?MapSeedWaterAmountMax@@3PAHA,"Inferred name. The largest water setting a random map can draw, by map type."
+0x0082B0D0,MapSeedAccessibilityMax,?MapSeedAccessibilityMax@@3PAHA,"Inferred name. The largest accessibility setting a random map can draw, by map type."
+0x0082B0F8,MapSeedCitiesMax,?MapSeedCitiesMax@@3PAHA,"Inferred name. The largest city setting a random map can draw, by map type."
+0x0082B10C,MapSeedHillsMin,?MapSeedHillsMin@@3PAHA,"Inferred name. The smallest hill setting a random map can draw, by map type."
+0x0082B120,MapSeedHillsMax,?MapSeedHillsMax@@3PAHA,"Inferred name. The largest hill setting a random map can draw, by map type."
+0x0082B138,MapGenUrbanBuildingNames,?MapGenUrbanBuildingNames@@3PAPBDA,Inferred name. The buildings that the random map cities are made of.
+0x0082B180,MapGenUrbanUnitNames,?MapGenUrbanUnitNames@@3PAPBDA,Inferred name. The civilians and vehicles that are placed in the random map cities.
+0x00ABED18,MapSeedAccessibilityMin,?MapSeedAccessibilityMin@@3PAHA,"Inferred name. The smallest accessibility setting a random map can draw, by map type."
+0x00ABED40,MapSeedCitiesMin,?MapSeedCitiesMin@@3PAHA,"Inferred name. The smallest city setting a random map can draw, by map type."

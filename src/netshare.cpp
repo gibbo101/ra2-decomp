@@ -1805,7 +1805,7 @@ HWND ScenarioDialogHandle;
 int LastPreviewedScenarioIndex;
 int SavedScenarioIndex;
 wchar_t SavedScenarioDescription[256];
-void FUN_0058BB30(void);
+void Set_Scenario_Preview_Info(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
@@ -1858,7 +1858,7 @@ bool Scenario_Select_Callback(void)
 					Update_Network_Dialog_Preview(ScenarioDialogHandle);
 				}
 				InvalidateRect(ScenarioDialogHandle, NULL, FALSE);
-				FUN_0058BB30();
+				Set_Scenario_Preview_Info();
 			} else {
 				Update_Network_Dialog_Preview(ScenarioDialogHandle);
 			}
@@ -2234,7 +2234,7 @@ void PregameSetup(void)
 }
 
 bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
-void FUN_0058BB30(void);
+void Set_Scenario_Preview_Info(void);
 
 static inline int Send_To_Host(void * packet, int size, int sent)
 {
@@ -2334,7 +2334,7 @@ void Update_Network_Dialog_Preview(HWND win)
 		if (!Session.Is_Random_Map()) {
 			MultiplayerMapPreview->Read_INI_Preview(Session.ScenarioFileName);
 		} else {
-			FUN_0058BB30();
+			Set_Scenario_Preview_Info();
 		}
 		InvalidateRect(win, NULL, FALSE);
 	}
@@ -2442,7 +2442,7 @@ bool Set_Scenario_Info_From_Index(int index)
 	return(true);
 }
 
-Point2D FUN_0058BB00(int index);
+Point2D Get_Starting_Point_Position(int index);
 
 // FUNCTION: GAMEMD 0x005E7EB0
 void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
@@ -2466,7 +2466,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 				Scen->NumberStartingPoints);
 
 			for (int i = 0; i < MAX_PLAYERS; i++) {
-				Point2D point = FUN_0058BB00(i);
+				Point2D point = Get_Starting_Point_Position(i);
 				if (Scen->Is_Valid_Waypoint((WAYPOINT)i)) {
 					cell = Scen->Get_Waypoint_Cell((WAYPOINT)i);
 				} else {
@@ -4726,7 +4726,7 @@ void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass * out)
 }
 
 int Game_Mode_Total(void);
-int FUN_0058B7D0(void);
+int Get_Starting_Point_Count(void);
 
 // FUNCTION: GAMEMD 0x005ED5A0
 void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
@@ -4753,10 +4753,10 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 	bool regenerate = false;
 	MultiMission * map = Session.Scenarios[Session.Options.ScenarioIndex];
 	if (map != NULL && map->Is_Random_Map()) {
-		if (FUN_0058B7D0() == 0) {
+		if (Get_Starting_Point_Count() == 0) {
 			regenerate = true;
 		} else {
-			FUN_0058BB30();
+			Set_Scenario_Preview_Info();
 		}
 	}
 	if (!mode->IsMapAllowed(map) || regenerate) {
