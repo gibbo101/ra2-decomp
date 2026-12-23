@@ -103,9 +103,9 @@ Next:
    them. Each one can go once the source gives VC6 that order by itself.
 3. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
-4. **Names.** About 1,000 matched functions and 900 globals still have address-based
-   names (`FUN_`, `DAT_`). Names inferred from use are welcome where no archive or twin
-   name exists.
+4. **Names.** 43 matched functions and about 310 globals still have address-based names
+   (`FUN_`, `DAT_`). Most are empty, unused or unclear in purpose, so new names need fresh
+   evidence. Names inferred from use are welcome where no archive or twin name exists.
 
 Fixes and new features belong in a fork built on this source, never here.
 
