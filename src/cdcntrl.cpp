@@ -13,6 +13,13 @@
 #include <tchar.h>
 #include <winioctl.h>
 
+// SYNTHETIC: GAMEMD 0x004796E0 SYMBOL
+// _$E4
+
+// SYNTHETIC: GAMEMD 0x00479700 SYMBOL
+// _$E2
+CDControlClass CDControl;
+
 // FUNCTION: GAMEMD 0x00479710
 CDControlClass::CDControlClass(void)
 {

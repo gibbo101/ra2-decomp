@@ -2393,8 +2393,8 @@ address,name,result,size,source,symbol
 0x004790E0,CD::Force_Available,MATCH,44,src/cd.cpp,?Force_Available@CD@@UAE_NW4DiskID@@@Z
 0x00479110,CD::Request_Disk,MATCH,221,src/cd.cpp,?Request_Disk@CD@@UAE_NW4DiskID@@@Z
 0x004791F0,CD::Swap,MATCH,1256,src/cd.cpp,?Swap@CD@@UAE_NW4DiskID@@@Z
-0x004796E0,_$E14,MATCH,30,src/cd.cpp,_$E14
-0x00479700,_$E12,MATCH,1,src/cd.cpp,_$E12
+0x004796E0,_$E4,MATCH,30,src/cdcntrl.cpp,_$E4
+0x00479700,_$E2,MATCH,1,src/cdcntrl.cpp,_$E2
 0x00479710,CDControlClass::CDControlClass,MATCH,18,src/cdcntrl.cpp,??0CDControlClass@@QAE@XZ
 0x00479730,CDControlClass::~CDControlClass,MATCH,1,src/cdcntrl.cpp,??1CDControlClass@@QAE@XZ
 0x00479740,CDControlClass::Force_CD_Eject,MATCH,437,src/cdcntrl.cpp,?Force_CD_Eject@CDControlClass@@QAEXH@Z
