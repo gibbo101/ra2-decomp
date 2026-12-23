@@ -203,7 +203,7 @@ void AircraftTrackerClass::FillCurrentVector(CellClass *cell, int radius)
 }
 
 // FUNCTION: GAMEMD 0x00413490
-void AircraftTrackerClass::FUN_00413490(AbstractClass *)
+void AircraftTrackerClass::Detach(AbstractClass *)
 {
 }
 

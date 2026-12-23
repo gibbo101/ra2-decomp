@@ -776,7 +776,7 @@ address,name,symbol,evidence
 0x00407090,AudioLevelIsFading,,"same function as Red Alert 2 1.006 0x00406FC0 (compiled from src/audio.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x004070B0,AudioLevelWaitFade,,"same function as Red Alert 2 1.006 0x00406FE0 (compiled from src/audio.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
 0x00407010,AudioGetDevice,,"same function as Red Alert 2 1.006 0x00406F40 (compiled from src/audio.cpp), which RedAlert2 rebuilds byte for byte; YR/RA2 instruction similarity 1.00"
-0x007535B0,Theme_Suspend,?Theme_Suspend@@YIXXZ,"Play_Movie (src/movie.cpp) and FUN_00406F00 call it, declared void, where RA2 1.006 calls Theme_Suspend 0x00716980 (meastes, RobinDigitalPro); it pauses the speech stream and counts the suspension up, as that twin does"
+0x007535B0,Theme_Suspend,?Theme_Suspend@@YIXXZ,"Play_Movie (src/movie.cpp) and Audio_Pause_All call it, declared void, where RA2 1.006 calls Theme_Suspend 0x00716980 (meastes, RobinDigitalPro); it pauses the speech stream and counts the suspension up, as that twin does"
 0x00753620,Theme_Resume,,"Play_Movie (src/movie.cpp) and Audio_Resume_All 0x00406F40 call it where RA2 1.006 calls Theme_Resume 0x007169F0 (meastes, RobinDigitalPro); byte twin of 0x007169F0 (crossexe 1.000)"
 0x0087E724,AudioIDX,,"same global as Red Alert 2 1.006 0x00831434 (inferred: referenced by matched src/audio.cpp (4 references)), which RedAlert2 rebuilds byte for byte"
 0x0087E728,AudioMainDevice,,"same global as Red Alert 2 1.006 0x00831438 (inferred: referenced by matched src/audio.cpp (18 references), which RedAlert2 rebuilds byte for byte"
@@ -2183,7 +2183,6 @@ address,name,symbol,evidence
 0x0089F860,Format_Time::buffer,src/credits.cpp::_?buffer@?1??Format_Time@@YIPBGH@Z@4PAGA,CreditClass::Graphic_Logic formats and prints the same wide text at this address. The next mapped object starts 128 bytes later.
 0x0089F900,CELL_LEPTON_DIAG,src/credits.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E9 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
 0x0089F958,LEVEL_LEPTON_H,src/credits.cpp::_LEVEL_LEPTON_H,Matched initializer _$E36 in src/credits.cpp initializes it; 4 references in 4 matched functions agree
-0x0081FC60,DAT_0081FC60,src/data.cpp::_DAT_0081FC60,Texture3D constructor loads the type-indexed DirectDraw capabilities at 0x004A32B4. The three writable entries select video memory plus texture or Z-buffer storage.
 0x0089F960,RECT_NONE,src/data.cpp::_RECT_NONE,Matched initializer _$E2 in src/data.cpp initializes it; 4 references in 1 matched function agree
 0x0089F980,RECT_NONE,src/ddraw.cpp::_RECT_NONE,Matched initializer _$E2 in src/ddraw.cpp initializes it; 4 references in 1 matched function agree
 0x008A00C0,RECT_NONE,src/delay.cpp::_RECT_NONE,Matched initializer _$E2 in src/delay.cpp initializes it; 4 references in 1 matched function agree
@@ -7190,13 +7189,6 @@ address,name,symbol,evidence
 0x0083366C,SMBTTN_SHP_Filename,,CD 1.001 points to SMBTTN.SHP at 0x008336A4. The corresponding base RA2 pointer is at 0x007E8D34 in the same ordered run.
 0x00833670,TMBTTN_SHP_Filename,,CD 1.001 points to TMBTTN.SHP at 0x00833698. The corresponding base RA2 pointer is at 0x007E8D38 in the same ordered run.
 0x008A0DF0,Game::bDirect3DIsUseable,?bDirect3DIsUseable@Game@@3_NA,GScreenClass::Blit_Display tests this flag at 0x004F45B1 before BeginScene. The startup fallback clears it at 0x006BDD9A and 0x006BDE39.
-0x008A0DF4,Direct3D2Object,?DAT_008A0DF4@@3PAUIDirect3D2@@A,QueryInterface for IID_IDirect3D2 writes this pointer via 0x004C1624. CreateDevice uses it at 0x004C16B8.
-0x008A0DF8,Direct3DDevice,?DAT_008A0DF8@@3PAUIDirect3DDevice2@@A,CreateDevice for IID_IDirect3DHALDevice uses this output slot at 0x004C16BE. Blit_Display calls BeginScene and EndScene through it at 0x004F45D1 and 0x004F4744.
-0x008A0DFC,Direct3DViewport,?DAT_008A0DFC@@3PAUIDirect3DViewport2@@A,CreateViewport uses this output slot at 0x004C16F7. AddViewport and SetCurrentViewport read it at 0x004C1710 and 0x004C17B7.
-0x008A0E00,DirectDraw2Object,?DAT_008A0E00@@3PAUIDirectDraw2@@A,QueryInterface for IID_IDirectDraw2 uses this output slot at 0x004C160E. The IID_IDirect3D2 query uses it at 0x004C161F.
-0x008A0E04,RadialTexture,?DAT_008A0E04@@3PAVTexture3D@@A,Setup at 0x004C16A0 builds the 256 by 256 radial intensity texture and uploads its pixels via 0x004C18E7. Texture3DCache::Flush reads it at 0x004A370B.
-0x008A0E08,Direct3DZBuffer,?DAT_008A0E08@@3PAVTexture3D@@A,Setup at 0x004C16A0 stores a type 1 Texture3D at 0x004C1950. Its constructor requests a 16-bit Z buffer. Texture3DCache::Flush attaches its surface via 0x004A36D8.
-0x008A0E0C,OverrideTexture,?DAT_008A0E0C@@3PAVTexture3D@@A,Texture3DCache::Flush selects this optional texture at 0x004A3716 in preference to the radial texture. Blit_Display checks it at 0x004F45F9 and 0x004F4611.
 0x00A9F9B8,TimeWarpAudio,?TimeWarpAudio@@3UAudioController@@A,The time warp starts this controller with LetsDoTheTimeWarpOutAgain at 0x0053B460 and reuses it for the return sound at 0x0053B560.
 0x00A9FA98,TimeWarpTicksLeft,?TimeWarpTicksLeft@@3HA,0x0053B560 decrements this phase countdown and reloads it with 45 or the saved duration.
 0x00A9FAA0,TimeWarpTwist,?TimeWarpTwist@@3MA,The time warp at 0x0053BBA0 accumulates the twist speed into this angle factor and scales it by distance.
@@ -8677,3 +8669,131 @@ address,name,symbol,evidence
 0x00B0CD38,ButtonWidth,?ButtonWidth@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The width of a command button shape. With the seven names together tab.obj's block of these variables has the exe's size.
 0x004A8D50,Set_Copy_Cursor_Shape,?Set_Copy_Cursor_Shape@DisplayClass@@QAEXPBVCell@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set_Cursor_Shape for the second copy of the building footprint.
 0x008A0630,CursorCoordinateText,?CursorCoordinateText@@3PAGA,Inferred name. Holds the map position that Help_Text shows when ShowCursorCoordinates is on.
+0x0053E720,Get_Input_Record_Mode,?Get_Input_Record_Mode@@YIHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The mode of the input recorder: 0 off, 1 recording, 2 playing back."
+0x0053EC70,Get_Key_State,?Get_Key_State@@YIFH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The key state from Windows, or from the recorder's table while it runs."
+0x0053EC90,Get_Async_Key_State,?Get_Async_Key_State@@YIFH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The asynchronous key state from Windows, or from the recorder's table while it runs."
+0x00AA0168,KeyStates,?KeyStates@@3PAFA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The key states Set_Key_State keeps while the recorder runs.
+0x00AA0368,AudioFileNextFrame,?AudioFileNextFrame@@3HA,Inferred name. The frame field of the record header read ahead during playback. RobinDigitalPro/ra2-1001-decomp calls the whole header AudioFileNextHeader.
+0x00AA036C,AudioFileNextCount,?AudioFileNextCount@@3IA,Inferred name. The count field of the record header read ahead during playback. RobinDigitalPro/ra2-1001-decomp calls the whole header AudioFileNextHeader.
+0x00AA0370,AudioFileNextType,?AudioFileNextType@@3HA,Inferred name. The type field of the record header read ahead during playback. RobinDigitalPro/ra2-1001-decomp calls the whole header AudioFileNextHeader.
+0x00AA0374,AudioFileWindowSlots,?AudioFileWindowSlots@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The number of entries in the window table.
+0x00AA0378,AudioFileThread,?AudioFileThread@@3UStreamerThreadData@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The state shared with the streamer thread.
+0x00AA03F8,AudioFileThreadHandle,?AudioFileThreadHandle@@3PAXA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The handle of the streamer thread.
+0x00AA03FC,AudioFileThreadId,?AudioFileThreadId@@3KA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The id of the streamer thread.
+0x00AA0400,AudioFileCursorLock,?AudioFileCursorLock@@3U_RTL_CRITICAL_SECTION@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Guards the recorded cursor position.
+0x00AA0418,AudioFileLock,?AudioFileLock@@3U_RTL_CRITICAL_SECTION@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Guards the stream file.
+0x00AA0434,AudioFileCursorX,?AudioFileCursorX@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cursor's X position.
+0x00AA0438,AudioFileCursorY,?AudioFileCursorY@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The cursor's Y position.
+0x00AA043C,AudioFileLastCursorX,?AudioFileLastCursorX@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The X position last recorded.
+0x00AA0440,AudioFileLastCursorY,?AudioFileLastCursorY@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The Y position last recorded.
+0x00AA0444,AudioFileMode,?AudioFileMode@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. 0 off, 1 recording, 2 playing back."
+0x00AA0448,AudioFileReady,?AudioFileReady@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set once Audio_File_Init has succeeded.
+0x00AA044C,AudioFileWindows,?AudioFileWindows@@3PAHA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The table of windows whose messages are recorded.
+0x00AA0450,AudioFileWindowCount,?AudioFileWindowCount@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The number of windows in the table.
+0x00AA0454,AudioFileLocksReady,?AudioFileLocksReady@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set while the two critical sections exist.
+0x00AA0458,AudioFileThreadRunning,?AudioFileThreadRunning@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set while the streamer thread exists.
+0x00AA045C,AudioFileRing,?AudioFileRing@@3PAUSTM_STREAM@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The ring buffer between the game and the stream file.
+0x00AA0460,AudioFileReadQueue,?AudioFileReadQueue@@3PAUSTM_ACCESS@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The access that puts data into the ring.
+0x00AA0464,AudioFileFlushQueue,?AudioFileFlushQueue@@3PAUSTM_ACCESS@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The access that takes data out of the ring.
+0x00AA0468,AudioFileStream,?AudioFileStream@@3PAU_iobuf@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The open stream file.
+0x00AA046C,AudioFileFillFailed,?AudioFileFillFailed@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set when a read from the file falls short, which ends playback once the ring is empty."
+0x00AA0470,AudioFileFoundId,?AudioFileFoundId@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The window Audio_File_Find found last.
+0x00AA0474,AudioFileFoundIndex,?AudioFileFoundIndex@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The index of the window Audio_File_Find found last.
+0x00AA0478,AudioFileHeaderRead,?AudioFileHeaderRead@@3HA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Set while a header read ahead waits for its turn.
+0x004C1440,Check_DirectDraw_Caps,?Check_DirectDraw_Caps@@YIHXZ,"Inferred name. Returns 0 when the display driver has 3D, textures and a 16-bit Z buffer."
+0x004C14D0,Check_Direct3D_Caps,?Check_Direct3D_Caps@@YIHXZ,"Inferred name. Returns 0 when the Direct3D device has the blending, Z buffer and texture size the 3D effects need."
+0x004C1600,Get_Direct3D_Interfaces,?Get_Direct3D_Interfaces@@YIHXZ,Inferred name. Gets the IDirectDraw2 and IDirect3D2 interfaces and checks the driver's capabilities.
+0x004C16A0,Init_Direct3D,?Init_Direct3D@@YIHXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Creates the device, the viewport, the radial texture, the Z buffer and the triangle cache."
+0x004C19B0,Release_Direct3D,?Release_Direct3D@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Releases everything Init_Direct3D and Get_Direct3D_Interfaces made.
+0x008A0DF4,Direct3D2Object,?Direct3D2Object@@3PAUIDirect3D2@@A,Inferred name. The IDirect3D2 interface that creates the device and the viewport.
+0x008A0DF8,Direct3DDevice,?Direct3DDevice@@3PAUIDirect3DDevice2@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The hardware Direct3D device.
+0x008A0DFC,Direct3DViewport,?Direct3DViewport@@3PAUIDirect3DViewport2@@A,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The viewport over the composite surface.
+0x008A0E00,DirectDraw2Object,?DirectDraw2Object@@3PAUIDirectDraw2@@A,Inferred name. The IDirectDraw2 interface.
+0x008A0E04,RadialTexture,?RadialTexture@@3PAVTexture3D@@A,Inferred name. The 256 by 256 texture that fades out from its center.
+0x008A0E08,Direct3DZBuffer,?Direct3DZBuffer@@3PAVTexture3D@@A,Inferred name. The Texture3D that holds the 16-bit Z buffer.
+0x008A0E0C,OverrideTexture,?OverrideTexture@@3PAVTexture3D@@A,Inferred name. The texture Texture3DCache::Flush uses instead of RadialTexture when it is set.
+0x00750D40,Voc_Update_At,?Voc_Update_At@@YIPAVAudioEvent@@ABVCoord@@PAUAudioController@@@Z,"Inferred name. Starts, adjusts or ends a controller's looping sound for a new location. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VocClass::UpdateAt."
+0x00750F40,Sound_Stop_At,?Sound_Stop_At@@YIXPBVCoord@@H@Z,Inferred name. Ends the static sounds at a location whose flag is in the mask. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VocClass::Stop_At.
+0x007510D0,Init_Voc_List,?Init_Voc_List@@YIXAAVINIClass@@@Z,Inferred name. Reads the sound defaults and builds VocArray from the SoundList section. TibSun voc.cpp calls the same routine Init_Vocs.
+0x007515C0,Voc_Index_Of,?Voc_Index_Of@@YIHPAVVocClass@@@Z,"Inferred name. The index of a sound in VocArray, or -1. TibSun voc.cpp has it as VocClass::Voc_Type."
+0x007515F0,Voc_Has_Event,?Voc_Has_Event@@YI_NPAVVocClass@@@Z,Inferred name. True when the sound has an event type. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VocClass::Has_Event.
+0x008464B0,DefaultSoundPriority,?DefaultSoundPriority@@3HA,Inferred name. The priority a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultPriority.
+0x008464B4,DefaultSoundVolume,?DefaultSoundVolume@@3MA,Inferred name. The volume in percent a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultVolume.
+0x008464B8,DefaultSoundMinVolume,?DefaultSoundMinVolume@@3MA,Inferred name. The least volume in percent a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultMinVolume.
+0x008464BC,DefaultSoundType,?DefaultSoundType@@3HA,Inferred name. The type flags a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultType.
+0x008464C0,DefaultSoundRange,?DefaultSoundRange@@3HA,Inferred name. The range in cells a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultRange.
+0x008464C4,DefaultSoundLimit,?DefaultSoundLimit@@3HA,Inferred name. The limit on copies playing at once a sound takes when its section gives none. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin DefaultLimit.
+0x00752CA0,Aux_Stream_Stop,?Aux_Stream_Stop@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stops the taunt stream.
+0x00753000,Init_Vox_List,?Init_Vox_List@@YIXAAVINIClass@@@Z,Inferred name. Builds VoxArray from the DialogList section. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VoxClass::Process.
+0x007532D0,VoxClass_From_Name,?VoxClass_From_Name@@YIPAVVoxClass@@PBD@Z,"Inferred name. The VoxClass of a name, or NULL. It is the match of VocClass_From_Name. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VoxClass::Find."
+0x00753350,Vox_Index_Of,?Vox_Index_Of@@YIHPAVVoxClass@@@Z,Inferred name. The index of a VoxClass in VoxArray. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VoxClass::Index_Of.
+0x00846614,SpeechVolume,?SpeechVolume@@3HA,"Inferred name. The volume Set_Speech_Volume stores, at most 255."
+0x004A3370,Release_Surfaces,?Release_Surfaces@Texture3D@@QAEXXZ,Inferred name. Releases the texture interface and the surface.
+0x004A33A0,Update_Surface,?Update_Surface@Texture3D@@QAEHPAG@Z,"Inferred name. Fills the surface: from the pixels given, from the depth and alpha buffers, or by a blit from the Z buffer, by type."
+0x004A3640,Clear_Triangles,?Clear_Triangles@Texture3DCache@@QAEXXZ,Inferred name. Empties the list of cached triangles.
+0x0081FC60,Texture3DSurfaceCaps,src/data.cpp::_Texture3DSurfaceCaps,Inferred name. The DirectDraw surface capabilities for each Texture3D type.
+0x005BC440,Debug_Window_Current_Page,?Debug_Window_Current_Page@@YIPAUDebugPage@@XZ,Inferred name. Returns CurrentMonoPage.
+0x005BC450,Debug_Window_Get_Page,?Debug_Window_Get_Page@@YIPAUDebugPage@@H@Z,Inferred name. Returns the debug page at an index of MonoPages.
+0x005BC6E0,Debug_Window_Proc,?Debug_Window_Proc@@YGHPAUHWND__@@IIJ@Z,Inferred name. The window procedure of the debug window: it draws the current page and handles the debug keys.
+0x005BD1F0,Debug_Page_Printf,?Debug_Page_Printf@@YAXPAUDebugPage@@PBDZZ,Inferred name. Prints formatted text on a debug page while the window is visible. Printf is the wide version.
+0x00406B10,Audio_Init,?Audio_Init@@YIHH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets up the audio attributes, the device, the streamer, the sound events, the speech and the taunt stream."
+0x00406F00,Audio_Pause_All,?Audio_Pause_All@@YIXXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Pauses the channels, the sound events, the static sounds, the speech and the taunt. Audio_Resume_All is the reverse."
+0x00407000,AudioDeviceAvailable,?AudioDeviceAvailable@@YIHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True when the main audio device is open.
+0x00407080,AudioLevelFadeTo,?AudioLevelFadeTo@@YIXPAUAudioLevel@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves a level to a new value over its duration.
+0x0087E74C,AudioCompAttribs,?AudioCompAttribs@@3PAUAudioAttribs@@A,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Points to AudioCompData, which the DirectSound driver uses for compression."
+0x007B0310,WDT_Get_Unused_Pointer1,?WDT_Get_Unused_Pointer1@@YAPADXZ,Name from TibSun worlddom.cpp. Returns the pointer g_WDTUnusedPointer1 holds.
+0x007B0320,WDT_Set_Unused_Pointer1,?WDT_Set_Unused_Pointer1@@YIXPAD@Z,Name from TibSun worlddom.cpp. Sets g_WDTUnusedPointer1.
+0x007B0340,WDT_Get_Unused_Pointer2,?WDT_Get_Unused_Pointer2@@YAPADXZ,Name from TibSun worlddom.cpp. Returns the pointer g_WDTUnusedPointer2 holds.
+0x007B0350,WDT_Set_Unused_Pointer2,?WDT_Set_Unused_Pointer2@@YIXPAD@Z,Name from TibSun worlddom.cpp. Sets g_WDTUnusedPointer2.
+0x00B77F98,WDTChosenTheater,?WDTChosenTheater@@3HA,"Inferred name. The theater picked in WDT_Theater_Choice_Menu, beside WDTChosenSide."
+0x00778180,IME_Attach_Context,?IME_Attach_Context@@YIXXZ,Inferred name. Gives the main window its input method context again. Remove_Edit takes it away with IME_Detach_Context.
+0x007781A0,IME_Detach_Context,?IME_Detach_Context@@YIXXZ,Inferred name. Takes the input method context away from the main window.
+0x00A8ED81,MainWindowMinimized,?MainWindowMinimized@@3_NA,Inferred name. Set when the window's minimize command arrives and cleared by the restore command.
+0x007B7D90,Wide_Is_Narrow,?Wide_Is_Narrow@@YIEPAVWideWstring@@@Z,Inferred name. True when every character is below 0x100. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin WideWstring::Is_Narrow.
+0x007B8090,Wide_Prepend,?Wide_Prepend@@YI?AVWideWstring@@PBGABV1@@Z,Inferred name. A new string of a prefix followed by the text. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin operator+.
+0x007B8170,Wide_Concat,?Wide_Concat@@YI?AVWideWstring@@ABV1@0@Z,Inferred name. A new string of two strings joined. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin operator+.
+0x005DB650,Net2_Slots_Need_Confirm,?Net2_Slots_Need_Confirm@@YI_NH_N0@Z,Inferred name. Slots_Need_Confirm for the network host dialog. Lobby_Slots_Need_Confirm is the online version.
+0x005E2340,Net2_Show_Joiner_Status,?Net2_Show_Joiner_Status@@YIXXZ,Inferred name. Turns on the accept button and tells a joiner who has not accepted that the host wants to start. Show_Joiner_Status is the online version.
+0x005E23A0,Net2_Reset_Ready,?Net2_Reset_Ready@@YIXXZ,Inferred name. Turns the accept button's prompt off. Wol_Reset_Ready is the online version.
+0x004CAEF0,fastmath_blank_1,?fastmath_blank_1@@YIXXZ,Name from TibSun fastmath.cpp. An empty function at the same place among its neighbours.
+0x004CAF00,fastmath_blank_3,?fastmath_blank_3@@YIXXZ,Name from TibSun fastmath.cpp. An empty function at the same place among its neighbours.
+0x004CAF10,fastmath_blank_2,?fastmath_blank_2@@YIXXZ,Name from TibSun fastmath.cpp. An empty function at the same place among its neighbours.
+0x00432BD0,Goto_Frame,?Goto_Frame@BinkHandle@@QAEXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Moves the movie to a frame.
+0x00432C50,Is_Finished,?Is_Finished@BinkHandle@@QAE_NXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. True once the movie has shown its last frame or gone back before its start frame.
+0x00432C70,Play,?Play@BinkHandle@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Plays the movie to its end or until the player presses escape.
+0x006C8F10,Set_Mission_Score_Time,?Set_Mission_Score_Time@@YIXPAUHWND__@@HH@Z,"Inferred name. Sets the text of a dialog control to a time in hours, minutes and seconds."
+0x006C8FA0,Set_Mission_Score_Number,?Set_Mission_Score_Number@@YIXPAUHWND__@@HH@Z,Inferred name. Sets the text of a dialog control to a number. RobinDigitalPro/ra2-1001-decomp calls the campaign score screen's copy Campaign_Score_Set_Number.
+0x007B86B0,Kill_Mouse_Thread,?Kill_Mouse_Thread@@YIXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stops the mouse thread and releases the mouse mutex.
+0x007BA2F0,Release_Mouse_Mutex,?Release_Mouse_Mutex@@YAXXZ,"Inferred name. Lets go of the mutex Block_Mouse took. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin WWMouseClass::Unblock_Mouse, which is the inline function here."
+0x007B2720,Set_Packet_Loss_Percent,?Set_Packet_Loss_Percent@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets the share of packets the receivers drop on purpose.
+0x007B2730,Get_Packet_Loss_Percent,?Get_Packet_Loss_Percent@@YAHXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Returns the share of packets the receivers drop on purpose.
+0x0077B280,Get_WOL_Login_Kind,?Get_WOL_Login_Kind@@YIHXZ,"Inferred name. The kind of login the welcome choice needs: 0 none, 2 World Domination Tour, 1 any other. WOLLoginKind keeps it."
+0x0077B2A0,Wonline_Main,?Wonline_Main@@YIH_N@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Runs the online screens from login until a game is ready or the player leaves.
+0x0065D670,Release,?Release@ReferenceCounted@@UAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Drops a reference and deletes the object with the last one.
+0x00413490,Detach,?Detach@AircraftTrackerClass@@QAEXPAVAbstractClass@@@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Called when an aircraft, infantry or unit is removed. It does nothing."
+0x006CA940,Read_Wide_Line,?Read_Wide_Line@@YI_NPAVStraw@@PAGH@Z,Inferred name. Reads one line of wide text from a straw and returns true at the end of the data. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Read_Line.
+0x0053F1F0,Set_Address_Protocol,?Set_Address_Protocol@@YIXH@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets IPXProtocol.
+0x004E6190,Get_CPU_Class,?Get_CPU_Class@@YIHXZ,"Inferred name. The processor's class, the index of its name in Get_CPU_Type_Name, or -1 when it is unknown. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Get_CPU_Type."
+0x0089E3A8,CDControl,?CDControl@@3UCDDriveTable@@A,"Name from TibSun cdcntrl.cpp. 26 zeroed counts, one for each drive, the layout and constructor of CDControlClass."
+0x00764B30,WDT_New_Campaign,?WDT_New_Campaign@@YI?AV?$rc_ptr@VCampaign@WorldDominationTour@@@@ABVWstring@@ABV?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@@Z,"Inferred name. Makes a counted Campaign, or an empty pointer without properties. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Campaign::Create."
+0x00765F60,WDT_New_Conflict,?WDT_New_Conflict@@YI?AV?$rc_ptr@VConflict@WorldDominationTour@@@@ABV?$rc_ptr@VWDTTerritory@@@@@Z,Inferred name. Makes a counted Conflict for a territory. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Conflict::Create.
+0x00767460,WDT_New_Flag_Option,?WDT_New_Flag_Option@@YI?AV?$rc_ptr@VFlagGameOption@WorldDominationTour@@@@IVWstring@@H0H@Z,Inferred name. Makes a counted FlagGameOption. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin FlagGameOption::Create.
+0x007676F0,WDT_New_Map_Size_Option,?WDT_New_Map_Size_Option@@YI?AV?$rc_ptr@VMapSizeGameOption@WorldDominationTour@@@@I@Z,Inferred name. Makes a counted MapSizeGameOption. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin MapSizeGameOption::Create.
+0x007F7088,WDTMapSizeNames,?WDTMapSizeNames@@3QBQBDB,Inferred name. The string table names of the four map sizes.
+0x00767B00,WDT_New_History,?WDT_New_History@@YI?AV?$rc_ptr@VHistory@WorldDominationTour@@@@ABV?$rc_ptr@VWDTState@@@@@Z,Inferred name. Makes a counted History of a tour state. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin History::Create.
+0x00767FB0,WDT_New_Map,?WDT_New_Map@WorldDominationTour@@YI?AV?$rc_ptr@VMap@WorldDominationTour@@@@HHH@Z,Inferred name. Makes a counted Map. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Map::Create.
+0x00769550,Write_Map_INI,?Write_Map_INI@@YIXABVWstring@@0@Z,Name from TibSun wdtsel.cpp. Finds each territory's center from a click map and writes it to the map INI file.
+0x008487BC,FrameAdvanceDraws,?FrameAdvanceDraws@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. MSFrameAnim::Advance draws the interface frame while it is set.
+0x008487BD,FrameRedrawDraws,?FrameRedrawDraws@@3_NA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. MSFrameAnim::Redraw draws the interface frame while it is set.
+0x0076AAB0,WDT_New_Territory,?WDT_New_Territory@@YI?AV?$rc_ptr@VWDTTerritory@@@@XZ,"Inferred name. Makes a counted, empty WDTTerritory. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin WDTTerritory::Create."
+0x0076ABA0,WDT_New_State,?WDT_New_State@@YI?AV?$rc_ptr@VWDTState@@@@PAX@Z,Inferred name. Makes a counted WDTState from the data the server sent. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin WDTState::Create.
+0x0076BE90,WDT_New_Campaign_Properties,?WDT_New_Campaign_Properties@@YI?AV?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@ABV?$rc_ptr@VWDTState@@@@@Z,Inferred name. Makes counted CampaignProperties for a tour state. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin CampaignProperties::Create.
+0x0076ED10,WDT_Select_Campaign,?WDT_Select_Campaign@@YI_NPAV?$rc_ptr@VCampaign@WorldDominationTour@@@@H@Z,Name from TibSun wdtsel.cpp. Runs the selection screen and copies the chosen territory's options into the session.
+0x0076F470,WDT_New_Map_State,?WDT_New_Map_State@WorldDominationTour@@YI?AV?$rc_ptr@VState@WorldDominationTour@@@@ABV?$rc_ptr@VWDTState@@@@I@Z,Inferred name. Makes a counted State of the map at one tick. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin State::Create.
+0x0076F500,WDT_New_Empty_Map_State,?WDT_New_Empty_Map_State@WorldDominationTour@@YI?AV?$rc_ptr@VState@WorldDominationTour@@@@XZ,Inferred name. Makes a counted State with no owners. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin State::Create.
+0x0076F910,WDT_New_Map_Territory,?WDT_New_Map_Territory@WorldDominationTour@@YI?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@HABVINIClass@@ABVWstring@@11@Z,Inferred name. Makes a counted Territory from its INI section. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin Territory::Create.
+0x0076FB90,Create_Owner_Anim,?Create_Owner_Anim@Territory@WorldDominationTour@@QAEXPAVSelection@2@PAVConvertClass@@ABVPoint2D@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the overlay that shows who owns the territory.
+0x0076FC50,Create_Highlight_Anim,?Create_Highlight_Anim@Territory@WorldDominationTour@@QAEXPAVSelection@2@PAVConvertClass@@ABVPoint2D@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the overlay that marks the territory under the cursor.
+0x00771780,Voices_Noop1,?Voices_Noop1@@YIXXZ,Name from TibSun wdtvoice.cpp. An empty function between Voices::Discard and Voices::Cleanup.
+0x00771790,Voices_Noop2,?Voices_Noop2@@YIXXZ,Name from TibSun wdtvoice.cpp. An empty function between Voices::Discard and Voices::Cleanup.
+0x0076F000,Find_Territory,?Find_Territory@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The territory of the map with this id.

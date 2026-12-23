@@ -40,7 +40,7 @@
 // _$E41
 
 // FUNCTION: GAMEMD 0x00767B00
-rc_ptr<WorldDominationTour::History> __fastcall FUN_00767B00(rc_ptr<WDTState> const & state)
+rc_ptr<WorldDominationTour::History> __fastcall WDT_New_History(rc_ptr<WDTState> const & state)
 {
 	return rc_ptr<WorldDominationTour::History>(new WorldDominationTour::History(state));
 }
@@ -54,7 +54,7 @@ WorldDominationTour::History::History(rc_ptr<WDTState> const & state) :
 // FUNCTION: GAMEMD 0x00767BB0
 rc_ptr<WorldDominationTour::State> WorldDominationTour::History::Get_State(int tick)
 {
-	return FUN_0076F470(TourState, tick);
+	return WDT_New_Map_State(TourState, tick);
 }
 
 // FUNCTION: GAMEMD 0x00767BD0

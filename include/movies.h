@@ -152,13 +152,13 @@ class BinkHandle
 		int Current_Time(void);
 		void Update_Focus(void);
 		void Pause(bool pause);
-		void FUN_00432C70(void);
-		bool FUN_00432C50(void);
+		void Play(void);
+		bool Is_Finished(void);
 		bool Render_Frame(void);
 		void Check_Frame_Ready(void);
 		void Set_Position(int x, int y);
 		void Set_Subtitle_Callback(void (__fastcall * callback)(void *));
-		void FUN_00432BD0(int frame);
+		void Goto_Frame(int frame);
 		int Frame_Time(void);
 		void Redraw(void);
 

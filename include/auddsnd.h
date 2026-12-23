@@ -150,7 +150,7 @@ extern AudioAttribs * Audio_Global_Levels;
 extern AudioAttribs * AudioVoiceAttribs;
 extern AudioAttribs * AudioScoreAttribs;
 extern AudioAttribs * AudioSoundAttribs;
-extern AudioAttribs * DAT_0087E74C;
+extern AudioAttribs * AudioCompAttribs;
 extern AudioAttribs * AudioGroupAttribs2;
 extern AudioAttribs * AudioFadeAttribs;
 extern AudioAttribs * AudioGroupAttribs1;

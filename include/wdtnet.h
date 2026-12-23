@@ -213,5 +213,5 @@ class WDTState : public ReferenceCounted {
 		bool IsPreviousCycle;
 };
 
-rc_ptr<WDTTerritory> FUN_0076AAB0(void);
-rc_ptr<WDTState> FUN_0076ABA0(void *data);
+rc_ptr<WDTTerritory> WDT_New_Territory(void);
+rc_ptr<WDTState> WDT_New_State(void *data);

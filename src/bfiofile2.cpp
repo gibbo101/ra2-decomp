@@ -39,7 +39,7 @@ __declspec(dllimport) int __stdcall BinkCopyToBuffer(BinkInfo *, void *, int, un
 
 #include "dbgprint.h"
 extern int MessageLoopCount;
-int FUN_00407000(void);
+int AudioDeviceAvailable(void);
 struct IDirectSound;
 IDirectSound * GetDirectSoundObject(void);
 float BinkVoiceVolume;
@@ -98,7 +98,7 @@ bool BinkHandle::Open(char const * name)
 {
 	Close();
 	StartFrame = 0;
-	if (FUN_00407000()) {
+	if (AudioDeviceAvailable()) {
 		BinkSetSoundSystem(BinkOpenDirectSound, (unsigned int)GetDirectSoundObject());
 	}
 	bool exists = (RawFileClass(name).Is_Available(0) == 1);
@@ -166,7 +166,7 @@ void BinkHandle::Set_Position(int x, int y)
 }
 
 // FUNCTION: GAMEMD 0x00432BD0
-void BinkHandle::FUN_00432BD0(int frame)
+void BinkHandle::Goto_Frame(int frame)
 {
 	BinkGoto(Bink, frame, 1);
 	StartFrame = 0;
@@ -193,13 +193,13 @@ void BinkHandle::Pause(bool pause)
 }
 
 // FUNCTION: GAMEMD 0x00432C50
-bool BinkHandle::FUN_00432C50(void)
+bool BinkHandle::Is_Finished(void)
 {
 	return (Bink->FrameNum >= Bink->Frames || Bink->FrameNum < StartFrame);
 }
 
 // FUNCTION: GAMEMD 0x00432C70
-void BinkHandle::FUN_00432C70(void)
+void BinkHandle::Play(void)
 {
 	if (Bink == NULL) {
 		DebugString("Bink Error: %s\n", BinkGetError());
@@ -209,7 +209,7 @@ void BinkHandle::FUN_00432C70(void)
 	Playing = true;
 	Finished = false;
 	for (;;) {
-		if (FUN_00432C50()) {
+		if (Is_Finished()) {
 			break;
 		}
 		MessageLoopCount++;

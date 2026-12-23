@@ -158,7 +158,7 @@ namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie
 #ifndef GET_WHEEL_DELTA_WPARAM
 #define GET_WHEEL_DELTA_WPARAM(wParam) ((short)HIWORD(wParam))
 #endif
-extern bool DAT_00A8ED81;
+extern bool MainWindowMinimized;
 namespace OwnerDraw {
 	int IMECompositionStringLength = 0;
 	int IMECompositionCursorPos = 0;
@@ -256,11 +256,11 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 					return(0);
 
 				case SC_MINIMIZE:
-					DAT_00A8ED81 = true;
+					MainWindowMinimized = true;
 					break;
 
 				case SC_RESTORE:
-					DAT_00A8ED81 = false;
+					MainWindowMinimized = false;
 					break;
 
 				case SC_SCREENSAVE:
@@ -611,7 +611,7 @@ void FUN_00778170(void)
 }
 
 // FUNCTION: GAMEMD 0x00778180
-void FUN_00778180(void)
+void IME_Attach_Context(void)
 {
 	if (Game::hIMC) {
 		ImmAssociateContext(MainWindow, Game::hIMC);
@@ -619,7 +619,7 @@ void FUN_00778180(void)
 }
 
 // FUNCTION: GAMEMD 0x007781A0
-void FUN_007781A0(void)
+void IME_Detach_Context(void)
 {
 	ImmAssociateContext(MainWindow, NULL);
 }

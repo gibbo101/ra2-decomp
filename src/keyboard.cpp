@@ -46,7 +46,7 @@ extern bool UserInputLocked;
 #include "lightstorm.h"
 #include "chronoscreen.h"
 void __fastcall Set_Key_State(int key, bool release);
-short __fastcall FUN_0053EC70(int vk);
+short __fastcall Get_Key_State(int vk);
 
 // FUNCTION: GAMEMD 0x0054EE50
 void WWKeyboardClass::Noop(void) const
@@ -127,13 +127,13 @@ bool WWKeyboardClass::Put_Key_Message(unsigned short vk_key, bool release)
 			Set_Key_State(vk_key, release);
 
 			if (!Is_Mouse_Key(vk_key) && !Is_Wheel_Key(vk_key)) {
-				if (FUN_0053EC70(VK_SHIFT) & 0x8000) {
+				if (Get_Key_State(VK_SHIFT) & 0x8000) {
 					vk_key |= WWKEY_SHIFT_BIT;
 				}
-				if (FUN_0053EC70(VK_CONTROL) & 0x8000) {
+				if (Get_Key_State(VK_CONTROL) & 0x8000) {
 					vk_key |= WWKEY_CTRL_BIT;
 				}
-				if (FUN_0053EC70(VK_MENU) & 0x8000) {
+				if (Get_Key_State(VK_MENU) & 0x8000) {
 					if (vk_key == VK_TAB) {
 						return(true);
 					}
@@ -253,7 +253,7 @@ char WWKeyboardClass::FUN_0054F530(unsigned short key)
 	return('\0');
 }
 
-short __fastcall FUN_0053EC90(int key);
+short __fastcall Get_Async_Key_State(int key);
 
 // FUNCTION: GAMEMD 0x0054F5C0
 bool WWKeyboardClass::Down(unsigned short key)
@@ -264,7 +264,7 @@ bool WWKeyboardClass::Down(unsigned short key)
 		key = (key != VK_LBUTTON) ? VK_LBUTTON : VK_RBUTTON;
 	}
 
-	return(FUN_0053EC90(key) != 0);
+	return(Get_Async_Key_State(key) != 0);
 }
 
 // FUNCTION: GAMEMD 0x0054F610

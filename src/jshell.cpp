@@ -18,8 +18,8 @@
 // _$E2
 
 struct DebugPage;
-DebugPage * __fastcall FUN_005BC450(int index);
-void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...);
+DebugPage * __fastcall Debug_Window_Get_Page(int index);
+void __cdecl Debug_Page_Printf(DebugPage * page, char const * format, ...);
 void __fastcall Exit_Process(int code);
 
 // FUNCTION: GAMEMD 0x0054A8C0
@@ -30,7 +30,7 @@ void __cdecl Fatal(char const * message, ...)
 	va_start(va, message);
 	Emergency_Exit();
 	vfprintf(stderr, message, va);
-	FUN_005BD1F0(FUN_005BC450(4), message);
+	Debug_Page_Printf(Debug_Window_Get_Page(4), message);
 	Exit_Process(EXIT_FAILURE);
 }
 

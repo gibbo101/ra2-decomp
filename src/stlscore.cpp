@@ -91,7 +91,7 @@ void STLScoreScreen::Present(void)
 }
 
 // FUNCTION: GAMEMD 0x006C8F10
-void __fastcall FUN_006C8F10(HWND dialog, int id, int seconds)
+void __fastcall Set_Mission_Score_Time(HWND dialog, int id, int seconds)
 {
 	wchar_t text[32];
 	int minutes = seconds / 60;
@@ -102,7 +102,7 @@ void __fastcall FUN_006C8F10(HWND dialog, int id, int seconds)
 }
 
 // FUNCTION: GAMEMD 0x006C8FA0
-void __fastcall FUN_006C8FA0(HWND dialog, int id, int value)
+void __fastcall Set_Mission_Score_Number(HWND dialog, int id, int value)
 {
 	wchar_t text[32];
 	swprintf(text, L"%d", value);
@@ -151,9 +151,9 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		} else if (Scen->Difficulty == 2) {
 			par = Scen->ParTimeDifficult;
 		}
-		FUN_006C8F10(window, 0x6f1, par / 60);
+		Set_Mission_Score_Time(window, 0x6f1, par / 60);
 		int elapsed = Scen->ElapsedTimer.Value();
-		FUN_006C8F10(window, 0x6f2, elapsed / 60);
+		Set_Mission_Score_Time(window, 0x6f2, elapsed / 60);
 		char * title;
 		char * message_text;
 		if (elapsed / 60 <= par / 60) {
@@ -182,7 +182,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		}
 		item = GetDlgItem(window, 0x72b);
 		PostMessage(item, 0x4d7, 0, (LPARAM)window);
-		FUN_006C8FA0(window, 0x6f6, total);
+		Set_Mission_Score_Number(window, 0x6f6, total);
 		Theme.Play_Song(Theme.From_Name("SCORE"));
 		return 0;
 	}

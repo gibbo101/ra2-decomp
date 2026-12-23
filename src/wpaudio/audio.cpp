@@ -92,7 +92,7 @@ AudioAttribs * Audio_Global_Levels = NULL;
 AudioAttribs * AudioVoiceAttribs = NULL;
 AudioAttribs * AudioScoreAttribs = NULL;
 AudioAttribs * AudioSoundAttribs = NULL;
-AudioAttribs * DAT_0087E74C = NULL;
+AudioAttribs * AudioCompAttribs = NULL;
 AudioAttribs * AudioGroupAttribs2 = NULL;
 AudioAttribs * AudioFadeAttribs = NULL;
 AudioAttribs * AudioGroupAttribs1 = NULL;
@@ -100,7 +100,7 @@ int AudioServiceBusy = 0;
 TimeStamp AudioServiceLast = 0;
 
 // FUNCTION: GAMEMD 0x00406B10
-int __fastcall FUN_00406B10(int enable)
+int __fastcall Audio_Init(int enable)
 {
 	InitAudioTimer();
 	AudioAttribsInit(&AudioMasterData);
@@ -112,7 +112,7 @@ int __fastcall FUN_00406B10(int enable)
 	AudioAttribsInit(&AudioSoundData);
 	AudioSoundAttribs = &AudioSoundData;
 	AudioAttribsInit(&AudioCompData);
-	DAT_0087E74C = &AudioCompData;
+	AudioCompAttribs = &AudioCompData;
 	AudioAttribsInit(&AudioFadeData);
 	AudioFadeAttribs = &AudioFadeData;
 	AudioAttribsInit(&AudioGroupData2);
@@ -261,7 +261,7 @@ void Audio_Stop_All(void)
 }
 
 // FUNCTION: GAMEMD 0x00406F00
-void FUN_00406F00(void)
+void Audio_Pause_All(void)
 {
 	if (!ChronoScreenEffect::Active()) {
 		if (AudioMainDevice) {
@@ -305,7 +305,7 @@ void Audio_Update(void)
 }
 
 // FUNCTION: GAMEMD 0x00407000
-int FUN_00407000(void)
+int AudioDeviceAvailable(void)
 {
 	return AudioMainDevice != NULL;
 }
@@ -349,7 +349,7 @@ void Audio_Level_Fade_To_Zero(AudioLevel * level)
 }
 
 // FUNCTION: GAMEMD 0x00407080
-void FUN_00407080(AudioLevel * level, int newLevel)
+void AudioLevelFadeTo(AudioLevel * level, int newLevel)
 {
 	AudioLevelAdjust(level, newLevel);
 }

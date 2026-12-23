@@ -25,7 +25,7 @@
 // SYNTHETIC: GAMEMD 0x005D1A80 SYMBOL
 // _$E2
 
-extern int FUN_00407000(void);
+extern int AudioDeviceAvailable(void);
 
 // FUNCTION: GAMEMD 0x005D1AA0
 MSEngine::MSEngine(void)
@@ -362,7 +362,7 @@ bool MSEngine::Add_Sound_Effect(char const * name, char const * file_name)
 // FUNCTION: GAMEMD 0x005D2650
 void MSEngine::Play_Sound_Effect(char const * name, int volume)
 {
-	if (name == NULL || !FUN_00407000()) {
+	if (name == NULL || !AudioDeviceAvailable()) {
 		return;
 	}
 

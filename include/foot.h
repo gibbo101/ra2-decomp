@@ -20,7 +20,7 @@ class AircraftTrackerClass
 		~AircraftTrackerClass(void);
 		void Add(TechnoClass * foot);
 		void Remove(TechnoClass * foot);
-		void FUN_00413490(AbstractClass * target);
+		void Detach(AbstractClass * target);
 		void Update(TechnoClass * foot, Cell oldcell, Cell newcell);
 		bool IsJumpjet(TechnoClass * foot);
 		void Clear(void);

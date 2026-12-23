@@ -29,8 +29,8 @@
 // _$E2
 
 void FUN_00778170(void);
-void FUN_00778180(void);
-void FUN_007781A0(void);
+void IME_Attach_Context(void);
+void IME_Detach_Context(void);
 
 // SYNTHETIC: GAMEMD 0x005D37E0 SYMBOL
 // _$E37
@@ -400,7 +400,7 @@ TextLabelClass * MessageListClass::Add_Edit(int color,
 	else {
 		IsEdit = 0;
 	}
-	FUN_00778180();
+	IME_Attach_Context();
 	if (AdjustEdit) {
 		Compute_Y();
 		MaxMessages--;
@@ -411,7 +411,7 @@ TextLabelClass * MessageListClass::Add_Edit(int color,
 // FUNCTION: GAMEMD 0x005D4390
 void MessageListClass::Remove_Edit(void)
 {
-	FUN_007781A0();
+	IME_Detach_Context();
 	if (IsEdit) {
 		IsEdit = 0;
 		delete EditLabel;

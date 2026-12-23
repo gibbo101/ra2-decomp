@@ -39,13 +39,13 @@
 // _$E41
 
 // FUNCTION: GAMEMD 0x0076F470
-rc_ptr<WorldDominationTour::State> __fastcall WorldDominationTour::FUN_0076F470(rc_ptr<WDTState> const & state, unsigned int tick)
+rc_ptr<WorldDominationTour::State> __fastcall WorldDominationTour::WDT_New_Map_State(rc_ptr<WDTState> const & state, unsigned int tick)
 {
 	return rc_ptr<State>(new State(state, tick));
 }
 
 // FUNCTION: GAMEMD 0x0076F500
-rc_ptr<WorldDominationTour::State> __fastcall WorldDominationTour::FUN_0076F500(void)
+rc_ptr<WorldDominationTour::State> __fastcall WorldDominationTour::WDT_New_Empty_Map_State(void)
 {
 	return rc_ptr<State>(new State());
 }

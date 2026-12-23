@@ -438,8 +438,8 @@ enum RetcodeType {
 
 void __fastcall Send_FrameSync(ConnManClass *net, int cmd_count);
 
-DebugPage * __fastcall FUN_005BC450(int index);
-void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...);
+DebugPage * __fastcall Debug_Window_Get_Page(int index);
+void __cdecl Debug_Page_Printf(DebugPage * page, char const * format, ...);
 extern bool ConnectionLost;
 void __fastcall Send_Statistics_Packet(bool arg);
 void __fastcall Load_Interface_Art(void);
@@ -630,9 +630,9 @@ static void Generate_Process_Time_Event(ConnManClass *net)
 
 	if (ShowQueueTiming) {
 		Mono_Window_Show();
-		DebugPage * page = FUN_005BC450(4);
+		DebugPage * page = Debug_Window_Get_Page(4);
 		page->Set_Cursor(0, 23);
-		FUN_005BD1F0(page, "Processing Ticks:%03d Frames:%03d\n", Session.ProcessTicks, Session.ProcessFrames);
+		Debug_Page_Printf(page, "Processing Ticks:%03d Frames:%03d\n", Session.ProcessTicks, Session.ProcessFrames);
 		Mono_Window_Hide();
 	}
 
@@ -3128,7 +3128,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	sprintf(filename, "SYNC%01d.TXT", PlayerPtr->HeapID);
 	DebugString("Writing sync data to file %s\n", filename);
 
-	DebugPage *mono = FUN_005BC450(4);
+	DebugPage *mono = Debug_Window_Get_Page(4);
 	mono->Reset();
 	mono->Set_Cursor(0, 0);
 
@@ -3216,7 +3216,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 			housep->StartingPoint,
 			housep->IsVisionary,
 			housep->MapIsClear);
-		FUN_005BD1F0(mono, "House %s:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "House %s:%x\n", housep->Class->Name(), CurrentFrameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
@@ -3253,7 +3253,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 					infp->Class->HeapID, infp->Class->Name(), tarcom_name, tarcom_x, tarcom_y, int(infp->Speed * (MPH_LIGHT_SPEED + 1.0)), navcom_name, navcom_x, navcom_y);
 			}
 		}
-		FUN_005BD1F0(mono, "%s Infantry:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Infantry:%x\n", housep->Class->Name(), CurrentFrameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
@@ -3292,7 +3292,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 					unitp->Locomotion->Get_Track_Number(), unitp->Locomotion->Get_Track_Index(), unitp->Locomotion->Get_Speed_Accum());
 			}
 		}
-		FUN_005BD1F0(mono, "%s Units:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Units:%x\n", housep->Class->Name(), CurrentFrameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
@@ -3319,7 +3319,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 					bldgp->Class->HeapID, bldgp->Class->Name(), tarcom_name, tarcom_x, tarcom_y);
 			}
 		}
-		FUN_005BD1F0(mono, "%s Buildings:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Buildings:%x\n", housep->Class->Name(), CurrentFrameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
@@ -3346,7 +3346,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 					airp->Class->HeapID, airp->Class->Name(), tarcom_name, tarcom_x, tarcom_y);
 			}
 		}
-		FUN_005BD1F0(mono, "%s Aircraft:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Aircraft:%x\n", housep->Class->Name(), CurrentFrameCRC);
 	}
 
 	CurrentFrameCRC = 0;
@@ -3378,7 +3378,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 		}
 	}
-	FUN_005BD1F0(mono, "Map Layers:%x  \n", CurrentFrameCRC);
+	Debug_Page_Printf(mono, "Map Layers:%x  \n", CurrentFrameCRC);
 
 	CurrentFrameCRC = 0;
 	fprintf(fp, ">>>> LOGIC LAYER <<<<\n");
@@ -3435,13 +3435,13 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 
 	}
-	FUN_005BD1F0(mono, "Logic:%x  \n", CurrentFrameCRC);
+	Debug_Page_Printf(mono, "Logic:%x  \n", CurrentFrameCRC);
 
 	int rnd = Scen->RandomNumber();
-	FUN_005BD1F0(mono, "Random Number:%x  \n", rnd);
+	Debug_Page_Printf(mono, "Random Number:%x  \n", rnd);
 	fprintf(fp, "\nRandom Number:%d\n", rnd);
 
-	FUN_005BD1F0(mono, "My Frame:%d  \n", Frame);
+	Debug_Page_Printf(mono, "My Frame:%d  \n", Frame);
 	fprintf(fp, "My Frame:%d\n", Frame);
 
 

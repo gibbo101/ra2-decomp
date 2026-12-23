@@ -153,7 +153,7 @@ bool Read_Scenario(char const * fname);
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
-void __fastcall FUN_007781A0(void);
+void __fastcall IME_Detach_Context(void);
 void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
 
 #include "audattr.h"
@@ -162,7 +162,7 @@ int VolumeBeforePause = 16384;
 bool InputLockedBeforeHold;
 extern int ScenarioInputUnlockFrame;
 extern bool UserInputLocked;
-void __fastcall FUN_00406F00(void);
+void __fastcall Audio_Pause_All(void);
 void __fastcall Audio_Resume_All(void);
 
 void __fastcall Pause_Ingame_Movie(bool pause);
@@ -450,7 +450,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 		Theme.Stop(true);
 	}
 
-	FUN_007781A0();
+	IME_Detach_Context();
 
 	ScenarioActive = true;
 	TacticalActive = true;
@@ -464,7 +464,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 // FUNCTION: GAMEMD 0x00683EB0
 void Pause_Scenario(void)
 {
-	FUN_00406F00();
+	Audio_Pause_All();
 	VolumeBeforePause = AudioLevelGetVal(&AudioGroupAttribs1->VolumeLevel);
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 
@@ -517,7 +517,7 @@ void __fastcall Hold_Scenario(int seconds)
 	}
 
 	if (Scen->HoldCount == 0) {
-		FUN_00406F00();
+		Audio_Pause_All();
 
 		if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 			Scen->ElapsedTimer.Stop();
@@ -1104,7 +1104,7 @@ void __fastcall Load_Interface_Art(void);
 void __fastcall Stop_Ingame_Movie(void);
 void __fastcall Audio_Stop_Events(void);
 void __fastcall Speech_Stop(bool a);
-void __fastcall FUN_00752CA0(void);
+void __fastcall Aux_Stream_Stop(void);
 void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * p);
 void __fastcall AudioLevelWaitFade(AudioLevel * p);
 void __fastcall Darken_Surface(Surface * surface, bool flag);
@@ -1145,7 +1145,7 @@ void Do_Win(void)
 	}
 
 	Speech_Stop(true);
-	FUN_00752CA0();
+	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
@@ -1364,7 +1364,7 @@ void Do_Lose(void)
 	}
 
 	Speech_Stop(true);
-	FUN_00752CA0();
+	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
@@ -1520,7 +1520,7 @@ void Do_Restart(void)
 	Audio_Stop_Events();
 	Sound_Clear_Static();
 	Speech_Stop(true);
-	FUN_00752CA0();
+	Aux_Stream_Stop();
 	Map.Set_Default_Mouse(MOUSE_NORMAL, false);
 	Keyboard->Clear();
 
@@ -1566,7 +1566,7 @@ void Do_Abort(void)
 	}
 
 	Speech_Stop(true);
-	FUN_00752CA0();
+	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);

@@ -118,7 +118,7 @@ DWORD WINAPI Mouse_Thread(void * param)
 }
 
 // FUNCTION: GAMEMD 0x007B86B0
-void FUN_007B86B0(void)
+void Kill_Mouse_Thread(void)
 {
 	if (MouseThreadActive != 0) {
 		MouseThread.Stop = 1;
@@ -493,7 +493,7 @@ void WWMouseClass::Conditional_Hide_Mouse(Rect region)
 	Hide_Mouse();
 }
 
-int __fastcall FUN_0053E720(void);
+int __fastcall Get_Input_Record_Mode(void);
 
 // FUNCTION: GAMEMD 0x007B9D80
 // WWMouseClass::Conditional_Show_Mouse
@@ -547,7 +547,7 @@ void WWMouseClass::Process_Mouse(void)
 		Block_Mouse();
 		int x;
 		int y;
-		if (FUN_0053E720()) {
+		if (Get_Input_Record_Mode()) {
 			x = field_1C;
 			y = field_20;
 		} else {
@@ -577,7 +577,7 @@ static void Block_Mouse(void)
 }
 
 // FUNCTION: GAMEMD 0x007BA2F0
-void __cdecl FUN_007BA2F0(void)
+void __cdecl Release_Mouse_Mutex(void)
 {
 	Unblock_Mouse();
 }

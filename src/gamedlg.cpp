@@ -41,7 +41,7 @@ namespace UI {
 
 extern CCToolTip * ToolTips;
 extern bool SpeedControlEnabled;
-extern int FUN_00407000(void);
+extern int AudioDeviceAvailable(void);
 extern BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // SYNTHETIC: GAMEMD 0x004E1AF0 SYMBOL
@@ -254,7 +254,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			if (GameActive == true) {
 				handle = GetDlgItem(window, 0x52D);
 				if (handle) {
-					EnableWindow(handle, FUN_00407000());
+					EnableWindow(handle, AudioDeviceAvailable());
 				}
 			} else {
 				handle = GetDlgItem(window, 0x50F);

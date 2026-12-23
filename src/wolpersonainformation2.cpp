@@ -50,7 +50,7 @@
 // _$E49
 
 // FUNCTION: GAMEMD 0x0077B280
-int __fastcall FUN_0077B280(void)
+int __fastcall Get_WOL_Login_Kind(void)
 {
 	int state = Session.WOLWelcomeChoice;
 	if (state == 0 || state == 6) {
@@ -82,7 +82,7 @@ void Open_Buddy_Dialog(void);
 int Join_WOL_Lobby(HWND window, bool first_time);
 
 // FUNCTION: GAMEMD 0x0077B2A0
-int __fastcall FUN_0077B2A0(bool first_time)
+int __fastcall Wonline_Main(bool first_time)
 {
 	while (MouseCursor->Get_Mouse_State() < 0) {
 		MouseCursor->Show_Mouse();
@@ -108,7 +108,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 	int result = 0;
 	bool done = false;
 	for (;;) {
-		int kind = FUN_0077B280();
+		int kind = Get_WOL_Login_Kind();
 		if (WOLLoginKind == 0 && kind != 0) {
 			result = Login_WOL();
 			switch (result) {
@@ -228,7 +228,7 @@ int __fastcall FUN_0077B2A0(bool first_time)
 			if (done) {
 				force = true;
 			}
-			int kind = FUN_0077B280();
+			int kind = Get_WOL_Login_Kind();
 			if (WOLLoginKind != kind || force) {
 				Logout_WOnline();
 				WOLLoginKind = 0;

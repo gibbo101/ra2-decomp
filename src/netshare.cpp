@@ -116,8 +116,8 @@ unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 void Wol_Send_Start_Reminder(void);
 void Show_Joiner_Status(void);
 void Wol_Reset_Ready(void);
-void FUN_005E2340(void);
-void FUN_005E23A0(void);
+void Net2_Show_Joiner_Status(void);
+void Net2_Reset_Ready(void);
 void __cdecl DebugString(char const * format, ...);
 
 
@@ -756,7 +756,7 @@ void Handle_Start_Reminder(void)
 	if (g_pChat != NULL) {
 		Show_Joiner_Status();
 	} else {
-		FUN_005E2340();
+		Net2_Show_Joiner_Status();
 	}
 }
 
@@ -767,7 +767,7 @@ void Handle_Reset_Ready(void)
 	if (g_pChat != NULL) {
 		Wol_Reset_Ready();
 	} else {
-		FUN_005E23A0();
+		Net2_Reset_Ready();
 	}
 }
 
@@ -2093,7 +2093,7 @@ int Select_List_Item_By_Data(HWND dialog, MultiMission * map)
 bool MapGen_Call_Back(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
-bool __fastcall FUN_005DB650(int count, bool full, bool ai);
+bool __fastcall Net2_Slots_Need_Confirm(int count, bool full, bool ai);
 bool __fastcall Lobby_Slots_Need_Confirm(int count, bool full, bool ai);
 bool __fastcall Skirmish_Has_Computer_After(int count);
 
@@ -2150,7 +2150,7 @@ bool Accept_Map_Selection(HWND dialog)
 	bool eject;
 	switch (Session.Type) {
 		case GAME_IPX:
-			eject = FUN_005DB650(count, first, second);
+			eject = Net2_Slots_Need_Confirm(count, first, second);
 			break;
 		case GAME_INTERNET:
 			eject = Lobby_Slots_Need_Confirm(count, first, second);
@@ -4869,7 +4869,7 @@ void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass * opts)
 }
 
 int __fastcall Get_Control_Wide_Text(HWND window, WideWstring * text);
-unsigned char __fastcall FUN_007B7D90(WideWstring * text);
+unsigned char __fastcall Wide_Is_Narrow(WideWstring * text);
 
 // FUNCTION: GAMEMD 0x005EDD00
 WideWstring __fastcall Limit_Name_Text(HWND edit)
@@ -4877,7 +4877,7 @@ WideWstring __fastcall Limit_Name_Text(HWND edit)
 	WideWstring text;
 	Get_Control_Wide_Text(edit, &text);
 	unsigned int limit = 0x78;
-	if (!FUN_007B7D90(&text)) {
+	if (!Wide_Is_Narrow(&text)) {
 		for (limit = 0; limit < text.length(); limit++) {
 			if (text.getChar(limit) > 0x100) {
 				break;
@@ -4971,7 +4971,7 @@ Wstring __fastcall Slot_Tag(NodeNameType * slot)
 // FUNCTION: GAMEMD 0x005EDFC0
 NodeNameType * __fastcall Slot_Tag_Node(WideWstring * name)
 {
-	if (FUN_007B7D90(name)) {
+	if (Wide_Is_Narrow(name)) {
 		Wstring text = Wstring_Narrow(*name);
 		if (text == OpenSlotTag) {
 			return(LobbyOpenEntry);

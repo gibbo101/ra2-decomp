@@ -21,7 +21,7 @@
 // SYNTHETIC: GAMEMD 0x005CEDB0 SYMBOL
 // _$E2
 
-int FUN_00407000(void);
+int AudioDeviceAvailable(void);
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
 // FUNCTION: GAMEMD 0x005CEDD0
@@ -122,7 +122,7 @@ bool MapChoice::Initialize(Wstring const & side_name)
 		}
 	}
 
-	if (FUN_00407000()) {
+	if (AudioDeviceAvailable()) {
 		Wstring entry;
 
 		if (ini.Get_String(side_name, "Sounds", NULL, section) > 0) {
@@ -227,7 +227,7 @@ short MapChoice::Get_Stage_ID(MapStage * stage)
 // FUNCTION: GAMEMD 0x005CF840
 MSSfxEntry * MapChoice::Find_Sound(Wstring const & name)
 {
-	if (!FUN_00407000()) return(NULL);
+	if (!AudioDeviceAvailable()) return(NULL);
 	for (int i = 0; i < SoundEntries.Count(); i++) {
 		MSSfxEntry * sfx = SoundEntries[i];
 		Wstring have = sfx->Name;
@@ -454,7 +454,7 @@ MSSfxEntry::MSSfxEntry(Wstring const & name, Wstring const & string) :
 	Sample(NULL),
 	Volume(255)
 {
-	if (name != NULL && FUN_00407000()) {
+	if (name != NULL && AudioDeviceAvailable()) {
 		Wstring file_name;
 		int pos = string.getToken(0, ",", file_name);
 		Wstring volume_str;

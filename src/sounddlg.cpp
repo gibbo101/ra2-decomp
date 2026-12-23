@@ -20,7 +20,7 @@
 
 #include "dbgprint.h"
 bool DAT_00B0B800 = false;
-extern int FUN_00407000(void);
+extern int AudioDeviceAvailable(void);
 
 namespace UI {
 	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
@@ -68,7 +68,7 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 		switch (message) {
 			case 0x497: {
 					DAT_00B0B800 = false;
-					int enabled = FUN_00407000();
+					int enabled = AudioDeviceAvailable();
 
 					HWND track = GetDlgItem(window, 0x52F);
 					if (track) {

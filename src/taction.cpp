@@ -84,7 +84,7 @@ void __fastcall Free_Interface_Art(void);
 void __fastcall Toggle_Display_Mode(bool enable);
 void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
 
-void __fastcall FUN_00750F40(Coord const * coord, int mask);
+void __fastcall Sound_Stop_At(Coord const * coord, int mask);
 void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
 void __fastcall Lock_Scenario_Input(void);
@@ -1179,7 +1179,7 @@ bool TActionClass::TAction_STOP_SOUND_AT(HouseClass * , ObjectClass * , TriggerC
 	if (object != NULL) {
 		object->Set_Ambient_Sound(-1);
 	} else {
-		FUN_00750F40(&coord, 1);
+		Sound_Stop_At(&coord, 1);
 	}
 	return(true);
 }

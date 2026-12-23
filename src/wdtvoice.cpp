@@ -311,12 +311,12 @@ void Voices::Discard(void)
 }
 
 // FUNCTION: GAMEMD 0x00771780
-void FUN_00771780(void)
+void Voices_Noop1(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x00771790
-void FUN_00771790(void)
+void Voices_Noop2(void)
 {
 }
 

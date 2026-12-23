@@ -340,7 +340,7 @@ float ScrollBoost = 2.5f;
 extern int ScenarioInputUnlockFrame;
 extern bool Debug_Trap_Check_Heap;
 void Release_Scenario(void);
-int FUN_00407000(void);
+int AudioDeviceAvailable(void);
 #include "chronoscreen.h"
 void Planning_Free_Nodes(void);
 void Planning_Update(void);
@@ -457,7 +457,7 @@ bool Main_Loop(void)
 		Debug_Trap_Check_Heap = true;
 	}
 
-	if (TacticalActive == true && FUN_00407000()) {
+	if (TacticalActive == true && AudioDeviceAvailable()) {
 		ThemeType theme = Theme.What_Is_Playing();
 		if (Options.InGameMusic) {
 			if (theme == THEME_NONE) {

@@ -46,7 +46,7 @@ extern int Audio_Static_Sound_Count;
 extern int Audio_Static_Sound_Maximum;
 
 float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc);
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 int __fastcall Audio_Priority_From_Name(char const * name, int * priority);
 int __fastcall Audio_Control_Apply_Keyword(int * control, char const * name);
 int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name);
@@ -54,12 +54,12 @@ void Audio_Stop_Events(void);
 void __fastcall Audio_Stop_Events(void);
 
 bool SoundsEnabled = true;
-int DAT_008464B0 = 2;
-float DAT_008464B4 = 80.0f;
-float DAT_008464B8 = 20.0f;
-int DAT_008464BC = 0x20;
-int DAT_008464C0 = 10;
-int DAT_008464C4 = 5;
+int DefaultSoundPriority = 2;
+float DefaultSoundVolume = 80.0f;
+float DefaultSoundMinVolume = 20.0f;
+int DefaultSoundType = 0x20;
+int DefaultSoundRange = 10;
+int DefaultSoundLimit = 5;
 ListHead Audio_Static_Sound_List;
 AudioMemoryPool * Audio_Static_Sound_Pool;
 int Audio_Static_Sound_Count = 0;
@@ -138,7 +138,7 @@ bool VocClass::Read_INI(INIClass & ini)
 		token = strtok(NULL, " \t\n");
 	}
 
-	float volume = ini.Get_Float(Name(), "Volume", DAT_008464B4);
+	float volume = ini.Get_Float(Name(), "Volume", DefaultSoundVolume);
 	volume /= 100.0f;
 	if (volume > 1.0) {
 		volume = 1.0f;
@@ -149,7 +149,7 @@ bool VocClass::Read_INI(INIClass & ini)
 
 	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
-	float minVolume = ini.Get_Float(Name(), "MinVolume", DAT_008464B8);
+	float minVolume = ini.Get_Float(Name(), "MinVolume", DefaultSoundMinVolume);
 	minVolume /= 100.0f;
 	if (minVolume > 1.0) {
 		minVolume = 1.0f;
@@ -159,7 +159,7 @@ bool VocClass::Read_INI(INIClass & ini)
 	Voc->Audio_Event_Type_Set_Min_Volume(minVolume);
 
 	ini.Get_String(Name(), "Priority", "NORMAL", buffer, sizeof(buffer));
-	int priority = DAT_008464B0;
+	int priority = DefaultSoundPriority;
 	Audio_Priority_From_Name(buffer, &priority);
 	Voc->Audio_Event_Type_Set_Priority(priority);
 
@@ -180,7 +180,7 @@ bool VocClass::Read_INI(INIClass & ini)
 
 	ini.Get_String(Name(), "Type", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
-	int type = DAT_008464BC;
+	int type = DefaultSoundType;
 	if (token != NULL) {
 		type = 0x20;
 		while (token != NULL) {
@@ -190,9 +190,9 @@ bool VocClass::Read_INI(INIClass & ini)
 	}
 	Voc->Audio_Event_Type_Set_Type(type);
 
-	Voc->Audio_Event_Type_Set_Limit(ini.Get_Int(Name(), "Limit", DAT_008464C4));
+	Voc->Audio_Event_Type_Set_Limit(ini.Get_Int(Name(), "Limit", DefaultSoundLimit));
 	Voc->Audio_Event_Type_Set_Loop(ini.Get_Int(Name(), "Loop", 0));
-	Voc->Audio_Event_Type_Set_Range(ini.Get_Int(Name(), "Range", DAT_008464C0));
+	Voc->Audio_Event_Type_Set_Range(ini.Get_Int(Name(), "Range", DefaultSoundRange));
 
 	ini.Get_String(Name(), "Delay", "", buffer, sizeof(buffer));
 	token = strtok(buffer, " \t\n");
@@ -375,7 +375,7 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 }
 
 // FUNCTION: GAMEMD 0x00750D40
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller)
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller)
 {
 	AudioEvent * event = NULL;
 	if (controller != NULL) {
@@ -442,7 +442,7 @@ void Sound_Service(void)
 	while (node != NULL) {
 		SoundNode * next = (SoundNode *)ListNextItem(node);
 		if (node->Retired == 0) {
-			FUN_00750D40(node->Position, &node->Controller);
+			Voc_Update_At(node->Position, &node->Controller);
 		}
 		if (node->Controller.GetEvent() == NULL) {
 			VocEvent * type = node->Controller.GetEventType();
@@ -457,7 +457,7 @@ void Sound_Service(void)
 }
 
 // FUNCTION: GAMEMD 0x00750F40
-void __fastcall FUN_00750F40(Coord const * coord, int mask)
+void __fastcall Sound_Stop_At(Coord const * coord, int mask)
 {
 	SoundNode * node = (SoundNode *)ListFirstItem(&Audio_Static_Sound_List);
 	while (node != NULL) {
@@ -532,7 +532,7 @@ void Sound_Resume_All(void)
 }
 
 // FUNCTION: GAMEMD 0x007510D0
-void FUN_007510D0(INIClass & ini)
+void Init_Voc_List(INIClass & ini)
 {
 	char buffer[2048];
 	char name[32];
@@ -543,11 +543,11 @@ void FUN_007510D0(INIClass & ini)
 	Audio_Static_Sound_Maximum = 0;
 
 	if (ini.Is_Present("Defaults")) {
-		DAT_008464B4 = (float)ini.Get_Float("Defaults", "Volume", DAT_008464B4);
-		DAT_008464B8 = (float)ini.Get_Float("Defaults", "MinVolume", DAT_008464B8);
+		DefaultSoundVolume = (float)ini.Get_Float("Defaults", "Volume", DefaultSoundVolume);
+		DefaultSoundMinVolume = (float)ini.Get_Float("Defaults", "MinVolume", DefaultSoundMinVolume);
 
 		ini.Get_String("Defaults", "Priority", "NORMAL", buffer, sizeof(buffer));
-		Audio_Priority_From_Name(buffer, &DAT_008464B0);
+		Audio_Priority_From_Name(buffer, &DefaultSoundPriority);
 
 		ini.Get_String("Defaults", "Control", "", buffer, sizeof(buffer));
 		char * token = strtok(buffer, " \t\n");
@@ -562,15 +562,15 @@ void FUN_007510D0(INIClass & ini)
 		ini.Get_String("Defaults", "Type", "", buffer, sizeof(buffer));
 		token = strtok(buffer, " \t\n");
 		if (token != NULL) {
-			DAT_008464BC = 0x20;
+			DefaultSoundType = 0x20;
 			while (token != NULL) {
-				Audio_Event_Apply_Keyword(&DAT_008464BC, token);
+				Audio_Event_Apply_Keyword(&DefaultSoundType, token);
 				token = strtok(NULL, " \t\n");
 			}
 		}
 
-		DAT_008464C4 = ini.Get_Int("Defaults", "Limit", DAT_008464C4);
-		DAT_008464C0 = ini.Get_Int("Defaults", "Range", DAT_008464C0);
+		DefaultSoundLimit = ini.Get_Int("Defaults", "Limit", DefaultSoundLimit);
+		DefaultSoundRange = ini.Get_Int("Defaults", "Range", DefaultSoundRange);
 	}
 
 	if (ini.Is_Present("SoundList")) {
@@ -648,7 +648,7 @@ char const * __fastcall Voc_Name(int index)
 }
 
 // FUNCTION: GAMEMD 0x007515C0
-int __fastcall FUN_007515C0(VocClass * entry)
+int __fastcall Voc_Index_Of(VocClass * entry)
 {
 	for (int i = 0; i < VocArray.Count(); i++) {
 		if (VocArray[i] == entry) {
@@ -659,7 +659,7 @@ int __fastcall FUN_007515C0(VocClass * entry)
 }
 
 // FUNCTION: GAMEMD 0x007515F0
-bool __fastcall FUN_007515F0(VocClass * entry)
+bool __fastcall Voc_Has_Event(VocClass * entry)
 {
 	return entry->Voc != NULL;
 }

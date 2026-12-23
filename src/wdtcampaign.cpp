@@ -63,7 +63,7 @@ int WDT_Get_Campaign_ID(Wstring const & section)
 }
 
 // FUNCTION: GAMEMD 0x00764B30
-rc_ptr<Campaign> __fastcall FUN_00764B30(Wstring const & name, rc_ptr<CampaignProperties> const & props)
+rc_ptr<Campaign> __fastcall WDT_New_Campaign(Wstring const & name, rc_ptr<CampaignProperties> const & props)
 {
 	if (props.Get() == NULL) {
 		return rc_ptr<Campaign>();
@@ -74,7 +74,7 @@ rc_ptr<Campaign> __fastcall FUN_00764B30(Wstring const & name, rc_ptr<CampaignPr
 // FUNCTION: GAMEMD 0x00764B90
 // WorldDominationTour::Campaign::Campaign
 Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &properties)
-	: Properties(properties), CycleHistory(FUN_00767B00(properties->State)),
+	: Properties(properties), CycleHistory(WDT_New_History(properties->State)),
 	  Conflicts(4), PlayerFaction(0), Name(name)
 {
 	memset(PreviousTicks, 0, sizeof(PreviousTicks));
@@ -87,7 +87,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 				rc_ptr<WDTTerritory> territory = index < (unsigned)territories.Count()
 					? territories[index] : rc_ptr<WDTTerritory>();
 				if (territory.Get() != 0) {
-					rc_ptr<Conflict> conflict = FUN_00765F60(territory);
+					rc_ptr<Conflict> conflict = WDT_New_Conflict(territory);
 					Conflicts.Add(conflict);
 				}
 			}

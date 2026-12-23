@@ -242,6 +242,6 @@ struct CDDriveTable {
 
 // SYNTHETIC: GAMEMD 0x00479700 SYMBOL
 // _$E12
-CDDriveTable DAT_0089E3A8;
+CDDriveTable CDControl;
 
 bool CD::_OverrideSwap;

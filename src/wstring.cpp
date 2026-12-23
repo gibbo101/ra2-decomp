@@ -1319,7 +1319,7 @@ int WideWstring::toInt(void) const
 }
 
 // FUNCTION: GAMEMD 0x007B7D90
-unsigned char __fastcall FUN_007B7D90(WideWstring * text)
+unsigned char __fastcall Wide_Is_Narrow(WideWstring * text)
 {
 	if (text->str) {
 		int len = wcslen(text->str);
@@ -1376,13 +1376,13 @@ Wstring __fastcall Wstring_Narrow(WideWstring const & string)
 }
 
 // FUNCTION: GAMEMD 0x007B8090
-WideWstring __fastcall FUN_007B8090(wchar_t const * prefix, WideWstring const & text)
+WideWstring __fastcall Wide_Prepend(wchar_t const * prefix, WideWstring const & text)
 {
 	return(WideWstring(prefix) + text);
 }
 
 // FUNCTION: GAMEMD 0x007B8170
-WideWstring __fastcall FUN_007B8170(WideWstring const & a, WideWstring const & b)
+WideWstring __fastcall Wide_Concat(WideWstring const & a, WideWstring const & b)
 {
 	WideWstring tmp = a;
 	tmp.cat(b);

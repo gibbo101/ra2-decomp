@@ -2460,7 +2460,7 @@ VisualType FootClass::Visual_Character(bool raw, HouseClass const * house) const
 	return(visual);
 }
 
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 // FUNCTION: GAMEMD 0x004DA530
 void FootClass::AI(void)
 {
@@ -2592,7 +2592,7 @@ walked:
 			WasCrashingAlready = IsCrashing;
 		}
 
-		FUN_00750D40(PositionCoord, &MoveSoundAudioController);
+		Voc_Update_At(PositionCoord, &MoveSoundAudioController);
 
 		if ((Frame & 63) == 63 && NavCom == NULL && !IsOnBridge && Get_Cell_Ptr()->Ramp == 0 && Is_On_Elevation() && Get_Height_AGL() == 0) {
 			Scatter(Coord(0, 0, 0), true);

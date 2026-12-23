@@ -49,13 +49,13 @@ DDPIXELFORMAT DSurface::PixelFormat;
 bool DSurface::AllowStretchBlits = false;
 
 LPDIRECTDRAWCLIPPER DSurface::Clipper = NULL;
-LPDIRECT3D2 DAT_008A0DF4 = NULL;
-LPDIRECT3DDEVICE2 DAT_008A0DF8 = NULL;
-LPDIRECT3DVIEWPORT2 DAT_008A0DFC = NULL;
-LPDIRECTDRAW2 DAT_008A0E00 = NULL;
-Texture3D * DAT_008A0E04 = NULL;
-Texture3D * DAT_008A0E08 = NULL;
-Texture3D * DAT_008A0E0C = NULL;
+LPDIRECT3D2 Direct3D2Object = NULL;
+LPDIRECT3DDEVICE2 Direct3DDevice = NULL;
+LPDIRECT3DVIEWPORT2 Direct3DViewport = NULL;
+LPDIRECTDRAW2 DirectDraw2Object = NULL;
+Texture3D * RadialTexture = NULL;
+Texture3D * Direct3DZBuffer = NULL;
+Texture3D * OverrideTexture = NULL;
 Texture3DCache * TextureCache = NULL;
 
 bool DirectDrawWrap::DoSmth = false;
@@ -2934,13 +2934,13 @@ bool DSurface::Draw_Masked_Line(Point2D const & startpoint, Point2D const & endp
 }
 
 // FUNCTION: GAMEMD 0x004C1440
-int FUN_004C1440(void)
+int Check_DirectDraw_Caps(void)
 {
 	DDCAPS caps;
 	memset(&caps, 0, sizeof(caps));
 	caps.dwSize = sizeof(caps);
 
-	HRESULT result = DAT_008A0E00->GetCaps(&caps, NULL);
+	HRESULT result = DirectDraw2Object->GetCaps(&caps, NULL);
 	if (result != DD_OK) return(result);
 
 	if (!(caps.dwCaps & DDCAPS_3D)) return(-1);
@@ -2962,14 +2962,14 @@ static inline void Clear_Desc(DeviceDesc * desc)
 }
 
 // FUNCTION: GAMEMD 0x004C14D0
-int FUN_004C14D0(void)
+int Check_Direct3D_Caps(void)
 {
 	DeviceDesc hardware;
 	DeviceDesc software;
 	Clear_Desc(&hardware);
 	Clear_Desc(&software);
 
-	HRESULT result = DAT_008A0DF8->GetCaps(&hardware, &software);
+	HRESULT result = Direct3DDevice->GetCaps(&hardware, &software);
 	if (result != D3D_OK) return(result);
 
 	if ((hardware.dwFlags & 0x1C3) != 0x1C3) return(-1);
@@ -2987,13 +2987,13 @@ int FUN_004C14D0(void)
 }
 
 // FUNCTION: GAMEMD 0x004C1600
-int FUN_004C1600(void)
+int Get_Direct3D_Interfaces(void)
 {
-	HRESULT result = DirectDrawObject->QueryInterface(IID_IDirectDraw2, (void **)&DAT_008A0E00);
+	HRESULT result = DirectDrawObject->QueryInterface(IID_IDirectDraw2, (void **)&DirectDraw2Object);
 	if (result == DD_OK) {
-		result = DAT_008A0E00->QueryInterface(IID_IDirect3D2, (void **)&DAT_008A0DF4);
+		result = DirectDraw2Object->QueryInterface(IID_IDirect3D2, (void **)&Direct3D2Object);
 		if (result == DD_OK) {
-			if (FUN_004C1440() != 0) return(-1);
+			if (Check_DirectDraw_Caps() != 0) return(-1);
 			result = 0;
 		}
 	}
@@ -3005,7 +3005,7 @@ struct SurfaceDesc : DDSURFACEDESC {
 };
 
 // FUNCTION: GAMEMD 0x004C16A0
-int FUN_004C16A0(void)
+int Init_Direct3D(void)
 {
 	LPDIRECTDRAWSURFACE surface = CompositeSurface->Get_DD_Surface();
 	HRESULT result;
@@ -3018,15 +3018,15 @@ int FUN_004C16A0(void)
 	int y;
 	int value;
 
-	result = DAT_008A0DF4->CreateDevice(IID_IDirect3DHALDevice, surface, &DAT_008A0DF8);
+	result = Direct3D2Object->CreateDevice(IID_IDirect3DHALDevice, surface, &Direct3DDevice);
 	if (result != D3D_OK) goto done;
 
-	if (FUN_004C14D0() != 0) return(-1);
+	if (Check_Direct3D_Caps() != 0) return(-1);
 
-	result = DAT_008A0DF4->CreateViewport(&DAT_008A0DFC, NULL);
+	result = Direct3D2Object->CreateViewport(&Direct3DViewport, NULL);
 	if (result != D3D_OK) goto done;
 
-	result = DAT_008A0DF8->AddViewport(DAT_008A0DFC);
+	result = Direct3DDevice->AddViewport(Direct3DViewport);
 	if (result != D3D_OK) goto done;
 
 	{
@@ -3042,14 +3042,14 @@ int FUN_004C16A0(void)
 		viewport.dvClipHeight = (float)desc.dwHeight;
 		viewport.dvMaxZ = 1.0f;
 	}
-	result = DAT_008A0DFC->SetViewport2(&viewport);
+	result = Direct3DViewport->SetViewport2(&viewport);
 	if (result != D3D_OK) goto done;
 
-	result = DAT_008A0DF8->SetCurrentViewport(DAT_008A0DFC);
+	result = Direct3DDevice->SetCurrentViewport(Direct3DViewport);
 	if (result != D3D_OK) goto done;
 
-	DAT_008A0E04 = new Texture3D(256, 256, 0);
-	if (DAT_008A0E04 != NULL) {
+	RadialTexture = new Texture3D(256, 256, 0);
+	if (RadialTexture != NULL) {
 		pixels = (unsigned short *)malloc(0x20000);
 		if (pixels != NULL) {
 			out = pixels;
@@ -3067,15 +3067,15 @@ int FUN_004C16A0(void)
 				}
 			}
 
-			if (DAT_008A0E04->FUN_004A33A0(pixels) != 0) return(3);
+			if (RadialTexture->Update_Surface(pixels) != 0) return(3);
 
 			SurfaceDesc desc;
 			result = surface->GetSurfaceDesc(&desc);
 			if (result == DD_OK) {
-				DAT_008A0E08 = new Texture3D(desc.dwWidth, desc.dwHeight, 1);
+				Direct3DZBuffer = new Texture3D(desc.dwWidth, desc.dwHeight, 1);
 				TextureCache = new Texture3DCache;
 
-				if (DAT_008A0E08 == NULL || TextureCache == NULL) return(-1);
+				if (Direct3DZBuffer == NULL || TextureCache == NULL) return(-1);
 				return(0);
 			}
 			goto done;
@@ -3088,47 +3088,47 @@ done:
 }
 
 // FUNCTION: GAMEMD 0x004C19B0
-void FUN_004C19B0(void)
+void Release_Direct3D(void)
 {
 	Texture3DCache * cache = TextureCache;
 	if (cache != NULL) {
-		cache->FUN_004A3640();
+		cache->Clear_Triangles();
 		operator delete(cache);
 		TextureCache = NULL;
 	}
-	Texture3D * texture = DAT_008A0E0C;
+	Texture3D * texture = OverrideTexture;
 	if (texture != NULL) {
-		texture->FUN_004A3370();
+		texture->Release_Surfaces();
 		operator delete(texture);
-		DAT_008A0E0C = NULL;
+		OverrideTexture = NULL;
 	}
-	texture = DAT_008A0E08;
+	texture = Direct3DZBuffer;
 	if (texture != NULL) {
-		texture->FUN_004A3370();
+		texture->Release_Surfaces();
 		operator delete(texture);
-		DAT_008A0E08 = NULL;
+		Direct3DZBuffer = NULL;
 	}
-	texture = DAT_008A0E04;
+	texture = RadialTexture;
 	if (texture != NULL) {
-		texture->FUN_004A3370();
+		texture->Release_Surfaces();
 		operator delete(texture);
-		DAT_008A0E04 = NULL;
+		RadialTexture = NULL;
 	}
-	if (DAT_008A0DFC != NULL) {
-		DAT_008A0DFC->Release();
-		DAT_008A0DFC = NULL;
+	if (Direct3DViewport != NULL) {
+		Direct3DViewport->Release();
+		Direct3DViewport = NULL;
 	}
-	if (DAT_008A0DF8 != NULL) {
-		DAT_008A0DF8->Release();
-		DAT_008A0DF8 = NULL;
+	if (Direct3DDevice != NULL) {
+		Direct3DDevice->Release();
+		Direct3DDevice = NULL;
 	}
-	if (DAT_008A0DF4 != NULL) {
-		DAT_008A0DF4->Release();
-		DAT_008A0DF4 = NULL;
+	if (Direct3D2Object != NULL) {
+		Direct3D2Object->Release();
+		Direct3D2Object = NULL;
 	}
-	if (DAT_008A0E00 != NULL) {
-		DAT_008A0E00->Release();
-		DAT_008A0E00 = NULL;
+	if (DirectDraw2Object != NULL) {
+		DirectDraw2Object->Release();
+		DirectDraw2Object = NULL;
 	}
 }
 

@@ -34,8 +34,8 @@ typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
 using namespace WorldDominationTour;
 
-bool DAT_008487BC = true;
-bool DAT_008487BD = true;
+bool FrameAdvanceDraws = true;
+bool FrameRedrawDraws = true;
 void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool flag);
 
 class MSFrameAnim : public MSAnim
@@ -92,7 +92,7 @@ MSFrameAnim::~MSFrameAnim(void)
 // FUNCTION: GAMEMD 0x00767ED0
 bool MSFrameAnim::Advance(Surface * surface, Rect & rect)
 {
-	if (DAT_008487BC) {
+	if (FrameAdvanceDraws) {
 		Draw_Interface_Frame(surface, &rect, 1);
 	}
 	return false;
@@ -101,7 +101,7 @@ bool MSFrameAnim::Advance(Surface * surface, Rect & rect)
 // FUNCTION: GAMEMD 0x00767EF0
 void MSFrameAnim::Redraw(Surface * surface, Rect const * rect)
 {
-	if (DAT_008487BD) {
+	if (FrameRedrawDraws) {
 		int w = surface->Get_Width();
 		int h = surface->Get_Height();
 		if (rect) {
@@ -121,8 +121,8 @@ Rect MSFrameAnim::Get_Rect(void) const
 }
 
 // FUNCTION: GAMEMD 0x00767FB0
-// ?FUN_00767FB0@WorldDominationTour@@YI?AV?$rc_ptr@VMap@WorldDominationTour@@@@HHH@Z
-rc_ptr<Map> __fastcall WorldDominationTour::FUN_00767FB0(int map_id, int vq_anim, int faction)
+// ?WDT_New_Map@WorldDominationTour@@YI?AV?$rc_ptr@VMap@WorldDominationTour@@@@HHH@Z
+rc_ptr<Map> __fastcall WorldDominationTour::WDT_New_Map(int map_id, int vq_anim, int faction)
 {
 	return rc_ptr<Map>(new Map(map_id, vq_anim, faction));
 }
@@ -282,16 +282,16 @@ void Map::Load(INIClass const & ini, Selection * selection, bool value)
 
 	for (int id = 0; id < MAX_WDT_TERRITORIES; id++) {
 		if (ini.Get_String(section, "Territory" + Wstring_FromInt(id, 2), (char const *)NULL, buffer) > 0) {
-			rc_ptr<Territory> territory = FUN_0076F910(id, ini, buffer, Name, key);
+			rc_ptr<Territory> territory = WDT_New_Map_Territory(id, ini, buffer, Name, key);
 			Territories.Add(territory);
 		}
 	}
 
 	for (int owner = 0; owner < Territories.Count(); owner++) {
-		Territories[owner]->FUN_0076FB90(selection, OverlayDrawer, Origin);
+		Territories[owner]->Create_Owner_Anim(selection, OverlayDrawer, Origin);
 	}
 	for (int highlight = 0; highlight < Territories.Count(); highlight++) {
-		Territories[highlight]->FUN_0076FC50(selection, OverlayDrawer, Origin);
+		Territories[highlight]->Create_Highlight_Anim(selection, OverlayDrawer, Origin);
 	}
 }
 
@@ -475,7 +475,7 @@ Wstring operator+(Wstring const & a, Wstring const & b);
 inline void Rewind(RECT_ITER & it, RECT_LIST & list);
 
 // FUNCTION: GAMEMD 0x00769550
-void __fastcall FUN_00769550(Wstring const & map_name, Wstring const & pcx_file_name)
+void __fastcall Write_Map_INI(Wstring const & map_name, Wstring const & pcx_file_name)
 {
 	CDFileClass ifile;
 	ifile.Open("WDTMapMD.ini", 1);

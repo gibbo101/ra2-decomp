@@ -193,7 +193,7 @@ const char * IPXAddressClass::As_String(IPXAddressClass * address)
 }
 
 // FUNCTION: GAMEMD 0x0053F1F0
-void __fastcall FUN_0053F1F0(int value)
+void __fastcall Set_Address_Protocol(int value)
 {
 	IPXProtocol = value;
 }

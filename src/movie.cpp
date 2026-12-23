@@ -120,7 +120,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 		Movie_Audio_Suspend();
 		Audio_Pause_Channels();
 		AudioSetPrimaryFormat(0xAC44, 0x10, 2);
-		bink.FUN_00432C70();
+		bink.Play();
 		AudioSetDeviceFormat();
 		Audio_Resume_Channels();
 		Movie_Audio_Resume();

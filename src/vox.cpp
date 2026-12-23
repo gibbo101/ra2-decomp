@@ -56,7 +56,7 @@
 // _$E50
 DynamicVectorClass<VoxClass *> VoxArray;
 
-extern int FUN_00407000(void);
+extern int AudioDeviceAvailable(void);
 extern AudioDevice * AudioGetDevice(void);
 extern unsigned __int64 __fastcall AudioGetTime(void);
 
@@ -297,7 +297,7 @@ void VoxClass::Play(char const * name, int a, int b)
 // FUNCTION: GAMEMD 0x00752760
 void Speak_AI(void)
 {
-	if (Debug_Quiet || !FUN_00407000() || !EVAStream || AudioStreamerIsPlaying(EVAStream)) {
+	if (Debug_Quiet || !AudioDeviceAvailable() || !EVAStream || AudioStreamerIsPlaying(EVAStream)) {
 		return;
 	}
 	if (AudioGetTime() <= SpeechInterval + AudioStreamerEndTimeStamp(EVAStream) || SpeechSuspendDepth) {
@@ -410,14 +410,14 @@ void VoxClass::SilenceIndex(int index)
 
 AudioStreamer * TauntAudioStream = NULL;
 int TauntHoldCount;
-int DAT_00846614 = 255;
+int SpeechVolume = 255;
 
 // FUNCTION: GAMEMD 0x00752AB0
 void __fastcall Set_Speech_Volume(int volume)
 {
-	DAT_00846614 = volume;
+	SpeechVolume = volume;
 	if (volume >= 255) {
-		DAT_00846614 = 255;
+		SpeechVolume = 255;
 	}
 }
 
@@ -495,7 +495,7 @@ int __fastcall Play_Taunt(char taunt)
 }
 
 // FUNCTION: GAMEMD 0x00752CA0
-void FUN_00752CA0(void)
+void Aux_Stream_Stop(void)
 {
 	if (TauntAudioStream) {
 		AudioStreamerStop(TauntAudioStream);
@@ -576,7 +576,7 @@ static int FindVoxChecked(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00753000
-void __fastcall FUN_00753000(INIClass & ini)
+void __fastcall Init_Vox_List(INIClass & ini)
 {
 	char const * const SECTION = "DialogList";
 
@@ -631,7 +631,7 @@ bool __fastcall Is_Speech_Finished(int index)
 }
 
 // FUNCTION: GAMEMD 0x007532D0
-VoxClass * FUN_007532D0(char const * name)
+VoxClass * VoxClass_From_Name(char const * name)
 {
 	if (name == NULL) return(NULL);
 
@@ -656,7 +656,7 @@ char const * Vox_Name(VoxType vox)
 }
 
 // FUNCTION: GAMEMD 0x00753350
-int __fastcall FUN_00753350(VoxClass * vox)
+int __fastcall Vox_Index_Of(VoxClass * vox)
 {
 	return VoxArray.ID(vox);
 }

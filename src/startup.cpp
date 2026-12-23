@@ -176,7 +176,7 @@
 // SYNTHETIC: GAMEMD 0x006BB2A0 SYMBOL
 // _$E322
 namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
-void FUN_004C19B0(void);
+void Release_Direct3D(void);
 extern int ReadyToQuit;
 
 DynamicVectorClass<DWORD> RegisteredClasses;
@@ -303,7 +303,7 @@ void DirectDrawWrap::DisposeOfStuff(void)
 	static bool surfaces_reset = false;
 
 	if (DirectDrawWrap::DoSmth) {
-		FUN_004C19B0();
+		Release_Direct3D();
 	}
 
 	if (!surfaces_reset) {
@@ -609,8 +609,8 @@ void __cdecl Start_Mouse_Thread(void);
 void __fastcall Mono_Window_Init(HINSTANCE, HWND, bool);
 void Planning_Reset(void);
 void FUN_0052CB80(void);
-int FUN_004C1600(void);
-int FUN_004C16A0(void);
+int Get_Direct3D_Interfaces(void);
+int Init_Direct3D(void);
 
 // FUNCTION: GAMEMD 0x006BB9A0
 int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int command_show)
@@ -875,8 +875,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		Planning_Reset();
 		FUN_0052CB80();
 		if (DirectDrawWrap::DoSmth) {
-			if ((result = FUN_004C1600()) != DD_OK) {
-				FUN_004C19B0();
+			if ((result = Get_Direct3D_Interfaces()) != DD_OK) {
+				Release_Direct3D();
 				DirectDrawWrap::DoSmth = false;
 				Game::bDirect3DIsUseable = false;
 			}
@@ -887,8 +887,8 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			Rect(0, 0, VisibleRect.Width - SidebarWidth, VisibleRect.Height),
 			Rect(0, 0, VisibleRect.Width - SidebarWidth, VisibleRect.Height),
 			Rect(0, 0, SidebarWidth, VisibleRect.Height), false);
-		if (DirectDrawWrap::DoSmth && (result = FUN_004C16A0()) != DD_OK) {
-			FUN_004C19B0();
+		if (DirectDrawWrap::DoSmth && (result = Init_Direct3D()) != DD_OK) {
+			Release_Direct3D();
 			DirectDrawWrap::DoSmth = false;
 			Game::bDirect3DIsUseable = false;
 		}
@@ -1005,7 +1005,7 @@ void Free_Mouse_Shapes(void);
 void Net2Shutdown_Network(void);
 void Shutdown_Network(void);
 void Audio_File_Shutdown(void);
-void FUN_007B86B0(void);
+void Kill_Mouse_Thread(void);
 
 // FUNCTION: GAMEMD 0x006BE1C0
 void __cdecl Prog_End(void)
@@ -1379,7 +1379,7 @@ void __cdecl Prog_End(void)
 	Audio_Shutdown();
 	StringTable::Unload();
 	CopyProtection::ShutDown();
-	FUN_007B86B0();
+	Kill_Mouse_Thread();
 }
 
 // FUNCTION: GAMEMD 0x006BEC50

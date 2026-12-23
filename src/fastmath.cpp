@@ -103,17 +103,17 @@ double __cdecl fastmath::atan2(double y, double x)
 }
 
 // FUNCTION: GAMEMD 0x004CAEF0
-void FUN_004CAEF0(void)
+void fastmath_blank_1(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x004CAF00
-void FUN_004CAF00(void)
+void fastmath_blank_3(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x004CAF10
-void FUN_004CAF10(void)
+void fastmath_blank_2(void)
 {
 }
 

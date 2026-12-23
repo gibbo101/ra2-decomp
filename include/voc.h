@@ -27,7 +27,7 @@ int Voice_Sound_Effect(VocType voc, float volume=1);
 int Sound_Effect(VocType voc, Coord const & coord);
 VocClass * VocClass_From_Name(char const * name);
 VocClass * __fastcall FUN_00751520(char const * name);
-int __fastcall FUN_007515C0(VocClass * entry);
+int __fastcall Voc_Index_Of(VocClass * entry);
 char const * Voc_Name(int index);
 
 enum ContextType {

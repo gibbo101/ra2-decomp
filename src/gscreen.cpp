@@ -67,9 +67,9 @@ GadgetClass * GScreenClass::Buttons;
 #include "texture3d.h"
 
 namespace Game { extern bool bDirect3DIsUseable; }
-extern LPDIRECT3DDEVICE2 DAT_008A0DF8;
-extern Texture3D * DAT_008A0E08;
-extern Texture3D * DAT_008A0E0C;
+extern LPDIRECT3DDEVICE2 Direct3DDevice;
+extern Texture3D * Direct3DZBuffer;
+extern Texture3D * OverrideTexture;
 extern Texture3DCache * TextureCache;
 extern bool SuppressVisibleSurfaceUpdate;
 
@@ -249,11 +249,11 @@ void GScreenClass::Render(void)
 // FUNCTION: GAMEMD 0x004F45B0
 void GScreenClass::Blit_Display(void)
 {
-	if (Game::bDirect3DIsUseable && DAT_008A0E08 != NULL && DAT_008A0DF8->BeginScene() == 0) {
-		if (DAT_008A0E08->FUN_004A33A0(NULL) == 0) {
-			if (DAT_008A0E0C == NULL || DAT_008A0E0C->FUN_004A33A0(NULL) == 0) {
+	if (Game::bDirect3DIsUseable && Direct3DZBuffer != NULL && Direct3DDevice->BeginScene() == 0) {
+		if (Direct3DZBuffer->Update_Surface(NULL) == 0) {
+			if (OverrideTexture == NULL || OverrideTexture->Update_Surface(NULL) == 0) {
 				if (TextureCache != NULL) {
-					if (DAT_008A0E0C != NULL) {
+					if (OverrideTexture != NULL) {
 						Triangle3D a;
 						Triangle3D b;
 						a.Set_Color(0x80, 0x80, 0x80);
@@ -271,7 +271,7 @@ void GScreenClass::Blit_Display(void)
 				}
 			}
 		}
-		DAT_008A0DF8->EndScene();
+		Direct3DDevice->EndScene();
 	}
 
 	if (!SuppressVisibleSurfaceUpdate) {

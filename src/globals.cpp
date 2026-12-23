@@ -67,7 +67,7 @@ bool Debug_Console = false;
 ParticleSystemClass * GasSystem = NULL;
 int NewINIFormat = 0;
 bool GameInFocus = false;
-bool DAT_00A8ED81 = false;
+bool MainWindowMinimized = false;
 
 int Frame = 0;
 bool SpecialFlag = false;

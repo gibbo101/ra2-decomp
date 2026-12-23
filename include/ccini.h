@@ -231,7 +231,7 @@ inline TypeList<int> CCINIClass::Get_VocType_List(CCINIClass const & ini, const 
 		while (token != NULL && *token != '\0') {
 			VocClass * voc = VocClass_From_Name(token);
 			if (voc != NULL) {
-				list.Add(FUN_007515C0(voc));
+				list.Add(Voc_Index_Of(voc));
 			}
 			token = strtok(NULL, ",");
 		}

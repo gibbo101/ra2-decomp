@@ -55,7 +55,7 @@
 // _$E38
 // SYNTHETIC: GAMEMD 0x00438530 SYMBOL
 // _$E41
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 
 extern "C" const CLSID CLSID_BombClass;
 
@@ -237,7 +237,7 @@ void BombListClass::Update(void)
 				bomb->ShouldPlayTickingSound = true;
 			} else {
 				Coord coord = bomb->Target->Position;
-				FUN_00750D40(coord, &bomb->Audio);
+				Voc_Update_At(coord, &bomb->Audio);
 			}
 		}
 	}

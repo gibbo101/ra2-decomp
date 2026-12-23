@@ -2383,7 +2383,7 @@ bool TechnoClass::Is_Voxel_Loaded(void) const
 	return(true);
 }
 
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 
 // FUNCTION: GAMEMD 0x006F9E50
 void TechnoClass::AI(void)
@@ -2392,7 +2392,7 @@ void TechnoClass::AI(void)
 		IsMouseHovering = false;
 	}
 	if (Techno_Type_Class()->IsGattling) {
-		FUN_00750D40(PositionCoord, &GattlingSoundController);
+		Voc_Update_At(PositionCoord, &GattlingSoundController);
 	}
 	Update_Iron_Tint();
 	Update_Airstrike_Tint();
@@ -2436,7 +2436,7 @@ void TechnoClass::AI(void)
 			TurretRotateSoundController.EndLooping();
 			IsTurretRotateSoundPlaying = true;
 		}
-		FUN_00750D40(PositionCoord, &TurretRotateSoundController);
+		Voc_Update_At(PositionCoord, &TurretRotateSoundController);
 	}
 	if (CurrentRanking != Veterancy.Remaining_Levels()) {
 		if (CurrentRanking != -1) {

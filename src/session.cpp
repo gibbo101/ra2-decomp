@@ -73,7 +73,7 @@ void Stop_Ingame_Movie(void);
 void Audio_Stop_Events(void);
 void Sound_Clear_Static(void);
 void Speech_Reset(void);
-void FUN_00752CA0(void);
+void Aux_Stream_Stop(void);
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
@@ -1877,7 +1877,7 @@ void SessionClass::Pause(void)
 		Audio_Stop_Events();
 		Sound_Clear_Static();
 		Speech_Reset();
-		FUN_00752CA0();
+		Aux_Stream_Stop();
 		AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 		if (ToolTips) {
 			ToolTips->Activate(false);

@@ -49,7 +49,7 @@ ReferenceCounted::~ReferenceCounted(void)
 }
 
 // FUNCTION: GAMEMD 0x0065D670
-void ReferenceCounted::FUN_0065D670(void)
+void ReferenceCounted::Release(void)
 {
 	if (--Count == 0) delete this;
 }

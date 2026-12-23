@@ -48,11 +48,11 @@ namespace WorldDominationTour
 	};
 };
 
-rc_ptr<WorldDominationTour::History> __fastcall FUN_00767B00(rc_ptr<WDTState> const & state);
-rc_ptr<WorldDominationTour::Conflict> __fastcall FUN_00765F60(rc_ptr<WDTTerritory> const & territory);
-rc_ptr<WorldDominationTour::CampaignProperties> __fastcall FUN_0076BE90(rc_ptr<WDTState> const & state);
-rc_ptr<WorldDominationTour::Campaign> __fastcall FUN_00764B30(Wstring const & name, rc_ptr<WorldDominationTour::CampaignProperties> const & props);
+rc_ptr<WorldDominationTour::History> __fastcall WDT_New_History(rc_ptr<WDTState> const & state);
+rc_ptr<WorldDominationTour::Conflict> __fastcall WDT_New_Conflict(rc_ptr<WDTTerritory> const & territory);
+rc_ptr<WorldDominationTour::CampaignProperties> __fastcall WDT_New_Campaign_Properties(rc_ptr<WDTState> const & state);
+rc_ptr<WorldDominationTour::Campaign> __fastcall WDT_New_Campaign(Wstring const & name, rc_ptr<WorldDominationTour::CampaignProperties> const & props);
 void WDT_Review_Campaign(WorldDominationTour::Campaign * campaign);
 bool WDT_Select_Campaign(WorldDominationTour::Campaign * campaign, bool vq_anim);
 void __fastcall FUN_0076ECD0(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);
-bool __fastcall FUN_0076ED10(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);
+bool __fastcall WDT_Select_Campaign(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);

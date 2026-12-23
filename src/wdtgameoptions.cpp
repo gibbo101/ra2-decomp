@@ -16,7 +16,7 @@
 using namespace WorldDominationTour;
 
 
-WideWstring __fastcall FUN_007B8170(const WideWstring & a, const WideWstring & b);
+WideWstring __fastcall Wide_Concat(const WideWstring & a, const WideWstring & b);
 Wstring __fastcall operator+(Wstring const & a, Wstring const & b);
 // SYNTHETIC: GAMEMD 0x007670F0 SYMBOL
 // _$E2
@@ -68,7 +68,7 @@ WideWstring RangedGameOption::Get_String(const rc_ptr<WDTTerritory> & territory,
 	Wstring key = operator+(StringID, Wstring_FromInt(range));
 	if (prefix.length() != 0) {
 		WideWstring comma(L", ");
-		return(FUN_007B8170(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 22));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 22));
 	}
 	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 25)));
 }
@@ -103,7 +103,7 @@ int RangedGameOption::Get_Display_Priority(const rc_ptr<WDTTerritory> & territor
 }
 
 // FUNCTION: GAMEMD 0x00767460
-rc_ptr<FlagGameOption> __fastcall FUN_00767460(unsigned int bitmask, Wstring off_string, int off_value, Wstring on_string, int on_value)
+rc_ptr<FlagGameOption> __fastcall WDT_New_Flag_Option(unsigned int bitmask, Wstring off_string, int off_value, Wstring on_string, int on_value)
 {
 	return(rc_ptr<FlagGameOption>(new FlagGameOption(bitmask, off_string, off_value, on_string, on_value)));
 }
@@ -128,7 +128,7 @@ WideWstring FlagGameOption::Get_String(const rc_ptr<WDTTerritory> & territory, c
 	}
 	if (prefix.length() > 0) {
 		WideWstring comma(L", ");
-		return(FUN_007B8170(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 78));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 78));
 	}
 	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 81)));
 }
@@ -147,18 +147,18 @@ WideWstring NumberOfPlayersGameOption::Get_String(const rc_ptr<WDTTerritory> & t
 	Wstring key = (territory.Get()->NumPlayers == 4) ? "WDT:FourPlayerOnly" : "WDT:TwoPlayerOnly";
 	if (prefix.length() > 0) {
 		WideWstring comma(L", ");
-		return(FUN_007B8170(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 104));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 104));
 	}
 	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 107)));
 }
 
 // FUNCTION: GAMEMD 0x007676F0
-rc_ptr<MapSizeGameOption> __fastcall FUN_007676F0(unsigned int bitmask)
+rc_ptr<MapSizeGameOption> __fastcall WDT_New_Map_Size_Option(unsigned int bitmask)
 {
 	return(rc_ptr<MapSizeGameOption>(new MapSizeGameOption(bitmask)));
 }
 
-extern char const * const DAT_007F7088[4] = {
+extern char const * const WDTMapSizeNames[4] = {
 	"WDT:SmallMap", "WDT:MediumMap", "WDT:LargeMap", "WDT:VeryLargeMap"
 };
 
@@ -167,11 +167,11 @@ extern char const * const DAT_007F7088[4] = {
 WideWstring MapSizeGameOption::Get_String(const rc_ptr<WDTTerritory> &territory, const WideWstring &prefix)
 {
 	if (prefix.length() > 0) {
-		return FUN_007B8170(prefix, L", ") +
-		       StringTable::LoadString(DAT_007F7088[territory.Get()->Width], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 129);
+		return Wide_Concat(prefix, L", ") +
+		       StringTable::LoadString(WDTMapSizeNames[territory.Get()->Width], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 129);
 	}
 	return WideWstring(
-	    StringTable::LoadString(DAT_007F7088[territory.Get()->Height], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 131));
+	    StringTable::LoadString(WDTMapSizeNames[territory.Get()->Height], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 131));
 }
 
 // TEMPLATE: GAMEMD 0x00767800

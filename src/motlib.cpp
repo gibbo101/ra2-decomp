@@ -72,7 +72,7 @@ extern void __fastcall Remove_Audio_File_Window(HWND);
 extern void __fastcall Add_Audio_File_Window(HWND);
 int MonoBackgroundColor;
 int MonoWindowTextColor;
-extern BOOL CALLBACK FUN_005BC6E0(HWND, UINT, WPARAM, LPARAM);
+extern BOOL CALLBACK Debug_Window_Proc(HWND, UINT, WPARAM, LPARAM);
 
 // SYNTHETIC: GAMEMD 0x005BC140 SYMBOL
 // _$E38
@@ -164,13 +164,13 @@ int Debug_Window_Is_Shown(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC440
-DebugPage * FUN_005BC440(void)
+DebugPage * Debug_Window_Current_Page(void)
 {
 	return CurrentMonoPage;
 }
 
 // FUNCTION: GAMEMD 0x005BC450
-DebugPage * __fastcall FUN_005BC450(int index)
+DebugPage * __fastcall Debug_Window_Get_Page(int index)
 {
 	return MonoPages[index];
 }
@@ -195,7 +195,7 @@ void Debug_Window_Reset_Pages(void)
 // FUNCTION: GAMEMD 0x005BC530
 void Mono_Window_Create(void)
 {
-	MonoWindow = CreateDialogParamA(MonoInstance, MAKEINTRESOURCE(248), MonoParent, (DLGPROC)FUN_005BC6E0, 0);
+	MonoWindow = CreateDialogParamA(MonoInstance, MAKEINTRESOURCE(248), MonoParent, (DLGPROC)Debug_Window_Proc, 0);
 	Add_Audio_File_Window(MonoWindow);
 	HDC dc = GetDC(MonoWindow);
 
@@ -300,13 +300,13 @@ static void Stop_Debug_Stream(void)
 }
 
 // FUNCTION: GAMEMD 0x005BC6E0
-BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
 	if (msg == WM_PAINT) {
 		InvalidateRect(hwnd, NULL, TRUE);
 		PAINTSTRUCT ps;
 		BeginPaint(hwnd, &ps);
-		DebugPage * page = FUN_005BC440();
+		DebugPage * page = Debug_Window_Current_Page();
 		if (page != NULL) {
 			page->Show();
 		}
@@ -394,7 +394,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 			return FALSE;
 		case ',':
 		case '<': {
-			int next = FUN_005BC440()->Get_Index() + 1;
+			int next = Debug_Window_Current_Page()->Get_Index() + 1;
 			if (next == 8) {
 				next = 0;
 			}
@@ -405,7 +405,7 @@ BOOL CALLBACK FUN_005BC6E0(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		}
 		case '.':
 		case '>': {
-			int prev = FUN_005BC440()->Get_Index() - 1;
+			int prev = Debug_Window_Current_Page()->Get_Index() - 1;
 			if (prev < 0) {
 				prev = 7;
 			}
@@ -616,7 +616,7 @@ void DebugPage::Print_Raw(char const * text)
 }
 
 // FUNCTION: GAMEMD 0x005BD1F0
-void __cdecl FUN_005BD1F0(DebugPage * page, char const * format, ...)
+void __cdecl Debug_Page_Printf(DebugPage * page, char const * format, ...)
 {
 	char buffer[256];
 	if (MonoWindowVisible) {

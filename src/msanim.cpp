@@ -466,7 +466,7 @@ Rect MSBinkAnim::Get_Rect(void) const
 // FUNCTION: GAMEMD 0x005CC880
 bool MSBinkAnim::Has_Finished(void) const
 {
-	return(Movie == NULL || Movie->FUN_00432C50());
+	return(Movie == NULL || Movie->Is_Finished());
 }
 
 // FUNCTION: GAMEMD 0x005CC8A0
@@ -479,7 +479,7 @@ bool MSBinkAnim::Advance(Surface * surface, Rect & rect)
 		return(true);
 	}
 
-	if (!Movie->FUN_00432C50() && Movie->Render_Frame()) {
+	if (!Movie->Is_Finished() && Movie->Render_Frame()) {
 		Redraw(surface, NULL);
 		rect = Area;
 		int my_id = Anims->ID(this);
@@ -490,7 +490,7 @@ bool MSBinkAnim::Advance(Surface * surface, Rect & rect)
 		}
 	}
 
-	return(Movie->FUN_00432C50() && !Persistent);
+	return(Movie->Is_Finished() && !Persistent);
 }
 
 // FUNCTION: GAMEMD 0x005CC970

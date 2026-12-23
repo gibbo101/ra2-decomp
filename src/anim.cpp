@@ -85,7 +85,7 @@ namespace Game { extern bool bDirect3DIsUseable; }
 void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* callback)(void));
 
 class AudioEvent;
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cell);
 #include "side.h"
 
@@ -660,7 +660,7 @@ BounceResultType AnimClass::Bounce_AI(void)
 void AnimClass::AI(void)
 {
 	if (!IsInert && Type->Report != -1) {
-		FUN_00750D40(Center_Coord(), &StartSoundAudioController);
+		Voc_Update_At(Center_Coord(), &StartSoundAudioController);
 	}
 
 	if (Type->IsFlamingGuy) {

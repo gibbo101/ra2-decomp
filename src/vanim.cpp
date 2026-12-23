@@ -264,13 +264,13 @@ void VoxelAnimClass::Init_Clear(void)
 	}
 }
 
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 
 // FUNCTION: GAMEMD 0x00749F30
 void VoxelAnimClass::AI(void)
 {
 	if (Class->StartSound != -1) {
-		FUN_00750D40(Center_Coord(), &Audio3);
+		Voc_Update_At(Center_Coord(), &Audio3);
 	}
 	if (IsToDie) {
 		Delete_Me();

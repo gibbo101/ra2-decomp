@@ -88,7 +88,7 @@ Selection::Selection(rc_ptr<Campaign> const & campaign, int theater) :
 	LastPoint(-1, -1),
 	StartTick(campaign->Properties->Get_Current_Tick()),
 	LastHoverZone(-1),
-	WorldMap(FUN_00767FB0(campaign->Properties->Get_Map_ID(), theater, campaign->Get_Faction())),
+	WorldMap(WDT_New_Map(campaign->Properties->Get_Map_ID(), theater, campaign->Get_Faction())),
 	HoveredTerritoryID(-1),
 	MousedTerritory(),
 	TargetDrawer(NULL),
@@ -98,7 +98,7 @@ Selection::Selection(rc_ptr<Campaign> const & campaign, int theater) :
 	TextAnim(NULL),
 	TooltipAnim(NULL),
 	Font(new MSFont(false)),
-	CurrentState(FUN_0076F500()),
+	CurrentState(WDT_New_Empty_Map_State()),
 	ThemeName((char const *)NULL)
 {
 	int pixel = DSurface::Build_Hicolor_Pixel(GetRValue(OwnerDraw::PrimaryTextColor), GetGValue(OwnerDraw::PrimaryTextColor), GetBValue(OwnerDraw::PrimaryTextColor));
@@ -305,7 +305,7 @@ void Selection::Handle_Click(Point2D const & point, bool & selected)
 bool Selection::Select_Territory_At(Point2D const & point)
 {
 	Update_Hovered_Territory(point);
-	rc_ptr<Territory> territory = HoveredTerritoryID >= 0 ? WorldMap->FUN_0076F000(HoveredTerritoryID) : rc_ptr<Territory>();
+	rc_ptr<Territory> territory = HoveredTerritoryID >= 0 ? WorldMap->Find_Territory(HoveredTerritoryID) : rc_ptr<Territory>();
 	return(Select_Territory(territory));
 }
 
@@ -316,11 +316,11 @@ void Selection::Update_Hovered_Territory(Point2D const & point)
 	int id = WorldMap->Territory_At(point);
 	if (id != HoveredTerritoryID) {
 		HoveredTerritoryID = id;
-		Select_Territory(WorldMap->FUN_0076F000(id));
+		Select_Territory(WorldMap->Find_Territory(id));
 	}
 }
 
-WideWstring __fastcall FUN_007B8090(wchar_t const * prefix, WideWstring const & text);
+WideWstring __fastcall Wide_Prepend(wchar_t const * prefix, WideWstring const & text);
 
 // FUNCTION: GAMEMD 0x0076D4D0
 // WorldDominationTour::Selection::Do_Target_Anim
@@ -467,7 +467,7 @@ bool Selection::Select_Territory(rc_ptr<Territory> const & territory)
 			}
 		}
 	}
-	WideWstring dest = FUN_007B8090(StringTable::LoadString("WDT:TerritoryPrefix", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x2d7), MousedTerritory->Name)
+	WideWstring dest = Wide_Prepend(StringTable::LoadString("WDT:TerritoryPrefix", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x2d7), MousedTerritory->Name)
 		+ StringTable::LoadString("WDT:TerritorySuffix", NULL, "D:\\ra2mdpost\\WDTSel.cpp", 0x2d7);
 	if (description.length() > 0) {
 		dest += buffer;
@@ -785,7 +785,7 @@ void __fastcall FUN_0076ECD0(rc_ptr<Campaign> * campaign, int theater)
 }
 
 // FUNCTION: GAMEMD 0x0076ED10
-bool __fastcall FUN_0076ED10(rc_ptr<Campaign> * campaign, int theater)
+bool __fastcall WDT_Select_Campaign(rc_ptr<Campaign> * campaign, int theater)
 {
 	if (campaign->Get() == NULL) {
 		return(false);
@@ -860,7 +860,7 @@ void Selection::End(void)
 // ??_GSelection@WorldDominationTour@@UAEPAXI@Z
 
 // TEMPLATE: GAMEMD 0x0076F000
-// ?FUN_0076F000@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
+// ?Find_Territory@Map@WorldDominationTour@@QAE?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@H@Z
 
 // TEMPLATE: GAMEMD 0x0076F020
 // ??C?$rc_ptr@VCampaignProperties@WorldDominationTour@@@@QBEPAVCampaignProperties@WorldDominationTour@@XZ

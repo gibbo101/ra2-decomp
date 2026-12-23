@@ -57,7 +57,7 @@ int MovieInt1 = 0;
 MovieHandle * CurrentMovieHandle;
 namespace Game { bool __fastcall IsMoviePlaying(void); void __fastcall BlitMovie(void); }
 
-extern int FUN_00407000(void);
+extern int AudioDeviceAvailable(void);
 
 // SYNTHETIC: GAMEMD 0x005BF7D0 SYMBOL
 // _$E108
@@ -154,7 +154,7 @@ VQHandle * Movie_Create(char const * name, Surface * surface, Rect rect1, Rect r
 		}
 		int flags = 0;
 
-		if (!FUN_00407000()) {
+		if (!AudioDeviceAvailable()) {
 			Set_Option(OPTION_NO_AUDIO);
 		}
 
@@ -496,14 +496,14 @@ void BinkMovieHandle::Pause(bool pause)
 void BinkMovieHandle::Stop(void)
 {
 	CurrentMovieHandle = this;
-	((BinkHandle *)Player)->FUN_00432C70();
+	((BinkHandle *)Player)->Play();
 	CurrentMovieHandle = NULL;
 }
 
 // FUNCTION: GAMEMD 0x005C0570
 bool BinkMovieHandle::FramesLeft(void)
 {
-	return(((BinkHandle *)Player)->FUN_00432C50());
+	return(((BinkHandle *)Player)->Is_Finished());
 }
 
 // FUNCTION: GAMEMD 0x005C0580
@@ -533,7 +533,7 @@ void BinkMovieHandle::InitSubtitles(void (__fastcall * callback)(void *))
 // FUNCTION: GAMEMD 0x005C05D0
 void BinkMovieHandle::SeekToFrame(int frame)
 {
-	((BinkHandle *)Player)->FUN_00432BD0(frame);
+	((BinkHandle *)Player)->Goto_Frame(frame);
 }
 
 // FUNCTION: GAMEMD 0x005C05E0

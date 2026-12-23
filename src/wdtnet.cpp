@@ -59,7 +59,7 @@
 #define PEEK_AT(data, pos) (*((unsigned char*)(data) + pos))
 
 // FUNCTION: GAMEMD 0x0076AAB0
-rc_ptr<WDTTerritory> FUN_0076AAB0(void)
+rc_ptr<WDTTerritory> WDT_New_Territory(void)
 {
 	return rc_ptr<WDTTerritory>(new WDTTerritory);
 }
@@ -112,7 +112,7 @@ WDTTerritory::~WDTTerritory(void)
 }
 
 // FUNCTION: GAMEMD 0x0076ABA0
-rc_ptr<WDTState> FUN_0076ABA0(void *data)
+rc_ptr<WDTState> WDT_New_State(void *data)
 {
 	return rc_ptr<WDTState>(new WDTState(data));
 }
@@ -339,7 +339,7 @@ bool WDTState::Create_Territories(void *data, int size)
 			return(false);
 		}
 
-		rc_ptr<WDTTerritory> h = FUN_0076AAB0();
+		rc_ptr<WDTTerritory> h = WDT_New_Territory();
 
 		int pos = offset;
 		(*h).Index = NumTerritories;

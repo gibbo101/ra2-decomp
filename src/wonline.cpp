@@ -391,7 +391,7 @@ bool __fastcall Is_User_Message_Shown(User * user)
 	return g_DisplayLatin != 0;
 }
 
-unsigned char __fastcall FUN_007B7D90(WideWstring * text);
+unsigned char __fastcall Wide_Is_Narrow(WideWstring * text);
 
 // FUNCTION: GAMEMD 0x0077D2E0
 bool __fastcall Is_Text_Shown(User * user, WideWstring * text)
@@ -404,7 +404,7 @@ bool __fastcall Is_Text_Shown(User * user, WideWstring * text)
 		return true;
 	if (WS_Find_Dialog(0xC9))
 		return true;
-	if (FUN_007B7D90(text))
+	if (Wide_Is_Narrow(text))
 		return g_DisplayLatin != 0;
 	return g_DisplayAsian != 0;
 }
@@ -1680,7 +1680,7 @@ WideWstring __fastcall Locale_Name(int locale)
 	return name;
 }
 
-WideWstring __fastcall FUN_007B8090(wchar_t const * prefix, WideWstring const & text);
+WideWstring __fastcall Wide_Prepend(wchar_t const * prefix, WideWstring const & text);
 WideWstring __fastcall WideWstring_FromInt(int value);
 
 // FUNCTION: GAMEMD 0x00780A90
@@ -1701,14 +1701,14 @@ WideWstring __fastcall User_Tooltip(User * user)
 		login = (char *)user->squadabbrev;
 	}
 	if (login.length() > 0) {
-		text += FUN_007B8090(L": ", Wstring_To_Wide(login));
+		text += Wide_Prepend(L": ", Wstring_To_Wide(login));
 	}
 	if (g_UserLocales.contains(name)) {
 		if (g_pChat) {
 			int locale = 0;
 			g_UserLocales.getValue(name, locale);
 			if (locale) {
-				text += FUN_007B8090(L" : ", Locale_Name(locale));
+				text += Wide_Prepend(L" : ", Locale_Name(locale));
 			}
 		}
 	}
@@ -3387,7 +3387,7 @@ extern int g_MatchPingsReceived;
 void Send_Pending_Ping_Report(void);
 void Queue_Pop(void);
 void Queue_Send(void);
-rc_ptr<WDTState> __fastcall FUN_0076ABA0(void * data);
+rc_ptr<WDTState> __fastcall WDT_New_State(void * data);
 void __fastcall WDT_Resume_Campaign(rc_ptr<WDTState> const & state);
 void __fastcall WDT_Start_New_Campaign(rc_ptr<WDTState> const & state);
 
@@ -3420,7 +3420,7 @@ public:
 			SetEvent(g_WaitEventHandles[5]);
 			return 0;
 		}
-		rc_ptr<WDTState> state = FUN_0076ABA0(data);
+		rc_ptr<WDTState> state = WDT_New_State(data);
 		if (state.Get() != NULL && state->Has_Owner_History()) {
 			if (state->Is_Previous_Cycle()) {
 				DebugString("OnWDTState: Previous cycle data received\n");

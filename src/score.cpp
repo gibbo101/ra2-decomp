@@ -77,7 +77,7 @@ bool StillUpdating = false;
 // SYNTHETIC: GAMEMD 0x0068CD00 SYMBOL
 // _$E41
 
-int FUN_00407000(void);
+int AudioDeviceAvailable(void);
 
 
 void __cdecl DebugString(char const * format, ...);
@@ -880,7 +880,7 @@ void ScoreClass::Timing(void)
 // FUNCTION: GAMEMD 0x00690530
 void ScoreClass::DoSound(const char * name, int volume)
 {
-	if (name != NULL && FUN_00407000()) {
+	if (name != NULL && AudioDeviceAvailable()) {
 
 		for (int i = 0; i < ScoreSnds.Count(); i++) {
 			SfxEntry * snd = ScoreSnds[i];
@@ -942,7 +942,7 @@ ScoreFontClass::~ScoreFontClass(void)
 // FUNCTION: GAMEMD 0x00690640
 void ScoreFontClass::Load_Sounds(void)
 {
-	if (FUN_00407000()) {
+	if (AudioDeviceAvailable()) {
 		CCFileClass file;
 		text_sounds[0].mSound = (void *)FileSystem::LoadFile("TEXT1.AUD", false);
 		if (text_sounds[0].mSound == NULL) {
@@ -1176,7 +1176,7 @@ SfxEntry::SfxEntry(char const * name, char const *filename) :
 	Sample(NULL),
 	IsAllocated(false)
 {
-	if (FUN_00407000()) {
+	if (AudioDeviceAvailable()) {
 		Name = strdup(name);
 	}
 }

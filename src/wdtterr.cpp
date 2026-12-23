@@ -50,8 +50,8 @@ extern int VideoModeWidth;
 Wstring operator+(Wstring const & a, Wstring const & b);
 
 // TEMPLATE: GAMEMD 0x0076F910
-// ?FUN_0076F910@WorldDominationTour@@YI?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@HABVINIClass@@ABVWstring@@11@Z
-rc_ptr<Territory> __fastcall WorldDominationTour::FUN_0076F910(int id, INIClass const & ini, Wstring const & section, Wstring const & fileprefix, Wstring const & labelprefix)
+// ?WDT_New_Map_Territory@WorldDominationTour@@YI?AV?$rc_ptr@VTerritory@WorldDominationTour@@@@HABVINIClass@@ABVWstring@@11@Z
+rc_ptr<Territory> __fastcall WorldDominationTour::WDT_New_Map_Territory(int id, INIClass const & ini, Wstring const & section, Wstring const & fileprefix, Wstring const & labelprefix)
 {
 	return rc_ptr<Territory>(new Territory(id, ini, section, fileprefix, labelprefix));
 }
@@ -86,8 +86,8 @@ Territory::Territory(int id, INIClass const & ini, Wstring const & section, Wstr
 }
 
 // FUNCTION: GAMEMD 0x0076FB90
-// WorldDominationTour::Territory::FUN_0076FB90
-void Territory::FUN_0076FB90(Selection * engine, ConvertClass * drawer, Point2D const & pos)
+// WorldDominationTour::Territory::Create_Owner_Anim
+void Territory::Create_Owner_Anim(Selection * engine, ConvertClass * drawer, Point2D const & pos)
 {
 	int x = Origin.X + pos.X;
 	int y = Origin.Y + pos.Y;
@@ -100,8 +100,8 @@ void Territory::FUN_0076FB90(Selection * engine, ConvertClass * drawer, Point2D 
 }
 
 // FUNCTION: GAMEMD 0x0076FC50
-// WorldDominationTour::Territory::FUN_0076FC50
-void Territory::FUN_0076FC50(Selection * engine, ConvertClass * drawer, Point2D const & pos)
+// WorldDominationTour::Territory::Create_Highlight_Anim
+void Territory::Create_Highlight_Anim(Selection * engine, ConvertClass * drawer, Point2D const & pos)
 {
 	int x = Origin.X + pos.X;
 	int y = Origin.Y + pos.Y;

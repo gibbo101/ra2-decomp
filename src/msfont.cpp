@@ -30,7 +30,7 @@
 #include "filesystem.h"
 
 void __cdecl DebugString(char const * format, ...);
-int FUN_00407000(void);
+int AudioDeviceAvailable(void);
 
 static int InstanceCount = 0;
 
@@ -138,7 +138,7 @@ bool MSFont::Init(bool use_side_palette)
 		FontHeight = FontFile->Get_Height();
 	}
 
-	FUN_00407000();
+	AudioDeviceAvailable();
 	return(true);
 }
 

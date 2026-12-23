@@ -48,7 +48,7 @@ using namespace WorldDominationTour;
 extern int DAT_00B72A18, DAT_00B72A1C, DAT_00B72A20, DAT_00B72A24;
 
 // FUNCTION: GAMEMD 0x0076BE90
-rc_ptr<WorldDominationTour::CampaignProperties> __fastcall FUN_0076BE90(rc_ptr<WDTState> const & state)
+rc_ptr<WorldDominationTour::CampaignProperties> __fastcall WDT_New_Campaign_Properties(rc_ptr<WDTState> const & state)
 {
 	return rc_ptr<WorldDominationTour::CampaignProperties>(new WorldDominationTour::CampaignProperties(state));
 }

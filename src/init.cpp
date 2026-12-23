@@ -217,13 +217,13 @@ void Init_Random(void);
 #include "voxdrsys.h"
 #include "animtype.h"
 
-DebugPage * __fastcall FUN_005BC450(int page);
+DebugPage * __fastcall Debug_Window_Get_Page(int page);
 void __fastcall Init_Owner_Draw(void);
 void __fastcall Load_All_Art(void);
-int __fastcall FUN_00406B10(int enable);
+int __fastcall Audio_Init(int enable);
 static ShapeSet const * Load_Mouse_Shapes(bool & allocated);
-void __fastcall FUN_007510D0(INIClass & ini);
-void __fastcall FUN_00753000(INIClass & ini);
+void __fastcall Init_Voc_List(INIClass & ini);
+void __fastcall Init_Vox_List(INIClass & ini);
 void __fastcall Speech_Free_All(void);
 void Init_Game_Modes(void);
 namespace Game { extern bool bVideoBackBuffer; }
@@ -322,7 +322,7 @@ int Init_Game(int, char *[])
 		return -1;
 	}
 	Free_Vocs();
-	FUN_007510D0(voc_ini);
+	Init_Voc_List(voc_ini);
 
 	DebugString("Reading EVAMD.INI\n");
 	CCFileClass eva_file("EVAMD.INI");
@@ -336,7 +336,7 @@ int Init_Game(int, char *[])
 		return -1;
 	}
 	Speech_Free_All();
-	FUN_00753000(eva_ini);
+	Init_Vox_List(eva_ini);
 
 	DebugString("Reading THEMEMD.INI\n");
 	CCFileClass theme_file("THEMEMD.INI");
@@ -866,11 +866,11 @@ namespace UI {
 BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 int Main_Menu(unsigned int timeout);
 bool Start_Network_Session(void);
-int __fastcall FUN_0077B2A0(bool returning);
+int __fastcall Wonline_Main(bool returning);
 void Load_Side_Animation_Art(void);
 void Free_Side_Animation_Art(void);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
-void __fastcall FUN_0053F1F0(int value);
+void __fastcall Set_Address_Protocol(int value);
 bool Skirmish_Mode_Dialog(void);
 void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
 void Planning_Reset_State(void);
@@ -1055,13 +1055,13 @@ restart:
 				case 2:
 					selection = 0x10;
 					Session.Type = GAME_INTERNET;
-					FUN_0053F1F0(2);
+					Set_Address_Protocol(2);
 					break;
 
 				case 3:
 					selection = 0x10;
 					Session.Type = GAME_IPX;
-					FUN_0053F1F0(1);
+					Set_Address_Protocol(1);
 					break;
 
 				case 4:
@@ -1246,7 +1246,7 @@ restart:
 							memset(Session.PlayerFirewall, 0, sizeof(Session.PlayerFirewall));
 							Session.unknown_3070 = 0;
 							bool success = Start_Network_Session();
-							int res = FUN_0077B2A0(selection == 0x11);
+							int res = Wonline_Main(selection == 0x11);
 							selection = 0x10;
 							Session.NetOpen = false;
 
@@ -1781,7 +1781,7 @@ extern unsigned char DAT_0089F978;
 extern bool Debug_Quiet;
 void __fastcall Set_Jabber_Option(int value);
 void __fastcall Set_Str_Option(int value);
-void __fastcall FUN_007B2720(int value);
+void __fastcall Set_Packet_Loss_Percent(int value);
 
 // FUNCTION: GAMEMD 0x0052F620
 bool Parse_Command_Line(int argc, char * argv[])
@@ -1874,7 +1874,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 			continue;
 		}
 
-		FUN_007B2720(0);
+		Set_Packet_Loss_Percent(0);
 
 		if (strstr(string, "-MPDEBUG")) {
 			Game::EnableMPSyncDebug = true;
@@ -1882,7 +1882,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 		}
 
 		if (strstr(string, "-DROP=")) {
-			FUN_007B2720((unsigned short)atoi(string + strlen("-DROP=")));
+			Set_Packet_Loss_Percent((unsigned short)atoi(string + strlen("-DROP=")));
 			continue;
 		}
 
@@ -1951,14 +1951,14 @@ bool Parse_Command_Line(int argc, char * argv[])
 void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
 
 extern RandomStraw CryptRandom;
-int __fastcall FUN_0053E720(void);
+int __fastcall Get_Input_Record_Mode(void);
 
 extern int DAT_00A8ED98;
 // FUNCTION: GAMEMD 0x0052FC20
 void Init_Random(void)
 {
 	DebugString("Init random number\n");
-	if (Session.LoadGame || Session.Play || FUN_0053E720()) {
+	if (Session.LoadGame || Session.Play || Get_Input_Record_Mode()) {
 		Scen->RandomNumber = Seed;
 		NonCriticalRandomNumber = Seed;
 		DebugString("Seed is %08x\n", Seed);
@@ -4927,7 +4927,7 @@ ThemeType Fetch_Main_Menu_Theme(void)
 
 extern IDirectDraw * DirectDrawObject;
 extern int PerformanceProfile;
-int FUN_004E6190(void);
+int Get_CPU_Class(void);
 int Get_RDTSC_CPU_Speed(void);
 char const * Get_CPU_Type_Name(void);
 
@@ -4941,7 +4941,7 @@ int Get_Performance_Profile(void)
 		VRAMInfo[0] = 0;
 		BlitInfo[0] = 0;
 
-		int cpu_type = FUN_004E6190();
+		int cpu_type = Get_CPU_Class();
 		int mhz = Get_RDTSC_CPU_Speed();
 		int cpu_rating;
 		int ram_rating;
@@ -5794,7 +5794,7 @@ static bool Bootstrap(void)
 	} while (!GameInFocus);
 
 	SurfacesRestored = false;
-	FUN_005BC450(4)->Reset();
+	Debug_Window_Get_Page(4)->Reset();
 
 	if (!Init_Bootstrap_Mixfiles()) {
 		DebugString("Failed to initialize bootstrap mixfiles!\n");
@@ -5804,7 +5804,7 @@ static bool Bootstrap(void)
 	BitText::Instance = new BitText;
 	Init_Owner_Draw();
 	Load_All_Art();
-	FUN_00406B10(AudioAllowed);
+	Audio_Init(AudioAllowed);
 	Keyboard->Clear();
 
 	memmove(&SchemePalette[0], FileSystem::LoadFile("UNITSNO.PAL", false), sizeof(SchemePalette));

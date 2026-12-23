@@ -325,7 +325,7 @@ void __fastcall Reject_Join(NodeNameType * node)
 }
 
 // FUNCTION: GAMEMD 0x005DB650
-bool __fastcall FUN_005DB650(int count, bool full, bool ai)
+bool __fastcall Net2_Slots_Need_Confirm(int count, bool full, bool ai)
 {
 	HWND dialog = WS_Find_Dialog(0xbc);
 	return(Slots_Need_Confirm(dialog, count, full, ai));
@@ -3158,7 +3158,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 }
 
 // FUNCTION: GAMEMD 0x005E2340
-void FUN_005E2340(void)
+void Net2_Show_Joiner_Status(void)
 {
 	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, 0x59f);
@@ -3169,7 +3169,7 @@ void FUN_005E2340(void)
 }
 
 // FUNCTION: GAMEMD 0x005E23A0
-void FUN_005E23A0(void)
+void Net2_Reset_Ready(void)
 {
 	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, 0x59f);

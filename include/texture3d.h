@@ -7,8 +7,8 @@
 class Texture3D {
 	public:
 		Texture3D(int width, int height, int type);
-		int FUN_004A33A0(unsigned short * pixels);
-		void FUN_004A3370(void);
+		int Update_Surface(unsigned short * pixels);
+		void Release_Surfaces(void);
 
 		int Type;
 		DDSURFACEDESC Desc;
@@ -26,7 +26,7 @@ struct Triangle3D {
 class Texture3DCache {
 	public:
 		Texture3DCache(void);
-		void FUN_004A3640(void);
+		void Clear_Triangles(void);
 		void FUN_004A3650(void);
 		HRESULT Flush(LPDIRECTDRAWSURFACE target);
 		int Add(Triangle3D const & triangle);

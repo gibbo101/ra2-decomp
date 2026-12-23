@@ -545,13 +545,13 @@ bool WinsockInterfaceClass::Get_Host_Name(char *name, int len)
 
 
 // FUNCTION: GAMEMD 0x007B2720
-void __fastcall FUN_007B2720(int value)
+void __fastcall Set_Packet_Loss_Percent(int value)
 {
 	SimulatedPacketLoss = value;
 }
 
 // FUNCTION: GAMEMD 0x007B2730
-int __cdecl FUN_007B2730(void)
+int __cdecl Get_Packet_Loss_Percent(void)
 {
 	return SimulatedPacketLoss;
 }

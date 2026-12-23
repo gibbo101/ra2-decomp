@@ -127,7 +127,7 @@ public:
 	bool WasTethered;
 };
 #include "side.h"
-AudioEvent * __fastcall FUN_00750D40(Coord const & coord, AudioController * controller);
+AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 #include "temporal.h"
 #include "airctype.h"
 
@@ -1501,7 +1501,7 @@ void BuildingClass::AI(void)
 		Update_Power_State();
 		WasOnline = powered;
 	} else if (Class->WorkingSound != -1 || Class->NotWorkingSound != -1) {
-		FUN_00750D40(Get_Coord(), &Audio8);
+		Voc_Update_At(Get_Coord(), &Audio8);
 	}
 
 	bool damaged;
@@ -4268,7 +4268,7 @@ int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 
 		case 1:
 			IsToDisplay = true;
-			FUN_00750D40(PositionCoord, &Audio7);
+			Voc_Update_At(PositionCoord, &Audio7);
 			if (IsReadyToCommence) {
 				Transmit_Message(RADIO_COMPLETE);
 				Transmit_Message(RADIO_OVER_OUT);
@@ -4430,7 +4430,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 		break;
 
 	case DURING:
-		FUN_00750D40(PositionCoord, &Audio7);
+		Voc_Update_At(PositionCoord, &Audio7);
 		if (IsReadyToCommence) {
 			House->IsRecalcNeeded = true;
 			Assign_Target(NULL);
