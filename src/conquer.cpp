@@ -470,7 +470,7 @@ void IPX_Call_Back(void)
 			Ipx.Service();
 			if (Ipx.Global_Num_Send() == 0) {
 				GlobalPacketType packet;
-				memset(&packet, 0, 0x5b);
+				memset(&packet, 0, offsetof(GlobalPacketType, PlayerInfo) + sizeof(packet.PlayerInfo));
 				packet.Command = NET_PORT_PROBE;
 				::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 				Queue_Ipx_Clear();
@@ -480,7 +480,7 @@ void IPX_Call_Back(void)
 					unsigned short port = Session.PlayerPorts[i];
 					if (port) {
 						DebugString("Sending to %s\n", Wide_To_Narrow(Session.Players[i]->Name));
-						Ipx.Send_Global_Message(&packet, 0x5b, 0, &Session.Players[i]->Address, port, 0);
+						Ipx.Send_Global_Message(&packet, offsetof(GlobalPacketType, PlayerInfo) + sizeof(packet.PlayerInfo), 0, &Session.Players[i]->Address, port, 0);
 						Windows_Message_Handler();
 						Ipx.Service();
 
@@ -490,7 +490,7 @@ void IPX_Call_Back(void)
 									DebugString("No PORT_PROBE from %s in the last 40 seconds\n", Wide_To_Narrow(Session.Players[i]->Name));
 									if (Session.Players[i]->Slot.Port != port && Session.Players[i]->Slot.Port >= 0x400) {
 										DebugString("Sending to %s on mangled port from pserver\n", Wide_To_Narrow(Session.Players[i]->Name));
-										Ipx.Send_Global_Message(&packet, 0x5b, 0, &Session.Players[i]->Address, Session.Players[i]->Slot.Port, 0);
+										Ipx.Send_Global_Message(&packet, offsetof(GlobalPacketType, PlayerInfo) + sizeof(packet.PlayerInfo), 0, &Session.Players[i]->Address, Session.Players[i]->Slot.Port, 0);
 									}
 								}
 								break;

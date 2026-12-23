@@ -2239,7 +2239,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		if (Session.Players.Count() == 0) {
 			return true;
 		}
-		if (*(int *)((char *)Session.Players[0] + 0x6b) != -1) {
+		if (Session.Players[0]->Slot.SpectatorFlag != -1) {
 			mypacket.PlayerInfo.Flag = 0;
 		}
 
