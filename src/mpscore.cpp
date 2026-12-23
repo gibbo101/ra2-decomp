@@ -227,7 +227,7 @@ static int MPScoreControls[MAX_MULTI_NAMES][5] = {
 	{ 0x418, 0x420, 0x6b8, 0x6b9, 0x6ba },
 };
 static int MPScoreHeaderIDs[2] = { 0x790, 0x791 };
-static int MPScorePlayerFlagIDs[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
+static int MPScorePlayerBarIDs[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
 
 // FUNCTION: GAMEMD 0x005C9B10
 int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -284,7 +284,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				ColorScheme * scheme = ColorSchemes[SortedScores[i]->Scheme];
 				RGBClass rgb = scheme->HSV;
 				COLORREF color = RGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
-				int flag = MPScorePlayerFlagIDs[i];
+				int flag = MPScorePlayerBarIDs[i];
 				item = GetDlgItem(window, flag);
 				Surface * surface = Get_MP_Score_Bar(i + 2);
 				if (item && surface) {

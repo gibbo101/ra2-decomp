@@ -352,7 +352,7 @@ bool MultiplayerScoreScreenLoaded = false;
 
 PaletteClass * FSScreenPalette = NULL;
 ConvertClass * FSScreenConverter = NULL;
-SHPStruct * FSAnimationShape = NULL;
+SHPStruct * FSAlliedShape = NULL;
 
 PaletteClass * ShellPalette = NULL;
 ConvertClass * ShellConverter = NULL;
@@ -449,14 +449,14 @@ bool CommandBarThumbShapeAllocated = false;
 bool CommandBarTileShapeAllocated = false;
 bool CommandBarRightCapShapeAllocated = false;
 
-PaletteClass * FSAnimationPalette = NULL;
-ConvertClass * FSAnimationConverter = NULL;
-PaletteClass * FSStripPalette = NULL;
-ConvertClass * FSStripConverter = NULL;
+PaletteClass * FSAlliedPalette = NULL;
+ConvertClass * FSAlliedConverter = NULL;
+PaletteClass * FSSovietPalette = NULL;
+ConvertClass * FSSovietConverter = NULL;
 PaletteClass * FSBackdropPalette = NULL;
 ConvertClass * FSBackdropConverter = NULL;
 
-bool FSStripShapeAllocated = false;
+bool FSSovietShapeAllocated = false;
 bool DAT_00B0FCCB = false;
 bool FSBackdropShapeAllocated = false;
 bool CustomizeBattleShapeAllocated = false;
@@ -2413,8 +2413,8 @@ void __fastcall Load_Multiplayer_Score_Screen_Shape(int index)
 	}
 }
 
-bool FSAnimationShapeAllocated;
-SHPStruct * FSStripShape;
+bool FSAlliedShapeAllocated;
+SHPStruct * FSSovietShape;
 SHPStruct * DAT_00B0F9F8;
 SHPStruct * FSBackdropShape;
 
@@ -2480,15 +2480,15 @@ PaletteClass * Get_FS_Screen_Palette(void)
 }
 
 // FUNCTION: GAMEMD 0x0072DAC0
-ConvertClass * Get_FS_Animation_Converter(void)
+ConvertClass * Get_FS_Allied_Converter(void)
 {
-	return FSAnimationConverter;
+	return FSAlliedConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072DAD0
-ConvertClass * Get_FS_Strip_Converter(void)
+ConvertClass * Get_FS_Soviet_Converter(void)
 {
-	return FSStripConverter;
+	return FSSovietConverter;
 }
 
 // FUNCTION: GAMEMD 0x0072DAE0
@@ -2507,13 +2507,13 @@ ConvertClass * Get_FS_Screen_Converter(void)
 void Load_Side_Animation_Shapes(void)
 {
 	if (VideoModeWidth == 0x280) {
-		FSAnimationShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, FSAnimationShapeAllocated);
-		FSStripShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC4, FSStripShapeAllocated);
+		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, FSAlliedShapeAllocated);
+		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC4, FSSovietShapeAllocated);
 		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
 		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD0, FSBackdropShapeAllocated);
 	} else {
-		FSAnimationShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, FSAnimationShapeAllocated);
-		FSStripShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D54, FSStripShapeAllocated);
+		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, FSAlliedShapeAllocated);
+		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D54, FSSovietShapeAllocated);
 		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
 		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D5C, FSBackdropShapeAllocated);
 	}
@@ -2523,28 +2523,28 @@ void Load_Side_Animation_Shapes(void)
 void Load_Side_Animation_Palette(void)
 {
 	Load_Art_Palette(DAT_00844BE0, &FSScreenPalette, &FSScreenConverter);
-	Load_Art_Palette(DAT_00844D50, &FSAnimationPalette, &FSAnimationConverter);
-	Load_Art_Palette(DAT_00844D58, &FSStripPalette, &FSStripConverter);
+	Load_Art_Palette(DAT_00844D50, &FSAlliedPalette, &FSAlliedConverter);
+	Load_Art_Palette(DAT_00844D58, &FSSovietPalette, &FSSovietConverter);
 	Load_Art_Palette(DAT_00844D60, &FSBackdropPalette, &FSBackdropConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072DC20
 void Free_Side_Animation_Shapes(void)
 {
-	if (FSAnimationShapeAllocated) {
-		if (FSAnimationShape) {
-			delete FSAnimationShape;
+	if (FSAlliedShapeAllocated) {
+		if (FSAlliedShape) {
+			delete FSAlliedShape;
 		}
-		FSAnimationShapeAllocated = false;
+		FSAlliedShapeAllocated = false;
 	}
-	FSAnimationShape = NULL;
-	if (FSStripShapeAllocated) {
-		if (FSStripShape) {
-			delete FSStripShape;
+	FSAlliedShape = NULL;
+	if (FSSovietShapeAllocated) {
+		if (FSSovietShape) {
+			delete FSSovietShape;
 		}
-		FSStripShapeAllocated = false;
+		FSSovietShapeAllocated = false;
 	}
-	FSStripShape = NULL;
+	FSSovietShape = NULL;
 	if (DAT_00B0FCCB) {
 		if (DAT_00B0F9F8) {
 			delete DAT_00B0F9F8;
@@ -2564,21 +2564,21 @@ void Free_Side_Animation_Shapes(void)
 // FUNCTION: GAMEMD 0x0072DCF0
 void Free_Side_Animation_Palette(void)
 {
-	if (FSAnimationPalette) {
-		delete FSAnimationPalette;
-		FSAnimationPalette = NULL;
+	if (FSAlliedPalette) {
+		delete FSAlliedPalette;
+		FSAlliedPalette = NULL;
 	}
-	if (FSAnimationConverter) {
-		delete FSAnimationConverter;
-		FSAnimationConverter = NULL;
+	if (FSAlliedConverter) {
+		delete FSAlliedConverter;
+		FSAlliedConverter = NULL;
 	}
-	if (FSStripPalette) {
-		delete FSStripPalette;
-		FSStripPalette = NULL;
+	if (FSSovietPalette) {
+		delete FSSovietPalette;
+		FSSovietPalette = NULL;
 	}
-	if (FSStripConverter) {
-		delete FSStripConverter;
-		FSStripConverter = NULL;
+	if (FSSovietConverter) {
+		delete FSSovietConverter;
+		FSSovietConverter = NULL;
 	}
 	if (FSBackdropPalette) {
 		delete FSBackdropPalette;

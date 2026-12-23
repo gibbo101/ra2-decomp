@@ -30,6 +30,12 @@ it.
   animation's frame counter. That counter is 10, so the game reads past the table
   instead of comparing with the current entry.
 
+- **ScenarioClass::Assign_Secret_Production (0x0068C050).** The game deals secret lab
+  technologies from a list so that no two labs share one, and deletes each pick from it.
+  It then uses the pick's position in that list as the technology instead of the value
+  stored there. Two labs can therefore get the same technology, and each later lab misses
+  one more from the end of the list.
+
 - **Spread_Units_Around_Cell (0x0064CDA0).** When the straight-line cell is blocked,
   the search measures the walk to the fallback cell and is meant to reject it when the
   walk is more than three cells over the distance. The rejection clears a flag that is

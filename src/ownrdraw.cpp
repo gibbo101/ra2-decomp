@@ -1389,8 +1389,8 @@ int Control_Volume(HWND dialog, HWND control)
 
 ConvertClass *Get_Shell_Converter(void);
 ConvertClass *Get_Shell2_Converter(void);
-ConvertClass *Get_FS_Animation_Converter(void);
-ConvertClass *Get_FS_Strip_Converter(void);
+ConvertClass *Get_FS_Allied_Converter(void);
+ConvertClass *Get_FS_Soviet_Converter(void);
 ConvertClass *Get_Side_Score_Screen_Converter(void);
 ConvertClass *Get_Wait_Cylo_Converter(void);
 
@@ -1444,10 +1444,10 @@ ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
 	}
 	if (type == 0x94) {
 		if (id == 0x6ea) {
-			return Get_FS_Animation_Converter();
+			return Get_FS_Allied_Converter();
 		}
 		if (id == 0x6ec) {
-			return Get_FS_Strip_Converter();
+			return Get_FS_Soviet_Converter();
 		}
 	}
 	if (type == 0x103) {
@@ -1468,8 +1468,8 @@ typed:
 	return drawer;
 }
 
-extern SHPStruct *FSAnimationShape;
-extern SHPStruct *FSStripShape;
+extern SHPStruct *FSAlliedShape;
+extern SHPStruct *FSSovietShape;
 extern SHPStruct *SideScoreScreenAnimShape;
 extern SHPStruct *WaitCyloAnimShape;
 
@@ -1531,10 +1531,10 @@ SHPStruct *Control_Animation_Shape(HWND dialog, HWND control, bool &allocated)
 	}
 	if (type == 0x94) {
 		if (id == 0x6ea) {
-			return FSAnimationShape;
+			return FSAlliedShape;
 		}
 		if (id == 0x6ec) {
-			return FSStripShape;
+			return FSSovietShape;
 		}
 	}
 	if (type == 0x103) {

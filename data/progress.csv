@@ -9125,7 +9125,7 @@ address,name,result,size,source,symbol
 0x005C0F30,MultiplayerGameMode::PlayerLimit,MATCH,4,src/mpbattle.cpp,?PlayerLimit@MultiplayerGameMode@@UAEHXZ
 0x005C0F40,MultiplayerGameMode::DeactivateMode,MATCH,1,src/mpbattle.cpp,?DeactivateMode@MultiplayerGameMode@@UAEXXZ
 0x005C0F50,MultiplayerGameMode::OnGameEnd,MATCH,3,src/mpbattle.cpp,?OnGameEnd@MultiplayerGameMode@@UAEX_N@Z
-0x005C0F60,MultiplayerGameMode::SendCampaignEndScore,MATCH,3,src/mpbattle.cpp,?SendCampaignEndScore@MultiplayerGameMode@@UAEXI@Z
+0x005C0F60,MultiplayerGameMode::ShowCampaignEndScore,MATCH,3,src/mpbattle.cpp,?ShowCampaignEndScore@MultiplayerGameMode@@UAEXI@Z
 0x005C0F70,MultiplayerGameMode::ShowCampaignScore,MATCH,3,src/mpbattle.cpp,?ShowCampaignScore@MultiplayerGameMode@@UAE_NXZ
 0x005C0F80,MultiplayerGameMode::SetupRematch,MATCH,1,src/mpbattle.cpp,?SetupRematch@MultiplayerGameMode@@UAEXXZ
 0x005C0F90,MultiplayerGameMode::RestorePlayers,MATCH,1,src/mpbattle.cpp,?RestorePlayers@MultiplayerGameMode@@UAEXXZ
@@ -9194,7 +9194,7 @@ address,name,result,size,source,symbol
 0x005C4110,MPCooperative::OnPlayerJoined,MATCH,426,src/mpcoop.cpp,?OnPlayerJoined@MPCooperative@@UAEXXZ
 0x005C42C0,MPCooperative::PlayerLimit,MATCH,6,src/mpcoop.cpp,?PlayerLimit@MPCooperative@@UAEHXZ
 0x005C42D0,MPCooperative::ShowCampaignScore,MATCH,518,src/mpcoop.cpp,?ShowCampaignScore@MPCooperative@@UAE_NXZ
-0x005C44E0,MPCooperative::SendCampaignEndScore,MATCH,391,src/mpcoop.cpp,?SendCampaignEndScore@MPCooperative@@UAEXI@Z
+0x005C44E0,MPCooperative::ShowCampaignEndScore,MATCH,391,src/mpcoop.cpp,?ShowCampaignEndScore@MPCooperative@@UAEXI@Z
 0x005C4670,MPCooperative::AccomplishmentCode,MATCH,106,src/mpcoop.cpp,?AccomplishmentCode@MPCooperative@@UAEHXZ
 0x005C46E0,MPCooperative::SetupRematch,MATCH,1460,src/mpcoop.cpp,?SetupRematch@MPCooperative@@UAEXXZ
 0x005C4CA0,MPCooperative::RestorePlayers,MATCH,489,src/mpcoop.cpp,?RestorePlayers@MPCooperative@@UAEXXZ
@@ -16228,8 +16228,8 @@ address,name,result,size,source,symbol
 0x0072D9A0,Load_Side_Animation_Art,MATCH,252,src/txtlabel2.cpp,?Load_Side_Animation_Art@@YIXXZ
 0x0072DAA0,Free_Side_Animation_Art,MATCH,10,src/txtlabel2.cpp,?Free_Side_Animation_Art@@YIXXZ
 0x0072DAB0,Get_FS_Screen_Palette,MATCH,6,src/txtlabel2.cpp,?Get_FS_Screen_Palette@@YIPAVPaletteClass@@XZ
-0x0072DAC0,Get_FS_Animation_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Animation_Converter@@YIPAVConvertClass@@XZ
-0x0072DAD0,Get_FS_Strip_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Strip_Converter@@YIPAVConvertClass@@XZ
+0x0072DAC0,Get_FS_Allied_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Allied_Converter@@YIPAVConvertClass@@XZ
+0x0072DAD0,Get_FS_Soviet_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Soviet_Converter@@YIPAVConvertClass@@XZ
 0x0072DAE0,Get_FS_Backdrop_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Backdrop_Converter@@YIPAVConvertClass@@XZ
 0x0072DAF0,Get_FS_Screen_Converter,MATCH,6,src/txtlabel2.cpp,?Get_FS_Screen_Converter@@YIPAVConvertClass@@XZ
 0x0072DB00,Load_Side_Animation_Shapes,MATCH,177,src/txtlabel2.cpp,?Load_Side_Animation_Shapes@@YIXXZ

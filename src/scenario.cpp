@@ -1186,7 +1186,7 @@ void Do_Win(void)
 		if (!finished) {
 			Session.GameName[0] = 0;
 			if (Session.MPGameMode != NULL) {
-				Session.MPGameMode->SendCampaignEndScore(true);
+				Session.MPGameMode->ShowCampaignEndScore(true);
 			}
 			GameActive = false;
 			Set_Chat_Auto_Reply(false, L"");
@@ -1404,7 +1404,7 @@ void Do_Lose(void)
 		if (!finished) {
 			Session.GameName[0] = 0;
 			if (Session.MPGameMode != NULL) {
-				Session.MPGameMode->SendCampaignEndScore(false);
+				Session.MPGameMode->ShowCampaignEndScore(false);
 			}
 			GameActive = false;
 			Set_Chat_Auto_Reply(false, L"");

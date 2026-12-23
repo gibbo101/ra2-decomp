@@ -94,7 +94,7 @@ class MultiplayerGameMode
 		virtual int PlayerLimit(void);
 		virtual void DeactivateMode(void);
 		virtual void OnGameEnd(bool playerWon);
-		virtual void SendCampaignEndScore(unsigned a);
+		virtual void ShowCampaignEndScore(unsigned a);
 		virtual bool ShowCampaignScore(void);
 		virtual void SetupRematch(void);
 		virtual void RestorePlayers(void);

@@ -117,7 +117,7 @@ void MultiplayerGameMode::OnGameEnd(bool playerWon)
 }
 
 // FUNCTION: GAMEMD 0x005C0F60
-void MultiplayerGameMode::SendCampaignEndScore(unsigned a)
+void MultiplayerGameMode::ShowCampaignEndScore(unsigned a)
 {
 }
 

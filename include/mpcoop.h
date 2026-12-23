@@ -18,7 +18,7 @@ class CampaignEndScoreClass
 	public:
 		CampaignEndScoreClass(void);
 		virtual ~CampaignEndScoreClass(void);
-		virtual void Send(DynamicVectorClass<MPlayerScoreType *> stats, int total, int duration, int campaign, wchar_t const * title);
+		virtual void Show(DynamicVectorClass<MPlayerScoreType *> stats, int total, int duration, int campaign, wchar_t const * title);
 };
 
 class MPCooperative : public MultiplayerGameMode
@@ -57,7 +57,7 @@ class MPCooperative : public MultiplayerGameMode
 		virtual int PlayerLimit(void) override;
 		virtual void DeactivateMode(void) override;
 		virtual void OnGameEnd(bool playerWon) override;
-		virtual void SendCampaignEndScore(unsigned a) override;
+		virtual void ShowCampaignEndScore(unsigned a) override;
 		virtual bool ShowCampaignScore(void) override;
 		virtual void SetupRematch(void) override;
 		virtual void RestorePlayers(void) override;

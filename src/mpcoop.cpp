@@ -1497,7 +1497,7 @@ bool MPCooperative::ShowCampaignScore(void)
 }
 
 // FUNCTION: GAMEMD 0x005C44E0
-void MPCooperative::SendCampaignEndScore(unsigned a)
+void MPCooperative::ShowCampaignEndScore(unsigned a)
 {
 	if (Current == NULL) {
 		return;
@@ -1526,7 +1526,7 @@ void MPCooperative::SendCampaignEndScore(unsigned a)
 	} else {
 		CoopCampaignList.Get_Campaign(campaign, &entry);
 	}
-	reporter->Send(stats, unused, Options.CampDifficulty, campaign + 1, entry->Title);
+	reporter->Show(stats, unused, Options.CampDifficulty, campaign + 1, entry->Title);
 	delete reporter;
 	while (stats.Count()) {
 		if (stats[0]) {
