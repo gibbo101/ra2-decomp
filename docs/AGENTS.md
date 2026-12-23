@@ -733,6 +733,12 @@ Each entry: what the diff showed, then the source change that fixed it.
   (RulesClass::General, WinMain, DefaultHandler, Print_CRCs, OnChannelJoin). Renaming a
   `.bss` global can move `.bss` order (CustomSeed flipped Init_Secondary_Mixfiles). Check
   every function in each including file after either, or skip the rename.
+- A rename can leave every function matching and still change the rebuilt file. The
+  sources in `RETAIL_CODEVIEW_SOURCES` (`tools/exelink/build.py`) are built with debug
+  data that stores field names, so one new field name can flip a `??_R3` attribute bit.
+  check.py builds without that data and does not show it. After renaming anything in a
+  header, relink and compare the CD hash; if it differs, try another clear name or keep
+  the old one.
 - Print_CRCs 0x0064DEA0 and RulesClass::General 0x0066D530 follow the number of
   declarations in the file, not their names or positions. A new member in house.h goes in
   one-for-one for an unused declaration of the same kind (a `void X(void)` for a
