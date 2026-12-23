@@ -1036,7 +1036,7 @@ void MapClass::AddContentAt(Cell const * coords, TechnoClass * content)
 					}
 				}
 
-				for (int i = 0; i < 8; i++) {
+				for (int i = 0; i < ARRAY_SIZE(building->Class->RemoveOccupy); i++) {
 					if (building->Class->RemoveOccupy[i].X != 0xFFFF || building->Class->RemoveOccupy[i].Y != 0xFFFF) {
 						Point2D const & offset = building->Class->RemoveOccupy[i];
 						Cell newcell = *coords;
@@ -1117,7 +1117,7 @@ void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
 					}
 				}
 
-				for (int i = 0; i < 8; i++) {
+				for (int i = 0; i < ARRAY_SIZE(building->Class->RemoveOccupy); i++) {
 					if (building->Class->RemoveOccupy[i].X != 0xFFFF || building->Class->RemoveOccupy[i].Y != 0xFFFF) {
 						Cell newcell = *coords;
 						newcell.X += building->Class->RemoveOccupy[i].X;
@@ -1714,7 +1714,7 @@ int MapClass::Write_Binary_1(Pipe & pipe)
 		if (cellptr) {
 			total += comp.Put(&cellptr->SubTile, 1);
 		} else {
-			total += comp.Put(&InvalidCell.SubTile, 1);
+			total += comp.Put(&InvalidCell.SubTile, sizeof(InvalidCell.SubTile));
 		}
 	}
 
@@ -1723,7 +1723,7 @@ int MapClass::Write_Binary_1(Pipe & pipe)
 		if (cellptr) {
 			total += comp.Put(&cellptr->Height, 1);
 		} else {
-			total += comp.Put(&InvalidCell.Height, 1);
+			total += comp.Put(&InvalidCell.Height, sizeof(InvalidCell.Height));
 		}
 	}
 

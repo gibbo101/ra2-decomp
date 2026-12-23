@@ -1108,8 +1108,8 @@ int IsometricTileTypeClass::Load_Tile_Data(void)
 	ImageAllocated = true;
 	IsoTileSet * tileset = (IsoTileSet *)ImageData;
 
-	Width = *((unsigned char *)ImageData);
-	Height = *((unsigned char *)ImageData + 4);
+	Width = (unsigned char)tileset->MapWidth;
+	Height = (unsigned char)tileset->MapHeight;
 
 	/// Fixup pointers to point to actual memory
 	for (int i = 0; i < (Width * Height); i++) {

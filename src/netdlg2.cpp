@@ -479,7 +479,7 @@ void __fastcall Net2EncodeGameopt(char *out)
 	}
 	useroptions[strlen(useroptions) - 1] = ':';
 	strcat(useroptions, "@:");
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(Session.Options.AISlots.Difficulties); k++) {
 		sprintf(useroptions + strlen(useroptions), "%d,%d,%d,%d,%d,", Session.Options.AISlots.Difficulties[k],
 		        Session.Options.AISlots.Countries[k] == -3 ? -1 : Session.Options.AISlots.Countries[k],
 		        Session.Options.AISlots.Colors[k], Session.Options.AISlots.Starts[k], Session.Options.AISlots.Allies[k]);
@@ -546,7 +546,7 @@ int __fastcall Net2GetAccept(char * who)
 int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start, int team)
 {
 	int offset = -1;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 		if (strcmpi(name, who) == 0) {
 			offset = i;
@@ -1115,7 +1115,7 @@ bool Net2Remote_Connect(void)
 		if (_netresponse == 0x588) {
 			int team = -1;
 			bool all_allied = true;
-			for (i = 0; i < 8; i++) {
+			for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 				NodeNameType * slot = Session.Slots[i];
 				if (Is_Seated_Entry(slot)) {
 					if (Is_Real_Player(slot) && slot->Slot.SpectatorFlag != -1) {
@@ -1853,11 +1853,11 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		Select_Player_Side(window, Session.LocalSlot);
 		Select_Player_Color(window, Session.LocalSlot);
 		Init_Start_Entries();
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Starts); i++) {
 			Session.Options.AISlots.Starts[i] = -2;
 		}
 		Init_Team_Entries();
-		for (int j = 0; j < 8; j++) {
+		for (int j = 0; j < ARRAY_SIZE(Session.Options.AISlots.Allies); j++) {
 			Session.Options.AISlots.Allies[j] = -2;
 		}
 		Load_Lobby_Options(window, &Session.LAN);
@@ -2576,7 +2576,7 @@ static void Get_Join_Responses(void)
 
 		if (Session.GPacket.Command == NET_PRIV_GAMEOPT) {
 			char * opts = strdup(Session.GPacket.Message.Buf);
-			for (i = 0; i < 8; i++) {
+			for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 				char * name = Wide_To_Narrow(Session.Slots[i]->Name);
 				if (!stricmp(name, Session.GPacket.Name)) {
 					if (i != -1 && !Net2GameStarted) {
@@ -3058,7 +3058,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		Init_Start_Entries();
 		Fill_Start_Combos(window);
 		Init_Team_Entries();
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Allies); i++) {
 			Session.Options.AISlots.Allies[i] = -2;
 		}
 		Fill_Team_Combos(window);

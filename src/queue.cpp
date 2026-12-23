@@ -226,7 +226,7 @@ QueueRecord::QueueRecord(void)
 {
 	Objects = 0;
 	Total = 0;
-	for (int i = 0; i < 5; i++) {
+	for (int i = 0; i < ARRAY_SIZE(LayerObjects); i++) {
 		LayerObjects[i] = 0;
 		LayerCount[i] = 0;
 	}
@@ -317,7 +317,7 @@ void __fastcall Stamp_Their_Timing(int index)
 QueueRecord QueueRecords[256];
 
 
-extern QueueClass<EventClass, 128> OutList;
+extern QueueClass<EventClass, MAX_EVENTS> OutList;
 
 // FUNCTION: GAMEMD 0x00646E90
 bool Queue_Mission(TargetClass whom, MissionType mission, TargetClass & target, TargetClass & destination)
@@ -724,10 +724,10 @@ static void __fastcall Queue_AI_Multiplayer(void)
 		}
 		SentCommandCount = 0;
 		skip_crc = Frame + 256;
-		for (i = 0; i < 256; i++)
+		for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++)
 			LatestFramesCRC[i] = 0;
 		Reset_Ping_Counters();
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < ARRAY_SIZE(MegamissionCounts); i++) {
 			MegamissionCounts[i] = 0;
 			MegamissionFrames[i] = 0;
 			for (int j = 0; j < 8; j++) {
@@ -2258,7 +2258,7 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 	bool found = false;
 
 	if (*type > 1) {
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < ARRAY_SIZE(MegamissionCounts); i++) {
 			if (*type == MegamissionCounts[i]) {
 				if (memcmp(&MegamissionLists[i][0], &mission->Whom, sizeof(xTargetClass)) == 0 &&
 					memcmp(&MegamissionLists[i][1], targets, MegamissionCounts[i] * sizeof(xTargetClass) - sizeof(xTargetClass)) == 0) {
@@ -2281,7 +2281,7 @@ bool __fastcall Compress_Megamission_List(unsigned char * type, int * size, Even
 	else if (store && *type > 1) {
 		int slot = -1;
 		int oldest = -1;
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < ARRAY_SIZE(MegamissionFrames); i++) {
 			if (MegamissionFrames[i] == 0) {
 				slot = i;
 				break;
@@ -3191,7 +3191,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < 256; i++) {
+	for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++) {
 		fprintf(fp, "CRC[%d]=%x\n", i, LatestFramesCRC[i]);
 	}
 
@@ -3910,7 +3910,7 @@ void __fastcall Fill_Sync_State(int index)
 	AbstractClass *target;
 	int id;
 	char const *name;
-	for (i = 0; i < 8; i++) {
+	for (i = 0; i < ARRAY_SIZE(state->Houses); i++) {
 		SyncHouseRecord *sh = &state->Houses[i];
 		sh->ID = -1;
 		if (i < Houses.Count()) {
@@ -4264,7 +4264,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < 256; i++) {
+	for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++) {
 		if (i == slot) {
 			fprintf(fp, "CRC[%d]=%x  *****\n", i, LatestFramesCRC[i]);
 		} else {
@@ -4273,7 +4273,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 	}
 
 	int housecount = 0;
-	for (house = 0; house < 8; house++) {
+	for (house = 0; house < ARRAY_SIZE(log->Houses); house++) {
 		SyncHouseRecord *housep = &log->Houses[house];
 		if (housep->ID != -1) {
 			housecount = housep->ID;
@@ -4344,7 +4344,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < 5; i++) {
+	for (i = 0; i < ARRAY_SIZE(log->LayerCount); i++) {
 		fprintf(fp, ">>>> MAP LAYER %d <<<<\n", i);
 		for (j = 0; j < log->LayerCount[i]; j++) {
 			SyncLayerRecord *rec = &log->LayerObjects[i][j];
@@ -4491,14 +4491,14 @@ void Send_Port_Unreachable(void)
 		int pending = Ipx.Global_Num_Send();
 		for (int i = 0; i < OwnerTalk.ConnectionList.Count(); i++) {
 			GlobalPacketType packet;
-			memset(&packet, 0, 0x2f);
+			memset(&packet, 0, offsetof(GlobalPacketType, GameInfo));
 			packet.Command = (NetCommandType)0x2f;
 			strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 			char * name = OwnerTalk.Name_From_Index(i);
 			if (name && stricmp(name, Wide_To_Narrow(Session.Players[0]->Name)) != 0) {
 				DebugString("Sending NET_PORT_UNREACHABLE to %s\n", name);
 				IPXAddressClass address = *OwnerTalk.Address_From_Name(name);
-				Ipx.Send_Global_Message(&packet, 0x2f, 1, &address, OwnerTalk.Port_From_Name(name));
+				Ipx.Send_Global_Message(&packet, offsetof(GlobalPacketType, GameInfo), 1, &address, OwnerTalk.Port_From_Name(name));
 			}
 		}
 		CDTimerClass<SystemTimerClass> timer(300);

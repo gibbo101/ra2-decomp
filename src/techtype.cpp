@@ -399,11 +399,11 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 		EliteWeapons[i].FireFLH = Point3D(0, 0, 0);
 		EliteWeapons[i].TurretLocked = false;
 	}
-	for (i = 0; i < 5; i++) {
+	for (i = 0; i < ARRAY_SIZE(AlternativeFLH); i++) {
 		AlternativeFLH[i] = TPoint3D<int>(0, 0, 0);
 	}
 	SecondSpawnOffset = TPoint3D<int>(0, 0, 0);
-	for (i = 0; i < 6; i++) {
+	for (i = 0; i < ARRAY_SIZE(WeaponStage); i++) {
 		WeaponStage[i] = 0;
 		EliteStage[i] = 0;
 	}
@@ -1050,7 +1050,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 			EliteWeapons[1].BarrelLength = ArtINI.Get_Int(GraphicName, "EliteSBarrelLength", Weapons[1].BarrelLength);
 			EliteWeapons[1].BarrelThickness = ArtINI.Get_Int(GraphicName, "EliteSBarrelThickness", Weapons[1].BarrelThickness);
 		}
-		for (int index = 0; index < 5; ++index) {
+		for (int index = 0; index < ARRAY_SIZE(AlternativeFLH); ++index) {
 			char key[0x20];
 			sprintf(key, "AlternateFLH%d", index);
 			AlternativeFLH[index] = ArtINI.Get_Point(GraphicName, key, Weapons[0].FireFLH);

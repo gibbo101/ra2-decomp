@@ -247,7 +247,7 @@ HRESULT AircraftTrackerClass::Load(IStream * stream)
 	int count;
 	TechnoClass * techno;
 	HRESULT hr;
-	for (i = 0; i < 400; i++) {
+	for (i = 0; i < ARRAY_SIZE(TrackerVectors); i++) {
 		hr = stream->Read(&count, sizeof(count), NULL);
 		if (hr < 0) return(hr);
 		for (j = 0; j < count; j++) {
@@ -274,7 +274,7 @@ FootClass * AircraftTrackerClass::Get(void)
 // FUNCTION: GAMEMD 0x00413800
 void AircraftTrackerClass::Clear(void)
 {
-	for (int i = 0; i < 400; i++) {
+	for (int i = 0; i < ARRAY_SIZE(TrackerVectors); i++) {
 		TrackerVectors[i].Delete_All();
 	}
 	CurrentVector.Delete_All();
@@ -287,7 +287,7 @@ HRESULT AircraftTrackerClass::Save(IStream * stream)
 	int j;
 	int count;
 	HRESULT hr;
-	for (i = 0; i < 400; i++) {
+	for (i = 0; i < ARRAY_SIZE(TrackerVectors); i++) {
 		count = TrackerVectors[i].Count();
 		hr = stream->Write(&count, sizeof(count), NULL);
 		if (hr < 0) return(hr);

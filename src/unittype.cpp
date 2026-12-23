@@ -105,8 +105,8 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	Rotation = 32;
 	UnitTypes.Add(this);
 	HeapID = (UnitType)UnitTypes.ID(this);
-	for (int i = 0; i < 2; i++) FiringSyncFrame[i] = -1;
-	for (int j = 0; j < 4; j++) BurstDelay[j] = -1;
+	for (int i = 0; i < ARRAY_SIZE(FiringSyncFrame); i++) FiringSyncFrame[i] = -1;
+	for (int j = 0; j < ARRAY_SIZE(BurstDelay); j++) BurstDelay[j] = -1;
 	ImmuneToPsionics = false;
 	ImmuneToPsionicWeapons = false;
 	ImmuneToPoison = false;
@@ -288,13 +288,13 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 		StartDeathFrame = ArtINI.Get_Int(Graphic_Name(), "StartDeathFrame", StartDeathFrame);
 		MaxDeathCounter = ArtINI.Get_Int(Graphic_Name(), "MaxDeathCounter", MaxDeathCounter);
 
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < ARRAY_SIZE(FiringSyncFrame); i++) {
 			char buffer[20];
 			sprintf(buffer, "FiringSyncFrame%d", i);
 			FiringSyncFrame[i] = ArtINI.Get_Int(Graphic_Name(), buffer, FiringSyncFrame[i]);
 		}
 
-		for (int j = 0; j < 4; j++) {
+		for (int j = 0; j < ARRAY_SIZE(BurstDelay); j++) {
 			char buffer[20];
 			sprintf(buffer, "BurstDelay%d", j);
 			BurstDelay[j] = ini.Get_Int(Name(), buffer, BurstDelay[j]);

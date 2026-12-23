@@ -602,7 +602,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			DetachAnimation();
 			new AnimClass(Rule->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
 			new AnimClass(Rule->ChronoBlast, from + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-			for (int index = 0; index < 9; index++) {
+			for (int index = 0; index < ARRAY_SIZE(CellAndNeighbors); index++) {
 				Cell const & offset = CellAndNeighbors[index];
 				ObjectClass * object;
 				if (Map[ChronoMapCoords + offset].IsUnderBridge) {
@@ -718,7 +718,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					VoxClass::Play("EVA_IronCurtainActivated");
 				}
 				RadarEventClass::Create(RADAREVENT_SUPERWEAPON_ACTIVATED, cell);
-				for (int index = 0; index < 9; index++) {
+				for (int index = 0; index < ARRAY_SIZE(CellAndNeighbors); index++) {
 					Cell const & offset = CellAndNeighbors[index];
 					ObjectClass * object;
 					if (Map[cell + offset].IsUnderBridge) {
@@ -901,7 +901,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Rule->MutateExplosion) {
 					Explosion_Damage(coord, 10000, NULL, Rule->MutateExplosionWarhead, false, House);
 				} else {
-					for (int index = 0; index < 9; index++) {
+					for (int index = 0; index < ARRAY_SIZE(CellAndNeighbors); index++) {
 						Cell const & offset = CellAndNeighbors[index];
 						ObjectClass * object = Map[cell + offset].IsUnderBridge ? Map[cell + offset].BridgeOccupierPtr : Map[cell + offset].OccupierPtr;
 						while (object != NULL) {

@@ -519,7 +519,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 {
 	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char used[16];
-	for (int slot = 0; slot < 16; slot++) {
+	for (int slot = 0; slot < ARRAY_SIZE(Scen->HouseIndices); slot++) {
 		if (Scen->HouseIndices[slot] == -1) {
 			used[slot] = 0;
 		} else {
@@ -532,7 +532,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells2(bool arg)
 		if (!type->IsMultiplayPassive) {
 			bool found = false;
 			int point = -1;
-			for (int j = 0; j < 16; j++) {
+			for (int j = 0; j < ARRAY_SIZE(Scen->HouseIndices); j++) {
 				if (Scen->HouseIndices[j] == i) {
 					found = true;
 					point = j;

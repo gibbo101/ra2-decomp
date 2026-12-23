@@ -393,7 +393,7 @@ bool ObjectTypeClass::Fetch_Charger_Barrel(char const * graphic, int index)
 // FUNCTION: GAMEMD 0x005F8080
 void ObjectTypeClass::Free_Voxels(void)
 {
-	for (int index = 0; index < 18; index++) {
+	for (int index = 0; index < ARRAY_SIZE(ChargerTurrets); index++) {
 		if (ChargerTurrets[index].VoxLib != NULL) {
 			delete ChargerTurrets[index].VoxLib;
 			ChargerTurrets[index].VoxLib = NULL;
@@ -825,7 +825,7 @@ HRESULT STDMETHODCALLTYPE ObjectTypeClass::Load(IStream * stream)
 		AuxVoxel2.VoxLib = NULL;
 		AuxVoxel2.MotLib = NULL;
 
-		for (int index = 0; index < 18; index++) {
+		for (int index = 0; index < ARRAY_SIZE(ChargerTurrets); index++) {
 			ChargerTurrets[index].VoxLib = NULL;
 			ChargerTurrets[index].MotLib = NULL;
 			ChargerBarrels[index].VoxLib = NULL;

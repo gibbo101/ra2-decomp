@@ -1293,7 +1293,7 @@ void Do_Win(void)
 		}
 
 		Session.Options.AIPlayers = saved_ai_players;
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Difficulties); i++) {
 			Session.Options.AISlots.Difficulties[i] = saved_difficulties[i];
 			Session.Options.AISlots.Countries[i] = saved_countries[i];
 			Session.Options.AISlots.Colors[i] = saved_colors[i];
@@ -1460,7 +1460,7 @@ void Do_Lose(void)
 			}
 
 			Session.Options.AIPlayers = saved_ai_players;
-			for (int i = 0; i < 8; i++) {
+			for (int i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Difficulties); i++) {
 				Session.Options.AISlots.Difficulties[i] = saved_difficulties[i];
 				Session.Options.AISlots.Countries[i] = saved_countries[i];
 				Session.Options.AISlots.Colors[i] = saved_colors[i];
@@ -2218,7 +2218,7 @@ void Assign_Houses(void)
 
 	int ai_count = 0;
 	int ai_players = Session.Options.AIPlayers;
-	for (int slot = 0; slot < 8; slot++) {
+	for (int slot = 0; slot < ARRAY_SIZE(Session.Options.AISlots.Countries); slot++) {
 		if (ai_count < ai_players && Session.Options.AISlots.Countries[slot] != -1 && Session.Options.AISlots.Countries[slot] != -3) {
 			int country = Session.Options.AISlots.Countries[slot];
 			int color = Session.Options.AISlots.Colors[slot];

@@ -99,7 +99,7 @@ Voices::~Voices(void)
 // WorldDominationTour::Voices::Init
 void Voices::Init(INIClass const & ini, Wstring const & section)
 {
-	for (int i = 0; i < 6; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Categories); i++) {
 		int side = Side;
 		{ Wstring name("Win"); Categories[i].Read_Voiceover(ini, section, side, OUTCOME_WIN, name); }
 		{ Wstring name("Lose"); Categories[i].Read_Voiceover(ini, section, side, OUTCOME_LOSE, name); }

@@ -695,7 +695,7 @@ void Send_Player_List(void)
 {
 	char list[256];
 	strcpy(list, "L");
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
 		Wstring name;
 		if (Is_Real_Player(slot)) {
@@ -942,7 +942,7 @@ void Encode_Game_Options(char * out)
 		int address = 0;
 		int firewall = 0;
 		int port_base = 0;
-		for (int j = 0; j < 8; j++) {
+		for (int j = 0; j < ARRAY_SIZE(Session.Slots); j++) {
 			const wchar_t * slot_name = Session.Slots[j]->Name;
 			char * player_name = Wide_To_Narrow(Session.Players[i]->Name);
 			if (stricmp(player_name, Wide_To_Narrow(slot_name)) == 0) {
@@ -962,7 +962,7 @@ void Encode_Game_Options(char * out)
 	}
 	player_options[strlen(player_options) - 1] = ':';
 	strcat(player_options, "@:");
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(Session.Options.AISlots.Difficulties); k++) {
 		sprintf(player_options + strlen(player_options), "%d,%d,%d,%d,%d,",
 			Session.Options.AISlots.Difficulties[k], Session.Options.AISlots.Countries[k],
 			Session.Options.AISlots.Colors[k], Session.Options.AISlots.Starts[k], Session.Options.AISlots.Allies[k]);
@@ -1145,7 +1145,7 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 {
 	int index = -1;
 	Wstring lower = who.toLower();
-	for (int j = 0; j < 8; j++) {
+	for (int j = 0; j < ARRAY_SIZE(Session.Slots); j++) {
 		Wstring slot_name = Narrow_Text(Session.Slots[j]->Name);
 		if (lower == ((Wstring const &)slot_name).toLower()) {
 			index = j;
@@ -5019,7 +5019,7 @@ public:
 				DebugString("Got PRIVATE_OPTION_PORT_NOTIFICATION from %s\n", (char *)user->name);
 				unsigned int port = atol(options + 2);
 				DebugString("Player %s is telling us we should send to port %d\n", (char *)user->name, port & 0xFFFF);
-				for (int i = 0; i < 8; ++i) {
+				for (int i = 0; i < ARRAY_SIZE(Session.Slots); ++i) {
 					if (!stricmp(Wide_To_Narrow(Session.Slots[i]->Name), (char *)user->name)) {
 						Session.OtherPlayersMangledPorts[i] = (unsigned short)port;
 						break;
@@ -5031,7 +5031,7 @@ public:
 			char * buffer = strdup(options + 1);
 			int index = -1;
 			int row = 0;
-			for (; row < 8; ++row) {
+			for (; row < ARRAY_SIZE(Session.Slots); ++row) {
 				Wstring name = Wstring_Narrow(Session.Slots[row]->Name);
 				if (!stricmp(name.get(), (char *)user->name)) { index = row; break; }
 			}
@@ -6250,7 +6250,7 @@ static int Compare_Users(User *u1, User *u2)
 	users[1] = u2;
 	value[0] = 0;
 	value[1] = 0;
-	for (int i = 0; i < 2; i++) {
+	for (int i = 0; i < ARRAY_SIZE(users); i++) {
 		if (users[i]->flags & 1)
 			value[i] += 4;
 		if (users[i]->flags & 2)
@@ -6369,7 +6369,7 @@ void __fastcall Handle_User_Leave(User *user)
 		return;
 	}
 	if (user) {
-		for (int slot = 0; slot < 8; ++slot) {
+		for (int slot = 0; slot < ARRAY_SIZE(Session.Slots); ++slot) {
 			if (Session.Slots[slot] && !strcmp(Wide_To_Narrow(Session.Slots[slot]->Name), (char *)user->name)) {
 				HWND lobby = GameoptWindow();
 				if (lobby) {
@@ -6389,7 +6389,7 @@ void __fastcall Handle_User_Leave(User *user)
 						&g_UserInfo[index + 1],
 						sizeof(ChannelUserInfo) * (15 - index));
 				if (g_GameStarted != 2) {
-					for (unsigned j = 1; j < 16; ++j) {
+					for (unsigned j = 1; j < ARRAY_SIZE(g_UserInfo); ++j) {
 						g_UserInfo[j].Accepted = 0;
 						EnableWindow(GetDlgItem(GameoptWindow(), 0x59f), 1);
 					}
@@ -6417,7 +6417,7 @@ void __fastcall Handle_User_Leave(User *user)
 				break;
 			}
 		}
-		for (int slot = 0; slot < 8; ++slot) {
+		for (int slot = 0; slot < ARRAY_SIZE(Session.Slots); ++slot) {
 			if (!Session.Slots[slot] || !Is_Real_Player(Session.Slots[slot])) {
 				g_PlayerPings[slot] = -1;
 			}
@@ -6517,7 +6517,7 @@ void Shutdown_Chat(void)
 		g_pChat = NULL;
 		g_pNetUtil = NULL;
 		g_pDownload = NULL;
-		for (int i = 0; i < 18; i++) {
+		for (int i = 0; i < ARRAY_SIZE(g_WaitEventHandles); i++) {
 			CloseHandle(g_WaitEventHandles[i]);
 		}
 		_Module.Term();
@@ -6585,7 +6585,7 @@ int Initialize_Wonline(void)
 	g_GameSKU = value + 0x2900;
 	Reset_WOL_Globals();
 	g_IgnoreNetStatus = 1;
-	for (int i = 0; i < 18; i++) {
+	for (int i = 0; i < ARRAY_SIZE(g_WaitEventHandles); i++) {
 		g_WaitEventHandles[i] = CreateEvent(NULL, FALSE, FALSE, NULL);
 	}
 	return Startup_Chat(ProgramInstance);
@@ -6646,7 +6646,7 @@ bool __fastcall Connect_To_Server(Server * server)
 {
 	strcpy((char *)server->login, g_NickName.get());
 	strcpy((char *)server->password, g_LoginPassword.get());
-	for (int i = 0; i < 18; i++) {
+	for (int i = 0; i < ARRAY_SIZE(g_WaitEventHandles); i++) {
 		ResetEvent(g_WaitEventHandles[i]);
 	}
 	{
@@ -6708,7 +6708,7 @@ bool __fastcall Connect_To_Server(Server * server)
 		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
 		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 	}
-	for (int j = 0; j < 18; j++) {
+	for (int j = 0; j < ARRAY_SIZE(g_WaitEventHandles); j++) {
 		ResetEvent(g_WaitEventHandles[j]);
 	}
 	User user;
@@ -9663,7 +9663,7 @@ void Update_Channel_Player_Limit(void)
 			extra++;
 		}
 	}
-	for (; i < 8; i++) {
+	for (; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
 		if (slot == LobbyObserverEntry) {
 			observers++;
@@ -10226,7 +10226,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			Set_Slot_Teams(window);
 			int team = -1;
 			bool all_allied = true;
-			for (i = 0; i < 8; ++i) {
+			for (i = 0; i < ARRAY_SIZE(Session.Slots); ++i) {
 				NodeNameType *slot = Session.Slots[i];
 				if (Is_Seated_Entry(slot)) {
 					if (Is_Real_Player(slot) && slot->Slot.SpectatorFlag != -1) {
@@ -10493,7 +10493,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Init_Team_Entries();
 		Fill_Team_Combos(window);
 		Reset_Slot_Teams(-1);
-		for (int slot = 0; slot < 8; ++slot) {
+		for (int slot = 0; slot < ARRAY_SIZE(Session.Options.AISlots.Starts); ++slot) {
 			Session.Options.AISlots.Starts[slot] = -2;
 			Session.Options.AISlots.Allies[slot] = -2;
 		}
@@ -11369,7 +11369,7 @@ BOOL CALLBACK Player_Readiness_Dialog_Proc(HWND window, UINT message, WPARAM wpa
 			{
 				for (int i = 0; i < 8; i++) {
 					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + i]);
-					memset(PlayerState.Checked, 0, 8);
+					memset(PlayerState.Checked, 0, sizeof(PlayerState.Checked));
 					if (i > Session.Players.Count() - 1) {
 						DestroyWindow(item);
 					}
@@ -11498,7 +11498,7 @@ int __fastcall Build_Player_Pairs(int (*pairs)[2])
 	memset(order, 0, sizeof(order));
 	int i = 0;
 	int * out = order;
-	for (; i < 8; i++) {
+	for (; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Is_Real_Player(Session.Slots[i])) {
 			*out++ = i;
 		}
@@ -11534,7 +11534,7 @@ void __fastcall Register_Connection_State(char const * from, char const * to, in
 	int from_slot = -1;
 	int to_slot = -1;
 	DebugString("Registering connection state from %s to %s. conn_state = %d\n", from, to, state);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), from) == 0) {
 			from_slot = i;
 		}
@@ -11558,7 +11558,7 @@ void __fastcall Register_Connection_State(char const * from, char const * to, in
 void __fastcall Store_Player_Port(char const * name, unsigned short port)
 {
 	DebugString("Player %s is telling us we should send to port %d\n", name, port);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), name) == 0) {
 			Session.OtherPlayersMangledPorts[i] = port;
 			return;
@@ -11610,7 +11610,7 @@ void Resend_Pending_Requests(void)
 			strcpy(packet.Name, g_NickName.get());
 			char const *name = Wide_To_Narrow(Session.Slots[Session.KeepAliveSlots[i]]->Name);
 			DebugString("Sending keepalive NET_PING packet to %s\n", name);
-			Ipx.Send_Global_Message_To_Name(&packet, 0x2F, 0, Session.Slots[Session.KeepAliveSlots[i]]->Name);
+			Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 0, Session.Slots[Session.KeepAliveSlots[i]]->Name);
 			Session.KeepAliveTimers[i] = CDTimerClass<SystemTimerClass>(1200);
 		}
 	}
@@ -11730,7 +11730,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			Session.Players[session_players_index]->Address.Set_Port(Session.OtherPlayersMangledPorts[partner]);
 			Session.Slots[partner]->Address.Set_Port(Session.OtherPlayersMangledPorts[partner]);
 
-			memset(&packet, 0, 0x2F);
+			memset(&packet, 0, offsetof(GlobalPacketType, GameInfo));
 			packet.Command = NET_PORT_PROBE;
 			strcpy(packet.Name, g_NickName.get());
 
@@ -11751,7 +11751,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			do {
 				if (resend_timer == 0) {
 					DebugString("Sending NET_PORT_PROBE packet to player %S\n", Session.Slots[partner]->Name);
-					Ipx.Send_Global_Message_To_Name(&packet, 0x2F, 0, Session.Slots[partner]->Name);
+					Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 0, Session.Slots[partner]->Name);
 					resend_timer = CDTimerClass<SystemTimerClass>(30);
 				}
 				WOL_Wait_Callback();
@@ -12055,7 +12055,7 @@ void Start_Game_Now(void)
 	}
 
 	int worst = 0;
-	for (int q = 0; q < 8; q++) {
+	for (int q = 0; q < MAX_PLAYERS; q++) {
 		if (WestwoodOnline_PingTimes[q] > worst) {
 			worst = WestwoodOnline_PingTimes[q];
 		}
@@ -12509,7 +12509,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			}
 			do {
 				Call_Back();
-			} while (!Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Session.Players[j]->Name) && timer);
+			} while (!Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 1, Session.Players[j]->Name) && timer);
 		}
 
 	} else {
@@ -12523,7 +12523,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
 			if (host) {
-				Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Wide_Text((char *)host->name));
+				Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 1, Wide_Text((char *)host->name));
 			}
 
 			CDTimerClass<SystemTimerClass> timer;
@@ -12541,7 +12541,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				packet.Command = NET_NO_SCENARIO;
 				User * host = Get_Channel_Host();
 				if (host) {
-					Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Wide_Text((char *)host->name));
+					Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 1, Wide_Text((char *)host->name));
 				}
 				DebugString("Sent NET_NO_SCENARIO\n");
 
@@ -13996,8 +13996,8 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 void Clear_Channel_State(void)
 {
 	g_UserChannels.setEmpty();
-	memset(&g_CurrentChannel, 0, 0x10C);
-	memset(&s_TempChannel, 0, 0x10C);
+	memset(&g_CurrentChannel, 0, sizeof(Channel));
+	memset(&s_TempChannel, 0, sizeof(Channel));
 	g_HasJoinedLobby = 1;
 	g_GameChannelList.setEmpty();
 	g_UserList.setEmpty();
@@ -16010,7 +16010,7 @@ void Request_All_User_Pings(void)
 void __fastcall Clear_User_Ping(User * user)
 {
 	if (user) {
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 			if (Session.Slots[i] && strcmp(Wide_To_Narrow(Session.Slots[i]->Name), (char *)user->name) == 0) {
 				HWND window = GameoptWindow();
 				if (window) {
@@ -16025,7 +16025,7 @@ void __fastcall Clear_User_Ping(User * user)
 // FUNCTION: GAMEMD 0x007A0E50
 void Store_Slot_Pings(void)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (!Session.Slots[i] || !Is_Real_Player(Session.Slots[i])) {
 			g_PlayerPings[i] = -1;
 		}
@@ -16038,7 +16038,7 @@ void Store_Slot_Pings(void)
 void __fastcall Store_User_Ping(char const * name, int ping)
 {
 	DebugString("Got ping from gameoptions.  name = %s, ping = %d\n", name, ping);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Session.Slots[i] && strcmp(Wide_To_Narrow(Session.Slots[i]->Name), name) == 0) {
 			g_PlayerPings[i] = ping;
 			HWND window = GameoptWindow();
@@ -16450,7 +16450,7 @@ void __fastcall Set_Player_Endpoint(char * name, char * ip, unsigned long second
 	sscanf(ip, "%X", &second);
 	sscanf(second_text, "%X", &third);
 	sscanf(third_text, "%X", &third_value);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 			unsigned long net = 0;
 			unsigned char node[6];

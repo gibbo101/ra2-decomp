@@ -98,7 +98,7 @@ void __fastcall Free_Button_Shape(int index)
 // FUNCTION: GAMEMD 0x006CFCC0
 int __fastcall Command_From_Name(char const * name)
 {
-	for (int i = 0; i < 11; i++) {
+	for (int i = 0; i < ARRAY_SIZE(CommandNames); i++) {
 		if (strcmp(CommandNames[i], name) == 0) {
 			return i;
 		}
@@ -568,7 +568,7 @@ void TabClass::Redraw_Tab(void)
 void __cdecl Load_Button_Shapes(void)
 {
 	bool loaded = false;
-	for (int i = 0; i < 25; i++) {
+	for (int i = 0; i < ARRAY_SIZE(CommandButtonShapes); i++) {
 		char name[256];
 		sprintf(name, "Button%02d.SHP", i);
 		CommandButtonShapes[i] = FileSystem::LoadWholeFileEx(name, loaded);
@@ -579,7 +579,7 @@ void __cdecl Load_Button_Shapes(void)
 // FUNCTION: GAMEMD 0x006D0F70
 void __cdecl Free_Button_Shapes(void)
 {
-	for (int i = 0; i < 25; i++) {
+	for (int i = 0; i < ARRAY_SIZE(CommandButtonShapeAllocated); i++) {
 		if (CommandButtonShapeAllocated[i]) {
 			delete CommandButtonShapes[i];
 			CommandButtonShapeAllocated[i] = false;

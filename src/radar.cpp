@@ -197,12 +197,7 @@ void __fastcall Remove_Speech_Hold(void);
 
 ConvertClass * __fastcall Get_Radar_Converter(void);
 
-struct ShpHeader {
-	short Zero;
-	short Width;
-	short Height;
-	short Count;
-};
+#include "msanim.h"
 
 struct FileSystem {
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
@@ -281,13 +276,15 @@ void RadarClass::Set_Buttons(bool on)
 	}
 }
 
+#include "scenario.h"
+
 // FUNCTION: GAMEMD 0x00652E90
 void RadarClass::Init_For_House(void)
 {
 	DebugString("RadarClass::Init_For_House()\n");
 	DisposeOfArt();
 
-	int side = *(int *)((char *)Scen + 0x34b8);
+	int side = Scen->PlayerSideIndex;
 	if (side == 0) {
 		RadHeight = (SidebarWidth - 144) / 2 + 4;
 		BriefingButtonRect.X = RadX + 11;
@@ -309,10 +306,10 @@ void RadarClass::Init_For_House(void)
 
 	BriefingButtonShape = FileSystem::LoadWholeFileEx(BriefingButtonShapeName, IsBriefingButtonShapeLoaded);
 	OptionsButtonShape = FileSystem::LoadWholeFileEx(OptionsButtonShapeName, IsOptionsButtonShapeLoaded);
-	BriefingButtonRect.Width = ((ShpHeader *)BriefingButtonShape)->Width;
-	BriefingButtonRect.Height = ((ShpHeader *)BriefingButtonShape)->Height;
-	OptionsButtonRect.Width = ((ShpHeader *)OptionsButtonShape)->Width;
-	OptionsButtonRect.Height = ((ShpHeader *)OptionsButtonShape)->Height;
+	BriefingButtonRect.Width = ((SHPStruct *)BriefingButtonShape)->Width;
+	BriefingButtonRect.Height = ((SHPStruct *)BriefingButtonShape)->Height;
+	OptionsButtonRect.Width = ((SHPStruct *)OptionsButtonShape)->Width;
+	OptionsButtonRect.Height = ((SHPStruct *)OptionsButtonShape)->Height;
 	RadarAnim = RadarAnimShape;
 
 	RadPHeight = DSurface::Build_Hicolor_Pixel(TooltipColor.Get_Red(), TooltipColor.Get_Green(), TooltipColor.Get_Blue());
@@ -395,7 +392,7 @@ void RadarClass::Draw_It(bool forced)
 
 		if (RadarState != RSTATE_ACTIVE) {
 			if (IsToRedraw == true || timer_fired) {
-				if (RadarAnimFrame >= 0 && RadarAnimFrame < ((ShpHeader *)RadarAnim)->Count) {
+				if (RadarAnimFrame >= 0 && RadarAnimFrame < ((SHPStruct *)RadarAnim)->Count) {
 					ConvertClass * drawer = Get_Radar_Converter();
 					Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, RadarAnimFrame, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 					LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
@@ -776,7 +773,7 @@ void RadarClass::Draw_Names(void)
 		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), color, 0, TextPrintType(style));
 
 		kills = 0;
-		for (h = 0; h < 20; h++) {
+		for (h = 0; h < ARRAY_SIZE(ptr->UnitsKilled); h++) {
 			kills += ptr->UnitsKilled[h];
 			kills += ptr->BuildingsKilled[h];
 		}
@@ -2110,13 +2107,13 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 	switch (message) {
 	case 0x497: {
 		int slot;
-		for (slot = 0; slot < 8; ++slot) {
+		for (slot = 0; slot < ARRAY_SIZE(DiplomacyNameIDs); ++slot) {
 			Clear_Diplomacy_Label(dialog, DiplomacyNameIDs[slot]);
 			Clear_Diplomacy_Label(dialog, DiplomacyKillsIDs[slot]);
 		}
 		bool hasAllianceControls = false, hasChatControls = false;
 		int count = Houses.Count();
-		for (slot = 1; slot < 8; slot++) {
+		for (slot = 1; slot < ARRAY_SIZE(DiplomacyAllianceIDs); slot++) {
 			int allianceID = DiplomacyAllianceIDs[slot];
 			HWND allianceControl = GetDlgItem(dialog, allianceID);
 			int chatID = DiplomacyChatIDs[slot];
@@ -2307,7 +2304,7 @@ void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house
 		}
 
 		int total = 0;
-		for (int i = 0; i < 20; i++) {
+		for (int i = 0; i < ARRAY_SIZE(house->UnitsKilled); i++) {
 			total += house->UnitsKilled[i] + house->BuildingsKilled[i];
 		}
 		swprintf(buffer, L"%d", total);
@@ -2352,7 +2349,6 @@ namespace UI {
 	bool Updated(void);
 }
 extern bool UserInputLocked;
-#include "scenario.h"
 
 // FUNCTION: GAMEMD 0x006586D0
 void RadarClass::Diplomacy_Dialog(void)

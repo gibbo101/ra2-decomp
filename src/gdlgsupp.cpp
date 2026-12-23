@@ -396,7 +396,7 @@ void Init_Color_Entries(void)
 	GameDialogColors[6].Abbrev = StringTable::LoadString("GUI:PurpleAbbrev", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x1e1);
 	GameDialogColors[7].Abbrev = StringTable::LoadString("GUI:PinkAbbrev", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x1e2);
 	GameDialogColors[8].Abbrev = StringTable::LoadString("GUI:GrayAbbrev", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x1e3);
-	for (int i = 0; i < 9; i++) {
+	for (int i = 0; i < ARRAY_SIZE(GameDialogColors); i++) {
 		GameDialogColors[i].Value = PlayerColorTable[i];
 		GameDialogColors[i].Owner = -1;
 	}
@@ -406,7 +406,7 @@ void Init_Color_Entries(void)
 int __fastcall Combo_Color(int id)
 {
 	int color = Color_Combo_Player(id);
-	for (int i = 0; i < 9; i++) {
+	for (int i = 0; i < ARRAY_SIZE(GameDialogColors); i++) {
 		if (GameDialogColors[i].Owner == color) return i;
 	}
 	return -1;
@@ -471,7 +471,7 @@ void __fastcall Fill_Random_Color_Combo(HWND dialog, int id)
 // FUNCTION: GAMEMD 0x004E4820
 void __fastcall Fill_Color_Combos(HWND dialog)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Color_Combo_ID(i);
 		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
 			Fill_Random_Color_Combo(dialog, id);
@@ -615,7 +615,7 @@ void Init_Start_Entries(void)
 	GameDialogStartEntries[6].Name = StartLabel7;
 	GameDialogStartEntries[7].Name = StartLabel8;
 	GameDialogStartEntries[8].Name = ZeroLabel;
-	for (int i = 0; i < 9; i++) {
+	for (int i = 0; i < ARRAY_SIZE(GameDialogStartEntries); i++) {
 		GameDialogStartEntries[i].Owner = -1;
 	}
 }
@@ -626,7 +626,7 @@ void __fastcall Set_Start_Entry_Count(int count)
 	for (int i = 0; i < count; i++) {
 		GameDialogStartEntries[i].Owner = -1;
 	}
-	for (int j = count; j < 9; j++) {
+	for (int j = count; j < ARRAY_SIZE(GameDialogStartEntries); j++) {
 		GameDialogStartEntries[j].Owner = -2;
 	}
 }
@@ -635,7 +635,7 @@ void __fastcall Set_Start_Entry_Count(int count)
 int __fastcall Combo_Start(int id)
 {
 	int slot = Start_Combo_Player(id);
-	for (int i = 0; i < 9; i++) {
+	for (int i = 0; i < ARRAY_SIZE(GameDialogStartEntries); i++) {
 		if (GameDialogStartEntries[i].Owner == slot) return i;
 	}
 	return -1;
@@ -703,7 +703,7 @@ void __fastcall Fill_Random_Start_Combo(HWND dialog, int id)
 // FUNCTION: GAMEMD 0x004E5310
 void __fastcall Fill_Start_Combos(HWND dialog)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Start_Combo_ID(i);
 		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
 			Fill_Random_Start_Combo(dialog, id);
@@ -896,7 +896,7 @@ void __fastcall Fill_Observer_Team_Combo(HWND dialog, int id)
 // FUNCTION: GAMEMD 0x004E5D60
 void __fastcall Fill_Team_Combos(HWND dialog)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Team_Combo_ID(i);
 		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
 			Fill_Observer_Team_Combo(dialog, id);

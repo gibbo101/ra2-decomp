@@ -96,7 +96,7 @@ int Speech_Init(void)
 {
 	SpeechHolds = 0;
 	SpeechSuspendDepth = 0;
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SpeechQueuesByPriority); i++) {
 		ListInit(&SpeechQueuesByPriority[i]);
 	}
 	ListInit(&HighPrioritySpeechQueue);
@@ -162,7 +162,7 @@ void Flush_Speech(void)
 		ListNodeRemove(node);
 		Release_Vox_Node(node, true);
 	}
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SpeechQueuesByPriority); i++) {
 		while ((node = (VoxNode *)ListFirstItem(&SpeechQueuesByPriority[i])) != NULL) {
 			ListNodeRemove(node);
 			Release_Vox_Node(node, true);
@@ -219,7 +219,7 @@ void VoxClass::PlayIndex(int index, int a, int b)
 // FUNCTION: GAMEMD 0x00752590
 void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 {
-	VoxNode * node = (VoxNode *)operator new(0x20);
+	VoxNode * node = (VoxNode *)operator new(sizeof(VoxNode));
 	ListNodeInit(node);
 	node->Vox = vox;
 	node->Priority = priority;
@@ -376,7 +376,7 @@ static bool Speech_Lists_Empty(void)
 	if (ImmediateSpeechQueue.prev != &ImmediateSpeechQueue || HighPrioritySpeechQueue.prev != &HighPrioritySpeechQueue || NextSpeechNode) {
 		return false;
 	}
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SpeechQueuesByPriority); i++) {
 		if (SpeechQueuesByPriority[i].prev != &SpeechQueuesByPriority[i]) {
 			return false;
 		}
@@ -683,10 +683,10 @@ bool FUN_007533A0(void)
 HRESULT __fastcall Speech_Save(IStream * stream)
 {
 	unsigned tag = 0x566f7853;
-	HRESULT hr = stream->Write(&tag, 4, NULL);
+	HRESULT hr = stream->Write(&tag, sizeof(tag), NULL);
 	if (hr >= 0) {
 		tag = 0x566f7845;
-		hr = stream->Write(&tag, 4, NULL);
+		hr = stream->Write(&tag, sizeof(tag), NULL);
 	}
 	return hr;
 }
@@ -705,9 +705,9 @@ HRESULT __fastcall Speech_Load(IStream * stream)
 		AudioStreamerStop(EVAStream);
 	}
 	Flush_Speech();
-	HRESULT hr = stream->Read(&tag, 4, NULL);
+	HRESULT hr = stream->Read(&tag, sizeof(tag), NULL);
 	if (hr >= 0 && tag == 0x566f7853) {
-		hr = stream->Read(&tag, 4, NULL);
+		hr = stream->Read(&tag, sizeof(tag), NULL);
 		while (hr >= 0) {
 			if (tag == 0x566f7845) {
 				break;
@@ -716,14 +716,14 @@ HRESULT __fastcall Speech_Load(IStream * stream)
 				hr = E_FAIL;
 				break;
 			}
-			hr = stream->Read(buf, 12, NULL);
+			hr = stream->Read(buf, sizeof(buf), NULL);
 			if (hr < 0) {
 				break;
 			}
 			if (EVAStream && buf[0] >= 0 && buf[0] < VoxArray.Count()) {
 				Speech_Enqueue(VoxArray[buf[0]], buf[1], buf[2]);
 			}
-			hr = stream->Read(&tag, 4, NULL);
+			hr = stream->Read(&tag, sizeof(tag), NULL);
 		}
 	}
 	return hr;

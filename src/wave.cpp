@@ -204,7 +204,7 @@ void WaveClass::Init_Statics(void)
 		SineTable[i] = (short)(fastmath::sin(i * 0.125) * 12 + 0.49);
 	}
 
-	for (i = 0; i < 496; i++) {
+	for (i = 0; i < ARRAY_SIZE(SineTable2); i++) {
 		SineTable2[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
 	}
 

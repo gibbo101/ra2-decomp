@@ -880,7 +880,7 @@ extern int DAT_00825C84;
 
 static void Cheat_Disable(void)
 {
-	for (int c = 0; c < 4; c++) {
+	for (int c = 0; c < ARRAY_SIZE(OriginalCheats); c++) {
 		if (!OriginalCheats[c].IsAllowedInMP) {
 			*OriginalCheats[c].State = false;
 		}
@@ -2488,7 +2488,7 @@ bool Save_Recording_Values(CCFileClass & file)
 	file.Write(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Write(Scen->ScenarioName, sizeof(Scen->ScenarioName));
 	file.Write(&Whom, sizeof(Whom));
-	file.Write(&Special, 4);
+	file.Write(&Special, sizeof(SpecialClass));
 	file.Write(&Options, sizeof(OptionsClass));
 	return(true);
 }
@@ -2501,7 +2501,7 @@ bool Load_Recording_Values(CCFileClass & file)
 	file.Read(&Scen->Scenario, sizeof(Scen->Scenario));
 	file.Read(Scen->ScenarioName, sizeof(Scen->ScenarioName));
 	file.Read(&Whom, sizeof(Whom));
-	file.Read(&Special, 4);
+	file.Read(&Special, sizeof(SpecialClass));
 	file.Read(&Options, sizeof(OptionsClass));
 	DebugString("Loaded recording values for scenario : %s\n", Scen->ScenarioName);
 	return(true);
@@ -2624,7 +2624,7 @@ static bool Cheat_Key_Process(char chr)
 	}
 	CheatInputBuffer[len] = toupper(chr);
 
-	for (int c = 0; c < 4; c++) {
+	for (int c = 0; c < ARRAY_SIZE(OriginalCheats); c++) {
 		if (strstr(CheatInputBuffer, OriginalCheats[c].CheatString) != NULL) {
 			*OriginalCheats[c].State = !(*OriginalCheats[c].State);
 			memset(CheatInputBuffer, 0, sizeof(CheatInputBuffer));
@@ -5836,7 +5836,7 @@ static bool Bootstrap(void)
 
 	CCFileClass vplfile("voxels.vpl");
 	VoxelDrawSystem::Load_VPL_File(vplfile);
-	for (int i = 0; i < 256; i++) {
+	for (int i = 0; i < VOXEL_PALETTE_SIZE; i++) {
 		VoxelPalette[i] = RGBClass(VoxelRGBColors[i].Red, VoxelRGBColors[i].Green,
 			VoxelRGBColors[i].Blue);
 	}

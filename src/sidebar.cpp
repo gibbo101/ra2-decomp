@@ -324,10 +324,10 @@ inline int Kills_Of(HouseClass * house)
 		return(0);
 	}
 	int kills = 0;
-	for (int j = 0; j < 20; j++) {
+	for (int j = 0; j < ARRAY_SIZE(house->UnitsKilled); j++) {
 		kills += house->UnitsKilled[j];
 	}
-	for (int b = 0; b < 20; b++) {
+	for (int b = 0; b < ARRAY_SIZE(house->BuildingsKilled); b++) {
 		kills += house->BuildingsKilled[b];
 	}
 	return(kills);
@@ -845,6 +845,8 @@ void SidebarClass::Enable_Column_Button(int tab)
 	}
 }
 
+#include "msanim.h"
+
 // FUNCTION: GAMEMD 0x006A6820
 void SidebarClass::Update_Column_Availability(int tab)
 {
@@ -859,7 +861,7 @@ void SidebarClass::Update_Column_Availability(int tab)
 		UpdateScrollButtons();
 		if (SidebarAnimationLayer1) {
 			ShutterStep = -1;
-			ShutterFrame = ((short *)SidebarAnimationLayer1)[3];
+			ShutterFrame = ((SHPStruct *)SidebarAnimationLayer1)->Count;
 		}
 	} else {
 		SetTab(first);

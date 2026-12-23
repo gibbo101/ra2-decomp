@@ -325,7 +325,7 @@ int FirewallHelperClass::Detect(bool * detected)
 		memset(source_ports, 0, sizeof(source_ports));
 		memset(mangled_ports, 0, sizeof(source_ports));
 
-		for (i = 0; i < 4; i++) {
+		for (i = 0; i < ARRAY_SIZE(source_ports); i++) {
 			source_ports[i] = Next_Port(i);
 			if (!((UDPInterfaceClass *)PacketTransport)->Open_Port_Socket(source_ports[i])) {
 				for (int j = 0; j < i; j++) {
@@ -343,7 +343,7 @@ int FirewallHelperClass::Detect(bool * detected)
 		timeout = 720;
 
 		while (timeout() && num_responses < 4) {
-			for (i = 0; i < 4; i++) {
+			for (i = 0; i < ARRAY_SIZE(mangled_ports); i++) {
 				if (mangled_ports[i] == 0) {
 					Send_Probe(&manglers[0], source_ports[i], packet_id + i, 0);
 					mangled_ports[i] = Find_Mangled_Port(packet_id + i, 0);

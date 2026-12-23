@@ -206,7 +206,7 @@ SessionOptionsClass::SessionOptionsClass(void)
 	BuildOffAlly = true;
 	MCVRepacks = true;
 	CratesAppear = true;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SlotData); i++) {
 		SlotData[i][0] = 0;
 		SlotData[i][1] = 0;
 		SlotData[i][2] = 0;
@@ -255,7 +255,7 @@ SessionClass::SessionClass(void) :
 	WOLScrollText = true;
 	LANScrollText = true;
 
-	for (int p = 0; p < 8; p++) {
+	for (int p = 0; p < MAX_PLAYERS; p++) {
 		PlayerPorts[p] = 0;
 	}
 	unknown_3078 = false;
@@ -345,7 +345,7 @@ SessionClass::SessionClass(void) :
 
 	IsStartReminded = false;
 	Options.AIPlayers = 0;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Options.AISlots.Countries); i++) {
 		Options.AISlots.Countries[i] = -1;
 		Options.AISlots.Colors[i] = -1;
 	}
@@ -443,7 +443,7 @@ int SessionClass::Create_Connections(void)
 		}
 	}
 
-	for (i = 0; i < 8; i++) {
+	for (i = 0; i < ARRAY_SIZE(Session.LastPortProbeTime); i++) {
 		Session.LastPortProbeTime[i] = TickCount;
 	}
 
@@ -535,7 +535,7 @@ void SessionOptionsClass::Read(CCINIClass & ini, char const * section, int defau
 	MCVRepacks = ini.Get_Bool(section, "MCVRepacks", Rule->MCVRedeploys);
 	CratesAppear = ini.Get_Bool(section, "CratesAppear", Rule->IsMPCrates);
 
-	for (int i = 1; i < 8; i++) {
+	for (int i = 1; i < ARRAY_SIZE(SlotData); i++) {
 		sprintf(entry, "Slot%02d", i);
 		int first = (i == 1) ? default_first_slot : default_slot;
 		int second = -2;
@@ -631,7 +631,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 	SerialDefaults.ErrorCorrection = RA2MDINI.Get_Int("SerialDefaults", "ErrorCorrection", 0);
 
 	RA2MDINI.Get_String("SerialDefaults", "DialMethod", "T", buf, 2);
-	for (i = 0; i < 2; i++) {
+	for (i = 0; i < DIAL_METHODS; i++) {
 		if (!_stricmp(buf, DialMethodCheck[i])) {
 			SerialDefaults.DialMethod = (DialMethodType)i;
 			break;
@@ -724,7 +724,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 		tokenptr = strtok(0, "|");
 		if (tokenptr) {
 			strcpy(buf, tokenptr);
-			for (i = 0; i < 2; i++) {
+			for (i = 0; i < DIAL_METHODS; i++) {
 				if (!_stricmp(buf, DialMethodCheck[i])) {
 					phone->Settings.DialMethod = (DialMethodType)i;
 					break;
@@ -884,7 +884,7 @@ void SessionOptionsClass::Write(CCINIClass & ini, char const * section)
 	ini.Put_Bool(section, "MCVRepacks", MCVRepacks);
 	ini.Put_Bool(section, "CratesAppear", CratesAppear);
 
-	for (int i = 1; i < 8; i++) {
+	for (int i = 1; i < ARRAY_SIZE(SlotData); i++) {
 		sprintf(entry, "Slot%02d", i);
 		ini.Put_Int3(section, entry, SlotData[i][0], SlotData[i][1], SlotData[i][2]);
 	}
@@ -1524,11 +1524,11 @@ void SessionClass::Update_Progress(int percent)
 				strcpy(prog_packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 
 				if (prog_packet.Progress.Percent < 99.95) {
-					Ipx.Send_Global_Message(&prog_packet, 0x33, 0, NULL);
+					Ipx.Send_Global_Message(&prog_packet, offsetof(GlobalPacketType, Progress) + sizeof(prog_packet.Progress), 0, NULL);
 				} else {
 					for (int p = 1; p < Session.Players.Count(); p++) {
 						DebugString("Sending guarenteed progress message to all players\n");
-						Ipx.Send_Global_Message_To_Name(&prog_packet, 0x33, 1, Session.Players[p]->Name);
+						Ipx.Send_Global_Message_To_Name(&prog_packet, offsetof(GlobalPacketType, Progress) + sizeof(prog_packet.Progress), 1, Session.Players[p]->Name);
 					}
 				}
 
@@ -1655,7 +1655,7 @@ void SessionClass::Init_Fixed_Alliances(void)
 void GameOptionsType::Reset_AI(void)
 {
 	AIPlayers = 0;
-	for (int index = 0; index < 8; index++) {
+	for (int index = 0; index < ARRAY_SIZE(AISlots.Countries); index++) {
 		AISlots.Countries[index] = -1;
 		AISlots.Colors[index] = -1;
 	}
@@ -1709,7 +1709,7 @@ bool SessionClass::Is_Color_Used(int color) const
 			return true;
 		}
 	}
-	for (int slot = 0; slot < 8; slot++) {
+	for (int slot = 0; slot < ARRAY_SIZE(Options.AISlots.Colors); slot++) {
 		if (Options.AISlots.Colors[slot] == color) {
 			return true;
 		}
@@ -1826,7 +1826,7 @@ void SessionClass::Assign_Random_Choices(void)
 		}
 		DebugString("Player %i, %s: Side = %i, Color = %i\n", i, Wide_To_Narrow(player->Name), player->Get_Country(), player->Get_Color());
 	}
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(Session.Options.AISlots.Countries); k++) {
 		if (Session.Options.AISlots.Countries[k] == -2) {
 			if (MPGameMode != NULL) {
 				Session.Options.AISlots.Countries[k] = MPGameMode->RandomAICountryIndex();
@@ -1925,7 +1925,7 @@ int SessionClass::Player_To_Slot(int index)
 	char * b;
 
 	for (NodeNameType ** slot = Session.Slots;
-		 (int)slot < (int)&Session.Slots[8];
+		 (int)slot < (int)&Session.Slots[ARRAY_SIZE(Session.Slots)];
 		 i++, slot++) {
 		node = *slot;
 		a = Wide_To_Narrow(Session.Players[index]->Name);
@@ -1941,7 +1941,7 @@ int SessionClass::Player_To_Slot(int index)
 int SessionClass::Name_To_Slot(char const * name)
 {
 	int i = 0;
-	for (NodeNameType ** slot = Session.Slots; (int)slot < (int)&Session.Slots[8]; slot++, i++) {
+	for (NodeNameType ** slot = Session.Slots; (int)slot < (int)&Session.Slots[ARRAY_SIZE(Session.Slots)]; slot++, i++) {
 		if (stricmp(name, Wide_To_Narrow((*slot)->Name)) == 0) {
 			return i;
 		}

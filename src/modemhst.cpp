@@ -1043,12 +1043,12 @@ void ModemHost::Send(bool force)
 
 	if ((TickCount - TimingTime) > PACKET_TIMING_TIMEOUT) {
 		SerialPacketType packet;
-		memset(&packet, 0, 250);
+		memset(&packet, 0, sizeof(packet));
 		packet.Command = SERIAL_TIMING;
 		packet.ScenarioInfo.ResponseTime = NullModem.Response_Time();
 		packet.ID = Session.ModemType;
 
-		NullModem.Send_Message(&packet, 250, 0);
+		NullModem.Send_Message(&packet, sizeof(packet), 0);
 		TimingTime = TickCount;
 	}
 }
@@ -1260,13 +1260,13 @@ void ModemHost::SendAMessage(const wchar_t * message)
 {
 	if (message != NULL) {
 		SerialPacketType packet;
-		memset(&packet, 0, 250);
+		memset(&packet, 0, sizeof(packet));
 		packet.Command = SERIAL_MESSAGE;
 		strcpy(packet.Name, Session.Handle);
 		packet.ID = Session.PrefColor;
 		wcscpy(packet.Message.Message, message);
 
-		NullModem.Send_Message(&packet, 250, 1);
+		NullModem.Send_Message(&packet, sizeof(packet), 1);
 		NullModem.Service();
 
 		wchar_t * name = Narrow_To_Wide(Session.Handle);

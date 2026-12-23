@@ -91,10 +91,6 @@ bool __fastcall Is_Host(void);
 
 
 
-static inline char const * Scenario_Filename(MultiMission const * scenario)
-{
-	return((char const *)scenario + 0x58);
-}
 
 
 // FUNCTION: GAMEMD 0x005C1300
@@ -257,7 +253,7 @@ int __fastcall Find_Selected_Campaign(MPCooperative * coop)
 		CoopCampaignList.Get_Campaign(i, &entry);
 		for (int j = 0; j < 3; j++) {
 			if (Session.Options.ScenarioIndex != 0) {
-				if (strnicmp(Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]), &entry->Names[j * _MAX_PATH], strlen(&entry->Names[j * _MAX_PATH])) == 0) {
+				if (strnicmp(Session.Scenarios[Session.Options.ScenarioIndex]->Get_Filename(), &entry->Names[j * _MAX_PATH], strlen(&entry->Names[j * _MAX_PATH])) == 0) {
 					found = i;
 				}
 			}
@@ -316,7 +312,7 @@ void MPCooperative::ActivateMode(void)
 			Current->Get_Map(&name, 0);
 			int i;
 			for (i = 0; i < Session.Scenarios.Count(); i++) {
-				if (strnicmp(Scenario_Filename(Session.Scenarios[i]), (char const *)name, strlen((char const *)name)) == 0) {
+				if (strnicmp(Session.Scenarios[i]->Get_Filename(), (char const *)name, strlen((char const *)name)) == 0) {
 					Session.Options.ScenarioIndex = i;
 					Set_Scenario_Info_From_Index(i);
 					break;
@@ -332,14 +328,14 @@ void MPCooperative::ActivateMode(void)
 			CoopCampaignList.Get_Campaign(map, &entry);
 			void * name = NULL;
 			Current->Get_Map(&name, 0);
-			DebugString("@@@ Looking for %s", Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]));
-			if (strnicmp(Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]), (char const *)name, strlen((char const *)name)) != 0) {
+			DebugString("@@@ Looking for %s", Session.Scenarios[Session.Options.ScenarioIndex]->Get_Filename());
+			if (strnicmp(Session.Scenarios[Session.Options.ScenarioIndex]->Get_Filename(), (char const *)name, strlen((char const *)name)) != 0) {
 				int first = (map == 0);
 				do {
 					Current->Load_Campaign(first);
 					Current->Load_Campaign(map);
 					Current->Get_Map(&name, 0);
-				} while (strnicmp(Scenario_Filename(Session.Scenarios[Session.Options.ScenarioIndex]), (char const *)name, strlen((char const *)name)) != 0);
+				} while (strnicmp(Session.Scenarios[Session.Options.ScenarioIndex]->Get_Filename(), (char const *)name, strlen((char const *)name)) != 0);
 			}
 		}
 	}
@@ -371,7 +367,7 @@ int MPCooperative::FirstValidMapIndex(void)
 		Current->Load_Campaign(0);
 		Current->Get_Map(&name, 0);
 		for (int i = 0; i < Session.Scenarios.Count(); i++) {
-			if (strnicmp(Scenario_Filename(Session.Scenarios[i]), (char const *)name, strlen((char const *)name)) == 0) {
+			if (strnicmp(Session.Scenarios[i]->Get_Filename(), (char const *)name, strlen((char const *)name)) == 0) {
 				return(i);
 			}
 		}
@@ -722,7 +718,7 @@ bool MPCooperative::SendCampaignOptions(void)
 // FUNCTION: GAMEMD 0x005C26D0
 void Init_Coop_Player_Colors(void)
 {
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(UsedPlayerColors); k++) {
 		UsedPlayerColors[k] = -2;
 	}
 	int count = Session.Players.Count();
@@ -739,7 +735,7 @@ bool MPCooperative::SendCampaignAISettings(void)
 	char piece[16];
 	CoopCampaignList.Get_Campaign(CampaignIndex, &entry);
 	sprintf(buffer, "C1,%d", entry->MapCount);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Lists); i++) {
 		int max = Lists[i].Length();
 		Lists[i].Clear();
 		Lists[i].Resize(max, 0);
@@ -750,7 +746,7 @@ bool MPCooperative::SendCampaignAISettings(void)
 	int count = Session.Players.Count();
 	for (int k = 0; k < entry->MapCount; k++) {
 		Init_Coop_Player_Colors();
-		for (int j = 0; j < 8; j++) {
+		for (int j = 0; j < ARRAY_SIZE(Lists); j++) {
 			if (j < count) {
 				Lists[j].Add(RandomHumanCountryIndex());
 				Lists2[j].Add(UsedPlayerColors[j]);
@@ -762,7 +758,7 @@ bool MPCooperative::SendCampaignAISettings(void)
 					pick = Scen->RandomNumber(0, 7);
 					taken = false;
 					if (pick != -2) {
-						for (int index = 0; index < 8; index++) {
+						for (int index = 0; index < ARRAY_SIZE(UsedPlayerColors); index++) {
 							if (UsedPlayerColors[index] == pick) {
 								taken = true;
 								break;
@@ -797,7 +793,7 @@ void MPCooperative::DecodeCampaignOptions(unsigned a, unsigned b)
 	if (rounds < 1) {
 		return;
 	}
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Lists); i++) {
 		int max = Lists[i].Length();
 		Lists[i].Clear();
 		Lists[i].Resize(max, 0);
@@ -806,7 +802,7 @@ void MPCooperative::DecodeCampaignOptions(unsigned a, unsigned b)
 		Lists2[i].Resize(max, 0);
 	}
 	for (int round = 0; round < rounds; round++) {
-		for (int j = 0; j < 8; j++) {
+		for (int j = 0; j < ARRAY_SIZE(Lists); j++) {
 			token = strtok(NULL, ",");
 			if (token) {
 				Lists[j].Add(atol(token));
@@ -917,7 +913,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 {
 	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
 	unsigned char satisfied[16];
-	for (int i = 0; i < 16; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Scen->HouseIndices); i++) {
 		if (Scen->HouseIndices[i] == -1) {
 			satisfied[i] = 0;
 		} else {
@@ -929,7 +925,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 		int slot = -1;
 		HouseClass * house = Houses[h];
 		if (!house->Class->IsMultiplayPassive) {
-			for (int i = 0; i < 16; i++) {
+			for (int i = 0; i < ARRAY_SIZE(Scen->HouseIndices); i++) {
 				if (Scen->HouseIndices[i] == h) {
 					found = true;
 					slot = i;
@@ -992,7 +988,7 @@ bool MPCooperative::AddAIPlayers(void)
 	if (group >= entry->ListB.Count()) {
 		return(false);
 	}
-	for (int slot = Scen->NumCoopHumanStartSpots; slot < 8; slot++) {
+	for (int slot = Scen->NumCoopHumanStartSpots; slot < ARRAY_SIZE(Session.Options.AISlots.Difficulties); slot++) {
 		if (added < aiCount) {
 			DebugString("@@@@ Setting slot %d for AI\n", slot);
 			if (Options.CampDifficulty == 0) {
@@ -1168,7 +1164,7 @@ void MPCooperative::OnGameEnd(bool playerWon)
 	sprintf(mapname, "%s.MAP", file);
 	int index = 0;
 	for (; index < total; index++) {
-		if (strncmp(mapname, Scenario_Filename(Session.Scenarios[index]), _MAX_PATH) == 0) {
+		if (strncmp(mapname, Session.Scenarios[index]->Get_Filename(), _MAX_PATH) == 0) {
 			Session.Options.ScenarioIndex = index;
 			break;
 		}
@@ -1263,7 +1259,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 				if (found != 0) {
 					break;
 				}
-				char const *scenario = Scenario_Filename((*maps)[k]);
+				char const *scenario = (*maps)[k]->Get_Filename();
 				if (_stricmp(scenario, name) == 0) {
 					found = (*maps)[k];
 				}
@@ -1289,7 +1285,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			if (found != 0) {
 				break;
 			}
-			char const *scenario = Scenario_Filename((*maps)[k]);
+			char const *scenario = (*maps)[k]->Get_Filename();
 			if (_stricmp(scenario, name) == 0) {
 				found = (*maps)[k];
 			}
@@ -1369,7 +1365,7 @@ void MPCooperative::OnPlayerLeft(void)
 			sprintf(buffer, "%s.MAP", name);
 			int i;
 			for (i = 0; i < n; i++) {
-				char const * file = Scenario_Filename(Session.Scenarios[i]);
+				char const * file = Session.Scenarios[i]->Get_Filename();
 				if (strcmpi(file, buffer) == 0) {
 					break;
 				}
@@ -1420,7 +1416,7 @@ void MPCooperative::OnPlayerJoined(void)
 				if (found) {
 					break;
 				}
-				char const * file = Scenario_Filename(Session.Scenarios[i]);
+				char const * file = Session.Scenarios[i]->Get_Filename();
 				if (strcmpi(file, buffer) == 0) {
 					found = Session.Scenarios[i];
 				}

@@ -319,7 +319,7 @@ void __fastcall Dropship_Screen(void)
 	};
 
 	SHPReference *green_shapes[4];
-	for (i = 0; i < 4; ++i) {
+	for (i = 0; i < ARRAY_SIZE(green_shapes); ++i) {
 		CCFileClass file(_green_btn_names[i]);
 		unsigned char *shape_buf = new unsigned char[file.Size()];
 		file.Read(shape_buf, file.Size());
@@ -693,7 +693,7 @@ void __fastcall Dropship_Screen(void)
 			redraw = true;
 		}
 
-		for (i = 0; i < 4; ++i) {
+		for (i = 0; i < ARRAY_SIZE(light_frame); ++i) {
 			if (light_frame[i] != (unsigned int)-1) {
 				int frame = light_frame[i];
 				int next_frame = (::timeGetTime() - light_start[i]) / _light_rate;
@@ -940,7 +940,7 @@ void __fastcall Dropship_Screen(void)
 	delete drawer_dropship_alpha;
 	delete background_surface;
 	delete [] drop_shape_buf;
-	for (i = 0; i < 4; ++i) {
+	for (i = 0; i < ARRAY_SIZE(green_shapes); ++i) {
 		delete [] green_shapes[i];
 	}
 	for (i = 0; i < button_count; ++i) {

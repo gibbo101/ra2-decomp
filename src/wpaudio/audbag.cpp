@@ -56,7 +56,7 @@ AudioIDXData * __fastcall AudioIDXData::Create(char const * filename, char const
 	idxFile.Open(FileClass::READ);
 	idx->BagFile->Open(FileClass::READ);
 
-	if (idxFile.Read(&header, 12) != 12) {
+	if (idxFile.Read(&header, sizeof(header)) != sizeof(header)) {
 		goto fail;
 	}
 

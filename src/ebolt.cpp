@@ -120,14 +120,14 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 		int start_z = ZAdjust;
 		BoltSegment * seg = stack;
 		int end_z = 0;
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < ARRAY_SIZE(starts); i++) {
 			starts[i] = start;
 			ends[i] = end;
 		}
 
 		for (;;) {
 			if (length > 64 && depth < 8) {
-				for (int j = 0; j < 3; j++) {
+				for (int j = 0; j < ARRAY_SIZE(mids); j++) {
 					mids[j].X = (starts[j].X + ends[j].X) >> 1;
 					mids[j].Y = (starts[j].Y + ends[j].Y) >> 1;
 					mids[j].Z = (starts[j].Z + ends[j].Z) >> 1;
@@ -135,11 +135,11 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 				if (first) {
 					first = false;
 					double dev = deviation;
-					for (int k = 0; k < 6; k++) {
+					for (int k = 0; k < ARRAY_SIZE(offsets); k++) {
 						offsets[k] = fastmath::sin(Random * M_PI / (k + 7)) * dev;
 					}
 					int zoff = (offsets[2] + offsets[4] + deviation * 2) >> 1;
-					for (int m = 0; m < 3; m++) {
+					for (int m = 0; m < ARRAY_SIZE(mids); m++) {
 						mids[m].X += offsets[0] + offsets[3];
 						mids[m].Y += offsets[1] + offsets[5];
 						mids[m].Z += zoff;
@@ -155,13 +155,13 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 					mids[0].Z += Sim_Random_Pick(-deviation, deviation);
 				}
 				if (length > threshold) {
-					for (int n = 1; n < 3; n++) {
+					for (int n = 1; n < ARRAY_SIZE(mids); n++) {
 						mids[n].X = mids[0].X + (Sim_Random_Pick(-deviation, deviation) >> 1);
 						mids[n].Y = mids[0].Y + (Sim_Random_Pick(-deviation, deviation) >> 1);
 						mids[n].Z = mids[0].Z + (Sim_Random_Pick(-deviation, deviation) >> 1);
 					}
 				} else {
-					for (int n2 = 1; n2 < 3; n2++) {
+					for (int n2 = 1; n2 < ARRAY_SIZE(mids); n2++) {
 						mids[n2].X += Sim_Random_Pick(-deviation, deviation);
 						mids[n2].Y += Sim_Random_Pick(-deviation, deviation);
 						mids[n2].Z += Sim_Random_Pick(-deviation, deviation);
@@ -170,7 +170,7 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 				length >>= 1;
 				deviation >>= 1;
 				int mid_z = (end_z + start_z) >> 1;
-				for (int p = 0; p < 3; p++) {
+				for (int p = 0; p < ARRAY_SIZE(seg->Start); p++) {
 					seg->Start[p] = mids[p];
 					seg->End[p] = ends[p];
 				}

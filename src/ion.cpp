@@ -423,7 +423,7 @@ bool HouseClass::IonSensitivesShouldBeOffline(void) const
 void IonStormClass::Lightning_Bolt(Cell cell)
 {
 	CellClass * cellptr = &Map[cell];
-	int half = ((short const *)Rule->WeatherConBolts[0]->Get_Image_Data())[2] / 2;
+	int half = ((SHPStruct const *)Rule->WeatherConBolts[0]->Get_Image_Data())->Height / 2;
 	int zz = Tactical::Pixel_To_Z_Lepton(half);
 	int bheight = (cellptr->IsUnderBridge ? BRIDGE_LEPTON_HEIGHT : 0);
 	Coord coord(cell, zz + bheight + cellptr->Height * LEVEL_LEPTON_H);
@@ -508,7 +508,7 @@ void IonStormClass::AI(void)
 	if (LightningStorm::BoltsPresent.Count() > 0) {
 		for (i = LightningStorm::BoltsPresent.Count() - 1; i >= 0; i--) {
 			AnimClass const * anim = LightningStorm::BoltsPresent[i];
-			if (anim->Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
+			if (anim->Fetch_Stage() >= ((SHPStruct const *)anim->Class_Of()->Get_Image_Data())->Count / 2) {
 				LightningStorm::BoltsPresent.Delete_Index(i);
 			}
 		}
@@ -516,7 +516,7 @@ void IonStormClass::AI(void)
 
 	for (i = LightningStorm::CloudsManifesting.Count() - 1; i >= 0; i--) {
 		AnimClass const * anim = LightningStorm::CloudsManifesting[i];
-		if (anim->Fetch_Stage() > ((short const *)anim->Class_Of()->Get_Image_Data())[3] / 2) {
+		if (anim->Fetch_Stage() > ((SHPStruct const *)anim->Class_Of()->Get_Image_Data())->Count / 2) {
 			LightningStorm::Strike2(anim->Center_Coord());
 			LightningStorm::CloudsManifesting.Delete_Index(i);
 		}
@@ -525,7 +525,7 @@ void IonStormClass::AI(void)
 	if (LightningStorm::CloudsPresent.Count() > 0) {
 		for (i = LightningStorm::CloudsPresent.Count() - 1; i >= 0; i--) {
 			AnimClass const * anim = LightningStorm::CloudsPresent[i];
-			if (anim->Fetch_Stage() >= ((short const *)anim->Class_Of()->Get_Image_Data())[3] - 1) {
+			if (anim->Fetch_Stage() >= ((SHPStruct const *)anim->Class_Of()->Get_Image_Data())->Count - 1) {
 				LightningStorm::CloudsPresent.Delete_Index(i);
 			}
 		}

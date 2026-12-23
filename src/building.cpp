@@ -337,7 +337,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	}
 
 	memset(Anims, 0, sizeof(Anims));
-	for (int k = 0; k < 8; k++) DamageFireAnims[k] = NULL;
+	for (int k = 0; k < ARRAY_SIZE(DamageFireAnims); k++) DamageFireAnims[k] = NULL;
 	for (int j = 0; j < BANIM_COUNT; j++) AnimStates[j] = false;
 	Audio7.Init();
 	Audio8.Init();
@@ -430,7 +430,7 @@ void BuildingClass::Create_Damage_Fires(void)
 	int count = Rule->DamageFireTypes.Count();
 	if (count) {
 		int idx = Random_Pick(0, count - 1);
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Class->DamageFireOffset); i++) {
 			if (Class->DamageFireOffset[i] == Point2D(COORD_NONE.X, COORD_NONE.Y)) return;
 			if (DamageFireAnims[i]) return;
 			Coord c = Coord(TacticalMap->Pixel_To_Lepton(Class->DamageFireOffset[i]), 0);
@@ -450,7 +450,7 @@ void BuildingClass::Create_Damage_Fires(void)
 // FUNCTION: GAMEMD 0x0043C2A0
 void BuildingClass::Remove_Damage_Fires(void)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(DamageFireAnims); i++) {
 		if (DamageFireAnims[i]) {
 			DamageFireAnims[i]->Delete_Me();
 			DamageFireAnims[i] = 0;
@@ -2027,7 +2027,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 	}
 
 	if (Class->IsExploding) {
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARRAY_SIZE(ExplosionFacings); i++) {
 			Coord coord = Adjacent_Coord_With_Height(PositionCoord, ExplosionFacings[i]);
 			if (Map[coord].Overlay != OVERLAY_NONE) {
 				if (OverlayTypes[Map[coord].Overlay]->IsExplosive) {
@@ -3074,7 +3074,7 @@ bool BuildingClass::Limbo(void)
 
 	if (!IsInLimbo && Class != NULL) {
 
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < ARRAY_SIZE(DamageFireAnims); i++) {
 			if (DamageFireAnims[i] != NULL) {
 				DamageFireAnims[i]->Delete_Me();
 				DamageFireAnims[i] = NULL;
@@ -5698,7 +5698,7 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 		Replay_Anim(this, BANIM_ACTIVE_ONE, HealthRatio <= Rule->ConditionYellow);
 	}
 	if (target != NULL && ((AbstractClass *)target)->What_Am_I() == RTTI_ANIM) {
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(DamageFireAnims); i++) {
 			if (DamageFireAnims[i] == target) {
 				DamageFireAnims[i] = NULL;
 				return;

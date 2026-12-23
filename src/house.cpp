@@ -980,7 +980,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 						}
 						bool upgraded = false;
 						if (found) {
-							for (int k = 0; k < 3; k++) {
+							for (int k = 0; k < BUILDING_UPGRADE_MAX; k++) {
 								if (bptr->Upgrades[k] == btype) {
 									upgraded = true;
 									break;
@@ -6496,7 +6496,7 @@ void HouseClass::AI_Build_Wall(void)
 	Cell beginning(0, 0);
 	int elevation = Map[Base.PlacementCenter].Height;
 	int side;
-	for (side = 0; side < 4; ++side) {
+	for (side = 0; side < ARRAY_SIZE(wall_step_facings); ++side) {
 		FacingType direction = wall_step_facings[side];
 		Cell cell = starts[side];
 		int length = 0;
@@ -7410,7 +7410,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 
 						if (!b->IsInLimbo && b->IsActive &&
 							b->House->Fetch_ID() == Fetch_ID()) {
-							for (int k = 0; k < 3; k++) {
+							for (int k = 0; k < BUILDING_UPGRADE_MAX; k++) {
 								BuildingTypeClass const *upgrade =
 									b->Upgrades[k];
 

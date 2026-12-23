@@ -550,7 +550,7 @@ void Reset_Radar_Event_Cells(void)
 {
 	RadarEventWriteIndex = -1;
 	RadarEventRecallCursor = -1;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(RadarEventCells); i++) {
 		RadarEventCells[i] = CELL_NONE;
 	}
 }

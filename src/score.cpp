@@ -307,7 +307,7 @@ void ScoreClass::Presentation()
 	if (hallfame[8].score >= total) {
 		hallfame[8].score = 0;
 	}
-	for (index = 0; index < 9; index++) {
+	for (index = 0; index < NUMFAMENAMES; index++) {
 		// Compares with the wipe index (10), not the hall-of-fame index.
 		if (total > hallfame[i].score) {
 			if (index < 8) {
@@ -323,7 +323,7 @@ void ScoreClass::Presentation()
 		}
 	}
 	char maststr[9 * 32];
-	for (i = 0; i < 9; i++) {
+	for (i = 0; i < NUMFAMENAMES; i++) {
 		PRINT(hallfame[i].name, XPos + 7, YPos + 242 + i * 16, FullFont);
 		if (hallfame[i].score) {
 			char *scorestr = maststr + i * 32;

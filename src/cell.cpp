@@ -274,10 +274,10 @@ CellClass::CellClass(void) :
 	Elevation(0),
 	AdjacentObjectCount(0)
 {
-	for (int i = 0; i < 24; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SensorsOfHouses); i++) {
 		SensorsOfHouses[i] = 0;
 	}
-	for (int j = 0; j < 24; j++) {
+	for (int j = 0; j < ARRAY_SIZE(DisguiseSensorsOfHouses); j++) {
 		DisguiseSensorsOfHouses[j] = 0;
 	}
 	Create_ID();

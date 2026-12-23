@@ -59,7 +59,7 @@ LineTrail::LineTrail(void) :
 	Decrement(16),
 	ActiveSlot(0)
 {
-	for (int index = 0; index < 32; index++) {
+	for (int index = 0; index < ARRAY_SIZE(Trails); index++) {
 		Trails[index].Position = COORD_NONE;
 		Trails[index].Value = 0;
 	}

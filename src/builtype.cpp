@@ -158,7 +158,7 @@ static struct {
 // FUNCTION: GAMEMD 0x0045DD20
 char const * Name_From_BuildCat(int value)
 {
-	for (int index = 0; index < 6; index++) {
+	for (int index = 0; index < ARRAY_SIZE(_buildcats); index++) {
 		if (_buildcats[index].Value == value) {
 			return(_buildcats[index].Name);
 		}
@@ -169,7 +169,7 @@ char const * Name_From_BuildCat(int value)
 // FUNCTION: GAMEMD 0x0045DD50
 int BuildCat_From_Name(char const * name)
 {
-	for (int index = 0; index < 6; index++) {
+	for (int index = 0; index < ARRAY_SIZE(_buildcats); index++) {
 		if (strcmpi(_buildcats[index].Name, name) == 0) {
 			return(_buildcats[index].Value);
 		}
@@ -392,13 +392,13 @@ BuildingTypeClass::BuildingTypeClass(char const * ininame) :
 	RoofDeployingAnimLoaded = false;
 	UnderRoofDoorAnimLoaded = false;
 
-	for (int j = 0; j < 10; j++) {
+	for (int j = 0; j < ARRAY_SIZE(MuzzleFlash); j++) {
 		MuzzleFlash[j] = COORD_NONE;
 	}
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(DamageFireOffset); k++) {
 		DamageFireOffset[k] = COORD_NONE;
 	}
-	for (int l = 0; l < 8; l++) {
+	for (int l = 0; l < ARRAY_SIZE(RemoveOccupy); l++) {
 		RemoveOccupy[l] = Point2D(0xFFFF, 0xFFFF);
 		AddOccupy[l] = Point2D(0xFFFF, 0xFFFF);
 	}
@@ -1132,7 +1132,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 					MuzzleFlash[index] = Point2D(0, 0);
 				}
 			}
-			for (index = 0; index < 8; index++) {
+			for (index = 0; index < ARRAY_SIZE(DamageFireOffset); index++) {
 				strcpy(key, "DamageFireOffset");
 				itoa(index, number, 10);
 				DamageFireOffset[index] =
@@ -1292,7 +1292,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 		ZShapePointMove = ArtINI.Get_Point(GraphicName, "ZShapePointMove", ZShapePointMove);
 		ExtraLight = ArtINI.Get_Int(GraphicName, "ExtraLight", ExtraLight);
 		CanHideThings = ArtINI.Get_Bool(IniName, "CanHideThings", CanHideThings);
-		for (index = 0; index < 8; index++) {
+		for (index = 0; index < ARRAY_SIZE(RemoveOccupy); index++) {
 			wsprintfA(key, "AddOccupy%d", index + 1);
 			RemoveOccupy[index] = ArtINI.Get_Point(GraphicName, key, Point2D(0xFFFF, 0xFFFF));
 			wsprintfA(key, "RemoveOccupy%d", index + 1);

@@ -327,7 +327,7 @@ allied:
 				}
 			}
 
-			for (i = 1; i < 8; i++) {
+			for (i = 1; i < ARRAY_SIZE(Session.Skirmish.SlotData); i++) {
 				int combo = AI_Combo_ID(i - 1);
 				int country = Player_Side_Combo_ID(i);
 				int color = Player_Color_Combo_ID(i);
@@ -818,7 +818,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	Select_Player_Start(window, 0);
 	Select_Player_Team(window, 0);
 
-	for (int i = 1; i < 8; i++) {
+	for (int i = 1; i < ARRAY_SIZE(Session.Skirmish.SlotData); i++) {
 		int id = AI_Combo_ID(i - 1);
 		int type = Session.Skirmish.SlotData[i][0];
 		int level;

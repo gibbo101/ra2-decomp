@@ -1992,7 +1992,7 @@ bool MapRegionClass::Build_South_Ramp(Cell const & first, Cell const & second, i
 			bias.X = (second - Cell(span, 0)).X - first.X - 5;
 		}
 		for (int forward = 0; forward < span; forward++) {
-			for (int row = 0; row < 5; row++) {
+			for (int row = 0; row < ARRAY_SIZE(heights); row++) {
 				short offset = down ? forward : -forward;
 				Cell position = Cell(first.X + 3, first.Y) + Cell(forward, row) + bias;
 				position = Cell(position.X, position.Y + offset);
@@ -2055,7 +2055,7 @@ bool MapRegionClass::Build_East_Ramp(Cell const & first, Cell const & second, in
 			bias -= Cell(0, first.Y - (short)span - second.Y - 5);
 		}
 		for (int forward = 0; forward < span; forward++) {
-			for (int row = 0; row < 5; row++) {
+			for (int row = 0; row < ARRAY_SIZE(heights); row++) {
 				short offset = down ? forward : -forward;
 				Cell position = Cell(first.X, first.Y - 3) + Cell(row, -forward) + bias;
 				position = Cell(position.X + offset, position.Y);
@@ -2151,7 +2151,7 @@ bool MapRegionClass::Build_North_Ramp(
 		}
 
 		for (int forward = 0; forward < span; forward++) {
-			for (int row = 0; row < 5; row++) {
+			for (int row = 0; row < ARRAY_SIZE(heights); row++) {
 				short offset = down ? -forward : forward;
 				Cell position =
 					Cell(second.X + 3, second.Y)
@@ -2694,7 +2694,7 @@ void MapRegionClass::Pick_Start_Points(int first_waypoint)
 		return;
 	}
 
-	for (int k = 0; k < 8; k++) {
+	for (int k = 0; k < ARRAY_SIZE(Scen->HouseHomeCells); k++) {
 		Scen->HouseHomeCells[k] = CELL_NONE;
 	}
 
@@ -3559,7 +3559,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < ARRAY_SIZE(MapSeedTimeOfDayLabels); i++) {
 		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4883));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
@@ -3570,7 +3570,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < ARRAY_SIZE(MapSeedMapSizeLabels); i++) {
 		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedMapSizeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4898));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
@@ -3581,7 +3581,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
-	for (i = 1; i < 5; i++) {
+	for (i = 1; i < ARRAY_SIZE(MapSeedMapTypeLabels); i++) {
 		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedMapTypeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4914));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
@@ -3603,7 +3603,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < ARRAY_SIZE(MapSeedResourceLabels); i++) {
 		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedResourceLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4945));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
@@ -4883,7 +4883,7 @@ void MapGeneratorClass::Seed_Land_Type2(void)
 		halves[1] = Rect(Map.LocalRect.X, Map.LocalRect.Y + Map.LocalRect.Height / 2 + 1, Map.LocalRect.Width, Map.LocalRect.Height / 2 - 1);
 	}
 
-	for (int half = 0; half < 2; half++) {
+	for (int half = 0; half < ARRAY_SIZE(halves); half++) {
 		int placed = 0;
 		double current = 0.0;
 		Rect bounds = halves[half];

@@ -92,7 +92,7 @@ bool PlayerReadyFlags[8];
 // FUNCTION: GAMEMD 0x0046D400
 void __fastcall Campaign_Score_Reset_Ready(int count)
 {
-	memset(PlayerReadyFlags, 1, 8);
+	memset(PlayerReadyFlags, 1, sizeof(PlayerReadyFlags));
 	if (count > 0) {
 		memset(PlayerReadyFlags, 0, count);
 	}
@@ -101,7 +101,7 @@ void __fastcall Campaign_Score_Reset_Ready(int count)
 // FUNCTION: GAMEMD 0x0046D430
 void Campaign_Score_Unready_Players(void)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Is_Real_Player(Session.Slots[i])) {
 			PlayerReadyFlags[i] = false;
 		}
@@ -112,7 +112,7 @@ void Campaign_Score_Unready_Players(void)
 bool Campaign_Score_All_Ready(void)
 {
 	int i;
-	for (i = 0; i < 8; i++) {
+	for (i = 0; i < ARRAY_SIZE(PlayerReadyFlags); i++) {
 		if (!PlayerReadyFlags[i]) {
 			break;
 		}
@@ -151,7 +151,7 @@ void Campaign_Score_Send_Options(void)
 	if (Is_Host()) {
 		DebugString("Sending Campaign Options...\n");
 		packet.CampaignOptions.Difficulty = (char)Options.CampDifficulty;
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 			if (Session.Slots[i] != NULL && Session.Slots[i] != LobbyOpenEntry && Session.Slots[i] != LobbyClosedEntry) {
 				packet.CampaignOptions.Start[i] = Session.Slots[i]->Get_Start();
 				packet.CampaignOptions.Country[i] = Session.Slots[i]->Get_Country();
@@ -168,9 +168,9 @@ void Campaign_Score_Send_Options(void)
 			packet.CampaignOptions.AIAlly[i] = Session.Options.AISlots.Allies[i];
 			DebugString("AI %i: Difficulty %i, Country %i, Color %i, Start %i, Ally %i\n", i, packet.CampaignOptions.AIDifficulty[i], packet.CampaignOptions.AICountry[i], packet.CampaignOptions.AIColor[i], packet.CampaignOptions.AIStart[i], packet.CampaignOptions.AIAlly[i]);
 		}
-		for (int j = 1; j < 8; j++) {
+		for (int j = 1; j < ARRAY_SIZE(Session.Slots); j++) {
 			if (Session.Slots[j] != NULL && Is_Real_Player(Session.Slots[j])) {
-				Ipx.Send_Global_Message_To_Name(&packet, 0x1c7, 1, Session.Slots[j]->Name);
+				Ipx.Send_Global_Message_To_Name(&packet, sizeof(GlobalPacketType), 1, Session.Slots[j]->Name);
 				Ipx.Service();
 			}
 		}
@@ -195,7 +195,7 @@ bool Campaign_Score_Decode_Options(void)
 				PostMessage(item, 0x405, 1, Options.CampDifficulty);
 			}
 		}
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 			if (Session.Slots[i] != NULL && Session.Slots[i] != LobbyOpenEntry && Session.Slots[i] != LobbyClosedEntry) {
 				int start = Session.GPacket.CampaignOptions.Start[i];
 				if (Session.Slots[i]->Get_Start() != start) {
@@ -251,7 +251,7 @@ void Campaign_Score_Send_Slot(void)
 	packet.CampaignSlot.Country = Session.Players[0]->Get_Country();
 	packet.CampaignSlot.Color = Session.Players[0]->Get_Color();
 	if (Session.Slots[0] != NULL) {
-		Ipx.Send_Global_Message_To_Name(&packet, 0x1c7, 1, Session.Slots[0]->Name);
+		Ipx.Send_Global_Message_To_Name(&packet, sizeof(GlobalPacketType), 1, Session.Slots[0]->Name);
 		Ipx.Service();
 	}
 }
@@ -270,7 +270,7 @@ bool Campaign_Score_Decode_Slot(void)
 {
 	bool changed = false;
 	int index = -1;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		wchar_t const * name = _Sender_Name();
 		if (wcscmp(name, Session.Slots[i]->Name) == 0) {
 			index = i;
@@ -343,10 +343,10 @@ void CampaignScoreClass::Compute_Scores(void)
 			}
 			int kills = 0;
 			int k;
-			for (k = 0; k < 20; k++) {
+			for (k = 0; k < ARRAY_SIZE(house->UnitsKilled); k++) {
 				kills += house->UnitsKilled[k];
 			}
-			for (k = 0; k < 20; k++) {
+			for (k = 0; k < ARRAY_SIZE(house->BuildingsKilled); k++) {
 				kills += house->BuildingsKilled[k];
 			}
 			Session.Score[index].Kills[0] = kills;
@@ -397,7 +397,7 @@ int __cdecl Score_Compare(void const * a, void const * b)
 void __fastcall Campaign_Score_Enable_Other_Players(HWND dialog, bool enable)
 {
 	HWND item;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Is_Real_Player(Session.Slots[i]) && i != Session.LocalSlot) {
 			item = GetDlgItem(dialog, Campaign_Score_Name_Control_Id(i));
 			EnableWindow(item, enable);
@@ -598,7 +598,7 @@ inline void _Send_To_Players(NetCommandType command)
 	packet.Command = command;
 	strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 	for (int i = 1; i < Session.Players.Count(); i++) {
-		Ipx.Send_Global_Message_To_Name(&packet, 0x2f, 1, Session.Players[i]->Name);
+		Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 1, Session.Players[i]->Name);
 		Ipx.Service();
 	}
 }
@@ -642,7 +642,7 @@ inline void _Send_Message(HWND window, int printcolor, int color)
 		int count = Session.Players.Count();
 		for (int i = 1; i < count; i++) {
 			if (Session.Players[i] != NULL) {
-				Ipx.Send_Global_Message_To_Name(&gpacket, 0x1c7, 1, Session.Players[i]->Name);
+				Ipx.Send_Global_Message_To_Name(&gpacket, sizeof(GlobalPacketType), 1, Session.Players[i]->Name);
 				Ipx.Service();
 			}
 		}
@@ -664,12 +664,12 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case 0x497:
 			DifficultyControlInitialized = false;
 			if (HasNextMission) {
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Countries); i++) {
 					Session.Options.AISlots.Countries[i] = Session.Options.AISlots.Colors[i] = -1;
 				}
 				Init_Color_Entries();
 				Fill_Color_Combos(window);
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Starts); i++) {
 					Session.Options.AISlots.Starts[i] = -2;
 					if (Is_Real_Player(Session.Slots[i])) {
 						Session.Slots[i]->Set_Start(-2);
@@ -698,11 +698,11 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				_Refresh_Dialog(window);
 				Campaign_Score_Show_Setup(window, SW_SHOW);
 			} else {
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Countries); i++) {
 					Session.Options.AISlots.Countries[i] = Session.Options.AISlots.Colors[i] = -1;
 				}
 				Init_Color_Entries();
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Starts); i++) {
 					Session.Options.AISlots.Starts[i] = -2;
 					if (Is_Real_Player(Session.Slots[i])) {
 						Session.Slots[i]->Set_Start(-2);
@@ -746,7 +746,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				SendMessage(item, 0x498, 0, color);
 				bool found = false;
 				int j;
-				for (j = 0; j < 8; j++) {
+				for (j = 0; j < ARRAY_SIZE(Session.Slots); j++) {
 					if (wcscmp(Session.Slots[j]->Name, CampaignScoreRows[i]->Name) == 0) {
 						found = true;
 						break;
@@ -946,7 +946,7 @@ int __fastcall Campaign_Score_Name_Control_Id(int index)
 // FUNCTION: GAMEMD 0x0046F600
 static void __fastcall Campaign_Score_Update_Names(HWND dialog)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Campaign_Score_Name_Control_Id(i);
 		if (id == -1) {
 			continue;
@@ -972,7 +972,7 @@ static void __fastcall Campaign_Score_Update_Names(HWND dialog)
 // FUNCTION: GAMEMD 0x0046F6D0
 void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int combo = Player_Side_Combo_ID(i);
 		HWND item = GetDlgItem(dialog, combo);
 		if (ShowWindow(item, 0)) {
@@ -1088,7 +1088,7 @@ void __fastcall Campaign_Score_Update_Ready_Icons(HWND dialog)
 {
 	Surface * first = SurfaceCache.GetSurface(CampScoreHostPCX, NULL);
 	Surface * second = SurfaceCache.GetSurface(CampScoreAcceptPCX, NULL);
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Session.Slots[i] != NULL && Is_Real_Player(Session.Slots[i])) {
 			int id;
 			if (i == 0) {
@@ -1257,7 +1257,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						break;
 					}
 				}
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, true);
 						break;
@@ -1290,7 +1290,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						break;
 					}
 				}
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, false);
 						Campaign_Score_Update_Ready_Icons(dialog);
@@ -1319,7 +1319,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						break;
 					}
 				}
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 						Set_Flag(i, false);
 						break;

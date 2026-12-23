@@ -278,7 +278,7 @@ MapStage::MapStage(INIClass const & ini, Wstring const & label) :
 	}
 
 	OverlayCount = 0;
-	for (index = 0; index < 2; index++) {
+	for (index = 0; index < ARRAY_SIZE(OverlayNames); index++) {
 		OverlayNames[index] = (char const *)NULL;
 	}
 

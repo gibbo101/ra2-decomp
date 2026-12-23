@@ -238,7 +238,7 @@ void __fastcall Fill_Coop_Score(MPlayerScoreType * stats, bool second)
 					stats->Wins++;
 				}
 				int kills = 0;
-				for (int k = 0; k < 20; k++) {
+				for (int k = 0; k < ARRAY_SIZE(house->UnitsKilled); k++) {
 					kills += house->UnitsKilled[k];
 				}
 				for (int m = 0; m < count; m++) {
@@ -360,9 +360,9 @@ bool CoopCampaignClass::Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list
 		operator delete((*list)[0]);
 		list->Delete_Index(0);
 	}
-	MPlayerScoreType * a = (MPlayerScoreType *)operator new(0x70);
+	MPlayerScoreType * a = (MPlayerScoreType *)operator new(sizeof(MPlayerScoreType));
 	Fill_Coop_Score(a, false);
-	MPlayerScoreType * b = (MPlayerScoreType *)operator new(0x70);
+	MPlayerScoreType * b = (MPlayerScoreType *)operator new(sizeof(MPlayerScoreType));
 	Fill_Coop_Score(b, true);
 	if (strcmp(Name, Wide_To_Narrow(a->Name)) != 0) {
 		MPlayerScoreType * t = a;

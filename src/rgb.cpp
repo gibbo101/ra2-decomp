@@ -111,11 +111,11 @@ RGBClass::operator HSVClass (void) const
 // FUNCTION: GAMEMD 0x006614F0
 void RGBClass::Save(IStream * stream) const
 {
-	stream->Write(this, 3, NULL);
+	stream->Write(this, sizeof(*this), NULL);
 }
 
 // FUNCTION: GAMEMD 0x00661510
 void RGBClass::Load(IStream * stream)
 {
-	stream->Read(this, 3, NULL);
+	stream->Read(this, sizeof(*this), NULL);
 }

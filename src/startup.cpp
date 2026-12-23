@@ -601,7 +601,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 }
 
 extern const int SidebarWidth;
-namespace Powerups { extern bool Naval[19]; }
+namespace Powerups { extern bool Naval[CRATE_COUNT]; }
 int Get_Performance_Profile(void);
 extern "C" void __cdecl set_control_word(void);
 namespace CopyProtection { bool IsLauncherRunning(void); bool NotifyLauncher(void); }

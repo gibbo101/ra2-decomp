@@ -85,7 +85,7 @@ TechnoList * TypeSelectList = NULL;
 int LastTypeCost = 0;
 
 extern HouseClass * PlayerPtr;
-extern QueueClass<EventClass, 128> OutList;
+extern QueueClass<EventClass, MAX_EVENTS> OutList;
 
 int LastGroupSelectionTime = -100;
 int LastSelectedGroup = -1;

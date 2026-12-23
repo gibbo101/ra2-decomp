@@ -1109,10 +1109,10 @@ bool Get_All(IStream * stream, bool save_net)
 }
 
 namespace Powerups {
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
+extern int Weights[CRATE_COUNT];
+extern AnimType Anims[CRATE_COUNT];
+extern double Arguments[CRATE_COUNT];
+extern bool Naval[CRATE_COUNT];
 }
 extern int ScenarioInputUnlockFrame;
 

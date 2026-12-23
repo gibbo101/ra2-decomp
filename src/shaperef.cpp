@@ -100,7 +100,7 @@ SHPReference::SHPReference(char const * filename)
 	Height = 0;
 	Count = 0;
 	CCFileClass file(Filename);
-	if (file.Is_Available(0)) file.Read(this, 8);
+	if (file.Is_Available(0)) file.Read(this, sizeof(SHPStruct));
 	strcmpi(Filename, "NULL.SHP");
 	Flags = -1;
 	Next = SHPHead;

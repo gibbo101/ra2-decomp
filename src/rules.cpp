@@ -66,10 +66,10 @@ int Game_Mode_Total(void);
 extern int NoAdvancedCommand;
 
 namespace Powerups {
-extern int Weights[19];
-extern AnimType Anims[19];
-extern double Arguments[19];
-extern bool Naval[19];
+extern int Weights[CRATE_COUNT];
+extern AnimType Anims[CRATE_COUNT];
+extern double Arguments[CRATE_COUNT];
+extern bool Naval[CRATE_COUNT];
 }
 
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
@@ -962,7 +962,7 @@ void RulesClass::Initialize(CCINIClass & ini)
 	Heap_Maximums(ini);
 	Addition(ini);
 
-	for (int index = 0; index < 16; index++) {
+	for (int index = 0; index < ARRAY_SIZE(ColorAdd); index++) {
 		ColorAdd[index] = RGBClass(0, 0, 0);
 	}
 
@@ -2289,7 +2289,7 @@ bool RulesClass::Powerups(CCINIClass const & ini)
 {
 	static char const * const POWERUPS = "Powerups";
 	if (ini.Is_Present(POWERUPS)) {
-		for (int crate = 0; crate < 19; crate++) {
+		for (int crate = 0; crate < CRATE_COUNT; crate++) {
 			char buffer[128];
 			if (ini.Get_String(POWERUPS, CrateNames[crate], "0,NONE", buffer, sizeof(buffer))) {
 				char * token = strtok(buffer, ",");
@@ -2562,7 +2562,7 @@ void RulesClass::Save(IStream * stream)
 	DamageFireTypes.Save(stream);
 	WeatherConClouds.Save(stream);
 	WeatherConBolts.Save(stream);
-	for (int index = 0; index < 16; index++) {
+	for (int index = 0; index < ARRAY_SIZE(ColorAdd); index++) {
 		ColorAdd[index].Save(stream);
 	}
 }
@@ -2780,7 +2780,7 @@ void RulesClass::Load(IStream * stream)
 	WeatherConBolts.Load(stream);
 
 	int index;
-	for (index = 0; index < 16; index++) {
+	for (index = 0; index < ARRAY_SIZE(ColorAdd); index++) {
 		ColorAdd[index].Load(stream);
 	}
 

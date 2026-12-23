@@ -319,7 +319,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	HousePtrTracker.Add(this);
 	AbstractFlags |= 1;
 	InitialOwner = house;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(ParticleSystems); i++) {
 		ParticleSystems[i] = NULL;
 	}
 	SoundRandomSeed = Scen->RandomNumber();
@@ -5626,12 +5626,12 @@ int TechnoClass::Get_Z_Adjust(void) const
 					if (cptr->IsOvershadowed) {
 						return zadjust - 1;
 					}
-					for (int i = 0; i < 3; i++) {
+					for (int i = 0; i < ARRAY_SIZE(cptrs); i++) {
 						if (cptrs[i]->IsOvershadowed) {
 							return zadjust - 1;
 						}
 					}
-					for (int j = 0; j < 3; j++) {
+					for (int j = 0; j < ARRAY_SIZE(cptrs); j++) {
 						IsometricTileType ittype = cptrs[j]->ITType;
 						int subtile;
 						IsometricTileTypeClass *iptr;
@@ -6524,7 +6524,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		ClearDisguise();
 	}
 
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(ParticleSystems); i++) {
 		if (ParticleSystems[i] == target) {
 			ParticleSystems[i] = NULL;
 		}
@@ -8108,7 +8108,7 @@ HRESULT STDMETHODCALLTYPE TechnoClass::Load(IStream * stream)
 	if (SUCCEEDED(result)) {
 		PlanningToken = NULL;
 		Swizzle_Pointer(&House);
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ARRAY_SIZE(ParticleSystems); i++) {
 			Swizzle_Pointer(&ParticleSystems[i]);
 		}
 		Swizzle_Pointer(&InitialOwner);
@@ -9463,7 +9463,7 @@ int TechnoClass::Get_Max_Speed(void) const
 // FUNCTION: GAMEMD 0x0070F000
 int TechnoClass::RespondMegaEventMission(void * event)
 {
-	return(((signed char *)event)[12]);
+	return(((EventClass *)event)->Data.MegaMission.Mission);
 }
 
 // FUNCTION: GAMEMD 0x0070F010

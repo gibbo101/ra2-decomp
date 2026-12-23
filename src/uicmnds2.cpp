@@ -221,12 +221,12 @@ int __fastcall StringTable::ReadFile(char const *name)
 	int count;
 	int length;
 	int label = 0;
-	while (file.Read(&id, 4) == 4) {
+	while (file.Read(&id, sizeof(id)) == sizeof(id)) {
 		if (id != CSF_LABEL_SIGNATURE) {
 			return 0;
 		}
-		file.Read(&count, 4);
-		file.Read(&length, 4);
+		file.Read(&count, sizeof(count));
+		file.Read(&length, sizeof(length));
 		if (length != 0) {
 			file.Read(ReadBuffer, length);
 		}
@@ -238,11 +238,11 @@ int __fastcall StringTable::ReadFile(char const *name)
 		Labels[label].FirstValueIndex = string_index;
 		Labels[label].NumValues = count;
 		for (int index = 0; index < count; index++) {
-			file.Read(&id, 4);
+			file.Read(&id, sizeof(id));
 			if (id != CSF_VALUE_SIGNATURE && id != CSF_EXVALUE_SIGNATURE) {
 				return 0;
 			}
-			file.Read(&length, 4);
+			file.Read(&length, sizeof(length));
 			if (length != 0) {
 				file.Read(WideTextBuffer, length * 2);
 			}
@@ -280,7 +280,7 @@ int __fastcall StringTable::ReadFile(char const *name)
 			Values[string_index + index] = (wchar_t *)::operator new((wcslen(WideTextBuffer) + 1) * sizeof(wchar_t));
 			wcscpy(Values[string_index + index], WideTextBuffer);
 			if (id == CSF_EXVALUE_SIGNATURE) {
-				file.Read(&length, 4);
+				file.Read(&length, sizeof(length));
 				if (length != 0) {
 					file.Read(ReadBuffer, length);
 				}

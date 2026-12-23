@@ -54,8 +54,6 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // SYNTHETIC: GAMEMD 0x005408D0 SYMBOL
 // _$E52
 
-struct IPXAddressRaw { int a, b, c; };
-
 void __cdecl DebugString(char const * format, ...);
 
 #include "ownertalk.h"
@@ -496,17 +494,16 @@ int IPXManagerClass::Send_Global_Message_To_Player(void *buf, int buflen, int ac
 {
 	int i;
 	unsigned short port;
-	IPXAddressRaw address;
 	int count = Session.Players.Count();
 	NodeNameType **players = &Session.Players[0];
 
 	if (count && players[0]->Player.ID == id) return 0;
 	for (i = 1; i < count; i++) {
 		if (players[i]->Player.ID == id) {
-			address = *(IPXAddressRaw *)&players[i]->Address;
+			IPXAddressClass address = players[i]->Address;
 			port = Session.PlayerPorts[i];
 
-			return Send_Global_Message(buf, buflen, ack_req, (IPXAddressClass *)&address, port, 0);
+			return Send_Global_Message(buf, buflen, ack_req, &address, port, 0);
 		}
 	}
 	return 0;
@@ -517,15 +514,14 @@ int IPXManagerClass::Send_Global_Message_To_Name(void *buf, int buflen, int ack_
 {
 	int i;
 	unsigned short port;
-	IPXAddressRaw address;
 
 	if (Session.Players.Count() && wcsicmp(Session.Players[0]->Name, name) == 0) return 0;
 	for (i = 1; i < Session.Players.Count(); i++) {
 		if (wcsicmp(Session.Players[i]->Name, name) == 0) {
-			address = *(IPXAddressRaw *)&Session.Players[i]->Address;
+			IPXAddressClass address = Session.Players[i]->Address;
 			port = Session.PlayerPorts[i];
 
-			return Send_Global_Message(buf, buflen, ack_req, (IPXAddressClass *)&address, port, 0);
+			return Send_Global_Message(buf, buflen, ack_req, &address, port, 0);
 		}
 	}
 	return 0;
@@ -1323,7 +1319,7 @@ void IPXManagerClass::Mono_Debug_Print(int, int)
 void IPXManagerClass::Set_Lobby_Address(IPXAddressClass *address)
 {
 	if (LobbyChannel) {
-		*(IPXAddressRaw *)((char *)LobbyChannel + 0x4c) = *(IPXAddressRaw *)address;
+		LobbyChannel->Address = *address;
 	}
 }
 

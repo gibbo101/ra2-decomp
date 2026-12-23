@@ -374,9 +374,9 @@ bool ThemeClass::Still_Playing(void) const
 // FUNCTION: GAMEMD 0x00721010
 long ThemeClass::Save(IStream * stream)
 {
-	long hr = stream->Write(&Score, 4, 0);
+	long hr = stream->Write(&Score, sizeof(Score), 0);
 	if (hr >= 0) {
-		hr = stream->Write(&Pending, 4, 0);
+		hr = stream->Write(&Pending, sizeof(Pending), 0);
 	}
 	return hr;
 }
@@ -386,9 +386,9 @@ long ThemeClass::Load(IStream * stream)
 {
 	int score;
 	int pending;
-	long hr = stream->Read(&score, 4, 0);
+	long hr = stream->Read(&score, sizeof(score), 0);
 	if (hr >= 0) {
-		hr = stream->Read(&pending, 4, 0);
+		hr = stream->Read(&pending, sizeof(pending), 0);
 		if (hr >= 0 && Options.InGameMusic) {
 			Theme.Play_Song((ThemeType)score);
 			Theme.Queue_Song((ThemeType)pending);

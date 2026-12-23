@@ -77,7 +77,7 @@ class MPScoreScreen
 MPScoreScreen::MPScoreScreen(void)
 {
 	DAT_00ABF9F8 = DAT_00ABF9F4 = 0;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(SortedScores); i++) {
 		SortedScores[i] = NULL;
 	}
 }
@@ -146,10 +146,10 @@ void MP_Tally_Scores(void)
 		}
 		int kills = 0;
 		int i;
-		for (i = 0; i < 20; i++) {
+		for (i = 0; i < ARRAY_SIZE(hptr->UnitsKilled); i++) {
 			kills += hptr->UnitsKilled[i];
 		}
-		for (i = 0; i < 20; i++) {
+		for (i = 0; i < ARRAY_SIZE(hptr->BuildingsKilled); i++) {
 			kills += hptr->BuildingsKilled[i];
 		}
 		Session.Score[score_index].Kills[0] = kills;
@@ -272,7 +272,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 			if (Session.NumScores > 1) {
 				qsort(SortedScores, Session.NumScores, 4, Sort_Scores);
 			}
-			for (i = 0; i < 2; i++) {
+			for (i = 0; i < ARRAY_SIZE(MPScoreHeaderIDs); i++) {
 				int header = MPScoreHeaderIDs[i];
 				item = GetDlgItem(window, header);
 				Surface * surface = Get_MP_Score_Bar(i);

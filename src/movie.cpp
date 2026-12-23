@@ -218,11 +218,14 @@ void __fastcall Play_Ingame_Movie(char const * name, bool loop)
 	}
 }
 
+#include "subtitle.h"
+
 // FUNCTION: GAMEMD 0x005BF360
 void __fastcall Ingame_Movie_Subtitle(void * data)
 {
 	if (data != NULL) {
-		Session.Messages.Add_Message(NULL, 0, ((wchar_t **)data)[5], 0, (TextPrintType)0x4046, ((int *)data)[1], false);
+		SubTitle * subtitle = (SubTitle *)data;
+		Session.Messages.Add_Message(NULL, 0, subtitle->Get_Caption(), 0, (TextPrintType)0x4046, subtitle->Get_Display_Duration(), false);
 	}
 }
 

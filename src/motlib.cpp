@@ -88,7 +88,7 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 	MonoInstance = instance;
 	MonoParent = window;
 	MonoWindowAllowed = enabled;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(MonoPages); i++) {
 		MonoPages[i] = new DebugPage(i);
 	}
 	CurrentMonoPage = MonoPages[0];
@@ -106,7 +106,7 @@ void __fastcall Mono_Window_Init(HINSTANCE instance, HWND window, bool enabled)
 // FUNCTION: GAMEMD 0x005BC300
 void Mono_Window_Shutdown(void)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(MonoPages); i++) {
 		if (MonoPages[i] != NULL) {
 			delete MonoPages[i];
 			MonoPages[i] = NULL;
@@ -187,7 +187,7 @@ void __fastcall Debug_Window_Select_Page(int index)
 // FUNCTION: GAMEMD 0x005BC4D0
 void Debug_Window_Reset_Pages(void)
 {
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < ARRAY_SIZE(MonoPages); i++) {
 		MonoPages[i]->Reset();
 	}
 }
@@ -473,7 +473,7 @@ void DebugPage::Set_Window(int x, int y, int w, int h)
 void DebugPage::Reset(void)
 {
 	for (int row = 0; row < 25; row++) {
-		for (int col = 0; col < 80; col++) {
+		for (int col = 0; col < ARRAY_SIZE(Text); col++) {
 			Text[col][row] = ' ';
 			Attr[col][row] = 0;
 		}

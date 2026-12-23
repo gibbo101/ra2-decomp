@@ -176,7 +176,7 @@ void __fastcall Destroy_Connection(int id, int error)
 
 	for (i = 0; i < Session.Players.Count(); i++) {
 		if (Session.Players[i]->Player.ID == id) {
-			for (int j = 0; j < 8; j++) {
+			for (int j = 0; j < ARRAY_SIZE(Session.Slots); j++) {
 				if (Session.Slots[j] == Session.Players[i]) {
 					Session.Slots[j] = LobbyOpenEntry;
 					break;

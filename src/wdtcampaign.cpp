@@ -105,7 +105,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 		}
 		CycleID = (saved_id < 0) ? 0 : saved_id;
 		if (CycleID == properties->Get_Cycle_ID()) {
-			for (int faction = 0; faction < 4; faction++) {
+			for (int faction = 0; faction < ARRAY_SIZE(PreviousTicks); faction++) {
 				Wstring key = Wstring("LastDay") + WDT_Country_Name(faction);
 				int day = ini.Get_Int(Name, key, 0);
 				PreviousTicks[faction] = (day < 0) ? 0 : day;

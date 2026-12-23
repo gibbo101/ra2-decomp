@@ -5085,81 +5085,81 @@ void __fastcall LoadNotInGameResources(HWND dialog)
 	char *p = (char *)data;
 	int type = *(int *)(p + 0x6c);
 	if (type == 0x94) {
-		*(ConvertClass **)(p + 0x74) = Get_FS_Backdrop_Converter();
-		*(SHPStruct **)(p + 0xe0) = FSBackdropShape;
-		*(SHPStruct **)(p + 0xe4) = FSBackdropShape;
+		data->StaticShapeDrawer = Get_FS_Backdrop_Converter();
+		data->DialogBackground = FSBackdropShape;
+		data->DialogBackgroundEx = FSBackdropShape;
 	} else if (type == 0x103) {
-		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
-		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
-		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Side_Score_Screen_Converter();
+		data->DialogBackground = SideScoreScreenBackdropShape;
+		data->DialogBackgroundEx = SideScoreScreenBackdropShape;
 	} else if (type == 0x108) {
-		*(ConvertClass **)(p + 0x74) = Get_Multiplayer_Score_Screen_Converter();
-		*(SHPStruct **)(p + 0xe0) = MultiplayerScoreScreenBackdropShape;
-		*(SHPStruct **)(p + 0xe4) = MultiplayerScoreScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Multiplayer_Score_Screen_Converter();
+		data->DialogBackground = MultiplayerScoreScreenBackdropShape;
+		data->DialogBackgroundEx = MultiplayerScoreScreenBackdropShape;
 	} else if (type == 0xbc6) {
-		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
-		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
-		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Side_Score_Screen_Converter();
+		data->DialogBackground = SideScoreScreenBackdropShape;
+		data->DialogBackgroundEx = SideScoreScreenBackdropShape;
 	} else if (type == 0xbc7) {
-		*(int *)(p + 0x74) = (int)Get_Side_Score_Screen_Converter();
-		*(int *)(p + 0xe0) = (int)SideScoreScreenBackdropShape;
-		*(int *)(p + 0xe4) = (int)SideScoreScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Side_Score_Screen_Converter();
+		data->DialogBackground = SideScoreScreenBackdropShape;
+		data->DialogBackgroundEx = SideScoreScreenBackdropShape;
 	} else if (type == 0x6b) {
-		*(ConvertClass **)(p + 0x74) = Get_Customize_Battle_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = CustomizeBattleBackdropShape;
+		data->StaticShapeDrawer = Get_Customize_Battle_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = CustomizeBattleBackdropShape;
 	} else if (type == 0x102 || type == 0xbc || type == 0xbd || type == 0xc2 || type == 0xc9) {
-		*(ConvertClass **)(p + 0x74) = Get_Coop_Game_Setup_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = CoopGameSetupBackdropShape;
+		data->StaticShapeDrawer = Get_Coop_Game_Setup_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = CoopGameSetupBackdropShape;
 	} else if (type == 0x113) {
-		*(ConvertClass **)(p + 0x74) = Get_Custom_Match_Lobby_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = CustomMatchLobbyBackdropShape;
+		data->StaticShapeDrawer = Get_Custom_Match_Lobby_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = CustomMatchLobbyBackdropShape;
 	} else if (type == 0x114) {
-		*(ConvertClass **)(p + 0x74) = Get_My_Information_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = MyInformationBackdropShape;
+		data->StaticShapeDrawer = Get_My_Information_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = MyInformationBackdropShape;
 	} else if (type == 0x10e || type == 0x11c) {
-		*(ConvertClass **)(p + 0x74) = Get_Multiplay_Selection_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = MultiplaySelectionBackdropShape;
+		data->StaticShapeDrawer = Get_Multiplay_Selection_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = MultiplaySelectionBackdropShape;
 	} else if (type == 0x10f || type == 0x11d) {
-		*(ConvertClass **)(p + 0x74) = Get_Login_Screen_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = LoginScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Login_Screen_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = LoginScreenBackdropShape;
 	} else if (type == 0xe6 || type == 0xf3 || type == 0xf4) {
-		*(ConvertClass **)(p + 0x74) = Get_Registration_Screen_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = RegistrationScreenBackdropShape;
+		data->StaticShapeDrawer = Get_Registration_Screen_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = RegistrationScreenBackdropShape;
 	} else if (type == 0xe7) {
-		*(ConvertClass **)(p + 0x74) = Get_New_Nick_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = NewNickBackdropShape;
+		data->StaticShapeDrawer = Get_New_Nick_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = NewNickBackdropShape;
 	} else if (type == 0x116) {
-		*(ConvertClass **)(p + 0x74) = Get_Buddy_List_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = BuddyListBackdropShape;
+		data->StaticShapeDrawer = Get_Buddy_List_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = BuddyListBackdropShape;
 	} else if (type == 0x117) {
-		*(ConvertClass **)(p + 0x74) = Get_Quick_Match_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = QuickMatchBackdropShape;
+		data->StaticShapeDrawer = Get_Quick_Match_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = QuickMatchBackdropShape;
 	} else if (type == 0x112) {
-		*(ConvertClass **)(p + 0x74) = Get_Auto_Login_Query_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = AutoLoginQueryBackdropShape;
+		data->StaticShapeDrawer = Get_Auto_Login_Query_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = AutoLoginQueryBackdropShape;
 	} else if (type == 0x2bc) {
-		*(ConvertClass **)(p + 0x74) = Get_WOL_Options_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = WOLOptionsBackdropShape;
+		data->StaticShapeDrawer = Get_WOL_Options_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = WOLOptionsBackdropShape;
 	} else if (type == 0xd6) {
-		*(ConvertClass **)(p + 0x74) = Get_WOL_Sound_Options_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = WOLSoundOptionsBackdropShape;
+		data->StaticShapeDrawer = Get_WOL_Sound_Options_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = WOLSoundOptionsBackdropShape;
 	} else {
-		*(int *)(p + 0x74) = (int)Get_Shell_Converter();
-		*(SHPStruct **)(p + 0xe0) = MainScreenShape640;
-		*(SHPStruct **)(p + 0xe4) = MainScreenShape;
+		data->StaticShapeDrawer = Get_Shell_Converter();
+		data->DialogBackground = MainScreenShape640;
+		data->DialogBackgroundEx = MainScreenShape;
 	}
 }
 }
@@ -8788,7 +8788,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			data->itemHeightSet = 1;
 		}
 		data->ComboBox.reservedF8[0] = -1;
-		for (int i = 0; i < 50; i++) {
+		for (int i = 0; i < ARRAY_SIZE(data->ComboBox.itemColors); i++) {
 			data->ComboBox.itemColors[i] = -1;
 		}
 		pass_on = false;
@@ -10667,7 +10667,7 @@ LRESULT CALLBACK OwnerDraw::GroupBoxButtonHandler(HWND window, UINT message, WPA
 			                   ((((shades[0] & 0xFF0000) + (shades[1] & 0xFF0000)) / 2) & 0xFF0000) +
 			                   ((((shades[0] & 0xFF00) + (shades[1] & 0xFF00)) / 2) & 0xFF00);
 
-			for (; i < 2; i++) {
+			for (; i < ARRAY_SIZE(colors); i++) {
 				int color = colors[i];
 
 				if (wcslen(text) == 0) {

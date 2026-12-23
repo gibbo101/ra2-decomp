@@ -484,7 +484,7 @@ void IPX_Call_Back(void)
 						Windows_Message_Handler();
 						Ipx.Service();
 
-						for (int index = 0; index < 8; index++) {
+						for (int index = 0; index < ARRAY_SIZE(Session.Slots); index++) {
 							if (Same_Name(Session.Slots[index], Session.Players[i])) {
 								if (TickCount() - Session.LastPortProbeTime[index] > 2400) {
 									DebugString("No PORT_PROBE from %s in the last 40 seconds\n", Wide_To_Narrow(Session.Players[i]->Name));
@@ -544,7 +544,7 @@ void IPX_Call_Back(void)
 						DebugString("Got NET_PORT_PROBE packet from %s - port = %d\n", Session.GPacket.Name, Session.GAddress.Get_Port());
 						for (int i = 0; i < Session.Players.Count(); i++) {
 							if (Session.Players[i]->Address.Is_Same_Node(Session.GAddress) && stricmp(Wide_To_Narrow(Session.Players[i]->Name), Session.GPacket.Name) == 0) {
-								for (int index = 0; index < 8; index++) {
+								for (int index = 0; index < ARRAY_SIZE(Session.Slots); index++) {
 									if (Same_Name(Session.Slots[index], Session.Players[i])) {
 										Session.LastPortProbeTime[index] = TickCount();
 										break;
