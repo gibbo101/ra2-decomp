@@ -39,8 +39,6 @@ Keep these members next to each other and in the same order.
 
 | Where | Code that depends on it | What it assumes |
 |---|---|---|
-| `DoInfoStruct`, `include/_infantr.h` | `InfantryClass::Doing_AI`, `InfantryTypeClass::Read_Sequence_INI` | The four `Sound1…` and `Sound2…` members are one array of start frame and sound pairs. A third sound also needs the `SoundCount < 2` test changed. |
-| `CoopCampaignClass`, `include/coopcamp.h` | `CoopCampaignClass::Get_Scores` | `Kills2` follows `Kills1`, and likewise for `Built`, `Lost` and `Score`. |
 | `Rect` | `Tactical::Render_Tiles`, `Tactical::Render_Tile_Shadows`, `Draw_Interface_Borders` | `Width` and `Height` follow `X` and `Y`, so the pair can be set as one `Point2D`. |
 | The nine `_Sym…` pointers, `src/facing.cpp` | `Dump_Exception_Info` | The linker keeps them in the order they are declared. |
 
@@ -51,9 +49,8 @@ Change the number with the layout; the compiler won't warn you.
 - **Packet-router events.** `MegaFrameInfo` and `PacketTiming` (`src/queue.cpp`) are laid over
   an event's data, up to eight at a time. Their totals are written as `104` and `64` in
   `EventLength`, and `104` again as the length of `DataBuffer`.
-- **Owner-drawn windows.** `OwnerDraw::LoadNotInGameResources` reads `WinData::DialogID` at
-  `0x6c`. `WinData`'s constructor clears the whole object with `memset`, so it can't take a
-  member that has a constructor or virtual functions.
+- **Owner-drawn windows.** `WinData`'s constructor (`src/ownrdraw.cpp`) clears the whole object
+  with `memset`, so it can't take a member that has a constructor or virtual functions.
 - **Dialog start-up data.** `UI::BeginDialog` (`src/ownrdraw.cpp`) passes an unnamed struct,
   and the dialog procedures in `src/wonline.cpp` and `src/worlddom.cpp` read its second
   member as `((int *)lparam)[1]` or `((LONG *)lparam)[1]`.
@@ -64,14 +61,10 @@ Change the number with the layout; the compiler won't warn you.
 - **Assembly.** `src/ra2asm/cell.asm` holds offsets into `ABuffer` and `Rect`, and
   `src/ra2asm/convert.asm` holds offsets into `BlitTransLucent50`.
 
-## One object, more than one definition
+## One type, three descriptions
 
-Make the same change in each definition.
-
-- **`CDControl`** is declared as `CDControlClass` (`include/cdcntrl.h`) but defined in
-  `src/cd.cpp` as a table of 26 ints. A member added to the class gets no storage.
-- **`AudioChannel`** is described separately in `include/audchan.h`, `include/auddsnd.h` and
-  `src/wpaudio/audplay.cpp`.
+`AudioChannel` is described separately in `include/audchan.h`, `include/auddsnd.h` and
+`src/wpaudio/audplay.cpp`. Make the same change in each.
 
 ## The player limit
 

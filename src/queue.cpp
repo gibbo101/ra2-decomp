@@ -98,7 +98,6 @@
 #include "wolapi/wolapi.h"
 #include "wsproto.h"
 #include "special.hh"
-#include "ownertalk.h"
 #include <ctime>
 
 // SYNTHETIC: GAMEMD 0x00646A80 SYMBOL
@@ -4481,6 +4480,8 @@ void __fastcall Schedule_Event_Next_Frame(EventClass *event)
 		}
 	}
 }
+
+#include "ownertalk.h"
 
 // FUNCTION: GAMEMD 0x006523A0
 void Send_Port_Unreachable(void)

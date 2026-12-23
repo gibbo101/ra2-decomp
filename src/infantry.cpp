@@ -3234,8 +3234,8 @@ settle:
 	DoInfoStruct const * info = &Class->DoControls[Doing];
 	for (int i = 0; i < info->SoundCount; i++) {
 		if (Has_Changed()) {
-			if (Fetch_Stage() % MAX(info->Count, 1) == (&info->Sound1StartFrame)[i * 2]) {
-				VocClass::PlayAt((&info->Sound1StartFrame)[i * 2 + 1], PositionCoord);
+			if (Fetch_Stage() % MAX(info->Count, 1) == info->Sounds[i].StartFrame) {
+				VocClass::PlayAt(info->Sounds[i].Index, PositionCoord);
 			}
 		}
 	}

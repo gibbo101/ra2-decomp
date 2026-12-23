@@ -19,8 +19,8 @@ struct DoInfoStruct {
 	int Jump;
 	FacingType Facing;
 	int SoundCount;
-	int Sound1StartFrame;
-	int Sound1Index;
-	int Sound2StartFrame;
-	int Sound2Index;
+	struct {
+		int StartFrame;
+		int Index;
+	} Sounds[2];
 };

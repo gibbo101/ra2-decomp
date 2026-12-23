@@ -62,15 +62,6 @@ template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
 void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & hsv);
 void Difficulty_Get(CCINIClass const & ini, DifficultyClass & diff, char const * section);
-int Game_Mode_Total(void);
-extern int NoAdvancedCommand;
-
-namespace Powerups {
-extern int Weights[CRATE_COUNT];
-extern AnimType Anims[CRATE_COUNT];
-extern double Arguments[CRATE_COUNT];
-extern bool Naval[CRATE_COUNT];
-}
 
 // SYNTHETIC: GAMEMD 0x00664B10 SYMBOL
 // _$E2
@@ -2284,6 +2275,13 @@ bool RulesClass::AI(CCINIClass const & ini)
 
 #include "trim.h"
 
+namespace Powerups {
+extern int Weights[CRATE_COUNT];
+extern AnimType Anims[CRATE_COUNT];
+extern double Arguments[CRATE_COUNT];
+extern bool Naval[CRATE_COUNT];
+}
+
 // FUNCTION: GAMEMD 0x00673E80
 bool RulesClass::Powerups(CCINIClass const & ini)
 {
@@ -2420,6 +2418,7 @@ bool RulesClass::Do_Movies(CCINIClass const & ini)
 void __fastcall Set_Command_Position(int button, int slot);
 int __fastcall Command_From_Name(char const * name);
 void __fastcall Set_Command_Count(int count);
+extern int NoAdvancedCommand;
 
 // FUNCTION: GAMEMD 0x00674650
 bool RulesClass::Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer)
@@ -3227,6 +3226,8 @@ int Coop_Camp_Unique_ID(void)
 	}
 	return CoopCampUniqueID;
 }
+
+int Game_Mode_Total(void);
 
 // FUNCTION: GAMEMD 0x00679D90
 int RulesClass::Get_Rule_Unique_ID(void)

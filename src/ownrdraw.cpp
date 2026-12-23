@@ -4,7 +4,6 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "winfix.h"
 #include "misc.h"
 #include "ownrdraw.h"
 #include "msanim.h"
@@ -5082,8 +5081,7 @@ void __fastcall LoadNotInGameResources(HWND dialog)
 	if (data == NULL) {
 		return;
 	}
-	char *p = (char *)data;
-	int type = *(int *)(p + 0x6c);
+	int type = data->DialogID;
 	if (type == 0x94) {
 		data->StaticShapeDrawer = Get_FS_Backdrop_Converter();
 		data->DialogBackground = FSBackdropShape;

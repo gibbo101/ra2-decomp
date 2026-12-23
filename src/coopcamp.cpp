@@ -154,15 +154,15 @@ CoopCampaignClass * CoopCampaignClass::Init_Empty(void)
 	IsActive = false;
 	ItemCount = 0;
 	CurrentMap = -1;
-	Kills1 = 0;
-	Kills2 = 0;
-	Built1 = 0;
-	Built2 = 0;
-	Lost1 = 0;
-	Lost2 = 0;
+	Kills[0] = 0;
+	Kills[1] = 0;
+	Built[0] = 0;
+	Built[1] = 0;
+	Lost[0] = 0;
+	Lost[1] = 0;
 	Time = 0;
-	Score1 = 0;
-	Score2 = 0;
+	Score[0] = 0;
+	Score[1] = 0;
 	return this;
 }
 
@@ -179,15 +179,15 @@ CoopCampaignClass * CoopCampaignClass::Init_For_Players(wchar_t const * name, wc
 	CurrentMap = -1;
 	IsActive = false;
 	ItemCount = 0;
-	Kills1 = 0;
-	Kills2 = 0;
-	Built1 = 0;
-	Built2 = 0;
-	Lost1 = 0;
-	Lost2 = 0;
+	Kills[0] = 0;
+	Kills[1] = 0;
+	Built[0] = 0;
+	Built[1] = 0;
+	Lost[0] = 0;
+	Lost[1] = 0;
 	Time = 0;
-	Score1 = 0;
-	Score2 = 0;
+	Score[0] = 0;
+	Score[1] = 0;
 	return this;
 }
 
@@ -293,24 +293,24 @@ bool CoopCampaignClass::Next_Map(void)
 	Fill_Coop_Score(&second, true);
 	if (!strcmp(Name, Wide_To_Narrow(first.Name))) {
 		DebugString("@@@@ %s is local\n", Wide_To_Narrow(first.Name));
-		Kills1 += first.Kills[0];
-		Kills2 += second.Kills[0];
-		Built1 += first.Built[0];
-		Built2 += second.Built[0];
-		Lost1 += first.Lost[0];
-		Lost2 += second.Lost[0];
-		Score1 += first.Score[0];
-		Score2 += second.Score[0];
+		Kills[0] += first.Kills[0];
+		Kills[1] += second.Kills[0];
+		Built[0] += first.Built[0];
+		Built[1] += second.Built[0];
+		Lost[0] += first.Lost[0];
+		Lost[1] += second.Lost[0];
+		Score[0] += first.Score[0];
+		Score[1] += second.Score[0];
 	} else {
 		DebugString("@@@@ Assuming %s is local\n", Wide_To_Narrow(second.Name));
-		Kills2 += first.Kills[0];
-		Kills1 += second.Kills[0];
-		Built2 += first.Built[0];
-		Built1 += second.Built[0];
-		Lost2 += first.Lost[0];
-		Lost1 += second.Lost[0];
-		Score2 += first.Score[0];
-		Score1 += second.Score[0];
+		Kills[1] += first.Kills[0];
+		Kills[0] += second.Kills[0];
+		Built[1] += first.Built[0];
+		Built[0] += second.Built[0];
+		Lost[1] += first.Lost[0];
+		Lost[0] += second.Lost[0];
+		Score[1] += first.Score[0];
+		Score[0] += second.Score[0];
 	}
 	Format_Time(gameTime, Scen->ElapsedTimer / 60);
 	Time += Scen->ElapsedTimer;
@@ -369,13 +369,13 @@ bool CoopCampaignClass::Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list
 		a = b;
 		b = t;
 	}
-	for (int i = 0; i < 2; i++) {
+	for (int i = 0; i < ARRAY_SIZE(Kills); i++) {
 		MPlayerScoreType * s = (i == 0) ? a : b;
-		s->Kills[0] = (&Kills1)[i];
-		s->Built[0] = (&Built1)[i];
-		s->Lost[0] = (&Lost1)[i];
+		s->Kills[0] = Kills[i];
+		s->Built[0] = Built[i];
+		s->Lost[0] = Lost[i];
 		s->Wins = CurrentMap;
-		s->Score[0] = (&Score1)[i];
+		s->Score[0] = Score[i];
 		list->Add(s);
 	}
 	*out = Time;
@@ -428,14 +428,14 @@ bool CoopCampaignClass::Load_Saved_Campaign(void)
 	Color1 = ini.Get_Int(section, "Color1", -2);
 	House2 = ini.Get_HousesType(section, "House2", (HousesType)-2);
 	Color2 = ini.Get_Int(section, "Color2", -2);
-	Kills1 = ini.Get_Int(section, "Kills1", 0);
-	Kills2 = ini.Get_Int(section, "Kills2", 0);
-	Built1 = ini.Get_Int(section, "Built1", 0);
-	Built2 = ini.Get_Int(section, "Built2", 0);
-	Lost1 = ini.Get_Int(section, "Lost1", 0);
-	Lost2 = ini.Get_Int(section, "Lost2", 0);
-	Score1 = ini.Get_Int(section, "Score1", 0);
-	Score2 = ini.Get_Int(section, "Score2", 0);
+	Kills[0] = ini.Get_Int(section, "Kills1", 0);
+	Kills[1] = ini.Get_Int(section, "Kills2", 0);
+	Built[0] = ini.Get_Int(section, "Built1", 0);
+	Built[1] = ini.Get_Int(section, "Built2", 0);
+	Lost[0] = ini.Get_Int(section, "Lost1", 0);
+	Lost[1] = ini.Get_Int(section, "Lost2", 0);
+	Score[0] = ini.Get_Int(section, "Score1", 0);
+	Score[1] = ini.Get_Int(section, "Score2", 0);
 	Time = ini.Get_Int(section, "Time", 0);
 	campaign = CampaignType;
 	if (!CoopCampaignList.Loaded) {
@@ -498,14 +498,14 @@ bool CoopCampaignClass::Save_Campaign(void)
 			}
 		}
 		ini.Put_Int(section, "Time", Time);
-		ini.Put_Int(section, "Kills1", Kills1);
-		ini.Put_Int(section, "Kills2", Kills2);
-		ini.Put_Int(section, "Built1", Built1);
-		ini.Put_Int(section, "Built2", Built2);
-		ini.Put_Int(section, "Lost1", Lost1);
-		ini.Put_Int(section, "Lost2", Lost2);
-		ini.Put_Int(section, "Score1", Score1);
-		ini.Put_Int(section, "Score2", Score2);
+		ini.Put_Int(section, "Kills1", Kills[0]);
+		ini.Put_Int(section, "Kills2", Kills[1]);
+		ini.Put_Int(section, "Built1", Built[0]);
+		ini.Put_Int(section, "Built2", Built[1]);
+		ini.Put_Int(section, "Lost1", Lost[0]);
+		ini.Put_Int(section, "Lost2", Lost[1]);
+		ini.Put_Int(section, "Score1", Score[0]);
+		ini.Put_Int(section, "Score2", Score[1]);
 		ini.Save(out, false);
 		out.Close();
 	}
@@ -521,14 +521,14 @@ bool CoopCampaignClass::Load_Campaign(int index)
 	CoopCampEntry * entry = &CoopCampaignList.Entries[index];
 	IsActive = true;
 	CurrentMap = -1;
-	Kills1 = 0;
-	Kills2 = 0;
-	Built1 = 0;
-	Built2 = 0;
-	Score1 = 0;
-	Score2 = 0;
-	Lost1 = 0;
-	Lost2 = 0;
+	Kills[0] = 0;
+	Kills[1] = 0;
+	Built[0] = 0;
+	Built[1] = 0;
+	Score[0] = 0;
+	Score[1] = 0;
+	Lost[0] = 0;
+	Lost[1] = 0;
 	Time = 0;
 
 	if (CampaignType != index) {
@@ -552,14 +552,14 @@ bool CoopCampaignClass::Load_Campaign(int index)
 bool CoopCampaignClass::Add_Score(int index, int time, MPlayerScoreType first, MPlayerScoreType second)
 {
 	if (index >= 0 && index < ItemCount) {
-		Kills1 += first.Kills[0];
-		Kills2 += second.Kills[0];
-		Built1 += first.Built[0];
-		Built2 += second.Built[0];
-		Lost1 += first.Lost[0];
-		Lost2 += second.Lost[0];
-		Score1 += first.Score[0];
-		Score2 += second.Score[0];
+		Kills[0] += first.Kills[0];
+		Kills[1] += second.Kills[0];
+		Built[0] += first.Built[0];
+		Built[1] += second.Built[0];
+		Lost[0] += first.Lost[0];
+		Lost[1] += second.Lost[0];
+		Score[0] += first.Score[0];
+		Score[1] += second.Score[0];
 		Time = time;
 		CurrentMap = index;
 		return true;
@@ -574,14 +574,14 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 	if (index >= 0 && index < CoopCampaignList.EntryCount) {
 		CoopCampEntry * entry = &CoopCampaignList.Entries[index];
 		CurrentMap = -1;
-		Kills1 = 0;
-		Kills2 = 0;
-		Built1 = 0;
-		Built2 = 0;
-		Lost1 = 0;
-		Lost2 = 0;
-		Score1 = 0;
-		Score2 = 0;
+		Kills[0] = 0;
+		Kills[1] = 0;
+		Built[0] = 0;
+		Built[1] = 0;
+		Lost[0] = 0;
+		Lost[1] = 0;
+		Score[0] = 0;
+		Score[1] = 0;
 		Time = 0;
 		if (entry->MapCount != picks.Count()) return false;
 		CampaignType = index;
@@ -741,7 +741,7 @@ bool CoopCampaignClass::Send_Campaign_Options(void)
 	}
 	char line[0x190];
 	char pick[16];
-	sprintf(line, "C0,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", CampaignType, CurrentMap, Time, Kills1, Built1, Lost1, Score1, Kills2, Built2, Lost2, Score2);
+	sprintf(line, "C0,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", CampaignType, CurrentMap, Time, Kills[0], Built[0], Lost[0], Score[0], Kills[1], Built[1], Lost[1], Score[1]);
 	for (int k = 0; k < ItemCount; k++) {
 		int found = 0;
 		for (int j = 0; j < 3; j++) {

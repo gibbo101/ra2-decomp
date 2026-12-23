@@ -291,9 +291,9 @@ void InfantryTypeClass::Read_Sequence_INI(void)
 					if (token == NULL) break;
 					int voc = VocClass::FindIndex(token);
 					token = strtok(NULL, " ,\t");
-					if (voc != -1 && control[i].SoundCount < 2) {
-						(&control[i].Sound1StartFrame)[control[i].SoundCount * 2] = frame;
-						(&control[i].Sound1Index)[control[i].SoundCount * 2] = voc;
+					if (voc != -1 && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
+						control[i].Sounds[control[i].SoundCount].StartFrame = frame;
+						control[i].Sounds[control[i].SoundCount].Index = voc;
 						control[i].SoundCount++;
 					}
 				}

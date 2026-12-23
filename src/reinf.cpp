@@ -13,7 +13,6 @@
 #include "cell.h"
 #include "foot.h"
 #include "globals.h"
-#include "airstrike.h"
 #include "house.h"
 #include "ilocos.h"
 #include "incdec.h"
@@ -524,6 +523,8 @@ int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, M
 	}
 	return sub;
 }
+
+#include "airstrike.h"
 
 // FUNCTION: GAMEMD 0x0065E850
 int __fastcall Create_Airstrike_Planes(HouseClass * house, int air, int number, MissionType mission, AbstractClass * tarcom, AbstractClass * navcom, int passenger, int passengers, AirstrikeClass * sender)

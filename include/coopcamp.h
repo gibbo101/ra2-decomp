@@ -45,14 +45,10 @@ class CoopCampaignClass
 		void ** Items;
 		int ItemCount;
 		int CampaignType;
-		int Kills1;
-		int Kills2;
-		int Built1;
-		int Built2;
-		int Lost1;
-		int Lost2;
-		int Score1;
-		int Score2;
+		int Kills[2];
+		int Built[2];
+		int Lost[2];
+		int Score[2];
 		int Time;
 		bool IsActive;
 };

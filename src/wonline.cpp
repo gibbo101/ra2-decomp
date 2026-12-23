@@ -87,7 +87,6 @@ extern int WestwoodOnline_Tournament;
 #include "_rules.h"
 #include "gadget.h"
 #include "_xmouse.h"
-#include "coopcamp.h"
 #include "windlg.h"
 #include "tiprequest.h"
 #include "wolopt.h"
@@ -2841,6 +2840,8 @@ int g_DialogDisplayAsian;
 int g_DialogDisplayLatin;
 int g_DialogBuddyDisplayState;
 int g_DialogDisplaySquad;
+
+#include "coopcamp.h"
 
 // FUNCTION: GAMEMD 0x00783C80
 void __fastcall Draw_Player_List(int keep_selection, bool flag)

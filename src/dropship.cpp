@@ -35,7 +35,6 @@
 #include "rgb.h"
 #include "vector.h"
 #include "weapon.h"
-#include "bitfont.h"
 #include <stdio.h>
 #include "zbuffer.h"
 #include <climits>
@@ -963,6 +962,7 @@ void __fastcall Dropship_Screen(void)
 	Show_Mouse();
 }
 
+#include "bitfont.h"
 #include <wchar.h>
 
 // FUNCTION: GAMEMD 0x004B96A0
