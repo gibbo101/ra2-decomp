@@ -48,8 +48,8 @@
 int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005CB3A0
-UnholyAlliance::UnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
-	MultiplayerGameMode(title, tooltip, inifile, mapfilter, aiallowed, modeindex)
+UnholyAlliance::UnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
+	MultiplayerGameMode(title, tooltip, inifile, mapfilter, randommapsallowed, modeindex)
 {
 }
 
@@ -59,20 +59,20 @@ UnholyAlliance::~UnholyAlliance(void)
 }
 
 // FUNCTION: GAMEMD 0x005CB3F0
-bool UnholyAlliance::vt_entry_10(void)
+bool UnholyAlliance::ApplyModeDefaults(void)
 {
 	Session.Options.Bases = true;
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005CB400
-bool UnholyAlliance::vt_entry_14(WideWstring * message)
+bool UnholyAlliance::CheckStartConditions(WideWstring * message)
 {
-	return(Session.Options.Bases && MultiplayerGameMode::vt_entry_14(message));
+	return(Session.Options.Bases && MultiplayerGameMode::CheckStartConditions(message));
 }
 
 // FUNCTION: GAMEMD 0x005CB430
-bool UnholyAlliance::vt_entry_18(void)
+bool UnholyAlliance::ApplyMapSelection(void)
 {
 	Session.Options.Bases = true;
 	return(true);

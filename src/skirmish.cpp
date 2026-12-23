@@ -211,7 +211,7 @@ bool Play_Dialog_Move_Out(HWND dialog);
 
 inline int Skirmish_Spot_Limit(int count)
 {
-	if (Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= count) {
+	if (Session.MPGameMode->IsCooperative() && Scen->NumCoopHumanStartSpots <= count) {
 		return(Scen->NumCoopHumanStartSpots);
 	}
 	return(count);
@@ -287,7 +287,7 @@ void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int c
 allied:
 			MultiplayerGameMode * mode = Session.MPGameMode;
 			WideWstring message;
-			if (!mode->vt_entry_14(&message)) {
+			if (!mode->CheckStartConditions(&message)) {
 				if (id == 0x617) {
 					WWMessageBox().Process(message.get(), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Skirmish.cpp", 0x469), NULL, NULL);
 					EnableWindow(GetDlgItem(window, 0x617), TRUE);
@@ -903,7 +903,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	Skirmish_Update_Player_Count(window, -1, Session.Options.ScenarioIndex);
 
 	Session.MPGameMode = mode;
-	mode->vt_entry_20();
+	mode->ActivateMode();
 	Skirmish_Enable_Team_Combos(window);
 	Set_Game_Mode_Item_Text(window, mode);
 	Set_Skirmish_Dialog_Text(window);

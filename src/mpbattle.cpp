@@ -7,8 +7,8 @@
 #include "mpbattle.h"
 
 // FUNCTION: GAMEMD 0x005C0DD0
-MultiplayerBattle::MultiplayerBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
-	MultiplayerGameMode(title, tooltip, inifile, mapfilter, aiallowed, modeindex)
+MultiplayerBattle::MultiplayerBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
+	MultiplayerGameMode(title, tooltip, inifile, mapfilter, randommapsallowed, modeindex)
 {
 }
 
@@ -18,46 +18,46 @@ MultiplayerBattle::~MultiplayerBattle(void)
 }
 
 // FUNCTION: GAMEMD 0x005C0E20
-bool MultiplayerBattle::vt_entry_40(void)
+bool MultiplayerBattle::AreAIPlayersAllowed(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0E30
-bool MultiplayerGameMode::vt_entry_04(void)
+bool MultiplayerGameMode::IsCooperative(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0E40
-bool MultiplayerGameMode::vt_entry_08(void)
+bool MultiplayerGameMode::IsCampaignMode(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0E50
-bool MultiplayerGameMode::vt_entry_0C(WideWstring * error)
+bool MultiplayerGameMode::IsSelectionAllowed(WideWstring * error)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0E60
-void MultiplayerGameMode::vt_entry_20(void)
+void MultiplayerGameMode::ActivateMode(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E70
-void MultiplayerGameMode::vt_entry_24(void)
+void MultiplayerGameMode::RequestPlayerRefresh(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E80
-void MultiplayerGameMode::vt_entry_38(HWND dialog)
+void MultiplayerGameMode::InitCampaignScoreDialog(HWND dialog)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0E90
-bool MultiplayerGameMode::vt_entry_58(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
+bool MultiplayerGameMode::SetCampaignInfo(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
 	return(false);
 }
@@ -69,71 +69,71 @@ bool MultiplayerGameMode::vt_entry_54(int index, DynamicVectorClass<int> picks)
 }
 
 // FUNCTION: GAMEMD 0x005C0ED0
-bool MultiplayerGameMode::vt_entry_5C(unsigned a, unsigned b, unsigned c)
+bool MultiplayerGameMode::AddCampaignScore(unsigned a, unsigned b, unsigned c)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0EE0
-bool MultiplayerGameMode::vt_entry_68(void)
+bool MultiplayerGameMode::AddAIPlayers(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C0EF0
-void MultiplayerGameMode::vt_entry_74(unsigned a, unsigned b)
+void MultiplayerGameMode::DecodeCampaignOptions(unsigned a, unsigned b)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F00
-void MultiplayerGameMode::vt_entry_78(HWND dialog)
+void MultiplayerGameMode::RefreshDifficultySlider(HWND dialog)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F10
-void MultiplayerGameMode::vt_entry_90(void)
+void MultiplayerGameMode::OnPlayerLeft(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F20
-void MultiplayerGameMode::vt_entry_94(void)
+void MultiplayerGameMode::OnPlayerJoined(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F30
-int MultiplayerGameMode::vt_entry_98(void)
+int MultiplayerGameMode::PlayerLimit(void)
 {
 	return(-1);
 }
 
 // FUNCTION: GAMEMD 0x005C0F40
-void MultiplayerGameMode::vt_entry_9C(void)
+void MultiplayerGameMode::DeactivateMode(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F50
-void MultiplayerGameMode::vt_entry_A0(bool playerWon)
+void MultiplayerGameMode::OnGameEnd(bool playerWon)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F60
-void MultiplayerGameMode::vt_entry_A4(unsigned a)
+void MultiplayerGameMode::SendCampaignEndScore(unsigned a)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F70
-bool MultiplayerGameMode::vt_entry_A8(void)
+bool MultiplayerGameMode::ShowCampaignScore(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C0F80
-void MultiplayerGameMode::vt_entry_AC(void)
+void MultiplayerGameMode::SetupRematch(void)
 {
 }
 
 // FUNCTION: GAMEMD 0x005C0F90
-void MultiplayerGameMode::vt_entry_B0(void)
+void MultiplayerGameMode::RestorePlayers(void)
 {
 }
 
@@ -144,13 +144,13 @@ bool MultiplayerGameMode::vt_entry_B4(DynamicVectorClass<int> list, int * out)
 }
 
 // FUNCTION: GAMEMD 0x005C0FC0
-int MultiplayerGameMode::vt_entry_B8(void)
+int MultiplayerGameMode::AccomplishmentCode(void)
 {
 	return(0);
 }
 
 // FUNCTION: GAMEMD 0x005C0FD0
-bool MultiplayerGameMode::vt_entry_BC(void)
+bool MultiplayerGameMode::AreObserversAllowed(void)
 {
 	return(true);
 }

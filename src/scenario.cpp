@@ -1162,7 +1162,7 @@ void Do_Win(void)
 			}
 
 			if (Session.MPGameMode != NULL) {
-				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->vt_entry_08()) {
+				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->IsCampaignMode()) {
 					Darken_Surface(NULL, true);
 				} else {
 					Session.GameName[0] = 0;
@@ -1174,7 +1174,7 @@ void Do_Win(void)
 			}
 
 			if (Session.MPGameMode != NULL) {
-				finished = Session.MPGameMode->vt_entry_A8();
+				finished = Session.MPGameMode->ShowCampaignScore();
 			}
 
 			Session.CurGame++;
@@ -1186,14 +1186,14 @@ void Do_Win(void)
 		if (!finished) {
 			Session.GameName[0] = 0;
 			if (Session.MPGameMode != NULL) {
-				Session.MPGameMode->vt_entry_A4(true);
+				Session.MPGameMode->SendCampaignEndScore(true);
 			}
 			GameActive = false;
 			Set_Chat_Auto_Reply(false, L"");
 			return;
 		}
 
-		Session.MPGameMode->vt_entry_AC();
+		Session.MPGameMode->SetupRematch();
 		Set_Chat_Auto_Reply(false, L"");
 	}
 
@@ -1231,7 +1231,7 @@ void Do_Win(void)
 
 		bool skip = false;
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-			if (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+			if (Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 				skip = true;
 			}
 		}
@@ -1265,7 +1265,7 @@ void Do_Win(void)
 	int saved_colors[8];
 	NodeNameType * saved_slots[8];
 
-	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 		if (Session.Type == GAME_IPX) {
 			PacketTransport->Close_Socket();
 			if (PacketTransport != NULL) {
@@ -1311,7 +1311,7 @@ void Do_Win(void)
 	while (!Start_Scenario(Scen->ScenarioName, true, Scen->Campaign)) {
 	}
 
-	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 		Session.Create_Connections();
 
 		if (Session.Type == GAME_IPX) {
@@ -1380,7 +1380,7 @@ void Do_Lose(void)
 			}
 
 			if (Session.MPGameMode != NULL) {
-				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->vt_entry_08()) {
+				if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode->IsCampaignMode()) {
 					Darken_Surface(NULL, true);
 				} else {
 					Session.GameName[0] = 0;
@@ -1392,7 +1392,7 @@ void Do_Lose(void)
 			}
 
 			if (Session.MPGameMode != NULL) {
-				finished = Session.MPGameMode->vt_entry_A8();
+				finished = Session.MPGameMode->ShowCampaignScore();
 			}
 
 			Session.CurGame++;
@@ -1404,14 +1404,14 @@ void Do_Lose(void)
 		if (!finished) {
 			Session.GameName[0] = 0;
 			if (Session.MPGameMode != NULL) {
-				Session.MPGameMode->vt_entry_A4(false);
+				Session.MPGameMode->SendCampaignEndScore(false);
 			}
 			GameActive = false;
 			Set_Chat_Auto_Reply(false, L"");
 			return;
 		}
 
-		Session.MPGameMode->vt_entry_AC();
+		Session.MPGameMode->SetupRematch();
 		Set_Chat_Auto_Reply(false, L"");
 	}
 
@@ -1429,7 +1429,7 @@ void Do_Lose(void)
 		int saved_colors[8];
 		NodeNameType * saved_slots[8];
 
-		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 			if (Session.Type == GAME_IPX) {
 				PacketTransport->Close_Socket();
 				if (PacketTransport != NULL) {
@@ -1471,7 +1471,7 @@ void Do_Lose(void)
 
 		Start_Scenario(Scen->ScenarioName, false, Scen->Campaign);
 
-		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 			Session.Create_Connections();
 
 			if (Session.Type == GAME_IPX) {
@@ -1685,7 +1685,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 
 	if (Session.MPGameMode != NULL) {
 		Session.MPGameMode->AllyTeams();
-		Session.MPGameMode->vt_entry_8C();
+		Session.MPGameMode->OnGameStart();
 	}
 	Scen->Assign_Secret_Production();
 	memset(Session.PlayerChatEnabled, true, sizeof(Session.PlayerChatEnabled));

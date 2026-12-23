@@ -1840,7 +1840,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			return;
 		}
 
-		vt_entry_48C(false, false, false, NULL);
+		RemoveSight(false, false, false, NULL);
 		UpdateSight(false, false, false, NULL, 0);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
 

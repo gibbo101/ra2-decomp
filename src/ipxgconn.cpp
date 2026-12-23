@@ -232,7 +232,7 @@ int IPXGlobalConnClass::Get_Packet (void * buf, int *buflen,
 }
 
 // FUNCTION: GAMEMD 0x0053FFA0
-int IPXGlobalConnClass::vt_entry_38(int index, int buf, int buflen, int address, int product_id, int packet_id)
+int IPXGlobalConnClass::Peek_Packet(int index, int buf, int buflen, int address, int product_id, int packet_id)
 {
 	ReceiveQueueType *rec_entry;
 	GlobalHeaderType *packet;
@@ -261,7 +261,7 @@ int IPXGlobalConnClass::vt_entry_38(int index, int buf, int buflen, int address,
 }
 
 // FUNCTION: GAMEMD 0x00540030
-void IPXGlobalConnClass::vt_entry_3C(int index)
+void IPXGlobalConnClass::Mark_Packet_Read(int index)
 {
 	if (index < Queue->Num_Receive()) {
 		Queue->Get_Receive(index)->IsRead = 1;
@@ -302,7 +302,7 @@ int IPXGlobalConnClass::Service_Receive_Queue (void)
 }
 
 // FUNCTION: GAMEMD 0x00540110
-void IPXGlobalConnClass::vt_entry_44(unsigned age)
+void IPXGlobalConnClass::Discard_Old_Packets(unsigned age)
 {
 	DebugString("Stripping queue entries older than %d seconds. Num receive = %d\n", age / 60, Queue->Num_Receive());
 
@@ -369,7 +369,7 @@ int IPXGlobalConnClass::Discard_Undeliverable_Packets(void)
 }
 
 // FUNCTION: GAMEMD 0x00540340
-int IPXGlobalConnClass::vt_entry_40(IPXAddressClass *address, unsigned short port)
+int IPXGlobalConnClass::Discard_Packets_To(IPXAddressClass *address, unsigned short port)
 {
 	int num = 0;
 

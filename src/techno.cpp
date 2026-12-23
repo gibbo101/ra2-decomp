@@ -1371,9 +1371,9 @@ bool TechnoClass::Limbo(void)
 {
 	if (!IsInLimbo && TClass != NULL) {
 		if (TClass->RevealToAll) {
-			vt_entry_48C(0, 0, 1, PlayerPtr);
+			RemoveSight(0, 0, 1, PlayerPtr);
 		} else {
-			vt_entry_48C(0, 0, 0, 0);
+			RemoveSight(0, 0, 0, 0);
 		}
 		Map.RevealArea3(Coord(Position), LastSightRange - 3, LastSightRange + 3, false);
 		if (TClass->GapGenerator) {
@@ -4813,7 +4813,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 				cell->Adjust_Threat(Owner(), -ThreatPosed);
 				ThreatPosed = 0;
 			}
-			vt_entry_48C(0, 0, 0, 0);
+			RemoveSight(0, 0, 0, 0);
 		}
 		House = newowner;
 		IsOwnedByPlayer = (House == PlayerPtr && PlayerPtr != NULL);
@@ -7800,7 +7800,7 @@ void TechnoClass::UpdateSight(bool incremental, bool flag, bool use_house, House
 }
 
 // FUNCTION: GAMEMD 0x0070B1D0
-void TechnoClass::vt_entry_48C(bool incremental, bool flag, bool use_house, HouseClass * house)
+void TechnoClass::RemoveSight(bool incremental, bool flag, bool use_house, HouseClass * house)
 {
 	if (IsInPlayfield && !House->Class->IsMultiplayPassive) {
 		if (IsSightRevealed) {

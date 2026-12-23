@@ -2489,7 +2489,7 @@ void FootClass::AI(void)
 
 		if (Locomotion->Is_Moving_Now() && In_Air() && House->Is_Ally(PlayerPtr)) {
 			if (SightTimer == 0) {
-				vt_entry_48C(0, 0, 0, 0);
+				RemoveSight(0, 0, 0, 0);
 				UpdateSight(0, 0, 0, 0, 0);
 				if (LastSightHeight != Get_Height_AGL()) {
 					Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
@@ -2894,7 +2894,7 @@ void FootClass::Stop_Movement_Animation(void)
 }
 
 // FUNCTION: GAMEMD 0x004DBA40
-void FootClass::vt_entry_54C(void)
+void FootClass::On_Movement_Stopped(void)
 {
 }
 

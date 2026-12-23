@@ -216,7 +216,7 @@ void Disconnect_Gracefully(void)
 				}
 			}
 		}
-		if (Session.MPGameMode == NULL || !Session.MPGameMode->vt_entry_08()) {
+		if (Session.MPGameMode == NULL || !Session.MPGameMode->IsCampaignMode()) {
 			Send_Port_Unreachable();
 		}
 	}
@@ -255,7 +255,7 @@ bool __fastcall Main_Loop_End(void)
 
 			if (PlayerWins || PlayerLoses) {
 				if (Session.MPGameMode != NULL && (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET)) {
-					Session.MPGameMode->vt_entry_A0(PlayerWins);
+					Session.MPGameMode->OnGameEnd(PlayerWins);
 				}
 
 				if (PlayerWins) {
@@ -593,7 +593,7 @@ bool Main_Loop(void)
 	Session.Messages.Manage();
 
 	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET)
-		&& Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04()) {
+		&& Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative()) {
 		CellClass *const &cell = Map.Array[(Map.PlayRect.Width + 5) * MAP_CELL_W + 7];
 		if (cell && (cell->ShroudCounter != 1 || cell->IsMapped || cell->IsVisible)) {
 			Scen->RandomNumber(0, 2);

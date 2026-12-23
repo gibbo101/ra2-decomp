@@ -521,7 +521,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true);
 		bool Is_Draining(void) const;
 		virtual void UpdateSight(bool, bool, bool, HouseClass *, int);
-		virtual void vt_entry_48C(bool, bool, bool, HouseClass *);
+		virtual void RemoveSight(bool, bool, bool, HouseClass *);
 		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) = 0;
 		virtual void Radar_Track(void);
 		virtual void Radar_Untrack(void);

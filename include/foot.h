@@ -217,7 +217,7 @@ class FootClass : public TechnoClass
 		virtual void Fixup_Path(PathStruct *) {};
 		virtual void Set_Speed(double speed);
 		virtual void Stop_Movement_Animation(void);
-		virtual void vt_entry_54C(void);
+		virtual void On_Movement_Stopped(void);
 		virtual bool Is_LZ_Clear(AbstractClass * target) const;
 
 

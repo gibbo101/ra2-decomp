@@ -1993,7 +1993,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 	}
 
 	if (Class->RevealToAll && !House->Is_Player_Control()) {
-		vt_entry_48C(0, 0, 1, PlayerPtr);
+		RemoveSight(0, 0, 1, PlayerPtr);
 	}
 
 	if (Techno_Type_Class()->DieSound.Count() == 0) {
@@ -4006,7 +4006,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 		if (Class->GapGenerator) {
 			DestroyGap();
 		}
-		vt_entry_48C(false, false, false, NULL);
+		RemoveSight(false, false, false, NULL);
 		BASECLASS::Captured(newowner);
 		if (Class->IsCloakGenerator && IsPowerOnline()) {
 			Enable_Cloak_Generator();

@@ -3153,7 +3153,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 			SendDlgItemMessage(win, 0x53E, 0x4A8, MAKEWPARAM(g_Col_Accept, i), (LPARAM)&thecell);
 
 			if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_78(win);
+				Session.MPGameMode->RefreshDifficultySlider(win);
 			}
 
 			average_ping = 0;
@@ -4432,7 +4432,7 @@ public:
 				Session.ScenarioMaxPlayers = 8;
 				LobbyObserverSlot = 7;
 				if (Session.MPGameMode) {
-					Session.MPGameMode->vt_entry_24();
+					Session.MPGameMode->RequestPlayerRefresh();
 				}
 				Clear_Vector(&Session.Players);
 				Clear_Slot_Lists();
@@ -4595,7 +4595,7 @@ public:
 					wcscpy(node->Name, Narrow_To_Wide((char *)user->name));
 					node->Address = User_To_IPX_Address(user);
 					if (Session.MPGameMode) {
-						node->Set_Country(Session.MPGameMode->vt_entry_28());
+						node->Set_Country(Session.MPGameMode->DefaultCountry());
 					} else {
 						node->Set_Country(-2);
 					}
@@ -5079,7 +5079,7 @@ public:
 					if (country != old_country) become_player = true;
 				} else if (country == -3) become_observer = true;
 				User * host = Get_Channel_Host();
-				if (host && !stricmp((char *)host->name, g_NickName.text()) && row == 0 && become_observer && Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
+				if (host && !stricmp((char *)host->name, g_NickName.text()) && row == 0 && become_observer && Session.MPGameMode && !Session.MPGameMode->AreObserversAllowed()) {
 					become_observer = false;
 					changed = true;
 				}
@@ -5136,8 +5136,8 @@ public:
 				}
 				if (changed) goto request_done;
 				bool country_changed = old_country != country;
-				if (Session.MPGameMode && !Session.MPGameMode->vt_entry_1C(country)) {
-					country = Session.MPGameMode->vt_entry_1C(old_country) ? old_country : Session.MPGameMode->vt_entry_28();
+				if (Session.MPGameMode && !Session.MPGameMode->IsCountryAllowed(country)) {
+					country = Session.MPGameMode->IsCountryAllowed(old_country) ? old_country : Session.MPGameMode->DefaultCountry();
 					country_changed = true;
 				}
 				if (country_changed) Session.Slots[index]->Set_Country(country);
@@ -5155,7 +5155,7 @@ public:
 				if (team_changed) {
 					if (Session.MPGameMode && !Session.MPGameMode->CanAllyWith(team)) {
 						if (Session.MPGameMode) {
-							Session.Slots[index]->Set_Team(Session.MPGameMode->vt_entry_2C());
+							Session.Slots[index]->Set_Team(Session.MPGameMode->DefaultTeam());
 						} else {
 							Session.Slots[index]->Set_Team(-2);
 						}
@@ -6435,13 +6435,13 @@ void __fastcall Handle_User_Leave(User *user)
 					MultiplayerGameMode *mode =
 						(MultiplayerGameMode *)SendDlgItemMessageA(window, 0x6eb, 0x199, index, 0);
 					if (mode) {
-						mode->vt_entry_90();
+						mode->OnPlayerLeft();
 						Draw_Player_List(0, false);
 						return;
 					}
 				}
 			} else if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_90();
+				Session.MPGameMode->OnPlayerLeft();
 			}
 		}
 	}
@@ -7850,9 +7850,9 @@ static inline void Show_Game_Options(void)
 		Darken_Surface(NULL, true);
 		Load_Coop_Game_Setup_Art();
 		HWND dialog = UI::BeginDialog(0xC2, WOL_Game_Options_Proc, 0);
-		Session.MPGameMode->vt_entry_9C();
-		Session.MPGameMode->vt_entry_20();
-		Session.MPGameMode->vt_entry_18();
+		Session.MPGameMode->DeactivateMode();
+		Session.MPGameMode->ActivateMode();
+		Session.MPGameMode->ApplyMapSelection();
 		Session.MPGameMode->UnfixAlliances();
 		ShowWindow(dialog, SW_SHOWNORMAL);
 		bool hide = window != NULL;
@@ -7907,7 +7907,7 @@ bool __fastcall Host_Game(void)
 	Leave_Channel(0xC0, false);
 	Session.MPGameMode = First_Game_Mode();
 	Session.Options.MPModeIndex = Session.MPGameMode->MPModeIndex;
-	Session.MPGameMode->vt_entry_20();
+	Session.MPGameMode->ActivateMode();
 	Set_Scenario_Info_From_Index(0);
 	Clear_Vector(&Session.Players);
 	Clear_Slot_Lists();
@@ -10244,7 +10244,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 					}
 				}
 			}
-			if (all_allied && team >= 0 && !Session.MPGameMode->vt_entry_04()) {
+			if (all_allied && team >= 0 && !Session.MPGameMode->IsCooperative()) {
 				PMessagePrintf(
 					-1, StringTable::LoadString("TXT_CANNOT_ALLY", 0, "D:\\ra2mdpost\\wonline.cpp", 0x40af));
 				return 0;
@@ -10293,7 +10293,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			}
 			MultiplayerGameMode *mode = Session.MPGameMode;
 			WideWstring error;
-			if (!mode->vt_entry_14(&error)) {
+			if (!mode->CheckStartConditions(&error)) {
 				PMessagePrintf(-1, error.get());
 				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), 1);
 				return 0;
@@ -10340,12 +10340,12 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 					return 0;
 				}
 			}
-			mode->vt_entry_68();
+			mode->AddAIPlayers();
 			Session.Assign_Random_Choices();
 			Send_Player_List();
 			PumpGameopts(true, true);
-			mode->vt_entry_64();
-			mode->vt_entry_24();
+			mode->SendCampaignAISettings();
+			mode->RequestPlayerRefresh();
 			User *temp, *head = NULL;
 			User slot_user;
 			memset(&slot_user, 0, sizeof(slot_user));
@@ -10402,8 +10402,8 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			if (g_GameStarted)
 				goto host_unhandled;
 			int old = Session.Options.ScenarioIndex;
-			bool ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
-			bool observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
+			bool ai = !Session.MPGameMode || Session.MPGameMode->AreAIPlayersAllowed();
+			bool observers = !Session.MPGameMode || Session.MPGameMode->AreObserversAllowed();
 			char filename[132];
 			wchar_t description[130];
 			strcpy(filename, Session.ScenarioFileName);
@@ -10430,8 +10430,8 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			if (!Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex))
 				Session.Options.ScenarioIndex = old;
 			else {
-				bool new_ai = !Session.MPGameMode || Session.MPGameMode->vt_entry_40();
-				bool new_observers = !Session.MPGameMode || Session.MPGameMode->vt_entry_BC();
+				bool new_ai = !Session.MPGameMode || Session.MPGameMode->AreAIPlayersAllowed();
+				bool new_observers = !Session.MPGameMode || Session.MPGameMode->AreObserversAllowed();
 				if (observers && !new_observers)
 					Clear_Observer_Slots(window);
 				if (ai && !new_ai) {
@@ -10459,7 +10459,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			Clear_Accept_States();
 			Load_Random_Map_Preview(window);
 			int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-			if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
+			if (Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
 				Scen->NumCoopHumanStartSpots <= start_count)
 				Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 			else
@@ -10482,7 +10482,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		MultiplayerGameMode *mode = First_Game_Mode();
 		Session.Options.MPModeIndex = mode->MPModeIndex;
 		Session.MPGameMode = mode;
-		mode->vt_entry_20();
+		mode->ActivateMode();
 		Set_Game_Mode_Item_Text(window, mode);
 		Session.Options.ScenarioIndex = mode->FirstValidMapIndex();
 		Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex);
@@ -10502,15 +10502,15 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Select_Player_Start(window, Session.LocalSlot);
 		Load_Lobby_Options(window, &Session.WOL);
 		Enforce_Tournament_Options(window);
-		if (Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
+		if (Session.MPGameMode && !Session.MPGameMode->AreObserversAllowed()) {
 			LobbyObserverSlot = -1;
 			Game::ObserverMode = 0;
 			Update_Observer_Buttons(0);
 			Session.Players[0]->Slot.SpectatorFlag = 0;
-			Session.Slots[0]->Set_Country(Session.MPGameMode->vt_entry_28());
+			Session.Slots[0]->Set_Country(Session.MPGameMode->DefaultCountry());
 			Session.Slots[0]->Set_Color(-2);
 			Session.Slots[0]->Set_Start(-2);
-			Session.Slots[0]->Set_Team(Session.MPGameMode->vt_entry_2C());
+			Session.Slots[0]->Set_Team(Session.MPGameMode->DefaultTeam());
 			Fill_Color_Combos(window);
 		}
 		Update_Slot_Controls(window, 0, true);
@@ -10521,7 +10521,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Set_Skirmish_Dialog_Text(window);
 		Load_Random_Map_Preview(window);
 		int start_count = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= start_count)
+		if (Session.MPGameMode && Session.MPGameMode->IsCooperative() && Scen->NumCoopHumanStartSpots <= start_count)
 			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 		else
 			Set_Start_Entry_Count(start_count);
@@ -11043,7 +11043,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Session.ScenarioMaxPlayers = 8;
 		Set_Skirmish_Dialog_Text(window);
 		Update_Network_Dialog_Preview(window);
-		if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
+		if (Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
 			Scen->NumCoopHumanStartSpots <= RandomMapWaypointCount(scenario))
 			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
 		else
@@ -11760,7 +11760,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 					if (peek_packet >= Ipx.Global_Num_Receive()) {
 						peek_packet = 0;
 					}
-					if (Ipx.Global_Channel_Op(peek_packet, (int)&receive_packet, (int)&packet_len, (int)&address, (int)&product_id, 0) && product_id == 0xaa04) {
+					if (Ipx.Peek_Global_Message(peek_packet, (int)&receive_packet, (int)&packet_len, (int)&address, (int)&product_id, 0) && product_id == 0xaa04) {
 						if (receive_packet.Command == NET_PING || receive_packet.Command == NET_PORT_PROBE) {
 							if (receive_packet.Command == NET_PORT_PROBE) {
 								DebugString("Got NET_PORT_PROBE packet\n");
@@ -11775,7 +11775,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 									}
 								}
 							}
-							Ipx.Global_Channel_Op_3C(peek_packet);
+							Ipx.Mark_Global_Message_Read(peek_packet);
 						}
 					}
 				}
@@ -11950,7 +11950,7 @@ void Start_Game_Now(void)
 	for (int wait = 0; wait < 100; wait++) {
 		Call_Back();
 	}
-	Ipx.Global_Channel_Op_44(300);
+	Ipx.Discard_Old_Global_Packets(300);
 
 	bool verified = Connect_Player_Pairs();
 	if (!verified) {
@@ -12630,7 +12630,7 @@ bool Handle_Preview_Download(void)
 	if (g_CurrentChannel.type != 0 && g_UserList.length() >= 2 && !Is_Channel_Owner() && !g_GameStarted && Ipx.Global_Num_Receive()) {
 		Call_Back();
 		packet_len = sizeof(packet);
-		if (Ipx.Global_Channel_Op(0, (int)&packet, (int)&packet_len, (int)&sender_address, (int)&product_id, 0) && packet.Command == NET_PREVIEW_MODE) {
+		if (Ipx.Peek_Global_Message(0, (int)&packet, (int)&packet_len, (int)&sender_address, (int)&product_id, 0) && packet.Command == NET_PREVIEW_MODE) {
 			HWND dialog = WS_Find_Dialog(0xC9);
 			if (dialog) {
 				ShowWindow(GetDlgItem(dialog, 0x468), SW_SHOWNORMAL);

@@ -1143,8 +1143,8 @@ void HouseClass::AI()
 		IsToWin = false;
 		if (Is_Player_Control())
 			PlayerWins = true;
-		else if ((Session.Type == 3 || Session.Type == 4) && Session.MPGameMode && Session.MPGameMode->vt_entry_04() &&
-		         Session.MPGameMode->vt_entry_08()) {
+		else if ((Session.Type == 3 || Session.Type == 4) && Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
+		         Session.MPGameMode->IsCampaignMode()) {
 			if (Is_Human_Player())
 				PlayerWins = true;
 			else
@@ -1173,7 +1173,7 @@ void HouseClass::AI()
 	Power = MAX(Power, 0);
 	Drain = MAX(Drain, 0);
 	if (PlayerPtr->HeapID == HeapID && (Session.Type == 3 || Session.Type == 4) && Session.MPGameMode &&
-	    !Session.MPGameMode->vt_entry_04()) {
+	    !Session.MPGameMode->IsCooperative()) {
 		static int random_side = NonCriticalRandomNumber(0, 1);
 		if (NonCriticalRandomNumber(0, 2) == 0) {
 			CellClass *const &cell =
@@ -2648,7 +2648,7 @@ void HouseClass::MPlayer_Defeated(void)
 		if (PlayerPtr->IsDefeated) {
 			MultiplayerGameMode * mode = Session.MPGameMode;
 			bool has_mode = mode != NULL;
-			bool net = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && has_mode && mode->vt_entry_04() && mode->vt_entry_08();
+			bool net = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && has_mode && mode->IsCooperative() && mode->IsCampaignMode();
 			if (num_alive == 1 && net) {
 				bool humans_left = false;
 				for (i = 0; i < Houses.Count(); i++) {
@@ -4279,7 +4279,7 @@ bool HouseClass::Is_Allowed_To_Ally(HouseClass * house) const
 void HouseClass::Computer_Paranoid(void)
 {
 	bool paranoid = Rule->AlliesAllowed;
-	if (!((Session.MPGameMode && Session.MPGameMode->vt_entry_04()) || paranoid)) {
+	if (!((Session.MPGameMode && Session.MPGameMode->IsCooperative()) || paranoid)) {
 		return;
 	}
 	if (Scen->TeamsPresent) {

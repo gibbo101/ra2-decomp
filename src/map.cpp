@@ -745,7 +745,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 		return;
 	}
 
-	bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
+	bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative();
 
 	while (count--) {
 		Cell newcell;
@@ -806,7 +806,7 @@ void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, b
 	Cell cell = coord.As_Cell();
 	Cell hoffset = cell - xcoord->As_Cell() - Cell(2, 2);
 
-	bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
+	bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative();
 
 	if (!In_Radar(cell)) return;
 	if (!sightrange) return;
@@ -5840,7 +5840,7 @@ void MapClass::Reveal(HouseClass * house)
 		if (house == NULL) {
 			DebugString("We tried to clear the shroud without an owner");
 		}
-		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
+		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative();
 		if (!PlayerPtr->IsVisionary) {
 			Map.Update_Technos_Visibility(false, false);
 			PlayerPtr->IsVisionary = true;
@@ -5890,7 +5890,7 @@ void MapClass::Reveal_The_Map(HouseClass * house)
 		if (house == NULL) {
 			DebugString("We tried to clear the shroud without an owner");
 		}
-		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_04();
+		bool edge = (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative();
 		if (!PlayerPtr->IsVisionary) {
 			PlayerPtr->IsVisionary = true;
 			Map.Reset_Iterator();

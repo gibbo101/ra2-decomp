@@ -960,7 +960,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 		}
 		Commence();
 
-		vt_entry_48C(false, false, false, NULL);
+		RemoveSight(false, false, false, NULL);
 		UpdateSight(false, false, false, NULL, 0);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
 
@@ -3478,7 +3478,7 @@ void InfantryClass::Stop_Movement_Animation(void)
 }
 
 // FUNCTION: GAMEMD 0x00521B40
-void InfantryClass::vt_entry_54C(void)
+void InfantryClass::On_Movement_Stopped(void)
 {
 	if (ShouldDeploy) {
 		ShouldDeploy = false;

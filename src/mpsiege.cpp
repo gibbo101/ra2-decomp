@@ -53,8 +53,8 @@
 int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
 
 // FUNCTION: GAMEMD 0x005CA630
-MultiplayerSiege::MultiplayerSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
-	MultiplayerGameMode(title, tooltip, inifile, mapfilter, aiallowed, modeindex)
+MultiplayerSiege::MultiplayerSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
+	MultiplayerGameMode(title, tooltip, inifile, mapfilter, randommapsallowed, modeindex)
 {
 }
 
@@ -64,9 +64,9 @@ MultiplayerSiege::~MultiplayerSiege(void)
 }
 
 // FUNCTION: GAMEMD 0x005CA680
-bool MultiplayerSiege::vt_entry_10(void)
+bool MultiplayerSiege::ApplyModeDefaults(void)
 {
-	if (!MultiplayerGameMode::vt_entry_10()) {
+	if (!MultiplayerGameMode::ApplyModeDefaults()) {
 		return(false);
 	}
 	if (Session.Players.Count() > 0) {
@@ -79,9 +79,9 @@ bool MultiplayerSiege::vt_entry_10(void)
 }
 
 // FUNCTION: GAMEMD 0x005CA6D0
-bool MultiplayerSiege::vt_entry_14(WideWstring * message)
+bool MultiplayerSiege::CheckStartConditions(WideWstring * message)
 {
-	if (!MultiplayerGameMode::vt_entry_14(message)) {
+	if (!MultiplayerGameMode::CheckStartConditions(message)) {
 		return(false);
 	}
 	bool defender = false;
@@ -117,13 +117,13 @@ bool MultiplayerSiege::vt_entry_14(WideWstring * message)
 }
 
 // FUNCTION: GAMEMD 0x005CA7D0
-bool MultiplayerSiege::vt_entry_18(void)
+bool MultiplayerSiege::ApplyMapSelection(void)
 {
-	return(MultiplayerGameMode::vt_entry_18());
+	return(MultiplayerGameMode::ApplyMapSelection());
 }
 
 // FUNCTION: GAMEMD 0x005CA7E0
-bool MultiplayerSiege::IsAIAllowed(void)
+bool MultiplayerSiege::AreRandomMapsAllowed(void)
 {
 	return(false);
 }

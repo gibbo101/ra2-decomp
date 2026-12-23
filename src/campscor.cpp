@@ -280,10 +280,10 @@ bool Campaign_Score_Decode_Slot(void)
 	if (index == -1) return false;
 	if (Session.Slots[index]->Get_Country() != Session.GPacket.CampaignSlot.Country) changed = true;
 	if (Session.MPGameMode != NULL) {
-		if (Session.MPGameMode->vt_entry_1C(Session.GPacket.CampaignSlot.Country)) {
+		if (Session.MPGameMode->IsCountryAllowed(Session.GPacket.CampaignSlot.Country)) {
 			Session.Slots[index]->Set_Country(Session.GPacket.CampaignSlot.Country);
-		} else if (Session.MPGameMode != NULL && !Session.MPGameMode->vt_entry_1C(Session.Slots[index]->Get_Country())) {
-			Session.Slots[index]->Set_Country(Session.MPGameMode->vt_entry_28());
+		} else if (Session.MPGameMode != NULL && !Session.MPGameMode->IsCountryAllowed(Session.Slots[index]->Get_Country())) {
+			Session.Slots[index]->Set_Country(Session.MPGameMode->DefaultCountry());
 		}
 	}
 	if (Session.Slots[index]->Get_Color() != Session.GPacket.CampaignSlot.Color) changed = true;
@@ -683,7 +683,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				}
 				Select_Player_Color(window, Session.LocalSlot);
 				if (Session.MPGameMode != NULL) {
-					Session.MPGameMode->vt_entry_38(window);
+					Session.MPGameMode->InitCampaignScoreDialog(window);
 				}
 				item = GetDlgItem(window, 0x732);
 				if (item != NULL) {
@@ -980,7 +980,7 @@ void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 			int fallback = -2;
 			if (Session.MPGameMode != NULL) {
 				if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-					fallback = Session.MPGameMode->vt_entry_28();
+					fallback = Session.MPGameMode->DefaultCountry();
 				}
 			}
 			int country;
@@ -998,7 +998,7 @@ void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 				country = player->Get_Country();
 			}
 			if (Session.MPGameMode != NULL) {
-				if (!Session.MPGameMode->vt_entry_1C(country)) {
+				if (!Session.MPGameMode->IsCountryAllowed(country)) {
 					country = fallback;
 					if (Is_AI_Entry(player)) {
 						Session.Options.AISlots.Countries[i] = fallback;
@@ -1225,7 +1225,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						break;
 					}
 					_Send_To_Players((NetCommandType)0x34);
-					Session.MPGameMode->vt_entry_68();
+					Session.MPGameMode->AddAIPlayers();
 					Session.Assign_Random_Choices();
 					CampaignReadyCount++;
 					Campaign_Score_Send_Options();
@@ -1266,7 +1266,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				_Refresh_Dialog();
 				if (Is_Host() && Campaign_Score_All_Ready() && a7) {
 					_Send_To_Players((NetCommandType)0x34);
-					Session.MPGameMode->vt_entry_68();
+					Session.MPGameMode->AddAIPlayers();
 					Session.Assign_Random_Choices();
 					CampaignReadyCount++;
 					Campaign_Score_Send_Options();

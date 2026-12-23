@@ -123,7 +123,7 @@ int __fastcall Map_Player_Count(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x005C1470
-MPCooperative::MPCooperative(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
+MPCooperative::MPCooperative(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
 	MultiplayerGameMode(title, tooltip, inifile, mapfilter, false, modeindex)
 {
 	Current = NULL;
@@ -188,7 +188,7 @@ MPCooperative::~MPCooperative(void)
 }
 
 // FUNCTION: GAMEMD 0x005C17B0
-bool MPCooperative::vt_entry_1C(unsigned a)
+bool MPCooperative::IsCountryAllowed(unsigned a)
 {
 	CoopCampEntry * entry;
 	int index = 0;
@@ -224,7 +224,7 @@ bool MPCooperative::vt_entry_1C(unsigned a)
 }
 
 // FUNCTION: GAMEMD 0x005C18A0
-bool MPCooperative::vt_entry_10(void)
+bool MPCooperative::ApplyModeDefaults(void)
 {
 	for (int j = Campaigns.Count() - 1; j >= 0; --j) {
 		CoopCampaignClass * camp = Campaigns[j];
@@ -267,7 +267,7 @@ int __fastcall Find_Selected_Campaign(MPCooperative * coop)
 }
 
 // FUNCTION: GAMEMD 0x005C1A10
-void MPCooperative::vt_entry_20(void)
+void MPCooperative::ActivateMode(void)
 {
 	LobbyObserverSlot = -1;
 	DebugString("Sending observer slot of 8");
@@ -352,7 +352,7 @@ void MPCooperative::vt_entry_20(void)
 }
 
 // FUNCTION: GAMEMD 0x005C1CB0
-void MPCooperative::vt_entry_24(void)
+void MPCooperative::RequestPlayerRefresh(void)
 {
 	PlayersChanged = true;
 }
@@ -375,22 +375,22 @@ int MPCooperative::FirstValidMapIndex(void)
 				return(i);
 			}
 		}
-		vt_entry_10();
+		ApplyModeDefaults();
 	}
 	return(-1);
 }
 
 // FUNCTION: GAMEMD 0x005C1D80
-bool MPCooperative::vt_entry_14(WideWstring * message)
+bool MPCooperative::CheckStartConditions(WideWstring * message)
 {
 	if (Session.Players.Count() == 2 && Current != NULL) {
 		Current->Set_Players(Session.Players[0]->Name, Session.Players[1]->Name);
 	}
-	return(MultiplayerGameMode::vt_entry_14(message));
+	return(MultiplayerGameMode::CheckStartConditions(message));
 }
 
 // FUNCTION: GAMEMD 0x005C1DC0
-bool MPCooperative::vt_entry_18(void)
+bool MPCooperative::ApplyMapSelection(void)
 {
 	if (Current == NULL) {
 		return(false);
@@ -443,7 +443,7 @@ bool MPCooperative::vt_entry_18(void)
 	int group = entry->ListA[index]->Count();
 	Refresh_Player_Sides(GameoptWindow());
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (!vt_entry_1C(Session.Players[i]->Get_Country())) {
+		if (!IsCountryAllowed(Session.Players[i]->Get_Country())) {
 			if (group > 1) {
 				Session.Players[i]->Set_Country(-2);
 			} else {
@@ -456,7 +456,7 @@ bool MPCooperative::vt_entry_18(void)
 }
 
 // FUNCTION: GAMEMD 0x005C1FA0
-int MPCooperative::vt_entry_28(void)
+int MPCooperative::DefaultCountry(void)
 {
 	CoopCampEntry * entry;
 	int index = 0;
@@ -485,7 +485,7 @@ int MPCooperative::vt_entry_28(void)
 }
 
 // FUNCTION: GAMEMD 0x005C2040
-bool MPCooperative::vt_entry_58(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
+bool MPCooperative::SetCampaignInfo(int index, DynamicVectorClass<int> picks, char const * map, char const * name)
 {
 	if (Current == NULL) {
 		New_Campaign();
@@ -505,7 +505,7 @@ bool MPCooperative::vt_entry_58(int index, DynamicVectorClass<int> picks, char c
 }
 
 // FUNCTION: GAMEMD 0x005C2100
-bool MPCooperative::vt_entry_5C(unsigned a, unsigned b, unsigned c)
+bool MPCooperative::AddCampaignScore(unsigned a, unsigned b, unsigned c)
 {
 	if (Current == NULL) {
 		return(false);
@@ -525,7 +525,7 @@ bool MPCooperative::vt_entry_5C(unsigned a, unsigned b, unsigned c)
 }
 
 // FUNCTION: GAMEMD 0x005C21A0
-void MPCooperative::vt_entry_78(HWND dialog)
+void MPCooperative::RefreshDifficultySlider(HWND dialog)
 {
 	HWND button = GetDlgItem(dialog, 0x732);
 	if (button) {
@@ -693,7 +693,7 @@ void MPCooperative::Refresh_Player_Sides(HWND dialog)
 }
 
 // FUNCTION: GAMEMD 0x005C2640
-void MPCooperative::vt_entry_38(HWND dialog)
+void MPCooperative::InitCampaignScoreDialog(HWND dialog)
 {
 	if (dialog) {
 		int count = Session.Players.Count();
@@ -705,7 +705,7 @@ void MPCooperative::vt_entry_38(HWND dialog)
 }
 
 // FUNCTION: GAMEMD 0x005C2680
-bool MPCooperative::vt_entry_60(void)
+bool MPCooperative::SendCampaignOptions(void)
 {
 	if (Current == NULL) {
 		return(false);
@@ -732,7 +732,7 @@ void Init_Coop_Player_Colors(void)
 }
 
 // FUNCTION: GAMEMD 0x005C2710
-bool MPCooperative::vt_entry_64(void)
+bool MPCooperative::SendCampaignAISettings(void)
 {
 	CoopCampEntry * entry;
 	char buffer[400];
@@ -784,7 +784,7 @@ bool MPCooperative::vt_entry_64(void)
 }
 
 // FUNCTION: GAMEMD 0x005C2A60
-void MPCooperative::vt_entry_74(unsigned a, unsigned b)
+void MPCooperative::DecodeCampaignOptions(unsigned a, unsigned b)
 {
 	if (a != 1) {
 		return;
@@ -968,7 +968,7 @@ bool MPCooperative::StartingPositionsToHouseBaseCells2(bool arg)
 }
 
 // FUNCTION: GAMEMD 0x005C30C0
-bool MPCooperative::vt_entry_68(void)
+bool MPCooperative::AddAIPlayers(void)
 {
 	int aiCount = RandomMapWaypointCount(Session.Options.ScenarioIndex) - Scen->NumCoopHumanStartSpots;
 	DebugString("@@@@ Adding %d AI players\n", aiCount);
@@ -1125,19 +1125,19 @@ int MPCooperative::RandomAICountryIndex(void)
 }
 
 // FUNCTION: GAMEMD 0x005C36F0
-bool MPCooperative::vt_entry_8C(void)
+bool MPCooperative::OnGameStart(void)
 {
-	return(MultiplayerGameMode::vt_entry_8C());
+	return(MultiplayerGameMode::OnGameStart());
 }
 
 // FUNCTION: GAMEMD 0x005C3700
-bool MPCooperative::IsAIAllowed(void)
+bool MPCooperative::AreRandomMapsAllowed(void)
 {
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x005C3710
-void MPCooperative::vt_entry_A0(bool playerWon)
+void MPCooperative::OnGameEnd(bool playerWon)
 {
 	bool playerWins = false;
 	for (int i = 0; i < Houses.Count(); i++) {
@@ -1322,7 +1322,7 @@ bool MPCooperative::New_Campaign(void)
 }
 
 // FUNCTION: GAMEMD 0x005C3F30
-void MPCooperative::vt_entry_9C(void)
+void MPCooperative::DeactivateMode(void)
 {
 	HWND dialog = GameoptWindow();
 	if (dialog) {
@@ -1335,7 +1335,7 @@ void MPCooperative::vt_entry_9C(void)
 }
 
 // FUNCTION: GAMEMD 0x005C3F80
-void MPCooperative::vt_entry_90(void)
+void MPCooperative::OnPlayerLeft(void)
 {
 	if (WS_Top_Window_ID() == 0x6b) {
 		if (SaveListed) {
@@ -1392,7 +1392,7 @@ void MPCooperative::vt_entry_90(void)
 }
 
 // FUNCTION: GAMEMD 0x005C4110
-void MPCooperative::vt_entry_94(void)
+void MPCooperative::OnPlayerJoined(void)
 {
 	if (Current == NULL) {
 		CoopCampaignClass * raw = (CoopCampaignClass *)operator new(sizeof(CoopCampaignClass));
@@ -1405,7 +1405,7 @@ void MPCooperative::vt_entry_94(void)
 	if (Session.Players.Count() == 2) {
 		Current->Set_Players(Session.Players[0]->Name, Session.Players[1]->Name);
 	}
-	vt_entry_60();
+	SendCampaignOptions();
 	if (!Current->Has_Saved_Campaign()) {
 		return;
 	}
@@ -1443,13 +1443,13 @@ void MPCooperative::vt_entry_94(void)
 }
 
 // FUNCTION: GAMEMD 0x005C42C0
-int MPCooperative::vt_entry_98(void)
+int MPCooperative::PlayerLimit(void)
 {
 	return(2);
 }
 
 // FUNCTION: GAMEMD 0x005C42D0
-bool MPCooperative::vt_entry_A8(void)
+bool MPCooperative::ShowCampaignScore(void)
 {
 	if (ScoreScreen == NULL) {
 		ScoreScreen = new CampaignScoreClass;
@@ -1497,7 +1497,7 @@ bool MPCooperative::vt_entry_A8(void)
 }
 
 // FUNCTION: GAMEMD 0x005C44E0
-void MPCooperative::vt_entry_A4(unsigned a)
+void MPCooperative::SendCampaignEndScore(unsigned a)
 {
 	if (Current == NULL) {
 		return;
@@ -1538,7 +1538,7 @@ void MPCooperative::vt_entry_A4(unsigned a)
 }
 
 // FUNCTION: GAMEMD 0x005C4670
-int MPCooperative::vt_entry_B8(void)
+int MPCooperative::AccomplishmentCode(void)
 {
 	int result = 0;
 	if (Current == NULL) {
@@ -1573,7 +1573,7 @@ void __fastcall PregameSetup(void);
 #include "cctooltip.h"
 
 // FUNCTION: GAMEMD 0x005C46E0
-void MPCooperative::vt_entry_AC(void)
+void MPCooperative::SetupRematch(void)
 {
 	WestwoodOnline_GameID = 0;
 	WestwoodOnline_GameSKU_TS = g_GameSKU;
@@ -1725,7 +1725,7 @@ void MPCooperative::vt_entry_AC(void)
 }
 
 // FUNCTION: GAMEMD 0x005C4CA0
-void MPCooperative::vt_entry_B0(void)
+void MPCooperative::RestorePlayers(void)
 {
 	Clear_Vector(&Session.Players);
 	Session.NumPlayers = 0;
@@ -1770,19 +1770,19 @@ bool MPCooperative::vt_entry_B4(DynamicVectorClass<int> list, int * out)
 }
 
 // FUNCTION: GAMEMD 0x005C4EE0
-bool MPCooperative::vt_entry_04(void)
+bool MPCooperative::IsCooperative(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C4EF0
-bool MPCooperative::vt_entry_08(void)
+bool MPCooperative::IsCampaignMode(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005C4F00
-bool MPCooperative::vt_entry_BC(void)
+bool MPCooperative::AreObserversAllowed(void)
 {
 	return(false);
 }

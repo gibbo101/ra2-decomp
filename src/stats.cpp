@@ -387,7 +387,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 	}
 
 	if (Session.MPGameMode != NULL) {
-		stats.Add_Field("ACCO", (unsigned int)Session.MPGameMode->vt_entry_B8());
+		stats.Add_Field("ACCO", (unsigned int)Session.MPGameMode->AccomplishmentCode());
 	}
 
 	for (unsigned house = 0; house < playercount; house++) {

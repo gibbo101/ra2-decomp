@@ -173,7 +173,7 @@ void __fastcall Show_Player_Flag(HWND dialog, int side)
 	selection = SendDlgItemMessage(dialog, combo, CB_GETITEMDATA, selection, 0);
 	if (selection < -3 || selection > 9) {
 		if (Session.MPGameMode) {
-			selection = Session.MPGameMode->vt_entry_28();
+			selection = Session.MPGameMode->DefaultCountry();
 		} else {
 			selection = -2;
 		}
@@ -328,7 +328,7 @@ int __fastcall Side_Combo_Data(HWND dialog, int combo, int selection)
 	selection = SendDlgItemMessage(dialog, combo, CB_GETITEMDATA, selection, 0);
 	if (selection < -3 || selection > 9) {
 		if (Session.MPGameMode) {
-			selection = Session.MPGameMode->vt_entry_28();
+			selection = Session.MPGameMode->DefaultCountry();
 		} else {
 			selection = -2;
 		}
@@ -850,12 +850,12 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 	SendMessage(item, 0x4dd, 0, 1);
 	SendMessage(item, 0x4de, 0, 9);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.MPGameMode && Session.MPGameMode->vt_entry_2C() < 0) {
+		if (Session.MPGameMode && Session.MPGameMode->DefaultTeam() < 0) {
 			Add_Item(item, (char const *)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x456), -2);
 		}
 	} else {
 		MultiplayerGameMode * mode = Get_Current_Game_Mode();
-		if (mode && mode->vt_entry_2C() < 0) {
+		if (mode && mode->DefaultTeam() < 0) {
 			Add_Item(item, (char const *)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x45f), -2);
 		}
 	}

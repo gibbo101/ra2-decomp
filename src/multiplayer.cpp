@@ -81,14 +81,14 @@ static int Game_Mode_Count(void)
 }
 
 // FUNCTION: GAMEMD 0x005D5B60
-MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
+MultiplayerGameMode::MultiplayerGameMode(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
 	MPTeams(),
 	UIName(title),
 	CSFTooltip(tooltip),
 	MPModeIndex(modeindex),
 	INIFilename(inifile),
 	MapFilter(mapfilter),
-	AIAllowed(aiallowed),
+	RandomMapsAllowed(randommapsallowed),
 	INI(NULL)
 {
 	unknown_4 = false;
@@ -116,19 +116,19 @@ MultiplayerGameMode::~MultiplayerGameMode(void)
 }
 
 // FUNCTION: GAMEMD 0x005D5DB0
-int MultiplayerGameMode::vt_entry_28(void)
+int MultiplayerGameMode::DefaultCountry(void)
 {
 	return(-2);
 }
 
 // FUNCTION: GAMEMD 0x005D5DC0
-int MultiplayerGameMode::vt_entry_2C(void)
+int MultiplayerGameMode::DefaultTeam(void)
 {
 	return(MustAlly ? 0 : -2);
 }
 
 // FUNCTION: GAMEMD 0x005D5DD0
-int MultiplayerGameMode::vt_entry_30(void)
+int MultiplayerGameMode::DefaultAITeam(void)
 {
 	return(AlliesAllowed ? 3 : -2);
 }
@@ -186,7 +186,7 @@ void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 	bool listed = Session.Type == 5;
 	for (int i = 0; i < Game_Mode_Count(); i++) {
 		MultiplayerGameMode *mode = Game_Modes()[i];
-		if (!listed || mode->vt_entry_40()) {
+		if (!listed || mode->AreAIPlayersAllowed()) {
 			int item = SendMessage(combo, CB_ADDSTRING, 0, (LPARAM)Game_Mode_Name(*mode).text());
 			if (Game_Mode_ID(*mode) == id)
 				SendMessage(combo, CB_SETCURSEL, item, 0);
@@ -209,9 +209,9 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 			continue;
 		if (!mode->wolClanTourney && Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())
 			continue;
-		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->vt_entry_BC())
+		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->AreObserversAllowed())
 			continue;
-		if (!listed || mode->vt_entry_40()) {
+		if (!listed || mode->AreAIPlayersAllowed()) {
 			int item = SendMessage(list, 0x4CD, 0, (LPARAM)Game_Mode_Name(*mode).text());
 			if (Game_Mode_ID(*mode) == id)
 				SendMessage(list, LB_SETCURSEL, item, 0);
@@ -221,7 +221,7 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 }
 
 // FUNCTION: GAMEMD 0x005D62C0
-bool MultiplayerGameMode::vt_entry_10(void)
+bool MultiplayerGameMode::ApplyModeDefaults(void)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		if (Session.Players[i]->Get_Country() == -3) {
@@ -234,37 +234,37 @@ bool MultiplayerGameMode::vt_entry_10(void)
 }
 
 // FUNCTION: GAMEMD 0x005D6310
-bool MultiplayerGameMode::vt_entry_14(WideWstring * message)
+bool MultiplayerGameMode::CheckStartConditions(WideWstring * message)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005D6320
-bool MultiplayerGameMode::vt_entry_60(void)
+bool MultiplayerGameMode::SendCampaignOptions(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005D6330
-bool MultiplayerGameMode::vt_entry_64(void)
+bool MultiplayerGameMode::SendCampaignAISettings(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005D6340
-bool MultiplayerGameMode::vt_entry_18(void)
+bool MultiplayerGameMode::ApplyMapSelection(void)
 {
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x005D6350
-bool MultiplayerGameMode::IsAIAllowed(void)
+bool MultiplayerGameMode::AreRandomMapsAllowed(void)
 {
-	return(AIAllowed);
+	return(RandomMapsAllowed);
 }
 
 // FUNCTION: GAMEMD 0x005D6360
-bool MultiplayerGameMode::vt_entry_40(void)
+bool MultiplayerGameMode::AreAIPlayersAllowed(void)
 {
 	return(false);
 }
@@ -277,7 +277,7 @@ int MultiplayerGameMode::FirstValidMapIndex(void)
 		MultiMission * map = Session.Scenarios[i];
 		bool valid;
 		if (map->Is_Random_Map()) {
-			valid = IsAIAllowed();
+			valid = AreRandomMapsAllowed();
 		} else {
 			if (!map->Get_Official() && Is_Current_Channel_Tournament()) {
 				continue;
@@ -295,7 +295,7 @@ int MultiplayerGameMode::FirstValidMapIndex(void)
 bool MultiplayerGameMode::IsMapAllowed(MultiMission const * map)
 {
 	if (map->Is_Random_Map()) {
-		return(IsAIAllowed());
+		return(AreRandomMapsAllowed());
 	}
 	if (!map->Get_Official() && Is_Current_Channel_Tournament()) {
 		return(false);
@@ -404,7 +404,7 @@ bool MultiplayerGameMode::UnfixAlliances(void)
 }
 
 // FUNCTION: GAMEMD 0x005D67A0
-bool MultiplayerGameMode::vt_entry_1C(unsigned a)
+bool MultiplayerGameMode::IsCountryAllowed(unsigned a)
 {
 	return(true);
 }
@@ -719,7 +719,7 @@ int __stdcall House_Team(int index)
 }
 
 // FUNCTION: GAMEMD 0x005D7570
-bool MultiplayerGameMode::vt_entry_8C(void)
+bool MultiplayerGameMode::OnGameStart(void)
 {
 	return(true);
 }
@@ -780,14 +780,14 @@ void __fastcall Read_Game_Modes(Wstring const & section, MultiplayerGameMode::In
 				value.getToken(pos, ",", ai);
 				ai.trimLeading(" ");
 				Trim_Trailing(ai);
-				bool aiallowed = true;
+				bool randommapsallowed = true;
 				if (ai.length() > 0) {
-					aiallowed = stricmp(ai.get(), "false") != 0;
+					randommapsallowed = stricmp(ai.get(), "false") != 0;
 				}
 
 				if (title.length() <= 0 || inifile.length() <= 0 || mapfilter.length() <= 0) continue;
 
-				MultiplayerGameMode * mode = init.Allocate(title, tooltip, inifile, mapfilter, aiallowed, index);
+				MultiplayerGameMode * mode = init.Allocate(title, tooltip, inifile, mapfilter, randommapsallowed, index);
 				int at;
 				for (at = 0; at < Game_Modes().Count(); at++) {
 					if (Game_Modes()[at]->MPModeIndex > mode->MPModeIndex) {
@@ -818,9 +818,9 @@ template<class Mode>
 class MultiplayerGameMode::Initializer : public MultiplayerGameMode::InitializerBase
 {
 	public:
-		virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex)
+		virtual MultiplayerGameMode * Allocate(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex)
 		{
-			return new Mode(title, tooltip, inifile, mapfilter, aiallowed, modeindex);
+			return new Mode(title, tooltip, inifile, mapfilter, randommapsallowed, modeindex);
 		}
 };
 

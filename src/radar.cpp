@@ -523,7 +523,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 	}
 
 	if (input == 0x80F2) {
-		if (Session.Type != GAME_NORMAL && !((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode && Session.MPGameMode->vt_entry_08() && Session.MPGameMode->vt_entry_04())) {
+		if (Session.Type != GAME_NORMAL && !((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode && Session.MPGameMode->IsCampaignMode() && Session.MPGameMode->IsCooperative())) {
 			SpecialDialog = SDLG_SPECIAL;
 		} else {
 			SpecialDialog = SpecialDialogType(9);

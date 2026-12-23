@@ -10,7 +10,7 @@ class Megawealth : public MultiplayerGameMode
 {
 	public:
 		Megawealth(NoInitClass const & x) : MultiplayerGameMode(x) {}
-		Megawealth(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex);
+		Megawealth(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex);
 		virtual ~Megawealth(void);
-		virtual bool vt_entry_8C(void) override;
+		virtual bool OnGameStart(void) override;
 };

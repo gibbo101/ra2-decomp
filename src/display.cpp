@@ -2633,13 +2633,13 @@ void DisplayClass::Update_Technos_Visibility(bool units_only, bool is_fog)
 
 			if (tech->House->Is_Player_Control()) {
 				if (tech->IsDiscoveredByPlayer) {
-					tech->vt_entry_48C(false, false, false, NULL);
+					tech->RemoveSight(false, false, false, NULL);
 					if (tech->Techno_Type_Class()->GapGenerator) {
 						tech->DestroyGap();
 					}
 				}
 			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
-				tech->vt_entry_48C(false, is_fog, false, NULL);
+				tech->RemoveSight(false, is_fog, false, NULL);
 			} else if (tech->Techno_Type_Class()->GapGenerator) {
 				tech->DestroyGap();
 			}

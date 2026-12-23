@@ -44,8 +44,8 @@ class HouseClass;
 #include "_map.h"
 
 // FUNCTION: GAMEMD 0x005C93E0
-Megawealth::Megawealth(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex) :
-	MultiplayerGameMode(title, tooltip, inifile, mapfilter, aiallowed, modeindex)
+Megawealth::Megawealth(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
+	MultiplayerGameMode(title, tooltip, inifile, mapfilter, randommapsallowed, modeindex)
 {
 }
 
@@ -55,7 +55,7 @@ Megawealth::~Megawealth(void)
 }
 
 // FUNCTION: GAMEMD 0x005C9430
-bool Megawealth::vt_entry_8C(void)
+bool Megawealth::OnGameStart(void)
 {
 	Map.Reveal_The_Map(NULL);
 	return(true);

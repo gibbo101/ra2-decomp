@@ -63,7 +63,7 @@ class InfantryClass : public FootClass
 		virtual bool Is_Ready_To_Random_Animate(void) const override;
 		virtual int What_Weapon_Should_I_Use(AbstractClass * target) const override;
 		virtual bool Ready_To_Next_Mission(void) const override;
-		virtual void vt_entry_54C(void) override;
+		virtual void On_Movement_Stopped(void) override;
 		virtual void const * Get_Image_Data(void) const override;
 		int Shape_Number(void) const;
 		virtual ObjectTypeClass const * Class_Of(void) const override;

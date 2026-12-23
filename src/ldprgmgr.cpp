@@ -556,7 +556,7 @@ void LoadProgressMgr::Draw(void)
 		char name[32];
 		ConvertClass * drawer;
 		bool found = false;
-		if (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+		if (Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 			CoopCampEntry * entry = NULL;
 			CoopCampaignList.Find_Campaign_By_Map(Session.ScenarioFileName, &entry);
 			if (entry->Text48.length() != 0 && entry->Text44.length() != 0) {
@@ -629,7 +629,7 @@ void LoadProgressMgr::Draw(void)
 			Draw_Area_Text(unit_name, ProgressSurface, &box, black, 0);
 
 			wchar_t const * brief = Country_Brief(country);
-			if (Session.MPGameMode != NULL && Session.MPGameMode->vt_entry_08()) {
+			if (Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 				box = Coop_Brief_Rect();
 			} else {
 				box = Brief_Rect();

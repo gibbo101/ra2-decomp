@@ -520,7 +520,7 @@ void ParasiteClass::TryInfect(FootClass * target)
 			Owner->Delete_Me();
 			return;
 		}
-		Owner->vt_entry_48C(false, false, false, NULL);
+		Owner->RemoveSight(false, false, false, NULL);
 		Map.RevealArea3(Coord(Owner->Position), Owner->LastSightRange - 3, Owner->LastSightRange + 2, 0);
 		if (!Owner->HaveMegaMission()) {
 			Owner->Assign_Target(NULL);

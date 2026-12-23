@@ -160,13 +160,13 @@ unsigned short FirewallHelperClass::Find_Mangled_Port(int packet_id, int time)
 		if (peek_packet >= Ipx.Global_Num_Receive()) {
 			peek_packet = 0;
 		}
-		if (Ipx.Global_Channel_Op(peek_packet, (int)&packet, (int)&packet_len, (int)&address, (int)&product_id, (int)&id)) {
+		if (Ipx.Peek_Global_Message(peek_packet, (int)&packet, (int)&packet_len, (int)&address, (int)&product_id, (int)&id)) {
 			if (product_id == 0xaa04 && packet.Command == NET_MANGLER_RESPONSE) {
 				int original_port = packet.ManglerData.OriginalPortNumber;
 				if (packet_id == id) {
 					unsigned short mangled_port = packet.ManglerData.MangledPortNumber;
 					DebugString("Mangler is seeing packets from port %d as coming from port %d\n", original_port, (unsigned int)mangled_port);
-					Ipx.Global_Channel_Op_3C(peek_packet);
+					Ipx.Mark_Global_Message_Read(peek_packet);
 					return(mangled_port);
 				}
 			}

@@ -133,7 +133,7 @@ void STDMETHODCALLTYPE WalkLocomotionClass::Move_To(CoordStruct to)
 				bool was_moving = IsMoving;
 				IsMoving = false;
 				if (was_moving) {
-					LinkedTo->vt_entry_54C();
+					LinkedTo->On_Movement_Stopped();
 				}
 			}
 		}
@@ -147,7 +147,7 @@ void STDMETHODCALLTYPE WalkLocomotionClass::Stop_Moving(void)
 	if (HeadToCoord == COORD_NONE) {
 		IsMoving = false;
 		IsReallyMoving = false;
-		LinkedTo->vt_entry_54C();
+		LinkedTo->On_Movement_Stopped();
 	}
 }
 
@@ -166,7 +166,7 @@ void STDMETHODCALLTYPE WalkLocomotionClass::Force_Immediate_Destination(CoordStr
 	if (HeadToCoord == COORD_NONE && DestinationCoord == COORD_NONE) {
 		IsMoving = false;
 		if (was_moving) {
-			LinkedTo->vt_entry_54C();
+			LinkedTo->On_Movement_Stopped();
 		}
 	}
 }

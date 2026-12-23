@@ -47,7 +47,7 @@ class BitFont
 		unsigned short SetColor(unsigned short color);
 		unsigned short SetShadowColor(unsigned short color);
 		bool SetClipMode(bool clipped);
-		bool SetFlag40(bool flag);
+		bool Set_Bold(bool flag);
 		void Lock(Surface * surface);
 		void UnLock(Surface * surface);
 		bool Bold_Text_Dimensions(wchar_t const * text, int * width, int * height, int maxwidth);
@@ -68,7 +68,7 @@ class BitFont
 		static BitFont * Instance;
 
 		InternalData * InternalPTR;
-		void * Pointer_8;
+		void * MissingChar;
 		short * pGraphBuffer;
 		int PitchDiv2;
 		int Unknown_14;
@@ -78,9 +78,9 @@ class BitFont
 		unsigned short Color;
 		short DefaultColor2;
 		int TabWidth;
-		int State_2C;
+		int Spacing;
 		LTRBStruct Bounds;
-		bool Bool_40;
+		bool IsBold;
 		bool IsClipped;
 		bool field_42;
 		bool field_43;

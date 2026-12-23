@@ -304,7 +304,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_Accept, i), (LPARAM)&thecell);
 		}
 		if (Session.MPGameMode) {
-			Session.MPGameMode->vt_entry_78(win);
+			Session.MPGameMode->RefreshDifficultySlider(win);
 		}
 	}
 
@@ -914,7 +914,7 @@ bool Net2Remote_Connect(void)
 				}
 			}
 			if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_24();
+				Session.MPGameMode->RequestPlayerRefresh();
 			}
 		}
 
@@ -934,7 +934,7 @@ bool Net2Remote_Connect(void)
 				}
 			}
 			if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_24();
+				Session.MPGameMode->RequestPlayerRefresh();
 			}
 		}
 
@@ -988,7 +988,7 @@ bool Net2Remote_Connect(void)
 				Session.Players.Add(who);
 
 				if (Session.MPGameMode) {
-					Session.MPGameMode->vt_entry_24();
+					Session.MPGameMode->RequestPlayerRefresh();
 				}
 				Clear_Slot_Lists();
 				Reset_Slots();
@@ -1103,7 +1103,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			WideWstring message;
-			if (!mode->vt_entry_14(&message)) {
+			if (!mode->CheckStartConditions(&message)) {
 				PMessagePrintf(-1, message.get());
 				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
 				_netresponse = 0;
@@ -1133,7 +1133,7 @@ bool Net2Remote_Connect(void)
 					}
 				}
 			}
-			if (all_allied && team >= 0 && !mode->vt_entry_04()) {
+			if (all_allied && team >= 0 && !mode->IsCooperative()) {
 				PMessagePrintf(-1, StringTable::LoadString("TXT_CANNOT_ALLY", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x79a));
 				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
 				_netresponse = 0;
@@ -1162,11 +1162,11 @@ bool Net2Remote_Connect(void)
 				}
 			}
 
-			mode->vt_entry_68();
+			mode->AddAIPlayers();
 			Session.Assign_Random_Choices();
 			PumpGameopts(true, true);
 			Send_Slot_Names();
-			mode->vt_entry_64();
+			mode->SendCampaignAISettings();
 
 			if (MultiplayerMapPreview != NULL) {
 				delete MultiplayerMapPreview;
@@ -1653,7 +1653,7 @@ extern bool IsRandomMap;
 
 static inline int Net2_Spot_Limit(int count)
 {
-	if (Session.MPGameMode && Session.MPGameMode->vt_entry_04() && Scen->NumCoopHumanStartSpots <= count) {
+	if (Session.MPGameMode && Session.MPGameMode->IsCooperative() && Scen->NumCoopHumanStartSpots <= count) {
 		return(Scen->NumCoopHumanStartSpots);
 	}
 	return(count);
@@ -1776,8 +1776,8 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				break;
 			}
 			int scenario = Session.Options.ScenarioIndex;
-			bool wasfirst = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_40();
-			bool wassecond = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_BC();
+			bool wasfirst = (Session.MPGameMode == NULL) || Session.MPGameMode->AreAIPlayersAllowed();
+			bool wassecond = (Session.MPGameMode == NULL) || Session.MPGameMode->AreObserversAllowed();
 			Play_Dialog_Move_Out(window);
 			ShowWindow(window, SW_HIDE);
 			IsRandomMap = false;
@@ -1807,8 +1807,8 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			Set_Slot_Starts(window);
 			Update_Team_Controls();
 			Reset_Slot_Teams(-1);
-			bool isfirst = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_40();
-			bool issecond = (Session.MPGameMode == NULL) || Session.MPGameMode->vt_entry_BC();
+			bool isfirst = (Session.MPGameMode == NULL) || Session.MPGameMode->AreAIPlayersAllowed();
+			bool issecond = (Session.MPGameMode == NULL) || Session.MPGameMode->AreObserversAllowed();
 			if (wassecond && !issecond) {
 				Clear_Observer_Slots(window);
 			}
@@ -1864,12 +1864,12 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		Fill_Team_Combos(window);
 		Reset_Slot_Teams(-1);
 		_Net2DisplayUsers(false);
-		if (Session.MPGameMode && !Session.MPGameMode->vt_entry_BC()) {
+		if (Session.MPGameMode && !Session.MPGameMode->AreObserversAllowed()) {
 			LobbyObserverSlot = -1;
 			Game::ObserverMode = 0;
 			Update_Observer_Buttons(NULL);
 			Session.Slots[0]->Slot.SpectatorFlag = 0;
-			Session.Slots[0]->Set_Country(Session.MPGameMode->vt_entry_28());
+			Session.Slots[0]->Set_Country(Session.MPGameMode->DefaultCountry());
 			Session.Slots[0]->Set_Color(-2);
 			Session.Slots[0]->Set_Start(-2);
 			Session.Slots[0]->Set_Team(-2);
@@ -1877,7 +1877,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		}
 		Update_Slot_Controls(window, 0, true);
 		Change_Scenario_Slots(window, -1, Session.Options.ScenarioIndex);
-		if (LobbyObserverSlot == 0 && Session.MPGameMode && Session.MPGameMode->vt_entry_BC()) {
+		if (LobbyObserverSlot == 0 && Session.MPGameMode && Session.MPGameMode->AreObserversAllowed()) {
 			Session.Slots[0]->Set_Country(-3);
 			Session.Slots[0]->Slot.SpectatorFlag = -1;
 		}
@@ -2248,7 +2248,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		if (!stricmp(packet->Name, Wide_To_Narrow(Session.Players[0]->Name))) {
 			PumpGameopts(true, true);
 			if (Session.MPGameMode) {
-				Session.MPGameMode->vt_entry_60();
+				Session.MPGameMode->SendCampaignOptions();
 			}
 		}
 		return true;
@@ -2699,10 +2699,10 @@ static void Get_Join_Responses(void)
 					HWND top = WS_Top_Window();
 					int sel = SendDlgItemMessage(top, 0x6eb, LB_GETCURSEL, 0, 0);
 					if (sel != -1) {
-						((MultiplayerGameMode *)SendDlgItemMessage(top, 0x6eb, LB_GETITEMDATA, sel, 0))->vt_entry_90();
+						((MultiplayerGameMode *)SendDlgItemMessage(top, 0x6eb, LB_GETITEMDATA, sel, 0))->OnPlayerLeft();
 					}
 				} else {
-					Session.MPGameMode->vt_entry_90();
+					Session.MPGameMode->OnPlayerLeft();
 				}
 			}
 
@@ -2897,7 +2897,7 @@ static void Get_Join_Responses(void)
 					wcscpy(who->Name, Narrow_To_Wide(Session.GPacket.Name));
 					who->Address = Session.GAddress;
 					if (Session.MPGameMode) {
-						who->Set_Country(!Session.MPGameMode->vt_entry_1C(Session.GPacket.PlayerInfo.House) ? Session.MPGameMode->vt_entry_28() : Session.GPacket.PlayerInfo.House);
+						who->Set_Country(!Session.MPGameMode->IsCountryAllowed(Session.GPacket.PlayerInfo.House) ? Session.MPGameMode->DefaultCountry() : Session.GPacket.PlayerInfo.House);
 					}
 					strcpy(who->Player.Serial, Session.GPacket.Serial);
 
@@ -2913,7 +2913,7 @@ static void Get_Join_Responses(void)
 						who->Slot.SpectatorFlag = 0;
 						if (Session.GPacket.PlayerInfo.House == -3) {
 							if (Session.MPGameMode) {
-								who->Set_Country(Session.MPGameMode->vt_entry_28());
+								who->Set_Country(Session.MPGameMode->DefaultCountry());
 							} else {
 								who->Set_Country(-2);
 							}
@@ -2922,7 +2922,7 @@ static void Get_Join_Responses(void)
 					who->Set_Color(color);
 					who->Set_Start(-2);
 					if (Session.MPGameMode) {
-						who->Set_Team(Session.MPGameMode->vt_entry_2C());
+						who->Set_Team(Session.MPGameMode->DefaultTeam());
 					} else {
 						who->Set_Team(-2);
 					}
@@ -2945,7 +2945,7 @@ static void Get_Join_Responses(void)
 					VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000);
 
 					if (Session.MPGameMode) {
-						int value = Session.MPGameMode->vt_entry_98();
+						int value = Session.MPGameMode->PlayerLimit();
 						if (value != -1) {
 							Session.ScenarioMaxPlayers = value;
 						}

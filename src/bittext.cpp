@@ -108,8 +108,8 @@ int BitText::PrintBold(BitFont * font, Surface * surface, wchar_t const * text, 
 {
 	int result = 0;
 	if (font) {
-		if (font->Bool_40) {
-			font->State_2C = 2;
+		if (font->IsBold) {
+			font->Spacing = 2;
 			font->Lock(surface);
 			font->Set_Tab_Origin(x);
 			font->Draw_String(text, x, y, w, 0);
@@ -119,7 +119,7 @@ int BitText::PrintBold(BitFont * font, Surface * surface, wchar_t const * text, 
 			font->Set_Tab_Origin(x1);
 			result = font->Draw_String(text, x1, y, w, 0);
 			font->UnLock(surface);
-			font->State_2C = 1;
+			font->Spacing = 1;
 		} else {
 			font->Lock(surface);
 			font->Set_Tab_Origin(x);
@@ -189,7 +189,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 						break;
 					}
 					count++;
-					int cw = *bmp + font->State_2C;
+					int cw = *bmp + font->Spacing;
 					width += cw;
 					if (w && width > w) {
 						if (saved) {
@@ -291,12 +291,12 @@ bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, 
 	}
 	font->Set_Tab_Origin(x);
 	bool result;
-	if (font->Bool_40) {
-		font->State_2C = 2;
+	if (font->IsBold) {
+		font->Spacing = 2;
 		DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
 		x++;
 		result = DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
-		font->State_2C = 1;
+		font->Spacing = 1;
 	} else {
 		result = DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
 	}

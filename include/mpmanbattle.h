@@ -10,6 +10,6 @@ class MultiplayerManBattle : public MultiplayerGameMode
 {
 	public:
 		MultiplayerManBattle(NoInitClass const & x) : MultiplayerGameMode(x) {}
-		MultiplayerManBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool aiallowed, int modeindex);
+		MultiplayerManBattle(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex);
 		virtual ~MultiplayerManBattle(void);
 };

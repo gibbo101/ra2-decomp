@@ -654,7 +654,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 	} else if (NavCom == NULL) {
 		Assign_Destination(TarCom, true);
 	} else if (dist <= Get_Class_Weapon_Data(0)->Weapon->Range) {
-		vt_entry_48C(0, 0, 0, 0);
+		RemoveSight(0, 0, 0, 0);
 		UpdateSight(0, 0, 0, 0, Get_Class_Weapon_Data(0)->Weapon->Attack);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
 		VocClass::PlayAt(Rule->SpyPlaneCamera, PositionCoord);
@@ -677,7 +677,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_OVERFLY(void)
 {
 	int dist = Planar_Distance(TarCom);
 	if (dist <= Get_Primary_Weapon()->Range) {
-		vt_entry_48C(0, 0, 0, 0);
+		RemoveSight(0, 0, 0, 0);
 		UpdateSight(0, 0, 0, 0, Get_Class_Weapon_Data(0)->Weapon->Attack);
 		Coord coord = PositionCoord;
 		Map.RevealArea3(coord, 0, LastSightRange + 3, false);
@@ -1027,7 +1027,7 @@ void AircraftClass::Drop_Off_Cargo(void)
 		Cargo.Attach(unit);
 	} else {
 		unit->IsInTransport = false;
-		unit->vt_entry_48C(0, 0, 0, 0);
+		unit->RemoveSight(0, 0, 0, 0);
 		unit->UpdateSight(0, 0, 0, 0, 0);
 		Map.RevealArea3(PositionCoord, unit->LastSightRange - 3, unit->LastSightRange + 3, false);
 		Cell nearby = Nearby_Location();

@@ -18,15 +18,15 @@ static inline void Reset_Defaults(BitFont * font)
 	font->Color = 0x7FFF;
 	font->DefaultColor2 = 0x3555;
 	font->TabWidth = 0x40;
-	font->Bool_40 = true;
+	font->IsBold = true;
 	font->IsClipped = true;
 	font->Stride = 1;
 	font->LineHeight = 1;
 	font->TabOrigin = 0;
 	font->pGraphBuffer = 0;
-	font->Pointer_8 = 0;
+	font->MissingChar = 0;
 	SetRect((RECT *)&font->Bounds, 0, 0, 0, 0);
-	font->State_2C = 1;
+	font->Spacing = 1;
 }
 
 // SYNTHETIC: GAMEMD 0x00433860 SYMBOL
@@ -49,7 +49,7 @@ BitFont::BitFont(char const * filename)
 // FUNCTION: GAMEMD 0x00433940
 BitFont::~BitFont(void)
 {
-	if (Pointer_8) free(Pointer_8);
+	if (MissingChar) free(MissingChar);
 	if (InternalPTR) InternalPTR->Destroy();
 }
 
@@ -242,10 +242,10 @@ void BitFont::SetBounds(LTRBStruct * bounds)
 }
 
 // FUNCTION: GAMEMD 0x00433CE0
-bool BitFont::SetFlag40(bool flag)
+bool BitFont::Set_Bold(bool flag)
 {
-	bool old = Bool_40;
-	Bool_40 = flag;
+	bool old = IsBold;
+	IsBold = flag;
 	return old;
 }
 
@@ -285,11 +285,11 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 			break_width = max_line_width;
 		default: {
 			unsigned char * bitmap = GetCharacterBitmap(ch);
-			if (!bitmap) bitmap = (unsigned char *)Pointer_8;
+			if (!bitmap) bitmap = (unsigned char *)MissingChar;
 			if (bitmap) {
 				int char_width = *bitmap;
 				++count;
-				line_width += char_width + State_2C;
+				line_width += char_width + Spacing;
 				if (maxwidth && line_width > maxwidth) {
 					if (break_text) {
 						if (count > 1) {
@@ -298,7 +298,7 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 						}
 					} else {
 						if (count > 1) {
-							line_width -= char_width + State_2C;
+							line_width -= char_width + Spacing;
 							--text;
 						}
 						if (line_width > max_line_width) max_line_width = line_width;
@@ -330,10 +330,10 @@ int BitFont::String_Pixel_Width(wchar_t const * text, int maxwidth)
 // FUNCTION: GAMEMD 0x00433EF0
 int BitFont::Bold_String_Pixel_Width(wchar_t const * text, int maxwidth)
 {
-	if (Bool_40) {
-		State_2C = 2;
+	if (IsBold) {
+		Spacing = 2;
 		GetTextDimension(text, &maxwidth, 0, maxwidth);
-		State_2C = 1;
+		Spacing = 1;
 	} else {
 		GetTextDimension(text, &maxwidth, 0, maxwidth);
 	}
@@ -359,8 +359,8 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 					break;
 				default: {
 					unsigned char * bitmap = GetCharacterBitmap(ch);
-					if (!bitmap) bitmap = (unsigned char *)Pointer_8;
-					if (bitmap) width += *bitmap + State_2C;
+					if (!bitmap) bitmap = (unsigned char *)MissingChar;
+					if (bitmap) width += *bitmap + Spacing;
 					break;
 				}
 			}
@@ -389,10 +389,10 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 // FUNCTION: GAMEMD 0x004340A0
 bool BitFont::Bold_Text_Dimensions(wchar_t const * text, int * width, int * height, int maxwidth)
 {
-	if (Bool_40) {
-		State_2C = 2;
+	if (IsBold) {
+		Spacing = 2;
 		bool r = GetTextDimension(text, width, height, maxwidth);
-		State_2C = 1;
+		Spacing = 1;
 		return r;
 	}
 	return GetTextDimension(text, width, height, maxwidth);
@@ -442,7 +442,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 		LTRBStruct rect;
 		LTRBStruct clipped;
 		SetRect((RECT *)&rect, x, y, x + width - 1, y + height - 1);
-		if (!Clip_Rect(&clipped, &rect, &Bounds)) return State_2C + width + x;
+		if (!Clip_Rect(&clipped, &rect, &Bounds)) return Spacing + width + x;
 		if (rect.Left < clipped.Left || rect.Right > clipped.Right || rect.Top < clipped.Top || rect.Bottom > clipped.Bottom) {
 			int skip = clipped.Top - rect.Top;
 			int rows = clipped.Bottom - clipped.Top + 1;
@@ -477,7 +477,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 				line += PitchDiv2;
 				y++;
 			}
-			return State_2C + width + x;
+			return Spacing + width + x;
 		}
 	}
 	short * line = pGraphBuffer + (PitchDiv2 * y + x);
@@ -504,7 +504,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 		data += Stride;
 		line += PitchDiv2;
 	}
-	return State_2C + width + x;
+	return Spacing + width + x;
 }
 
 
@@ -571,12 +571,12 @@ unsigned char * BitFont::GetCharacterBitmap(wchar_t ch)
 // FUNCTION: GAMEMD 0x00434700
 void BitFont::Make_Missing_Char(void)
 {
-	Pointer_8 = malloc(InternalPTR->FontHeight * InternalPTR->Stride + 2);
+	MissingChar = malloc(InternalPTR->FontHeight * InternalPTR->Stride + 2);
 	if (InternalPTR) {
 		unsigned char * src = GetCharacterBitmap(0x58);
 		if (src) {
-			*(unsigned char *)Pointer_8 = *src++;
-			unsigned char * dst = (unsigned char *)Pointer_8 + 1;
+			*(unsigned char *)MissingChar = *src++;
+			unsigned char * dst = (unsigned char *)MissingChar + 1;
 			for (unsigned y = 0; y < (unsigned)InternalPTR->FontHeight; y++) {
 				for (unsigned x = 0; x < (unsigned)InternalPTR->Stride; x++) {
 					*dst++ = ~*src++;
@@ -590,7 +590,7 @@ void BitFont::Make_Missing_Char(void)
 void * BitFont::Missing_Char(unsigned short * color)
 {
 	if (color) *color ^= 0x5555;
-	return Pointer_8;
+	return MissingChar;
 }
 
 // FUNCTION: GAMEMD 0x004347B0
@@ -689,16 +689,16 @@ void BitFont::Init(void)
 	InternalPTR = 0;
 	TabOrigin = 0;
 	pGraphBuffer = 0;
-	Pointer_8 = 0;
+	MissingChar = 0;
 	Color = 0x7FFF;
 	DefaultColor2 = 0x3555;
 	TabWidth = 0x40;
-	Bool_40 = true;
+	IsBold = true;
 	IsClipped = true;
 	Stride = 1;
 	LineHeight = 1;
 	SetRect((RECT *)&Bounds, 0, 0, 0, 0);
-	State_2C = 1;
+	Spacing = 1;
 }
 
 BitText * BitText::Instance;
