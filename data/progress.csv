@@ -4562,7 +4562,7 @@ address,name,result,size,source,symbol
 0x004D8F80,FootClass::Restore_Mission,MATCH,39,src/foot.cpp,?Restore_Mission@FootClass@@UAE_NXZ
 0x004D8FB0,FootClass::Receive_Message,MATCH,727,src/foot.cpp,?Receive_Message@FootClass@@UAE?AW4RadioMessageType@@PAVRadioClass@@W42@AAH@Z
 0x004D9290,FootClass::Do_MISSION_ENTER,MATCH,524,src/foot.cpp,?Do_MISSION_ENTER@FootClass@@UAEHXZ
-0x004D94A0,FootClass::vt_entry_47C,MATCH,13,src/foot.cpp,?vt_entry_47C@FootClass@@UAEXPAVAbstractClass@@@Z
+0x004D94A0,FootClass::Set_Follow_Target,MATCH,13,src/foot.cpp,?Set_Follow_Target@FootClass@@UAEXPAVAbstractClass@@@Z
 0x004D94B0,FootClass::Assign_Destination,MATCH,612,src/foot.cpp,?Assign_Destination@FootClass@@UAEXPAVAbstractClass@@_N@Z
 0x004D9720,FootClass::Detach_All,MATCH,120,src/foot.cpp,?Detach_All@FootClass@@UAEX_N@Z
 0x004D97A0,FootClass::Rescue_Mission,MATCH,274,src/foot.cpp,?Rescue_Mission@FootClass@@QAEHPAVAbstractClass@@@Z
@@ -6582,7 +6582,7 @@ address,name,result,size,source,symbol
 0x00535B30,CCINIClass::CCINIClass,MATCH,146,src/init.cpp,??0CCINIClass@@QAE@XZ
 0x00535BD0,CommandClass::PreventCombinationOverride,MATCH,5,src/init.cpp,?PreventCombinationOverride@CommandClass@@UBE_NH@Z
 0x00535BE0,CommandClass::ExtraTriggerCondition,MATCH,15,src/init.cpp,?ExtraTriggerCondition@CommandClass@@UBE_NH@Z
-0x00535BF0,CommandClass::Unknown1C,MATCH,5,src/init.cpp,?Unknown1C@CommandClass@@UBE_NH@Z
+0x00535BF0,CommandClass::DiscardRepeats,MATCH,5,src/init.cpp,?DiscardRepeats@CommandClass@@UBE_NH@Z
 0x00535C00,CreateTeamCommandClass::CreateTeamCommandClass,MATCH,18,src/init.cpp,??0CreateTeamCommandClass@@QAE@H@Z
 0x00535C20,CreateTeamCommandClass::Get_Unique_Name,MATCH,28,src/init.cpp,?Get_Unique_Name@CreateTeamCommandClass@@UBEPBDXZ
 0x00535C40,CreateTeamCommandClass::Get_Display_Name,MATCH,46,src/init.cpp,?Get_Display_Name@CreateTeamCommandClass@@UBEPBGXZ
@@ -6651,7 +6651,7 @@ address,name,result,size,source,symbol
 0x005366F0,PlanningModeCommandClass::Get_Description,MATCH,23,src/init.cpp,?Get_Description@PlanningModeCommandClass@@UBEPBGXZ
 0x00536710,PlanningModeCommandClass::PreventCombinationOverride,MATCH,22,src/init.cpp,?PreventCombinationOverride@PlanningModeCommandClass@@UBE_NH@Z
 0x00536730,PlanningModeCommandClass::ExtraTriggerCondition,MATCH,5,src/init.cpp,?ExtraTriggerCondition@PlanningModeCommandClass@@UBE_NH@Z
-0x00536740,PlanningModeCommandClass::Unknown1C,MATCH,15,src/init.cpp,?Unknown1C@PlanningModeCommandClass@@UBE_NH@Z
+0x00536740,PlanningModeCommandClass::DiscardRepeats,MATCH,15,src/init.cpp,?DiscardRepeats@PlanningModeCommandClass@@UBE_NH@Z
 0x00536750,PlanningModeCommandClass::Execute,MATCH,29,src/init.cpp,?Execute@PlanningModeCommandClass@@UBEXH@Z
 0x00536770,CombatantSelectCommandClass::Get_Unique_Name,MATCH,6,src/init.cpp,?Get_Unique_Name@CombatantSelectCommandClass@@UBEPBDXZ
 0x00536780,CombatantSelectCommandClass::Get_Display_Name,MATCH,23,src/init.cpp,?Get_Display_Name@CombatantSelectCommandClass@@UBEPBGXZ
@@ -6665,7 +6665,7 @@ address,name,result,size,source,symbol
 0x00536860,TypeSelectCommandClass::Get_Description,MATCH,23,src/init.cpp,?Get_Description@TypeSelectCommandClass@@UBEPBGXZ
 0x00536880,TypeSelectCommandClass::PreventCombinationOverride,MATCH,13,src/init.cpp,?PreventCombinationOverride@TypeSelectCommandClass@@UBE_NH@Z
 0x00536890,TypeSelectCommandClass::ExtraTriggerCondition,MATCH,5,src/init.cpp,?ExtraTriggerCondition@TypeSelectCommandClass@@UBE_NH@Z
-0x005368A0,TypeSelectCommandClass::Unknown1C,MATCH,15,src/init.cpp,?Unknown1C@TypeSelectCommandClass@@UBE_NH@Z
+0x005368A0,TypeSelectCommandClass::DiscardRepeats,MATCH,15,src/init.cpp,?DiscardRepeats@TypeSelectCommandClass@@UBE_NH@Z
 0x005368B0,TypeSelectCommandClass::Execute,MATCH,25,src/init.cpp,?Execute@TypeSelectCommandClass@@UBEXH@Z
 0x005368D0,HealthNavCommandClass::Get_Unique_Name,MATCH,6,src/init.cpp,?Get_Unique_Name@HealthNavCommandClass@@UBEPBDXZ
 0x005368E0,HealthNavCommandClass::Get_Display_Name,MATCH,23,src/init.cpp,?Get_Display_Name@HealthNavCommandClass@@UBEPBGXZ
@@ -7195,8 +7195,8 @@ address,name,result,size,source,symbol
 0x00542FE0,IPXManagerClass::Configure_Debug,MATCH,92,src/ipxmgr.cpp,?Configure_Debug@IPXManagerClass@@UAEXHHHPAPADHH@Z
 0x00543040,IPXManagerClass::Mono_Debug_Print,MATCH,3,src/ipxmgr.cpp,?Mono_Debug_Print@IPXManagerClass@@UAEXHH@Z
 0x00543050,IPXManagerClass::Set_Lobby_Address,MATCH,33,src/ipxmgr.cpp,?Set_Lobby_Address@IPXManagerClass@@QAEXPAVIPXAddressClass@@@Z
-0x00543080,IPXManagerClass::Global_Channel_Clear_FieldC8,MATCH,15,src/ipxmgr.cpp,?Global_Channel_Clear_FieldC8@IPXManagerClass@@QAEXXZ
-0x00543090,IPXManagerClass::Global_Channel_Set_FieldC8,MATCH,15,src/ipxmgr.cpp,?Global_Channel_Set_FieldC8@IPXManagerClass@@QAEXXZ
+0x00543080,IPXManagerClass::Clear_Global_Routed,MATCH,15,src/ipxmgr.cpp,?Clear_Global_Routed@IPXManagerClass@@QAEXXZ
+0x00543090,IPXManagerClass::Set_Global_Routed,MATCH,15,src/ipxmgr.cpp,?Set_Global_Routed@IPXManagerClass@@QAEXXZ
 0x005430A0,IPXManagerClass::Global_Channel_Op_40,MATCH,25,src/ipxmgr.cpp,?Global_Channel_Op_40@IPXManagerClass@@QAEXPAVIPXAddressClass@@G@Z
 0x005430C0,IPXManagerClass::Global_Channel_Op_44,MATCH,20,src/ipxmgr.cpp,?Global_Channel_Op_44@IPXManagerClass@@QAEXI@Z
 0x005430E0,??_GIPXManagerClass@@UAEPAXI@Z,MATCH,30,src/ipxmgr.cpp,??_GIPXManagerClass@@UAEPAXI@Z
@@ -11537,7 +11537,7 @@ address,name,result,size,source,symbol
 0x00642BB0,ProgressScreenClass::Player_Scheme,MATCH,108,src/progress.cpp,?Player_Scheme@ProgressScreenClass@@QAEPAVColorScheme@@H@Z
 0x00642C20,ProgressScreenClass::Set_Graphic_Data,MATCH,93,src/progress.cpp,?Set_Graphic_Data@ProgressScreenClass@@QAEXPBD0PAVConvertClass@@@Z
 0x00642C80,ProgressScreenClass::Set_Layout,MATCH,358,src/progress.cpp,?Set_Layout@ProgressScreenClass@@QAEXVPoint2D@@PBG_N2@Z
-0x00642DF0,ProgressScreenClass::Set_Field78,MATCH,10,src/progress.cpp,?Set_Field78@ProgressScreenClass@@QAEXH@Z
+0x00642DF0,ProgressScreenClass::Set_Row_Width,MATCH,10,src/progress.cpp,?Set_Row_Width@ProgressScreenClass@@QAEXH@Z
 0x00642E00,ProgressScreenClass::Bar_Size,MATCH,63,src/progress.cpp,?Bar_Size@ProgressScreenClass@@QAEXPAH0@Z
 0x00642E40,ProgressScreenClass::Dialog_Size,MATCH,63,src/progress.cpp,?Dialog_Size@ProgressScreenClass@@QAEXPAH0@Z
 0x00642E80,Font_Cell_Size,MATCH,97,src/progress.cpp,?Font_Cell_Size@@YIXPAH0@Z
@@ -15188,7 +15188,7 @@ address,name,result,size,source,symbol
 0x00709820,TechnoClass::Target_Something_Nearby,MATCH,429,src/techno.cpp,?Target_Something_Nearby@TechnoClass@@UAE_NABVCoord@@W4ThreatType@@@Z
 0x007099D0,TechnoClass::Exit_Object,MATCH,5,src/techno.cpp,?Exit_Object@TechnoClass@@UAEHPAV1@VCell@@@Z
 0x007099E0,TechnoClass::Is_Ready_To_Random_Animate,MATCH,53,src/techno.cpp,?Is_Ready_To_Random_Animate@TechnoClass@@UBE_NXZ
-0x00709A20,TechnoClass::vt_entry_47C,MATCH,3,src/techno.cpp,?vt_entry_47C@TechnoClass@@UAEXPAVAbstractClass@@@Z
+0x00709A20,TechnoClass::Set_Follow_Target,MATCH,3,src/techno.cpp,?Set_Follow_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z
 0x00709A30,TechnoClass::Assign_Destination,MATCH,3,src/techno.cpp,?Assign_Destination@TechnoClass@@UAEXPAVAbstractClass@@_N@Z
 0x00709A40,TechnoClass::Enter_Idle_Mode,MATCH,66,src/techno.cpp,?Enter_Idle_Mode@TechnoClass@@UAE_N_N0@Z
 0x00709A90,TechnoClass::Draw_Pips,MATCH,3834,src/techno.cpp,?Draw_Pips@TechnoClass@@UBEXABVPoint2D@@0ABV?$TRect@H@@@Z

@@ -259,12 +259,12 @@ SessionClass::SessionClass(void) :
 		PlayerPorts[p] = 0;
 	}
 	unknown_3078 = false;
-	unknown_306C = false;
+	PortProbeDue = false;
 	unknown_306E = 0;
 	unknown_3070 = 0;
 	PortBase = 1250;
 	ForcePortBase = 0;
-	unknown_3018 = true;
+	RotatePortBase = true;
 	SendDelay = false;
 	PortNumberOverride = 0;
 	memset(ManglerServerNames, 0, sizeof(ManglerServerNames));
@@ -277,14 +277,14 @@ SessionClass::SessionClass(void) :
 	ViaPacketRouter = false;
 	MasterPlayerID = -1;
 	memset(MasterPlayerName, 0, sizeof(MasterPlayerName));
-	unknown_308C = 0;
+	SlowestResponse = 0;
 	UsePacketRouter = true;
 	FallbackHost = -1;
-	unknown_3098 = false;
+	IsChangingMaster = false;
 	RouterResponseTime = 20;
-	unknown_30A0 = 0;
-	unknown_30A4 = 0;
-	unknown_30A8 = -1;
+	MasterChangeFrame = 0;
+	ExitEventFrame = 0;
+	ExitEventPlayer = -1;
 	PacketRouterPort = 0;
 
 	SquadAlliances = false;
@@ -343,14 +343,14 @@ SessionClass::SessionClass(void) :
 	TrapCheckHeap = 0;
 	TrapPrintCRC = 0;
 
-	unknown_2878 = false;
+	IsStartReminded = false;
 	Options.AIPlayers = 0;
 	for (int i = 0; i < 8; i++) {
 		Options.AISlots.Countries[i] = -1;
 		Options.AISlots.Colors[i] = -1;
 	}
 	WOLWelcomeChoice = 0;
-	unknown_10 = 0;
+	WOLReturnChoice = 0;
 	ScenarioFileName[0] = 0;
 	ScenarioFileLength = 0;
 	ScenarioIsOfficial = false;
@@ -462,7 +462,7 @@ int SessionClass::Create_Connections(void)
 		zero_node[5] = 0;
 		Session.PacketRouterAddressTranslate.Set_Address(zero_net, zero_node, 0);
 		ViaPacketRouter = true;
-		unknown_308C = 0;
+		SlowestResponse = 0;
 		RouterResponseTime = 20;
 		FallbackHost = -1;
 		Ipx.Create_Multicast_Connection();
@@ -1976,8 +1976,8 @@ void SessionClass::Allocate_Player_Ports(void)
 	}
 
 	int local_count = 0;
-	memset(unknown_2E28, 0, sizeof(unknown_2E28));
-	unknown_3018 = true;
+	memset(NatPeerNames, 0, sizeof(NatPeerNames));
+	RotatePortBase = true;
 
 	for (player = 0; player < Players.Count(); player++) {
 		int slot = Player_To_Slot(player);
@@ -2042,12 +2042,12 @@ void SessionClass::Allocate_Player_Ports(void)
 
 					if (stricmp(Narrow_Text(ordered[i]->Name), g_NickName.get()) == 0) {
 						Copy_Player_Name(
-							unknown_2E28[local_count++], ordered[j]->Name);
+							NatPeerNames[local_count++], ordered[j]->Name);
 					}
 
 					if (stricmp(Narrow_Text(ordered[j]->Name), g_NickName.get()) == 0) {
 						Copy_Player_Name(
-							unknown_2E28[local_count++], ordered[i]->Name);
+							NatPeerNames[local_count++], ordered[i]->Name);
 					}
 				}
 			}

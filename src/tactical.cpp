@@ -1076,10 +1076,10 @@ void Tactical::DrawTimer(int index, ColorScheme * scheme, int time, wchar_t cons
 		}
 	}
 
-	Point2D pt1(TacticalRect.Width - width - 3, TacticalRect.Height - (font->field_1C + 2) * (index + 1));
+	Point2D pt1(TacticalRect.Width - width - 3, TacticalRect.Height - (font->LineHeight + 2) * (index + 1));
 	Fancy_Text_Print_Wide(buf2, CompositeSurface, &CompositeSurface->Get_Rect(), &pt1, scheme, 0, TextPrintType(0x4618));
 
-	Point2D pt2(TacticalRect.Width - 3, TacticalRect.Height - (font->field_1C + 2) * (index + 1));
+	Point2D pt2(TacticalRect.Width - 3, TacticalRect.Height - (font->LineHeight + 2) * (index + 1));
 	Fancy_Text_Print_Wide(buf3, CompositeSurface, &CompositeSurface->Get_Rect(), &pt2, flash, 0, TextPrintType(0x4618));
 }
 

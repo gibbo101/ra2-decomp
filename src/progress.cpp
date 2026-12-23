@@ -73,8 +73,8 @@ ProgressScreenClass Progress;
 // ProgressScreenClass::ProgressScreenClass
 ProgressScreenClass::ProgressScreenClass(void) :
 	MainProgress(0), String(0), Buffer(0), BufferOwned(false), Background(0), IsActive(false),
-	PlayerCount(0), Field62(false), Dialog(0), Pos(0, 0), Field70(false),
-	Field78(-1), Percentage(0), Side(-1)
+	PlayerCount(0), Field62(false), Dialog(0), Pos(0, 0), ShowFlags(false),
+	RowWidth(-1), Percentage(0), Side(-1)
 {
 	int count = MAX_PLAYERS;
 	for (int i = 0; i < count; i++) {
@@ -233,15 +233,15 @@ void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool use
 		Pos.Y = pt.Y;
 	}
 	String = title;
-	Field70 = usedialog;
-	Field71 = flag;
+	ShowFlags = usedialog;
+	IsFilled = flag;
 }
 
 // FUNCTION: GAMEMD 0x00642DF0
-// ProgressScreenClass::Set_Field78
-void ProgressScreenClass::Set_Field78(int value)
+// ProgressScreenClass::Set_Row_Width
+void ProgressScreenClass::Set_Row_Width(int value)
 {
-	Field78 = value;
+	RowWidth = value;
 }
 
 // FUNCTION: GAMEMD 0x00642E00
@@ -278,7 +278,7 @@ void __fastcall Font_Cell_Size(int * width, int * height)
 	}
 	text[15] = 0;
 	*width = font->String_Pixel_Width(text, 0);
-	*height = font->field_1C;
+	*height = font->LineHeight;
 }
 
 // FUNCTION: GAMEMD 0x00642EF0
@@ -385,7 +385,7 @@ void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface,
 	if (GraphicDrawer != 0) {
 		drawer = GraphicDrawer;
 	}
-	if (Field71) {
+	if (IsFilled) {
 		RGBClass color = scheme->HSV;
 		surface->Draw_Rect(fill, ((color.Get_Red() >> (unsigned char)DSurface::RedLeft) << DSurface::RedRight)
 			| ((color.Get_Green() >> (unsigned char)DSurface::GreenLeft) << DSurface::GreenRight)
@@ -421,7 +421,7 @@ void ProgressScreenClass::Draw_Label(Point2D pt, wchar_t const * name, ColorSche
 	}
 	text[15] = 0;
 	int w = font->String_Pixel_Width(text, 0);
-	int h = font->field_1C;
+	int h = font->LineHeight;
 	if (width != -1) {
 		w = width;
 	}
@@ -438,8 +438,8 @@ void ProgressScreenClass::Draw_Player(ColorScheme * scheme, wchar_t const * name
 	int width = 0;
 	int height = 0;
 	Fit_Size(&width, &height, 1, usedialog);
-	if (Field78 != -1) {
-		width = Field78;
+	if (RowWidth != -1) {
+		width = RowWidth;
 	}
 	int barw;
 	int barh;
@@ -509,11 +509,11 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 				}
 				scheme = Player_Scheme(0);
 			}
-			Draw_Player(scheme, name, &pt, 0, Field70);
+			Draw_Player(scheme, name, &pt, 0, ShowFlags);
 		} else {
 			for (int i = 0; i < PlayerCount; i++) {
 				ColorScheme * scheme = Player_Scheme(i);
-				Draw_Player(scheme, Session.Players[i]->Name, &pt, i, Field70);
+				Draw_Player(scheme, Session.Players[i]->Name, &pt, i, ShowFlags);
 			}
 		}
 		Update_Visible_Surface(true, HiddenSurface, false);

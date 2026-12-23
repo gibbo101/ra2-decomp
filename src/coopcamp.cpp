@@ -151,7 +151,7 @@ CoopCampaignClass * CoopCampaignClass::Init_Empty(void)
 	Color2 = -2;
 	Items = 0;
 	CampaignType = -1;
-	Field6C = false;
+	IsActive = false;
 	ItemCount = 0;
 	CurrentMap = -1;
 	Kills1 = 0;
@@ -177,7 +177,7 @@ CoopCampaignClass * CoopCampaignClass::Init_For_Players(wchar_t const * name, wc
 	Items = 0;
 	CampaignType = -1;
 	CurrentMap = -1;
-	Field6C = false;
+	IsActive = false;
 	ItemCount = 0;
 	Kills1 = 0;
 	Kills2 = 0;
@@ -283,7 +283,7 @@ inline void Format_Time(char * buffer, int time)
 // FUNCTION: GAMEMD 0x0049B930
 bool CoopCampaignClass::Next_Map(void)
 {
-	if (!Field6C) return false;
+	if (!IsActive) return false;
 	MPlayerScoreType first;
 	MPlayerScoreType second;
 	char gameTime[256];
@@ -323,7 +323,7 @@ bool CoopCampaignClass::Next_Map(void)
 // FUNCTION: GAMEMD 0x0049BC80
 bool CoopCampaignClass::Get_Campaign_Type(int * out)
 {
-	if (!Field6C) {
+	if (!IsActive) {
 		return false;
 	}
 	*out = CampaignType;
@@ -333,7 +333,7 @@ bool CoopCampaignClass::Get_Campaign_Type(int * out)
 // FUNCTION: GAMEMD 0x0049BCA0
 bool CoopCampaignClass::Get_Map_Count(int * out)
 {
-	if (!Field6C) {
+	if (!IsActive) {
 		return false;
 	}
 	*out = ItemCount;
@@ -343,7 +343,7 @@ bool CoopCampaignClass::Get_Map_Count(int * out)
 // FUNCTION: GAMEMD 0x0049BCC0
 bool CoopCampaignClass::Get_Current_Map(int * out)
 {
-	if (!Field6C) {
+	if (!IsActive) {
 		return false;
 	}
 	*out = CurrentMap;
@@ -353,7 +353,7 @@ bool CoopCampaignClass::Get_Current_Map(int * out)
 // FUNCTION: GAMEMD 0x0049BCE0
 bool CoopCampaignClass::Get_Scores(DynamicVectorClass<MPlayerScoreType *> * list, int * out)
 {
-	if (!Field6C) {
+	if (!IsActive) {
 		return false;
 	}
 	while (list->Count()) {
@@ -454,7 +454,7 @@ bool CoopCampaignClass::Load_Saved_Campaign(void)
 		Items[n] = operator new(0x104);
 		ini.Get_String(section, key, "undefined", (char *)Items[n], 0x104);
 	}
-	Field6C = true;
+	IsActive = true;
 	return true;
 	}
 }
@@ -462,7 +462,7 @@ bool CoopCampaignClass::Load_Saved_Campaign(void)
 // FUNCTION: GAMEMD 0x0049C5A0
 bool CoopCampaignClass::Save_Campaign(void)
 {
-	if (!Field6C || !Name[0] || !Map[0]) return false;
+	if (!IsActive || !Name[0] || !Map[0]) return false;
 	CoopCampEntry * entry;
 	if (!CoopCampaignList.Get_Campaign(CampaignType, &entry)) return false;
 	if (ItemCount == CurrentMap) return true;
@@ -509,7 +509,7 @@ bool CoopCampaignClass::Save_Campaign(void)
 		ini.Save(out, false);
 		out.Close();
 	}
-	Field6C = true;
+	IsActive = true;
 	return true;
 }
 
@@ -519,7 +519,7 @@ bool CoopCampaignClass::Load_Campaign(int index)
 	if (!CoopCampaignList.Loaded) CoopCampaignList.Load_Campaign_List();
 	if (index < 0 || index >= CoopCampaignList.EntryCount) return false;
 	CoopCampEntry * entry = &CoopCampaignList.Entries[index];
-	Field6C = true;
+	IsActive = true;
 	CurrentMap = -1;
 	Kills1 = 0;
 	Kills2 = 0;
@@ -585,7 +585,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 		Time = 0;
 		if (entry->MapCount != picks.Count()) return false;
 		CampaignType = index;
-		Field6C = true;
+		IsActive = true;
 		Free_Maps();
 		Items = NULL;
 		ItemCount = 0;
@@ -638,7 +638,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 		else Map[0] = 0;
 		DebugString("@@@@ SetCampaignInfo saw campaign_type %d\n", CampaignType);
 	}
-	return Field6C;
+	return IsActive;
 }
 
 // FUNCTION: GAMEMD 0x0049D070
@@ -652,7 +652,7 @@ bool CoopCampaignClass::Get_Map(void ** out, int index)
 	if (index < 0 || index >= ItemCount) {
 		index = -1;
 	}
-	if (Field6C) {
+	if (IsActive) {
 		if (index != -1) {
 			*out = Items[index];
 		}
@@ -666,7 +666,7 @@ bool CoopCampaignClass::Get_Map(void ** out, int index)
 // FUNCTION: GAMEMD 0x0049D0C0
 bool CoopCampaignClass::Get_Player1(int * house, int * color)
 {
-	if (Field6C) {
+	if (IsActive) {
 		*house = House1;
 		*color = Color1;
 		return true;
@@ -677,7 +677,7 @@ bool CoopCampaignClass::Get_Player1(int * house, int * color)
 // FUNCTION: GAMEMD 0x0049D0F0
 bool CoopCampaignClass::Get_Player2(int * house, int * color)
 {
-	if (Field6C) {
+	if (IsActive) {
 		*house = House2;
 		*color = Color2;
 		return true;
@@ -732,7 +732,7 @@ bool CoopCampaignClass::Saved_Map_Is_Undefined(char * out)
 // FUNCTION: GAMEMD 0x0049D680
 bool CoopCampaignClass::Send_Campaign_Options(void)
 {
-	if (!Field6C) {
+	if (!IsActive) {
 		return false;
 	}
 	CoopCampEntry * entry;

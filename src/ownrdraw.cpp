@@ -88,7 +88,7 @@ namespace OwnerDraw {
 		bool UseItemColorOverrides;
 		bool disabled;
 		int ComboBoxMaxVisibleDropItems;
-		bool Unknown_0D4;
+		bool IsWaiting;
 		bool HasTopPanelAnimation;
 		bool HasButtonAnimation;
 		bool HasMainScreenAnimation;
@@ -3446,7 +3446,7 @@ void Set_Dialog_Waiting(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->Unknown_0D4 = 1;
+		data->IsWaiting = 1;
 	}
 }
 
@@ -3456,7 +3456,7 @@ void Clear_Dialog_Waiting(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->Unknown_0D4 = 0;
+		data->IsWaiting = 0;
 	}
 }
 
@@ -8369,7 +8369,7 @@ static inline WNDPROC Find_Original_Proc(HWND &window)
 
 static inline int Line_Height(BitFont *font)
 {
-	return font->field_1C;
+	return font->LineHeight;
 }
 
 // FUNCTION: GAMEMD 0x00617250
@@ -9250,7 +9250,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 
 		case OD_SUBCLASSED:
 			data->ListBox.curSel = -1;
-			height = data->Font->field_1C;
+			height = data->Font->LineHeight;
 			ListBox_SetItemHeight(window, -1, height + 2);
 			break;
 
@@ -10647,7 +10647,7 @@ LRESULT CALLBACK OwnerDraw::GroupBoxButtonHandler(HWND window, UINT message, WPA
 			Get_Display_Rect(window, &area);
 
 			int width = area.right - area.left;
-			int middle_y = data->Font->field_1C / 2 + area.top;
+			int middle_y = data->Font->LineHeight / 2 + area.top;
 			int text_width;
 			int text_height;
 
@@ -11713,7 +11713,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 			if (Session.Is_In_Game()) {
 				Draw_Sidebar_Art(surf, &rFull, false);
 			} else if (Is_Interface_Art_Loaded()) {
-				Draw_Interface_Frame(surf, &rFull, !entry->Unknown_0D4);
+				Draw_Interface_Frame(surf, &rFull, !entry->IsWaiting);
 
 				ConvertClass *a = Control_Drawer(window);
 				SHPStruct *b = Get_Dialog_Background(window);
@@ -12612,7 +12612,7 @@ void CALLBACK Set_Dialog_Waiting_Proc(HWND dialog, int unused)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->Unknown_0D4 = 1;
+		data->IsWaiting = 1;
 	}
 }
 
@@ -12633,7 +12633,7 @@ void OwnerDraw::SimpleDialogControl::F1(HWND window, int value)
 	Field4 = value;
 	OwnerDraw::WinData *data = Get_Data(window);
 	if (data != NULL) {
-		data->Unknown_0D4 = 1;
+		data->IsWaiting = 1;
 	}
 	Field8 = true;
 }

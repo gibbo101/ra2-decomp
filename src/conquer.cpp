@@ -465,7 +465,7 @@ void IPX_Call_Back(void)
 	Ipx.Service();
 
 	if (Session.Type == GAME_INTERNET && !Session.NetOpen) {
-		if ((_probe_timer == 0 || Session.unknown_306C) && Session.Players.Count()) {
+		if ((_probe_timer == 0 || Session.PortProbeDue) && Session.Players.Count()) {
 			Windows_Message_Handler();
 			Ipx.Service();
 			if (Ipx.Global_Num_Send() == 0) {
@@ -506,8 +506,8 @@ void IPX_Call_Back(void)
 				}
 
 				_probe_timer = DAT_0081D4E4;
-				Session.unknown_306C = false;
-				Ipx.Global_Channel_Set_FieldC8();
+				Session.PortProbeDue = false;
+				Ipx.Set_Global_Routed();
 			}
 		}
 	}

@@ -365,7 +365,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 
 	if (TacticalActive) {
 		bool showing = ToolTips != NULL && ToolTips->IsToolTipShowing();
-		if (!Map.unknown_byte_5546 && Map.ScreenY == 0 && !showing) {
+		if (!Map.IsCommandBarDrawn && Map.ScreenY == 0 && !showing) {
 			dest_rect.Height -= CommandBarRect->Height;
 			src_rect.Height -= CommandBarRect->Height;
 		}

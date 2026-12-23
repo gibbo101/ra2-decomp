@@ -76,10 +76,10 @@ class MPCooperative : public MultiplayerGameMode
 
 		CoopCampaignClass * Current;
 		int Field44;
-		bool Field48;
-		bool Field49;
-		int Field4C;
-		CampaignScoreClass * Field50;
+		bool SavedCampaignChosen;
+		bool SaveListed;
+		int LoadedRecord;
+		CampaignScoreClass * ScoreScreen;
 		int HostIndex;
 		DynamicVectorClass<NodeNameType *> Names;
 		int House;
@@ -113,5 +113,5 @@ class MPCooperative : public MultiplayerGameMode
 		DynamicVectorClass<int> Lists2[8];
 		DynamicVectorClass<CoopCampaignClass *> Campaigns;
 		int CampaignIndex;
-		bool Field340;
+		bool PlayersChanged;
 };

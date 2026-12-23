@@ -64,7 +64,7 @@ class TabClass: public SidebarClass, private INoticeSink
 		bool IsToRedraw;
 
 	public:
-		unsigned char unknown_byte_5546;
+		unsigned char IsCommandBarDrawn;
 
 	private:
 		static ShapeSet const * TabShape;

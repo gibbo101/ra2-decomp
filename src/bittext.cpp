@@ -163,19 +163,19 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 					}
 					width = 0;
 					count = 0;
-					height += font->field_1C;
+					height += font->LineHeight;
 					if (h && height >= h) {
 						font->UnLock(surface);
 						return true;
 					}
-					y += font->field_1C;
+					y += font->LineHeight;
 				}
 				start++;
 				break;
 
 			case '\t':
-				width += font->Unknown_28;
-				width -= width % font->Unknown_28;
+				width += font->TabWidth;
+				width -= width % font->TabWidth;
 				break;
 
 			case ' ':
@@ -229,12 +229,12 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 						}
 						width = 0;
 						count = 0;
-						height += font->field_1C;
+						height += font->LineHeight;
 						if (h && height >= h) {
 							font->UnLock(surface);
 							return true;
 						}
-						y += font->field_1C;
+						y += font->LineHeight;
 					}
 				}
 				break;

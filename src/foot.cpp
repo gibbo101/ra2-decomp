@@ -116,7 +116,7 @@ FootClass::FootClass(HouseClass * house) :
 	IsPlanningToLook(false),
 	IsDeploying(false),
 	IsFiring(false),
-	unknown_bool_68E(false),
+	IsOverpowering(false),
 	ShouldEnterAbsorber(false),
 	ShouldEnterOccupiable(false),
 	ShouldGarrisonStructure(false),
@@ -144,7 +144,7 @@ FootClass::FootClass(HouseClass * house) :
 	LastTubeCoord(0,0,0),
 	Speed(0),
 	SpeedBias(1),
-	unknown_5A0(NULL),
+	FollowTarget(NULL),
 	NavCom(NULL),
 	SuspendedNavCom(NULL),
 	MegaMission(MISSION_NONE),
@@ -167,7 +167,7 @@ FootClass::FootClass(HouseClass * house) :
 	LastBeParasitedStartFrame(0),
 	ParasiteImUsing(NULL),
 	ParalysisTimer(0),
-	unknown_bool_6AC(false),
+	IsMoveToSkipped(false),
 	IsAttackedByLocomotor(false),
 	IsLetGoByLocomotor(false)
 {
@@ -637,12 +637,12 @@ int FootClass::Do_MISSION_ATTACK(void)
 		Assign_Destination(&Map[Nearby_Location(this)]);
 	}
 
-	if (unknown_bool_68E) {
+	if (IsOverpowering) {
 		Coord coord = Position;
 		AbstractClass * target = Greatest_Threat(THREAT_RANGE, coord, false);
 		if (target != NULL) {
 			Assign_Target(target);
-			unknown_bool_68E = false;
+			IsOverpowering = false;
 		}
 	}
 
@@ -694,7 +694,7 @@ int FootClass::Do_MISSION_GUARD(void)
 				BuildingClass * building = Adjacent_Overpowerable_Building();
 				if (building != NULL) {
 					Assign_Target(building);
-					unknown_bool_68E = true;
+					IsOverpowering = true;
 					QueueMission(MISSION_ATTACK, false);
 				} else {
 					Random_Animate();
@@ -889,7 +889,7 @@ AbstractClass * FootClass::Approach_Target(bool force)
 		if (NavCom != NULL) {
 			if (TarCom != NULL && Techno_Type_Class()->CanRecalcApproachTarget && !inrange) {
 				if (NavCom->Center_Coord().Distance_To(TarCom->Center_Coord()) > Rule->ApproachTargetResetMultiplier * maxrange && !force) {
-					unknown_5A0 = NULL;
+					FollowTarget = NULL;
 					NavCom = NULL;
 				}
 			}
@@ -1205,7 +1205,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 				BuildingClass * building = Adjacent_Overpowerable_Building();
 				if (building != NULL) {
 					Assign_Target(building);
-					unknown_bool_68E = true;
+					IsOverpowering = true;
 					QueueMission(MISSION_ATTACK, false);
 				}
 			}
@@ -1648,8 +1648,8 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 Coord FootClass::GetAttackCoordinates(void) const
 {
 	if (Get_Mission() != MISSION_ATTACK) {
-		if (unknown_5A0 != NULL) {
-			return(unknown_5A0->As_Coord());
+		if (FollowTarget != NULL) {
+			return(FollowTarget->As_Coord());
 		}
 		if (NavCom != NULL) {
 			return(NavCom->As_Coord());
@@ -1937,7 +1937,7 @@ int FootClass::Do_MISSION_ENTER(void)
 				}
 			} else if (Techno_Type_Class()->Teleporter) {
 				AbstractClass * target = NavCom;
-				unknown_5A0 = NULL;
+				FollowTarget = NULL;
 				NavCom = NULL;
 				Assign_Destination(target, true);
 			}
@@ -1955,16 +1955,16 @@ int FootClass::Do_MISSION_ENTER(void)
 }
 
 // FUNCTION: GAMEMD 0x004D94A0
-void FootClass::vt_entry_47C(AbstractClass * target)
+void FootClass::Set_Follow_Target(AbstractClass * target)
 {
-	unknown_5A0 = target;
+	FollowTarget = target;
 }
 
 
 // FUNCTION: GAMEMD 0x004D94B0
 void FootClass::Assign_Destination(AbstractClass * target, bool)
 {
-	unknown_5A0 = NULL;
+	FollowTarget = NULL;
 
 	if (IsAttackedByLocomotor && target != NULL) {
 		return;
@@ -2001,8 +2001,8 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 			PathDelay = 1;
 		}
 
-		if (unknown_bool_6AC) {
-			unknown_bool_6AC = false;
+		if (IsMoveToSkipped) {
+			IsMoveToSkipped = false;
 		} else {
 			Locomotion->Move_To(NavCom->Destination_Coord(this));
 		}
@@ -2144,7 +2144,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 		}
 		if (Get_Mission() == MISSION_CAPTURE && RTTI == RTTI_INFANTRY && ((InfantryClass *)this)->Class->Occupier && NavCom != NULL && (NavCom->AbstractFlags & 2) && ((ObjectClass *)NavCom)->IsActive && ((ObjectClass *)NavCom)->Strength > 0 && ((ObjectClass *)NavCom)->Get_Mission() != MISSION_DECONSTRUCTION) {
 		} else if (clear) {
-			unknown_5A0 = NULL;
+			FollowTarget = NULL;
 			NavCom = NULL;
 		}
 	}
@@ -2767,7 +2767,7 @@ HRESULT STDMETHODCALLTYPE FootClass::Load(IStream * stream)
 
 		Locomotion.Detach();
 		OleLoadFromStream(stream, IID_ILocomotion, (LPVOID *)&Locomotion);
-		unknown_5A0 = NULL;
+		FollowTarget = NULL;
 		Swizzle_Pointer(&Team);
 		Swizzle_Pointer(&Member);
 		Swizzle_Pointer(&NavCom);
@@ -3997,7 +3997,7 @@ BuildingClass * FootClass::TryNearestDockBuilding(TypeList<BuildingTypeClass *> 
 // FUNCTION: GAMEMD 0x004DF0D0
 void FootClass::AbortMotion(void)
 {
-	unknown_5A0 = NULL;
+	FollowTarget = NULL;
 	NavCom = NULL;
 }
 

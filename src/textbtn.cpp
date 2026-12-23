@@ -32,7 +32,7 @@ TextButtonClass::TextButtonClass(unsigned id, wchar_t const * text, TextPrintTyp
 			Width = font->String_Pixel_Width(String, 0) + 8;
 		}
 		if (h == -1) {
-			Height = font->field_1C + 2;
+			Height = font->LineHeight + 2;
 		}
 	}
 }
@@ -67,7 +67,7 @@ void TextButtonClass::Set_Text(wchar_t const * text, bool resize)
 		BitFont * font = Font_From_TPF(PrintFlags);
 
 		Width = font->String_Pixel_Width(String, 0) + 8;
-		Height = font->field_1C + 2;
+		Height = font->LineHeight + 2;
 	}
 }
 

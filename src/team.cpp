@@ -1232,7 +1232,7 @@ void TeamClass::Coordinate_Move(void)
 						Script->Get_Next_Mission().Mission != TMISSION_MOVE)) {
 
 						if (Class->IsAggressive && unit->TarCom != NULL) {
-							if (!unit->unknown_bool_68E) {
+							if (!unit->IsOverpowering) {
 								unit = unit->Member;
 								continue;
 							}

@@ -69,7 +69,7 @@ class FootClass : public TechnoClass
 
 		DynamicVectorClass<AbstractClass *> RouteQueue;
 
-		AbstractClass * unknown_5A0;
+		AbstractClass * FollowTarget;
 
 		AbstractClass * NavCom;
 		AbstractClass * SuspendedNavCom;
@@ -117,7 +117,7 @@ class FootClass : public TechnoClass
 		bool IsDeploying;
 		bool IsFiring;
 
-		bool unknown_bool_68E;
+		bool IsOverpowering;
 		bool ShouldEnterAbsorber;
 		bool ShouldEnterOccupiable;
 		bool ShouldGarrisonStructure;
@@ -127,7 +127,7 @@ class FootClass : public TechnoClass
 		ParasiteClass * ParasiteImUsing;
 		CDTimerClass<FrameTimerClass> ParalysisTimer;
 
-		bool unknown_bool_6AC;
+		bool IsMoveToSkipped;
 		bool IsAttackedByLocomotor;
 		bool IsLetGoByLocomotor;
 
@@ -167,7 +167,7 @@ class FootClass : public TechnoClass
 		virtual void AddPassenger(FootClass * passenger) override;
 		virtual bool Crash(ObjectClass * killer) override;
 		virtual Coord GetAttackCoordinates(void) const override;
-		virtual void vt_entry_47C(AbstractClass * target) override;
+		virtual void Set_Follow_Target(AbstractClass * target) override;
 		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) override;
 		virtual int RespondMegaEventMission(void * event) override;
 		virtual void ClearMegaMissionData(void) override;

@@ -197,7 +197,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	CloakingDevice(),
 	CloakDelay(0),
 	WarpFactor(0),
-	unknown_bool_250(false),
+	IsSightRevealed(false),
 	LastSightCoords(COORD_NONE),
 	LastSightRange(0),
 	LastSightHeight(0),
@@ -210,7 +210,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	TemporalImUsing(NULL),
 	TemporalTargetingMe(NULL),
 	IsImmobilized(false),
-	unknown_280(0),
+	TeleportState(0),
 	ChronoLockRemaining(0),
 	ChronoDestCoords(COORD_NONE),
 	Airstrike(NULL),
@@ -290,7 +290,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	CountedAsOwnedSpecial(false),
 	Absorbed(false),
 	IsOnWaypointPatrol(false),
-	unknown_43C(0),
+	RadialFireSegment(0),
 	CurrentTargetThreatValues(0, 0),
 	CurrentTargets(0, 0),
 	AttackedTargets(0, 0),
@@ -300,7 +300,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	unknown_4BC(0),
 	IsUnusedGattlingSoundPlaying(false),
 	unknown_4D8(0),
-	unknown_bool_4F8(false),
+	SkipDeployVoice(false),
 	LastTargetScanFrame(::Frame),
 	QueueUpToEnter(NULL),
 	EMPLockRemaining(0),
@@ -2784,7 +2784,7 @@ void TechnoClass::CreateGap(void)
 						}
 					}
 					if (Owner_HouseClass()->Is_Player_Control() || House->Is_Ally(PlayerPtr) || PlayerPtr->IsDefeated) {
-						++Map[cell].unknown_13C;
+						++Map[cell].AlliedGapsCoveringThisCell;
 					}
 				}
 			}
@@ -2828,7 +2828,7 @@ void TechnoClass::DestroyGap(void)
 						}
 					}
 					if (Owner_HouseClass()->Is_Player_Control() || House->Is_Ally(PlayerPtr) || PlayerPtr->IsDefeated) {
-						--Map[cell].unknown_13C;
+						--Map[cell].AlliedGapsCoveringThisCell;
 					}
 				}
 			}
@@ -3924,12 +3924,12 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		velocity.Nonzero_Check();
 		velocity *= max_speed / velocity.Speed();
 		if (segments > 0) {
-			double angle = M_PI / segments * unknown_43C - M_PI / 2;
+			double angle = M_PI / segments * RadialFireSegment - M_PI / 2;
 			DirType facing = PrimaryFacing.Current();
 			velocity.Set_Yaw(DirType(facing.As_Radian() + angle));
-			unknown_43C++;
-			if (unknown_43C >= segments) {
-				unknown_43C = 0;
+			RadialFireSegment++;
+			if (RadialFireSegment >= segments) {
+				RadialFireSegment = 0;
 			}
 		} else {
 			velocity.Set_Yaw(dir);
@@ -7091,7 +7091,7 @@ int TechnoClass::VoiceCapture(void)
 // FUNCTION: GAMEMD 0x00708E00
 int TechnoClass::VoiceDeploy(void)
 {
-	if (!unknown_bool_4F8) {
+	if (!SkipDeployVoice) {
 		if (this != NULL && Is_Infantry() && As_Infantry(this)->Is_Deploying()) {
 			if (Techno_Type_Class()->VoiceUndeploy != -1) {
 				QueueVoice(Techno_Type_Class()->VoiceUndeploy);
@@ -7100,7 +7100,7 @@ int TechnoClass::VoiceDeploy(void)
 			QueueVoice(Techno_Type_Class()->VoiceDeploy);
 		}
 	}
-	unknown_bool_4F8 = false;
+	SkipDeployVoice = false;
 }
 #pragma warning(pop)
 
@@ -7453,7 +7453,7 @@ bool TechnoClass::Is_Ready_To_Random_Animate(void) const
 }
 
 // FUNCTION: GAMEMD 0x00709A20
-void TechnoClass::vt_entry_47C(AbstractClass *)
+void TechnoClass::Set_Follow_Target(AbstractClass *)
 {
 }
 
@@ -7778,8 +7778,8 @@ void TechnoClass::UpdateSight(bool incremental, bool flag, bool use_house, House
 				sight_range = override_range;
 			}
 
-			if (!unknown_bool_250) {
-				unknown_bool_250 = true;
+			if (!IsSightRevealed) {
+				IsSightRevealed = true;
 				LastSightCoords = PositionCoord;
 				LastSightRange = sight_range;
 				if (sight_range != 0) {
@@ -7803,9 +7803,9 @@ void TechnoClass::UpdateSight(bool incremental, bool flag, bool use_house, House
 void TechnoClass::vt_entry_48C(bool incremental, bool flag, bool use_house, HouseClass * house)
 {
 	if (IsInPlayfield && !House->Class->IsMultiplayPassive) {
-		if (unknown_bool_250) {
+		if (IsSightRevealed) {
 			int range = LastSightRange;
-			unknown_bool_250 = false;
+			IsSightRevealed = false;
 			if (range != 0) {
 				if (use_house && house != NULL) {
 					Map.RevealArea2(&LastSightCoords, range, house, incremental, flag, false, true, true);
@@ -8181,7 +8181,7 @@ void TechnoClass::Compute_CRC(CRCEngine & crc) const
 	crc((int)Cloak);
 	crc((int)CloakDelay);
 	crc(WarpFactor);
-	crc(unknown_bool_250);
+	crc(IsSightRevealed);
 	crc(LastSightRange);
 	crc(PitchAngle);
 	crc((int)Arm);

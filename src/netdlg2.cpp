@@ -239,8 +239,8 @@ void __fastcall _Net2DisplayUsers(bool x)
 			int type = 0;
 			if (Is_Host_Player(i)) {
 				type = 2;
-				Session.Players[i]->Slot.Unknown77 = 1;
-			} else if (Session.Players[i]->Slot.Unknown77) {
+				Session.Players[i]->Slot.Status = 1;
+			} else if (Session.Players[i]->Slot.Status) {
 				type = 1;
 			}
 
@@ -976,7 +976,7 @@ bool Net2Remote_Connect(void)
 				who->Set_Color(Session.Chosen_Color());
 				who->Set_Start(-2);
 				who->Set_Team(-2);
-				who->Slot.Unknown77 = 1;
+				who->Slot.Status = 1;
 				who->Slot.SpectatorFlag = 0;
 				LobbyObserverSlot = 7;
 				if (JoinAsObserver) {
@@ -1081,7 +1081,7 @@ bool Net2Remote_Connect(void)
 			if (_netresponse == 0x588) {
 				bool nomap = false;
 				for (i = 1; i < count; i++) {
-					if (Session.Players[i]->Slot.Unknown7F == 0) {
+					if (Session.Players[i]->Slot.MapState == 0) {
 						PMessagePrintf(-1, StringTable::LoadString("GUI:HostNoMap", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x754), Session.Players[i], Session.Options.ScenarioDescription);
 						nomap = true;
 					}
@@ -1140,7 +1140,7 @@ bool Net2Remote_Connect(void)
 			}
 			if (_netresponse == 0x588) {
 				for (i = 0; i < count; i++) {
-					if (Session.Players[i]->Slot.Unknown77 == 0) {
+					if (Session.Players[i]->Slot.Status == 0) {
 						Broadcast_Start_Reminder();
 						PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartHost", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x7ac));
 						_netresponse = 0;
@@ -3097,7 +3097,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				return(0);
 			}
 			char buffer[64];
-			Session.Players[0]->Slot.Unknown77 = 1;
+			Session.Players[0]->Slot.Status = 1;
 			sprintf(buffer, "A1");
 			SendPublicGameopts(buffer);
 			Enable_Player_Combos(window, 0);

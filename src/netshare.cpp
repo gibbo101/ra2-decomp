@@ -752,7 +752,7 @@ void Broadcast_Start_Reminder(void)
 // FUNCTION: GAMEMD 0x005E36E0
 void Handle_Start_Reminder(void)
 {
-	Session.unknown_2878 = true;
+	Session.IsStartReminded = true;
 	if (g_pChat != NULL) {
 		Show_Joiner_Status();
 	} else {
@@ -763,7 +763,7 @@ void Handle_Start_Reminder(void)
 // FUNCTION: GAMEMD 0x005E3700
 void Handle_Reset_Ready(void)
 {
-	Session.unknown_2878 = false;
+	Session.IsStartReminded = false;
 	if (g_pChat != NULL) {
 		Wol_Reset_Ready();
 	} else {
@@ -838,7 +838,7 @@ void Set_Player_Map_State(char * name, int status)
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		if (stricmp(Wide_To_Narrow(Session.Players[i]->Name), name) == 0) {
 			if (i != -1) {
-				Session.Players[i]->Slot.Unknown7F = status;
+				Session.Players[i]->Slot.MapState = status;
 				if (status == 0) {
 #line 1169 "D:\\ra2mdpost\\netshare.cpp"
 					PMessagePrintf(-1, StringTable::LoadString("GUI:HostNoMap", NULL, __FILE__, __LINE__), Session.Players[i], Session.Options.ScenarioDescription);
@@ -3343,8 +3343,8 @@ void Clear_Accept_States(void)
 	}
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
-		if (wcscmp(Session.Players[i]->Name, Session.GameName) != 0 && Session.Players[i]->Slot.Unknown77) {
-			Session.Players[i]->Slot.Unknown77 = 0;
+		if (wcscmp(Session.Players[i]->Name, Session.GameName) != 0 && Session.Players[i]->Slot.Status) {
+			Session.Players[i]->Slot.Status = 0;
 		}
 	}
 }
@@ -3757,7 +3757,7 @@ int __fastcall Is_Slot_Ready(int index)
 {
 	int result = 0;
 	NodeNameType * node = Session.Slots[index];
-	if ((node && (node == LobbyEasyAIEntry || node == LobbyNormalAIEntry || node == LobbyHardAIEntry)) || node->Slot.Unknown77 == 1) {
+	if ((node && (node == LobbyEasyAIEntry || node == LobbyNormalAIEntry || node == LobbyHardAIEntry)) || node->Slot.Status == 1) {
 		result = 1;
 	}
 	return(result);

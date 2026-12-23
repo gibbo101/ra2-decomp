@@ -199,7 +199,7 @@ TabClass::TabClass(void) :
 	MoneyFlashTimer(0),
 	ThumbActive(true),
 	IsToRedraw(true),
-	unknown_byte_5546(true)
+	IsCommandBarDrawn(true)
 {
 	AttackMoveCommandIndex = Command_From_Name("AttackMove");
 	BeaconCommandIndex = Command_From_Name("Beacon");
@@ -524,7 +524,7 @@ drawn:
 				CommandBarStatics::ButtonA.Draw_Me(1);
 			else
 				CommandBarStatics::ButtonB.Draw_Me(1);
-			unknown_byte_5546 = true;
+			IsCommandBarDrawn = true;
 			IsToRedraw = false;
 			if (drawn_count < sizeof(drawn_on) / sizeof(drawn_on[0]))
 				drawn_count++;
@@ -532,7 +532,7 @@ drawn:
 				drawn_on[index + 1] = drawn_on[index];
 			drawn_on[0] = surface;
 		} else {
-			unknown_byte_5546 = false;
+			IsCommandBarDrawn = false;
 		}
 	}
 	SidebarClass::Draw_It(complete);

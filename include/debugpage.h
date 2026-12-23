@@ -11,10 +11,10 @@ struct DebugPage {
 	int Attr[80][25];
 	int Pad[2];
 	int Index;
-	int Field271C;
-	int Field2720;
-	int Field2724;
-	int Field2728;
+	int CursorX;
+	int CursorY;
+	int WindowX;
+	int WindowY;
 	int Columns;
 	int Rows;
 	bool Dirty;

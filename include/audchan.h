@@ -48,7 +48,7 @@ struct AudioChannelDriver
 	void (__fastcall * stop)(AudioChannel * chan);
 	void (__fastcall * pause)(AudioChannel * chan);
 	void (__fastcall * resume)(AudioChannel * chan);
-	void * unknown1C;
+	void * check;
 	void (__fastcall * update)(AudioChannel * chan);
 	void (__fastcall * queueIt)(AudioChannel * chan);
 	void (__fastcall * lock)(AudioChannel * chan);

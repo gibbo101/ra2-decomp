@@ -55,7 +55,7 @@ class RadarClass: public DisplayClass
 
 	public:
 		RadarClass(void);
-		RadarClass(NoInitClass const & x) : BASECLASS(x) { unknown_14C0.Init(); }
+		RadarClass(NoInitClass const & x) : BASECLASS(x) { MovieSound.Init(); }
 		virtual ~RadarClass(void) override;
 
 		int RadX;
@@ -227,10 +227,10 @@ class RadarClass: public DisplayClass
 
 		int SuspendedRadarMode;
 
-		int unknown_14B8;
+		int TransmissionState;
 		bool IsScenarioHeld;
-		bool unknown_bool_14BD;
-		AudioController unknown_14C0;
+		bool IsMoviePlaying;
+		AudioController MovieSound;
 		int TransmissionVox;
 
 		bool DoesRadarExist;

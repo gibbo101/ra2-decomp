@@ -64,7 +64,7 @@ class IPXGlobalConnClass : public IPXConnClass
 		NetNumType BridgeNet;
 		NetNodeType BridgeNode;
 		int IsBridge;
-		bool FieldC8;
+		bool IsRouted;
 
 	protected:
 

@@ -58,7 +58,7 @@ class RocketLocomotionClass : public LocomotionClass
 
 		float CurrentPitch;
 
-		int Unknown58;
+		int CruiseDistance;
 
 		Coord Position_At(int distance);
 		bool Reached_Target(RocketStruct const * data);

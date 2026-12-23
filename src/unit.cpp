@@ -4153,7 +4153,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 							Locomotion->Stop_Moving();
 							Set_Mission(MISSION_NONE);
 							QueueMission(MISSION_ENTER, false);
-							unknown_bool_6AC = true;
+							IsMoveToSkipped = true;
 							UnlimboingInfantry = true;
 						}
 					}

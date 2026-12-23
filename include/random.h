@@ -40,7 +40,7 @@ class Random2Class {
 		};
 
 		// While set, the generator yields zero without advancing its table.
-		bool unknown_00;
+		bool IsLocked;
 
 	protected:
 		int Index1;

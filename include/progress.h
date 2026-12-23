@@ -37,7 +37,7 @@ class ProgressScreenClass : private INoticeSource
 		ColorScheme * Player_Scheme(int index);
 		void Set_Graphic_Data(char const * progbar, char const * background, ConvertClass * drawer);
 		void Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool flag);
-		void Set_Field78(int value);
+		void Set_Row_Width(int value);
 		void Bar_Size(int * width, int * height);
 		void Dialog_Size(int * width, int * height);
 		void Fit_Size(int * width, int * height, int count, bool usedialog);
@@ -69,10 +69,10 @@ class ProgressScreenClass : private INoticeSource
 		bool Field62;
 		void * Dialog;
 		Point2D Pos;
-		bool Field70;
-		bool Field71;
+		bool ShowFlags;
+		bool IsFilled;
 		ConvertClass * GraphicDrawer;
-		int Field78;
+		int RowWidth;
 		int Percentage;
 		int Side;
 };

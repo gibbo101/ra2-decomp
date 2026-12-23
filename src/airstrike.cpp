@@ -68,7 +68,7 @@ AirstrikeClass::AirstrikeClass(TechnoClass * owner)
 	Airstrikes.Add(this);
 	IsOnMission = false;
 	Owner = owner;
-	unknown_bool_3D = false;
+	IsAttacking = false;
 	AirstrikeTeam = Owner->Techno_Type_Class()->AirstrikeTeam;
 	EliteAirstrikeTeam = Owner->Techno_Type_Class()->EliteAirstrikeTeam;
 	AirstrikeRechargeTime = Owner->Techno_Type_Class()->AirstrikeRechargeTime;
@@ -105,7 +105,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			object = (ptr->Fetch_RTTI() == RTTI_BUILDING) ? (TechnoClass *)ptr : NULL;
 		}
 		if (ptr == Owner) {
-			if (unknown_bool_3D && Owner != NULL && FirstObject != NULL && Owner->House->Is_Player_Control()) {
+			if (IsAttacking && Owner != NULL && FirstObject != NULL && Owner->House->Is_Player_Control()) {
 				VocClass::PlayAt(Rule->AirstrikeAbortSound, FirstObject->Get_Coord());
 			}
 			ClearTarget();
@@ -210,7 +210,7 @@ extern int __fastcall Create_Airstrike_Planes(HouseClass * house, int type, int 
 void AirstrikeClass::LaunchPlanes(ObjectClass * target)
 {
 	IsOnMission = true;
-	unknown_bool_3D = true;
+	IsAttacking = true;
 	PlanesReleased = 0;
 	int type = AirstrikeTeamType->HeapID;
 	int infantrytype = Rule->SovParaDropInf[0]->HeapID;
@@ -287,7 +287,7 @@ void AirstrikeClass::ResetTarget(ObjectClass * target)
 			if (foot->Ammo > 0) {
 				foot->Assign_Target(target);
 				foot->QueueMission(MISSION_ATTACK, false);
-				unknown_bool_3D = true;
+				IsAttacking = true;
 			}
 			foot = foot->Member;
 		}
@@ -318,7 +318,7 @@ void AirstrikeClass::ClearTarget(void)
 			if (++i > 100) break;
 		}
 		ObjectClass * target = Target;
-		unknown_bool_3D = false;
+		IsAttacking = false;
 		if (target != NULL && target->Fetch_RTTI() == RTTI_BUILDING && ((TechnoClass *)target)->Airstrike == this) {
 			AirstrikeClass * other = NULL;
 			for (int i = 0; i < Airstrikes.Count(); i++) {
@@ -347,7 +347,7 @@ void AirstrikeClass::CountReleasedPlane(void)
 {
 	PlanesReleased++;
 	if (PlanesReleased >= PlanesLeft) {
-		unknown_bool_3D = false;
+		IsAttacking = false;
 	}
 }
 
@@ -386,7 +386,7 @@ void AirstrikeClass::EndMission(void)
 {
 	TeamDissolveFrame = ::Frame;
 	IsOnMission = false;
-	unknown_bool_3D = false;
+	IsAttacking = false;
 }
 
 // FUNCTION: GAMEMD 0x0041DD30

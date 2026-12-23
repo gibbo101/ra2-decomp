@@ -12,7 +12,7 @@ class EBolt
 	public:
 		Coord Point1;
 		Coord Point2;
-		unsigned unknown_18;
+		unsigned ZAdjust;
 		int Random;
 		TechnoClass * Owner;
 		int WeaponSlot;

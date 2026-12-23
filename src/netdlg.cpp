@@ -141,7 +141,7 @@ void __fastcall Destroy_Connection(int id, int error)
 	}
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter && Session.Am_I_Master(housep)) {
-		*(bool *)&Session.unknown_3098 = true;
+		*(bool *)&Session.IsChangingMaster = true;
 		int newid = OwnerTalk.Update_Master();
 		if (newid != -1) {
 			HouseClass *newmaster = Houses[newid];

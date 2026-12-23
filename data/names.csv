@@ -8813,3 +8813,11 @@ address,name,symbol,evidence
 0x0082B180,MapGenUrbanUnitNames,?MapGenUrbanUnitNames@@3PAPBDA,Inferred name. The civilians and vehicles that are placed in the random map cities.
 0x00ABED18,MapSeedAccessibilityMin,?MapSeedAccessibilityMin@@3PAHA,"Inferred name. The smallest accessibility setting a random map can draw, by map type."
 0x00ABED40,MapSeedCitiesMin,?MapSeedCitiesMin@@3PAHA,"Inferred name. The smallest city setting a random map can draw, by map type."
+0x004D94A0,FootClass::Set_Follow_Target,?Set_Follow_Target@FootClass@@UAEXPAVAbstractClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Stores the object to follow in FollowTarget.
+0x00709A20,TechnoClass::Set_Follow_Target,?Set_Follow_Target@TechnoClass@@UAEXPAVAbstractClass@@@Z,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Does nothing for objects that cannot move.
+0x00543080,IPXManagerClass::Clear_Global_Routed,?Clear_Global_Routed@IPXManagerClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the global channel send its packets directly.
+0x00543090,IPXManagerClass::Set_Global_Routed,?Set_Global_Routed@IPXManagerClass@@QAEXXZ,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Makes the global channel send its packets through the packet router.
+0x00642DF0,ProgressScreenClass::Set_Row_Width,?Set_Row_Width@ProgressScreenClass@@QAEXH@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Sets RowWidth, the width Draw_Player uses in place of the computed one."
+0x00535BF0,CommandClass::DiscardRepeats,?DiscardRepeats@CommandClass@@UBE_NH@Z,"Inferred name. When it returns true, Keyboard_Process removes queued copies of the same key after running the command. Returns false by default."
+0x00536740,PlanningModeCommandClass::DiscardRepeats,?DiscardRepeats@PlanningModeCommandClass@@UBE_NH@Z,"Inferred name. Returns true for a key press, so holding the key does not queue repeats."
+0x005368A0,TypeSelectCommandClass::DiscardRepeats,?DiscardRepeats@TypeSelectCommandClass@@UBE_NH@Z,"Inferred name. Returns true for a key press, so holding the key does not queue repeats."

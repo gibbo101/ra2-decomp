@@ -57,7 +57,7 @@ RocketLocomotionClass::RocketLocomotionClass(void) :
 	Unknown50(true),
 	IsElite(false),
 	CurrentPitch(0.0f),
-	Unknown58(0)
+	CruiseDistance(0)
 {
 }
 
@@ -247,7 +247,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 			if (altitude >= data->Altitude) {
 				MissionState = 4;
 				int dist = _Planar_Distance(LinkedTo, MovingDestination);
-				Unknown58 = dist;
+				CruiseDistance = dist;
 			}
 			break;
 		}
@@ -263,13 +263,13 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 			if (CurrentSpeed > LinkedTo->TClass->MaxSpeed) {
 				CurrentSpeed = LinkedTo->TClass->MaxSpeed;
 			}
-			if (data->LazyCurve && Unknown58 != 0) {
+			if (data->LazyCurve && CruiseDistance != 0) {
 				exploded = Reached_Target(data);
 				if (exploded) {
 					break;
 				}
 				int dist = _Planar_Distance(LinkedTo, MovingDestination);
-				double ratio = (double)dist / Unknown58;
+				double ratio = (double)dist / CruiseDistance;
 				double inverse = 1.0 - ratio;
 				CurrentPitch = Pitch_To_Target() * inverse + data->PitchFinal * ratio * 1.5707963267948966;
 			} else {

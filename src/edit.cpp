@@ -41,7 +41,7 @@ EditClass::EditClass(int id, wchar_t * text, int max_len, TextPrintType flags, i
 		BitFont * font = Font_From_TPF(flags);
 
 		if (h == -1) {
-			Height = font->field_1C+1;
+			Height = font->LineHeight+1;
 		}
 		if (w == -1) {
 			if (wcslen(String) > 0) {

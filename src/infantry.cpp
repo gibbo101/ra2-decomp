@@ -168,7 +168,7 @@ InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house)
 	Fear(FEAR_NONE),
 	unknown_6E0(0),
 	ShouldDeploy(false),
-	unknown_int_6E8(2)
+	LastSurface(2)
 {
 	Create_ID();
 	Infantry.Add(this);
@@ -232,7 +232,7 @@ InfantryClass::~InfantryClass(void)
 
 		House->Tracking_Remove(this);
 		Locomotion->Stop_Movement_Animation();
-		unknown_int_6E8 = 2;
+		LastSurface = 2;
 		IsProne = false;
 		Doing = DO_STAND_READY;
 		FootClass::Limbo();
@@ -1192,7 +1192,7 @@ deploy_fire:
 
 		if (!Class->IsAgent && building != NULL && building->Class->IsCaptureable) {
 			Assign_Destination(target, true);
-			unknown_bool_68E = false;
+			IsOverpowering = false;
 			return;
 		}
 		if (Class->IsAgent && building != NULL && building->Class->Spyable) {
@@ -1200,7 +1200,7 @@ deploy_fire:
 		}
 	}
 
-	unknown_bool_68E = false;
+	IsOverpowering = false;
 }
 
 // FUNCTION: GAMEMD 0x0051B350
@@ -2004,12 +2004,12 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 			}
 		}
 
-		if (unknown_int_6E8 == 0 && surface == 1) {
+		if (LastSurface == 0 && surface == 1) {
 			VocClass::PlayAt(Class->LeaveWaterSound, PositionCoord, NULL);
-		} else if (unknown_int_6E8 == 1 && surface == 0) {
+		} else if (LastSurface == 1 && surface == 0) {
 			VocClass::PlayAt(Class->EnterWaterSound, PositionCoord, NULL);
 		}
-		unknown_int_6E8 = surface;
+		LastSurface = surface;
 	}
 
 	if (In_Air() && !IsOnBridge && Class->DoControls[0x17].Frame > 0 && todo == 0) {
@@ -2124,7 +2124,7 @@ bool InfantryClass::Start_Driver(Coord & headto)
 bool InfantryClass::Limbo(void)
 {
 	Locomotion->Stop_Movement_Animation();
-	unknown_int_6E8 = 2;
+	LastSurface = 2;
 	IsProne = false;
 	Doing = DO_STAND_READY;
 	return(FootClass::Limbo());
@@ -2170,7 +2170,7 @@ bool InfantryClass::Unlimbo(Coord const & xcoord, Dir256 facing)
 			Set_Occupy_Bit(coord);
 		}
 
-		unknown_int_6E8 = 2;
+		LastSurface = 2;
 		return(true);
 	}
 	return(false);

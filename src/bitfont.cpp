@@ -17,12 +17,12 @@ static inline void Reset_Defaults(BitFont * font)
 	font->InternalPTR = 0;
 	font->Color = 0x7FFF;
 	font->DefaultColor2 = 0x3555;
-	font->Unknown_28 = 0x40;
+	font->TabWidth = 0x40;
 	font->Bool_40 = true;
-	font->field_41 = true;
-	font->field_18 = 1;
-	font->field_1C = 1;
-	font->field_20 = 0;
+	font->IsClipped = true;
+	font->Stride = 1;
+	font->LineHeight = 1;
+	font->TabOrigin = 0;
 	font->pGraphBuffer = 0;
 	font->Pointer_8 = 0;
 	SetRect((RECT *)&font->Bounds, 0, 0, 0, 0);
@@ -38,8 +38,8 @@ BitFont::BitFont(char const * filename)
 	Reset_Defaults(this);
 	InternalPTR = LoadInternalData(filename);
 	if (InternalPTR) {
-		field_18 = InternalPTR->Stride;
-		field_1C = InternalPTR->Lines;
+		Stride = InternalPTR->Stride;
+		LineHeight = InternalPTR->Lines;
 		Make_Missing_Char();
 	} else {
 		Reset_Defaults(this);
@@ -194,8 +194,8 @@ bool BitFont::Load(char const * filename)
 {
 	InternalPTR = LoadInternalData(filename);
 	if (InternalPTR) {
-		field_18 = InternalPTR->Stride;
-		field_1C = InternalPTR->Lines;
+		Stride = InternalPTR->Stride;
+		LineHeight = InternalPTR->Lines;
 		Make_Missing_Char();
 		return true;
 	}
@@ -220,8 +220,8 @@ unsigned short BitFont::SetShadowColor(unsigned short color)
 // FUNCTION: GAMEMD 0x00433C90
 bool BitFont::SetClipMode(bool clipped)
 {
-	bool old = field_41;
-	field_41 = clipped;
+	bool old = IsClipped;
+	IsClipped = clipped;
 	return old;
 }
 
@@ -260,7 +260,7 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 	}
 	int max_line_width = 0;
 	int line_width = 0;
-	int line_height = field_1C;
+	int line_height = LineHeight;
 	int total_height = line_height;
 	int count = 0;
 	wchar_t const * break_text = 0;
@@ -277,8 +277,8 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 			}
 			break;
 		case 9:
-			line_width += Unknown_28;
-			line_width -= line_width % Unknown_28;
+			line_width += TabWidth;
+			line_width -= line_width % TabWidth;
 			break;
 		case 32:
 			break_text = text;
@@ -351,8 +351,8 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 		while (ch) {
 			switch (ch) {
 				case 9:
-					width += Unknown_28;
-					width -= width % Unknown_28;
+					width += TabWidth;
+					width -= width % TabWidth;
 					break;
 				case 10:
 				case 13:
@@ -401,15 +401,15 @@ bool BitFont::Bold_Text_Dimensions(wchar_t const * text, int * width, int * heig
 // FUNCTION: GAMEMD 0x00434100
 int BitFont::Set_Tab_Width(int x)
 {
-	int old = Unknown_28;
-	Unknown_28 = x;
+	int old = TabWidth;
+	TabWidth = x;
 	return old;
 }
 
 // FUNCTION: GAMEMD 0x00434110
 void BitFont::Set_Tab_Origin(int x)
 {
-	field_20 = x;
+	TabOrigin = x;
 }
 
 #define BLIT_CLIPPED(mask) \
@@ -424,8 +424,8 @@ void BitFont::Set_Tab_Origin(int x)
 int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 {
 	if (ch == 9) {
-		x += Unknown_28;
-		return x - (x - field_20) % Unknown_28;
+		x += TabWidth;
+		return x - (x - TabOrigin) % TabWidth;
 	}
 	unsigned short color = Color;
 	if (unknown != -1) color = unknown;
@@ -438,7 +438,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 	unsigned char * data = glyph + 1;
 	int width = *glyph;
 	int height = InternalPTR->FontHeight;
-	if (field_41) {
+	if (IsClipped) {
 		LTRBStruct rect;
 		LTRBStruct clipped;
 		SetRect((RECT *)&rect, x, y, x + width - 1, y + height - 1);
@@ -447,7 +447,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 			int skip = clipped.Top - rect.Top;
 			int rows = clipped.Bottom - clipped.Top + 1;
 			y += skip;
-			data += field_18 * skip;
+			data += Stride * skip;
 			short * line = pGraphBuffer + (PitchDiv2 * y + x);
 			int clipL = clipped.Left;
 			int clipR = clipped.Right;
@@ -473,7 +473,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 					BLIT_CLIPPED(2) if (w <= 0) break;
 					BLIT_CLIPPED(1)
 				} while (w > 0);
-				data += field_18;
+				data += Stride;
 				line += PitchDiv2;
 				y++;
 			}
@@ -501,7 +501,7 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 			BLIT_PLAIN(2) if (w <= 0) break;
 			BLIT_PLAIN(1)
 		} while (w > 0);
-		data += field_18;
+		data += Stride;
 		line += PitchDiv2;
 	}
 	return State_2C + width + x;
@@ -597,7 +597,7 @@ void * BitFont::Missing_Char(unsigned short * color)
 void BitFont::Widen_Space(void)
 {
 	if (InternalPTR) {
-		field_1C++;
+		LineHeight++;
 		unsigned char * p = 0;
 		int index = InternalPTR->SymbolTable[0x20];
 		if (index) p = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
@@ -609,7 +609,7 @@ void BitFont::Widen_Space(void)
 void BitFont::Set_Wide_Space(void)
 {
 	if (InternalPTR) {
-		field_1C++;
+		LineHeight++;
 		unsigned char * space = 0;
 		int index = InternalPTR->SymbolTable[0x20];
 		if (index) space = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
@@ -687,16 +687,16 @@ int BitFont::Char_Pixel_Width(wchar_t ch)
 void BitFont::Init(void)
 {
 	InternalPTR = 0;
-	field_20 = 0;
+	TabOrigin = 0;
 	pGraphBuffer = 0;
 	Pointer_8 = 0;
 	Color = 0x7FFF;
 	DefaultColor2 = 0x3555;
-	Unknown_28 = 0x40;
+	TabWidth = 0x40;
 	Bool_40 = true;
-	field_41 = true;
-	field_18 = 1;
-	field_1C = 1;
+	IsClipped = true;
+	Stride = 1;
+	LineHeight = 1;
 	SetRect((RECT *)&Bounds, 0, 0, 0, 0);
 	State_2C = 1;
 }

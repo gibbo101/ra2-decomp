@@ -57,7 +57,7 @@ IPXGlobalConnClass::IPXGlobalConnClass (int numsend, int numreceive, int maxlen,
 {
 	ProductID = product_id;
 	IsBridge = 0;
-	FieldC8 = true;
+	IsRouted = true;
 	MaxRXIndex = numreceive;
 	LastPacketID = new unsigned int[MaxRXIndex];
 	LastAddress = new IPXAddressClass[MaxRXIndex];
@@ -409,7 +409,7 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 		dest.Set_Address(net, node, 0);
 	}
 
-	if (Session.Type == GAME_INTERNET && !flag && Session.ViaPacketRouter && FieldC8) {
+	if (Session.Type == GAME_INTERNET && !flag && Session.ViaPacketRouter && IsRouted) {
 		if (!((GlobalHeaderType *)buf)->Field3) {
 			IPXAddressClass target = dest;
 
@@ -448,7 +448,7 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 	}
 
 	if (PacketTransport) {
-		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, FieldC8 == 0, dest_port);
+		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, IsRouted == 0, dest_port);
 	}
 	return(1);
 }

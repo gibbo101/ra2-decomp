@@ -145,7 +145,7 @@ RadBeam::RadBeam(int type) :
 	unknown_48(0),
 	unknown_50(0),
 	FrameStep(1),
-	unknown_58(false),
+	IsContinuous(false),
 	Frame(0),
 	Tint(0, 0, 0)
 {
@@ -208,7 +208,7 @@ void RadBeam::Set_Frame_Step(int value)
 // FUNCTION: GAMEMD 0x00659550
 void RadBeam::Set_Continuous(bool value)
 {
-	unknown_58 = value;
+	IsContinuous = value;
 }
 
 // FUNCTION: GAMEMD 0x00659560
@@ -260,7 +260,7 @@ bool RadBeam::Draw_Pulse(void)
 		IsInitialized = 1;
 		Compute_Delta();
 	}
-	if (unknown_58 && Owner != NULL) {
+	if (IsContinuous && Owner != NULL) {
 		Coord target;
 		if (!(Owner->AbstractFlags & 2)) {
 			target = Owner->As_Coord();
@@ -279,7 +279,7 @@ bool RadBeam::Draw_Pulse(void)
 			Draw_Line(PointA, PointB, color);
 		}
 	}
-	if (unknown_58) {
+	if (IsContinuous) {
 		Frame += FrameStep;
 		if (Frame <= 0 || Frame >= Period) {
 			FrameStep = -FrameStep;
@@ -336,10 +336,10 @@ void RadBeam::Compute_Pulse_Step(void)
 	next_z += wave;
 	PointB.Z = next_z;
 	int height = (int)wave;
-	unknown_B8 = abs(height) * 0.5 / Amplitude + 0.5;
-	double red = Color.Get_Red() * unknown_B8;
-	double green = Color.Get_Green() * unknown_B8;
-	double blue = Color.Get_Blue() * unknown_B8;
+	ColorScale = abs(height) * 0.5 / Amplitude + 0.5;
+	double red = Color.Get_Red() * ColorScale;
+	double green = Color.Get_Green() * ColorScale;
+	double blue = Color.Get_Blue() * ColorScale;
 	Tint.Set_Red(red);
 	Tint.Set_Green(green);
 	Tint.Set_Blue(blue);
@@ -454,10 +454,10 @@ void RadBeam::Compute_Swing_Step(void)
 	next_z += wave;
 	PointB.Z = next_z;
 	int height = (int)wave;
-	unknown_B8 = abs(height) * 0.5 / Amplitude + 0.5;
-	double red = Color.Get_Red() * unknown_B8;
-	double green = Color.Get_Green() * unknown_B8;
-	double blue = Color.Get_Blue() * unknown_B8;
+	ColorScale = abs(height) * 0.5 / Amplitude + 0.5;
+	double red = Color.Get_Red() * ColorScale;
+	double green = Color.Get_Green() * ColorScale;
+	double blue = Color.Get_Blue() * ColorScale;
 	Tint.Set_Red(red);
 	Tint.Set_Green(green);
 	Tint.Set_Blue(blue);

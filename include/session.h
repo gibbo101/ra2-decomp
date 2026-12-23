@@ -226,9 +226,9 @@ struct NodeNameType {
 			int SpectatorFlag;
 			int HouseIndex;
 			int Time;
-			int Unknown77;
+			int Status;
 			int Clan;
-			int Unknown7F;
+			int MapState;
 			unsigned short Port;
 		} Slot;
 	};
@@ -606,7 +606,7 @@ class SessionClass
 		MultiplayerGameMode * MPGameMode;
 		int WDTTerritory;
 		int WOLWelcomeChoice;
-		int unknown_10;
+		int WOLReturnChoice;
 
 		CommProtocolType CommProtocol;
 
@@ -733,7 +733,7 @@ class SessionClass
 
 		int LocalSlot;
 		NodeNameType * Slots[8];
-		bool unknown_2878;
+		bool IsStartReminded;
 
 		int Suspended;
 
@@ -762,21 +762,21 @@ class SessionClass
 		int ConnectionPairs[64][2];
 		int ConnectionResults[128];
 		int NumConnectionPairs;
-		unsigned short unknown_2E18[MAX_PLAYERS];
-		char unknown_2E28[MAX_PLAYERS][36];
+		unsigned short OtherPlayersMangledPorts[MAX_PLAYERS];
+		char NatPeerNames[MAX_PLAYERS][36];
 		bool SendDelay;
-		int unknown_2F4C[MAX_PLAYERS];
+		int MyMangledPorts[MAX_PLAYERS];
 		int KeepAliveSlots[MAX_PLAYERS];
 		CDTimerClass<SystemTimerClass> KeepAliveTimers[MAX_PLAYERS];
 		int KeepAliveCount;
 		int PortBase;
 		int ForcePortBase;
 		int PlayerPortBase[MAX_PLAYERS];
-		bool unknown_3018;
+		bool RotatePortBase;
 		int PortNumberOverride;
 		wchar_t MasterPlayerName[MPLAYER_NAME_MAX + 1];
 		int LastPortProbeTime[8];
-		bool unknown_306C;
+		bool PortProbeDue;
 		unsigned char : 8;
 		unsigned short unknown_306E;
 		unsigned short unknown_3070;
@@ -785,14 +785,14 @@ class SessionClass
 		bool unknown_3078;
 		unsigned short PlayerPorts[MAX_PLAYERS];
 		unsigned char unknown_308A[2];
-		int unknown_308C;
+		int SlowestResponse;
 		bool UsePacketRouter;
 		int FallbackHost;
-		bool unknown_3098;
+		bool IsChangingMaster;
 		unsigned int RouterResponseTime;
-		int unknown_30A0;
-		int unknown_30A4;
-		int unknown_30A8;
+		int MasterChangeFrame;
+		int ExitEventFrame;
+		int ExitEventPlayer;
 
 		int TrapFrame;
 		RTTIType TrapObjType;

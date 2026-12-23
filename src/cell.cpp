@@ -247,7 +247,7 @@ CellClass::CellClass(void) :
 	ShroudCounter(1),
 	GapsCoveringThisCell(0),
 	VisibilityChanged(false),
-	unknown_13C(0),
+	AlliedGapsCoveringThisCell(0),
 	Passability(PASSABLE_LAND),
 	LastRedrawFrame(-1),
 	LastUnknownDrawFrame(-1),

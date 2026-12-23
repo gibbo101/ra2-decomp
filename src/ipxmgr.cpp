@@ -910,7 +910,7 @@ int IPXManagerClass::Service(void)
 			LobbyChannel->Discard_Undeliverable_Packets();
 			rc = 0;
 		}
-		if (!Session.unknown_3098) {
+		if (!Session.IsChangingMaster) {
 			OwnerTalk.Handle_Router_Messages();
 		}
 	}
@@ -1328,18 +1328,18 @@ void IPXManagerClass::Set_Lobby_Address(IPXAddressClass *address)
 }
 
 // FUNCTION: GAMEMD 0x00543080
-void IPXManagerClass::Global_Channel_Clear_FieldC8(void)
+void IPXManagerClass::Clear_Global_Routed(void)
 {
 	if (GlobalChannel) {
-		GlobalChannel->FieldC8 = false;
+		GlobalChannel->IsRouted = false;
 	}
 }
 
 // FUNCTION: GAMEMD 0x00543090
-void IPXManagerClass::Global_Channel_Set_FieldC8(void)
+void IPXManagerClass::Set_Global_Routed(void)
 {
 	if (GlobalChannel) {
-		GlobalChannel->FieldC8 = true;
+		GlobalChannel->IsRouted = true;
 	}
 }
 

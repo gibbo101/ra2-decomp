@@ -437,7 +437,7 @@ DebugPoint * DebugPoint::Cell_Origin(int col, int row)
 
 // FUNCTION: GAMEMD 0x005BCB90
 DebugPage::DebugPage(int index) :
-	Index(index), Field271C(0), Field2720(0), Field2724(0), Field2728(0), Columns(80), Rows(25)
+	Index(index), CursorX(0), CursorY(0), WindowX(0), WindowY(0), Columns(80), Rows(25)
 {
 	Reset();
 }
@@ -456,15 +456,15 @@ int DebugPage::Get_Index(void)
 // FUNCTION: GAMEMD 0x005BCC40
 void DebugPage::Set_Cursor(int x, int y)
 {
-	Field271C = x;
-	Field2720 = y;
+	CursorX = x;
+	CursorY = y;
 }
 
 // FUNCTION: GAMEMD 0x005BCC60
 void DebugPage::Set_Window(int x, int y, int w, int h)
 {
-	Field2724 = x;
-	Field2728 = y;
+	WindowX = x;
+	WindowY = y;
 	Columns = w;
 	Rows = h;
 }
@@ -512,8 +512,8 @@ void DebugPage::Set_Pad(int value)
 void DebugPage::Fill(int x, int y, int w, int h, int attr)
 {
 	if (MonoWindowVisible) {
-		int cx = Field2724 + x;
-		int cy = Field2728 + y;
+		int cx = WindowX + x;
+		int cy = WindowY + y;
 		int ex = cx + w;
 		int ey = cy + h;
 		for (int row = cy; row < ey; row++) {
@@ -529,8 +529,8 @@ void DebugPage::Fill(int x, int y, int w, int h, int attr)
 void DebugPage::Scroll_Vertical(int amount)
 {
 	if (MonoWindowVisible) {
-		int x = Field2724;
-		int y = Field2728;
+		int x = WindowX;
+		int y = WindowY;
 		int w = Columns;
 		int h = Rows;
 		if (amount > 0) {
@@ -560,9 +560,9 @@ void DebugPage::Scroll_Vertical(int amount)
 void DebugPage::Scroll_Horizontal(int amount)
 {
 	if (MonoWindowVisible) {
-		int x = Field2724;
+		int x = WindowX;
 		int w = Columns;
-		int y = Field2728;
+		int y = WindowY;
 		int h = Rows;
 		if (amount > 0) {
 			for (int row = y; row < y + h; row++) {
@@ -591,10 +591,10 @@ void DebugPage::Scroll_Horizontal(int amount)
 void DebugPage::Print_Raw(char const * text)
 {
 	if (MonoWindowVisible) {
-		int cx = Field271C;
-		int start = Field2724 + cx;
-		int row = Field2728 + Field2720;
-		int limit = Columns + Field2724;
+		int cx = CursorX;
+		int start = WindowX + cx;
+		int row = WindowY + CursorY;
+		int limit = Columns + WindowX;
 		Dirty = false;
 		int end = (int)strlen(text) + start;
 		if (end > limit) {
@@ -605,10 +605,10 @@ void DebugPage::Print_Raw(char const * text)
 			Text[col][row] = Translate(c);
 			Attr[col][row] = Pad[0];
 			if (c == '\n') {
-				Field271C = 0;
-				Field2720++;
+				CursorX = 0;
+				CursorY++;
 			} else {
-				Field271C++;
+				CursorX++;
 			}
 		}
 		Refresh(start, row, end - start, 1);
@@ -646,8 +646,8 @@ void __cdecl Printf(DebugPage * page, wchar_t const * format, ...)
 void DebugPage::Print_At(char const * text, int x, int y, int attr)
 {
 	if (MonoWindowVisible) {
-		Field271C = x;
-		Field2720 = y;
+		CursorX = x;
+		CursorY = y;
 		Set_Pad(attr);
 		Print_Raw(text);
 	}
@@ -658,8 +658,8 @@ void DebugPage::Print_At(wchar_t const * text, int x, int y, int attr)
 {
 	char buffer[1024];
 	if (MonoWindowVisible) {
-		Field271C = x;
-		Field2720 = y;
+		CursorX = x;
+		CursorY = y;
 		Set_Pad(attr);
 		sprintf(buffer, "%S", text);
 		Print_Raw(buffer);

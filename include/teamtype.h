@@ -136,9 +136,9 @@ class TeamTypeClass : public AbstractTypeClass
 		TaskForceClass * TaskForce;
 
 		INIScopeType Scope;
-		int field_EC;
-		bool field_F0;
-		bool field_F1;
+		int TaskForceMZone;
+		bool IsReachCheckNeeded;
+		bool HasNavalTransport;
 
 		bool AvoidThreats;
 

@@ -379,13 +379,13 @@ static inline void Chrono_In_Sound(FootClass * object)
 // FUNCTION: GAMEMD 0x007192F0
 boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 {
-	if (LinkedTo->WarpingOut && State == 0 && LinkedTo->unknown_280 == 0) {
+	if (LinkedTo->WarpingOut && State == 0 && LinkedTo->TeleportState == 0) {
 		Process_Delay();
 		return(false);
 	}
 
-	if (State == 0 && LinkedTo->unknown_280 != 0) {
-		State = LinkedTo->unknown_280;
+	if (State == 0 && LinkedTo->TeleportState != 0) {
+		State = LinkedTo->TeleportState;
 		return(false);
 	}
 
@@ -447,7 +447,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 				cell->Goodie_Check(LinkedTo);
 				LinkedTo->Assign_Destination(NULL, true);
 				new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
-				LinkedTo->unknown_280 = 0;
+				LinkedTo->TeleportState = 0;
 				return(false);
 			}
 			return(false);
@@ -506,7 +506,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		if (!Map.In_Local_Radar(LinkedTo->PositionCell)) {
 			LinkedTo->IsInPlayfield = false;
 		}
-		if (LinkedTo->unknown_280 == 0) {
+		if (LinkedTo->TeleportState == 0) {
 			Check_Landing(LastCoords);
 		}
 		if (LinkedTo->IsActive) {
@@ -534,7 +534,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		LinkedTo->Assign_Archive_Target(NULL);
 		LinkedTo->Assign_Destination(NULL, true);
 		IsMoving = false;
-		LinkedTo->unknown_280 = 0;
+		LinkedTo->TeleportState = 0;
 		State = 0;
 	}
 	return(false);

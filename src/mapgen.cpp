@@ -420,7 +420,7 @@ Cell MapRegionClass::Pick_Random_Clear_Map_Cell(void)
 
 // FUNCTION: GAMEMD 0x0058BF70
 MapRegionClass::MapRegionClass(Cell cell) :
-	Unknown0(0),
+	TiberiumLayoutCells(0),
 	NeighborRegions(0),
 	ID(TotalCount),
 	CellCount(0),
@@ -430,7 +430,7 @@ MapRegionClass::MapRegionClass(Cell cell) :
 	Unsplittable(false),
 	HasConnections(true),
 	SplitCount(0),
-	Unknown20(0),
+	StartCount(0),
 	Discardable(false),
 	Cells(),
 	RegionBounds(0,0,0,0)
@@ -444,9 +444,9 @@ MapRegionClass::MapRegionClass(Cell cell) :
 // FUNCTION: GAMEMD 0x0058C070
 MapRegionClass::~MapRegionClass(void)
 {
-	if (Unknown0 != NULL) {
-		delete Unknown0;
-		Unknown0 = NULL;
+	if (TiberiumLayoutCells != NULL) {
+		delete TiberiumLayoutCells;
+		TiberiumLayoutCells = NULL;
 	}
 	MapRegions.Delete(this);
 }
@@ -2680,7 +2680,7 @@ void MapRegionClass::Pick_Start_Points(int first_waypoint)
 	bounds.Height -= 8;
 	DynamicVectorClass<Cell> cells;
 
-	int target = Pick_Random_UInt(0, 2) + Unknown20 * 15;
+	int target = Pick_Random_UInt(0, 2) + StartCount * 15;
 	for (int tries = 0; cells.Count() < target && tries < 300; tries++) {
 		Cell c = Cells[Pick_Random_UInt(0, Cells.Count() - 1)];
 		Rect rect(c.X - 3, c.Y - 3, 6, 6);
@@ -2699,23 +2699,23 @@ void MapRegionClass::Pick_Start_Points(int first_waypoint)
 	}
 
 	int wp = first_waypoint;
-	for (int i = 0; i < Unknown20; i++) {
+	for (int i = 0; i < StartCount; i++) {
 		Scen->Set_Waypoint((WAYPOINT)wp, (*layout)[i]);
 		Map[Scen->Get_Waypoint_Cell((WAYPOINT)wp)].IsWaypoint = true;
 		Scen->HouseHomeCells[i] = (*layout)[i];
 		wp++;
 	}
 
-	for (int j = 0; j < Unknown20; j++) {
+	for (int j = 0; j < StartCount; j++) {
 		if (layout->Count() > 0) {
 			layout->Delete_Index(0);
 		}
 	}
 
-	if (Unknown0 != NULL) {
-		delete Unknown0;
+	if (TiberiumLayoutCells != NULL) {
+		delete TiberiumLayoutCells;
 	}
-	Unknown0 = layout;
+	TiberiumLayoutCells = layout;
 }
 
 // FUNCTION: GAMEMD 0x00594B50
@@ -2763,17 +2763,17 @@ bool Generate_Starting_Points(void)
 		} else {
 			count = (double)running / cells * players + 0.5 - assigned;
 		}
-		region->Unknown20 = count;
+		region->StartCount = count;
 		assigned += count;
 	}
 	int waypoint = 0;
 	for (i = 0; i < regions.Count(); i++) {
 		regions[i]->Pick_Start_Points(waypoint);
-		waypoint += regions[i]->Unknown20;
+		waypoint += regions[i]->StartCount;
 	}
 	if (RandomMapGen.SeedData.MapType == 0) {
 		for (i = 0; i < regions.Count(); i++) {
-			if (regions[i]->Unknown20 == 0 && Random_Fraction() < 0.5) {
+			if (regions[i]->StartCount == 0 && Random_Fraction() < 0.5) {
 				regions[i]->Place_Neutral_Building();
 			}
 		}
@@ -2788,12 +2788,12 @@ DynamicVectorClass<Cell> * MapRegionClass::Pick_Spread_Cells(DynamicVectorClass<
 	double max_distance = -1.0;
 	int max_cell_index = -1;
 	double layout_fraction = (double)RandomMapGen.SeedData.TiberiumLayout * 0.01;
-	int target_count = (int)((layout_fraction * 12.0 / (double)RandomMapGen.SeedData.NumPlayers + 2.0) * (double)Unknown20);
-	if (Unknown20 == 0 && cells.Count() > 0) {
+	int target_count = (int)((layout_fraction * 12.0 / (double)RandomMapGen.SeedData.NumPlayers + 2.0) * (double)StartCount);
+	if (StartCount == 0 && cells.Count() > 0) {
 		target_count = cells.Count();
 	}
 	if (target_count > cells.Count() || target_count == 0) {
-		if (Unknown20 == 0) {
+		if (StartCount == 0) {
 			return NULL;
 		}
 		target_count = cells.Count();
@@ -6630,27 +6630,27 @@ void MapGeneratorClass::Create_Tiberium(void)
 
 	for (int r = 0; r < MapRegionClass::MapRegions.Count(); r++) {
 		MapRegionClass * region = MapRegionClass::MapRegions[r];
-		if (region->Unknown0 == NULL) {
+		if (region->TiberiumLayoutCells == NULL) {
 			continue;
 		}
 
 		int chosen = -1;
 		if (use_nearest) {
 			Cell center(0, 0);
-			if (region->Unknown20 > 0) {
-				for (int w = 0; w < region->Unknown20; w++) {
+			if (region->StartCount > 0) {
+				for (int w = 0; w < region->StartCount; w++) {
 					Cell waypoint = Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + w));
 					center += waypoint;
 				}
-				center.X = center.X / region->Unknown20;
-				center.Y = center.Y / region->Unknown20;
+				center.X = center.X / region->StartCount;
+				center.Y = center.Y / region->StartCount;
 			} else {
 				center = region->Cells[Pick_Random_UInt(0, region->Cells.Count() - 1)];
 			}
 
 			int best = 500000;
-			for (int k = 0; k < region->Unknown0->Count(); k++) {
-				Cell c = (*region->Unknown0)[k];
+			for (int k = 0; k < region->TiberiumLayoutCells->Count(); k++) {
+				Cell c = (*region->TiberiumLayoutCells)[k];
 				int dx = c.X - center.X;
 				int dy = c.Y - center.Y;
 				double dist = fastmath::sqrt((double)(dy * dy + dx * dx));
@@ -6662,36 +6662,36 @@ void MapGeneratorClass::Create_Tiberium(void)
 		}
 
 		int total = (int)((RMGMaximumTiberium - RMGMinimumTiberium) * (SeedData.Tiberium * 0.01) + RMGMinimumTiberium);
-		double weight = MAX(0.5, (double)region->Unknown20);
+		double weight = MAX(0.5, (double)region->StartCount);
 		int amount = (int)(total * weight);
-		int layout_count = region->Unknown0->Count();
+		int layout_count = region->TiberiumLayoutCells->Count();
 		if (layout_count == 0 || amount == 0) {
 			continue;
 		}
 
 		int per_patch = amount / layout_count;
-		for (int p = 0; p < region->Unknown0->Count(); p++) {
+		for (int p = 0; p < region->TiberiumLayoutCells->Count(); p++) {
 			int patch_amount = (int)(per_patch + Sample_Truncated_Normal(0.0, 50.0, -100.0, 100.0));
 			if (patch_amount >= 0) {
-				Create_Tiberium_Patch((*region->Unknown0)[p], patch_amount, waypoint_base + p + 1, p == chosen);
+				Create_Tiberium_Patch((*region->TiberiumLayoutCells)[p], patch_amount, waypoint_base + p + 1, p == chosen);
 			}
 		}
 
 		DynamicVectorClass<double> mean_distances;
 		Cell waypoint;
 		Cell c;
-		for (int s = 0; s < region->Unknown20; s++) {
+		for (int s = 0; s < region->StartCount; s++) {
 			double total_distance = 0.0;
 			waypoint = Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + s));
-			for (int q = 0; q < region->Unknown0->Count(); q++) {
-				c = (*region->Unknown0)[q];
+			for (int q = 0; q < region->TiberiumLayoutCells->Count(); q++) {
+				c = (*region->TiberiumLayoutCells)[q];
 				total_distance += Map_Cell_Distance(c, waypoint);
 			}
-			mean_distances.Add(total_distance / (double)region->Unknown0->Count());
+			mean_distances.Add(total_distance / (double)region->TiberiumLayoutCells->Count());
 		}
 
 		double min_mean_distance = 9999999.0;
-		for (int m = 0; m < region->Unknown20; m++) {
+		for (int m = 0; m < region->StartCount; m++) {
 			if (mean_distances[m] < min_mean_distance) {
 				min_mean_distance = mean_distances[m];
 			}
@@ -6700,12 +6700,12 @@ void MapGeneratorClass::Create_Tiberium(void)
 		static const double _distance_scale = 15.0;
 
 		bool flag = (SeedData.Resources == 3 && Is_Continent_Inland_Or_Mountain_Map(SeedData.MapType));
-		for (int f = 0; f < region->Unknown20; f++) {
+		for (int f = 0; f < region->StartCount; f++) {
 			amount = (int)((mean_distances[f] - min_mean_distance) * _distance_scale);
 			Create_Tiberium_Patch(Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + f)), amount + 500, waypoint_base + f + 1, flag);
 		}
 
-		waypoint_base += region->Unknown20;
+		waypoint_base += region->StartCount;
 	}
 }
 
@@ -8708,7 +8708,7 @@ void MapGeneratorClass::Generate_Neutral_Buildings(void)
 					region = MapRegionClass::MapRegions[j];
 					MapRegionClass * same = region;
 					region = same;
-					if (MapRegionClass::MapRegions[j]->Unknown20 > 0) {
+					if (MapRegionClass::MapRegions[j]->StartCount > 0) {
 						region->Place_Neutral_Building();
 					}
 					j++;

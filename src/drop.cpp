@@ -22,7 +22,7 @@ DropListClass::DropListClass(int id, wchar_t * text, int max_len, TextPrintType 
 	List(0, x, y+down->Get_Height(), w+down->Get_Width(), h, flags, up, down)
 {
 	BitFont * font = Font_From_TPF(flags);
-	BASECLASS::Height = font->field_1C+1;
+	BASECLASS::Height = font->LineHeight+1;
 	List.Make_Peer(*this);
 	DropButton.Make_Peer(*this);
 }

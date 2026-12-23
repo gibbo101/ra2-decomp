@@ -1193,7 +1193,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 	Load_Side_Score_Screen_Art(Scen->PlayerSideIndex);
 	Darken_Surface(NULL, true);
 	if (Session.Type == GAME_INTERNET) {
-		Ipx.Global_Channel_Clear_FieldC8();
+		Ipx.Clear_Global_Routed();
 	}
 
 	HWND dialog = UI::BeginDialog(0xbc6, Campaign_Score_Dialog_Proc, 0);
@@ -1368,7 +1368,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		Darken_Surface(NULL, true);
 	}
 	if (Session.Type == GAME_INTERNET) {
-		Ipx.Global_Channel_Set_FieldC8();
+		Ipx.Set_Global_Routed();
 	}
 	Free_Side_Score_Screen_Art();
 }

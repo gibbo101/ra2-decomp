@@ -626,7 +626,7 @@ void EventClass::Execute(void)
 						techno->SetTargetForPassengers(target);
 					}
 					if (Data.MegaMission.Follow.Is_Valid()) {
-						techno->vt_entry_47C(Data.MegaMission.Follow.As_Abstract());
+						techno->Set_Follow_Target(Data.MegaMission.Follow.As_Abstract());
 					}
 				}
 			}
@@ -840,7 +840,7 @@ void EventClass::Execute(void)
 				OutList.Add(EventClass(PlayerPtr->HeapID, EXIT));
 				Session.unknown_3078 = true;
 			}
-			Session.unknown_3098 = true;
+			Session.IsChangingMaster = true;
 			index = OwnerTalk.Update_Master();
 			if (index != -1) {
 				hptr = Houses[index];
@@ -871,12 +871,12 @@ void EventClass::Execute(void)
 						OwnerTalk.Send_Player_List();
 					}
 				}
-				Session.unknown_30A0 = ::Frame;
-				Session.unknown_30A8 = index;
+				Session.MasterChangeFrame = ::Frame;
+				Session.ExitEventPlayer = index;
 				Session.FallbackHost = -1;
-				Session.unknown_30A4 = ((Session.MaxAhead + ::Frame + 10) / 10) * 10;
+				Session.ExitEventFrame = ((Session.MaxAhead + ::Frame + 10) / 10) * 10;
 			}
-			Session.unknown_3098 = false;
+			Session.IsChangingMaster = false;
 			break;
 		}
 

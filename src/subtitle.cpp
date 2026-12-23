@@ -174,7 +174,7 @@ void MovieSubtitles::Draw_Sub_Title(SubTitle * subtitle)
 		wchar_t const * text = subtitle->Get_Caption();
 		font->GetTextDimension(text, &text_width, &text_height, width);
 
-		int y = (subtitle->Get_Line_Position() - 1) * font->field_1C;
+		int y = (subtitle->Get_Line_Position() - 1) * font->LineHeight;
 		int x = 0;
 		if (subtitle->Get_Alignment() == SubTitle::Center) {
 			x = (width - text_width) / 2;

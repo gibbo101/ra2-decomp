@@ -646,7 +646,7 @@ void Keyboard_Process(KeyNumType & input)
 		if (cmd->ExtraTriggerCondition(input)) {
 			cmd->Execute(input);
 		}
-		if (cmd->Unknown1C(input)) {
+		if (cmd->DiscardRepeats(input)) {
 			int count = 0;
 			int next = Keyboard->Check() & 0xFFFF;
 			if (next == input) {

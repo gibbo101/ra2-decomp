@@ -62,7 +62,7 @@ DynamicVectorClass<EBolt *> ActiveBoltList;
 EBolt::EBolt(void)
 {
 	Point1 = Coord(0, 0, 0);
-	unknown_18 = 0;
+	ZAdjust = 0;
 	Lifetime = 0x10000;
 	AlternateColor = false;
 	Random = 0;
@@ -117,7 +117,7 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 	if (length != 0) {
 		int threshold = (length * 102) >> 8;
 		int deviation = (length * 23) >> 8;
-		int start_z = unknown_18;
+		int start_z = ZAdjust;
 		BoltSegment * seg = stack;
 		int end_z = 0;
 		for (int i = 0; i < 3; i++) {
@@ -248,7 +248,7 @@ void EBolt::Fire(Coord start, Coord end, int zadjust)
 {
 	Point1 = start;
 	Point2 = end;
-	unknown_18 = zadjust;
+	ZAdjust = zadjust;
 	Random = NonCriticalRandomNumber(0, 0x100);
 	ActiveBoltList.Add(this);
 	new ParticleSystemClass(Rule->DefaultSparkSystem, end, NULL, NULL, COORD_NONE, NULL);

@@ -67,8 +67,8 @@ class IPXManagerClass : public ConnManClass
 		bool Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
 			char *from, unsigned short port);
 		void Set_Lobby_Address(IPXAddressClass *address);
-		void Global_Channel_Clear_FieldC8(void);
-		void Global_Channel_Set_FieldC8(void);
+		void Clear_Global_Routed(void);
+		void Set_Global_Routed(void);
 		void Global_Channel_Op_40(IPXAddressClass *address, unsigned short port);
 		void Global_Channel_Op_44(unsigned a1);
 

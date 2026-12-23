@@ -36,13 +36,13 @@ Random2Class::Random2Class(unsigned seed) :
 	for (int index = 0; index < TABLE_SIZE; index++) {
 		Table[index] = random;
 	}
-	unknown_00 = false;
+	IsLocked = false;
 }
 
 // FUNCTION: GAMEMD 0x0065C780
 int Random2Class::operator() (void)
 {
-	if (unknown_00) return(0);
+	if (IsLocked) return(0);
 
 	Table[Index1] ^= Table[Index2];
 	int val = Table[Index1];

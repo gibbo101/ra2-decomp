@@ -138,7 +138,7 @@ SidebarClass::SBGadgetClass::SBGadgetClass(void) :
 SidebarClass::SidebarClass(void) :
 	BASECLASS(),
 	ActiveTabIndex(0),
-	unknown_53A0(0),
+	RedrawUntilFrame(0),
 	IsCameoText(false),
 	IsSidebarActive(false),
 	IsToRedraw(true),
@@ -262,7 +262,7 @@ void SidebarClass::Init_Clear(void)
 	}
 
 	ActiveTabIndex = 0;
-	unknown_53A0 = 0;
+	RedrawUntilFrame = 0;
 	Activate(false);
 }
 
@@ -537,7 +537,7 @@ void SidebarClass::Init_IO(void)
 				DiplomacyHouses[DiplomacyNumHouses] = Nth_Valid_House(DiplomacyNumHouses);
 			}
 		}
-		unknown_550C = 0;
+		IsLadderUpdated = 0;
 	}
 }
 
@@ -658,8 +658,8 @@ void SidebarClass::Request_Redraw(void)
 	IsToRedraw = true;
 	Column[ActiveTabIndex].IsToRedraw = true;
 	Map.Flag_To_Redraw();
-	if (unknown_53A0 <= ::Frame) {
-		unknown_53A0 = ::Frame + 2;
+	if (RedrawUntilFrame <= ::Frame) {
+		RedrawUntilFrame = ::Frame + 2;
 	}
 }
 
@@ -834,8 +834,8 @@ void SidebarClass::UpdateScrollButtons(void)
 void SidebarClass::Enable_Column_Button(int tab)
 {
 	if (First_Used_Column() == -1 && SidebarAnimationLayer1) {
-		unknown_5398 = 1;
-		unknown_5394 = 0;
+		ShutterStep = 1;
+		ShutterFrame = 0;
 	}
 	if (!TabButtons[tab].Is_Enabled()) {
 		TabButtons[tab].Enable();
@@ -858,8 +858,8 @@ void SidebarClass::Update_Column_Availability(int tab)
 	if (first == -1) {
 		UpdateScrollButtons();
 		if (SidebarAnimationLayer1) {
-			unknown_5398 = -1;
-			unknown_5394 = ((short *)SidebarAnimationLayer1)[3];
+			ShutterStep = -1;
+			ShutterFrame = ((short *)SidebarAnimationLayer1)[3];
 		}
 	} else {
 		SetTab(first);
@@ -943,10 +943,10 @@ void SidebarClass::Draw_It(bool complete)
 		Upgrade.Draw_Me(redrawn);
 		Waypoint.Draw_Me(redrawn);
 
-		if (unknown_5398 != 0) {
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer1, unknown_5394, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer2, unknown_5394, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
-			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer3, unknown_5394, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
+		if (ShutterStep != 0) {
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer1, ShutterFrame, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer2, ShutterFrame, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
+			Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)SidebarAnimationLayer3, ShutterFrame, Point2D(0, SidebarCameoOriginY), window, SHAPE_WIN_REL);
 		}
 		IsToBlitSidebar = true;
 	}
@@ -1097,17 +1097,17 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	}
 	if (IsSidebarActive) {
-		if (unknown_5398 == 1) {
-			int frame = ++unknown_5394;
+		if (ShutterStep == 1) {
+			int frame = ++ShutterFrame;
 			if (frame > ((ShapeSet const *)SidebarAnimationLayer1)->Get_Count()) {
-				unknown_5398 = 0;
-				unknown_5394 = 0;
+				ShutterStep = 0;
+				ShutterFrame = 0;
 			}
-		} else if (unknown_5398 == -1) {
-			int frame = --unknown_5394;
+		} else if (ShutterStep == -1) {
+			int frame = --ShutterFrame;
 			if (frame < 0) {
-				unknown_5398 = 0;
-				unknown_5394 = 0;
+				ShutterStep = 0;
+				ShutterFrame = 0;
 			}
 		}
 		FUN_006A6290(PlayerPtr->CurBuildings > 0);
@@ -1326,7 +1326,7 @@ void SidebarClass::StripClass::Init_Clear(void)
 		Buildables[index].BuildableType = RTTI_NONE;
 		Buildables[index].IsAlt = 0;
 		Buildables[index].Factory = NULL;
-		Buildables[index].unknown_10 = 0;
+		Buildables[index].ProductionState = 0;
 		Buildables[index].Progress.Set_Rate(0);
 		Buildables[index].Progress.Set_Stage(0);
 		Buildables[index].FlashEndFrame = 0;
@@ -1495,7 +1495,7 @@ void SidebarClass::StripClass::Insert_Buildable(RTTIType type, int id)
 			Buildables[index].BuildableID = id;
 			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
 			Buildables[index].Factory = NULL;
-			Buildables[index].unknown_10 = 0;
+			Buildables[index].ProductionState = 0;
 			Buildables[index].Progress.Set_Stage(0);
 			Buildables[index].Progress.Set_Rate(0);
 			Buildables[index].FlashEndFrame = 0;
@@ -1637,7 +1637,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 			}
 		}
 	}
-	bool flash_active = Map.unknown_53A0 > Frame;
+	bool flash_active = Map.RedrawUntilFrame > Frame;
 	if (flash_active) {
 		redraw = true;
 	}
@@ -1692,7 +1692,7 @@ building:
 						case RTTI_INFANTRY:
 							OutList.Add(EventClass(pending->Owner(), EventClass::PLACE, pending->Fetch_RTTI(), -1,
 								pending->Techno_Type_Class()->Naval, CELL_NONE));
-							Buildables[index].unknown_10 = 0;
+							Buildables[index].ProductionState = 0;
 							break;
 						}
 					}
@@ -1701,7 +1701,7 @@ building:
 		}
 	}
 	for (int index = 0; index < BuildableCount; index++) {
-		if (Buildables[index].unknown_10 == 1) {
+		if (Buildables[index].ProductionState == 1) {
 			FactoryClass * factory = Buildables[index].Factory;
 			if (factory && (!factory->Is_Building() || factory->Is_On_Hold())) {
 				Buildables[index].Progress.Set_Rate(0);
@@ -1720,7 +1720,7 @@ building:
 		for (int index = 0; index < Map.DiplomacyNumHouses; index++) {
 			HouseClass * house = Map.DiplomacyHouses[index];
 			if (house) {
-				if (Map.unknown_550C && Session.Type == GAME_INTERNET) {
+				if (Map.IsLadderUpdated && Session.Type == GAME_INTERNET) {
 					Ladder * stats = Get_Player_Ladder(house->UIName);
 					if (stats) {
 						Map.DiplomacyRung[index] = stats->rung;
@@ -1745,7 +1745,7 @@ building:
 				}
 			}
 		}
-		Map.unknown_550C = false;
+		Map.IsLadderUpdated = false;
 	}
 	if (redraw) {
 		Map.RepaintSidebar(Map.ActiveTabIndex);
@@ -1810,7 +1810,7 @@ int SidebarClass::StripClass::Get_Progress(int index)
 	if (Buildables[index].Factory) {
 		progress = Buildables[index].Factory->Completion();
 	}
-	if (Buildables[index].unknown_10 == 1) {
+	if (Buildables[index].ProductionState == 1) {
 		int stage = Buildables[index].Progress.Fetch_Stage();
 		if (stage > progress) {
 			progress = (progress + stage) / 2;
@@ -1844,7 +1844,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				scan = BuildableCount;
 			}
 			for (; scan < BuildableCount; scan++) {
-				if (Buildables[scan].unknown_10 == 1 || Buildables[scan].unknown_10 == 2) {
+				if (Buildables[scan].ProductionState == 1 || Buildables[scan].ProductionState == 2) {
 					inproduction = true;
 					break;
 				}
@@ -1917,7 +1917,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 								} else {
 									darken = isbusy;
 									production = false;
-									switch (Buildables[index].unknown_10) {
+									switch (Buildables[index].ProductionState) {
 										case 1:
 											redraw = true;
 											production = true;
@@ -2023,7 +2023,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						if (!completed) {
 							Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)FileSystem::GCLOCK2_SHP, stage + 1, Point2D(x, y), rect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_TRANSLUCENT50));
 
-							if (factory && !factory->Is_Building() || Buildables[index].unknown_10 == 2) {
+							if (factory && !factory->Is_Building() || Buildables[index].ProductionState == 2) {
 								wchar_t const * hold = StringTable::LoadString("TXT_HOLD", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3636);
 								if (hasqueuecount) {
 									TextPrintType style = TextPrintType(0x42);
@@ -2227,7 +2227,7 @@ bool SidebarClass::StripClass::Recalc(void)
 			Buildables[last].BuildableID = 0;
 			Buildables[last].BuildableType = RTTI_NONE;
 			Buildables[last].IsAlt = 0;
-			Buildables[last].unknown_10 = 0;
+			Buildables[last].ProductionState = 0;
 			Buildables[last].Progress.Set_Stage(0);
 			Buildables[last].Progress.Set_Rate(0);
 			Buildables[last].FlashEndFrame = 0;
@@ -2394,8 +2394,8 @@ int SidebarClass::StripClass::SelectClass::Action(
 					Map.Column[Strip->ID].IsToRedraw = true;
 				}
 			} else {
-				if (Strip->Buildables[index].unknown_10 == 1) {
-					Strip->Buildables[index].unknown_10 = 2;
+				if (Strip->Buildables[index].ProductionState == 1) {
+					Strip->Buildables[index].ProductionState = 2;
 					Strip->Flag_To_Redraw();
 					VocClass::PlayGlobal(
 						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
@@ -2467,7 +2467,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						PlayerPtr->HeapID, EventClass::PRODUCE,
 						Strip->Buildables[index].BuildableType,
 						Strip->Buildables[index].BuildableID, naval));
-					Strip->Buildables[index].unknown_10 = 1;
+					Strip->Buildables[index].ProductionState = 1;
 					Strip->Buildables[index].Progress.Set_Stage(
 						Strip->Get_Progress(index));
 					int rate = factory->Build_Rate();
@@ -2526,7 +2526,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 					if (started || !queued) {
 						if (!busy && !limited) {
-							Strip->Buildables[index].unknown_10 = 1;
+							Strip->Buildables[index].ProductionState = 1;
 							Strip->Flag_To_Redraw();
 							TechnoTypeClass const *tech = Fetch_Techno_Type(
 								kind, Strip->Buildables[index].BuildableID);
@@ -2649,7 +2649,7 @@ bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 			((FactoryClass *)factory)->Abandon();
 			Buildables[index].Factory = NULL;
 			abandoned = true;
-			Buildables[index].unknown_10 = 0;
+			Buildables[index].ProductionState = 0;
 		} else if (Buildables[index].Factory != NULL) {
 			idle = false;
 		}
@@ -2901,7 +2901,7 @@ void __fastcall Print_Cameo_Text(wchar_t const * text, Point2D const & point, Re
 		int text_width;
 		int text_height;
 		font->GetTextDimension(text, &text_width, &text_height, width);
-		xy.Y += font->field_1C - text_height;
+		xy.Y += font->LineHeight - text_height;
 		BitText::Instance->DrawText(font, SidebarSurface, text, xy.X, xy.Y, width, 0, 0, 0, 0);
 	}
 }
@@ -2958,7 +2958,7 @@ found:
 		return;
 	}
 	Column[tab].Set_Flash(id, frames);
-	unknown_53A0 = ::Frame + frames + 1;
+	RedrawUntilFrame = ::Frame + frames + 1;
 }
 
 // FUNCTION: GAMEMD 0x006AC740

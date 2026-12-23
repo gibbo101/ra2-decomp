@@ -159,7 +159,7 @@ public:
 
 	public:
 
-		DynamicVectorClass<Cell> *Unknown0;
+		DynamicVectorClass<Cell> *TiberiumLayoutCells;
 
 		DynamicVectorClass<int> *NeighborRegions;
 
@@ -179,7 +179,7 @@ public:
 
 		int SplitCount;
 
-		int Unknown20;
+		int StartCount;
 
 		bool Discardable;
 

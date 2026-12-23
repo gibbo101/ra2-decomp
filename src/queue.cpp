@@ -275,9 +275,9 @@ static inline void Set_Queue_Global_Channel_Flag(bool enabled)
 {
 	if (Session.Type == GAME_INTERNET) {
 		if (enabled) {
-			Ipx.Global_Channel_Set_FieldC8();
+			Ipx.Set_Global_Routed();
 		} else {
-			Ipx.Global_Channel_Clear_FieldC8();
+			Ipx.Clear_Global_Routed();
 		}
 	}
 }
@@ -1358,7 +1358,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 			retry_timer = resend_delta;
 			Send_FrameSync(net, my_sent);
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
-				Ipx.Global_Channel_Clear_FieldC8();
+				Ipx.Clear_Global_Routed();
 				DebugString("Time to send IM_STILL_HERE packets\n");
 				StillHerePacketBuffer packet;
 				packet.StillHere.Command = NET_IM_STILL_HERE;
@@ -1384,7 +1384,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				if (Session.Type == GAME_MODEM || Session.Type == GAME_NULL_MODEM || Session.ViaPacketRouter) {
 					DebugString("Resending progress message\n");
 					if (Session.Type == GAME_INTERNET) {
-						Ipx.Global_Channel_Clear_FieldC8();
+						Ipx.Clear_Global_Routed();
 					}
 					Session.Update_Progress(Scen->IsRandom ? 200 : 100);
 					progress_timer = 180;
@@ -1395,7 +1395,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 
 		if (dialog_timer.Value() == 0) {
 			if (Session.Type == GAME_INTERNET) {
-				Ipx.Global_Channel_Clear_FieldC8();
+				Ipx.Clear_Global_Routed();
 			}
 			int fresh = reconnect_dlg == 0;
 			int reconn = first_time == 0;
@@ -1410,7 +1410,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					Ipx.Global_Channel_Set_FieldC8();
+					Ipx.Set_Global_Routed();
 				}
 				if (!TournamentPingTimeout) {
 					Send_Port_Unreachable();
@@ -1429,7 +1429,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 				}
 				Send_Port_Unreachable();
 				if (Session.Type == GAME_INTERNET) {
-					Ipx.Global_Channel_Set_FieldC8();
+					Ipx.Set_Global_Routed();
 				}
 				return RC_NOT_RESPONDING;
 			}
@@ -1444,7 +1444,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					Ipx.Global_Channel_Set_FieldC8();
+					Ipx.Set_Global_Routed();
 				}
 				return RC_NOT_RESPONDING;
 			}
@@ -1478,7 +1478,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 							Close_Reconnect_Dialog();
 						}
 						if (Session.Type == GAME_INTERNET) {
-							Ipx.Global_Channel_Set_FieldC8();
+							Ipx.Set_Global_Routed();
 						}
 						Send_Port_Unreachable();
 						return RC_NOT_RESPONDING;
@@ -1495,7 +1495,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					Ipx.Global_Channel_Set_FieldC8();
+					Ipx.Set_Global_Routed();
 				}
 				return RC_SCENARIO_MISMATCH;
 			} else if (rc == RC_DOLIST_FULL) {
@@ -1503,7 +1503,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 					Close_Reconnect_Dialog();
 				}
 				if (Session.Type == GAME_INTERNET) {
-					Ipx.Global_Channel_Set_FieldC8();
+					Ipx.Set_Global_Routed();
 				}
 				Send_Port_Unreachable();
 				return RC_DOLIST_FULL;
@@ -1567,7 +1567,7 @@ RetcodeType __fastcall Wait_For_Players(int first_time, ConnManClass *net, int r
 		surface->Fill_Rect(rect, 0);
 	}
 	if (Session.Type == GAME_INTERNET) {
-		Ipx.Global_Channel_Set_FieldC8();
+		Ipx.Set_Global_Routed();
 	}
 	return RC_NORMAL;
 }
@@ -1750,7 +1750,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 			}
 		}
 		if (count && most) {
-			Session.unknown_308C = most;
+			Session.SlowestResponse = most;
 		}
 	} else {
 		FrameSyncStruct * t = &their[index];
@@ -2680,20 +2680,20 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 		}
 	}
 
-	if (Session.unknown_30A0 && Session.unknown_30A4 && Session.unknown_30A8 != -1) {
+	if (Session.MasterChangeFrame && Session.ExitEventFrame && Session.ExitEventPlayer != -1) {
 		for (j = 0; j < event_count; j++) {
 			if (DoList[j].Type == EventClass::EXIT &&
-				DoList[j].ID == Session.unknown_30A8 &&
-				DoList[j].Frame > Session.unknown_30A0 &&
-				DoList[j].Frame < Session.unknown_30A4) {
-				DebugString("DoList: Moving EXIT event from frame %d to frame %d\n", DoList[j].Frame, Session.unknown_30A4);
-				DoList[j].Frame = Session.unknown_30A4;
+				DoList[j].ID == Session.ExitEventPlayer &&
+				DoList[j].Frame > Session.MasterChangeFrame &&
+				DoList[j].Frame < Session.ExitEventFrame) {
+				DebugString("DoList: Moving EXIT event from frame %d to frame %d\n", DoList[j].Frame, Session.ExitEventFrame);
+				DoList[j].Frame = Session.ExitEventFrame;
 			}
 		}
-		if (Frame > Session.unknown_30A4) {
-			Session.unknown_30A0 = 0;
-			Session.unknown_30A4 = 0;
-			Session.unknown_30A8 = -1;
+		if (Frame > Session.ExitEventFrame) {
+			Session.MasterChangeFrame = 0;
+			Session.ExitEventFrame = 0;
+			Session.ExitEventPlayer = -1;
 		}
 	}
 
@@ -4487,7 +4487,7 @@ void Send_Port_Unreachable(void)
 {
 	DebugString("Sending NET_PORT_UNREACHABLE packets\n");
 	if (Session.Type == GAME_INTERNET) {
-		Ipx.Global_Channel_Clear_FieldC8();
+		Ipx.Clear_Global_Routed();
 		int pending = Ipx.Global_Num_Send();
 		for (int i = 0; i < OwnerTalk.ConnectionList.Count(); i++) {
 			GlobalPacketType packet;
@@ -4509,7 +4509,7 @@ void Send_Port_Unreachable(void)
 			Call_Back();
 		}
 		if (Session.Type == GAME_INTERNET) {
-			Ipx.Global_Channel_Set_FieldC8();
+			Ipx.Set_Global_Routed();
 		}
 	}
 }

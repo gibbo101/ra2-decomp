@@ -26,17 +26,17 @@ class WWMouseClass : public Mouse {
 		virtual void Show_Mouse(void) override;
 		virtual void Release_Mouse(void) override;
 		virtual void Capture_Mouse(void) override;
-		virtual bool Is_Captured(void) const override { return field_10; }
+		virtual bool Is_Captured(void) const override { return IsCaptured; }
 		virtual void Conditional_Hide_Mouse(Rect region) override;
 		virtual void Conditional_Show_Mouse(void) override;
 		virtual int Get_Mouse_State(void) const override;
-		virtual int Get_Mouse_X(void) const override { return field_1C; }
-		virtual int Get_Mouse_Y(void) const override { return field_20; }
-		virtual Point2D Get_Mouse_Point(void) const override { return Point2D(field_1C, field_20); }
+		virtual int Get_Mouse_X(void) const override { return CursorX; }
+		virtual int Get_Mouse_Y(void) const override { return CursorY; }
+		virtual Point2D Get_Mouse_Point(void) const override { return Point2D(CursorX, CursorY); }
 		virtual void Set_Mouse_Point(int x, int y) override
 		{
-			field_1C = x;
-			field_20 = y;
+			CursorX = x;
+			CursorY = y;
 		}
 		virtual void Draw_Mouse(Surface * scr, bool issidebarsurface = false) override;
 		virtual void Erase_Mouse(Surface * scr, bool issidebarsurface = false) override;
@@ -58,26 +58,26 @@ class WWMouseClass : public Mouse {
 		SHPStruct * Image;
 		int ImageFrameIndex;
 		int RefCount;
-		bool field_10;
+		bool IsCaptured;
 		unsigned char field_11;
 		unsigned char field_12;
 		unsigned char field_13;
 		int MouseX;
 		int MouseY;
-		int field_1C;
-		int field_20;
+		int CursorX;
+		int CursorY;
 		DSurface * Surface;
 		HWND hWnd;
 		Rect Rect0;
 		int MouseXHot;
 		int MouseYHot;
-		BSurface * field_44;
+		BSurface * Background;
 		Rect Rect1;
-		BSurface * field_58;
+		BSurface * Alternate;
 		Rect Rect2;
-		BSurface * field_6C;
+		BSurface * SidebarAlternate;
 		Rect Rect3;
 		Rect Rect4;
-		unsigned long field_90;
-		unsigned long field_94;
+		unsigned long ConditionalState;
+		unsigned long TimerHandle;
 };

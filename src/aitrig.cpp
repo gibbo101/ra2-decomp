@@ -1073,13 +1073,13 @@ void AITriggerTypeClass::Record_Failure(void)
 // FUNCTION: GAMEMD 0x0041FEE0
 bool AITriggerTypeClass::Can_Reach_Enemy(TeamTypeClass *team, HouseClass *house, HouseClass *enemy) const
 {
-	if (!team->field_F0 || enemy == NULL) {
+	if (!team->IsReachCheckNeeded || enemy == NULL) {
 		return(true);
 	}
 	Cell a = house->Get_Base_Center();
 	Cell b = enemy->Get_Base_Center();
-	MZoneType mz = (MZoneType)team->field_EC;
-	if (team->field_F1) {
+	MZoneType mz = (MZoneType)team->TaskForceMZone;
+	if (team->HasNavalTransport) {
 		int zb = Map.Get_Cell_Zone(&b, mz, false);
 		int za = Map.Get_Cell_Zone(&a, mz, false);
 		if (za != zb) {

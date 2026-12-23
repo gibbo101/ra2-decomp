@@ -56,7 +56,7 @@ class RadBeam
 		double unknown_48;
 		int unknown_50;
 		int FrameStep;
-		bool unknown_58;
+		bool IsContinuous;
 		Point3D Delta;
 		double Length;
 		Coord AnotherLocation;
@@ -68,7 +68,7 @@ class RadBeam
 		Coord PointA;
 		Coord PointB;
 		unsigned unknown_B4;
-		double unknown_B8;
+		double ColorScale;
 		RGBClass Tint;
 		unsigned unknown_C4;
 };

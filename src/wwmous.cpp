@@ -140,25 +140,25 @@ WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
 	Image(0),
 	ImageFrameIndex(0),
 	RefCount(-1),
-	field_10(false),
+	IsCaptured(false),
 	MouseX(0),
 	MouseY(0),
-	field_1C(0),
-	field_20(0),
+	CursorX(0),
+	CursorY(0),
 	Surface(surface),
 	hWnd(window),
 	Rect0(RECT_NONE),
 	MouseXHot(0),
 	MouseYHot(0),
-	field_44(0),
+	Background(0),
 	Rect1(RECT_NONE),
-	field_58(0),
+	Alternate(0),
 	Rect2(RECT_NONE),
-	field_6C(0),
+	SidebarAlternate(0),
 	Rect3(RECT_NONE),
 	Rect4(RECT_NONE),
-	field_90(-1),
-	field_94(0)
+	ConditionalState(-1),
+	TimerHandle(0)
 {
 	Block_Mouse();
 	Calc_Confining_Rect();
@@ -177,17 +177,17 @@ WWMouseClass::~WWMouseClass(void)
 		_Mouse = 0;
 	}
 	Unblock_Mouse();
-	if (field_44 != 0) {
-		delete field_44;
-		field_44 = 0;
+	if (Background != 0) {
+		delete Background;
+		Background = 0;
 	}
-	if (field_58 != 0) {
-		delete field_58;
-		field_58 = 0;
+	if (Alternate != 0) {
+		delete Alternate;
+		Alternate = 0;
 	}
-	if (field_6C != 0) {
-		delete field_6C;
-		field_6C = 0;
+	if (SidebarAlternate != 0) {
+		delete SidebarAlternate;
+		SidebarAlternate = 0;
 	}
 }
 
@@ -247,36 +247,36 @@ bool WWMouseClass::Is_Data_Valid(void)
 bool WWMouseClass::Validate_Copy_Buffer(void)
 {
 	if (Image != 0) {
-		if (field_44 != 0) {
-			if (Image->Get_Width() > field_44->Get_Width() || Image->Get_Height() > field_44->Get_Height()) {
-				delete field_44;
-				field_44 = 0;
+		if (Background != 0) {
+			if (Image->Get_Width() > Background->Get_Width() || Image->Get_Height() > Background->Get_Height()) {
+				delete Background;
+				Background = 0;
 			}
 		}
-		if (field_58 != 0) {
-			if (Image->Get_Width() > field_58->Get_Width() || Image->Get_Height() > field_58->Get_Height()) {
-				delete field_58;
-				field_58 = 0;
+		if (Alternate != 0) {
+			if (Image->Get_Width() > Alternate->Get_Width() || Image->Get_Height() > Alternate->Get_Height()) {
+				delete Alternate;
+				Alternate = 0;
 			}
 		}
-		if (field_6C != 0) {
-			if (Image->Get_Width() > field_6C->Get_Width() || Image->Get_Height() > field_6C->Get_Height()) {
-				delete field_6C;
-				field_6C = 0;
+		if (SidebarAlternate != 0) {
+			if (Image->Get_Width() > SidebarAlternate->Get_Width() || Image->Get_Height() > SidebarAlternate->Get_Height()) {
+				delete SidebarAlternate;
+				SidebarAlternate = 0;
 			}
 		}
 		if (Surface != 0) {
-			if (field_44 == 0) {
-				field_44 = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
+			if (Background == 0) {
+				Background = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
-			if (field_58 == 0) {
-				field_58 = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
+			if (Alternate == 0) {
+				Alternate = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
-			if (field_6C == 0) {
-				field_6C = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
+			if (SidebarAlternate == 0) {
+				SidebarAlternate = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
 		}
-		return(field_44 != 0 && field_58 != 0 && field_6C != 0);
+		return(Background != 0 && Alternate != 0 && SidebarAlternate != 0);
 	}
 	return false;
 }
@@ -303,18 +303,18 @@ void WWMouseClass::Save_Background(void)
 		Rect rect = Rect1;
 		rect.X += Rect0.X;
 		rect.Y += Rect0.Y;
-		field_44->Blit_From(Rect(0, 0, rect.Width, rect.Height), *Surface, rect, false, true);
+		Background->Blit_From(Rect(0, 0, rect.Width, rect.Height), *Surface, rect, false, true);
 	}
 }
 
 // FUNCTION: GAMEMD 0x007B9040
 void WWMouseClass::Restore_Background(void)
 {
-	if (Rect1.Is_Valid() && Surface != 0 && field_44 != 0) {
+	if (Rect1.Is_Valid() && Surface != 0 && Background != 0) {
 		Rect rect = Rect1;
 		rect.X += Rect0.X;
 		rect.Y += Rect0.Y;
-		Surface->Blit_From(rect, *field_44, Rect(0, 0, rect.Width, rect.Height), false, true);
+		Surface->Blit_From(rect, *Background, Rect(0, 0, rect.Width, rect.Height), false, true);
 	}
 }
 
@@ -332,7 +332,7 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 			} else {
 				xoffset = 0;
 			}
-			savesurface = field_6C;
+			savesurface = SidebarAlternate;
 			savedregion = &Rect3;
 		} else {
 			if (!Options.IsSidebarOnRight) {
@@ -344,19 +344,19 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 			} else {
 				xoffset = 0;
 			}
-			savesurface = field_58;
+			savesurface = Alternate;
 			savedregion = &Rect2;
 		}
 
-		if (savesurface != 0 && field_44 != 0) {
+		if (savesurface != 0 && Background != 0) {
 			Block_Mouse();
 			*savedregion = Rect1;
 			savedregion->X += xoffset;
 			savesurface->Blit_From(Rect(0, 0, savedregion->Width, savedregion->Height), *surface, *savedregion, false, true);
-			if (issidebarsurface && savedregion->X < 0 && -savedregion->X < field_44->Get_Width()) {
-				field_44->Blit_From(Rect(-savedregion->X, 0, savedregion->Width, savedregion->Height), *surface, Rect(0, savedregion->Y, savedregion->Width, savedregion->Height), false, true);
+			if (issidebarsurface && savedregion->X < 0 && -savedregion->X < Background->Get_Width()) {
+				Background->Blit_From(Rect(-savedregion->X, 0, savedregion->Width, savedregion->Height), *surface, Rect(0, savedregion->Y, savedregion->Width, savedregion->Height), false, true);
 			} else {
-				field_44->Blit_From(Rect(0, 0, savedregion->Width, savedregion->Height), *surface, *savedregion, false, true);
+				Background->Blit_From(Rect(0, 0, savedregion->Width, savedregion->Height), *surface, *savedregion, false, true);
 			}
 			Raw_Draw_Mouse((DSurface *)surface, xoffset, 0);
 			Unblock_Mouse();
@@ -369,15 +369,15 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 // FUNCTION: GAMEMD 0x007B92D0
 void WWMouseClass::Erase_Mouse(::Surface * surface, bool issidebarsurface)
 {
-	if (!Is_Hidden() && Is_Captured() && surface != 0 && surface != Surface && field_58 != 0 && field_6C != 0) {
+	if (!Is_Hidden() && Is_Captured() && surface != 0 && surface != Surface && Alternate != 0 && SidebarAlternate != 0) {
 		BSurface * savesurface;
 		Rect savedregion;
 
 		if (issidebarsurface) {
-			savesurface = field_6C;
+			savesurface = SidebarAlternate;
 			savedregion = Rect3;
 		} else {
-			savesurface = field_58;
+			savesurface = Alternate;
 			savedregion = Rect2;
 		}
 
@@ -463,7 +463,7 @@ void WWMouseClass::Capture_Mouse(void)
 	if (this != 0 && !Is_Captured()) {
 		DebugString("Capture_Mouse()\n");
 		Block_Mouse();
-		field_10 = true;
+		IsCaptured = true;
 		if (!Is_Hidden()) {
 			Low_Show_Mouse();
 		}
@@ -478,7 +478,7 @@ void WWMouseClass::Release_Mouse(void)
 	if (this != 0 && Is_Captured()) {
 		DebugString("Release_Mouse()\n");
 		Block_Mouse();
-		field_10 = false;
+		IsCaptured = false;
 		if (!Is_Hidden()) {
 			Low_Hide_Mouse();
 			while (::ShowCursor(TRUE) < 0) {}
@@ -548,12 +548,12 @@ void WWMouseClass::Process_Mouse(void)
 		int x;
 		int y;
 		if (Get_Input_Record_Mode()) {
-			x = field_1C;
-			y = field_20;
+			x = CursorX;
+			y = CursorY;
 		} else {
 			Get_Bounded_Position(x, y);
-			field_1C = x;
-			field_20 = y;
+			CursorX = x;
+			CursorY = y;
 		}
 		if (!Surface->entry_64() && !ForceMouseUpdate) {
 			MouseX = x;

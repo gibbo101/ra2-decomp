@@ -84,7 +84,7 @@ int TextLabelClass::Draw_Me(int forced)
 				rect.X = X;
 				rect.Y = Y;
 				rect.Width = PixWidth < 0 ? LogicalSurface->Get_Width() : PixWidth;
-				rect.Height = font->field_1C;
+				rect.Height = font->LineHeight;
 				int over = rect.X + rect.Width - LogicalSurface->Get_Width();
 				if (over > 0) {
 					rect.Width -= over;

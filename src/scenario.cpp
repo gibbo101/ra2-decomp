@@ -744,7 +744,7 @@ bool Read_Scenario(char const * fname)
 
 		bool single = (Session.Type == GAME_NORMAL);
 		Progress.Set_Layout(manager->Text_Origin(), prog_msg, !single, !single);
-		Progress.Set_Field78(manager->Get_Row_Width());
+		Progress.Set_Row_Width(manager->Get_Row_Width());
 
 		if (PacketTransport != NULL && Session.Type == GAME_INTERNET && Session.Players.Count() > 1) {
 			DebugString("Setting addresses for UDP broadcast\n");
@@ -999,7 +999,7 @@ void Clear_Scenario(void)
 	int index;
 
 	Scen->UniqueID = 1000 * 1000;
-	Scen->RandomNumber.unknown_00 = true;
+	Scen->RandomNumber.IsLocked = true;
 	VolumeBeforePause = 0x4000;
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
 	Sound_Clear_Static();
@@ -1093,7 +1093,7 @@ void Clear_Scenario(void)
 		GasSystem = NULL;
 	}
 
-	Scen->RandomNumber.unknown_00 = false;
+	Scen->RandomNumber.IsLocked = false;
 	Reset_Command_Timers();
 	((TechnoClass *)NULL)->ClearSidebarTabObject();
 	Reset_Radar_Event_Cells();

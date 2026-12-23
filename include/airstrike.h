@@ -24,7 +24,7 @@ class AirstrikeClass : public AbstractClass
 		int PlanesReleased;
 		DWORD unknown_38;
 		bool IsOnMission;
-		bool unknown_bool_3D;
+		bool IsAttacking;
 		DWORD TeamDissolveFrame;
 		int AirstrikeRechargeTime;
 		int EliteAirstrikeRechargeTime;

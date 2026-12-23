@@ -230,7 +230,7 @@ class SidebarClass : public PowerClass
 					RTTIType BuildableType;
 					BOOL IsAlt;
 					FactoryClass * Factory;
-					int unknown_10;
+					int ProductionState;
 					StageClass Progress;
 					int FlashEndFrame;
 				};
@@ -250,10 +250,10 @@ class SidebarClass : public PowerClass
 
 		StripClass Column[STRIPS];
 
-		int unknown_5394;
-		int unknown_5398;
+		int ShutterFrame;
+		int ShutterStep;
 		int ActiveTabIndex;
-		int unknown_53A0;
+		int RedrawUntilFrame;
 
 		bool IsCameoText;
 
@@ -276,7 +276,7 @@ class SidebarClass : public PowerClass
 		int DiplomacyLosses[8];
 		int DiplomacyDisconnects[8];
 		int DiplomacyWinStreak[8];
-		unsigned char unknown_550C;
+		unsigned char IsLadderUpdated;
 		int DiplomacyNumHouses;
 
 		class SBGadgetClass: public GadgetClass {

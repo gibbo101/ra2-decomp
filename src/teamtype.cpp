@@ -117,9 +117,9 @@ TeamTypeClass::TeamTypeClass(char const * name) :
 	Script(NULL),
 	TaskForce(NULL),
 	Scope(SCOPE_LOCAL),
-	field_EC(9),
-	field_F0(true),
-	field_F1(false),
+	TaskForceMZone(9),
+	IsReachCheckNeeded(true),
+	HasNavalTransport(false),
 	AvoidThreats(false),
 	IsIonImmune(false),
 	TransportsReturnOnUnload(false),
@@ -677,22 +677,22 @@ TeamClass * TeamTypeClass::Find_First_Of_Type(void)
 // FUNCTION: GAMEMD 0x006F1FA0
 void TeamTypeClass::Process_Task_Force(void)
 {
-	field_F0 = true;
-	field_F1 = false;
-	field_EC = 9;
+	IsReachCheckNeeded = true;
+	HasNavalTransport = false;
+	TaskForceMZone = 9;
 	for (int index = 0; index < TaskForce->ClassCount; index++) {
 		TechnoTypeClass const * type = TaskForce->Members[index].Class;
 		if (type->Naval) {
 			if (type->MaxPassengers == 0) {
-				field_F0 = false;
+				IsReachCheckNeeded = false;
 			} else {
-				field_F1 = true;
+				HasNavalTransport = true;
 			}
 		}
-		field_EC = Find_Compatible_Passability_Row(type->MZone, field_EC);
+		TaskForceMZone = Find_Compatible_Passability_Row(type->MZone, TaskForceMZone);
 	}
 	if (IsBaseDefense) {
-		field_F0 = false;
+		IsReachCheckNeeded = false;
 	}
 }
 

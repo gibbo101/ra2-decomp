@@ -737,7 +737,7 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 	object->Next = NULL;
 	while (object != NULL) {
 		object->Mark(MARK_UP);
-		object->unknown_280 = 3;
+		object->TeleportState = 3;
 		object->Commence();
 		object = placed;
 		if (object != NULL) {

@@ -121,7 +121,7 @@ int __fastcall Wonline_Main(bool first_time)
 					return result;
 				}
 				Session.WOLWelcomeChoice = 0;
-				Session.unknown_10 = 0;
+				Session.WOLReturnChoice = 0;
 				break;
 			case 1:
 				WOLLoginKind = kind;
@@ -129,7 +129,7 @@ int __fastcall Wonline_Main(bool first_time)
 			default:
 				Session.Type = GAME_NORMAL;
 				Session.WOLWelcomeChoice = 0;
-				Session.unknown_10 = 0;
+				Session.WOLReturnChoice = 0;
 				Shutdown_Chat();
 				Theme.Set_Shuffle(shuffle);
 				Close_All_Dialogs();
@@ -199,8 +199,8 @@ int __fastcall Wonline_Main(bool first_time)
 			first_time = false;
 			if (result == 0) {
 				if (Session.WOLWelcomeChoice == 5) {
-					Session.WOLWelcomeChoice = Session.unknown_10;
-					Session.unknown_10 = 0;
+					Session.WOLWelcomeChoice = Session.WOLReturnChoice;
+					Session.WOLReturnChoice = 0;
 				}
 			} else {
 				done = true;
@@ -212,7 +212,7 @@ int __fastcall Wonline_Main(bool first_time)
 			if (result == -2 || result == -1) {
 				Session.Type = GAME_NORMAL;
 				Session.WOLWelcomeChoice = 0;
-				Session.unknown_10 = 0;
+				Session.WOLReturnChoice = 0;
 				Shutdown_Chat();
 				Theme.Set_Shuffle(shuffle);
 				Close_All_Dialogs();
@@ -243,7 +243,7 @@ int __fastcall Wonline_Main(bool first_time)
 			Session.Type = GAME_NORMAL;
 			Theme.Set_Shuffle(shuffle);
 			Session.WOLWelcomeChoice = 0;
-			Session.unknown_10 = 0;
+			Session.WOLReturnChoice = 0;
 			Close_All_Dialogs();
 			return 0;
 		}

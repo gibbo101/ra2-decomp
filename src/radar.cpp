@@ -148,7 +148,7 @@ RadarClass::RadarClass(void) :
 	RadarMode(0),
 	SuspendedRadarMode(0),
 	IsScenarioHeld(false),
-	unknown_bool_14BD(false),
+	IsMoviePlaying(false),
 	TransmissionVox(-1),
 	DoesRadarExist(false),
 	IsToRedraw(0),
@@ -158,13 +158,13 @@ RadarClass::RadarClass(void) :
 {
 	Init_Radar();
 	PixelStack.Set_Growth_Step(500);
-	unknown_14C0.Init();
+	MovieSound.Init();
 }
 
 // FUNCTION: GAMEMD 0x00652C00
 RadarClass::~RadarClass(void)
 {
-	unknown_14C0.ReleaseSound();
+	MovieSound.ReleaseSound();
 	Clear_Radar();
 }
 
@@ -259,7 +259,7 @@ void RadarClass::Init_Clear(void)
 
 	RadarState = RSTATE_INACTIVE;
 	RadarMode = RMODE_UNAVAILABLE;
-	unknown_bool_14BD = false;
+	IsMoviePlaying = false;
 	IsScenarioHeld = false;
 	RadarAnimFrame = 0;
 	DoesRadarExist = false;
@@ -379,12 +379,12 @@ void RadarClass::Draw_It(bool forced)
 				if (RadarState == RSTATE_DEACTIVATING) {
 					if (--RadarAnimFrame <= 0) {
 						RadarState = RSTATE_INACTIVE;
-						unknown_14C0.EndLooping();
+						MovieSound.EndLooping();
 						RadarAnimFrame = 0;
 					}
 				} else {
 					if (++RadarAnimFrame >= 32) {
-						unknown_14C0.EndLooping();
+						MovieSound.EndLooping();
 						RadarState = RSTATE_ACTIVE;
 						FullRedraw = true;
 						RadarAnimFrame = 32;
@@ -535,7 +535,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 	if (IngameVQ.Count() > 0 && RadarMode != 3 && RadarMode != 4) {
 		SuspendedRadarMode = RadarMode;
 		Radar_Activate(4, 0);
-		unknown_14B8 = 0;
+		TransmissionState = 0;
 	}
 
 	if (RadarMode == 4) {
@@ -1585,7 +1585,7 @@ HRESULT RadarClass::Load(IStream * stream)
 			return(result);
 		}
 
-		unknown_14C0.Init();
+		MovieSound.Init();
 
 		new (&PixelStack) FOUNDATION_LIST;
 
@@ -1630,12 +1630,12 @@ HRESULT RadarClass::Load(IStream * stream)
 		if (FAILED(result)) {
 			return(result);
 		}
-		result = stream->Read(&unknown_14B8, sizeof(unknown_14B8), NULL);
+		result = stream->Read(&TransmissionState, sizeof(TransmissionState), NULL);
 		if (FAILED(result)) {
 			return(result);
 		}
 
-		unknown_14C0.Init();
+		MovieSound.Init();
 		result = S_OK;
 	}
 	return(result);
@@ -1686,7 +1686,7 @@ HRESULT RadarClass::Save(IStream * stream)
 		if (FAILED(result)) {
 			return(result);
 		}
-		result = stream->Write(&unknown_14B8, sizeof(unknown_14B8), NULL);
+		result = stream->Write(&TransmissionState, sizeof(TransmissionState), NULL);
 		return(SUCCEEDED(result) ? S_OK : result);
 	}
 	return(result);
@@ -1698,7 +1698,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 	if (on == true) {
 		if (RadarState == RSTATE_INACTIVE || RadarState == RSTATE_DEACTIVATING) {
 			RadarState = RSTATE_ACTIVATING;
-			unknown_14C0.EndLooping();
+			MovieSound.EndLooping();
 			if (sound) {
 				VocType voc = Rule->RadarOn;
 				VocClass::PlayGlobal(voc, 1.0f, 0x2000);
@@ -1706,7 +1706,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 			DebugString("Radar: ACTIVATING\n");
 		}
 	} else {
-		unknown_14C0.EndLooping();
+		MovieSound.EndLooping();
 		RadarState = RSTATE_DEACTIVATING;
 		if (sound) {
 			VocType voc = Rule->RadarOff;
@@ -1932,19 +1932,19 @@ void RadarClass::Render_Radar(void)
 // FUNCTION: GAMEMD 0x006578F0
 void RadarClass::Update_Transmission(void)
 {
-	switch (unknown_14B8) {
+	switch (TransmissionState) {
 		case 0:
 			Flush_Speech();
 			VoxClass::PlayIndex(TransmissionVox, 0, 3);
 			Add_Speech_Hold();
-			unknown_14B8 = 1;
+			TransmissionState = 1;
 			break;
 		case 1:
 			if (Is_Speech_Finished(TransmissionVox)) {
 				if (IngameVQ.Count()) {
 					AudioStreamerFadeOutAllStreams();
 				}
-				unknown_14B8 = 2;
+				TransmissionState = 2;
 			}
 			break;
 		case 2:
@@ -1954,8 +1954,8 @@ void RadarClass::Update_Transmission(void)
 					Movie_Audio_Suspend();
 				}
 				Radar_Activate(3, false);
-				unknown_14C0.EndLooping();
-				unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
+				MovieSound.EndLooping();
+				MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
 				Set_Frame_Rate_Limit(Rule->DetailMinFrameRateMovie);
 			}
 			break;
@@ -1974,11 +1974,11 @@ void RadarClass::Play_Movie(void)
 	bool has = IngameVQ.Count() > 0;
 	bool finished;
 
-	if (!unknown_bool_14BD && has) {
+	if (!IsMoviePlaying && has) {
 		Is_Speaking();
 	}
 
-	if (FullRedraw == true && !unknown_bool_14BD) {
+	if (FullRedraw == true && !IsMoviePlaying) {
 		ConvertClass * drawer = Get_Radar_Converter();
 		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 		LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
@@ -2007,8 +2007,8 @@ void RadarClass::Play_Movie(void)
 		has = IngameVQ.Count() != 0;
 		if (has) {
 			DebugString("Radar: Next movie.\n");
-			unknown_14C0.EndLooping();
-			unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
+			MovieSound.EndLooping();
+			MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
 			RadarState = RSTATE_NEXT_MOVIE;
 			RadarAnimFrame = RADAR_ACTIVATED_FRAME;
 		}
@@ -2022,13 +2022,13 @@ void RadarClass::Play_Movie(void)
 		Radar_Activate(SuspendedRadarMode, false);
 		Movie_Audio_Resume();
 		hold = has;
-		unknown_14C0.EndLooping();
-		unknown_14C0.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
+		MovieSound.EndLooping();
+		MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
 		Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
 		IsToRedraw = true;
 	}
 
-	unknown_bool_14BD = !finished;
+	IsMoviePlaying = !finished;
 	if (IsScenarioHeld != hold) {
 		if (hold) {
 			Hold_Scenario(0);

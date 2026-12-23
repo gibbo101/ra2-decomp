@@ -1075,7 +1075,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 	if (i >= Session.Players.Count()) {
 		return;
 	}
-	Session.Players[i]->Slot.Unknown77 = status;
+	Session.Players[i]->Slot.Status = status;
 	if (pair && (Session.WOLWelcomeChoice == 3 || Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2) && !g_GameStartRequested && i == 1 && g_UserList.length() == 2) {
 		User *temp, *head = NULL;
 		User source;
@@ -1119,7 +1119,7 @@ int __fastcall GetPlayerAccepted(Wstring const & who)
 		}
 	}
 	if (found != -1) {
-		return Session.Players[found]->Slot.Unknown77;
+		return Session.Players[found]->Slot.Status;
 	}
 	return -1;
 }
@@ -3459,7 +3459,7 @@ public:
 			list = NULL;
 		}
 		if (g_PlayingNetGame) {
-			Map.unknown_550C = 1;
+			Map.IsLadderUpdated = 1;
 			return 0;
 		}
 		HWND rung_list = GetDlgItem(WS_Find_Dialog(0xC1), 0x57F);
@@ -4974,8 +4974,8 @@ public:
 						goto update_dialog;
 					}
 				}
-				if (Is_Current_Channel_Tournament() && Session.Players[0]->Slot.Unknown77) {
-					Session.Players[0]->Slot.Unknown77 = 0;
+				if (Is_Current_Channel_Tournament() && Session.Players[0]->Slot.Status) {
+					Session.Players[0]->Slot.Status = 0;
 					SendPublicGameopts("A0");
 					EnableWindow(GetDlgItem(dialog, 0x59F), false);
 				}
@@ -5021,7 +5021,7 @@ public:
 				DebugString("Player %s is telling us we should send to port %d\n", (char *)user->name, port & 0xFFFF);
 				for (int i = 0; i < 8; ++i) {
 					if (!stricmp(Wide_To_Narrow(Session.Slots[i]->Name), (char *)user->name)) {
-						Session.unknown_2E18[i] = (unsigned short)port;
+						Session.OtherPlayersMangledPorts[i] = (unsigned short)port;
 						break;
 					}
 				}
@@ -7930,7 +7930,7 @@ bool __fastcall Host_Game(void)
 	who->Set_Color(Session.Chosen_Color());
 	who->Set_Start(-2);
 	who->Set_Team(-2);
-	who->Slot.Unknown77 = 1;
+	who->Slot.Status = 1;
 	who->Slot.SpectatorFlag = 0;
 	LobbyObserverSlot = 7;
 	Game::ObserverMode = control.Flag13;
@@ -8542,7 +8542,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 				case 0x689:
 					Session.WOLWelcomeChoice = 5;
-					Session.unknown_10 = 4;
+					Session.WOLReturnChoice = 4;
 					Set_Dialog_Waiting(window);
 					SetEvent(g_WaitEventHandles[6]);
 					return FALSE;
@@ -10215,7 +10215,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			}
 			bool missing = false;
 			for (i = 1; i < Session.Players.Count(); ++i)
-				if (!Session.Players[i]->Slot.Unknown7F) {
+				if (!Session.Players[i]->Slot.MapState) {
 					PMessagePrintf(
 						-1, StringTable::LoadString("GUI:HostNoMap", 0, "D:\\ra2mdpost\\wonline.cpp", 0x4084),
 						Session.Players[i], Session.Options.ScenarioDescription);
@@ -10881,7 +10881,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			return FALSE;
 		case 0x59F: {
 			char options[80];
-			Session.Players[0]->Slot.Unknown77 = 1;
+			Session.Players[0]->Slot.Status = 1;
 			sprintf(options, "A1");
 			SendPublicGameopts(options);
 			Enable_Player_Combos(window, false);
@@ -11560,7 +11560,7 @@ void __fastcall Store_Player_Port(char const * name, unsigned short port)
 	DebugString("Player %s is telling us we should send to port %d\n", name, port);
 	for (int i = 0; i < 8; i++) {
 		if (stricmp(Wide_To_Narrow(Session.Slots[i]->Name), name) == 0) {
-			Session.unknown_2E18[i] = port;
+			Session.OtherPlayersMangledPorts[i] = port;
 			return;
 		}
 	}
@@ -11650,8 +11650,8 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 		return false;
 	}
 
-	for (int n = 0; n < MAX_PLAYERS && Session.unknown_2E28[n][0]; n++) {
-		if (stricmp(Session.unknown_2E28[n], Wide_To_Narrow(Session.Slots[partner]->Name)) == 0) {
+	for (int n = 0; n < MAX_PLAYERS && Session.NatPeerNames[n][0]; n++) {
+		if (stricmp(Session.NatPeerNames[n], Wide_To_Narrow(Session.Slots[partner]->Name)) == 0) {
 			DebugString("Behind the same NAT, mangling == false\n");
 			mangling = false;
 			break;
@@ -11678,7 +11678,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 		if (!mangling) {
 			unsigned short port = Session.PlayerPorts[session_players_index];
 			DebugString("Easy mangling, Session.OtherPlayersMangledPorts[%d] = %d\n", partner, port);
-			Session.unknown_2E18[partner] = port;
+			Session.OtherPlayersMangledPorts[partner] = port;
 		} else {
 			int behavior = FirewallHelper.Get_Raw_Firewall_Behavior();
 			unsigned short mangled_port = 0;
@@ -11690,7 +11690,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 					int slot = Session.KeepAliveSlots[r];
 					IPXAddressClass old_address = Session.Slots[slot]->Address;
 					if (old_address.Is_Same_Node(Session.Slots[partner]->Address)) {
-						mangled_port = Session.unknown_2F4C[slot];
+						mangled_port = Session.MyMangledPorts[slot];
 						DebugString("Found old connection port number to use - port number %d\n", mangled_port);
 					}
 				}
@@ -11719,16 +11719,16 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 		if (trying > 0) {
 			timeout = CDTimerClass<SystemTimerClass>(240);
 		}
-		while (timeout.Value() != 0 && ((mangling == true && Session.unknown_2E18[partner] == last_send_port) || (mangling == false && Session.unknown_2E18[partner] == 0))) {
+		while (timeout.Value() != 0 && ((mangling == true && Session.OtherPlayersMangledPorts[partner] == last_send_port) || (mangling == false && Session.OtherPlayersMangledPorts[partner] == 0))) {
 			WOL_Wait_Callback();
 		}
 
-		last_send_port = Session.unknown_2E18[partner];
+		last_send_port = Session.OtherPlayersMangledPorts[partner];
 		if (last_send_port != 0) {
 			DebugString("Session.OtherPlayersMangledPorts[%d] != 0\n", partner);
-			Session.PlayerPorts[session_players_index] = Session.unknown_2E18[partner];
-			Session.Players[session_players_index]->Address.Set_Port(Session.unknown_2E18[partner]);
-			Session.Slots[partner]->Address.Set_Port(Session.unknown_2E18[partner]);
+			Session.PlayerPorts[session_players_index] = Session.OtherPlayersMangledPorts[partner];
+			Session.Players[session_players_index]->Address.Set_Port(Session.OtherPlayersMangledPorts[partner]);
+			Session.Slots[partner]->Address.Set_Port(Session.OtherPlayersMangledPorts[partner]);
 
 			memset(&packet, 0, 0x2F);
 			packet.Command = NET_PORT_PROBE;
@@ -11771,7 +11771,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 										Mark_Player_Checked(session_players_index);
 										Queue_Peer_Timeout(partner);
 										gotit = true;
-										Session.unknown_2F4C[partner] = my_mangled_port;
+										Session.MyMangledPorts[partner] = my_mangled_port;
 									}
 								}
 							}
@@ -11846,7 +11846,7 @@ bool Connect_Player_Pairs(void)
 	int tag = -1;
 	int partner;
 	Session.KeepAliveCount = 0;
-	memset(Session.unknown_2F4C, 0, sizeof(Session.unknown_2F4C));
+	memset(Session.MyMangledPorts, 0, sizeof(Session.MyMangledPorts));
 	g_SuspendChatPump = 0;
 	if (!Session.NumConnectionPairs) {
 		return false;
@@ -12407,7 +12407,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 	bool dont_go = !go;
 	int result = 0;
 
-	Ipx.Global_Channel_Clear_FieldC8();
+	Ipx.Clear_Global_Routed();
 	Ipx.Set_Timing(50, (unsigned int)-1, 5000);
 
 	if (Is_Channel_Owner()) {
@@ -12611,7 +12611,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 
 done:
 	Ipx.Set_Timing(Ipx.Global_Response_Time() + 2, (unsigned int)-1, MAX(2 * TIMER_SECOND, Ipx.Global_Response_Time() * 8));
-	Ipx.Global_Channel_Set_FieldC8();
+	Ipx.Set_Global_Routed();
 
 	if (result != 2 && dont_go) {
 		result = 1;
@@ -13400,7 +13400,7 @@ BOOL CALLBACK Wonline_Select_Limited_Dialog_Proc(HWND window, UINT message, WPAR
 
 				case 0x6E2:
 					Session.WOLWelcomeChoice = 5;
-					Session.unknown_10 = 0;
+					Session.WOLReturnChoice = 0;
 					control->F1(window, 0x6E2);
 					break;
 
@@ -13551,7 +13551,7 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 				case 0x6E2:
 					Session.WOLWelcomeChoice = 5;
-					Session.unknown_10 = 0;
+					Session.WOLReturnChoice = 0;
 					control->F1(window, 0x6E2);
 					break;
 
@@ -13743,7 +13743,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			switch (LOWORD(wparam)) {
 				case 0x687:
 					Session.WOLWelcomeChoice = 5;
-					Session.unknown_10 = 6;
+					Session.WOLReturnChoice = 6;
 					control->F1(window, 0x687);
 					return FALSE;
 
@@ -15484,7 +15484,7 @@ int Buddy_List_Main(bool first_time)
 	g_GameStarted = 0;
 	Start_Network_Session();
 	if (!Request_Chat_Channel_List(true)) {
-		Session.unknown_10 = 0;
+		Session.WOLReturnChoice = 0;
 		return 0;
 	}
 	Leave_Channel(0x40, 1);
@@ -15505,7 +15505,7 @@ int Buddy_List_Main(bool first_time)
 			if (index == 0) {
 				Close_Wonline_Wait(0xFFFFFFFF);
 				UI::EndDialog(dialog);
-				Session.unknown_10 = 0;
+				Session.WOLReturnChoice = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C7B), 0, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
 				return 0;
@@ -15513,7 +15513,7 @@ int Buddy_List_Main(bool first_time)
 			if (index == 5) {
 				Close_Wonline_Wait(0xFFFFFFFF);
 				UI::EndDialog(dialog);
-				Session.unknown_10 = 0;
+				Session.WOLReturnChoice = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C84), 0, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
 				return 0;
@@ -15590,7 +15590,7 @@ int Buddy_List_Main(bool first_time)
 						case 4: {
 							Channel other;
 							memset(&other, 0, sizeof(other));
-							Session.unknown_10 = 4;
+							Session.WOLReturnChoice = 4;
 							for (int j = 0; j < g_UserChannels.length(); j++) {
 								g_UserChannels.get(other, j);
 								if (stricmp((char *)other.name, (char *)chan.name) == 0) {
@@ -15672,7 +15672,7 @@ int Buddy_List_Main(bool first_time)
 
 			case 0x5C0:
 			case 0x686:
-				if (Session.unknown_10 == 4) {
+				if (Session.WOLReturnChoice == 4) {
 					g_HasJoinedLobby = 0;
 					return 0;
 				}

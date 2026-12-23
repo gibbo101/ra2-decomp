@@ -1729,29 +1729,29 @@ bool Start_Network_Session(void)
 
 	memset(Session.PlayerPorts, 0, sizeof(Session.PlayerPorts));
 	Session.unknown_3078 = false;
-	Session.unknown_306C = false;
+	Session.PortProbeDue = false;
 	Session.PacketRouterPort = 0;
 	Session.unknown_306E = 0;
-	Session.unknown_308C = 0;
+	Session.SlowestResponse = 0;
 	Session.FallbackHost = -1;
 	Session.RouterResponseTime = 20;
-	Session.unknown_30A0 = 0;
-	Session.unknown_30A4 = 0;
-	Session.unknown_30A8 = -1;
+	Session.MasterChangeFrame = 0;
+	Session.ExitEventFrame = 0;
+	Session.ExitEventPlayer = -1;
 	memset(Session.ConnectionPairs, 0, sizeof(Session.ConnectionPairs));
 	memset(Session.ConnectionResults, -1, sizeof(Session.ConnectionResults));
-	memset(Session.unknown_2E18, 0, sizeof(Session.unknown_2E18));
+	memset(Session.OtherPlayersMangledPorts, 0, sizeof(Session.OtherPlayersMangledPorts));
 	memset(Session.PlayerPortBase, 0, sizeof(Session.PlayerPortBase));
 	Session.NumConnectionPairs = 0;
 
 	if (Session.ForcePortBase) {
 		Session.PortBase = Session.ForcePortBase;
-	} else if (Session.unknown_3018) {
+	} else if (Session.RotatePortBase) {
 		Session.PortBase += 7;
 		if (Session.PortBase >= 1950) {
 			Session.PortBase = 1250;
 		}
-		Session.unknown_3018 = false;
+		Session.RotatePortBase = false;
 	}
 
 	RawFileClass file("RA2MD.INI");
@@ -2426,7 +2426,7 @@ void Draw_Loading_Screen(void)
 	text = StringTable::LoadString("GUI:WWBrand", NULL, "D:\\ra2mdpost\\Init.CPP", 0x134D);
 	if (font) {
 		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
-		textpt.Y = textpt.Y + font->field_1C + 3;
+		textpt.Y = textpt.Y + font->LineHeight + 3;
 	}
 	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
 
@@ -2442,7 +2442,7 @@ void Draw_Loading_Screen(void)
 
 	text = StringTable::LoadString("GUI:TradeMarkBottom", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1365);
 	textpt.X = 10;
-	textpt.Y = textpt.Y + font->field_1C + 3;
+	textpt.Y = textpt.Y + font->LineHeight + 3;
 	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
 
 	Update_Visible_Surface(true, HiddenSurface);
@@ -3157,7 +3157,7 @@ class PlanningModeCommandClass : public CommandClass
 		{
 			return true;
 		}
-		virtual bool Unknown1C(int key) const
+		virtual bool DiscardRepeats(int key) const
 		{
 			return !(key & WWKEY_RLS_BIT);
 		}
@@ -3227,7 +3227,7 @@ class TypeSelectCommandClass : public CommandClass
 		{
 			return true;
 		}
-		virtual bool Unknown1C(int key) const
+		virtual bool DiscardRepeats(int key) const
 		{
 			return !(key & WWKEY_RLS_BIT);
 		}
@@ -5085,7 +5085,7 @@ int Get_Performance_Profile(void)
 // FUNCTION: GAMEMD 0x00535BE0
 // CommandClass::ExtraTriggerCondition
 // FUNCTION: GAMEMD 0x00535BF0
-// CommandClass::Unknown1C
+// CommandClass::DiscardRepeats
 // FUNCTION: GAMEMD 0x00535C00
 // CreateTeamCommandClass::CreateTeamCommandClass
 // FUNCTION: GAMEMD 0x00535C20
@@ -5223,7 +5223,7 @@ int Get_Performance_Profile(void)
 // FUNCTION: GAMEMD 0x00536730
 // PlanningModeCommandClass::ExtraTriggerCondition
 // FUNCTION: GAMEMD 0x00536740
-// PlanningModeCommandClass::Unknown1C
+// PlanningModeCommandClass::DiscardRepeats
 // FUNCTION: GAMEMD 0x00536750
 // PlanningModeCommandClass::Execute
 // FUNCTION: GAMEMD 0x00536770
@@ -5251,7 +5251,7 @@ int Get_Performance_Profile(void)
 // FUNCTION: GAMEMD 0x00536890
 // TypeSelectCommandClass::ExtraTriggerCondition
 // FUNCTION: GAMEMD 0x005368A0
-// TypeSelectCommandClass::Unknown1C
+// TypeSelectCommandClass::DiscardRepeats
 // FUNCTION: GAMEMD 0x005368B0
 // TypeSelectCommandClass::Execute
 // FUNCTION: GAMEMD 0x005368D0

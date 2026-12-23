@@ -42,7 +42,7 @@ class InfantryClass : public FootClass
 		unsigned char : 8;
 		unsigned char : 8;
 		unsigned char : 8;
-		int unknown_int_6E8;
+		int LastSurface;
 		int unused_6EC;
 
 		InfantryClass(InfantryTypeClass const * type = NULL, HouseClass * house = NULL);

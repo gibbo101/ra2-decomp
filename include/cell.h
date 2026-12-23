@@ -169,7 +169,7 @@ class CellClass : public AbstractClass
 
 		bool VisibilityChanged;
 
-		unsigned unknown_13C;
+		unsigned AlliedGapsCoveringThisCell;
 
 		unsigned IsFogVisible:1;
 

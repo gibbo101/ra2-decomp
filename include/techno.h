@@ -155,7 +155,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		CDTimerClass<FrameTimerClass> CloakDelay;
 
 		float WarpFactor;
-		bool unknown_bool_250;
+		bool IsSightRevealed;
 		Coord LastSightCoords;
 		int LastSightRange;
 		int LastSightHeight;
@@ -169,7 +169,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		TemporalClass * TemporalImUsing;
 		TemporalClass * TemporalTargetingMe;
 		bool IsImmobilized;
-		unsigned unknown_280;
+		unsigned TeleportState;
 		int ChronoLockRemaining;
 		Coord ChronoDestCoords;
 		AirstrikeClass * Airstrike;
@@ -289,7 +289,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		bool CountedAsOwnedSpecial;
 		bool Absorbed;
 		bool IsOnWaypointPatrol;
-		int unknown_43C;
+		int RadialFireSegment;
 
 		mutable DynamicVectorClass<int> CurrentTargetThreatValues;
 		mutable DynamicVectorClass<AbstractClass *> CurrentTargets;
@@ -307,7 +307,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		AudioController QueuedVoiceSoundController;
 		unsigned QueuedVoiceIndex;
 		unsigned PlayingVoiceIndex;
-		bool unknown_bool_4F8;
+		bool SkipDeployVoice;
 		unsigned LastTargetScanFrame;
 		TechnoClass * QueueUpToEnter;
 		unsigned EMPLockRemaining;
@@ -516,7 +516,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual void ClearDisguise(void);
 		virtual bool Is_Ready_To_Random_Animate(void) const;
 		virtual bool Random_Animate(void);
-		virtual void vt_entry_47C(AbstractClass * target);
+		virtual void Set_Follow_Target(AbstractClass * target);
 		virtual void Assign_Destination(AbstractClass * target, bool = true);
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true);
 		bool Is_Draining(void) const;

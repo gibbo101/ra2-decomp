@@ -10271,7 +10271,7 @@ bool MapClass::Is_Under_Fog(Coord const & coord)
 		int offset = level_height / 2 + 1;
 		Cell cell = coord.As_Cell();
 		cptr = &Map[Cell(cell.X - offset, cell.Y - offset)];
-		if ((int)cptr->unknown_13C <= 0) {
+		if ((int)cptr->AlliedGapsCoveringThisCell <= 0) {
 			goto not_fogged;
 		}
 		cptr = &cptr->Adjacent_Cell(FACING_SE);
@@ -10280,7 +10280,7 @@ bool MapClass::Is_Under_Fog(Coord const & coord)
 		Cell cell = coord.As_Cell();
 		cptr = &Map[Cell(cell.X - offset, cell.Y - offset)];
 	}
-	if ((int)cptr->unknown_13C > 0) {
+	if ((int)cptr->AlliedGapsCoveringThisCell > 0) {
 		return(true);
 	}
 not_fogged:

@@ -326,7 +326,7 @@ void SlaveManagerClass::Update_Owner(void)
 			short nearer = Distance(cell, target);
 			short farther = Distance(Owner->Get_Cell(), target);
 			if (nearer + Rule->SlaveMinerScanCorrection / 256 < farther) {
-				Owner->unknown_bool_4F8 = true;
+				Owner->SkipDeployVoice = true;
 				Owner->Assign_Archive_Target(Owner->Get_Cell_Ptr());
 				Owner->QueueMission(MISSION_DECONSTRUCTION, false);
 				Set_State(6);

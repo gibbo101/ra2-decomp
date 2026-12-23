@@ -32,7 +32,7 @@ Rect Drawing_GetTextDimensions(wchar_t const * text, Point2D loc, unsigned short
 {
 	BitFont * font = BitFont::Instance;
 	int width = font->String_Pixel_Width(text, 0);
-	int height = font->field_1C;
+	int height = font->LineHeight;
 	int x = loc.X;
 
 	if (flags & 0x100) {
@@ -93,7 +93,7 @@ int Count_Text_Lines(wchar_t const * text, int unused, int columns, int * width,
 	BitFont * font = BitFont::Instance;
 	if (text && font) {
 		font->GetTextDimension(text, width, height, font->Char_Pixel_Width(0x57) * columns);
-		return *height / font->field_1C;
+		return *height / font->LineHeight;
 	}
 	return 0;
 }

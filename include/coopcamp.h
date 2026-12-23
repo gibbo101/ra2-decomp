@@ -54,7 +54,7 @@ class CoopCampaignClass
 		int Score1;
 		int Score2;
 		int Time;
-		bool Field6C;
+		bool IsActive;
 };
 
 typedef DynamicVectorClass<char *> CoopCampNameList;

@@ -157,7 +157,7 @@ TListClass<T>::TListClass(int id, int x, int y, int w, int h, TextPrintType flag
 	SelectedIndex = 0;
 	CurrentTopIndex = 0;
 	BitFont * font = Font_From_TPF(TextFlags);
-	LineHeight = font->field_1C-1;
+	LineHeight = font->LineHeight-1;
 	LineCount = (h-1) / LineHeight;
 }
 
