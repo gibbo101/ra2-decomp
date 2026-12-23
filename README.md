@@ -60,6 +60,8 @@ needs your installed game for all of its data. The rebuilt executable is the ori
   about VC6's code generation.
 - [Rounds](docs/rounds/): a record of each round of work and each set of merged pull
   requests, one file per month.
+- [Changing a class or an array](docs/LAYOUT.md): what a fork must change by hand when it
+  changes a data layout.
 - [Bugs](docs/BUGS.md): bugs in the original game, kept for the match.
 - [Re-match list](docs/REMATCH.md): matched functions that still need a natural form.
 - [Commit guard](docs/COMMIT_GUARD.md) and [crosscheck manifest](docs/MANIFEST.md).
