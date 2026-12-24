@@ -739,6 +739,11 @@ Each entry: what the diff showed, then the source change that fixed it.
   check.py builds without that data and does not show it. After renaming anything in a
   header, relink and compare the CD hash; if it differs, try another clear name or keep
   the old one.
+- A macro added to a widely included header can leave every function matching and still
+  flip `??_R3` attribute bits, and one more enumerator can flip register ties in unrelated
+  files. Keep an archive enum's number of entries, put further values in
+  `include/ra2enums.h`, include that only where they are used, then relink and compare the
+  CD hash.
 - Print_CRCs 0x0064DEA0 and RulesClass::General 0x0066D530 follow the number of
   declarations in the file, not their names or positions. A new member in house.h goes in
   one-for-one for an unused declaration of the same kind (a `void X(void)` for a
