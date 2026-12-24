@@ -8,6 +8,13 @@ None of these is a fault in the game as shipped. They are left as they are becau
 natural form changes another function's bytes, because the layout is part of a format, or
 because the original was written that way.
 
+A build with changed classes has been played. It had extra members in 14 of the main
+classes, among them `ObjectClass`, `TechnoClass`, `BuildingClass`, `HouseClass`, `CellClass`
+and `RulesClass`, and a third entry in `DoInfoStruct`'s `Sounds`. The only other change it
+needed was a new `ExpectedGameVersion`. Under Proton it played two skirmishes to the score
+screen, and a game saved partway through one of them loaded again. The campaign,
+multiplayer and a third sound actually playing haven't been tested.
+
 ## Formats that follow the class
 
 These compile and run after a change, but stop working with files or players from before it.
@@ -21,14 +28,15 @@ These compile and run after a change, but stop working with files or players fro
 - **Network events.** `EventClass` is sent as raw bytes. `EventClass::EventLength`
   (`src/event.cpp`) gives each event's data length, by position:
   - a new event needs an entry in the same place as in the `EventType` enum;
-  - add it just before `LAST_EVENT`: `src/queue.cpp` compares some event types with plain
-    numbers, and `EventLength` holds an `unsigned char`, so no event can carry more than 255
-    bytes of fixed data;
+  - add it just before `LAST_EVENT`, so the existing events keep their numbers;
+  - `EventLength` holds an `unsigned char`, so no event can carry more than 255 bytes of
+    fixed data;
   - `DataBuffer[104]` sets the size of the data union. An event larger than that makes every
     event bigger in memory.
 - **Lobby packets.** `GlobalPacketType` (`include/session.h`) is sent whole, or as its header
-  and one arm of its union. Everyone in a game needs the same version of it. Some code writes
-  its commands as plain numbers, so leave the existing `NetCommandType` values as they are.
+  and one arm of its union. Everyone in a game needs the same version of it. Its commands
+  are split between the `NetCommandType` enum and `include/ra2enums.h`, so give a new one a
+  number that neither uses.
 - **Map files.** `MapClass::Write_Binary_5` and `Read_Binary_5` store four `CellClass` members
   at their own size: `ITType`, `SubTile`, `Height` and `IsIceGrowthAllowed`. Resizing one of
   them makes every existing map unreadable.

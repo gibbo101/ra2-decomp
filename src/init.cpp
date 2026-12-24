@@ -2372,6 +2372,7 @@ static bool Init_One_Time_Systems(void)
 }
 
 #include "bitfont.h"
+#include "ra2enums.h"
 
 
 
@@ -3053,7 +3054,7 @@ class TauntCommandClass : public CommandClass
 							LastTauntTime = now;
 
 							GlobalPacketType packet;
-							packet.Command = NetCommandType(0x1D);
+							packet.Command = NET_TAUNT;
 							strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 							packet.Taunt.Color = Session.PrefColor;
 							packet.Taunt.NameCRC = Compute_Name_CRC_W(Session.GameName);
