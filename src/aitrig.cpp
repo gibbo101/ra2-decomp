@@ -161,8 +161,8 @@ void AITriggerTypeClass::Compute_CRC(CRCEngine & crc) const
 			crc(Params.Number);
 			crc(Params.Condition);
 			break;
-		case 2:
-		case 3:
+		case AIT_POWER_YELLOW:
+		case AIT_POWER_RED:
 		case 5:
 		case 6:
 			goto common;

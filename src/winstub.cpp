@@ -26,6 +26,7 @@
 #include "misc.h"
 #include "movie.h"
 #include "movies.h"
+#include "ownrdraw.h"
 #include "pcx.h"
 #include "resource.h"
 #include "theme.h"
@@ -402,8 +403,8 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
 {
 	InitCommonControls();
 
-	ProgramIcon = LoadIcon(instance, MAKEINTRESOURCE(93));
-	ProgramCursor = LoadCursor(ProgramInstance, MAKEINTRESOURCE(104));
+	ProgramIcon = LoadIcon(instance, MAKEINTRESOURCE(IDI_SUN));
+	ProgramCursor = LoadCursor(ProgramInstance, MAKEINTRESOURCE(IDC_CURSOR1));
 
 	WNDCLASS wndclass;
 	wndclass.style = CS_HREDRAW | CS_VREDRAW;
@@ -440,7 +441,7 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
 
 	RegisterHotKey(MainWindow, 1, MOD_ALT|MOD_CONTROL|MOD_SHIFT, 'M');
 
-	SetCursor(LoadCursor(ProgramInstance, MAKEINTRESOURCE(104)));
+	SetCursor(LoadCursor(ProgramInstance, MAKEINTRESOURCE(IDC_CURSOR1)));
 }
 
 // FUNCTION: GAMEMD 0x00777E00
@@ -452,7 +453,7 @@ void OwnerDraw::CancelIMEComposition(void)
 	IMEComposing = 0;
 	IMEResultString[0] = 0;
 	if (Game::hIMC) {
-		ImmNotifyIME(Game::hIMC, 0x15, 4, 0);
+		ImmNotifyIME(Game::hIMC, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
 	}
 }
 
@@ -492,7 +493,7 @@ void OwnerDraw::UpdateIMECompositionString(void)
 	IMECompositionCursorPos = 0;
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = ImmGetCompositionStringA(Game::hIMC, 8, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, GCS_COMPSTR, buffer, 512);
 		if (size > 0) {
 			buffer[size] = 0;
 			int wide = MultiByteToWideChar(0, 0, buffer, -1, IMECompositionString, 256);
@@ -501,7 +502,7 @@ void OwnerDraw::UpdateIMECompositionString(void)
 			if (wide < 0) {
 				length = 0;
 			} else {
-				IMECompositionCursorPos = ImmGetCompositionStringA(Game::hIMC, 0x80, NULL, 0) & 0xFFFF;
+				IMECompositionCursorPos = ImmGetCompositionStringA(Game::hIMC, GCS_CURSORPOS, NULL, 0) & 0xFFFF;
 				length = wcslen(IMECompositionString);
 			}
 			int cursor = _mbsnccnt((unsigned char *)buffer, IMECompositionCursorPos);
@@ -522,7 +523,7 @@ void __fastcall IME_Send_Result(HWND window)
 {
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = ImmGetCompositionStringA(Game::hIMC, 0x800, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, GCS_RESULTSTR, buffer, 512);
 		if (size > 0) {
 			buffer[size] = 0;
 			wchar_t wide[257];
@@ -532,7 +533,7 @@ void __fastcall IME_Send_Result(HWND window)
 			}
 			wide[count] = 0;
 			for (int i = 0; i < count; i++) {
-				SendMessage(window, 0x4D9, wide[i], wide[i]);
+				SendMessage(window, OD_INSERTCHAR, wide[i], wide[i]);
 			}
 		}
 	}
@@ -542,32 +543,32 @@ void __fastcall IME_Send_Result(HWND window)
 int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message) {
-		case 0x10F:
+		case WM_IME_COMPOSITION:
 			UpdateIMECompositionString();
-			IMEResult = DefWindowProc(hwnd, 0x10F, wParam, lParam);
+			IMEResult = DefWindowProc(hwnd, WM_IME_COMPOSITION, wParam, lParam);
 			return(1);
 
-		case 0x10E:
+		case WM_IME_ENDCOMPOSITION:
 			UpdateIMECompositionString();
 			IMEComposing = 0;
-			IMEResult = DefWindowProc(hwnd, 0x10E, wParam, lParam);
+			IMEResult = DefWindowProc(hwnd, WM_IME_ENDCOMPOSITION, wParam, lParam);
 			return(1);
 
-		case 0x10D:
+		case WM_IME_STARTCOMPOSITION:
 			UpdateIMECompositionString();
 			IMEResultString[0] = 0;
 			IMEComposing = 1;
-			IMEResult = DefWindowProc(hwnd, 0x10D, wParam, lParam);
+			IMEResult = DefWindowProc(hwnd, WM_IME_STARTCOMPOSITION, wParam, lParam);
 			return(1);
 
-		case 0x281:
-			IMEResult = DefWindowProc(hwnd, 0x281, wParam, lParam);
+		case WM_IME_SETCONTEXT:
+			IMEResult = DefWindowProc(hwnd, WM_IME_SETCONTEXT, wParam, lParam);
 			return(1);
 
-		case 0x282:
-		case 0x285:
-		case 0x290:
-		case 0x291:
+		case WM_IME_NOTIFY:
+		case WM_IME_SELECT:
+		case WM_IME_KEYDOWN:
+		case WM_IME_KEYUP:
 			IMEResult = DefWindowProc(hwnd, message, wParam, lParam);
 			return(1);
 	}

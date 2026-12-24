@@ -44,6 +44,7 @@ int Channel_Version(void);
 #include "wsproto.h"
 #include "wstring.h"
 #include "geometry.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x005DACD0 SYMBOL
 // _$E2
@@ -195,13 +196,13 @@ void __fastcall _Net2DisplayUsers(bool x)
 	HWND lower = win;
 	bool found = false;
 	int topid = WS_Top_Window_ID();
-	if (topid == 0xbc || topid == 0xbd) {
+	if (topid == IDD_MPLAYER_HOST || topid == IDD_MPLAYER_GUEST) {
 		found = true;
 	} else {
 		lower = WS_Next_Lower_Dialog(lower);
 		while (lower) {
 			int id = OwnerDraw::GetDialogID(lower);
-			if (id == 0xbc || id == 0xbd) {
+			if (id == IDD_MPLAYER_HOST || id == IDD_MPLAYER_GUEST) {
 				found = true;
 				break;
 			}
@@ -214,25 +215,25 @@ void __fastcall _Net2DisplayUsers(bool x)
 	}
 
 	win = WS_Top_Window();
-	HWND userwin = GetDlgItem(win, 0x53e);
+	HWND userwin = GetDlgItem(win, IDC_USERS);
 	if (win == NULL || userwin == NULL) {
 		return;
 	}
 
-	HWND list = GetDlgItem(win, 0x53e);
+	HWND list = GetDlgItem(win, IDC_USERS);
 	OwnerDraw::CellData thecell;
-	int topindex = SendDlgItemMessage(win, 0x53e, LB_GETTOPINDEX, 0, 0);
-	SendDlgItemMessage(win, 0x53e, OD_DISABLEPAINT, 0, TRUE);
+	int topindex = SendDlgItemMessage(win, IDC_USERS, LB_GETTOPINDEX, 0, 0);
+	SendDlgItemMessage(win, IDC_USERS, OD_DISABLEPAINT, 0, TRUE);
 
 	Dictionary<WideWstring,bool> lbdict(Wstring_Hash);
 	LBSaveSelections(userwin, lbdict);
 
-	SendDlgItemMessage(win, 0x53e, LB_RESETCONTENT, 0, 0);
+	SendDlgItemMessage(win, IDC_USERS, LB_RESETCONTENT, 0, 0);
 
 	if (CurGame == 0) {
-		SendMessage(list, 0x4cc, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
+		SendMessage(list, OD_INSERTSTRINGW, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
 		for (i = 1; i < Session.Chat.Count(); i++) {
-			SendMessage(list, 0x4cc, i, (LPARAM)Session.Chat[i]->Name);
+			SendMessage(list, OD_INSERTSTRINGW, i, (LPARAM)Session.Chat[i]->Name);
 		}
 	} else {
 		for (i = 0; i < Session.Players.Count(); i++) {
@@ -279,18 +280,18 @@ void __fastcall _Net2DisplayUsers(bool x)
 				break;
 			}
 
-			SendMessage(list, 0x4cc, -1, (LPARAM)info);
+			SendMessage(list, OD_INSERTSTRINGW, -1, (LPARAM)info);
 
 			int color = PlayerColorTable[Session.Players[i]->Player.Color];
 			thecell.type = OwnerDraw::CellData::PRIMARY;
 			thecell.color = color;
 			thecell.hint.set(L"");
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_Name, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, IDC_USERS, OD_SETCELL, MAKEWPARAM(Net2_g_Col_Name, i), (LPARAM)&thecell);
 
 			thecell.type = OwnerDraw::CellData::SURFACE;
 			thecell.hint.set(hname);
 			thecell.surf = surf;
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_House, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, IDC_USERS, OD_SETCELL, MAKEWPARAM(Net2_g_Col_House, i), (LPARAM)&thecell);
 
 			thecell.hint.set(L"");
 			thecell.type = OwnerDraw::CellData::SURFACE;
@@ -301,7 +302,7 @@ void __fastcall _Net2DisplayUsers(bool x)
 			} else {
 				thecell.type = OwnerDraw::CellData::INVALID;
 			}
-			SendDlgItemMessage(win, 0x53e, 0x4a8, MAKEWPARAM(Net2_g_Col_Accept, i), (LPARAM)&thecell);
+			SendDlgItemMessage(win, IDC_USERS, OD_SETCELL, MAKEWPARAM(Net2_g_Col_Accept, i), (LPARAM)&thecell);
 		}
 		if (Session.MPGameMode) {
 			Session.MPGameMode->RefreshDifficultySlider(win);
@@ -309,8 +310,8 @@ void __fastcall _Net2DisplayUsers(bool x)
 	}
 
 	LBRestoreSelections(userwin, lbdict);
-	SendDlgItemMessage(win, 0x53e, LB_SETTOPINDEX, topindex, 0);
-	SendDlgItemMessage(win, 0x53e, OD_DISABLEPAINT, 0, 0);
+	SendDlgItemMessage(win, IDC_USERS, LB_SETTOPINDEX, topindex, 0);
+	SendDlgItemMessage(win, IDC_USERS, OD_DISABLEPAINT, 0, 0);
 	InvalidateRect(userwin, NULL, FALSE);
 	UpdateWindow(userwin);
 }
@@ -327,7 +328,7 @@ void __fastcall Reject_Join(NodeNameType * node)
 // FUNCTION: GAMEMD 0x005DB650
 bool __fastcall Net2_Slots_Need_Confirm(int count, bool full, bool ai)
 {
-	HWND dialog = WS_Find_Dialog(0xbc);
+	HWND dialog = WS_Find_Dialog(IDD_MPLAYER_HOST);
 	return(Slots_Need_Confirm(dialog, count, full, ai));
 }
 
@@ -431,7 +432,7 @@ void Net2DisplayGameList(void)
 
 		SendDlgItemMessage(window, IDC_GAMELIST, OD_DISABLEPAINT, 0, 1);
 		SendMessage(list, LB_RESETCONTENT, 0, 0);
-		SendMessage(list, WM_USER + 205, 0, (LPARAM)StringTable::LoadString("TXT_LOBBY", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 508));
+		SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_LOBBY", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 508));
 
 		for (int i = 1; i < Session.Games.Count(); i++) {
 			NodeNameType *node = Session.Games[i];
@@ -440,7 +441,7 @@ void Net2DisplayGameList(void)
 			} else {
 				swprintf(buffer, StringTable::LoadString("TXT_THATGUYS_GAME_BRACKET", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 516), node);
 			}
-			SendMessage(list, WM_USER + 205, 0, (LPARAM)buffer);
+			SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)buffer);
 		}
 
 		SendDlgItemMessage(window, IDC_GAMELIST, LB_SETCURSEL, CurGame, 0);
@@ -495,7 +496,7 @@ void __fastcall Net2SetAccept(char * who, int status)
 	if (who == NULL) {
 		who = Session.Handle;
 		if (status == 0) {
-			HWND dialog = WS_Find_Dialog(0xbd);
+			HWND dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
 			Enable_Player_Combos(dialog, 1);
 		}
 	}
@@ -559,9 +560,9 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 		return(0);
 	}
 
-	HWND dialog = WS_Find_Dialog(0xbc);
+	HWND dialog = WS_Find_Dialog(IDD_MPLAYER_HOST);
 	if (dialog == NULL) {
-		dialog = WS_Find_Dialog(0xbd);
+		dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
 	}
 
 	NodeNameType * node = Session.Slots[offset];
@@ -586,7 +587,7 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 			Fill_Random_Start_Combo(dialog, Player_Start_Combo_ID(offset));
 			Fill_Observer_Team_Combo(dialog, Player_Team_Combo_ID(offset));
 			int box = Slot_Control_Id(offset);
-			SendMessage(GetDlgItem(dialog, box), 0x4f1, 0, 1);
+			SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, 1);
 			id = Player_Color_Combo_ID(offset);
 			Fill_Random_Color_Combo(dialog, id);
 			Select_Color_Combo(dialog, id, 8);
@@ -596,7 +597,7 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 		Fill_Start_Combo(dialog, Player_Start_Combo_ID(offset));
 		Fill_Team_Combo(dialog, Player_Team_Combo_ID(offset));
 		int box = Slot_Control_Id(offset);
-		SendMessage(GetDlgItem(dialog, box), 0x4f1, 0, 0);
+		SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, 0);
 		id = Player_Color_Combo_ID(offset);
 		Fill_Color_Combo(dialog, id);
 		Select_Color_Combo(dialog, id, -2);
@@ -774,7 +775,7 @@ bool Net2Remote_Connect(void)
 					HWND top = WS_Top_Window();
 					if (top) {
 						EnableWindow(top, TRUE);
-						HWND name = GetDlgItem(top, 0x541);
+						HWND name = GetDlgItem(top, IDC_YOURNAME);
 						if (name) {
 							EnableWindow(name, TRUE);
 						}
@@ -783,7 +784,7 @@ bool Net2Remote_Connect(void)
 			}
 		}
 
-		if (_netresponse == 0x5c0 || _netresponse == IDCANCEL) {
+		if (_netresponse == IDC_CANCEL || _netresponse == IDCANCEL) {
 			Session.Write_MultiPlayer_Settings();
 			if (WS_Top_Window_ID() == IDD_MPLAYER_GAME_LIST) {
 				if (JoinState > JOIN_NOTHING) {
@@ -898,7 +899,7 @@ bool Net2Remote_Connect(void)
 			}
 		}
 
-		if (_netresponse == 0x6cd) {
+		if (_netresponse == IDC_MPLAYER_JOIN) {
 			Session.NetStealth = false;
 			Session.Write_MultiPlayer_Settings();
 			if (Request_To_Join(CurGame, Game::ObserverMode != 0)) {
@@ -907,7 +908,7 @@ bool Net2Remote_Connect(void)
 				HWND top = WS_Top_Window();
 				if (top) {
 					EnableWindow(top, TRUE);
-					HWND name = GetDlgItem(top, 0x541);
+					HWND name = GetDlgItem(top, IDC_YOURNAME);
 					if (name) {
 						EnableWindow(name, TRUE);
 					}
@@ -918,7 +919,7 @@ bool Net2Remote_Connect(void)
 			}
 		}
 
-		if (_netresponse == 0x6ce) {
+		if (_netresponse == IDC_MPLAYER_OBSERVE) {
 			Session.NetStealth = false;
 			Session.Write_MultiPlayer_Settings();
 			if (Request_To_Join(CurGame, true)) {
@@ -927,7 +928,7 @@ bool Net2Remote_Connect(void)
 				HWND top = WS_Top_Window();
 				if (top) {
 					EnableWindow(top, TRUE);
-					HWND name = GetDlgItem(top, 0x541);
+					HWND name = GetDlgItem(top, IDC_YOURNAME);
 					if (name) {
 						EnableWindow(name, TRUE);
 					}
@@ -938,7 +939,7 @@ bool Net2Remote_Connect(void)
 			}
 		}
 
-		if (_netresponse == 0x6cc) {
+		if (_netresponse == IDC_MPLAYER_NEW) {
 			bool ok = true;
 
 			if (strlen(Session.Handle) < 1) {
@@ -1018,7 +1019,7 @@ bool Net2Remote_Connect(void)
 				HWND top = WS_Top_Window();
 				if (top) {
 					EnableWindow(top, TRUE);
-					HWND name = GetDlgItem(top, 0x541);
+					HWND name = GetDlgItem(top, IDC_YOURNAME);
 					if (name) {
 						EnableWindow(name, TRUE);
 					}
@@ -1058,7 +1059,7 @@ bool Net2Remote_Connect(void)
 			return(true);
 		}
 
-		if (_netresponse == 0x588) {
+		if (_netresponse == IDC_GO) {
 			Net2GameStarted = false;
 			Session.Write_MultiPlayer_Settings();
 		}
@@ -1071,14 +1072,14 @@ bool Net2Remote_Connect(void)
 			}
 		}
 
-		if (_netresponse == 0x588) {
+		if (_netresponse == IDC_GO) {
 			if (count - observers <= 1) {
 				PMessagePrintf(-1, StringTable::LoadString("TXT_ONLY_ONE", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x748));
 				_netresponse = 0;
-				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+				EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 			}
 
-			if (_netresponse == 0x588) {
+			if (_netresponse == IDC_GO) {
 				bool nomap = false;
 				for (i = 1; i < count; i++) {
 					if (Session.Players[i]->Slot.MapState == 0) {
@@ -1088,31 +1089,31 @@ bool Net2Remote_Connect(void)
 				}
 				if (nomap) {
 					_netresponse = 0;
-					EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+					EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 				}
 			}
 		}
 
 		MultiplayerGameMode * mode = Session.MPGameMode;
-		if (_netresponse == 0x588) {
+		if (_netresponse == IDC_GO) {
 			int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
 			if (waypoints < Session.Options.AIPlayers - observers + count) {
 				PMessagePrintf(-1, StringTable::LoadString("TXT_SCENARIO_TOO_SMALL", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x767), waypoints);
-				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+				EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 				_netresponse = 0;
 			}
 
 			WideWstring message;
 			if (!mode->CheckStartConditions(&message)) {
 				PMessagePrintf(-1, message.get());
-				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+				EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 				_netresponse = 0;
 			}
 		}
 
 		Set_Slot_Teams(WS_Top_Window());
 
-		if (_netresponse == 0x588) {
+		if (_netresponse == IDC_GO) {
 			int team = -1;
 			bool all_allied = true;
 			for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
@@ -1135,23 +1136,23 @@ bool Net2Remote_Connect(void)
 			}
 			if (all_allied && team >= 0 && !mode->IsCooperative()) {
 				PMessagePrintf(-1, StringTable::LoadString("TXT_CANNOT_ALLY", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x79a));
-				EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+				EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 				_netresponse = 0;
 			}
-			if (_netresponse == 0x588) {
+			if (_netresponse == IDC_GO) {
 				for (i = 0; i < count; i++) {
 					if (Session.Players[i]->Slot.Status == 0) {
 						Broadcast_Start_Reminder();
 						PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartHost", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x7ac));
 						_netresponse = 0;
-						EnableWindow(GetDlgItem(WS_Top_Window(), 0x588), TRUE);
+						EnableWindow(GetDlgItem(WS_Top_Window(), IDC_GO), TRUE);
 						break;
 					}
 				}
 			}
 		}
 
-		if (_netresponse != 0x588) {
+		if (_netresponse != IDC_GO) {
 			_netresponse = 0;
 		} else {
 			Net2GameStarted = true;
@@ -1353,12 +1354,12 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		Net2IsGameListActive = true;
 		Update_Observer_Buttons(window);
 
-		SendDlgItemMessage(window, 0x541, EM_SETLIMITTEXT, 16, 0);
-		SendDlgItemMessage(window, 0x541, 0x4eb, 0, (LPARAM)L",");
-		SendDlgItemMessage(window, 0x541, 0x4d1, 1, 0);
+		SendDlgItemMessage(window, IDC_YOURNAME, EM_SETLIMITTEXT, 16, 0);
+		SendDlgItemMessage(window, IDC_YOURNAME, OD_SETREJECTCHARS, 0, (LPARAM)L",");
+		SendDlgItemMessage(window, IDC_YOURNAME, OD_SETASCIIONLY, 1, 0);
 		wchar_t * handle = Narrow_To_Wide(Session.Handle);
-		HWND edit = GetDlgItem(window, 0x541);
-		SendMessage(edit, 0x4b2, 0, (LPARAM)handle);
+		HWND edit = GetDlgItem(window, IDC_YOURNAME);
+		SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)handle);
 
 		Session.Options.ScenarioDescription[0] = 0;
 		int color = Session.Color;
@@ -1388,13 +1389,13 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		Net2DisplayGameList();
 		_Net2DisplayUsers(false);
 		OwnerDraw::Paint(window);
-		SetFocus(GetDlgItem(window, 0x540));
+		SetFocus(GetDlgItem(window, IDC_INPUT));
 		return(0);
 	}
 
 	case WM_COMMAND:
 		switch (LOWORD(wparam)) {
-		case 0x541: {
+		case IDC_YOURNAME: {
 			if (!IsWindowEnabled(window)) {
 				return(0);
 			}
@@ -1403,8 +1404,8 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			}
 			wchar_t name[20];
 			name[0] = 0;
-			HWND edit = GetDlgItem(window, 0x541);
-			SendMessage(edit, 0x4b3, 20, (LPARAM)name);
+			HWND edit = GetDlgItem(window, IDC_YOURNAME);
+			SendMessage(edit, OD_GETTEXTW, 20, (LPARAM)name);
 			wchar_t first = name[0];
 			wchar_t * p = name;
 			while (first != 0 && *p == L' ') {
@@ -1415,8 +1416,8 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			}
 			if (*p == 0 && first != 0) {
 				name[0] = 0;
-				edit = GetDlgItem(window, 0x541);
-				SendMessage(edit, 0x4b2, 0, (LPARAM)name);
+				edit = GetDlgItem(window, IDC_YOURNAME);
+				SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)name);
 			}
 			if (strcmp(Wide_To_Narrow(name), Session.Handle) != 0) {
 				strcpy(Session.Handle, Wide_To_Narrow(name));
@@ -1426,12 +1427,12 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			return(0);
 		}
 
-		case 0x549: {
+		case IDC_GAMELIST: {
 			if (JoinState > JOIN_NOTHING) {
 				return(0);
 			}
 			int old_game = CurGame;
-			int sel = SendDlgItemMessage(window, 0x549, LB_GETCURSEL, 0, 0);
+			int sel = SendDlgItemMessage(window, IDC_GAMELIST, LB_GETCURSEL, 0, 0);
 			if (sel >= 0 && Net2IsGameListActive) {
 				CurGame = sel;
 				wcscpy(Session.GameName, Session.Games[sel]->Name);
@@ -1446,17 +1447,17 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			}
 			if (HIWORD(wparam) == LBN_DBLCLK) {
 				EnableWindow(window, FALSE);
-				HWND name = GetDlgItem(window, 0x541);
+				HWND name = GetDlgItem(window, IDC_YOURNAME);
 				if (name) {
 					EnableWindow(name, FALSE);
 				}
-				_netresponse = (Game::ObserverMode == 1) ? 0x6ce : 0x6cd;
+				_netresponse = (Game::ObserverMode == 1) ? IDC_MPLAYER_OBSERVE : IDC_MPLAYER_JOIN;
 				return(0);
 			}
 			return(0);
 		}
 
-		case 0x540: {
+		case IDC_INPUT: {
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
 				Send_Chat_Message(window, ColorMe, ColorUser);
@@ -1464,20 +1465,20 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			return(0);
 		}
 
-		case 0x5c0:
-			_netresponse = 0x5c0;
+		case IDC_CANCEL:
+			_netresponse = IDC_CANCEL;
 			Write_Observer_Mode();
 			return(0);
 
-		case 0x6cc:
+		case IDC_MPLAYER_NEW:
 			_netresponse = LOWORD(wparam);
 			JoinAsObserver = (Game::ObserverMode == 1);
 			return(0);
 
-		case 0x6cd:
-		case 0x6ce: {
+		case IDC_MPLAYER_JOIN:
+		case IDC_MPLAYER_OBSERVE: {
 			EnableWindow(window, FALSE);
-			HWND name = GetDlgItem(window, 0x541);
+			HWND name = GetDlgItem(window, IDC_YOURNAME);
 			if (name) {
 				EnableWindow(name, FALSE);
 			}
@@ -1485,14 +1486,14 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			return(0);
 		}
 
-		case 0x75f:
-		case 0x760: {
+		case IDC_OBSERVER_ICON:
+		case IDC_OBSERVER_CHECK: {
 			int state = 0;
-			HWND item = GetDlgItem(window, 0x760);
+			HWND item = GetDlgItem(window, IDC_OBSERVER_CHECK);
 			if (item) {
 				state = SendMessage(item, BM_GETCHECK, 0, 0);
 			}
-			if (LOWORD(wparam) == 0x75f) {
+			if (LOWORD(wparam) == IDC_OBSERVER_ICON) {
 				state = (state == 0);
 			}
 			Game::ObserverMode = state;
@@ -1503,7 +1504,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		return(0);
 
 	case WM_MOUSEMOVE: {
-		HWND tip = GetDlgItem(window, 0x695);
+		HWND tip = GetDlgItem(window, IDC_TOOLTIP_TEXT);
 		if (tip == NULL) {
 			return(0);
 		}
@@ -1522,15 +1523,15 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 				text = StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x987);
 			}
 		}
-		SendMessage(tip, 0x4b2, 0, (LPARAM)text);
+		SendMessage(tip, OD_SETTEXTW, 0, (LPARAM)text);
 		return(0);
 	}
 
-	case 0x4db:
+	case OD_TABPRESSED:
 		Focus_Next_Tab_Item((HWND)lparam, wparam != 0);
 		return(0);
 
-	case 0x4ec:
+	case OD_MOVEINDONE:
 		Start_Text_Reveals(window);
 		return(0);
 
@@ -1556,12 +1557,12 @@ void __fastcall Send_Chat_Message(HWND window, int printcolor, int color)
 {
 	wchar_t text[112];
 
-	HWND input = GetDlgItem(window, 0x540);
-	SendMessage(input, 0x4b3, 0x6f, (LPARAM)text);
+	HWND input = GetDlgItem(window, IDC_INPUT);
+	SendMessage(input, OD_GETTEXTW, 0x6f, (LPARAM)text);
 	text[111] = 0;
 	int len = wcslen(text);
-	input = GetDlgItem(window, 0x540);
-	SendMessage(input, 0x4b2, 0, (LPARAM)L"");
+	input = GetDlgItem(window, IDC_INPUT);
+	SendMessage(input, OD_SETTEXTW, 0, (LPARAM)L"");
 	InvalidateRect(window, NULL, TRUE);
 
 	if (len > 2) {
@@ -1668,7 +1669,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 	switch (message) {
 	case WM_NCHITTEST: {
-		HWND tip = GetDlgItem(window, 0x695);
+		HWND tip = GetDlgItem(window, IDC_TOOLTIP_TEXT);
 		if (tip == NULL) {
 			break;
 		}
@@ -1687,7 +1688,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				text = StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xb29);
 			}
 		}
-		SendMessage(tip, 0x4b2, 0, (LPARAM)text);
+		SendMessage(tip, OD_SETTEXTW, 0, (LPARAM)text);
 		break;
 	}
 
@@ -1725,8 +1726,8 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			_netresponse = IDCANCEL;
 			break;
 
-		case 0x411: case 0x412: case 0x413: case 0x414: case 0x415: case 0x416: case 0x417: case 0x418:
-			if (HIWORD(wparam) != 1) {
+		case IDC_PLAYER1: case IDC_PLAYER2: case IDC_PLAYER3: case IDC_PLAYER4: case IDC_PLAYER5: case IDC_PLAYER6: case IDC_PLAYER7: case IDC_PLAYER8:
+			if (HIWORD(wparam) != CBN_SELCHANGE) {
 				break;
 			}
 			if (Net2GameStarted) {
@@ -1738,40 +1739,40 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			}
 			break;
 
-		case 0x540:
+		case IDC_INPUT:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
 				Send_Chat_Message(window, ColorMe, ColorUser);
 			}
 			break;
 
-		case 0x588:
-			EnableWindow(GetDlgItem(window, 0x588), FALSE);
+		case IDC_GO:
+			EnableWindow(GetDlgItem(window, IDC_GO), FALSE);
 			Net2GameStarted = true;
 			Save_Lobby_Options(window, &Session.LAN);
-			_netresponse = 0x588;
+			_netresponse = IDC_GO;
 			break;
 
-		case 0x510: case 0x513: case 0x514:
-		case 0x51e: case 0x51f: case 0x520: case 0x521:
-		case 0x6a1:
-			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
+		case IDC_SIDE2: case IDC_SIDE3: case IDC_SIDE5:
+		case IDC_SIDE4: case IDC_SIDE6: case IDC_SIDE7: case IDC_SIDE8:
+		case IDC_SIDE1:
+			if (HIWORD(wparam) == CBN_SELCHANGE && !Net2GameStarted) {
 				Set_Slot_Country(window, LOWORD(wparam));
 				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
 
-		case 0x522: case 0x523: case 0x524: case 0x525: case 0x526: case 0x527: case 0x528:
-		case 0x6a2:
-			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
+		case IDC_COLOR2: case IDC_COLOR3: case IDC_COLOR4: case IDC_COLOR5: case IDC_COLOR6: case IDC_COLOR7: case IDC_COLOR8:
+		case IDC_COLOR1:
+			if (HIWORD(wparam) == CBN_SELCHANGE && !Net2GameStarted) {
 				Set_Slot_Color(window, LOWORD(wparam));
 				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
 
-		case 0x5aa: {
+		case IDC_MULTIMAP: {
 			if (Net2GameStarted) {
 				break;
 			}
@@ -1823,17 +1824,17 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			break;
 		}
 
-		case 0x6a3: case 0x6a4: case 0x6a5: case 0x6a6: case 0x6a7: case 0x6a8:
-		case 0x6aa: case 0x6ab:
-			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
+		case IDC_START1: case IDC_START2: case IDC_START3: case IDC_START4: case IDC_START5: case IDC_START6:
+		case IDC_START7: case IDC_START8:
+			if (HIWORD(wparam) == CBN_SELCHANGE && !Net2GameStarted) {
 				Set_Slot_Start(window, LOWORD(wparam));
 				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
 			}
 			break;
 
-		case 0x76d: case 0x76e: case 0x76f: case 0x770: case 0x771: case 0x772: case 0x773: case 0x774:
-			if (HIWORD(wparam) == 1 && !Net2GameStarted) {
+		case IDC_TEAM1: case IDC_TEAM2: case IDC_TEAM3: case IDC_TEAM4: case IDC_TEAM5: case IDC_TEAM6: case IDC_TEAM7: case IDC_TEAM8:
+			if (HIWORD(wparam) == CBN_SELCHANGE && !Net2GameStarted) {
 				Set_Slot_Team(window, LOWORD(wparam));
 				PumpGameopts(true, false);
 				_Net2DisplayUsers(false);
@@ -1894,34 +1895,34 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 	case WM_HSCROLL:
 	case WM_VSCROLL:
-		if (lparam == (LPARAM)GetDlgItem(window, 0x732)) {
+		if (lparam == (LPARAM)GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY)) {
 			if (Net2GameStarted) {
 				break;
 			}
-			Options.CampDifficulty = SendDlgItemMessage(window, 0x732, 0x400, 0, 0);
+			Options.CampDifficulty = SendDlgItemMessage(window, IDC_CAMPAIGN_DIFFICULTY, TBM_GETPOS, 0, 0);
 		}
 		if (Net2GameStarted) {
 			break;
 		}
-		Session.Options.GameSpeed = 6 - SendDlgItemMessage(window, 0x529, 0x400, 0, 0);
-		Session.Options.Credits = SendDlgItemMessage(window, 0x402, 0x400, 0, 0);
-		Session.Options.UnitCount = SendDlgItemMessage(window, 0x54f, 0x400, 0, 0);
+		Session.Options.GameSpeed = 6 - SendDlgItemMessage(window, IDC_GAME_SPEED_SLIDER, TBM_GETPOS, 0, 0);
+		Session.Options.Credits = SendDlgItemMessage(window, IDC_CREDITS, TBM_GETPOS, 0, 0);
+		Session.Options.UnitCount = SendDlgItemMessage(window, IDC_UNITCOUNT, TBM_GETPOS, 0, 0);
 		break;
 
-	case 0x49b: {
+	case OD_GETTIPTEXT: {
 		HWND item = GetDlgItem(window, wparam);
-		SendMessage(item, 0x4b3, 0x7f, lparam);
+		SendMessage(item, OD_GETTEXTW, 0x7f, lparam);
 		return(0);
 	}
 
 	default:
 		return(0);
 
-	case 0x4ec:
+	case OD_MOVEINDONE:
 		Start_Text_Reveals(window);
 		break;
 
-	case 0x4e9: {
+	case OD_GETITEMTIPTEXT: {
 		TooltipRequest * request = (TooltipRequest *)lparam;
 		request->Text = (wchar_t const *)NULL;
 		if (request->Window && request->Index != -1) {
@@ -1957,48 +1958,48 @@ BOOL CALLBACK Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 		switch (message) {
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-			case 0x54e:
+			case IDC_SHORT_GAME:
 				Session.Options.ShortGame = false;
-				if (SendDlgItemMessage(window, 0x54e, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_SHORT_GAME, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.ShortGame = true;
 					if (!Session.Options.Bases) {
 						Session.Options.Bases = true;
-						SendDlgItemMessage(window, 0x54b, BM_SETCHECK, 1, 0);
+						SendDlgItemMessage(window, IDC_BASES, BM_SETCHECK, 1, 0);
 					}
 				}
 				break;
 
-			case 0x54d:
+			case IDC_CRATES:
 				Session.Options.Goodies = false;
-				if (SendDlgItemMessage(window, 0x54d, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_CRATES, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.Goodies = true;
 				}
 				break;
 
-			case 0x3e8:
+			case IDC_REDEPLOY_MCV:
 				Session.Options.MCVRedeploy = false;
-				if (SendDlgItemMessage(window, 0x3e8, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_REDEPLOY_MCV, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.MCVRedeploy = true;
 				}
 				break;
 
-			case 0x624:
+			case IDC_BRIDGE_DESTROY:
 				Session.Options.BridgeDestruction = false;
-				if (SendDlgItemMessage(window, 0x624, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_BRIDGE_DESTROY, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.BridgeDestruction = true;
 				}
 				break;
 
-			case 0x69d:
+			case IDC_BUILD_OFF_ALLY:
 				Session.Options.BuildOffAlly = false;
-				if (SendDlgItemMessage(window, 0x69d, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_BUILD_OFF_ALLY, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.BuildOffAlly = true;
 				}
 				break;
 
-			case 0x69a:
+			case IDC_SUPER_WEAPONS:
 				Session.Options.SWAllowed = false;
-				if (SendDlgItemMessage(window, 0x69a, BM_GETCHECK, 0, 0) == BST_CHECKED) {
+				if (SendDlgItemMessage(window, IDC_SUPER_WEAPONS, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 					Session.Options.SWAllowed = true;
 				}
 				break;
@@ -2006,18 +2007,18 @@ BOOL CALLBACK Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 			break;
 
 		case WM_HSCROLL:
-			if (GetDlgItem(window, 0x529) == (HWND)lparam) {
-				Session.Options.GameSpeed = 6 - SendDlgItemMessage(window, 0x529, WM_USER, 0, 0);
+			if (GetDlgItem(window, IDC_GAME_SPEED_SLIDER) == (HWND)lparam) {
+				Session.Options.GameSpeed = 6 - SendDlgItemMessage(window, IDC_GAME_SPEED_SLIDER, TBM_GETPOS, 0, 0);
 			}
-			if (GetDlgItem(window, 0x402) == (HWND)lparam) {
-				Session.Options.Credits = SendDlgItemMessage(window, 0x402, WM_USER, 0, 0);
+			if (GetDlgItem(window, IDC_CREDITS) == (HWND)lparam) {
+				Session.Options.Credits = SendDlgItemMessage(window, IDC_CREDITS, TBM_GETPOS, 0, 0);
 			}
-			if (GetDlgItem(window, 0x54f) == (HWND)lparam) {
-				Session.Options.UnitCount = SendDlgItemMessage(window, 0x54f, WM_USER, 0, 0);
+			if (GetDlgItem(window, IDC_UNITCOUNT) == (HWND)lparam) {
+				Session.Options.UnitCount = SendDlgItemMessage(window, IDC_UNITCOUNT, TBM_GETPOS, 0, 0);
 			}
 			break;
 
-		case 0x497:
+		case OD_SUBCLASSED:
 			DisplayGameopts(window, 1);
 			break;
 		}
@@ -2138,7 +2139,7 @@ void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 
 	if (!game_timer || gamenow) {
 		game_timer = GAME_QUERY_TIME;
-		if ((WS_Top_Window_ID() != 0xbc) || gamenow) {
+		if ((WS_Top_Window_ID() != IDD_MPLAYER_HOST) || gamenow) {
 			memset (&packet, 0, sizeof(GlobalPacketType));
 
 			packet.Command = NET_QUERY_GAME;
@@ -2549,7 +2550,7 @@ static void Get_Join_Responses(void)
 					HWND top = WS_Top_Window();
 					if (top) {
 						EnableWindow(top, TRUE);
-						HWND name = GetDlgItem(top, 0x541);
+						HWND name = GetDlgItem(top, IDC_YOURNAME);
 						if (name) {
 							EnableWindow(name, TRUE);
 						}
@@ -2695,11 +2696,11 @@ static void Get_Join_Responses(void)
 				Clear_Accept_States();
 				dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
 				Enable_Player_Combos(dialog, 1);
-				if (WS_Top_Window_ID() == 0x6b) {
+				if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 					HWND top = WS_Top_Window();
-					int sel = SendDlgItemMessage(top, 0x6eb, LB_GETCURSEL, 0, 0);
+					int sel = SendDlgItemMessage(top, IDC_GAME_MODE_LIST, LB_GETCURSEL, 0, 0);
 					if (sel != -1) {
-						((MultiplayerGameMode *)SendDlgItemMessage(top, 0x6eb, LB_GETITEMDATA, sel, 0))->OnPlayerLeft();
+						((MultiplayerGameMode *)SendDlgItemMessage(top, IDC_GAME_MODE_LIST, LB_GETITEMDATA, sel, 0))->OnPlayerLeft();
 					}
 				} else {
 					Session.MPGameMode->OnPlayerLeft();
@@ -2999,7 +3000,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		return(0);
 
 	case WM_NCHITTEST: {
-		HWND tip = GetDlgItem(window, 0x695);
+		HWND tip = GetDlgItem(window, IDC_TOOLTIP_TEXT);
 		if (tip == NULL) {
 			return(0);
 		}
@@ -3018,11 +3019,11 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				text = StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0xd3c);
 			}
 		}
-		SendMessage(tip, 0x4b2, 0, (LPARAM)text);
+		SendMessage(tip, OD_SETTEXTW, 0, (LPARAM)text);
 		return(0);
 	}
 
-	case 0x4e9: {
+	case OD_GETITEMTIPTEXT: {
 		TooltipRequest * request = (TooltipRequest *)lparam;
 		request->Text = (wchar_t const *)NULL;
 		if (request->Window && request->Index != -1) {
@@ -3047,7 +3048,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		return(1);
 	}
 
-	case 0x4ec:
+	case OD_MOVEINDONE:
 		Start_Text_Reveals(window);
 		return(0);
 
@@ -3066,7 +3067,7 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		Lock_Slots(window, Session.LocalSlot);
 		Select_Player_Side(window, Session.LocalSlot);
 		Select_Player_Color(window, Session.LocalSlot);
-		EnableWindow(GetDlgItem(window, 0x59f), FALSE);
+		EnableWindow(GetDlgItem(window, IDC_ACCEPT), FALSE);
 		LocalPlayerHasMap = false;
 		Net2SetAccept(NULL, 0);
 		_Net2DisplayUsers(false);
@@ -3085,14 +3086,14 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			}
 			return(0);
 
-		case 0x540:
+		case IDC_INPUT:
 			Limit_Name_Text((HWND)lparam);
 			if (HIWORD(wparam) == EN_MAXTEXT) {
 				Send_Chat_Message(window, ColorMe, ColorUser);
 			}
 			return(0);
 
-		case 0x59f: {
+		case IDC_ACCEPT: {
 			if (Session.Players.Count() == 0) {
 				return(0);
 			}
@@ -3101,23 +3102,23 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			sprintf(buffer, "A1");
 			SendPublicGameopts(buffer);
 			Enable_Player_Combos(window, 0);
-			HWND accept = GetDlgItem(window, 0x59f);
+			HWND accept = GetDlgItem(window, IDC_ACCEPT);
 			EnableWindow(accept, FALSE);
 			InvalidateRect(accept, NULL, FALSE);
-			SendMessage(accept, 0x4dc, 0, 0);
+			SendMessage(accept, OD_FLASHBUTTON, 0, 0);
 			_Net2DisplayUsers(false);
 			return(0);
 		}
 
-		case 0x510:
-		case 0x513:
-		case 0x514:
-		case 0x51e: case 0x51f: case 0x520: case 0x521: case 0x522: case 0x523: case 0x524: case 0x525: case 0x526: case 0x527: case 0x528:
-		case 0x6a1: case 0x6a2: case 0x6a3: case 0x6a4: case 0x6a5: case 0x6a6: case 0x6a7: case 0x6a8:
-		case 0x6aa:
-		case 0x6ab:
-		case 0x76d: case 0x76e: case 0x76f: case 0x770: case 0x771: case 0x772: case 0x773: case 0x774: {
-			if (HIWORD(wparam) != 1) {
+		case IDC_SIDE2:
+		case IDC_SIDE3:
+		case IDC_SIDE5:
+		case IDC_SIDE4: case IDC_SIDE6: case IDC_SIDE7: case IDC_SIDE8: case IDC_COLOR2: case IDC_COLOR3: case IDC_COLOR4: case IDC_COLOR5: case IDC_COLOR6: case IDC_COLOR7: case IDC_COLOR8:
+		case IDC_SIDE1: case IDC_COLOR1: case IDC_START1: case IDC_START2: case IDC_START3: case IDC_START4: case IDC_START5: case IDC_START6:
+		case IDC_START7:
+		case IDC_START8:
+		case IDC_TEAM1: case IDC_TEAM2: case IDC_TEAM3: case IDC_TEAM4: case IDC_TEAM5: case IDC_TEAM6: case IDC_TEAM7: case IDC_TEAM8: {
+			if (HIWORD(wparam) != CBN_SELCHANGE) {
 				return(0);
 			}
 			int id = LOWORD(wparam);
@@ -3161,9 +3162,9 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 void Net2_Show_Joiner_Status(void)
 {
 	HWND top = WS_Top_Window();
-	HWND item = GetDlgItem(top, 0x59f);
+	HWND item = GetDlgItem(top, IDC_ACCEPT);
 	if (Net2GetAccept(NULL) != 1) {
-		SendMessage(item, 0x4dc, 0, 1);
+		SendMessage(item, OD_FLASHBUTTON, 0, 1);
 		PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartJoiner", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x14b4));
 	}
 }
@@ -3172,8 +3173,8 @@ void Net2_Show_Joiner_Status(void)
 void Net2_Reset_Ready(void)
 {
 	HWND top = WS_Top_Window();
-	HWND item = GetDlgItem(top, 0x59f);
-	SendMessage(item, 0x4dc, 0, 0);
+	HWND item = GetDlgItem(top, IDC_ACCEPT);
+	SendMessage(item, OD_FLASHBUTTON, 0, 0);
 }
 
 // TEMPLATE: GAMEMD 0x005E23D0

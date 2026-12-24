@@ -69,7 +69,7 @@ ConvertClass * EightBitDrawer = NULL;
 // FUNCTION: GAMEMD 0x007470D0
 UnitTypeClass::UnitTypeClass(char const * ininame) :
 	BASECLASS(ininame, SPEED_NONE),
-	MovementRestrictedTo((LandType)-1),
+	MovementRestrictedTo(LAND_NONE),
 	HalfDamageSmokeLocation(0, 0, 0),
 	Passive(false),
 	CrateGoodie(false),
@@ -98,7 +98,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	Facings(8),
 	WalkFrames(12),
 	FiringFrames(0),
-	HeapID((UnitType)-1),
+	HeapID(UNIT_NONE),
 	AltImage(NULL)
 {
 	Create_ID();
@@ -219,8 +219,8 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 		Harvester = ini.Get_Bool(Name(), "Harvester", Harvester);
 		Weeder = ini.Get_Bool(Name(), "Weeder", Weeder);
 
-		if (Speed == (SpeedType)-1) {
-			Speed = IsCrusher ? (SpeedType)1 : (SpeedType)2;
+		if (Speed == SPEED_NONE) {
+			Speed = IsCrusher ? SPEED_TRACK : SPEED_WHEEL;
 		}
 
 		Speed = ini.Get_SpeedType(Name(), "SpeedType", Speed);
@@ -232,9 +232,9 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
 
-		InitialMission = (MissionType)15;
+		InitialMission = MISSION_HUNT;
 		if (Harvester || Weeder) {
-			InitialMission = (MissionType)10;
+			InitialMission = MISSION_HARVEST;
 		}
 
 		UseTurretShadow = ArtINI.Get_Bool(Graphic_Name(), "UseTurretShadow", UseTurretShadow);

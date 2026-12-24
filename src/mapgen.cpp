@@ -62,6 +62,7 @@
 #include "winfix.h"
 #include "worlddom.h"
 #include "ramp.hh"
+#include "resources/resource_ids.h"
 
 MapRegionClass::CellData *RMGCellData;
 int MapRegionClass::MapStartDiagonal;
@@ -2985,12 +2986,12 @@ int Do_Random_Map_Dialog(bool (*callback)())
 
 	RandomMapGen.Load_Settings();
 
-	HWND dialog = UI::BeginDialog(0x105, Map_Seed_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_RANDOM_MAP, Map_Seed_Dialog_Proc, 0);
 	if (dialog) {
 		RMGCallback = callback;
 		RandomMapGen.SeedData.Callback = callback;
 		SetWindowLongA(dialog, DWL_USER, (LONG)&res);
-		SendMessageA(dialog, 0x4A9, 0, 1);
+		SendMessageA(dialog, OD_SETTOP, 0, 1);
 		OwnerDraw::Display_Dialog(dialog);
 		while (res == 0) {
 			if (UI::Updated() == 1) {
@@ -3195,7 +3196,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 		case WM_PAINT:
 			if (RandomMapGen.MapPreview != NULL) {
-				if (!Get_Skip_Draw(GetDlgItem(window, 0x468))) {
+				if (!Get_Skip_Draw(GetDlgItem(window, IDC_PREVIEW_FRAME))) {
 					RandomMapGen.MapPreview->Blit_Preview(window);
 				}
 			}
@@ -3205,9 +3206,9 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			ValidateRect(window, NULL);
 			return(0);
 
-		case 0x497: {
+		case OD_SUBCLASSED: {
 			_unused = -1;
-			HWND preview = GetDlgItem(window, 0x620);
+			HWND preview = GetDlgItem(window, IDC_MAPGEN_PREVIEW);
 			if (Debug_Map) {
 				EnableWindow(preview, false);
 			} else {
@@ -3220,19 +3221,19 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			MapSeedRebuildPreview = true;
 			RandomMapGen.SeedData.Set_Settings(window);
 			enable = RandomMapGen.SeedData.Files_Present();
-			handle = GetDlgItem(window, 0x6C2);
+			handle = GetDlgItem(window, IDC_MAPGEN_LOAD);
 			if (handle != NULL) {
 				EnableWindow(handle, enable);
 			}
-			handle = GetDlgItem(window, 0x6C4);
+			handle = GetDlgItem(window, IDC_MAPGEN_DELETE);
 			if (handle != NULL) {
 				EnableWindow(handle, enable);
 			}
-			handle = GetDlgItem(window, 0x6C5);
+			handle = GetDlgItem(window, IDC_MAPGEN_USE);
 			if (handle != NULL) {
 				EnableWindow(handle, false);
 			}
-			handle = GetDlgItem(window, 0x6C3);
+			handle = GetDlgItem(window, IDC_MAPGEN_SAVE);
 			if (handle != NULL) {
 				EnableWindow(handle, false);
 			}
@@ -3242,19 +3243,19 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 
-				case 0x3EA:
-				case 0x405:
-				case 0x406:
-				case 0x407:
-				case 0x408:
+				case IDC_MAPGEN_TIME_OF_DAY:
+				case IDC_MAPGEN_MAP_TYPE:
+				case IDC_MAPGEN_MAP_SIZE:
+				case IDC_MAPGEN_THEATER:
+				case IDC_MAPGEN_RESOURCES:
 					if (HIWORD(wparam) != CBN_SELCHANGE) {
 						return(0);
 					}
-					handle = GetDlgItem(window, 0x6C5);
+					handle = GetDlgItem(window, IDC_MAPGEN_USE);
 					if (handle != NULL) {
 						EnableWindow(handle, false);
 					}
-					handle = GetDlgItem(window, 0x6C3);
+					handle = GetDlgItem(window, IDC_MAPGEN_SAVE);
 					if (handle != NULL) {
 						EnableWindow(handle, false);
 					}
@@ -3262,11 +3263,11 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					InvalidateRect(window, NULL, false);
 					return(0);
 
-				case 0x5C0:
+				case IDC_CANCEL:
 					*state = 2;
 					return(1);
 
-				case 0x620: {
+				case IDC_MAPGEN_PREVIEW: {
 					MouseCursor->Hide_Mouse();
 					if (MapSeedRebuildPreview) {
 						RandomMapGen.PreviewStale = true;
@@ -3303,35 +3304,35 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						Scen->Width = MapPreviewWidth;
 						Scen->Height = MapPreviewHeight;
 					}
-					EnableWindow(GetDlgItem(window, 0x405), false);
-					EnableWindow(GetDlgItem(window, 0x3EA), false);
-					EnableWindow(GetDlgItem(window, 0x407), false);
-					EnableWindow(GetDlgItem(window, 0x406), false);
-					EnableWindow(GetDlgItem(window, 0x408), false);
-					EnableWindow(GetDlgItem(window, 0x3EB), false);
-					EnableWindow(GetDlgItem(window, 0x621), false);
-					EnableWindow(GetDlgItem(window, 0x620), false);
-					EnableWindow(GetDlgItem(window, 0x6C2), false);
-					EnableWindow(GetDlgItem(window, 0x6C3), false);
-					EnableWindow(GetDlgItem(window, 0x6C4), false);
-					EnableWindow(GetDlgItem(window, 0x6C5), false);
-					EnableWindow(GetDlgItem(window, 0x5C0), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_MAP_TYPE), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_TIME_OF_DAY), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_THEATER), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_MAP_SIZE), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_RESOURCES), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_PLAYERS), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_SURPRISE), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_PREVIEW), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_LOAD), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_SAVE), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_DELETE), false);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_USE), false);
+					EnableWindow(GetDlgItem(window, IDC_CANCEL), false);
 					wcscpy(RandomMapGen.SeedData.MapDescription, StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 3934));
 					RandomMapGen.Generate_Random_Map(true, window);
 					RandomMapGen.MapPreview->Create_Preview();
-					EnableWindow(GetDlgItem(window, 0x405), true);
-					EnableWindow(GetDlgItem(window, 0x3EA), true);
-					EnableWindow(GetDlgItem(window, 0x407), true);
-					EnableWindow(GetDlgItem(window, 0x406), true);
-					EnableWindow(GetDlgItem(window, 0x408), true);
-					EnableWindow(GetDlgItem(window, 0x3EB), true);
-					EnableWindow(GetDlgItem(window, 0x621), true);
-					EnableWindow(GetDlgItem(window, 0x620), true);
-					EnableWindow(GetDlgItem(window, 0x6C2), true);
-					EnableWindow(GetDlgItem(window, 0x6C3), true);
-					EnableWindow(GetDlgItem(window, 0x6C4), true);
-					EnableWindow(GetDlgItem(window, 0x6C5), true);
-					EnableWindow(GetDlgItem(window, 0x5C0), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_MAP_TYPE), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_TIME_OF_DAY), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_THEATER), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_MAP_SIZE), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_RESOURCES), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_PLAYERS), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_SURPRISE), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_PREVIEW), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_LOAD), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_SAVE), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_DELETE), true);
+					EnableWindow(GetDlgItem(window, IDC_MAPGEN_USE), true);
+					EnableWindow(GetDlgItem(window, IDC_CANCEL), true);
 					if (RandomMapGen.MapSeeder != NULL) {
 						delete RandomMapGen.MapSeeder;
 					}
@@ -3344,7 +3345,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					return(0);
 				}
 
-				case 0x621:
+				case IDC_MAPGEN_SURPRISE:
 					RandomMapGen.SeedData.Get_Settings(window);
 					RandomMapGen.SeedData.Set_Settings(window);
 					RandomMapGen.SeedData.Biome = Sim_Random_Pick(0U, 100U) >= 50;
@@ -3359,38 +3360,38 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					RandomMapGen.SeedData.Set_Settings(window);
 					delete RandomMapGen.MapPreview;
 					RandomMapGen.MapPreview = NULL;
-					handle = GetDlgItem(window, 0x6C5);
+					handle = GetDlgItem(window, IDC_MAPGEN_USE);
 					if (handle != NULL) {
 						EnableWindow(handle, false);
 					}
-					handle = GetDlgItem(window, 0x6C3);
+					handle = GetDlgItem(window, IDC_MAPGEN_SAVE);
 					if (handle != NULL) {
 						EnableWindow(handle, false);
 					}
 					InvalidateRect(window, NULL, false);
 					return(0);
 
-				case 0x6C3:
+				case IDC_MAPGEN_SAVE:
 					RandomMapGen.SeedData.Get_Settings(window);
 					RandomMapGen.SeedData.LoadOptionsClass::Save(RandomMapGen.SeedData.MapDescription);
 					enable = RandomMapGen.SeedData.Files_Present();
-					handle = GetDlgItem(window, 0x6C2);
+					handle = GetDlgItem(window, IDC_MAPGEN_LOAD);
 					if (handle != NULL) {
 						EnableWindow(handle, enable);
 					}
-					handle = GetDlgItem(window, 0x6C4);
+					handle = GetDlgItem(window, IDC_MAPGEN_DELETE);
 					if (handle == NULL) {
 						break;
 					}
 					EnableWindow(handle, enable);
 					return(0);
 
-				case 0x6C2: {
+				case IDC_MAPGEN_LOAD: {
 					RandomMapGen.SeedData.Get_Settings(window);
 					bool loaded = RandomMapGen.SeedData.LoadOptionsClass::Load() != 0;
 					if (loaded) {
 						MapSeedRebuildPreview = !loaded;
-						PostMessageA(window, WM_COMMAND, 0x620, (LPARAM)GetDlgItem(window, 0x620));
+						PostMessageA(window, WM_COMMAND, IDC_MAPGEN_PREVIEW, (LPARAM)GetDlgItem(window, IDC_MAPGEN_PREVIEW));
 					}
 					while (MouseCursor->Get_Mouse_State()) {
 						MouseCursor->Show_Mouse();
@@ -3399,22 +3400,22 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					return(0);
 				}
 
-				case 0x6C4:
+				case IDC_MAPGEN_DELETE:
 					RandomMapGen.SeedData.Get_Settings(window);
 					RandomMapGen.SeedData.LoadOptionsClass::Delete();
 					enable = RandomMapGen.SeedData.Files_Present();
-					handle = GetDlgItem(window, 0x6C2);
+					handle = GetDlgItem(window, IDC_MAPGEN_LOAD);
 					if (handle != NULL) {
 						EnableWindow(handle, enable);
 					}
-					handle = GetDlgItem(window, 0x6C4);
+					handle = GetDlgItem(window, IDC_MAPGEN_DELETE);
 					if (handle == NULL) {
 						break;
 					}
 					EnableWindow(handle, enable);
 					return(0);
 
-				case 0x6C5:
+				case IDC_MAPGEN_USE:
 					RandomMapGen.SeedData.Get_Settings(window);
 					if (Debug_Map) {
 						RandomMapGen.Generate_Random_Map(false, window);
@@ -3433,12 +3434,12 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			break;
 
 		case WM_HSCROLL:
-			if (lparam != 0 && GetDlgCtrlID((HWND)lparam) == 0x3EB) {
-				handle = GetDlgItem(window, 0x6C5);
+			if (lparam != 0 && GetDlgCtrlID((HWND)lparam) == IDC_MAPGEN_PLAYERS) {
+				handle = GetDlgItem(window, IDC_MAPGEN_USE);
 				if (handle != NULL) {
 					EnableWindow(handle, false);
 				}
-				handle = GetDlgItem(window, 0x6C3);
+				handle = GetDlgItem(window, IDC_MAPGEN_SAVE);
 				if (handle != NULL) {
 					EnableWindow(handle, false);
 				}
@@ -3491,42 +3492,42 @@ void MapSeedClass::Get_Settings(HWND dialog)
 	int old;
 
 	old = MapType;
-	handle = GetDlgItem(dialog, 0x405);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_MAP_TYPE);
 	MapType = ComboBox_GetItemData(handle, ComboBox_GetCurSel(handle));
 	if (old != MapType) {
 		RandomMapGen.PreviewStale = true;
 	}
 
 	old = Biome;
-	handle = GetDlgItem(dialog, 0x407);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_THEATER);
 	Biome = ComboBox_GetItemData(handle, ComboBox_GetCurSel(handle));
 	if (old != Biome) {
 		RandomMapGen.PreviewStale = true;
 	}
 
 	old = Resources;
-	handle = GetDlgItem(dialog, 0x408);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_RESOURCES);
 	Resources = ComboBox_GetItemData(handle, ComboBox_GetCurSel(handle));
 	if (old != Resources) {
 		RandomMapGen.PreviewStale = true;
 	}
 
 	old = Time;
-	handle = GetDlgItem(dialog, 0x3EA);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_TIME_OF_DAY);
 	Time = ComboBox_GetItemData(handle, ComboBox_GetCurSel(handle));
 	if (old != Time) {
 		RandomMapGen.PreviewStale = true;
 	}
 
 	old = Width;
-	handle = GetDlgItem(dialog, 0x406);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_MAP_SIZE);
 	Height = Width = ComboBox_GetItemData(handle, ComboBox_GetCurSel(handle));
 	if (old != Width) {
 		RandomMapGen.PreviewStale = true;
 	}
 
 	int old_players = NumPlayers;
-	handle = GetDlgItem(dialog, 0x3EB);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_PLAYERS);
 	NumPlayers = SendMessageA(handle, WM_USER, 0, 0);
 	if (old_players != NumPlayers) {
 		RandomMapGen.PreviewStale = true;
@@ -3555,69 +3556,69 @@ void MapSeedClass::Set_Settings(HWND dialog)
 
 	Fixup_Settings();
 
-	handle = GetDlgItem(dialog, 0x3EA);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_TIME_OF_DAY);
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 0; i < ARRAY_SIZE(MapSeedTimeOfDayLabels); i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4883));
+		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4883));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[Time], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4887));
+	item = SendMessageA(handle, OD_COMBOFINDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[Time], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4887));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
-	handle = GetDlgItem(dialog, 0x406);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_MAP_SIZE);
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 0; i < ARRAY_SIZE(MapSeedMapSizeLabels); i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedMapSizeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4898));
+		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedMapSizeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4898));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(MapSeedMapSizeLabels[Width], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4902));
+	item = SendMessageA(handle, OD_COMBOFINDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedMapSizeLabels[Width], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4902));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
-	handle = GetDlgItem(dialog, 0x405);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_MAP_TYPE);
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 1; i < ARRAY_SIZE(MapSeedMapTypeLabels); i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedMapTypeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4914));
+		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedMapTypeLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4914));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(MapSeedMapTypeLabels[MapType], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4918));
+	item = SendMessageA(handle, OD_COMBOFINDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedMapTypeLabels[MapType], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4918));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
-	handle = GetDlgItem(dialog, 0x407);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_THEATER);
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 0; i < 2; i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(Theaters[i].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4930));
+		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(Theaters[i].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4930));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(Theaters[Biome].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4934));
+	item = SendMessageA(handle, OD_COMBOFINDSTRINGW, 0, (LPARAM)StringTable::LoadString(Theaters[Biome].UIName, NULL, "D:\\ra2mdpost\\MapGen.cpp", 4934));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
-	handle = GetDlgItem(dialog, 0x408);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_RESOURCES);
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
 	for (i = 0; i < ARRAY_SIZE(MapSeedResourceLabels); i++) {
-		item = SendMessageA(handle, 0x4C2, 0, (LPARAM)StringTable::LoadString(MapSeedResourceLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4945));
+		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedResourceLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4945));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
-	item = SendMessageA(handle, 0x4BE, 0, (LPARAM)StringTable::LoadString(MapSeedResourceLabels[Resources], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4949));
+	item = SendMessageA(handle, OD_COMBOFINDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedResourceLabels[Resources], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4949));
 	SendMessageA(handle, CB_SETCURSEL, item, 0);
 
-	handle = GetDlgItem(dialog, 0x3FB);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_DIMENSION_EDIT);
 	sprintf(seed_text, "%d", Seed);
-	SendMessageA(handle, 0x4B4, 0, (LPARAM)seed_text);
+	SendMessageA(handle, OD_SETTEXT, 0, (LPARAM)seed_text);
 
-	handle = GetDlgItem(dialog, 0x3EB);
+	handle = GetDlgItem(dialog, IDC_MAPGEN_PLAYERS);
 	int players = NumPlayers;
-	SendMessageA(handle, 0x406, 1, 0x80002);
-	SendMessageA(handle, 0x405, 1, players);
+	SendMessageA(handle, TBM_SETRANGE, 1, 0x80002);
+	SendMessageA(handle, TBM_SETPOS, 1, players);
 	NumPlayers = players;
 }
 
@@ -4067,7 +4068,7 @@ bool Generate_Starting_Points(void);
 
 static inline void Show_Progress_Control(HWND dialog, int show)
 {
-	HWND control = GetDlgItem(dialog, 0x638);
+	HWND control = GetDlgItem(dialog, IDC_PROGRESS_TEXT);
 	if (control) ShowWindow(control, show);
 }
 
@@ -6404,7 +6405,7 @@ IsometricTileType MapGeneratorClass::Pick_Alternate_Cliff(IsometricTileType type
 		case 23:
 			cliff = 22 + Pick_Random_UInt(0, 1) * 2;
 			break;
-		case 24:
+		case WM_SHOWWINDOW:
 			cliff = 22 + Pick_Random_UInt(0, 1);
 			break;
 		case 28:
@@ -6434,8 +6435,8 @@ void MapGeneratorClass::Fixup_Cliff_Edges(void)
 	while (cellptr != NULL) {
 		if (cellptr->ITType >= IsometricTileTypeClass::CliffSet &&
 			cellptr->ITType < IsometricTileTypeClass::CliffSet + 40) {
-			CellClass & south = cellptr->Adjacent_Cell((FacingType)4);
-			CellClass & east = cellptr->Adjacent_Cell((FacingType)2);
+			CellClass & south = cellptr->Adjacent_Cell(FACING_S);
+			CellClass & east = cellptr->Adjacent_Cell(FACING_E);
 			if (cellptr->ITType == south.ITType && cellptr->SubTile > south.SubTile) {
 				IsometricTileType tile = Pick_Alternate_Cliff(cellptr->ITType);
 				if (tile != cellptr->ITType) {
@@ -6465,11 +6466,11 @@ void MapGeneratorClass::Fixup_Cliff_Corners(void)
 	Map.Reset_Iterator();
 	CellClass *cptr = Map.Iterate();
 	while (cptr != NULL) {
-		CellClass *c5 = &cptr->Adjacent_Cell((FacingType)5);
-		CellClass *c1 = &cptr->Adjacent_Cell((FacingType)1);
-		CellClass *c3 = &cptr->Adjacent_Cell((FacingType)3);
-		CellClass *c2 = &cptr->Adjacent_Cell((FacingType)2);
-		CellClass *c6 = &cptr->Adjacent_Cell((FacingType)6);
+		CellClass *c5 = &cptr->Adjacent_Cell(FACING_SW);
+		CellClass *c1 = &cptr->Adjacent_Cell(FACING_NE);
+		CellClass *c3 = &cptr->Adjacent_Cell(FACING_SE);
+		CellClass *c2 = &cptr->Adjacent_Cell(FACING_E);
+		CellClass *c6 = &cptr->Adjacent_Cell(FACING_W);
 
 		int mask = Map.Get_High_Ground_Mask(cptr);
 		if (mask == 0x83) {

@@ -19,6 +19,7 @@
 
 
 #include "dbgprint.h"
+#include "resources/resource_ids.h"
 bool DAT_00B0B800 = false;
 extern int AudioDeviceAvailable(void);
 
@@ -37,9 +38,9 @@ void SoundControlsClass::Dialog(void)
 
 	HWND dialog;
 	if (!GameActive) {
-		dialog = UI::BeginDialog(0xd6, Sound_Option_Dialog_Func, 0);
+		dialog = UI::BeginDialog(IDD_SOUND_OPTIONS_DIALOG_LITE, Sound_Option_Dialog_Func, 0);
 	} else {
-		dialog = UI::BeginDialog(0xb8, Sound_Option_Dialog_Func, 0);
+		dialog = UI::BeginDialog(IDD_SOUND_OPTIONS_DIALOG, Sound_Option_Dialog_Func, 0);
 	}
 
 	if (dialog) {
@@ -66,11 +67,11 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 
 	if (rc == 0) {
 		switch (message) {
-			case 0x497: {
+			case OD_SUBCLASSED: {
 					DAT_00B0B800 = false;
 					int enabled = AudioDeviceAvailable();
 
-					HWND track = GetDlgItem(window, 0x52F);
+					HWND track = GetDlgItem(window, IDC_MUSIC_VOLUME);
 					if (track) {
 						SendMessage(track, OD_TRACKSILENT, 0, 0);
 						Slider_SetRange(track, 0, VOLUME_LEVELS);
@@ -78,7 +79,7 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 						EnableWindow(track, enabled);
 					}
 
-					track = GetDlgItem(window, 0x532);
+					track = GetDlgItem(window, IDC_SOUND_VOLUME);
 					if (track) {
 						SendMessage(track, OD_TRACKSILENT, 0, 0);
 						Slider_SetRange(track, 0, VOLUME_LEVELS);
@@ -86,7 +87,7 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 						EnableWindow(track, enabled);
 					}
 
-					track = GetDlgItem(window, 0x536);
+					track = GetDlgItem(window, IDC_VOICE_VOLUME);
 					if (track) {
 						SendMessage(track, OD_TRACKSILENT, 0, 0);
 						Slider_SetRange(track, 0, VOLUME_LEVELS);
@@ -95,19 +96,19 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 					}
 
 					if (GameActive) {
-						HWND button = GetDlgItem(window, 0x533);
+						HWND button = GetDlgItem(window, IDC_SOUND_SHUFFLE);
 						if (button) {
 							Button_SetCheck(button, Options.IsScoreShuffle ? BST_CHECKED : BST_UNCHECKED);
 							EnableWindow(button, enabled);
 						}
 
-						button = GetDlgItem(window, 0x534);
+						button = GetDlgItem(window, IDC_SOUND_REPEAT);
 						if (button) {
 							Button_SetCheck(button, Options.IsScoreRepeat ? BST_CHECKED : BST_UNCHECKED);
 							EnableWindow(button, enabled);
 						}
 
-						HWND list = GetDlgItem(window, 0x530);
+						HWND list = GetDlgItem(window, IDC_SOUND_TRACKLIST);
 						if (list) {
 							int active_theme = 0;
 							int visible_num = 1;
@@ -123,7 +124,7 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 									swprintf(buffer, L"%02d - %s [%d:%02d]", visible_num, fullname, length / 60, length % 60);
 									visible_num++;
 
-									int row = SendMessage(list, 0x4CD, 0, (LPARAM)buffer);
+									int row = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)buffer);
 									if (row != LB_ERR) {
 										ListBox_SetItemData(list, row, index);
 										if (Theme.What_Is_Playing() == index) {
@@ -145,23 +146,23 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
-					case 0x533:
+					case IDC_SOUND_SHUFFLE:
 						Options.Set_Shuffle(Button_GetCheck((HWND)lparam) == BST_CHECKED);
 						if (Button_GetCheck((HWND)lparam) == BST_CHECKED) {
-							SendDlgItemMessage(window, 0x534, BM_SETCHECK, BST_UNCHECKED, 0);
+							SendDlgItemMessage(window, IDC_SOUND_REPEAT, BM_SETCHECK, BST_UNCHECKED, 0);
 							Options.Set_Repeat(false);
 						}
 						break;
 
-					case 0x534:
+					case IDC_SOUND_REPEAT:
 						Options.Set_Repeat(Button_GetCheck((HWND)lparam) == BST_CHECKED);
 						if (Button_GetCheck((HWND)lparam) == BST_CHECKED) {
-							SendDlgItemMessage(window, 0x533, BM_SETCHECK, BST_UNCHECKED, 0);
+							SendDlgItemMessage(window, IDC_SOUND_SHUFFLE, BM_SETCHECK, BST_UNCHECKED, 0);
 							Options.Set_Shuffle(false);
 						}
 						break;
 
-					case 0x535:
+					case IDC_SOUND_STOP:
 						if (HIWORD(wparam) == 0) {
 							Theme.Stop(true);
 							Theme.Queue_Song(THEME_QUIET);
@@ -169,9 +170,9 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 						}
 						break;
 
-					case 0x686:
+					case IDC_BACK:
 						if (HIWORD(wparam) == 0) {
-							HWND button = GetDlgItem(window, 0x52F);
+							HWND button = GetDlgItem(window, IDC_MUSIC_VOLUME);
 							if (button) {
 								Options.Set_Score_Volume(Slider_GetPos(button) * 0.1, false);
 								if (Options.ScoreVolume == 0.0f) {
@@ -179,11 +180,11 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 									Theme.Stop();
 								}
 							}
-							button = GetDlgItem(window, 0x532);
+							button = GetDlgItem(window, IDC_SOUND_VOLUME);
 							if (button) {
 								Options.Set_Sound_Volume(Slider_GetPos(button) * 0.1, false);
 							}
-							button = GetDlgItem(window, 0x536);
+							button = GetDlgItem(window, IDC_VOICE_VOLUME);
 							if (button) {
 								Options.Set_Voice_Volume(Slider_GetPos(button) * 0.1, false);
 							}
@@ -192,9 +193,9 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 						}
 						break;
 
-					case 0x531:
+					case IDC_SOUND_PLAY:
 						if (HIWORD(wparam) == 0) {
-							HWND list = GetDlgItem(window, 0x530);
+							HWND list = GetDlgItem(window, IDC_SOUND_TRACKLIST);
 							if (list) {
 								int row = ListBox_GetCurSel(list);
 								if (row != LB_ERR) {
@@ -214,11 +215,11 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 			case WM_HSCROLL:
 				if (DAT_00B0B800) {
 					HWND track = (HWND)lparam;
-					if (track == GetDlgItem(window, 0x52F)) {
+					if (track == GetDlgItem(window, IDC_MUSIC_VOLUME)) {
 						Options.Set_Score_Volume(Slider_GetPos(track) * 0.1, true);
-					} else if (track == GetDlgItem(window, 0x532)) {
+					} else if (track == GetDlgItem(window, IDC_SOUND_VOLUME)) {
 						Options.Set_Sound_Volume(Slider_GetPos(track) * 0.1, true);
-					} else if (track == GetDlgItem(window, 0x536)) {
+					} else if (track == GetDlgItem(window, IDC_VOICE_VOLUME)) {
 						Options.Set_Voice_Volume(Slider_GetPos(track) * 0.1, true);
 					}
 				}

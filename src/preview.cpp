@@ -127,7 +127,7 @@ void MapPreviewClass::Blit_Preview(HWND window)
 				int x = ((Scen->StartingPoints[i].X - Scen->StartX) * 1000 / Scen->Width) * destrect.Width / 1000 + destrect.X;
 				int y = ((Scen->StartingPoints[i].Y - Scen->StartY) * 1000 / Scen->Height) * destrect.Height / 1000 + destrect.Y;
 				if (button != NULL) {
-					Draw_Shape(*AlternateSurface, *convert, button, 0, Point2D(x - 9, y - 6), AlternateSurface->Get_Rect(), (ShapeFlags_Type)0x400);
+					Draw_Shape(*AlternateSurface, *convert, button, 0, Point2D(x - 9, y - 6), AlternateSurface->Get_Rect(), SHAPE_WIN_REL);
 				}
 				Fancy_Text_Print_Wide(L"%d", AlternateSurface, &AlternateSurface->Get_Rect(), &(Point2D const &)Point2D(x - 2, y - 6), scheme, 8, TextPrintType(0x19), i + 1);
 			}
@@ -229,7 +229,7 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 						if (shape != NULL && convert != NULL) {
 							int x = (pixel.X * 1000000 / Scen->Width) * destrect.Width / 1000000 + destrect.X - 3;
 							int y = (pixel.Y * 1000000 / Scen->Height) * destrect.Height / 1000000 + destrect.Y - 2;
-							Draw_Shape(*surf, *convert, shape, 0, Point2D(x, y), surf->Get_Rect(), (ShapeFlags_Type)0x400);
+							Draw_Shape(*surf, *convert, shape, 0, Point2D(x, y), surf->Get_Rect(), SHAPE_WIN_REL);
 						}
 					}
 				}
@@ -355,7 +355,7 @@ void MapPreviewClass::Create_Preview(void)
 				}
 			} else {
 				TerrainClass *optr = (TerrainClass *)cptr->Cell_Occupier();
-				if (optr != 0 && optr->What_Am_I() == 0x24) {
+				if (optr != 0 && optr->What_Am_I() == RTTI_TERRAIN) {
 					hasradarcolor = true;
 					level = 75;
 					radarcolor = DSurface::Build_Hicolor_Pixel(

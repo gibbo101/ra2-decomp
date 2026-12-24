@@ -1102,7 +1102,7 @@ void TeamClass::Coordinate_Attack(void)
 	}
 
 	if (Frame % 8 == 4) {
-		if (leader->Can_Fire(Target, leader->What_Weapon_Should_I_Use(Target), true) == (FireErrorType)5) {
+		if (leader->Can_Fire(Target, leader->What_Weapon_Should_I_Use(Target), true) == FIRE_ILLEGAL) {
 			TargetNotAssigned = true;
 		}
 	}

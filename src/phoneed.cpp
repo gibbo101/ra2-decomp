@@ -25,11 +25,11 @@
 #undef Edit_SetText
 #undef Edit_GetText
 #undef ListBox_AddString
-#define Edit_SetText(h, s) ((int)SendMessage((h), 0x4b4, 0, (LPARAM)(s)))
-#define Edit_GetText(h, s, n) ((int)SendMessage((h), 0x4b5, (n), (LPARAM)(s)))
-#define Edit_SetTextW(h, s) ((int)SendMessage((h), 0x4b2, 0, (LPARAM)(s)))
-#define Edit_GetTextW(h, s, n) ((int)SendMessage((h), 0x4b3, (n), (LPARAM)(s)))
-#define ListBox_AddStringW(h, s) ((int)SendMessage((h), 0x4cd, 0, (LPARAM)(s)))
+#define Edit_SetText(h, s) ((int)SendMessage((h), OD_SETTEXT, 0, (LPARAM)(s)))
+#define Edit_GetText(h, s, n) ((int)SendMessage((h), OD_GETTEXT, (n), (LPARAM)(s)))
+#define Edit_SetTextW(h, s) ((int)SendMessage((h), OD_SETTEXTW, 0, (LPARAM)(s)))
+#define Edit_GetTextW(h, s, n) ((int)SendMessage((h), OD_GETTEXTW, (n), (LPARAM)(s)))
+#define ListBox_AddStringW(h, s) ((int)SendMessage((h), OD_ADDSTRINGW, 0, (LPARAM)(s)))
 #define LS(name, line) StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\PhoneEd.cpp", line)
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
 namespace UI {

@@ -45,6 +45,8 @@
 // _$E52
 
 #include "srfcache.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 extern char *RandomFlagPCX;
 extern char *ObserverFlagPCX;
@@ -69,28 +71,28 @@ void __fastcall Select_Side_Combo(HWND dialog, int combo, int wanted);
 // FUNCTION: GAMEMD 0x004E3320
 int __fastcall Player_Control_ID(int side)
 {
-	if (side == 0) return 0x6da;
-	if (side == 1) return 0x6db;
-	if (side == 2) return 0x6dc;
-	if (side == 3) return 0x6dd;
-	if (side == 4) return 0x6de;
-	if (side == 5) return 0x6df;
-	if (side == 6) return 0x6e0;
-	if (side == 7) return 0x6e1;
+	if (side == 0) return IDC_FLAG1;
+	if (side == 1) return IDC_FLAG2;
+	if (side == 2) return IDC_FLAG3;
+	if (side == 3) return IDC_FLAG4;
+	if (side == 4) return IDC_FLAG5;
+	if (side == 5) return IDC_FLAG6;
+	if (side == 6) return IDC_FLAG7;
+	if (side == 7) return IDC_FLAG8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E3380
 int __fastcall Player_Flag_Slot(int id)
 {
-	if (id == 0x6da) return 0;
-	if (id == 0x6db) return 1;
-	if (id == 0x6dc) return 2;
-	if (id == 0x6dd) return 3;
-	if (id == 0x6de) return 4;
-	if (id == 0x6df) return 5;
-	if (id == 0x6e0) return 6;
-	if (id == 0x6e1) return 7;
+	if (id == IDC_FLAG1) return 0;
+	if (id == IDC_FLAG2) return 1;
+	if (id == IDC_FLAG3) return 2;
+	if (id == IDC_FLAG4) return 3;
+	if (id == IDC_FLAG5) return 4;
+	if (id == IDC_FLAG6) return 5;
+	if (id == IDC_FLAG7) return 6;
+	if (id == IDC_FLAG8) return 7;
 	return -1;
 }
 
@@ -111,14 +113,14 @@ Surface * __fastcall Ping_Image(int index)
 // FUNCTION: GAMEMD 0x004E3440
 int __fastcall Player_Ping_Control_ID(int side)
 {
-	if (side == 0) return 0x754;
-	if (side == 1) return 0x755;
-	if (side == 2) return 0x756;
-	if (side == 3) return 0x757;
-	if (side == 4) return 0x758;
-	if (side == 5) return 0x759;
-	if (side == 6) return 0x75a;
-	if (side == 7) return 0x75b;
+	if (side == 0) return IDC_PING1;
+	if (side == 1) return IDC_PING2;
+	if (side == 2) return IDC_PING3;
+	if (side == 3) return IDC_PING4;
+	if (side == 4) return IDC_PING5;
+	if (side == 5) return IDC_PING6;
+	if (side == 6) return IDC_PING7;
+	if (side == 7) return IDC_PING8;
 	return -1;
 }
 
@@ -184,28 +186,28 @@ void __fastcall Show_Player_Flag(HWND dialog, int side)
 // FUNCTION: GAMEMD 0x004E37D0
 int __fastcall Player_Side_Combo_ID(int side)
 {
-	if (side == 0) return 0x6a1;
-	if (side == 1) return 0x510;
-	if (side == 2) return 0x513;
-	if (side == 3) return 0x51e;
-	if (side == 4) return 0x514;
-	if (side == 5) return 0x51f;
-	if (side == 6) return 0x520;
-	if (side == 7) return 0x521;
+	if (side == 0) return IDC_SIDE1;
+	if (side == 1) return IDC_SIDE2;
+	if (side == 2) return IDC_SIDE3;
+	if (side == 3) return IDC_SIDE4;
+	if (side == 4) return IDC_SIDE5;
+	if (side == 5) return IDC_SIDE6;
+	if (side == 6) return IDC_SIDE7;
+	if (side == 7) return IDC_SIDE8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E3830
 int __fastcall Side_Combo_Player(int id)
 {
-	if (id == 0x6a1) return 0;
-	if (id == 0x510) return 1;
-	if (id == 0x513) return 2;
-	if (id == 0x51e) return 3;
-	if (id == 0x514) return 4;
-	if (id == 0x51f) return 5;
-	if (id == 0x520) return 6;
-	if (id == 0x521) return 7;
+	if (id == IDC_SIDE1) return 0;
+	if (id == IDC_SIDE2) return 1;
+	if (id == IDC_SIDE3) return 2;
+	if (id == IDC_SIDE4) return 3;
+	if (id == IDC_SIDE5) return 4;
+	if (id == IDC_SIDE6) return 5;
+	if (id == IDC_SIDE7) return 6;
+	if (id == IDC_SIDE8) return 7;
 	return -1;
 }
 
@@ -233,18 +235,18 @@ void __fastcall Fill_Side_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4de, 0, 7);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:RandomEx", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x114));
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 7);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomEx", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x114));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
 	int count = HouseTypes.Count();
 	for (int i = 0; i < count; i++) {
 		HouseTypeClass *type = HouseTypes[i];
 		if (type && type->IsMultiplay && type->House > -3 && type->House <= 9 && *type->UIName) {
-			index = SendMessage(item, 0x4c2, 0, (LPARAM)type->UIName);
+			index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)type->UIName);
 			SendMessage(item, CB_SETITEMDATA, index, type->House);
 		}
 	}
-	SendMessage(item, 0x4f1, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, 0);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
@@ -257,11 +259,11 @@ void __fastcall Fill_Observer_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4de, 0, 7);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:Observer", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x135));
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 7);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:Observer", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x135));
 	SendMessage(item, CB_SETITEMDATA, index, -3);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, 0x4f1, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, 1);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -339,28 +341,28 @@ int __fastcall Side_Combo_Data(HWND dialog, int combo, int selection)
 // FUNCTION: GAMEMD 0x004E41D0
 int __fastcall Player_Color_Combo_ID(int side)
 {
-	if (side == 0) return 0x6a2;
-	if (side == 1) return 0x522;
-	if (side == 2) return 0x523;
-	if (side == 3) return 0x524;
-	if (side == 4) return 0x525;
-	if (side == 5) return 0x526;
-	if (side == 6) return 0x527;
-	if (side == 7) return 0x528;
+	if (side == 0) return IDC_COLOR1;
+	if (side == 1) return IDC_COLOR2;
+	if (side == 2) return IDC_COLOR3;
+	if (side == 3) return IDC_COLOR4;
+	if (side == 4) return IDC_COLOR5;
+	if (side == 5) return IDC_COLOR6;
+	if (side == 6) return IDC_COLOR7;
+	if (side == 7) return IDC_COLOR8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E4230
 int __fastcall Color_Combo_Player(int id)
 {
-	if (id == 0x6a2) return 0;
-	if (id == 0x522) return 1;
-	if (id == 0x523) return 2;
-	if (id == 0x524) return 3;
-	if (id == 0x525) return 4;
-	if (id == 0x526) return 5;
-	if (id == 0x527) return 6;
-	if (id == 0x528) return 7;
+	if (id == IDC_COLOR1) return 0;
+	if (id == IDC_COLOR2) return 1;
+	if (id == IDC_COLOR3) return 2;
+	if (id == IDC_COLOR4) return 3;
+	if (id == IDC_COLOR5) return 4;
+	if (id == IDC_COLOR6) return 5;
+	if (id == IDC_COLOR7) return 6;
+	if (id == IDC_COLOR8) return 7;
 	return -1;
 }
 
@@ -424,18 +426,18 @@ void __fastcall Fill_Color_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x20a));
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x20a));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
-	SendMessage(item, 0x498, index, -1);
+	SendMessage(item, OD_SETCOLOR, index, -1);
 	int owner = Color_Combo_Player(id);
 	int selected = 0;
 	for (int i = 0; i < 8; i++) {
 		bool mine = GameDialogColors[i].Owner == owner;
 		if (mine || GameDialogColors[i].Owner == -1) {
-			index = SendMessage(item, 0x4c2, 0, (LPARAM)"ab");
-			SendMessage(item, 0x498, index, GameDialogColors[i].Value);
+			index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)"ab");
+			SendMessage(item, OD_SETCOLOR, index, GameDialogColors[i].Value);
 			SendMessage(item, CB_SETITEMDATA, index, i);
 			if (mine) {
 				selected = index;
@@ -443,7 +445,7 @@ void __fastcall Fill_Color_Combo(HWND dialog, int id)
 		}
 	}
 	SendMessage(item, CB_SETCURSEL, selected, 0);
-	SendMessage(item, 0x4f1, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, 0);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -456,13 +458,13 @@ void __fastcall Fill_Random_Color_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x237));
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x237));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
-	SendMessage(item, 0x498, index, -1);
+	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, 0x4f1, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, 1);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -553,28 +555,28 @@ int __fastcall Color_Combo_Data(HWND dialog, int id, int index)
 // FUNCTION: GAMEMD 0x004E4E60
 int __fastcall Player_Start_Combo_ID(int slot)
 {
-	if (slot == 0) return 0x6a3;
-	if (slot == 1) return 0x6a4;
-	if (slot == 2) return 0x6a5;
-	if (slot == 3) return 0x6a6;
-	if (slot == 4) return 0x6a7;
-	if (slot == 5) return 0x6a8;
-	if (slot == 6) return 0x6aa;
-	if (slot == 7) return 0x6ab;
+	if (slot == 0) return IDC_START1;
+	if (slot == 1) return IDC_START2;
+	if (slot == 2) return IDC_START3;
+	if (slot == 3) return IDC_START4;
+	if (slot == 4) return IDC_START5;
+	if (slot == 5) return IDC_START6;
+	if (slot == 6) return IDC_START7;
+	if (slot == 7) return IDC_START8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E4EC0
 int __fastcall Start_Combo_Player(int id)
 {
-	if (id == 0x6a3) return 0;
-	if (id == 0x6a4) return 1;
-	if (id == 0x6a5) return 2;
-	if (id == 0x6a6) return 3;
-	if (id == 0x6a7) return 4;
-	if (id == 0x6a8) return 5;
-	if (id == 0x6aa) return 6;
-	if (id == 0x6ab) return 7;
+	if (id == IDC_START1) return 0;
+	if (id == IDC_START2) return 1;
+	if (id == IDC_START3) return 2;
+	if (id == IDC_START4) return 3;
+	if (id == IDC_START5) return 4;
+	if (id == IDC_START6) return 5;
+	if (id == IDC_START7) return 6;
+	if (id == IDC_START8) return 7;
 	return -1;
 }
 
@@ -649,7 +651,7 @@ bool __fastcall Start_Entry_Taken(int slot)
 
 static inline int Add_Item(HWND item, char const *name, int data)
 {
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)name);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)name);
 	SendMessage(item, CB_SETITEMDATA, index, data);
 	return index;
 }
@@ -660,9 +662,9 @@ void __fastcall Fill_Start_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x341));
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x341));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
 	int owner = Start_Combo_Player(id);
 	int selected = 0;
@@ -676,7 +678,7 @@ void __fastcall Fill_Start_Combo(HWND dialog, int id)
 		}
 	}
 	SendMessage(item, CB_SETCURSEL, selected, 0);
-	SendMessage(item, 0x4f1, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, 0);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -688,13 +690,13 @@ void __fastcall Fill_Random_Start_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x36c));
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x36c));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
-	SendMessage(item, 0x498, index, -1);
+	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, 0x4f1, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, 1);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -782,28 +784,28 @@ int __fastcall Start_Combo_Data(HWND dialog, int id, int index)
 // FUNCTION: GAMEMD 0x004E5940
 int __fastcall Player_Team_Combo_ID(int slot)
 {
-	if (slot == 0) return 0x76d;
-	if (slot == 1) return 0x76e;
-	if (slot == 2) return 0x76f;
-	if (slot == 3) return 0x770;
-	if (slot == 4) return 0x771;
-	if (slot == 5) return 0x772;
-	if (slot == 6) return 0x773;
-	if (slot == 7) return 0x774;
+	if (slot == 0) return IDC_TEAM1;
+	if (slot == 1) return IDC_TEAM2;
+	if (slot == 2) return IDC_TEAM3;
+	if (slot == 3) return IDC_TEAM4;
+	if (slot == 4) return IDC_TEAM5;
+	if (slot == 5) return IDC_TEAM6;
+	if (slot == 6) return IDC_TEAM7;
+	if (slot == 7) return IDC_TEAM8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E59A0
 int __fastcall Team_Combo_Player(int id)
 {
-	if (id == 0x76d) return 0;
-	if (id == 0x76e) return 1;
-	if (id == 0x76f) return 2;
-	if (id == 0x770) return 3;
-	if (id == 0x771) return 4;
-	if (id == 0x772) return 5;
-	if (id == 0x773) return 6;
-	if (id == 0x774) return 7;
+	if (id == IDC_TEAM1) return 0;
+	if (id == IDC_TEAM2) return 1;
+	if (id == IDC_TEAM3) return 2;
+	if (id == IDC_TEAM4) return 3;
+	if (id == IDC_TEAM5) return 4;
+	if (id == IDC_TEAM6) return 5;
+	if (id == IDC_TEAM7) return 6;
+	if (id == IDC_TEAM8) return 7;
 	return -1;
 }
 
@@ -847,8 +849,8 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 		if (Session.MPGameMode && Session.MPGameMode->DefaultTeam() < 0) {
 			Add_Item(item, (char const *)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x456), -2);
@@ -863,10 +865,10 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 		Add_Item(item, (char const *)GameDialogTeamEntries[i].Text, i);
 	}
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, 0x4f1, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, 0);
 	if (Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8()) {
 		ShowWindow(item, SW_HIDE);
-		HWND other = GetDlgItem(dialog, 0x794);
+		HWND other = GetDlgItem(dialog, IDC_TEAM_LABEL);
 		ShowWindow(other, SW_HIDE);
 		return;
 	}
@@ -881,13 +883,13 @@ void __fastcall Fill_Observer_Team_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, 0x4dd, 0, 1);
-	SendMessage(item, 0x4de, 0, 9);
-	int index = SendMessage(item, 0x4c2, 0, (LPARAM)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x48d));
+	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
+	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x48d));
 	SendMessage(item, CB_SETITEMDATA, index, -2);
-	SendMessage(item, 0x498, index, -1);
+	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, 0x4f1, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, 1);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -939,7 +941,7 @@ void __fastcall Select_Team_Combo(HWND dialog, int id, int wanted)
 	}
 	if (Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8()) {
 		ShowWindow(item, SW_HIDE);
-		HWND other = GetDlgItem(dialog, 0x794);
+		HWND other = GetDlgItem(dialog, IDC_TEAM_LABEL);
 		ShowWindow(other, SW_HIDE);
 		return;
 	}

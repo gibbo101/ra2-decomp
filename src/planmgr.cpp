@@ -558,7 +558,7 @@ void PlanningNodeClass::Promote_Events(void)
 	int count = PlanningMembers.Count();
 	for (int i = 0; i < count; i++) {
 		EventClass * packet = PlanningMembers[i]->Packet;
-		if (packet->Data.MegaMission.Mission == 2) packet->Data.MegaMission.Mission = 0x1d;
+		if (packet->Data.MegaMission.Mission == MISSION_MOVE) packet->Data.MegaMission.Mission = MISSION_ATTACK_MOVE;
 	}
 }
 
@@ -1170,7 +1170,7 @@ bool PlanningTokenClass::Is_Event_Pending(void)
 // FUNCTION: GAMEMD 0x00636550
 bool PlanningTokenClass::Owner_Is_Mission(void)
 {
-	return OwnerUnit->CurrentMission == 0x1c || OwnerUnit->MissionQueue == 0x1c;
+	return OwnerUnit->CurrentMission == MISSION_WAIT || OwnerUnit->MissionQueue == MISSION_WAIT;
 }
 
 // FUNCTION: GAMEMD 0x00636570
@@ -1718,7 +1718,7 @@ void __fastcall Planning_Send_Delete_Event(PlanningNodeClass * node)
 // FUNCTION: GAMEMD 0x00637DB0
 bool __fastcall Planning_Allows_Event_Type(int type)
 {
-	if (PlanningNodeClass::PlanningModeActive && type == 4) {
+	if (PlanningNodeClass::PlanningModeActive && type == ACTION_SELF) {
 		return false;
 	}
 	return true;
@@ -1909,7 +1909,7 @@ PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno)
 // FUNCTION: GAMEMD 0x00638B50
 bool __fastcall Planning_Stop_Type(char type)
 {
-	return type == 9 || type == 6 || type == 7;
+	return type == EventClass::DEPLOY || type == EventClass::IDLE || type == EventClass::SCATTER;
 }
 
 #include "cell.h"
@@ -1918,7 +1918,7 @@ bool __fastcall Planning_Stop_Type(char type)
 // FUNCTION: GAMEMD 0x00638B70
 bool __fastcall Planning_Order_Stays_Put(TechnoClass * techno, int mission, TargetClass target)
 {
-	if (mission == 0xb) {
+	if (mission == MISSION_GUARD_AREA) {
 		if (!target.Is_Valid()) {
 			return true;
 		}
@@ -1945,17 +1945,17 @@ bool __fastcall Planning_Order_Stays_Put(TechnoClass * techno, int mission, Targ
 // FUNCTION: GAMEMD 0x00638C20
 bool __fastcall Planning_Terminal_Mission(int mission)
 {
-	return mission == 7 || mission == 8 || mission == 9;
+	return mission == MISSION_ENTER || mission == MISSION_CAPTURE || mission == MISSION_EATEN;
 }
 
 // FUNCTION: GAMEMD 0x00638C40
 bool __fastcall Planning_Cell_Mission(int mission, xTargetClass target)
 {
-	if (mission == 1 || mission == 0xb) {
+	if (mission == MISSION_ATTACK || mission == MISSION_GUARD_AREA) {
 		if ((RTTIType)target == RTTI_CELL) {
 			return true;
 		}
-		if (mission == 0xb && (RTTIType)target == RTTI_NONE) {
+		if (mission == MISSION_GUARD_AREA && (RTTIType)target == RTTI_NONE) {
 			return true;
 		}
 	}
@@ -1964,9 +1964,9 @@ bool __fastcall Planning_Cell_Mission(int mission, xTargetClass target)
 
 static inline bool Mission_Fits(int mission, xTargetClass target)
 {
-	if (mission == 1 || mission == 0xb) {
+	if (mission == MISSION_ATTACK || mission == MISSION_GUARD_AREA) {
 		if ((RTTIType)target == RTTI_CELL) goto fits;
-		if (mission == 0xb && (RTTIType)target == RTTI_NONE) {
+		if (mission == MISSION_GUARD_AREA && (RTTIType)target == RTTI_NONE) {
 fits:
 			return true;
 		}
@@ -1979,7 +1979,7 @@ bool __fastcall Planning_Mission_Allows(TechnoClass * techno)
 {
 	if (techno) {
 		int mission = techno->Get_Mission();
-		if (mission == 5) {
+		if (mission == MISSION_GUARD) {
 			return true;
 		}
 		return Mission_Fits(mission, TargetClass(techno->TarCom));
@@ -3268,7 +3268,7 @@ int __fastcall Planning_Guard_Frame(TechnoClass * techno)
 // FUNCTION: GAMEMD 0x0063D520
 int __fastcall Planning_Mega_Frame(TechnoClass * techno)
 {
-	if (techno->GetMegaMission() == 0x1d) {
+	if (techno->GetMegaMission() == MISSION_ATTACK_MOVE) {
 		return Attack_Move_Mouse_Frame();
 	}
 	return -1;
@@ -3281,7 +3281,7 @@ int __fastcall Get_Event_Frame(EventClass const & event)
 	if (mission == MISSION_GUARD_AREA) {
 		return Guard_Area_Mouse_Frame();
 	}
-	if (mission == 0x1d) {
+	if (mission == MISSION_ATTACK_MOVE) {
 		return Attack_Move_Mouse_Frame();
 	}
 	return -1;
@@ -3323,7 +3323,7 @@ void __fastcall Planning_Draw_Midpoint_Shape(Point2D a, Point2D b, int outline, 
 	Rect bounds = clip;
 	Point2D size(MouseClass::MouseShapes->Get_Width(), MouseClass::MouseShapes->Get_Height());
 	pos = Point2D(cx - size.X / 2 - 1, cy - size.Y / 2);
-	Draw_Shape(*CompositeSurface, *MouseDrawer, MouseClass::MouseShapes, frame, pos, bounds, (ShapeFlags_Type)0x400);
+	Draw_Shape(*CompositeSurface, *MouseDrawer, MouseClass::MouseShapes, frame, pos, bounds, ShapeFlags_Type(SHAPE_WIN_REL));
 }
 
 // FUNCTION: GAMEMD 0x0063D810

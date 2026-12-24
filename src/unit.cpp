@@ -348,7 +348,7 @@ void UnitClass::AI(void)
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
 		if (::Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
-			new AnimClass(Rule->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, ShapeFlags_Type(0x600), 0, false);
+			new AnimClass(Rule->ChronoSparkle1, PositionCoord + Coord(0x78, 0x78, 0), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
@@ -415,7 +415,7 @@ void UnitClass::AI(void)
 			int rx = Random_Pick(-170, 170);
 			int ry = Random_Pick(-170, 170);
 			coord = PositionCoord + Coord(ry, rx, -Get_Height_AGL());
-			new AnimClass(Rule->Wake, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+			new AnimClass(Rule->Wake, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
@@ -860,7 +860,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 					Assign_Destination(from, true);
 					return(RADIO_DOCKING);
 				}
-				if (NavCom == NULL && cellptr->Land_Type() == 2) {
+				if (NavCom == NULL && cellptr->Land_Type() == LAND_WATER) {
 					Assign_Destination(from, true);
 					return(RADIO_DOCKING);
 				}
@@ -1534,7 +1534,7 @@ void UnitClass::Deploy(void)
 		} else if (!InAir) {
 			if (Class->DeployingAnim != NULL) {
 				if (DeployAnim == NULL) {
-					DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+					DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 					DeployAnim->Attach_To(this);
 					DeployAnim->LightConvert = GetRemapColour();
 				}
@@ -1565,7 +1565,7 @@ void UnitClass::Undeploy(void)
 			}
 		} else if (Class->DeployingAnim != NULL) {
 			if (DeployAnim == NULL) {
-				DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, true);
+				DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, true);
 				DeployAnim->Attach_To(this);
 				DeployAnim->LightConvert = GetRemapColour();
 			}
@@ -1872,7 +1872,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 		LandType land = cellptr->Land_Type();
 		if (!Locomotion->Is_Moving() && Can_Enter_Cell(cellptr) == MOVE_NO && (!IsOnBridge || !cellptr->IsUnderBridge) && !IsSinking) {
 			if (CurrentMission != MISSION_ENTER) {
-				new AnimClass(Combat_Anim(Strength, Rule->C4Warhead, land, PositionCoord), PositionCoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(PositionCoord));
+				new AnimClass(Combat_Anim(Strength, Rule->C4Warhead, land, PositionCoord), PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(PositionCoord));
 				int damage = Strength;
 				Combat_Lighting(Center_Coord(), damage, Rule->C4Warhead, false);
 				Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
@@ -2042,9 +2042,9 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	if (Class->NoSpawnAlt && SpawnManager->CountDockedSpawns() == 0) {
 		key |= 0x10000;
-		Draw_A_VXL(drawclass->AuxVoxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+		Draw_A_VXL(drawclass->AuxVoxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 	} else {
-		Draw_A_VXL(drawclass->Voxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+		Draw_A_VXL(drawclass->Voxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 	}
 
 	int tkey = key;
@@ -2103,14 +2103,14 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			} else {
 				draw_barrel = false;
 				if (has_barrel) {
-					Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+					Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 
-			Draw_A_VXL(drawclass->ChargerTurrets[charger], frame, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+			Draw_A_VXL(drawclass->ChargerTurrets[charger], frame, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 
 			if (draw_barrel && has_barrel) {
-				Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+				Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 			}
 		} else {
 			bool draw_barrel;
@@ -2120,16 +2120,16 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 				draw_barrel = false;
 				voxl = &drawclass->AuxVoxel2;
 				if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
-					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 
-			Draw_A_VXL(drawclass->AuxVoxel, turretframe, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+			Draw_A_VXL(drawclass->AuxVoxel, turretframe, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 
 			if (draw_barrel) {
 				voxl = &drawclass->AuxVoxel2;
 				if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
-					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(0x2800), 0);
+					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 		}
@@ -2149,9 +2149,9 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		BYTE green = Rule->ColorAdd[Rule->IronCurtainColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->IronCurtainColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint |= (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -2162,9 +2162,9 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		BYTE green = Rule->ColorAdd[Rule->BerserkColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->BerserkColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint |= (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -2419,7 +2419,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			if (TemporalTargetingMe == NULL) {
 				if (!IsBeingWarpedOut()) {
 					if (!IsWarpingIn()) {
-						Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(0x2a00), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+						Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape, row * 15 + (Frame + TotalFramesWalked) % 15, pixel, cliprect, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA|SHAPE_CENTER), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 					}
 				}
 			}
@@ -2453,7 +2453,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		((UnitClass *)this)->Class = oldclass;
 
 		if (Flagged != HOUSE_NONE) {
-			Draw_Shape(*LogicalSurface, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(0xa00), NULL, 0, ZGRAD_GROUND, brightness);
+			Draw_Shape(*LogicalSurface, *ColorSchemes[Houses[Flagged]->Scheme]->Converter, (ShapeSet const *)FileSystem::LoadFile("FLAGFLY.SHP", false), Frame % 14, raw_point, cliprect, ShapeFlags_Type(SHAPE_ALPHA|SHAPE_CENTER), NULL, 0, ZGRAD_GROUND, brightness);
 		}
 
 		BASECLASS::Draw_It(raw_point, cliprect);
@@ -5081,7 +5081,7 @@ extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, Abst
 bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 {
 	if ((Class->BalloonHover || Class->JumpJet) && unknown == 0x117b && HasAnyLink()) {
-		Transmit_Message((RadioMessageType)8);
+		Transmit_Message(RADIO_UNLOADED);
 		if (ArchiveTarget != NULL && ArchiveTarget != NavCom) {
 			Assign_Destination(ArchiveTarget, true);
 			return(true);

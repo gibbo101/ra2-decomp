@@ -303,14 +303,14 @@ SuperWeaponTypeClass * SuperWeaponTypeClass::Find_Or_Make(const char * name)
 // FUNCTION: GAMEMD 0x006CEF80
 ActionType SuperWeaponTypeClass::What_Action(Cell const & cell, ObjectClass * object)
 {
-	if (Type == 10) {
+	if (Type == SUPER_FORCE_SHIELD) {
 		if (Is_Target_Building(object)) {
 			BuildingClass * building = (object->RTTI == RTTI_BUILDING ? (BuildingClass *)object : NULL);
 			if (building->House->Is_Ally(PlayerPtr)) {
 				return(Action);
 			}
 		}
-		return((ActionType)0x46);
+		return(ACTION_NO_FORCE_SHIELD);
 	}
 	return(Action);
 }

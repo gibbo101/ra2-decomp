@@ -533,7 +533,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 		} else if (what->IsLaserFencePost || what->IsGate) {
 			ObjectClass *obj = Cell_Object(Point2D(0, 0), false);
 			if (obj != 0) {
-				if (obj->RTTI != 6) {
+				if (obj->RTTI != RTTI_BUILDING) {
 					return false;
 				}
 				if (!((BuildingClass *)obj)->Class->IsLaserFence || obj->Owner_HouseClass() != who) {
@@ -588,7 +588,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 			}
 		}
 
-		if (Overlay == 0x1A) {
+		if (Overlay == OVERLAY_NOD_WALL) {
 			if (what != 0) {
 				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == 0x1A && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
 					if (owner == who) {
@@ -598,7 +598,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 			}
 		}
 
-		if (what != 0 && what->IsLaserFence && (Overlay == 0x7E || Tiberium_Type_Here() != -1)) {
+		if (what != 0 && what->IsLaserFence && (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != -1)) {
 			if (Is_Bridge_Here() || WasUnderBridge || Ramp != 0) {
 				return false;
 			}
@@ -1488,11 +1488,11 @@ void CellClass::Draw_Overlay_Shadow(Point2D const & xpoint, Rect const & cliprec
 		if (Rubble == NULL) return;
 		if (!Rubble->Get_Rubble_Shadow(&rshape, &rframe)) return;
 		Draw_Shape(*LogicalSurface, *Drawer, rshape, rframe, point, cliprect,
-			ShapeFlags_Type(0x4601), NULL, -2 - yoffset);
+			ShapeFlags_Type(SHAPE_ZWRITE|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_DARKEN), NULL, -2 - yoffset);
 		return;
 	}
 	Draw_Shape(*LogicalSurface, *Drawer, shape, frame + shape->Get_Count() / 2, point, cliprect,
-		ShapeFlags_Type(0x4601), NULL, -2 - yoffset);
+		ShapeFlags_Type(SHAPE_ZWRITE|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_DARKEN), NULL, -2 - yoffset);
 }
 
 // FUNCTION: GAMEMD 0x0047F6A0
@@ -2990,7 +2990,7 @@ HRESULT STDMETHODCALLTYPE CellClass::Load(IStream * stream)
 		Swizzle_Pointer(&RadSite);
 		Swizzle_Pointer(&Rubble);
 
-		if (Overlay == 0xb3 || Overlay == 0xf2) {
+		if (Overlay == OVERLAY_CRATE || Overlay == 0xf2) {
 			Overlay = OVERLAY_NONE;
 			OverlayData = 0;
 		}

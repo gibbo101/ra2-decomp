@@ -31,6 +31,8 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include "stringtable.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x005C10F0 SYMBOL
 // _$E10
@@ -268,17 +270,17 @@ void MPCooperative::ActivateMode(void)
 	LobbyObserverSlot = -1;
 	DebugString("Sending observer slot of 8");
 	SendPublicGameopts("O8");
-	if (WS_Find_Dialog(0xc2) != NULL || WS_Find_Dialog(0xbc) != NULL) {
+	if (WS_Find_Dialog(IDD_WOL_GAMEOPT) != NULL || WS_Find_Dialog(IDD_MPLAYER_HOST) != NULL) {
 		if (Current != NULL) {
 			int index;
 			Current->Get_Campaign_Type(&index);
 			bool remove = false;
 			if (Find_Selected_Campaign(this) != index) {
-				if (WS_Top_Window_ID() == 0x6b) {
+				if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 					remove = true;
 				}
 			}
-			if (!remove && WS_Top_Window_ID() != 0x6b) {
+			if (!remove && WS_Top_Window_ID() != IDD_CHOOSE_MAP) {
 				remove = true;
 			}
 			if (remove) {
@@ -402,7 +404,7 @@ bool MPCooperative::ApplyMapSelection(void)
 			return(false);
 		}
 		SavedCampaignChosen = true;
-	} else if (WS_Top_Window_ID() == 0x6b) {
+	} else if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 		CoopCampaignClass * old = Current;
 		if (old) {
 			old->Free_Maps();
@@ -523,9 +525,9 @@ bool MPCooperative::AddCampaignScore(unsigned a, unsigned b, unsigned c)
 // FUNCTION: GAMEMD 0x005C21A0
 void MPCooperative::RefreshDifficultySlider(HWND dialog)
 {
-	HWND button = GetDlgItem(dialog, 0x732);
+	HWND button = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 	if (button) {
-		PostMessage(button, 0x405, 1, Options.CampDifficulty);
+		PostMessage(button, TBM_SETPOS, 1, Options.CampDifficulty);
 	}
 }
 
@@ -545,11 +547,11 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 		if (Current->Get_Current_Map(&index) && ok) {
 			char name[64];
 			sprintf(name, "NAME:COOPDESC%d%d", campaign + 1, index + 1);
-			HWND text = GetDlgItem(dialog, 0x72f);
+			HWND text = GetDlgItem(dialog, IDC_CAMPAIGN_DESCRIPTION);
 			if (text == NULL) {
 				return;
 			}
-			SendMessage(text, 0x4b2, 0, (LPARAM)StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x281));
+			SendMessage(text, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x281));
 			if (show) {
 				ShowWindow(text, SW_SHOW);
 				InvalidateRect(text, NULL, FALSE);
@@ -559,11 +561,11 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 			}
 		}
 	}
-	HWND button = GetDlgItem(dialog, 0x732);
+	HWND button = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 	if (button) {
-		PostMessage(button, 0x4ac, 0, 0);
-		PostMessage(button, 0x406, 1, 0x20000);
-		PostMessage(button, 0x405, 1, Options.CampDifficulty);
+		PostMessage(button, OD_TRACKNUMBERS, 0, 0);
+		PostMessage(button, TBM_SETRANGE, 1, 0x20000);
+		PostMessage(button, TBM_SETPOS, 1, Options.CampDifficulty);
 		if (show) {
 			ShowWindow(button, SW_SHOW);
 		} else {
@@ -576,7 +578,7 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 		}
 		InvalidateRect(button, NULL, TRUE);
 	}
-	HWND item = GetDlgItem(dialog, 0x78e);
+	HWND item = GetDlgItem(dialog, IDC_DIFFICULTY_EASY);
 	if (item) {
 		if (show) {
 			ShowWindow(item, SW_SHOW);
@@ -584,7 +586,7 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 			ShowWindow(item, SW_HIDE);
 		}
 	}
-	item = GetDlgItem(dialog, 0x78d);
+	item = GetDlgItem(dialog, IDC_DIFFICULTY_NORMAL);
 	if (item) {
 		if (show) {
 			ShowWindow(item, SW_SHOW);
@@ -592,7 +594,7 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 			ShowWindow(item, SW_HIDE);
 		}
 	}
-	item = GetDlgItem(dialog, 0x78c);
+	item = GetDlgItem(dialog, IDC_DIFFICULTY_HARD);
 	if (item) {
 		if (show) {
 			ShowWindow(item, SW_SHOW);
@@ -611,7 +613,7 @@ void MPCooperative::Fill_Side_List(HWND dialog, int control)
 	}
 	HWND list = GetDlgItem(dialog, control);
 	ShowWindow(list, SW_HIDE);
-	SendMessage(list, 0x14b, 0, 0);
+	SendMessage(list, CB_RESETCONTENT, 0, 0);
 	CoopCampEntry * entry;
 	int index = 0;
 	CoopCampaignList.Get_Campaign(CampaignIndex, &entry);
@@ -630,18 +632,18 @@ void MPCooperative::Fill_Side_List(HWND dialog, int control)
 	}
 	int group = entry->ListA[index]->Count();
 	if (group > 1) {
-		LRESULT item = SendMessage(list, 0x4c2, 0, (LPARAM)StringTable::LoadString("GUI:Random", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x2ed));
-		SendMessage(list, 0x151, item, -2);
+		LRESULT item = SendMessage(list, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:Random", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x2ed));
+		SendMessage(list, CB_SETITEMDATA, item, -2);
 	}
 	for (int i = 0; i < group; i++) {
 		int value = Coop_House_From_Name((*entry->ListA[index])[i]);
 		if (value >= 0 && value < total) {
 			LPARAM name = (LPARAM)HouseTypes[value]->UIName;
-			LRESULT item = SendMessage(list, 0x4c2, 0, name);
-			SendMessage(list, 0x151, item, value);
+			LRESULT item = SendMessage(list, OD_COMBOADDSTRINGW, 0, name);
+			SendMessage(list, CB_SETITEMDATA, item, value);
 		}
 	}
-	SendMessage(list, 0x14e, 0, 0);
+	SendMessage(list, CB_SETCURSEL, 0, 0);
 	ShowWindow(list, SW_SHOW);
 }
 
@@ -824,7 +826,7 @@ bool MPCooperative::UnfixAlliances(void)
 {
 	HWND dialog = GameoptWindow();
 	if (dialog == NULL) {
-		dialog = WS_Find_Dialog(0xbc6);
+		dialog = WS_Find_Dialog(IDD_CAMPAIGN_SCORE);
 	}
 	if (dialog) {
 		Show_Campaign_Controls(dialog, true);
@@ -1147,9 +1149,9 @@ void MPCooperative::OnGameEnd(bool playerWon)
 		if (Current != NULL) {
 			Current->Next_Map();
 			if (Current->Save_Campaign()) {
-				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_SUCCESS", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5a8), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_SUCCESS", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5a8), scheme, TPF_TEXT, int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			} else {
-				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_FAILED", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5aa), scheme, TextPrintType(0x16), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_COOP_SAVE_FAILED", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x5aa), scheme, TPF_TEXT, int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			}
 		}
 	}
@@ -1158,7 +1160,7 @@ void MPCooperative::OnGameEnd(bool playerWon)
 	char mapname[_MAX_PATH];
 	sprintf(mapname, "%s.MAP", file);
 	strcpy(Scen->NextScenarioName, mapname);
-	Scen->Campaign = (CampaignType)-1;
+	Scen->Campaign = CAMPAIGN_NONE;
 	Scen->IsSkipScore = true;
 	int total = Session.Scenarios.Count();
 	sprintf(mapname, "%s.MAP", file);
@@ -1223,7 +1225,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 	if (ScoreScreen == 0) {
 		ScoreScreen = new CampaignScoreClass();
 	}
-	SendMessageA(list, 0x184, 0, 0);
+	SendMessageA(list, LB_RESETCONTENT, 0, 0);
 	SaveListed = false;
 	if (Current == 0) {
 		if (Session.Players.Count() == 2) {
@@ -1267,8 +1269,8 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			if (found != 0) {
 				wchar_t text[260];
 				swprintf(text, L"%d. %s", i + 1, names[i]);
-				SendMessageA(list, 0x4CD, 0, (LPARAM)text);
-				SendMessageA(list, 0x19A, i, (LPARAM)found);
+				SendMessageA(list, OD_ADDSTRINGW, 0, (LPARAM)text);
+				SendMessageA(list, LB_SETITEMDATA, i, (LPARAM)found);
 			} else {
 				DebugString("@@@@ Could not find %s for %s\n", name, names[i]);
 			}
@@ -1291,12 +1293,12 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			}
 		}
 		if (found != 0) {
-			SendMessageA(list, 0x4CD, 0, (LPARAM)StringTable::LoadString("TXT_COOP_USE_SAVE", 0, "D:\\ra2mdpost\\MPCoop.cpp", 0x6be));
-			SendMessageA(list, 0x19A, i, (LPARAM)found);
+			SendMessageA(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_COOP_USE_SAVE", 0, "D:\\ra2mdpost\\MPCoop.cpp", 0x6be));
+			SendMessageA(list, LB_SETITEMDATA, i, (LPARAM)found);
 			SaveListed = true;
 		}
 	}
-	SendMessageA(list, 0x186, 0, 0);
+	SendMessageA(list, LB_SETCURSEL, 0, 0);
 }
 
 // FUNCTION: GAMEMD 0x005C3EC0
@@ -1333,9 +1335,9 @@ void MPCooperative::DeactivateMode(void)
 // FUNCTION: GAMEMD 0x005C3F80
 void MPCooperative::OnPlayerLeft(void)
 {
-	if (WS_Top_Window_ID() == 0x6b) {
+	if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 		if (SaveListed) {
-			HWND list = GetDlgItem(WS_Top_Window(), 0x553);
+			HWND list = GetDlgItem(WS_Top_Window(), IDC_SELECTMAP_LIST);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				if (Current) {
@@ -1405,7 +1407,7 @@ void MPCooperative::OnPlayerJoined(void)
 	if (!Current->Has_Saved_Campaign()) {
 		return;
 	}
-	if (WS_Top_Window_ID() == 0x6b) {
+	if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 		if (!SaveListed) {
 			char buffer[_MAX_PATH];
 			Current->Saved_Map_Is_Undefined(buffer);
@@ -1424,12 +1426,12 @@ void MPCooperative::OnPlayerJoined(void)
 			if (!found) {
 				return;
 			}
-			HWND list = GetDlgItem(WS_Top_Window(), 0x553);
+			HWND list = GetDlgItem(WS_Top_Window(), IDC_SELECTMAP_LIST);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
 			if (count == -1) {
 				return;
 			}
-			SendMessage(list, 0x4cd, 0, (LPARAM)StringTable::LoadString("TXT_COOP_USE_SAVE", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x77a));
+			SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_COOP_USE_SAVE", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x77a));
 			SendMessage(list, LB_SETITEMDATA, count, (LPARAM)found);
 			SaveListed = true;
 		}

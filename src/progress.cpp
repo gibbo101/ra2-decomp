@@ -36,6 +36,7 @@ void __fastcall Inset_Rect(Rect * rect, int amount);
 void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *rect);
 extern Surface * AlternateSurface;
 #include "srfcache.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x00642790 SYMBOL
 // _$E5
@@ -271,7 +272,7 @@ void ProgressScreenClass::Dialog_Size(int * width, int * height)
 // Font_Cell_Size
 void __fastcall Font_Cell_Size(int * width, int * height)
 {
-	BitFont * font = Font_From_TPF((TextPrintType)0x46);
+	BitFont * font = Font_From_TPF((TextPrintType)(TPF_6PT_GRAD|TPF_FULLSHADOW));
 	wchar_t text[16];
 	for (int i = 0; i < 15; i++) {
 		text[i] = *Narrow_To_Wide("W");
@@ -485,7 +486,7 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 		Point2D pt;
 		if (Dialog != 0) {
 			RECT rect;
-			HWND item = GetDlgItem((HWND)Dialog, 0x639);
+			HWND item = GetDlgItem((HWND)Dialog, IDC_PROGRESS_BAR_FRAME);
 			Get_Display_Rect(item, &rect);
 			pt = Point2D(rect.left, rect.top);
 			Draw_Bar(pt, Get_Current_Progress(0), AlternateSurface, 0);

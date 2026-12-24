@@ -23,6 +23,7 @@
 #include "stringtable.h"
 
 #include <math.h>
+#include "resources/resource_ids.h"
 
 
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -68,15 +69,15 @@ void Game_Options_Dialog(void)
 
 	HWND dialog;
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-		dialog = UI::BeginDialog(181, Game_Options_Dialog_Proc, 0);
+		dialog = UI::BeginDialog(IDD_OPT_CTRL_SP, Game_Options_Dialog_Proc, 0);
 	} else if (Session.Type == GAME_INTERNET) {
 		if (Session.MultiplayerObserver) {
-			dialog = UI::BeginDialog(3002, Game_Options_Dialog_Proc, 0);
+			dialog = UI::BeginDialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
 		} else {
-			dialog = UI::BeginDialog(255, Game_Options_Dialog_Proc, 0);
+			dialog = UI::BeginDialog(IDD_OPT_CTRL_INTERNET, Game_Options_Dialog_Proc, 0);
 		}
 	} else {
-		dialog = UI::BeginDialog(3002, Game_Options_Dialog_Proc, 0);
+		dialog = UI::BeginDialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
 	}
 
 	if (dialog) {
@@ -90,7 +91,7 @@ void Game_Options_Dialog(void)
 		UI::EndDialog(dialog);
 	}
 
-	if (rc == 1004) {
+	if (rc == IDC_BRIEFING) {
 		Restate_Mission(Scen);
 	}
 
@@ -167,7 +168,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 			break;
 
 		case IDC_RESUME_MISSION:
-		case 0x686:
+		case IDC_GOPTIONS_RESUME:
 			if (!code) {
 				if (Session.Type == GAME_INTERNET && !Session.MultiplayerObserver) {
 					handle = GetDlgItem(window, IDC_CTRLWOL_CONNECTION);
@@ -242,7 +243,7 @@ BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 	switch (message) {
 
-		case 0x497:
+		case OD_SUBCLASSED:
 			Game_Options_On_INITDIALOG(window);
 			break;
 
@@ -265,7 +266,7 @@ BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				}
 
 				if (handle) {
-					SendMessage(handle, 0x4b2, 0, (LPARAM)StringTable::LoadString(textid, NULL, "D:\\ra2mdpost\\GOptions.CPP", 0xC4));
+					SendMessage(handle, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString(textid, NULL, "D:\\ra2mdpost\\GOptions.CPP", 0xC4));
 				}
 			}
 			break;
@@ -300,14 +301,14 @@ void Game_Options_On_INITDIALOG(HWND window)
 			EnableWindow(handle, present);
 		}
 	} else if (Session.Type == GAME_INTERNET && !Session.MultiplayerObserver) {
-		handle = GetDlgItem(window, 0x3EF);
+		handle = GetDlgItem(window, IDC_CTRLWOL_CONNECTION);
 		if (handle) {
 			int fudge = 3 - Session.LatencyFudge;
 			Slider_SetRange(handle, 0, 3);
 			Slider_SetPos(handle, fudge);
 		}
 
-		handle = GetDlgItem(window, 0x529);
+		handle = GetDlgItem(window, IDC_GAME_SPEED_SLIDER);
 		if (handle) {
 			Slider_SetRange(handle, 0, 6);
 			Slider_SetPos(handle, 6 - Options.GameSpeed);
@@ -320,7 +321,7 @@ int Abort_Dialog(void)
 {
 	int rc = 0;
 
-	HWND dialog = UI::BeginDialog(182, Abort_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_MISSION_ABORT, Abort_Dialog_Proc, 0);
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
@@ -355,30 +356,30 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 		int * retval = (int *)GetWindowLong(window, DWL_USER);
 		if (HIWORD(wparam) == 0) {
 			switch (LOWORD(wparam)) {
-				case 1:
-				case 0x686:
+				case IDOK:
+				case IDC_GOPTIONS_RESUME:
 					*retval = 1;
 					break;
 
-				case 0x6C9:
+				case IDC_GOPTIONS_LEAVE:
 					*retval = AbortLeaveResult;
 					break;
 
-				case 0x712:
+				case IDC_GOPTIONS_RESTART:
 					*retval = AbortRestartResult;
 					break;
 			}
 		}
 		break;
 	}
-	case 0x497:
-		leave = GetDlgItem(window, 0x6C9);
-		SendMessage(leave, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Leave", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x223));
+	case OD_SUBCLASSED:
+		leave = GetDlgItem(window, IDC_GOPTIONS_LEAVE);
+		SendMessage(leave, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Leave", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x223));
 		AbortLeaveResult = 2;
-		restart = GetDlgItem(window, 0x712);
+		restart = GetDlgItem(window, IDC_GOPTIONS_RESTART);
 		AbortRestartResult = 0;
 		if (Session.Type == GAME_NORMAL) {
-			SendMessage(restart, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Restart", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x22E));
+			SendMessage(restart, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Restart", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x22E));
 			AbortRestartResult = 5;
 		} else if (Session.Type == GAME_SKIRMISH) {
 			ShowWindow(restart, SW_HIDE);
@@ -391,7 +392,7 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 			}
 			if (humans >= 2 && !PlayerPtr->IsDefeated) {
 				AbortLeaveResult = 3;
-				SendMessage(restart, 0x4b2, 0, (LPARAM)StringTable::LoadString("GUI:Observe", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x24A));
+				SendMessage(restart, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Observe", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x24A));
 				AbortRestartResult = 4;
 			} else {
 				ShowWindow(restart, SW_HIDE);

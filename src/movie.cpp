@@ -225,7 +225,7 @@ void __fastcall Ingame_Movie_Subtitle(void * data)
 {
 	if (data != NULL) {
 		SubTitle * subtitle = (SubTitle *)data;
-		Session.Messages.Add_Message(NULL, 0, subtitle->Get_Caption(), 0, (TextPrintType)0x4046, subtitle->Get_Display_Duration(), false);
+		Session.Messages.Add_Message(NULL, 0, subtitle->Get_Caption(), 0, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), subtitle->Get_Display_Duration(), false);
 	}
 }
 

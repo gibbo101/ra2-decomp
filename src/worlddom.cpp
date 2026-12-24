@@ -27,6 +27,7 @@
 #include "wstring.h"
 
 #include <cmath>
+#include "resources/resource_ids.h"
 
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
 
@@ -213,15 +214,15 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				return TRUE;
 
 			case WM_COMMAND:
-				if (LOWORD(wparam) == 0x686) {
+				if (LOWORD(wparam) == IDC_BACK) {
 					control->F1(window, -1);
 				}
 				return FALSE;
 
-			case 0x497:
+			case OD_SUBCLASSED:
 				return FALSE;
 
-			case 0x4E9: {
+			case OD_GETITEMTIPTEXT: {
 				TooltipRequest * request = (TooltipRequest *)lparam;
 				if (request->Window == window) {
 					wchar_t const * text;
@@ -264,7 +265,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 {
 	Darken_Surface(NULL, true);
 	WorldDominationTour::FactionSelectDialogControl control;
-	Run_Dialog_Control(0x125, Faction_Select_Dialog_Proc, &control);
+	Run_Dialog_Control(IDD_WDT_SELECT_FACTION, Faction_Select_Dialog_Proc, &control);
 	return control.FieldC;
 }
 

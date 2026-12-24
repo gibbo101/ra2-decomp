@@ -18,6 +18,7 @@
 #include "rcptr.h"
 #include "playerprofile.h"
 #include "wolopt.h"
+#include "resources/resource_ids.h"
 
 class WebBrowser : public IWOLBrowserEvent
 {
@@ -278,7 +279,7 @@ ULONG STDMETHODCALLTYPE WebBrowser::Release(void)
 HRESULT STDMETHODCALLTYPE WebBrowser::OnScriptQuit(void)
 {
 	if (Window) {
-		*(int *)GetWindowLong(Window, 8) = 1;
+		*(int *)GetWindowLong(Window, DWL_USER) = 1;
 	}
 	return S_OK;
 }
@@ -416,13 +417,13 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 	}
 
 	DebugString("Creating WebBrowser Dialog for %s.\n", page);
-	HWND dialog = UI::BeginDialog(0x131, (DLGPROC)Web_Page_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_WEB_PAGE, (DLGPROC)Web_Page_Dialog_Proc, 0);
 	if (dialog == NULL) {
 		return;
 	}
 
 	int quit = 0;
-	SetWindowLong(dialog, 8, (LONG)&quit);
+	SetWindowLong(dialog, DWL_USER, (LONG)&quit);
 	Set_Skip_Draw(dialog, true);
 	OwnerDraw::Display_Dialog(dialog);
 

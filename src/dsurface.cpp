@@ -2972,10 +2972,10 @@ int Check_Direct3D_Caps(void)
 	HRESULT result = Direct3DDevice->GetCaps(&hardware, &software);
 	if (result != D3D_OK) return(result);
 
-	if ((hardware.dwFlags & 0x1C3) != 0x1C3) return(-1);
+	if ((hardware.dwFlags & (D3DDD_COLORMODEL|D3DDD_DEVCAPS|D3DDD_TRICAPS|D3DDD_DEVICERENDERBITDEPTH|D3DDD_DEVICEZBUFFERBITDEPTH)) != (D3DDD_COLORMODEL|D3DDD_DEVCAPS|D3DDD_TRICAPS|D3DDD_DEVICERENDERBITDEPTH|D3DDD_DEVICEZBUFFERBITDEPTH)) return(-1);
 	if (!(hardware.dcmColorModel & D3DCOLOR_RGB)) return(-1);
-	if (!(hardware.dwDevCaps & 0x400)) return(-1);
-	if (!(hardware.dwDevCaps & 0x200)) return(-1);
+	if (!(hardware.dwDevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX)) return(-1);
+	if (!(hardware.dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY)) return(-1);
 	if (!(hardware.dwDeviceRenderBitDepth & DDBD_16)) return(-1);
 	if (!(hardware.dwDeviceZBufferBitDepth & DDBD_16)) return(-1);
 	if (!(hardware.dpcTriCaps.dwZCmpCaps & 0xA)) return(-1);

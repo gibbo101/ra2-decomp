@@ -205,6 +205,8 @@ struct FileSystem {
 
 #include "_tooltip.h"
 #include "cctooltip.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 extern RGBClass TooltipColor;
 
@@ -529,13 +531,13 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 		SpecialDialog = SDLG_OPTIONS;
 	}
 
-	if (IngameVQ.Count() > 0 && RadarMode != 3 && RadarMode != 4) {
+	if (IngameVQ.Count() > 0 && RadarMode != RMODE_MOVIE && RadarMode != RMODE_4) {
 		SuspendedRadarMode = RadarMode;
-		Radar_Activate(4, 0);
+		Radar_Activate(RMODE_4, 0);
 		TransmissionState = 0;
 	}
 
-	if (RadarMode == 4) {
+	if (RadarMode == RMODE_4) {
 		Update_Transmission();
 	} else if (!ChronoScreenEffect::Is_Running()) {
 		Remove_Speech_Hold();
@@ -737,8 +739,8 @@ void RadarClass::Draw_Names(void)
 	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 
 	y = RadOffX + 2;
-	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_NAME_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1268), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(0x19));
-	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_KILLS_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1270), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(0x219));
+	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_NAME_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1268), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
+	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_KILLS_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1270), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(TPF_EFNT|TPF_RIGHT|TPF_NOSHADOW));
 
 	y += 7;
 	SidebarSurface->Draw_Line(Point2D(RadHeight, y), Point2D(RadOffY + RadHeight - 1, y), SidebarDrawer->Convert_Pixel(14));
@@ -753,10 +755,10 @@ void RadarClass::Draw_Names(void)
 
 		if (ptr->IsDefeated) {
 			color = Fetch_Scheme_By_Name("Grey", 1);
-			style = 0x19;
+			style = TPF_EFNT|TPF_NOSHADOW;
 		} else {
 			color = ColorSchemes[c_idx];
-			style = 0x4019;
+			style = TPF_EFNT|TPF_USE_GRAD_PAL|TPF_NOSHADOW;
 		}
 
 		txt[0] = 0;
@@ -778,7 +780,7 @@ void RadarClass::Draw_Names(void)
 			kills += ptr->BuildingsKilled[h];
 		}
 		swprintf(txt, L"%2d", kills);
-		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), color, 0, TextPrintType(style | 0x200));
+		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), color, 0, TextPrintType(style | TPF_RIGHT));
 
 		y += 9;
 	}
@@ -1723,7 +1725,7 @@ bool RadarClass::Is_Radar_Active(void)
 void RadarClass::Radar_Activate(int control, bool flag)
 {
 	if (Session.Type != GAME_NORMAL && PlayerPtr->IsDefeated && Session.MultiplayerObserver) {
-		control = 1;
+		control = RMODE_TACTICAL;
 	}
 	if (RadarMode == control) {
 		return;
@@ -1780,7 +1782,7 @@ void RadarClass::Toggle_Radar(bool on)
 		if (RadarMode == RMODE_TACTICAL) {
 			Set_Radar_State(on, true);
 		} else {
-			Radar_Activate(1, true);
+			Radar_Activate(RMODE_TACTICAL, true);
 		}
 	}
 }
@@ -1950,7 +1952,7 @@ void RadarClass::Update_Transmission(void)
 					Remove_Speech_Hold();
 					Movie_Audio_Suspend();
 				}
-				Radar_Activate(3, false);
+				Radar_Activate(RMODE_MOVIE, false);
 				MovieSound.EndLooping();
 				MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
 				Set_Frame_Rate_Limit(Rule->DetailMinFrameRateMovie);
@@ -2063,15 +2065,15 @@ int StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 void Request_Alliance(int);
 LRESULT Set_Check_Box_Skinned(HWND window, bool enabled);
-static int DiplomacyNameIDs[8] = {1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048};
-static int DiplomacyKillsIDs[8] = {1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056};
-static int DiplomacyAllianceIDs[8] = {-1, 1743, 1744, 1745, 1746, 1747, 1748, 1749};
-static int DiplomacyChatIDs[8] = {-1, 1750, 1751, 1752, 1753, 1762, 1763, 1764};
+static int DiplomacyNameIDs[8] = {IDC_DIPLOMACY_PLAYER1, IDC_DIPLOMACY_PLAYER2, IDC_DIPLOMACY_PLAYER3, IDC_DIPLOMACY_PLAYER4, IDC_DIPLOMACY_PLAYER5, IDC_DIPLOMACY_PLAYER6, IDC_DIPLOMACY_PLAYER7, IDC_DIPLOMACY_PLAYER8};
+static int DiplomacyKillsIDs[8] = {IDC_DIPLOMACY_KILLS1, IDC_DIPLOMACY_KILLS2, IDC_DIPLOMACY_KILLS3, IDC_DIPLOMACY_KILLS4, IDC_DIPLOMACY_KILLS5, IDC_DIPLOMACY_KILLS6, IDC_DIPLOMACY_KILLS7, IDC_DIPLOMACY_KILLS8};
+static int DiplomacyAllianceIDs[8] = {-1, IDC_DIPLOMACY_ALLY2, IDC_DIPLOMACY_ALLY3, IDC_DIPLOMACY_ALLY4, IDC_DIPLOMACY_ALLY5, IDC_DIPLOMACY_ALLY6, IDC_DIPLOMACY_ALLY7, IDC_DIPLOMACY_ALLY8};
+static int DiplomacyChatIDs[8] = {-1, IDC_DIPLOMACY_CHAT2, IDC_DIPLOMACY_CHAT3, IDC_DIPLOMACY_CHAT4, IDC_DIPLOMACY_CHAT5, IDC_DIPLOMACY_CHAT6, IDC_DIPLOMACY_CHAT7, IDC_DIPLOMACY_CHAT8};
 
 static inline void Clear_Diplomacy_Label(HWND dialog, int id)
 {
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)L"");
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)L"");
 }
 static void Hide_Diplomacy_Control(HWND parent, int id)
 {
@@ -2105,7 +2107,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 		return handled;
 	}
 	switch (message) {
-	case 0x497: {
+	case OD_SUBCLASSED: {
 		int slot;
 		for (slot = 0; slot < ARRAY_SIZE(DiplomacyNameIDs); ++slot) {
 			Clear_Diplomacy_Label(dialog, DiplomacyNameIDs[slot]);
@@ -2158,14 +2160,14 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 		}
 		if (!hasAllianceControls) {
-			HWND heading = GetDlgItem(dialog, 0x597);
+			HWND heading = GetDlgItem(dialog, IDC_DIPLOMACY_ALLIES_LABEL);
 			ShowWindow(heading, SW_HIDE);
 		}
 		if (!hasChatControls) {
-			HWND heading = GetDlgItem(dialog, 0x425);
+			HWND heading = GetDlgItem(dialog, IDC_DIPLOMACY_CHAT_LABEL);
 			ShowWindow(heading, SW_HIDE);
 		}
-		HWND taunts = GetDlgItem(dialog, 0x730);
+		HWND taunts = GetDlgItem(dialog, IDC_TAUNTS_ON);
 		if (taunts) {
 			if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 				ShowWindow(taunts, SW_SHOW);
@@ -2180,11 +2182,11 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 		}
 		Map.Update_Diplomacy_Rows(dialog);
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-			HWND modeLabel = GetDlgItem(dialog, 0x426);
-			SendMessage(modeLabel, 0x4b2, 0, (LPARAM)Session.MPGameMode->UIName.text());
+			HWND modeLabel = GetDlgItem(dialog, IDC_DIPLOMACY_GAME_MODE);
+			SendMessage(modeLabel, OD_SETTEXTW, 0, (LPARAM)Session.MPGameMode->UIName.text());
 		}
-		HWND label = GetDlgItem(dialog, 0x71B);
-		SendMessage(label, 0x4b2, 0, (LPARAM)Session.Options.ScenarioDescription);
+		HWND label = GetDlgItem(dialog, IDC_DIPLOMACY_SCENARIO);
+		SendMessage(label, OD_SETTEXTW, 0, (LPARAM)Session.Options.ScenarioDescription);
 		SetTimer(dialog, 0, 250, NULL);
 		break;
 	}
@@ -2195,10 +2197,10 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 	case WM_COMMAND: {
 		HWND control = (HWND)lparam;
 		int id = GetDlgCtrlID(control);
-		if (id == 0x423) {
+		if (id == IDC_RETURN) {
 			if (!HIWORD(wparam)) {
 				KillTimer(dialog, 0);
-				*(int *)GetWindowLong(dialog, DWL_USER) = 0x423;
+				*(int *)GetWindowLong(dialog, DWL_USER) = IDC_RETURN;
 			}
 		} else if (Is_Diplomacy_Control(DiplomacyAllianceIDs, id)) {
 			int code = HIWORD(wparam);
@@ -2224,7 +2226,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 				}
 				Session.PlayerChatEnabled[houseIndex] = listen;
 			}
-		} else if (id == 0x730) {
+		} else if (id == IDC_TAUNTS_ON) {
 			int code = HIWORD(wparam);
 			if (code == 1 || code == 0) {
 				if (Session.Type == GAME_IPX) {
@@ -2267,8 +2269,8 @@ void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house
 		COLORREF color = RGB(rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue());
 
 		HWND name = GetDlgItem(dialog, name_id);
-		SendMessage(name, 0x498, 0, color);
-		SendMessage(name, 0x4B2, 0, (LPARAM)buffer);
+		SendMessage(name, OD_SETCOLOR, 0, color);
+		SendMessage(name, OD_SETTEXTW, 0, (LPARAM)buffer);
 
 		HWND flag = GetDlgItem(dialog, Player_Control_ID(index));
 		Surface * surface = Country_Flag(house->Class->HeapID);
@@ -2310,13 +2312,13 @@ void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house
 		swprintf(buffer, L"%d", total);
 
 		HWND kills = GetDlgItem(dialog, kills_id);
-		SendMessage(kills, 0x498, 0, color);
-		SendMessage(kills, 0x4B2, 0, (LPARAM)buffer);
+		SendMessage(kills, OD_SETCOLOR, 0, color);
+		SendMessage(kills, OD_SETTEXTW, 0, (LPARAM)buffer);
 	} else {
 		HWND name = GetDlgItem(dialog, name_id);
-		SendMessage(name, 0x4B2, 0, (LPARAM)buffer);
+		SendMessage(name, OD_SETTEXTW, 0, (LPARAM)buffer);
 		HWND kills = GetDlgItem(dialog, kills_id);
-		SendMessage(kills, 0x4B2, 0, (LPARAM)buffer);
+		SendMessage(kills, OD_SETTEXTW, 0, (LPARAM)buffer);
 	}
 }
 

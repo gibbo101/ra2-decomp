@@ -103,7 +103,7 @@ void FreeForAll::PopulateTeamDropdownForPlayer(HWND hwnd, int index)
 	if (team) {
 		team->AddToList(hwnd);
 	}
-	SendMessage(hwnd, 0x14e, 0, 0);
+	SendMessage(hwnd, CB_SETCURSEL, 0, 0);
 }
 
 // FUNCTION: GAMEMD 0x005C5E30

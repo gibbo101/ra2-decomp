@@ -68,7 +68,7 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 
 ## State and plans
 
-**Status (23 December 2026):** every function in the game is matched or reconstructed.
+**Status (24 December 2026):** every function in the game is matched or reconstructed.
 3.81 MB of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its
 19,353 functions, and the other 6 are hand-written assembly routines reconstructed from the
 executable. Live progress: <https://bytematch.dev/gibbo101/ra2-decomp>.

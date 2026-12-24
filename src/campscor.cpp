@@ -20,6 +20,8 @@
 #include <wchar.h>
 #include <string.h>
 #include "stringtable.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x0046D120 SYMBOL
 // _$E2
@@ -188,11 +190,11 @@ bool Campaign_Score_Decode_Options(void)
 			changed = true;
 		}
 		Options.CampDifficulty = difficulty;
-		HWND dialog = WS_Find_Dialog(0xbc6);
+		HWND dialog = WS_Find_Dialog(IDD_CAMPAIGN_SCORE);
 		if (dialog != NULL) {
-			HWND item = GetDlgItem(dialog, 0x732);
+			HWND item = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 			if (item != NULL) {
-				PostMessage(item, 0x405, 1, Options.CampDifficulty);
+				PostMessage(item, TBM_SETPOS, 1, Options.CampDifficulty);
 			}
 		}
 		for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
@@ -318,7 +320,7 @@ void __fastcall Campaign_Score_Set_Number(HWND dialog, int id, int value)
 	wchar_t text[32];
 	swprintf(text, L"%d", value);
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)text);
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 }
 
 // FUNCTION: GAMEMD 0x0046DA70
@@ -424,7 +426,7 @@ void __fastcall Campaign_Score_Enable_Local_Player(HWND dialog, bool enable)
 	item = GetDlgItem(dialog, Player_Start_Combo_ID(Session.LocalSlot));
 	EnableWindow(item, enable);
 	if (Is_Host()) {
-		item = GetDlgItem(dialog, 0x732);
+		item = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 		if (item != NULL) {
 			EnableWindow(item, enable);
 			InvalidateRect(item, NULL, FALSE);
@@ -435,100 +437,100 @@ void __fastcall Campaign_Score_Enable_Local_Player(HWND dialog, bool enable)
 // FUNCTION: GAMEMD 0x0046DE20
 void __fastcall Campaign_Score_Show_Setup(HWND dialog, int show)
 {
-	HWND item = GetDlgItem(dialog, 0x732);
+	HWND item = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 	if (item != NULL) {
 		ShowWindow(item, show);
 		InvalidateRect(item, NULL, FALSE);
 	}
-	item = GetDlgItem(dialog, 0x72f);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_DESCRIPTION);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x798);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_EASY);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x799);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_NORMAL);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x79a);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_HARD);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x79b);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_NEXT_LABEL);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x77e);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_NEXT_MISSION);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6d2);
+	item = GetDlgItem(dialog, IDC_READY1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6d3);
+	item = GetDlgItem(dialog, IDC_READY2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x411);
+	item = GetDlgItem(dialog, IDC_PLAYER1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x412);
+	item = GetDlgItem(dialog, IDC_PLAYER2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6da);
+	item = GetDlgItem(dialog, IDC_FLAG1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6db);
+	item = GetDlgItem(dialog, IDC_FLAG2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6a1);
+	item = GetDlgItem(dialog, IDC_SIDE1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x510);
+	item = GetDlgItem(dialog, IDC_SIDE2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6a2);
+	item = GetDlgItem(dialog, IDC_COLOR1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x522);
+	item = GetDlgItem(dialog, IDC_COLOR2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6a3);
+	item = GetDlgItem(dialog, IDC_START1);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6a4);
+	item = GetDlgItem(dialog, IDC_START2);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x6d1);
+	item = GetDlgItem(dialog, IDC_CAMPAIGN_OK);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x5a8);
+	item = GetDlgItem(dialog, IDC_SCENARIONAME);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
-	item = GetDlgItem(dialog, 0x71c);
+	item = GetDlgItem(dialog, IDC_TOP_PANEL_ANIMATION);
 	if (item != NULL) {
 		if (show == 0) {
-			ShowWindow(item, 1);
+			ShowWindow(item, SW_SHOWNORMAL);
 		} else {
-			ShowWindow(item, 0);
+			ShowWindow(item, SW_HIDE);
 		}
 	}
-	item = GetDlgItem(dialog, 0x468);
+	item = GetDlgItem(dialog, IDC_PREVIEW_FRAME);
 	if (item != NULL) {
 		ShowWindow(item, show);
 	}
@@ -538,8 +540,8 @@ void __fastcall Campaign_Score_Show_Setup(HWND dialog, int show)
 #include "scheme.h"
 
 static int CampaignControls[8][6] = {
-	{ 0x781, 0x783, 0x785, 0x787, 0x789, 0x70a },
-	{ 0x782, 0x784, 0x786, 0x788, 0x78a, 0x70b },
+	{ IDC_CAMPAIGN_PLAYER1, IDC_CAMPAIGN_KILLS1, IDC_CAMPAIGN_LOST1, IDC_CAMPAIGN_BUILT1, IDC_CAMPAIGN_SCORE1, IDC_CAMPAIGN_STATUS1 },
+	{ IDC_CAMPAIGN_PLAYER2, IDC_CAMPAIGN_KILLS2, IDC_CAMPAIGN_LOST2, IDC_CAMPAIGN_BUILT2, IDC_CAMPAIGN_SCORE2, IDC_CAMPAIGN_STATUS2 },
 };
 
 bool LocalPlayerReady;
@@ -583,7 +585,7 @@ void __fastcall Darken_Surface(Surface * surface, bool flag);
 inline void _Set_Text(HWND dialog, int id, wchar_t const * text)
 {
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)text);
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 }
 
 inline void _Enable_Item(HWND dialog, int id, BOOL enable)
@@ -606,7 +608,7 @@ inline void _Send_To_Players(NetCommandType command)
 inline void _Refresh_Dialog(HWND window = NULL)
 {
 	if (window == NULL) {
-		window = WS_Find_Dialog(0xbc6);
+		window = WS_Find_Dialog(IDD_CAMPAIGN_SCORE);
 	}
 	if (window != NULL) {
 		Campaign_Score_Update_Names(window);
@@ -622,12 +624,12 @@ inline void _Send_Message(HWND window, int printcolor, int color)
 {
 	wchar_t message[112];
 
-	HWND item = GetDlgItem(window, 0x540);
-	SendMessage(item, 0x4b3, 0x6f, (LPARAM)message);
+	HWND item = GetDlgItem(window, IDC_INPUT);
+	SendMessage(item, OD_GETTEXTW, 0x6f, (LPARAM)message);
 	message[111] = 0;
 	int len = wcslen(message);
-	item = GetDlgItem(window, 0x540);
-	SendMessage(item, 0x4b2, 0, (LPARAM)L"");
+	item = GetDlgItem(window, IDC_INPUT);
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)L"");
 	InvalidateRect(window, NULL, TRUE);
 
 	if (len > 2) {
@@ -661,7 +663,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	}
 	int * result = (int *)GetWindowLong(window, DWL_USER);
 	switch (message) {
-		case 0x497:
+		case OD_SUBCLASSED:
 			DifficultyControlInitialized = false;
 			if (HasNextMission) {
 				for (i = 0; i < ARRAY_SIZE(Session.Options.AISlots.Countries); i++) {
@@ -685,11 +687,11 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				if (Session.MPGameMode != NULL) {
 					Session.MPGameMode->InitCampaignScoreDialog(window);
 				}
-				item = GetDlgItem(window, 0x732);
+				item = GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY);
 				if (item != NULL) {
-					PostMessage(item, 0x4ac, 0, 0);
-					PostMessage(item, 0x406, 1, 0x20000);
-					PostMessage(item, 0x405, 1, Options.CampDifficulty);
+					PostMessage(item, OD_TRACKNUMBERS, 0, 0);
+					PostMessage(item, TBM_SETRANGE, 1, 0x20000);
+					PostMessage(item, TBM_SETPOS, 1, Options.CampDifficulty);
 				}
 				Campaign_Score_Enable_Other_Players(window, false);
 				if (!Is_Host()) {
@@ -713,9 +715,9 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			}
 			SetTimer(window, 1, 20000, NULL);
 		case WM_INITDIALOG:
-			_Set_Text(window, 0x77e, Session.Options.ScenarioDescription);
+			_Set_Text(window, IDC_CAMPAIGN_NEXT_MISSION, Session.Options.ScenarioDescription);
 			Campaign_Score_Format_Time(text, CampaignScoreTime / 60);
-			_Set_Text(window, 0x3ea, text);
+			_Set_Text(window, IDC_CAMPAIGN_TIME, text);
 			Campaign_Score_Reset_Ready(0);
 			Campaign_Score_Unready_Players();
 			for (i = 0; i < Session.NumScores; i++) {
@@ -725,25 +727,25 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				int id = CampaignControls[i][0];
 				wchar_t * name = CampaignScoreRows[i]->Name;
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x4b2, 0, (LPARAM)name);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][1];
 				Campaign_Score_Set_Number(window, id, CampaignScoreRows[i]->Kills[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][2];
 				Campaign_Score_Set_Number(window, id, CampaignScoreRows[i]->Lost[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][3];
 				Campaign_Score_Set_Number(window, id, CampaignScoreRows[i]->Built[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][4];
 				Campaign_Score_Set_Number(window, id, CampaignScoreRows[i]->Score[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				bool found = false;
 				int j;
 				for (j = 0; j < ARRAY_SIZE(Session.Slots); j++) {
@@ -759,13 +761,13 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				} else if (!Get_Flag(j)) {
 					wchar_t const * aborted = StringTable::LoadString("TXT_ABORTED", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x4c0);
 					_Set_Text(window, id, aborted);
-					_Enable_Item(window, 0x6d1, FALSE);
+					_Enable_Item(window, IDC_CAMPAIGN_OK, FALSE);
 				}
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 			}
 			if (Is_Host()) {
-				item = GetDlgItem(window, 0x732);
+				item = GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY);
 				if (item != NULL) {
 					EnableWindow(item, TRUE);
 				}
@@ -784,14 +786,14 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x540:
+				case IDC_INPUT:
 					Limit_Name_Text((HWND)lparam);
 					if (HIWORD(wparam) == EN_MAXTEXT) {
 						_Send_Message(window, ColorMe, ColorUser);
 					}
 					break;
 
-				case 0x5c0:
+				case IDC_CANCEL:
 					*result = 2;
 					AdvanceToNextMission = false;
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
@@ -799,8 +801,8 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					}
 					return(1);
 
-				case 0x510:
-				case 0x6a1:
+				case IDC_SIDE2:
+				case IDC_SIDE1:
 					Set_Slot_Country(window, LOWORD(wparam));
 					if (Is_Host()) {
 						Campaign_Score_Send_Options();
@@ -811,8 +813,8 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					_Refresh_Dialog(window);
 					return(0);
 
-				case 0x522:
-				case 0x6a2:
+				case IDC_COLOR2:
+				case IDC_COLOR1:
 					Set_Slot_Color(window, LOWORD(wparam));
 					if (Is_Host()) {
 						Campaign_Score_Send_Options();
@@ -823,8 +825,8 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					_Refresh_Dialog(window);
 					return(0);
 
-				case 0x6a3:
-				case 0x6a4:
+				case IDC_START1:
+				case IDC_START2:
 					Set_Slot_Start(window, LOWORD(wparam));
 					if (Is_Host()) {
 						Campaign_Score_Send_Options();
@@ -835,7 +837,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					_Refresh_Dialog(window);
 					return(0);
 
-				case 0x6d1:
+				case IDC_CAMPAIGN_OK:
 					Campaign_Score_Enable_Local_Player(window, false);
 					if (DifficultyUpdatePending && Is_Host()) {
 						Campaign_Score_Send_Options();
@@ -849,7 +851,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 								break;
 							}
 						}
-						_Enable_Item(window, 0x6d1, FALSE);
+						_Enable_Item(window, IDC_CAMPAIGN_OK, FALSE);
 						*result = 1;
 						LocalPlayerReady = true;
 						InvalidateRect(window, NULL, FALSE);
@@ -863,8 +865,8 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							break;
 						}
 					}
-					_Set_Text(window, 0x6d1, StringTable::LoadString("GUI:Continue", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x558));
-					_Enable_Item(window, 0x5c0, TRUE);
+					_Set_Text(window, IDC_CAMPAIGN_OK, StringTable::LoadString("GUI:Continue", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x558));
+					_Enable_Item(window, IDC_CANCEL, TRUE);
 					*result = 1;
 					LocalPlayerReady = false;
 					InvalidateRect(window, NULL, FALSE);
@@ -873,9 +875,9 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			break;
 
 		case WM_HSCROLL:
-			if (lparam == (LPARAM)GetDlgItem(window, 0x732)) {
+			if (lparam == (LPARAM)GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY)) {
 				if (DifficultyControlInitialized) {
-					Options.CampDifficulty = SendDlgItemMessage(window, 0x732, 0x400, 0, 0);
+					Options.CampDifficulty = SendDlgItemMessage(window, IDC_CAMPAIGN_DIFFICULTY, TBM_GETPOS, 0, 0);
 				} else {
 					DifficultyControlInitialized = true;
 				}
@@ -902,7 +904,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					return(0);
 				}
 			} else if (wparam == 1) {
-				_Send_To_Players((NetCommandType)0xd);
+				_Send_To_Players(NET_PING);
 				return(0);
 			}
 			break;
@@ -921,7 +923,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			KillTimer(window, 1);
 			return(0);
 
-		case 0x4ed:
+		case OD_MOVEOUTDONE:
 			Darken_Surface(NULL, true);
 			OwnerDraw::SetUserData2(window, 1);
 			ShowWindow(window, SW_HIDE);
@@ -935,10 +937,10 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 int __fastcall Campaign_Score_Name_Control_Id(int index)
 {
 	if (index == 0) {
-		return 0x411;
+		return IDC_PLAYER1;
 	}
 	if (index == 1) {
-		return 0x412;
+		return IDC_PLAYER2;
 	}
 	return -1;
 }
@@ -952,19 +954,19 @@ static void __fastcall Campaign_Score_Update_Names(HWND dialog)
 			continue;
 		}
 		HWND item = GetDlgItem(dialog, id);
-		if (ShowWindow(item, 0)) {
+		if (ShowWindow(item, SW_HIDE)) {
 			if (id != -1) {
 				HWND combo = GetDlgItem(dialog, id);
 				NodeNameType * player = Session.Slots[i];
 				if (player == NULL) {
 					continue;
 				}
-				SendDlgItemMessage(dialog, id, 0x14b, 0, 0);
-				int index = SendMessage(combo, 0x4c2, 0, (LPARAM)player);
-				SendMessage(combo, 0x151, index, (LPARAM)player);
-				SendMessage(combo, 0x14e, index, 0);
+				SendDlgItemMessage(dialog, id, CB_RESETCONTENT, 0, 0);
+				int index = SendMessage(combo, OD_COMBOADDSTRINGW, 0, (LPARAM)player);
+				SendMessage(combo, CB_SETITEMDATA, index, (LPARAM)player);
+				SendMessage(combo, CB_SETCURSEL, index, 0);
 			}
-			ShowWindow(item, 5);
+			ShowWindow(item, SW_SHOW);
 		}
 	}
 }
@@ -975,7 +977,7 @@ void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int combo = Player_Side_Combo_ID(i);
 		HWND item = GetDlgItem(dialog, combo);
-		if (ShowWindow(item, 0)) {
+		if (ShowWindow(item, SW_HIDE)) {
 			NodeNameType * player = Session.Slots[i];
 			int fallback = -2;
 			if (Session.MPGameMode != NULL) {
@@ -1008,7 +1010,7 @@ void __fastcall Campaign_Score_Update_Countries(HWND dialog)
 				}
 			}
 			Select_Side_Combo(dialog, combo, country);
-			ShowWindow(item, 5);
+			ShowWindow(item, SW_SHOW);
 		}
 	}
 }
@@ -1092,9 +1094,9 @@ void __fastcall Campaign_Score_Update_Ready_Icons(HWND dialog)
 		if (Session.Slots[i] != NULL && Is_Real_Player(Session.Slots[i])) {
 			int id;
 			if (i == 0) {
-				id = 0x6d2;
+				id = IDC_READY1;
 			} else if (i == 1) {
-				id = 0x6d3;
+				id = IDC_READY2;
 			} else {
 				continue;
 			}
@@ -1126,8 +1128,8 @@ void __fastcall Campaign_Score_Update_Starts(HWND dialog)
 // FUNCTION: GAMEMD 0x0046FB50
 void __fastcall Campaign_Score_Update_Buttons(HWND dialog)
 {
-	HWND item = GetDlgItem(dialog, 0x6d1);
-	HWND other = GetDlgItem(dialog, 0x5c0);
+	HWND item = GetDlgItem(dialog, IDC_CAMPAIGN_OK);
+	HWND other = GetDlgItem(dialog, IDC_CANCEL);
 	if (item != NULL) {
 		if (Session.Players.Count() < Session.NumScores) {
 			EnableWindow(item, 0);
@@ -1196,7 +1198,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		Ipx.Clear_Global_Routed();
 	}
 
-	HWND dialog = UI::BeginDialog(0xbc6, Campaign_Score_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_CAMPAIGN_SCORE, Campaign_Score_Dialog_Proc, 0);
 	int result = 0;
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
@@ -1241,7 +1243,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 			if (!Ipx.Get_Global_Message(&Session.GPacket, &Session.GPacketlen, &Session.GAddress, &Session.GProductID)) {
 				continue;
 			}
-			if (Session.GProductID != 0xaa04) {
+			if (Session.GProductID != IPXGlobalConnClass::COMMAND_AND_CONQUER4) {
 				continue;
 			}
 			if (Process_Global_Packet(&Session.GPacket, &Session.GAddress)) {
@@ -1306,8 +1308,8 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 				}
 				_Refresh_Dialog();
-				_Enable_Item(dialog, 0x6d1, FALSE);
-				_Enable_Item(dialog, 0x5c0, TRUE);
+				_Enable_Item(dialog, IDC_CAMPAIGN_OK, FALSE);
+				_Enable_Item(dialog, IDC_CANCEL, TRUE);
 				PMessagePrintf(-1, StringTable::LoadString("GUI:PlayerLeftCoop", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x66f), _Sender_Name());
 				continue;
 			} else if (Session.GPacket.Command == 0x25) {
@@ -1342,7 +1344,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					_Refresh_Dialog();
 				}
 				if (requested) {
-					_Enable_Item(dialog, 0x5c0, FALSE);
+					_Enable_Item(dialog, IDC_CANCEL, FALSE);
 					_Send_To_Players((NetCommandType)0x23);
 				}
 				continue;
@@ -1405,7 +1407,7 @@ void __fastcall Campaign_End_Score_Set_Number(HWND dialog, int id, int value)
 	wchar_t text[32];
 	swprintf(text, L"%d", value);
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)text);
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 }
 
 // FUNCTION: GAMEMD 0x00470C90
@@ -1450,11 +1452,11 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 	switch (message) {
 		case WM_INITDIALOG:
 			text[0] = 0;
-			item = GetDlgItem(window, 0x733);
-			SendMessage(item, 0x4b2, 0, (LPARAM)CampaignFinalTitle);
+			item = GetDlgItem(window, IDC_CAMPAIGN_NAME);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)CampaignFinalTitle);
 			swprintf(text, StringTable::LoadString("GUI:CampaignLabel", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x700), CampaignScoreNumber);
-			item = GetDlgItem(window, 0x735);
-			SendMessage(item, 0x4b2, 0, (LPARAM)text);
+			item = GetDlgItem(window, IDC_CAMPAIGN_LABEL);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			if (CampaignDifficulty == 0) {
 				swprintf(text, StringTable::LoadString("GUI:DifficultyString", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x704), StringTable::LoadString("TXT_DIFFICULTY_EASY", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x704));
 			} else if (CampaignDifficulty == 1) {
@@ -1464,11 +1466,11 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			} else {
 				swprintf(text, StringTable::LoadString("GUI:Blank", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x70a));
 			}
-			item = GetDlgItem(window, 0x732);
-			SendMessage(item, 0x4b2, 0, (LPARAM)text);
+			item = GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			Campaign_End_Score_Format_Time(text, CampaignTotalTime / 60);
-			item = GetDlgItem(window, 0x3ea);
-			SendMessage(item, 0x4b2, 0, (LPARAM)text);
+			item = GetDlgItem(window, IDC_CAMPAIGN_TIME);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			for (i = 0; i < CampaignFinalScoreCount; i++) {
 				ColorScheme * scheme = ColorSchemes[CampaignFinalScores[i]->Scheme];
 				RGBClass rgb = scheme->HSV;
@@ -1476,53 +1478,53 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 				int id = CampaignControls[i][0];
 				wchar_t * name = CampaignFinalScores[i]->Name;
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x4b2, 0, (LPARAM)name);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][1];
 				Campaign_End_Score_Set_Number(window, id, CampaignFinalScores[i]->Kills[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][2];
 				Campaign_End_Score_Set_Number(window, id, CampaignFinalScores[i]->Lost[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][3];
 				Campaign_End_Score_Set_Number(window, id, CampaignFinalScores[i]->Built[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = CampaignControls[i][4];
 				Campaign_End_Score_Set_Number(window, id, CampaignFinalScores[i]->Score[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				if (i == 0) {
 					name = CampaignFinalScores[0]->Name;
-					item = GetDlgItem(window, 0x73a);
-					SendMessage(item, 0x4b2, 0, (LPARAM)name);
-					item = GetDlgItem(window, 0x73a);
-					SendMessage(item, 0x498, 0, color);
+					item = GetDlgItem(window, IDC_END_FIRST_NAME);
+					SendMessage(item, OD_SETTEXTW, 0, (LPARAM)name);
+					item = GetDlgItem(window, IDC_END_FIRST_NAME);
+					SendMessage(item, OD_SETCOLOR, 0, color);
 					swprintf(text, L"%d", CampaignFinalScores[0]->Score[0]);
-					item = GetDlgItem(window, 0x73b);
-					SendMessage(item, 0x4b2, 0, (LPARAM)text);
-					item = GetDlgItem(window, 0x73b);
-					SendMessage(item, 0x498, 0, color);
+					item = GetDlgItem(window, IDC_END_FIRST_SCORE);
+					SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
+					item = GetDlgItem(window, IDC_END_FIRST_SCORE);
+					SendMessage(item, OD_SETCOLOR, 0, color);
 				} else if (i == 1) {
 					name = CampaignFinalScores[1]->Name;
-					item = GetDlgItem(window, 0x739);
-					SendMessage(item, 0x4b2, 0, (LPARAM)name);
-					item = GetDlgItem(window, 0x739);
-					SendMessage(item, 0x498, 0, color);
+					item = GetDlgItem(window, IDC_END_SECOND_NAME);
+					SendMessage(item, OD_SETTEXTW, 0, (LPARAM)name);
+					item = GetDlgItem(window, IDC_END_SECOND_NAME);
+					SendMessage(item, OD_SETCOLOR, 0, color);
 					swprintf(text, L"%d", CampaignFinalScores[1]->Score[0]);
-					item = GetDlgItem(window, 0x738);
-					SendMessage(item, 0x4b2, 0, (LPARAM)text);
-					item = GetDlgItem(window, 0x738);
-					SendMessage(item, 0x498, 0, color);
+					item = GetDlgItem(window, IDC_END_SECOND_SCORE);
+					SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
+					item = GetDlgItem(window, IDC_END_SECOND_SCORE);
+					SendMessage(item, OD_SETCOLOR, 0, color);
 				}
 			}
 			break;
 
 		case WM_COMMAND:
-			if (LOWORD(wparam) == 0x6d1) {
+			if (LOWORD(wparam) == IDC_CAMPAIGN_OK) {
 				*result = 1;
 			}
 			break;
@@ -1532,24 +1534,24 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			Slide_Pending_Dialog(window);
 			break;
 
-		case 0x497:
-			item = GetDlgItem(window, 0x72b);
-			PostMessage(item, 0x4d7, 0, (LPARAM)window);
+		case OD_SUBCLASSED:
+			item = GetDlgItem(window, IDC_END_MOVIE);
+			PostMessage(item, OD_SETFRAMENOTIFY, 0, (LPARAM)window);
 			break;
 
-		case 0x4d8:
+		case OD_FRAMENOTIFY:
 			if (wparam == 0) {
-				SendDlgItemMessage(window, 0x72b, 0x4d5, 0, 0x1d);
+				SendDlgItemMessage(window, IDC_END_MOVIE, OD_SETFRAME, 0, 0x1d);
 			}
 			break;
 
-		case 0x4ec:
-			SendDlgItemMessage(window, 0x72b, 0x4d3, 0, 0);
+		case OD_MOVEINDONE:
+			SendDlgItemMessage(window, IDC_END_MOVIE, OD_STARTANIM, 0, 0);
 			break;
 
-		case 0x4ed:
+		case OD_MOVEOUTDONE:
 			Darken_Surface(NULL, true);
-			ShowWindow(window, 0);
+			ShowWindow(window, SW_HIDE);
 			OwnerDraw::SetUserData2(window, 1);
 			break;
 	}
@@ -1591,7 +1593,7 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 	Load_Side_Score_Screen_Art(side);
 	Load_Multiplayer_Score_Screen_Art(side);
 	Darken_Surface(NULL, true);
-	Dialog_Box(0xbc7, Campaign_End_Score_Dialog_Proc, 0);
+	Dialog_Box(IDD_CAMPAIGN_END_SCORE, Campaign_End_Score_Dialog_Proc, 0);
 	Free_Multiplayer_Score_Screen_Art();
 	Free_Side_Score_Screen_Art();
 }

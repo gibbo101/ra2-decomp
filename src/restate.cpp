@@ -64,6 +64,8 @@ namespace UI {
 }
 #include "mouse.h"
 #include "_map.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 extern int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0065F520
@@ -96,7 +98,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 		RestateText = text;
 
 		int result;
-		HWND dialog = UI::BeginDialog(0x10c, Restate_Mission_Dialog_Proc, 0);
+		HWND dialog = UI::BeginDialog(IDD_BRIEFING, Restate_Mission_Dialog_Proc, 0);
 		UserInputLocked = true;
 		Keyboard->WWKeyboardClass::Clear();
 		if (dialog != NULL) {
@@ -105,7 +107,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 			result = 0;
 			while (true) {
 				if (UI::Updated()) {
-					result = 0x423;
+					result = IDC_RETURN;
 					break;
 				}
 				if (result != 0) {
@@ -130,14 +132,14 @@ int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	}
 	switch (message) {
 		case WM_COMMAND:
-			if (GetDlgCtrlID((HWND)lparam) == 0x423 && HIWORD(wparam) == 0) {
-				*(int *)GetWindowLong(window, DWL_USER) = 0x423;
+			if (GetDlgCtrlID((HWND)lparam) == IDC_RETURN && HIWORD(wparam) == 0) {
+				*(int *)GetWindowLong(window, DWL_USER) = IDC_RETURN;
 			}
 			break;
-		case 0x497:
+		case OD_SUBCLASSED:
 			{
-				HWND item = GetDlgItem(window, 0x6e7);
-				SendMessage(item, 0x4b2, 0, (LPARAM)RestateText);
+				HWND item = GetDlgItem(window, IDC_BRIEFING_TEXT);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)RestateText);
 			}
 			break;
 	}

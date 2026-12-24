@@ -242,6 +242,143 @@ inline unsigned short OD_Blend_Color(unsigned short pixel, unsigned short color,
 
 #define OD_REFOCUS					(WM_USER + 176)
 
-#define OD_SETKEEPCAPTURE			(WM_USER + 177)
+#define OD_SETFILLCOLOR				(WM_USER + 177)
+
+#define OD_SETTEXTW					(WM_USER + 178)
+
+#define OD_GETTEXTW					(WM_USER + 179)
+
+#define OD_SETTEXT					(WM_USER + 180)
+
+#define OD_GETTEXT					(WM_USER + 181)
+
+#define OD_GETITEMTEXTW				(WM_USER + 182)
+
+#define OD_GETITEMTEXT				(WM_USER + 183)
+
+#define OD_COMBOFINDSTRING			(WM_USER + 184)
+
+#define OD_COMBOFINDSTRINGEXACT		(WM_USER + 185)
+
+#define OD_COMBOSELECTSTRING		(WM_USER + 186)
+
+#define OD_COMBOINSERTSTRING		(WM_USER + 187)
+
+#define OD_COMBOADDSTRING			(WM_USER + 188)
+
+#define OD_COMBOGETTEXT				(WM_USER + 189)
+
+#define OD_COMBOFINDSTRINGW			(WM_USER + 190)
+
+#define OD_COMBOFINDSTRINGEXACTW	(WM_USER + 191)
+
+#define OD_COMBOSELECTSTRINGW		(WM_USER + 192)
+
+#define OD_COMBOINSERTSTRINGW		(WM_USER + 193)
+
+#define OD_COMBOADDSTRINGW			(WM_USER + 194)
+
+#define OD_COMBOGETTEXTW			(WM_USER + 195)
+
+#define OD_FINDSTRING				(WM_USER + 196)
+
+#define OD_FINDSTRINGEXACT			(WM_USER + 197)
+
+#define OD_SELECTSTRING				(WM_USER + 198)
+
+#define OD_INSERTSTRING				(WM_USER + 199)
+
+#define OD_ADDSTRING				(WM_USER + 200)
+
+#define OD_FINDSTRINGW				(WM_USER + 201)
+
+#define OD_FINDSTRINGEXACTW			(WM_USER + 202)
+
+/*
+ * Finds the row like OD_FINDSTRINGW and leaves the selection alone.
+ */
+#define OD_SELECTSTRINGW			(WM_USER + 203)
+
+#define OD_INSERTSTRINGW			(WM_USER + 204)
+
+#define OD_ADDSTRINGW				(WM_USER + 205)
+
+#define OD_ISTEXTW					(WM_USER + 206)
+
+#define OD_ISITEMTEXTW				(WM_USER + 207)
+
+#define OD_COMBOISTEXTW				(WM_USER + 208)
+
+#define OD_SETASCIIONLY				(WM_USER + 209)
+
+#define OD_SETKEEPCAPTURE			(WM_USER + 210)
+
+#define OD_STARTANIM				(WM_USER + 211)
+
+#define OD_STOPANIM					(WM_USER + 212)
+
+#define OD_SETFRAME					(WM_USER + 213)
+
+#define OD_GETFRAME					(WM_USER + 214)
+
+#define OD_SETFRAMENOTIFY			(WM_USER + 215)
+
+#define OD_FRAMENOTIFY				(WM_USER + 216)
+
+#define OD_INSERTCHAR				(WM_USER + 217)
+
+#define OD_ENTERPRESSED				(WM_USER + 218)
+
+#define OD_TABPRESSED				(WM_USER + 219)
+
+#define OD_FLASHBUTTON				(WM_USER + 220)
+
+#define OD_FILLITEMCOLORS			(WM_USER + 221)
+
+#define OD_SETMAXDROPITEMS			(WM_USER + 222)
+
+#define OD_PLAYMOVIEINDEX			(WM_USER + 223)
+
+#define OD_PAUSEMOVIE				(WM_USER + 224)
+
+#define OD_RESUMEMOVIE				(WM_USER + 225)
+
+#define OD_STOPMOVIE				(WM_USER + 226)
+
+#define OD_LOOPMOVIE				(WM_USER + 227)
+
+#define OD_PLAYMOVIE				(WM_USER + 228)
+
+#define OD_SETSKINNED				(WM_USER + 229)
+
+#define OD_SETVARIANT				(WM_USER + 230)
+
+#define OD_GETVARIANT				(WM_USER + 231)
+
+#define OD_ITEMFROMPOINT			(WM_USER + 232)
+
+/*
+ * Asks the parent dialog to fill a TooltipRequest; an Index of -1 means the whole control.
+ */
+#define OD_GETITEMTIPTEXT			(WM_USER + 233)
+
+#define OD_GETOWNERCOMBO			(WM_USER + 234)
+
+#define OD_SETREJECTCHARS			(WM_USER + 235)
+
+#define OD_MOVEINDONE				(WM_USER + 236)
+
+#define OD_MOVEOUTDONE				(WM_USER + 237)
+
+#define OD_STARTTEXTREVEAL			(WM_USER + 238)
+
+#define OD_GETATTACHED				(WM_USER + 239)
+
+#define OD_DRAWMOVIE				(WM_USER + 240)
+
+/*
+ * Only changes the colors; the control still takes input.
+ */
+#define OD_DRAWDISABLED				(WM_USER + 241)
 
 #define OD_DROPSUBCLASSED			(WM_USER + 1000)

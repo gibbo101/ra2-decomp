@@ -437,7 +437,7 @@ void AircraftClass::AI(void)
 
 	if (IsBeingWarpedOut() || IsWarpingIn()) {
 		if (Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
-			new AnimClass(Rule->ChronoSparkle1, PositionCoord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rule->ChronoSparkle1, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
@@ -483,13 +483,13 @@ void AircraftClass::AI(void)
 			int dy = Scen->RandomNumber(-170, 170);
 			int dx = Scen->RandomNumber(-170, 170);
 			coord = PositionCoord + Coord(dx, dy, -HeightAGL);
-			new AnimClass(Rule->Wake, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rule->Wake, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
 	Coord trail = PositionCoord;
 	if (Class->Trailer != NULL && Frame % Class->SpawnDelay == 0) {
-		new AnimClass(Class->Trailer, trail, 1, 1, (ShapeFlags_Type)0x600, 0, false);
+		new AnimClass(Class->Trailer, trail, 1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 	}
 
 	if (!Class->IsFlyBy && !Class->IsFlyBack) {
@@ -529,7 +529,7 @@ void AircraftClass::AI(void)
 
 	if (HealthRatio < Rule->ConditionRed && HeightAGL > 0) {
 		if (Percent_Chance(Strength != 0 ? 10 : 80)) {
-			new AnimClass(AnimTypes[AnimTypeClass::From_Name("SGRYSMK1")], PositionCoord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(AnimTypes[AnimTypeClass::From_Name("SGRYSMK1")], PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
@@ -1316,29 +1316,29 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 				return(false);
 			}
 			goto proceed;
-		case 5:
-		case 6:
-		case 7:
-		case 8:
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-		case 16:
-		case 17:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
-		case 22:
-		case 23:
-		case 24:
-		case 25:
-		case 28:
-		case 29:
+		case MISSION_GUARD:
+		case MISSION_STICKY:
+		case MISSION_ENTER:
+		case MISSION_CAPTURE:
+		case MISSION_EATEN:
+		case MISSION_HARVEST:
+		case MISSION_GUARD_AREA:
+		case MISSION_RETURN:
+		case MISSION_STOP:
+		case MISSION_AMBUSH:
+		case MISSION_HUNT:
+		case MISSION_UNLOAD:
+		case MISSION_SABOTAGE:
+		case MISSION_CONSTRUCTION:
+		case MISSION_DECONSTRUCTION:
+		case MISSION_REPAIR:
+		case MISSION_RESCUE:
+		case MISSION_MISSILE:
+		case MISSION_HARMLESS:
+		case MISSION_OPEN:
+		case MISSION_PATROL:
+		case MISSION_WAIT:
+		case MISSION_ATTACK_MOVE:
 			goto proceed;
 	}
 proceed:
@@ -2006,29 +2006,29 @@ RadioMessageType AircraftClass::Receive_Message(RadioClass * from, RadioMessageT
 				return(RADIO_STATIC);
 			}
 			goto proceed;
-		case 5:
-		case 6:
-		case 7:
-		case 8:
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-		case 16:
-		case 17:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
-		case 22:
-		case 23:
-		case 24:
-		case 25:
-		case 28:
-		case 29:
+		case MISSION_GUARD:
+		case MISSION_STICKY:
+		case MISSION_ENTER:
+		case MISSION_CAPTURE:
+		case MISSION_EATEN:
+		case MISSION_HARVEST:
+		case MISSION_GUARD_AREA:
+		case MISSION_RETURN:
+		case MISSION_STOP:
+		case MISSION_AMBUSH:
+		case MISSION_HUNT:
+		case MISSION_UNLOAD:
+		case MISSION_SABOTAGE:
+		case MISSION_CONSTRUCTION:
+		case MISSION_DECONSTRUCTION:
+		case MISSION_REPAIR:
+		case MISSION_RESCUE:
+		case MISSION_MISSILE:
+		case MISSION_HARMLESS:
+		case MISSION_OPEN:
+		case MISSION_PATROL:
+		case MISSION_WAIT:
+		case MISSION_ATTACK_MOVE:
 			goto proceed;
 	}
 proceed:

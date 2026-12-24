@@ -25,6 +25,7 @@
 #include "vector.h"
 #include "stringtable.h"
 #include "_xmouse.h"
+#include "resources/resource_ids.h"
 
 
 
@@ -127,20 +128,20 @@ void LoadOptionsClass::Load_Dialog_On_WM_COMMAND(HWND window, WPARAM wparam, LPA
 {
 	LoadOptionsClass * _this = (LoadOptionsClass *)GetWindowLong(window, DWL_USER);
 	switch ((int)wparam) {
-		case 0x525:
+		case IDC_MISSION_LOAD_LIST:
 			if (id == 2 && ListBox_GetCount((HWND)lparam) > 0) {
-				_this->State = (LoadDialogState)0x40F;
+				_this->State = (LoadDialogState)IDC_MISSION_LOAD;
 			}
 			break;
 
-		case 0x40F:
+		case IDC_MISSION_LOAD:
 			if (id == 0) {
 				_this->State = (LoadDialogState)wparam;
 			}
 			break;
 
-		case 0x686:
-			_this->State = (LoadDialogState)2;
+		case IDC_BACK:
+			_this->State = STATE_CLOSE;
 			break;
 	}
 }
@@ -150,7 +151,7 @@ void LoadOptionsClass::Save_Dialog_On_WM_COMMAND(HWND window, WPARAM wparam, LPA
 {
 	LoadOptionsClass * _this = (LoadOptionsClass *)GetWindowLong(window, DWL_USER);
 	switch ((int)wparam) {
-		case 0x527:
+		case IDC_MISSION_SAVE_LIST:
 			if (id == 1 && ListBox_GetCount((HWND)lparam) > 0) {
 				HWND list = (HWND)lparam;
 				int row = ListBox_GetCurSel(list);
@@ -159,28 +160,28 @@ void LoadOptionsClass::Save_Dialog_On_WM_COMMAND(HWND window, WPARAM wparam, LPA
 					if (!fdata->Valid || fdata->Old) {
 						wchar_t * text = _this->Description;
 						if (text != NULL) {
-							HWND edit = GetDlgItem(window, 0x526);
-							SendMessage(edit, 0x4B2, 0, (LPARAM)text);
+							HWND edit = GetDlgItem(window, IDC_MISSION_SAVE_DESC);
+							SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)text);
 						}
 					} else {
-						HWND edit = GetDlgItem(window, 0x526);
-						SendMessage(edit, 0x4B2, 0, (LPARAM)fdata->Descr);
+						HWND edit = GetDlgItem(window, IDC_MISSION_SAVE_DESC);
+						SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)fdata->Descr);
 					}
-					SetFocus(GetDlgItem(window, 0x526));
-					Edit_SetSel(GetDlgItem(window, 0x526), 0, -1);
+					SetFocus(GetDlgItem(window, IDC_MISSION_SAVE_DESC));
+					Edit_SetSel(GetDlgItem(window, IDC_MISSION_SAVE_DESC), 0, -1);
 				}
 			}
 			break;
 
-		case 0x686:
+		case IDC_BACK:
 			if (id == 0) {
-				_this->State = (LoadDialogState)2;
+				_this->State = STATE_CLOSE;
 			}
 			break;
 
-		case 0x6C7:
+		case IDC_MISSION_SAVE:
 			if (id == 0) {
-				_this->State = (LoadDialogState)1;
+				_this->State = STATE_OK;
 			}
 			break;
 	}
@@ -191,15 +192,15 @@ void LoadOptionsClass::Delete_Dialog_On_WM_COMMAND(HWND window, WPARAM wparam, L
 {
 	LoadOptionsClass * _this = (LoadOptionsClass *)GetWindowLong(window, DWL_USER);
 	switch ((int)wparam) {
-		case 0x686:
+		case IDC_BACK:
 			if (id == 0) {
-				_this->State = (LoadDialogState)2;
+				_this->State = STATE_CLOSE;
 			}
 			break;
 
-		case 0x6C8:
+		case IDC_MISSION_DELETE:
 			if (id == 0) {
-				_this->State = (LoadDialogState)1;
+				_this->State = STATE_OK;
 			}
 			break;
 	}
@@ -225,9 +226,9 @@ LRESULT CALLBACK LoadOptionsClass::Load_Dialog_Proc(HWND window, UINT message, W
 				break;
 
 			case OD_SUBCLASSED:
-				SendDlgItemMessage(window, 0x525, OD_ADDCOLUMN, 0xF9, 2);
-				SendDlgItemMessage(window, 0x525, OD_ADDCOLUMN, 0x38, 255);
-				SendDlgItemMessage(window, 0x525, OD_ADDCOLUMN, 0, 315);
+				SendDlgItemMessage(window, IDC_MISSION_LOAD_LIST, OD_ADDCOLUMN, 0xF9, 2);
+				SendDlgItemMessage(window, IDC_MISSION_LOAD_LIST, OD_ADDCOLUMN, 0x38, 255);
+				SendDlgItemMessage(window, IDC_MISSION_LOAD_LIST, OD_ADDCOLUMN, 0, 315);
 				break;
 		}
 		return(FALSE);
@@ -254,15 +255,15 @@ LRESULT CALLBACK LoadOptionsClass::Save_Dialog_Proc(HWND window, UINT message, W
 				Save_Dialog_On_WM_COMMAND(window, LOWORD(wparam), lparam, HIWORD(wparam));
 				break;
 
-			case 0x4DA:
-				((LoadOptionsClass *)GetWindowLong(window, DWL_USER))->State = (LoadDialogState)1;
+			case OD_ENTERPRESSED:
+				((LoadOptionsClass *)GetWindowLong(window, DWL_USER))->State = STATE_OK;
 				return(FALSE);
 
 			case OD_SUBCLASSED:
-				SendMessage(GetDlgItem(window, 0x526), EM_SETLIMITTEXT, 79, 0);
-				SendDlgItemMessage(window, 0x527, OD_ADDCOLUMN, 0xF9, 2);
-				SendDlgItemMessage(window, 0x527, OD_ADDCOLUMN, 0x38, 255);
-				SendDlgItemMessage(window, 0x527, OD_ADDCOLUMN, 0, 315);
+				SendMessage(GetDlgItem(window, IDC_MISSION_SAVE_DESC), EM_SETLIMITTEXT, 79, 0);
+				SendDlgItemMessage(window, IDC_MISSION_SAVE_LIST, OD_ADDCOLUMN, 0xF9, 2);
+				SendDlgItemMessage(window, IDC_MISSION_SAVE_LIST, OD_ADDCOLUMN, 0x38, 255);
+				SendDlgItemMessage(window, IDC_MISSION_SAVE_LIST, OD_ADDCOLUMN, 0, 315);
 				break;
 		}
 		return(FALSE);
@@ -290,9 +291,9 @@ LRESULT CALLBACK LoadOptionsClass::Delete_Dialog_Proc(HWND window, UINT message,
 				break;
 
 			case OD_SUBCLASSED:
-				SendDlgItemMessage(window, 0x528, OD_ADDCOLUMN, 0xF9, 2);
-				SendDlgItemMessage(window, 0x528, OD_ADDCOLUMN, 0x38, 255);
-				SendDlgItemMessage(window, 0x528, OD_ADDCOLUMN, 0, 315);
+				SendDlgItemMessage(window, IDC_MISSION_DELETE_LIST, OD_ADDCOLUMN, 0xF9, 2);
+				SendDlgItemMessage(window, IDC_MISSION_DELETE_LIST, OD_ADDCOLUMN, 0x38, 255);
+				SendDlgItemMessage(window, IDC_MISSION_DELETE_LIST, OD_ADDCOLUMN, 0, 315);
 				break;
 		}
 		return(FALSE);
@@ -311,13 +312,13 @@ bool LoadOptionsClass::Dialog(void)
 
 	switch (Style) {
 		case LOAD: {
-				dialog = UI::BeginDialog(0xB7, (DLGPROC)Load_Dialog_Proc, 0);
-				list = GetDlgItem(dialog, 0x525);
-				button = GetDlgItem(dialog, 0x40F);
-				HWND title = GetDlgItem(dialog, 0x694);
-				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Load());
+				dialog = UI::BeginDialog(IDD_MISSION_LOAD, (DLGPROC)Load_Dialog_Proc, 0);
+				list = GetDlgItem(dialog, IDC_MISSION_LOAD_LIST);
+				button = GetDlgItem(dialog, IDC_MISSION_LOAD);
+				HWND title = GetDlgItem(dialog, IDC_DIALOG_TITLE);
+				SendMessage(title, OD_SETTEXTW, 0, (LPARAM)GetUIString_Load());
 				if (!Session.Is_In_Game()) {
-					HWND hide = GetDlgItem(dialog, 0x40C);
+					HWND hide = GetDlgItem(dialog, IDC_MISSION_PROMPT);
 					ShowWindow(hide, SW_HIDE);
 				}
 			}
@@ -328,29 +329,29 @@ bool LoadOptionsClass::Dialog(void)
 					WWMessageBox().Process(StringTable::LoadString("TXT_DISKFULL", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x1B0), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x1B0), NULL, NULL);
 					return(false);
 				}
-				dialog = UI::BeginDialog(0x2B4, (DLGPROC)Save_Dialog_Proc, 0);
-				list = GetDlgItem(dialog, 0x527);
+				dialog = UI::BeginDialog(IDD_MISSION_SAVE, (DLGPROC)Save_Dialog_Proc, 0);
+				list = GetDlgItem(dialog, IDC_MISSION_SAVE_LIST);
 				wchar_t * text = Description;
-				HWND edit = GetDlgItem(dialog, 0x526);
-				SendMessage(edit, 0x4B2, 0, (LPARAM)text);
-				button = GetDlgItem(dialog, 0x6C7);
-				HWND title = GetDlgItem(dialog, 0x694);
-				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Save());
+				HWND edit = GetDlgItem(dialog, IDC_MISSION_SAVE_DESC);
+				SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)text);
+				button = GetDlgItem(dialog, IDC_MISSION_SAVE);
+				HWND title = GetDlgItem(dialog, IDC_DIALOG_TITLE);
+				SendMessage(title, OD_SETTEXTW, 0, (LPARAM)GetUIString_Save());
 				if (!Session.Is_In_Game()) {
-					HWND hide = GetDlgItem(dialog, 0x40C);
+					HWND hide = GetDlgItem(dialog, IDC_MISSION_PROMPT);
 					ShowWindow(hide, SW_HIDE);
 				}
 			}
 			break;
 
 		case WWDELETE: {
-				dialog = UI::BeginDialog(0x2B5, (DLGPROC)Delete_Dialog_Proc, 0);
-				list = GetDlgItem(dialog, 0x528);
-				button = GetDlgItem(dialog, 0x6C8);
-				HWND title = GetDlgItem(dialog, 0x694);
-				SendMessage(title, 0x4B2, 0, (LPARAM)GetUIString_Delete());
+				dialog = UI::BeginDialog(IDD_MISSION_DELETE, (DLGPROC)Delete_Dialog_Proc, 0);
+				list = GetDlgItem(dialog, IDC_MISSION_DELETE_LIST);
+				button = GetDlgItem(dialog, IDC_MISSION_DELETE);
+				HWND title = GetDlgItem(dialog, IDC_DIALOG_TITLE);
+				SendMessage(title, OD_SETTEXTW, 0, (LPARAM)GetUIString_Delete());
 				if (!Session.Is_In_Game()) {
-					HWND hide = GetDlgItem(dialog, 0x40C);
+					HWND hide = GetDlgItem(dialog, IDC_MISSION_PROMPT);
 					ShowWindow(hide, SW_HIDE);
 				}
 			}
@@ -385,7 +386,7 @@ bool LoadOptionsClass::Dialog(void)
 				}
 			}
 
-			if (State == STATE_OK || State == (LoadDialogState)0x40F || State == (LoadDialogState)0x6C7 || State == (LoadDialogState)0x6C8) {
+			if (State == STATE_OK || State == (LoadDialogState)IDC_MISSION_LOAD || State == (LoadDialogState)IDC_MISSION_SAVE || State == (LoadDialogState)IDC_MISSION_DELETE) {
 				LRESULT row = ListBox_GetCurSel(list);
 
 				if (row != LB_ERR) {
@@ -416,23 +417,23 @@ bool LoadOptionsClass::Dialog(void)
 						}
 
 						case SAVE: {
-							HWND savelist = GetDlgItem(dialog, 0x527);
+							HWND savelist = GetDlgItem(dialog, IDC_MISSION_SAVE_LIST);
 							HWND frame = 0;
 							if (savelist != 0) {
-								frame = (HWND)SendMessage(savelist, 0x4EF, 0, 0);
+								frame = (HWND)SendMessage(savelist, OD_GETATTACHED, 0, 0);
 								if (frame != 0) {
 									Set_Skip_Draw(frame, true);
 								}
 							}
 
-							HWND edit = GetDlgItem(dialog, 0x526);
-							SendMessage(edit, 0x4B3, 80, (LPARAM)buffer);
+							HWND edit = GetDlgItem(dialog, IDC_MISSION_SAVE_DESC);
+							SendMessage(edit, OD_GETTEXTW, 80, (LPARAM)buffer);
 							wcstrim(buffer);
 
 							if (wcslen(buffer) == 0) {
 								WWMessageBox().Process(StringTable::LoadString("TXT_MUSTENTER_DESCRIPTION", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x23E), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x23E), NULL, NULL);
-								SetFocus(GetDlgItem(dialog, 0x526));
-								Edit_SetSel(GetDlgItem(dialog, 0x526), -1, -1);
+								SetFocus(GetDlgItem(dialog, IDC_MISSION_SAVE_DESC));
+								Edit_SetSel(GetDlgItem(dialog, IDC_MISSION_SAVE_DESC), -1, -1);
 								State = STATE_PENDING;
 								break;
 							}
@@ -488,10 +489,10 @@ bool LoadOptionsClass::Dialog(void)
 						case WWDELETE: {
 							swprintf(buffer, L"%s\n\n%s", StringTable::LoadString("TXT_DELETE_FILE_QUERY", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x27B), entry->Descr);
 
-							HWND deletelist = GetDlgItem(dialog, 0x528);
+							HWND deletelist = GetDlgItem(dialog, IDC_MISSION_DELETE_LIST);
 							HWND frame = 0;
 							if (deletelist != 0) {
-								frame = (HWND)SendMessage(deletelist, 0x4EF, 0, 0);
+								frame = (HWND)SendMessage(deletelist, OD_GETATTACHED, 0, 0);
 								if (frame != 0) {
 									Set_Skip_Draw(frame, true);
 								}
@@ -525,7 +526,7 @@ bool LoadOptionsClass::Dialog(void)
 		UI::EndDialog(dialog);
 	}
 
-	return(State == (LoadDialogState)0x40F ? true : false);
+	return(State == (LoadDialogState)IDC_MISSION_LOAD ? true : false);
 }
 
 // FUNCTION: GAMEMD 0x005595F0
@@ -620,7 +621,7 @@ void LoadOptionsClass::Fill_List(HWND window)
 
 			if (!fdata->Old) {
 
-				int row = SendMessage(window, 0x4CD, 0, (LPARAM)fdata);
+				int row = SendMessage(window, OD_ADDSTRINGW, 0, (LPARAM)fdata);
 
 				if (fdata->Type != GAME_NORMAL) {
 					thecell.type = OwnerDraw::CellData::TEXT;

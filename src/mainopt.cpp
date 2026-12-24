@@ -44,6 +44,7 @@
 #include "stringtable.h"
 
 #include <math.h>
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x0055F760 SYMBOL
 // _$E2
@@ -86,20 +87,20 @@ BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 		switch (message) {
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
-					case 0x5C1:
+					case IDC_TRY_MODE_OK:
 						*result = 1;
 						break;
 
-					case 0x6CA:
+					case IDC_TRY_MODE_CANCEL:
 						*result = 2;
 						return(0);
 				}
 				break;
 
-			case 0x497: {
+			case OD_SUBCLASSED: {
 				wchar_t const * text = StringTable::LoadString("TXT_ABOUT_TO_TRY_MODE", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0xA2);
-				HWND item = GetDlgItem(window, 0x5DB);
-				SendMessage(item, 0x4B2, 0, (LPARAM)text);
+				HWND item = GetDlgItem(window, IDC_CONFIRM_MODE_TEXT);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 				return(0);
 			}
 		}
@@ -118,7 +119,7 @@ bool Mode_Prompt_Dialog(void)
 {
 	int res = -1;
 
-	HWND dialog = UI::BeginDialog(0xD9, (DLGPROC)Mode_Prompt_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Mode_Prompt_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(dialog);
@@ -137,58 +138,58 @@ bool Mode_Prompt_Dialog(void)
 // FUNCTION: GAMEMD 0x0055FAA0
 void Apply_Game_Settings(HWND window)
 {
-	HWND item = GetDlgItem(window, 0x52B);
+	HWND item = GetDlgItem(window, IDC_DETAIL_LEVEL_SLIDER);
 	if (item) {
-		int v = SendMessage(item, 0x400, 0, 0) ? 2 : 0;
+		int v = SendMessage(item, TBM_GETPOS, 0, 0) ? 2 : 0;
 		if (Options.DetailLevel != v) {
 			Options.DetailLevel = v;
 			Map.Reinit_Cell_Drawers();
 		}
 	}
 
-	item = GetDlgItem(window, 0x50F);
+	item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 	if (item) {
-		Options.Difficulty = SendMessage(item, 0x400, 0, 0);
+		Options.Difficulty = SendMessage(item, TBM_GETPOS, 0, 0);
 	}
 
-	item = GetDlgItem(window, 0x601);
+	item = GetDlgItem(window, IDC_TARGET_LINES);
 	if (item) {
-		Options.ActionLines = SendMessage(item, 0xF0, 0, 0) == 1;
+		Options.ActionLines = SendMessage(item, BM_GETCHECK, 0, 0) == BST_CHECKED;
 		TechnoClass::Set_Action_Lines(Options.ActionLines);
 	}
 
-	item = GetDlgItem(window, 0x604);
+	item = GetDlgItem(window, IDC_SHOW_HIDDEN);
 	if (item) {
-		Options.ShowHidden = SendMessage(item, 0xF0, 0, 0) == 1;
+		Options.ShowHidden = SendMessage(item, BM_GETCHECK, 0, 0) == BST_CHECKED;
 	}
 
-	item = GetDlgItem(window, 0x602);
+	item = GetDlgItem(window, IDC_TOOLTIPS);
 	if (item) {
-		Options.ToolTips = SendMessage(item, 0xF0, 0, 0) == 1;
+		Options.ToolTips = SendMessage(item, BM_GETCHECK, 0, 0) == BST_CHECKED;
 	}
 
-	item = GetDlgItem(window, 0x52A);
+	item = GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER);
 	if (item) {
-		Options.ScrollRate = 6 - SendMessage(item, 0x400, 0, 0);
+		Options.ScrollRate = 6 - SendMessage(item, TBM_GETPOS, 0, 0);
 	}
 
-	item = GetDlgItem(window, 0x52F);
+	item = GetDlgItem(window, IDC_MUSIC_VOLUME);
 	if (item) {
-		Options.Set_Score_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
+		Options.Set_Score_Volume(SendMessage(item, TBM_GETPOS, 0, 0) * 0.1, false);
 		if (Options.ScoreVolume == 0.0f) {
 			Theme.Queue_Song(Theme.What_Is_Playing());
 			Theme.Stop(false);
 		}
 	}
 
-	item = GetDlgItem(window, 0x532);
+	item = GetDlgItem(window, IDC_SOUND_VOLUME);
 	if (item) {
-		Options.Set_Sound_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
+		Options.Set_Sound_Volume(SendMessage(item, TBM_GETPOS, 0, 0) * 0.1, false);
 	}
 
-	item = GetDlgItem(window, 0x536);
+	item = GetDlgItem(window, IDC_VOICE_VOLUME);
 	if (item) {
-		Options.Set_Voice_Volume(SendMessage(item, 0x400, 0, 0) * 0.1, false);
+		Options.Set_Voice_Volume(SendMessage(item, TBM_GETPOS, 0, 0) * 0.1, false);
 	}
 }
 
@@ -209,7 +210,7 @@ void Main_Options_Dialog(void)
 		do {
 			TempOptions = Options;
 			rc = -1;
-			handle = UI::BeginDialog(0xD5, (DLGPROC)Main_Options_Dialog_Proc, 0);
+			handle = UI::BeginDialog(IDD_OPT_MAIN, (DLGPROC)Main_Options_Dialog_Proc, 0);
 		} while (handle == NULL);
 		SetWindowLong(handle, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(handle);
@@ -225,10 +226,10 @@ void Main_Options_Dialog(void)
 		UI::EndDialog(handle);
 
 		switch (rc) {
-			case 0x5CD:
+			case IDC_OPTMAIN_NETWORK:
 				in_rc = -1;
 				Session.Read_MultiPlayer_Settings();
-				handle = UI::BeginDialog(0xD7, (DLGPROC)IPX_Options_Proc, 0);
+				handle = UI::BeginDialog(IDD_OPT_IPX, (DLGPROC)IPX_Options_Proc, 0);
 				if (handle) {
 					SetWindowLong(handle, DWL_USER, (LONG)&in_rc);
 					OwnerDraw::Display_Dialog(handle);
@@ -244,7 +245,7 @@ void Main_Options_Dialog(void)
 				}
 				break;
 
-			case 0x5CE:
+			case IDC_OPTMAIN_KEYBOARD:
 				Options.Hotkey_Dialog();
 				break;
 
@@ -285,23 +286,23 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		switch (message) {
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
-					case 0x5CD:
-					case 0x5CE:
+					case IDC_OPTMAIN_NETWORK:
+					case IDC_OPTMAIN_KEYBOARD:
 						delete [] _video_modes;
 						_video_modes = NULL;
 						*result = LOWORD(wparam);
 						break;
-					case 0x686:
+					case IDC_BACK:
 						if (HIWORD(wparam) == 0) {
 							delete [] _video_modes;
 							_video_modes = NULL;
-							*(int *)GetWindowLong(window, DWL_USER) = 0x5CB;
+							*(int *)GetWindowLong(window, DWL_USER) = IDC_OPTMAIN_MAINMENU;
 						}
 						break;
-					case 0x6ED:
+					case IDC_OPTMAIN_RESOLUTION:
 						if (HIWORD(wparam) == 1) {
 							Center_Window_Within_Window(window, MainWindow);
-							HWND list = GetDlgItem(window, 0x6ED);
+							HWND list = GetDlgItem(window, IDC_OPTMAIN_RESOLUTION);
 							if (list) {
 								int selected = ComboBox_GetCurSel(list);
 								int index = ComboBox_GetItemData(list, selected);
@@ -327,39 +328,39 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					int index = HIWORD(wparam);
 					char const * name;
 					HWND handle = NULL;
-					if ((HWND)lparam == GetDlgItem(window, 0x52B)) {
+					if ((HWND)lparam == GetDlgItem(window, IDC_DETAIL_LEVEL_SLIDER)) {
 						int detail = index;
 						if (index) detail = 2;
 						name = DAT_0082A248[detail];
-						handle = GetDlgItem(window, 0x673);
-					} else if ((HWND)lparam == GetDlgItem(window, 0x50F)) {
+						handle = GetDlgItem(window, IDC_DETAIL_LEVEL_LABEL);
+					} else if ((HWND)lparam == GetDlgItem(window, IDC_DIFFICULTY_SLIDER)) {
 						name = DAT_0082A254[index];
-						handle = GetDlgItem(window, 0x670);
-					} else if ((HWND)lparam == GetDlgItem(window, 0x52A)) {
+						handle = GetDlgItem(window, IDC_DIFFICULTY_LABEL);
+					} else if ((HWND)lparam == GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER)) {
 						name = DAT_0082A260[index];
-						handle = GetDlgItem(window, 0x672);
-					} else if ((HWND)lparam == GetDlgItem(window, 0x52F)) {
-						if (_initialized) Options.Set_Score_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
-					} else if ((HWND)lparam == GetDlgItem(window, 0x532)) {
-						if (_initialized) Options.Set_Sound_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
-					} else if ((HWND)lparam == GetDlgItem(window, 0x536)) {
-						if (_initialized) Options.Set_Voice_Volume(SendMessage((HWND)lparam, 0x400, 0, 0) * 0.1, true);
+						handle = GetDlgItem(window, IDC_SCROLL_SPEED_LABEL);
+					} else if ((HWND)lparam == GetDlgItem(window, IDC_MUSIC_VOLUME)) {
+						if (_initialized) Options.Set_Score_Volume(SendMessage((HWND)lparam, TBM_GETPOS, 0, 0) * 0.1, true);
+					} else if ((HWND)lparam == GetDlgItem(window, IDC_SOUND_VOLUME)) {
+						if (_initialized) Options.Set_Sound_Volume(SendMessage((HWND)lparam, TBM_GETPOS, 0, 0) * 0.1, true);
+					} else if ((HWND)lparam == GetDlgItem(window, IDC_VOICE_VOLUME)) {
+						if (_initialized) Options.Set_Voice_Volume(SendMessage((HWND)lparam, TBM_GETPOS, 0, 0) * 0.1, true);
 					}
 					if (handle) {
 						wchar_t const * text = StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x229);
-						SendMessage(handle, 0x4B2, 0, (LPARAM)text);
+						SendMessage(handle, OD_SETTEXTW, 0, (LPARAM)text);
 					}
 				}
 				break;
-			case 0x497: {
+			case OD_SUBCLASSED: {
 				_initialized = false;
-				HWND handle = GetDlgItem(window, 0x52B);
+				HWND handle = GetDlgItem(window, IDC_DETAIL_LEVEL_SLIDER);
 				if (handle) {
-					SendMessage(handle, 0x4AC, 0, 0);
+					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
 					Slider_SetRange(handle, 0, 1);
 					Slider_SetPos(handle, Options.DetailLevel != 0);
 				}
-				HWND list = GetDlgItem(window, 0x6ED);
+				HWND list = GetDlgItem(window, IDC_OPTMAIN_RESOLUTION);
 				if (Options.AllowHiResModes) {
 					_video_modes = EnumDisplayModes(640, 480, 4096, 4096, 16);
 				} else {
@@ -377,7 +378,7 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 							if (width == TempOptions.ScreenWidth && height == TempOptions.ScreenHeight) initial_mode = mode_index;
 							char buffer[64];
 							sprintf(buffer, "%d x %d x 16", width, height);
-							int index = SendMessage(list, 0x4BC, 0, (LPARAM)buffer);
+							int index = SendMessage(list, OD_COMBOADDSTRING, 0, (LPARAM)buffer);
 							ComboBox_SetItemData(list, index, item_index);
 							mode_index++;
 							item_index++;
@@ -388,42 +389,42 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				}
 				ComboBox_SetCurSel(list, initial_mode);
 				_current_mode = initial_mode;
-				handle = GetDlgItem(window, 0x50F);
+				handle = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 				if (handle) {
-					SendMessage(handle, 0x4AC, 0, 0);
+					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
 					Slider_SetRange(handle, 0, 2);
 					Slider_SetPos(handle, Options.Difficulty);
 				}
-				handle = GetDlgItem(window, 0x601);
+				handle = GetDlgItem(window, IDC_TARGET_LINES);
 				if (handle) Button_SetCheck(handle, Options.ActionLines != false);
-				handle = GetDlgItem(window, 0x604);
+				handle = GetDlgItem(window, IDC_SHOW_HIDDEN);
 				if (handle) Button_SetCheck(handle, Options.ShowHidden != false);
-				handle = GetDlgItem(window, 0x602);
+				handle = GetDlgItem(window, IDC_TOOLTIPS);
 				if (handle) Button_SetCheck(handle, Options.ToolTips != false);
-				handle = GetDlgItem(window, 0x52A);
+				handle = GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER);
 				if (handle) {
-					SendMessage(handle, 0x4AC, 0, 0);
+					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
 					Slider_SetRange(handle, 0, 6);
 					Slider_SetPos(handle, 6 - Options.ScrollRate);
 				}
 				int available = AudioDeviceAvailable();
-				handle = GetDlgItem(window, 0x52F);
+				handle = GetDlgItem(window, IDC_MUSIC_VOLUME);
 				if (handle) {
-					SendMessage(handle, 0x4AE, 0, 0);
+					SendMessage(handle, OD_TRACKSILENT, 0, 0);
 					Slider_SetRange(handle, 0, 10);
 					Slider_SetPos(handle, (int)(Options.ScoreVolume * 10.0 + 0.5));
 					EnableWindow(handle, available);
 				}
-				handle = GetDlgItem(window, 0x532);
+				handle = GetDlgItem(window, IDC_SOUND_VOLUME);
 				if (handle) {
-					SendMessage(handle, 0x4AE, 0, 0);
+					SendMessage(handle, OD_TRACKSILENT, 0, 0);
 					Slider_SetRange(handle, 0, 10);
 					Slider_SetPos(handle, (int)(Options.SoundVolume * 10.0 + 0.5));
 					EnableWindow(handle, available);
 				}
-				handle = GetDlgItem(window, 0x536);
+				handle = GetDlgItem(window, IDC_VOICE_VOLUME);
 				if (handle) {
-					SendMessage(handle, 0x4AE, 0, 0);
+					SendMessage(handle, OD_TRACKSILENT, 0, 0);
 					Slider_SetRange(handle, 0, 10);
 					Slider_SetPos(handle, (int)(Options.VoiceVolume * 10.0 + 0.5));
 					EnableWindow(handle, available);
@@ -465,9 +466,9 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		result = (int *)GetWindowLong(window, DWL_USER);
 
 		switch (message) {
-			case 0x497: {
+			case OD_SUBCLASSED: {
 				char addr_str[64];
-				HWND combobox = GetDlgItem(window, 0x5D4);
+				HWND combobox = GetDlgItem(window, IDC_IPX_NETCARD);
 
 				inited = false;
 				if (PacketTransport == NULL) {
@@ -483,8 +484,8 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 						if (ipxi->Get_Network_Card_Address_As_String(i, addr_str, sizeof(addr_str))) {
 							DebugString("Got address for network card %d\n", i);
 							DebugString("Address is %s\n", addr_str);
-							if (SendMessage(combobox, 0x4B8, 0, (LPARAM)addr_str) == -1) {
-								SendMessage(combobox, 0x4BC, 0, (LPARAM)addr_str);
+							if (SendMessage(combobox, OD_COMBOFINDSTRING, 0, (LPARAM)addr_str) == -1) {
+								SendMessage(combobox, OD_COMBOADDSTRING, 0, (LPARAM)addr_str);
 							}
 						}
 					}
@@ -496,7 +497,7 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 				}
 
 				if (SendMessage(combobox, CB_GETCOUNT, 0, 0) == 0) {
-					SendMessage(combobox, 0x4C2, 0, (LPARAM)StringTable::LoadString("TXT_NO_BOUND_NET_CARD", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x37E));
+					SendMessage(combobox, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_NO_BOUND_NET_CARD", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x37E));
 				}
 				int netcard = Options.NetCard;
 				if (netcard < 0 || netcard >= SendMessage(combobox, CB_GETCOUNT, 0, 0)) {
@@ -506,39 +507,39 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 				SendMessage(window, 0x464, 0, 0);
 
 				_current_ipx = -1;
-				handle = GetDlgItem(window, 0x5D1);
+				handle = GetDlgItem(window, IDC_IPX_SOCKET);
 				if (Options.Socket != 0xFFFF) {
 					sprintf(socket_string, "%d", Options.Socket);
-					SendMessage(handle, 0x4B4, 0, (LPARAM)socket_string);
+					SendMessage(handle, OD_SETTEXT, 0, (LPARAM)socket_string);
 				}
 				SendMessage(handle, EM_LIMITTEXT, 5, 0);
-				handle = GetDlgItem(window, 0x5D3);
+				handle = GetDlgItem(window, IDC_IPX_DESTNET);
 				if (strlen(Options.DestNet)) {
-					SendMessage(handle, 0x4B4, 0, (LPARAM)Options.DestNet);
+					SendMessage(handle, OD_SETTEXT, 0, (LPARAM)Options.DestNet);
 				}
 				SendMessage(handle, EM_LIMITTEXT, 11, 0);
 				if (Session.SendDelay) {
-					SendDlgItemMessage(window, 0x762, BM_SETCHECK, 1, 0);
+					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, 1, 0);
 				} else {
-					SendDlgItemMessage(window, 0x762, BM_SETCHECK, 0, 0);
+					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, 0, 0);
 				}
-				handle = GetDlgItem(window, 0x5D7);
+				handle = GetDlgItem(window, IDC_IPX_PORT);
 				if (handle != (HWND)-1 && Session.PortNumberOverride) {
 					sprintf(socket_string, "%d", Session.PortNumberOverride);
-					SendMessage(handle, 0x4B4, 0, (LPARAM)socket_string);
+					SendMessage(handle, OD_SETTEXT, 0, (LPARAM)socket_string);
 				}
 				return(0);
 			}
 
-			case 0x4DB:
+			case OD_TABPRESSED:
 				Focus_Next_Tab_Item((HWND)lparam, wparam != 0);
 				return(0);
 
 			case WM_COMMAND: {
 				switch (LOWORD(wparam)) {
 					case IDOK: {
-						handle = GetDlgItem(window, 0x5D1);
-						SendMessage(handle, 0x4B5, sizeof(socket_string), (LPARAM)socket_string);
+						handle = GetDlgItem(window, IDC_IPX_SOCKET);
+						SendMessage(handle, OD_GETTEXT, sizeof(socket_string), (LPARAM)socket_string);
 						unsigned short socket;
 						if (strlen(socket_string)) {
 							socket = atoi(socket_string);
@@ -549,8 +550,8 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 						} else {
 							socket = -1;
 						}
-						handle = GetDlgItem(window, 0x5D3);
-						SendMessage(handle, 0x4B5, sizeof(addr_string), (LPARAM)addr_string);
+						handle = GetDlgItem(window, IDC_IPX_DESTNET);
+						SendMessage(handle, OD_GETTEXT, sizeof(addr_string), (LPARAM)addr_string);
 						char dest_net[32];
 						strncpy(dest_net, addr_string, sizeof(addr_string));
 
@@ -575,15 +576,15 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 							}
 						}
 
-						handle = GetDlgItem(window, 0x5D4);
+						handle = GetDlgItem(window, IDC_IPX_NETCARD);
 						Options.NetCard = SendMessage(handle, CB_GETCURSEL, 0, 0);
 						Options.Socket = socket;
 						strcpy(Options.DestNet, dest_net);
 
-						handle = GetDlgItem(window, 0x5D7);
+						handle = GetDlgItem(window, IDC_IPX_PORT);
 						char port_string[32];
 						memset(port_string, 0, sizeof(port_string));
-						SendMessage(handle, 0x4B5, 8, (LPARAM)port_string);
+						SendMessage(handle, OD_GETTEXT, 8, (LPARAM)port_string);
 						char port_copy[32];
 						strncpy(port_copy, port_string, sizeof(port_string));
 						int port = atoi(port_copy);
@@ -592,7 +593,7 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 							return(0);
 						}
 
-						if (SendDlgItemMessage(window, 0x762, BM_GETCHECK, 0, 0) == 1) {
+						if (SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 							if (!Session.SendDelay) {
 								WWMessageBox().Process(StringTable::LoadString("TXT_FIREWALL_SETTINGS_WARNING1", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x42B), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x42B), NULL, NULL);
 							}
@@ -617,8 +618,8 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 					case IDCANCEL:
 						break;
 
-					case 0x5D4:
-						handle = GetDlgItem(window, 0x5D4);
+					case IDC_IPX_NETCARD:
+						handle = GetDlgItem(window, IDC_IPX_NETCARD);
 						_current_ipx = SendMessage(handle, CB_GETCURSEL, 0, 0);
 						return(0);
 
@@ -820,7 +821,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 	Show_Mouse();
 	Darken_Surface(NULL, true);
 
-	HWND dialog = UI::BeginDialog(0xD9, (DLGPROC)Confirm_Mode_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Confirm_Mode_Dialog_Proc, 0);
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
@@ -832,7 +833,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 			}
 			Title_Screen_Restore();
 			if (timer <= 0) {
-				PostMessage(dialog, WM_COMMAND, 0x6CA, 0);
+				PostMessage(dialog, WM_COMMAND, IDC_TRY_MODE_CANCEL, 0);
 				timer = 5 * TIMER_SECOND;
 			}
 		}
@@ -860,20 +861,20 @@ BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 		switch (message) {
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
-					case 0x5C1:
+					case IDC_TRY_MODE_OK:
 						*result = 1;
 						break;
 
-					case 0x6CA:
+					case IDC_TRY_MODE_CANCEL:
 						*result = 2;
 						return(0);
 				}
 				break;
 
-			case 0x497: {
+			case OD_SUBCLASSED: {
 				wchar_t const * text = StringTable::LoadString("GUI:ConfirmModeChange", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x5DD);
-				HWND item = GetDlgItem(window, 0x5DB);
-				SendMessage(item, 0x4B2, 0, (LPARAM)text);
+				HWND item = GetDlgItem(window, IDC_CONFIRM_MODE_TEXT);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 				return(0);
 			}
 		}
@@ -909,17 +910,17 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	switch (message) {
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x5D9: {
-					HWND list = GetDlgItem(window, 0x5D9);
+				case IDC_DISPLAY_RESLIST: {
+					HWND list = GetDlgItem(window, IDC_DISPLAY_RESLIST);
 					_current_mode = ListBox_GetCurSel(list);
 				}
 				break;
 
-				case 1:
-				case 0x6CB: {
+				case IDOK:
+				case IDC_DISPLAY_OK: {
 					if (_previous_mode != _current_mode) {
 						Center_Window_Within_Window(window, MainWindow);
-						HWND list = GetDlgItem(window, 0x5D9);
+						HWND list = GetDlgItem(window, IDC_DISPLAY_RESLIST);
 						if (list) {
 							int index = ListBox_GetItemData(list, _current_mode);
 							int * modes = &_modes[2 * index];
@@ -927,7 +928,7 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							TempOptions.ScreenHeight = modes[1];
 						}
 					}
-					HWND button = GetDlgItem(window, 0x674);
+					HWND button = GetDlgItem(window, IDC_STRETCH_MOVIES);
 					if (button) {
 						Options.StretchMovies = Button_GetCheck(button) == BST_CHECKED;
 					}
@@ -937,7 +938,7 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				}
 				break;
 
-				case 0x686:
+				case IDC_BACK:
 					delete [] _modes;
 					_modes = NULL;
 					*result = 2;
@@ -945,8 +946,8 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			}
 			break;
 
-		case 0x497: {
-			HWND list = GetDlgItem(window, 0x5D9);
+		case OD_SUBCLASSED: {
+			HWND list = GetDlgItem(window, IDC_DISPLAY_RESLIST);
 			if (Options.AllowHiResModes) {
 				_modes = EnumDisplayModes(MIN_WIDTH, MIN_HEIGHT, MAX_HI_WIDTH, MAX_HI_HEIGHT, 16);
 			} else {
@@ -966,7 +967,7 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						}
 						char buffer[64];
 						sprintf(buffer, "%d x %d x 16", width, height);
-						int index = (int)SendMessage(list, 0x4C8, 0, (LPARAM)buffer);
+						int index = (int)SendMessage(list, OD_ADDSTRING, 0, (LPARAM)buffer);
 						ListBox_SetItemData(list, index, item_index);
 						mode_index++;
 						item_index++;
@@ -980,7 +981,7 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			_current_mode = initial_mode;
 			_previous_mode = initial_mode;
 
-			HWND button = GetDlgItem(window, 0x674);
+			HWND button = GetDlgItem(window, IDC_STRETCH_MOVIES);
 			if (button) {
 				bool stretch = Options.StretchMovies == true && DSurface::AllowStretchBlits == true;
 				Button_SetCheck(button, stretch != false);

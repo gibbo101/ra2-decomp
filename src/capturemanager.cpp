@@ -218,7 +218,7 @@ bool CaptureManagerClass::CaptureUnit(AbstractClass * target)
 		building = NULL;
 		ring = techno->Center_Coord() + Coord(0, 0, techno->Techno_Type_Class()->MindControlRingOffset);
 	}
-	AnimClass * anim = new AnimClass(Rule->ControlledAnimationType, ring, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+	AnimClass * anim = new AnimClass(Rule->ControlledAnimationType, ring, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 	techno->MindControlRingAnim = anim;
 	if (anim != NULL) {
 		anim->Attach_To(techno);

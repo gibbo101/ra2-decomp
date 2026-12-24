@@ -159,7 +159,7 @@ void SuperClass::DetachAnimation(void)
 void SuperClass::CreateChronoAnim(Coord coords)
 {
 	DetachAnimation();
-	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+	AnimClass * anim = new AnimClass(Rule->ChronoPlacement, coords + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 	if (anim != NULL) {
 		Animation = anim;
 		AnimPtrTracker.Add(this);
@@ -306,7 +306,7 @@ bool SuperClass::AI(bool player)
 		SpecialSoundDuration = -1;
 		VocClass::PlayAt(Class->SpecialSound, *(Coord *)SpecialSoundLocation, NULL);
 	}
-	if (Map.IsTargettingMode != 4 && Animation != NULL) {
+	if (Map.IsTargettingMode != SUPER_CHRONO_WARP && Animation != NULL) {
 		Animation->Invisible = true;
 		Animation->StartSoundAudioController.End();
 	}
@@ -600,8 +600,8 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				from.Z += BRIDGE_LEPTON_HEIGHT;
 			}
 			DetachAnimation();
-			new AnimClass(Rule->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
-			new AnimClass(Rule->ChronoBlast, from + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Rule->ChronoBlastDest, to + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
+			new AnimClass(Rule->ChronoBlast, from + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			for (int index = 0; index < ARRAY_SIZE(CellAndNeighbors); index++) {
 				Cell const & offset = CellAndNeighbors[index];
 				ObjectClass * object;
@@ -713,7 +713,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				new AnimClass(Rule->IronCurtainInvokeAnim, coord + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_IronCurtainActivated");
 				}
@@ -747,7 +747,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				new AnimClass(Rule->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				SpecialSoundDuration = Rule->ForceShieldDuration - Rule->ForceShieldPlayFadeSoundTime;
 				*(Coord *)SpecialSoundLocation = coord;
 				if (Class->StartSound != -1) {
@@ -892,7 +892,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (Map[cell].IsUnderBridge) {
 					coord.Z += BRIDGE_LEPTON_HEIGHT;
 				}
-				new AnimClass(Rule->IonBlast, coord + Coord(0, 0, 5), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+				new AnimClass(Rule->IonBlast, coord + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				if (!Session.MultiplayerObserver) {
 					VoxClass::Play("EVA_GeneticMutatorActivated");
 				}

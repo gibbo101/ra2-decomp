@@ -667,10 +667,10 @@ int NetMonoMode = 1;
 int NewMonoMode = 1;
 
 static int SyncNameButtonControlsIDs[MAX_PLAYERS] = {
-	0x640, 0x642, 0x641, 0x643, 0x644, 0x645, 0x646, 0x647
+	IDC_DISCONNECT_PLAYER1, IDC_DISCONNECT_PLAYER2, IDC_DISCONNECT_PLAYER3, IDC_DISCONNECT_PLAYER4, IDC_DISCONNECT_PLAYER5, IDC_DISCONNECT_PLAYER6, IDC_DISCONNECT_PLAYER7, IDC_DISCONNECT_PLAYER8
 };
 static int SyncBarControlIDs[MAX_PLAYERS] = {
-	0x648, 0x649, 0x64a, 0x64b, 0x64c, 0x64d, 0x64e, 0x64f
+	IDC_DISCONNECT_PLAYER1_BOX, IDC_DISCONNECT_PLAYER2_BOX, IDC_DISCONNECT_PLAYER3_BOX, IDC_DISCONNECT_PLAYER4_BOX, IDC_DISCONNECT_PLAYER5_BOX, IDC_DISCONNECT_PLAYER6_BOX, IDC_DISCONNECT_PLAYER7_BOX, IDC_DISCONNECT_PLAYER8_BOX
 };
 
 // FUNCTION: GAMEMD 0x006475F0
@@ -1157,13 +1157,13 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 		WasTacticalActive = TacticalActive;
 		TacticalActive = false;
 		ReconnectResult = -1;
-		ReconnectDialog = (HWND)WS_Create_Dialog(ProgramInstance, 0xEA, MainWindow,
+		ReconnectDialog = (HWND)WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_DISCONNECT, MainWindow,
 			Reconnect_Dialog_Proc, 0);
 		if (ReconnectDialog) {
-			SetWindowLongA(ReconnectDialog, 8, (long)&ReconnectResult);
-			UI::RegisterWindow(ReconnectDialog, 0xEA);
+			SetWindowLongA(ReconnectDialog, DWL_USER, (long)&ReconnectResult);
+			UI::RegisterWindow(ReconnectDialog, IDD_MPLAYER_DISCONNECT);
 			ShowWindow(ReconnectDialog, SW_SHOWNORMAL);
-			SendMessageA(ReconnectDialog, 0x4A9, 0, 1);
+			SendMessageA(ReconnectDialog, OD_SETTOP, 0, 1);
 			WasMouseCaptured = MouseCursor->Is_Captured();
 			if (WasMouseCaptured) {
 				MouseCursor->Release_Mouse();
@@ -1171,16 +1171,16 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 			MouseCursor->Show_Mouse();
 		}
 	}
-	if (ReconnectResult == 2) {
+	if (ReconnectResult == IDCANCEL) {
 		return 1;
 	}
 	new_time = *timeout_timer / 60;
 	if (fresh || new_time != ReconnectDisplayedTime) {
 		ReconnectDisplayedTime = new_time;
-		HWND item = GetDlgItem(ReconnectDialog, 0x650);
+		HWND item = GetDlgItem(ReconnectDialog, IDC_DISCONNECT_TIME_REMAINING);
 		if (item) {
 			swprintf(buf, WAIT_TEXT("TXT_TIME_ALLOWED", 3853), ReconnectDisplayedTime);
-			SendMessageA(item, 0x4B2, 0, (LPARAM)buf);
+			SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)buf);
 		}
 		if (!(ReconnectDisplayedTime & 1)) {
 			PostMessageA(ReconnectDialog, WM_PAINT, 0, 0);
@@ -1192,7 +1192,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 			}
 			memset(Session.KickVoteCount, 0, sizeof(Session.KickVoteCount));
 			memset(Session.KickVoteWho, 0xFF, sizeof(Session.KickVoteWho));
-			HWND list = GetDlgItem(ReconnectDialog, 0x651);
+			HWND list = GetDlgItem(ReconnectDialog, IDC_DISCONNECT_MESSAGES);
 			if (list) {
 				if (reconn) {
 					int oldest = 0x7FFFFFFF;
@@ -1824,7 +1824,7 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 			Session.Messages.Add_Message(name,
 				serial_packet->ID, serial_packet->Message.Message,
 				serial_packet->ID,
-				TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 
 			VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
 		}
@@ -1932,7 +1932,7 @@ void ListBox_Trim(HWND listbox)
 
 static HWND Reconnect_Message_List(HWND dialog)
 {
-	return GetDlgItem(dialog, 0x651);
+	return GetDlgItem(dialog, IDC_DISCONNECT_MESSAGES);
 }
 
 // FUNCTION: GAMEMD 0x0064AAE0
@@ -2049,35 +2049,35 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x640:
+				case IDC_DISCONNECT_PLAYER1:
 					Propose_Kick_Player(window, 0);
 					break;
 
-				case 0x642:
+				case IDC_DISCONNECT_PLAYER2:
 					Propose_Kick_Player(window, 1);
 					break;
 
-				case 0x641:
+				case IDC_DISCONNECT_PLAYER3:
 					Propose_Kick_Player(window, 2);
 					break;
 
-				case 0x643:
+				case IDC_DISCONNECT_PLAYER4:
 					Propose_Kick_Player(window, 3);
 					break;
 
-				case 0x644:
+				case IDC_DISCONNECT_PLAYER5:
 					Propose_Kick_Player(window, 4);
 					break;
 
-				case 0x645:
+				case IDC_DISCONNECT_PLAYER6:
 					Propose_Kick_Player(window, 5);
 					break;
 
-				case 0x646:
+				case IDC_DISCONNECT_PLAYER7:
 					Propose_Kick_Player(window, 6);
 					break;
 
-				case 0x647:
+				case IDC_DISCONNECT_PLAYER8:
 					Propose_Kick_Player(window, 7);
 					break;
 
@@ -2123,7 +2123,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		case WM_CTLCOLORSTATIC:
 			return((BOOL)GetStockObject(BLACK_BRUSH));
 
-		case 0x497: {
+		case OD_SUBCLASSED: {
 			Add_Modeless_Dialog(window);
 
 			int i;
@@ -2138,7 +2138,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 				HWND button = GetDlgItem(window, SyncNameButtonControlsIDs[i]);
 				HWND bar = GetDlgItem(window, SyncBarControlIDs[i]);
 				if (i < Session.Players.Count()) {
-					SendMessage(button, 0x4b2, 0, (LPARAM)Session.Players[i]->Name);
+					SendMessage(button, OD_SETTEXTW, 0, (LPARAM)Session.Players[i]->Name);
 					EnableWindow(button, TRUE);
 					EnableWindow(bar, TRUE);
 				} else {
@@ -2338,14 +2338,14 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 	while (OutList.Count && num < cap) {
 		eventtype = OutList.First().Type;
 		datasize = EventClass::EventLength[eventtype];
-		if (eventtype == 0x1F) {
+		if (eventtype == EventClass::ADDPLAYER) {
 			storedsize = datasize + 1 + OutList.First().Data.Variable.Size;
 		} else {
 			storedsize = datasize + 1;
 		}
 
-		if (prevevent.Type == 4) {
-			if (eventtype == 4) {
+		if (prevevent.Type == EventClass::MEGAMISSION) {
+			if (eventtype == EventClass::MEGAMISSION) {
 				if (!cached &&
 					(mission = OutList.First().Data.MegaMission.Mission) ==
 						(char)prevevent.Data.MegaMission.Mission &&
@@ -2386,7 +2386,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 				numunits = 0;
 				missiondup = false;
 			}
-		} else if (eventtype == 4) {
+		} else if (eventtype == EventClass::MEGAMISSION) {
 			if (Debug_Print_Events) {
 				DebugString("  New MEGAMISSION run:\n");
 			}
@@ -2398,7 +2398,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 		cached = false;
 
 		if (size + storedsize > bufsize) {
-			if (eventtype == 4 && missiondup) {
+			if (eventtype == EventClass::MEGAMISSION && missiondup) {
 				numunits--;
 				DebugString("Compress: Out of buffer space at %d units\n", numunits);
 				Compress_Megamission_List(&numunits, &size, (EventClass::EventData::MegaMissionData *)whom,
@@ -2408,7 +2408,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 			break;
 		}
 
-		if (Session.CommProtocol == 2) {
+		if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
 			OutList.First().Frame =
 				((::Frame + frame_delay + (Session.FrameSendRate - 1)) / Session.FrameSendRate) *
 				Session.FrameSendRate;
@@ -4493,7 +4493,7 @@ void Send_Port_Unreachable(void)
 		for (int i = 0; i < OwnerTalk.ConnectionList.Count(); i++) {
 			GlobalPacketType packet;
 			memset(&packet, 0, offsetof(GlobalPacketType, GameInfo));
-			packet.Command = (NetCommandType)0x2f;
+			packet.Command = NET_PORT_UNREACHABLE;
 			strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 			char * name = OwnerTalk.Name_From_Index(i);
 			if (name && stricmp(name, Wide_To_Narrow(Session.Players[0]->Name)) != 0) {

@@ -8,7 +8,9 @@
 #include "_xmouse.h"
 #include "globals.h"
 #include "init.h"
+#include "ownrdraw.h"
 #include <windows.h>
+#include "resources/resource_ids.h"
 #undef LoadString
 
 // SYNTHETIC: GAMEMD 0x005D3470 SYMBOL
@@ -44,11 +46,11 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 
 	Darken_Surface(NULL, true);
 
-	int id = 0xCE;
+	int id = IDD_MSGBOX_3;
 	if (has3) {
-		id = 0x121;
+		id = IDD_MSGBOX_3BUTTON;
 	} else if (has2) {
-		id = 0x120;
+		id = IDD_MSGBOX_2BUTTON;
 	}
 
 	HWND dialog = UI::BeginDialog(id, Message_Box_Proc, 0);
@@ -56,22 +58,22 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 		SetWindowLong(dialog, DWL_USER, (LONG)&retval);
 
 		if (hasmsg) {
-			HWND item = GetDlgItem(dialog, 0x5B0);
-			SendMessage(item, 0x4B2, 0, (LPARAM)msg);
+			HWND item = GetDlgItem(dialog, IDC_MSGBOX_TEXT);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)msg);
 		}
 		if (has1) {
-			HWND item = GetDlgItem(dialog, 0x5AE);
-			SendMessage(item, 0x4B2, 0, (LPARAM)b1txt);
+			HWND item = GetDlgItem(dialog, IDC_MSGBOX_OK);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)b1txt);
 			numbuttons = 1;
 		}
 		if (has2) {
-			HWND item = GetDlgItem(dialog, 2);
-			SendMessage(item, 0x4B2, 0, (LPARAM)b2txt);
+			HWND item = GetDlgItem(dialog, IDCANCEL);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)b2txt);
 			numbuttons = 2;
 		}
 		if (has3) {
-			HWND item = GetDlgItem(dialog, 0x5AF);
-			SendMessage(item, 0x4B2, 0, (LPARAM)b3txt);
+			HWND item = GetDlgItem(dialog, IDC_MSGBOX_BTN3);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)b3txt);
 			numbuttons = 3;
 		}
 
@@ -134,20 +136,20 @@ void __fastcall Message_Box_On_WM_COMMAND(HWND window, int id, int control, int 
 	int * retval = (int *)GetWindowLong(window, DWL_USER);
 
 	switch (id) {
-		case 1:
-		case 2:
+		case IDOK:
+		case IDCANCEL:
 			if (notify_code == 0) {
 				*retval = 1;
 			}
 			break;
 
-		case 0x5AE:
+		case IDC_MSGBOX_OK:
 			if (notify_code == 0) {
 				*retval = 0;
 			}
 			break;
 
-		case 0x5AF:
+		case IDC_MSGBOX_BTN3:
 			if (notify_code == 0) {
 				*retval = 2;
 			}

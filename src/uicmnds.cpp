@@ -290,7 +290,7 @@ void Stop_Command(void)
 		for (int i = 0; i < count; i++) {
 			ObjectClass * object = CurrentObject[i];
 			if (object && (object->AbstractFlags & 1) && (object->Can_Player_Move() || object->Can_Player_Fire())) {
-				ok = ((TechnoClass *)object)->ClickedEvent(6);
+				ok = ((TechnoClass *)object)->ClickedEvent(EventClass::IDLE);
 				if (!ok) {
 					return;
 				}
@@ -320,7 +320,7 @@ void Scatter_Command(void)
 		for (int i = 0; i < count; i++) {
 			ObjectClass * object = CurrentObject[i];
 			if (object && (object->AbstractFlags & 1) && object->Can_Player_Move()) {
-				ok = ((TechnoClass *)object)->ClickedEvent(7);
+				ok = ((TechnoClass *)object)->ClickedEvent(EventClass::SCATTER);
 				if (!ok) {
 					return;
 				}
@@ -635,7 +635,7 @@ int Attack_Move_Cursor(void)
 // FUNCTION: GAMEMD 0x00731CC0
 int Guard_Area_Cursor(void)
 {
-	return 0x16;
+	return MOUSE_AREA_GUARD;
 }
 
 // FUNCTION: GAMEMD 0x00731CD0

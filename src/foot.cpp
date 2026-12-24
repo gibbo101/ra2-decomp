@@ -1499,7 +1499,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 	}
 
 	switch ((int)action) {
-		case 51:
+		case ACTION_PATROL_WAYPOINT:
 			if (Can_Player_Move()) {
 				Cell moveto = Move_Order(cell, false);
 				Player_Assign_Mission(MISSION_PATROL, NULL, &Map[moveto], NULL);
@@ -1519,7 +1519,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 			break;
 
 		case ACTION_MOVE:
-		case 62:
+		case ACTION_ATTACK_MOVE_NAV:
 			if (AllowVoice) {
 				Coord coord = cell;
 				coord.Z = Map.Get_Height_GL(coord);
@@ -1531,7 +1531,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 					Scen->UniqueID = -3;
 					((AnimTypeClass *)Rule->MoveFlash)->YSortAdjust = -5000;
 				}
-				AnimClass * moveflash = new AnimClass(Rule->MoveFlash, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				AnimClass * moveflash = new AnimClass(Rule->MoveFlash, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 					Scen->UniqueID = scenid;
 					Anims.Delete(moveflash);
@@ -1549,7 +1549,7 @@ bool FootClass::Active_Click_With(ActionType action, Cell const & cell, Cell con
 		return(false);
 
 		case ACTION_ATTACK:
-		case 63: {
+		case ACTION_ATTACK_MOVE_TAR: {
 			VeinholeMonsterClass * veinhole = VeinholeMonsterClass::Get_Monster_At(cell);
 			if (veinhole != NULL && !veinhole->IsDead && veinhole->Strength > 0) {
 				Player_Assign_Mission(MISSION_ATTACK, veinhole, NULL, NULL);

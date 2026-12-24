@@ -17,6 +17,8 @@
 #include "stringtable.h"
 #include <time.h>
 #include <stdlib.h>
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x007784D0 SYMBOL
 // _$E7
@@ -659,23 +661,23 @@ void __fastcall Clear_Profile_Dialog(HWND dialog, bool clearBadge)
 {
 	HWND item;
 	if (clearBadge) {
-		HWND badge = GetDlgItem(dialog, 0x628);
-		SendMessageA(badge, 0x4b4, 0, (LPARAM)"");
+		HWND badge = GetDlgItem(dialog, IDC_NICKNAME);
+		SendMessageA(badge, OD_SETTEXT, 0, (LPARAM)"");
 		InvalidateRect(badge, NULL, 0);
 	}
-	item = GetDlgItem(dialog, 0x6ef);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)L"");
+	item = GetDlgItem(dialog, IDC_PERSONA_LABEL);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)L"");
 	WideWstring unknown(StringTable::LoadString("GUI:UnknownStats", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x37c));
-	item = GetDlgItem(dialog, 0x6f0);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
-	item = GetDlgItem(dialog, 0x6f1);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
-	item = GetDlgItem(dialog, 0x701);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
-	item = GetDlgItem(dialog, 0x6f4);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
-	item = GetDlgItem(dialog, 0x6f5);
-	SendMessageA(item, 0x4b2, 0, (LPARAM)unknown.text());
+	item = GetDlgItem(dialog, IDC_PERSONA_WINS);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)unknown.text());
+	item = GetDlgItem(dialog, IDC_PERSONA_LOSSES);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)unknown.text());
+	item = GetDlgItem(dialog, IDC_PERSONA_DISCONNECTS);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)unknown.text());
+	item = GetDlgItem(dialog, IDC_PERSONA_RANK);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)unknown.text());
+	item = GetDlgItem(dialog, IDC_PERSONA_POINTS);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)unknown.text());
 }
 
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
@@ -684,103 +686,103 @@ WideWstring __fastcall WideWstring_FromInt(int value);
 static inline void Profile_Text(HWND dialog, int id, WideWstring const & text)
 {
 	HWND item = GetDlgItem(dialog, id);
-	SendMessageA(item, 0x4B2, 0, (LPARAM)text.text());
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)text.text());
 }
 
 static inline void Profile_Text(HWND dialog, int id, wchar_t const * text)
 {
 	HWND item = GetDlgItem(dialog, id);
-	SendMessageA(item, 0x4B2, 0, (LPARAM)text);
+	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)text);
 }
 // FUNCTION: GAMEMD 0x0077A9F0
 void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool update)
 {
 	if (update) {
-		HWND item = GetDlgItem(dialog, 0x628);
-		bool wide = SendMessageA(item, 0x4CE, 0, 0) != 0;
+		HWND item = GetDlgItem(dialog, IDC_NICKNAME);
+		bool wide = SendMessageA(item, OD_ISTEXTW, 0, 0) != 0;
 		if (name->length() != 0 && !wide) {
-			int selected = SendMessageA(item, 0x4B9, -1, (LPARAM)name->text());
-			SendMessageA(item, 0x14E, selected, 0);
+			int selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACT, -1, (LPARAM)name->text());
+			SendMessageA(item, CB_SETCURSEL, selected, 0);
 			if (selected == -1) {
-				SendMessageA(item, 0x4B4, 0, (LPARAM)name->text());
+				SendMessageA(item, OD_SETTEXT, 0, (LPARAM)name->text());
 			}
 		} else {
 			WideWstring nickname = Wstring_To_Wide(*name);
 			int selected = -1;
 			if (name->length() > 0) {
-				selected = SendMessageA(item, 0x4BF, -1, (LPARAM)nickname.text());
+				selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACTW, -1, (LPARAM)nickname.text());
 			}
 			if (selected == -1) {
 				nickname = StringTable::LoadString(
 					"GUI:Default", NULL,
 					"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x399);
-				selected = SendMessageA(item, 0x4BF, -1, (LPARAM)nickname.text());
+				selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACTW, -1, (LPARAM)nickname.text());
 			}
-			SendMessageA(item, 0x14E, selected, 0);
+			SendMessageA(item, CB_SETCURSEL, selected, 0);
 			if (selected == -1) {
-				SendMessageA(item, 0x4B2, 0, (LPARAM)nickname.text());
+				SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)nickname.text());
 			}
 		}
 	}
 
-	HWND item = GetDlgItem(dialog, 0x629);
-	int selected = SendMessageA(item, 0x4B9, -1, (LPARAM)Name.text());
-	SendMessageA(item, 0x14E, selected, 0);
+	HWND item = GetDlgItem(dialog, IDC_PERSONA_SERVER);
+	int selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACT, -1, (LPARAM)Name.text());
+	SendMessageA(item, CB_SETCURSEL, selected, 0);
 
-	item = GetDlgItem(dialog, 0x62A);
+	item = GetDlgItem(dialog, IDC_PERSONA_LOCALE);
 	if (item) {
-		int count = SendMessageA(item, 0x146, 0, 0);
+		int count = SendMessageA(item, CB_GETCOUNT, 0, 0);
 		for (int i = 0; i < count; i++) {
-			LRESULT data = SendMessageA(item, 0x150, i, 0);
+			LRESULT data = SendMessageA(item, CB_GETITEMDATA, i, 0);
 			if (data == Locale) {
-				SendMessageA(item, 0x14E, i, 0);
+				SendMessageA(item, CB_SETCURSEL, i, 0);
 				break;
 			}
 		}
 	}
 
-	item = GetDlgItem(dialog, 0x6A1);
+	item = GetDlgItem(dialog, IDC_PERSONA_COUNTRY);
 	if (item) {
-		int count = SendMessageA(item, 0x146, 0, 0);
+		int count = SendMessageA(item, CB_GETCOUNT, 0, 0);
 		for (int i = 0; i < count; i++) {
-			LRESULT data = SendMessageA(item, 0x150, i, 0);
+			LRESULT data = SendMessageA(item, CB_GETITEMDATA, i, 0);
 			if (data == Country) {
-				SendMessageA(item, 0x14E, i, 0);
+				SendMessageA(item, CB_SETCURSEL, i, 0);
 				break;
 			}
 		}
 	}
 
-	item = GetDlgItem(dialog, 0x6A2);
+	item = GetDlgItem(dialog, IDC_PERSONA_COLOR);
 	if (item) {
-		int count = SendMessageA(item, 0x146, 0, 0);
+		int count = SendMessageA(item, CB_GETCOUNT, 0, 0);
 		for (int i = 0; i < count; i++) {
-			LRESULT data = SendMessageA(item, 0x150, i, 0);
+			LRESULT data = SendMessageA(item, CB_GETITEMDATA, i, 0);
 			if (data == Color) {
-				SendMessageA(item, 0x14E, i, 0);
+				SendMessageA(item, CB_SETCURSEL, i, 0);
 				break;
 			}
 		}
 	}
 
-	item = GetDlgItem(dialog, 0x773);
+	item = GetDlgItem(dialog, IDC_PERSONA_MATCHRES);
 	if (item) {
-		SendMessageA(item, 0xF1, MatchByRes, 0);
+		SendMessageA(item, BM_SETCHECK, MatchByRes, 0);
 	}
 
 	WideWstring unknown(StringTable::LoadString(
 		"GUI:UnknownStats", NULL,
 		"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3DB));
 
-	Profile_Text(dialog, 0x6F4,
+	Profile_Text(dialog, IDC_PERSONA_RANK,
 		Rung == -1 ? unknown : WideWstring_FromInt(Rung));
-	Profile_Text(dialog, 0x6F5,
+	Profile_Text(dialog, IDC_PERSONA_POINTS,
 		Points == -1 ? unknown : WideWstring_FromInt(Points));
-	Profile_Text(dialog, 0x6F0,
+	Profile_Text(dialog, IDC_PERSONA_WINS,
 		Wins == -1 ? unknown : WideWstring_FromInt(Wins));
-	Profile_Text(dialog, 0x6F1,
+	Profile_Text(dialog, IDC_PERSONA_LOSSES,
 		Losses == -1 ? unknown : WideWstring_FromInt(Losses));
-	Profile_Text(dialog, 0x701,
+	Profile_Text(dialog, IDC_PERSONA_DISCONNECTS,
 		Disconnects == -1 ? unknown : WideWstring_FromInt(Disconnects));
 
 	if (name->length() > 0) {
@@ -789,10 +791,10 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 			"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3E3));
 		wchar_t * title = new wchar_t[label.length() + name->length() + 1];
 		swprintf(title, label.get(), name->text());
-		Profile_Text(dialog, 0x6EF, title);
+		Profile_Text(dialog, IDC_PERSONA_LABEL, title);
 		delete [] title;
 	} else {
-		Profile_Text(dialog, 0x6EF, L"");
+		Profile_Text(dialog, IDC_PERSONA_LABEL, L"");
 	}
 
 	wchar_t * text = new wchar_t[
@@ -806,8 +808,8 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 			"GUI:WelcomeUpdate", NULL,
 			"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3EF),
 			UpdateDate.str, UpdateTime.str);
-		item = GetDlgItem(dialog, 0x797);
-		SendMessageA(item, 0x4B2, 0, (LPARAM)text);
+		item = GetDlgItem(dialog, IDC_PERSONA_UPDATED);
+		SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)text);
 		goto update_done;
 	}
 
@@ -815,8 +817,8 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 		wchar_t const * blank = StringTable::LoadString(
 			"GUI:Blank", NULL,
 			"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3F2);
-		item = GetDlgItem(dialog, 0x797);
-		SendMessageA(item, 0x4B2, 0, (LPARAM)blank);
+		item = GetDlgItem(dialog, IDC_PERSONA_UPDATED);
+		SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)blank);
 	}
 
 update_done:

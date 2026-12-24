@@ -813,7 +813,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		if (Strength <= 0 && RTTI == RTTI_INFANTRY && !forced) {
 			InfantryClass * inf = (InfantryClass*)this;
 			if (inf->Class->IsCyborg && !inf->IsProne) {
-				new AnimClass(Rule->InfantryExplode, Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rule->InfantryExplode, Get_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				int strength = inf->Class->MaxStrength;
 				strength *= 0.25;
 				Strength = strength;
@@ -985,11 +985,11 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					Set_Coord(coord);
 
 					if (Fetch_RTTI() == RTTI_BULLET) {
-						anim = new AnimClass(Rule->BombParachute, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+						anim = new AnimClass(Rule->BombParachute, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 					} else {
 						Coord drop = coord;
 						drop.Z += 75;
-						anim = new AnimClass(Rule->Parachute, drop, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+						anim = new AnimClass(Rule->Parachute, drop, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 						Parachute = anim;
 					}
 					if (anim != NULL) {

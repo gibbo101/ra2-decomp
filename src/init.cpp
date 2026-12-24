@@ -142,6 +142,7 @@
 #include "scrnsel.hh"
 #include <ctime>
 #include <dos.h>
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x0052B7A0 SYMBOL
 // _$E2
@@ -180,16 +181,16 @@ extern int VideoModeHeight;
 // FUNCTION: GAMEMD 0x0052B9B0
 void __fastcall Show_Title_Movie(HWND dialog)
 {
-	HWND control = GetDlgItem(dialog, 0x71A);
+	HWND control = GetDlgItem(dialog, IDC_TITLE_MOVIE);
 	if (control) {
 		int x = (VideoModeWidth <= 800) ? 0 : (VideoModeWidth - 800) / 2;
 		int y = (VideoModeHeight <= 600) ? 0 : (VideoModeHeight - 600) / 2;
 		SetWindowPos(control, NULL, x, y, -1, -1, SWP_NOSIZE | SWP_NOZORDER | SWP_NOREDRAW);
-		SendMessage(control, 0x4E3, 1, 0);
+		SendMessage(control, OD_LOOPMOVIE, 1, 0);
 		if (VideoModeWidth == 640) {
-			SendMessage(control, 0x4E4, 0, (LPARAM)"Ra2ts_s");
+			SendMessage(control, OD_PLAYMOVIE, 0, (LPARAM)"Ra2ts_s");
 		} else {
-			SendMessage(control, 0x4E4, 0, (LPARAM)"Ra2ts_l");
+			SendMessage(control, OD_PLAYMOVIE, 0, (LPARAM)"Ra2ts_l");
 		}
 	}
 }
@@ -674,30 +675,30 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		return rc;
 	}
 
-	int * result = (int *)GetWindowLong(window, 8);
+	int * result = (int *)GetWindowLong(window, DWL_USER);
 	switch (message) {
 		case WM_PAINT:
 			{
-				HWND item = GetDlgItem(window, 0x71A);
-				SendMessage(item, 0x4F0, 0, 0);
+				HWND item = GetDlgItem(window, IDC_TITLE_MOVIE);
+				SendMessage(item, OD_DRAWMOVIE, 0, 0);
 			}
 			break;
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x686:
+				case IDC_BACK:
 					*result = 0x12;
 					return(0);
 
-				case 0x579:
+				case IDC_SKIRMISH:
 					*result = 0xB;
 					return(0);
 
-				case 0x688:
+				case IDC_NEW_CAMPAIGN:
 					*result = 8;
 					return(0);
 
-				case 0x689:
+				case IDC_LOAD_SAVED_GAME:
 					*result = 9;
 					return(0);
 
@@ -707,8 +708,8 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			}
 			break;
 
-		case 0x497: {
-			HWND item = GetDlgItem(window, 0x689);
+		case OD_SUBCLASSED: {
+			HWND item = GetDlgItem(window, IDC_LOAD_SAVED_GAME);
 			if (item) {
 				bool present = LoadOptionsClass().Files_Present();
 				EnableWindow(item, present);
@@ -728,30 +729,30 @@ BOOL CALLBACK Extras_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 	}
 
 	{
-		int * result = (int *)GetWindowLong(window, 8);
+		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {
 			case WM_PAINT:
 				{
-					HWND item = GetDlgItem(window, 0x71A);
-					SendMessage(item, 0x4F0, 0, 0);
+					HWND item = GetDlgItem(window, IDC_TITLE_MOVIE);
+					SendMessage(item, OD_DRAWMOVIE, 0, 0);
 				}
 				break;
 
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
-					case 0x68D:
+					case IDC_SNEAK_PEEKS:
 						*result = 0xD;
 						break;
 
-					case 0x68E:
+					case IDC_PLAY_MOVIES:
 						*result = 0xE;
 						break;
 
-					case 0x68F:
+					case IDC_VIEW_CREDITS:
 						*result = 0xF;
 						break;
 
-					case 0x686:
+					case IDC_BACK:
 						*result = 0x12;
 						break;
 				}
@@ -767,15 +768,15 @@ extern int LastMovieSelection;
 BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	bool changed = false;
-	HWND list = GetDlgItem(window, 0x744);
+	HWND list = GetDlgItem(window, IDC_MOVIE_LIST);
 	int rc = UI::StandardWndProc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
 
-	int * result = (int *)GetWindowLong(window, 8);
+	int * result = (int *)GetWindowLong(window, DWL_USER);
 	switch (message) {
-		case 0x497:
+		case OD_SUBCLASSED:
 			if (list) {
 				Options.Fill_Movie_List(list);
 				if (SendMessage(list, LB_SETCURSEL, LastMovieSelection, 0) == -1) {
@@ -789,19 +790,19 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x686:
+				case IDC_BACK:
 					if (result) {
 						*result = -1;
 					}
 					break;
 
-				case 0x744:
+				case IDC_MOVIE_LIST:
 					if (HIWORD(wparam) == 0) {
 						changed = true;
 					}
 					break;
 
-				case 0x745:
+				case IDC_PLAY_MOVIE:
 					changed = true;
 					break;
 			}
@@ -904,7 +905,7 @@ static CampaignType Choose_Campaign(void)
 	CampaignAudio.Init();
 	CampaignAudioTime = 0;
 	CampaignHoverID = 0;
-	HWND dialog = UI::BeginDialog(0x94, Campaign_Choice_Dialog_Proc, 0);
+	HWND dialog = UI::BeginDialog(IDD_CAMPAIGN, Campaign_Choice_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&pick);
 		Center_Window_Within_Window(dialog, MainWindow);
@@ -1049,7 +1050,7 @@ restart:
 
 				case 1:
 					Game::ObserverMode = false;
-					selection = Dialog_Box(0x100, Single_Player_Dialog_Proc, true);
+					selection = Dialog_Box(IDD_SINGLE_PLAYER, Single_Player_Dialog_Proc, true);
 					break;
 
 				case 2:
@@ -1065,7 +1066,7 @@ restart:
 					break;
 
 				case 4:
-					selection = Dialog_Box(0x101, Extras_Dialog_Proc, true);
+					selection = Dialog_Box(IDD_MOVIES_AND_CREDITS, Extras_Dialog_Proc, true);
 					break;
 
 				case 5:
@@ -1095,7 +1096,7 @@ restart:
 					break;
 
 				case 14: {
-					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)Dialog_Box(0x129, Movie_List_Dialog_Proc, true);
+					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)Dialog_Box(IDD_MOVIE_LIST, Movie_List_Dialog_Proc, true);
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
 							Play_Movie(movie->Filename, THEME_NONE, 1, 1, 1, 0);
@@ -1489,18 +1490,18 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 	switch (message) {
 		case WM_HSCROLL:
-			if ((HWND)lparam == GetDlgItem(window, 0x50F)) {
+			if ((HWND)lparam == GetDlgItem(window, IDC_DIFFICULTY_SLIDER)) {
 				const char * label = Difficulty_Labels[HIWORD(wparam)];
-				HWND item = GetDlgItem(window, 0x670);
-				SendMessage(item, 0x4B2, 0, (LPARAM)StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Init.CPP", 0x4E5));
+				HWND item = GetDlgItem(window, IDC_DIFFICULTY_LABEL);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Init.CPP", 0x4E5));
 				return(0);
 			}
 			break;
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x686: {
-					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, 8);
+				case IDC_BACK: {
+					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, DWL_USER);
 					if (pick) {
 						pick->Choice = -1;
 						pick->Done = true;
@@ -1509,19 +1510,19 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					break;
 				}
 
-				case 0x40E:
+				case IDC_CAMPAIGN_LOAD:
 					if (HIWORD(wparam) == 0) {
-						CampaignPick * pick = (CampaignPick *)GetWindowLong(window, 8);
+						CampaignPick * pick = (CampaignPick *)GetWindowLong(window, DWL_USER);
 						if (pick) {
-							HWND list = GetDlgItem(window, 0x455);
+							HWND list = GetDlgItem(window, IDC_LIST);
 							if (list) {
 								pick->Choice = SendMessage(list, LB_GETCURSEL, 0, 0);
 								pick->Done = true;
 							}
 						}
-						HWND item = GetDlgItem(window, 0x50F);
+						HWND item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 						if (item) {
-							Options.Difficulty = SendMessage(item, 0x400, 0, 0);
+							Options.Difficulty = SendMessage(item, TBM_GETPOS, 0, 0);
 							return(0);
 						}
 					}
@@ -1535,34 +1536,34 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				if (child) {
 					int id = GetDlgCtrlID(child);
 					if (CampaignHoverID != id) {
-						SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-						SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 						CampaignAudioTime = AudioGetTime() + 500;
 						PendingSideVoc = -1;
 						CampaignHoverID = 0;
 					}
-					if (id == 0x6EA) {
+					if (id == IDC_CAMPAIGN_ALLIED) {
 						if (CampaignHoverID != id) {
 							PendingSideVoc = AlliedSelectVoc;
-							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
+							SendDlgItemMessage(window, id, OD_STARTANIM, 0, 0);
 							CampaignHoverID = id;
 						}
-					} else if (id == 0x6EC) {
+					} else if (id == IDC_CAMPAIGN_SOVIET) {
 						if (CampaignHoverID != id) {
 							PendingSideVoc = SovietSelectVoc;
-							SendDlgItemMessage(window, id, 0x4D3, 0, 0);
+							SendDlgItemMessage(window, id, OD_STARTANIM, 0, 0);
 							CampaignHoverID = id;
 						}
-					} else if (id == 0x6EB) {
+					} else if (id == IDC_CAMPAIGN_BOOT_CAMP) {
 						if (CampaignHoverID != id) {
 							PendingSideVoc = BootCampSelectVoc;
 						}
-						SendDlgItemMessage(window, 0x6EB, 0x4D3, 0, 0);
-						CampaignHoverID = 0x6EB;
+						SendDlgItemMessage(window, IDC_CAMPAIGN_BOOT_CAMP, OD_STARTANIM, 0, 0);
+						CampaignHoverID = IDC_CAMPAIGN_BOOT_CAMP;
 					}
 				} else if (CampaignHoverID) {
-					SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-					SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 				}
 			}
 			break;
@@ -1571,7 +1572,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			HWND child = Child_At(window, lparam);
 			if (child) {
 				int id = GetDlgCtrlID(child);
-				if (id == 0x6EA || id == 0x6EC || id == 0x6EB) {
+				if (id == IDC_CAMPAIGN_ALLIED || id == IDC_CAMPAIGN_SOVIET || id == IDC_CAMPAIGN_BOOT_CAMP) {
 					VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
 					CampaignPressedButton = child;
 					SetCapture(window);
@@ -1585,25 +1586,25 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			if (child) {
 				int id = GetDlgCtrlID(child);
 				if (child == CampaignPressedButton) {
-					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, 8);
+					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, DWL_USER);
 					if (pick) {
-						if (id == 0x6EA) {
+						if (id == IDC_CAMPAIGN_ALLIED) {
 							pick->Choice = CampaignClass::From_Name(CampaignAlliedStart);
 							pick->Done = true;
-						} else if (id == 0x6EC) {
+						} else if (id == IDC_CAMPAIGN_SOVIET) {
 							pick->Choice = CampaignClass::From_Name(CampaignSovietStart);
 							pick->Done = true;
-						} else if (id == 0x6EB) {
+						} else if (id == IDC_CAMPAIGN_BOOT_CAMP) {
 							pick->Choice = CampaignClass::From_Name(CampaignBootCampStart);
 							pick->Done = true;
 						}
 						if (pick->Done) {
 							ScenarioClass::WasGameSaved = false;
-							SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-							SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
-							HWND item = GetDlgItem(window, 0x50F);
+							SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+							SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
+							HWND item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 							if (item) {
-								Options.Difficulty = SendMessage(item, 0x400, 0, 0);
+								Options.Difficulty = SendMessage(item, TBM_GETPOS, 0, 0);
 							}
 							if (PendingSideVoc != -1) {
 								CampaignAudio.Stop();
@@ -1612,22 +1613,22 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							}
 						}
 					}
-				} else if (id == 0x6EA || id == 0x6EC || id == 0x6EB) {
+				} else if (id == IDC_CAMPAIGN_ALLIED || id == IDC_CAMPAIGN_SOVIET || id == IDC_CAMPAIGN_BOOT_CAMP) {
 					if (CampaignHoverID) {
-						SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-						SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+						SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 					}
-					SendDlgItemMessage(window, id, 0x4D5, 0, 0);
-					SendDlgItemMessage(window, id, 0x4D3, 0, 0);
+					SendDlgItemMessage(window, id, OD_SETFRAME, 0, 0);
+					SendDlgItemMessage(window, id, OD_STARTANIM, 0, 0);
 					CampaignHoverID = id;
 				} else if (CampaignHoverID) {
-					SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-					SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+					SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 					CampaignHoverID = 0;
 				}
 			} else if (CampaignHoverID) {
-				SendDlgItemMessage(window, CampaignHoverID, 0x4D5, 0, 0);
-				SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+				SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
+				SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 				CampaignHoverID = 0;
 			}
 			if (GetCapture() == window) {
@@ -1637,64 +1638,64 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			break;
 		}
 
-		case 0x497: {
+		case OD_SUBCLASSED: {
 			SovietSelectVoc = VocClass::FindIndex("SovietCampaignSelect");
 			AlliedSelectVoc = VocClass::FindIndex("AlliedCampaignSelect");
 			BootCampSelectVoc = VocClass::FindIndex("BootCampSelect");
 
-			HWND list = GetDlgItem(window, 0x455);
+			HWND list = GetDlgItem(window, IDC_LIST);
 			if (UseCampaignList) {
 				if (list) {
 					for (int index = 0; index < Campaigns.Count(); index++) {
-						SendMessage(list, 0x4CD, 0, (LPARAM)Campaigns[index]->Description);
+						SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)Campaigns[index]->Description);
 					}
 					SendMessage(list, LB_SETCURSEL, 0, 0);
 				}
 			} else {
 				ShowWindow(list, SW_HIDE);
-				HWND ok = GetDlgItem(window, 0x40E);
+				HWND ok = GetDlgItem(window, IDC_CAMPAIGN_LOAD);
 				ShowWindow(ok, SW_HIDE);
 				EnableWindow(ok, FALSE);
 			}
 
-			HWND icon = GetDlgItem(window, 0x7A7);
+			HWND icon = GetDlgItem(window, IDC_CAMPAIGN_ALLIED_LABEL);
 			if (icon) {
-				SendMessage(icon, 0x4B2, 0, (LPARAM)StringTable::LoadString("STT:AlliedCampaignIcon", NULL, "D:\\ra2mdpost\\Init.CPP", 0x4A6));
+				SendMessage(icon, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("STT:AlliedCampaignIcon", NULL, "D:\\ra2mdpost\\Init.CPP", 0x4A6));
 			}
-			icon = GetDlgItem(window, 0x7A8);
+			icon = GetDlgItem(window, IDC_CAMPAIGN_SOVIET_LABEL);
 			if (icon) {
-				SendMessage(icon, 0x4B2, 0, (LPARAM)StringTable::LoadString("STT:SovietCampaignIcon", NULL, "D:\\ra2mdpost\\Init.CPP", 0x4AB));
+				SendMessage(icon, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("STT:SovietCampaignIcon", NULL, "D:\\ra2mdpost\\Init.CPP", 0x4AB));
 			}
 
-			HWND item = GetDlgItem(window, 0x50F);
+			HWND item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 			if (item) {
-				PostMessage(item, 0x4AC, 0, 0);
-				PostMessage(item, 0x406, 1, 0x20000);
-				PostMessage(item, 0x405, 1, Options.Difficulty);
+				PostMessage(item, OD_TRACKNUMBERS, 0, 0);
+				PostMessage(item, TBM_SETRANGE, 1, MAKELONG(0, 2));
+				PostMessage(item, TBM_SETPOS, 1, Options.Difficulty);
 			}
 
-			SendDlgItemMessage(window, 0x6EA, 0x4D5, 0, 0);
-			SendDlgItemMessage(window, 0x6EA, 0x4D4, 0, 0);
-			SendDlgItemMessage(window, 0x6EC, 0x4D5, 0, 0);
-			SendDlgItemMessage(window, 0x6EC, 0x4D4, 0, 0);
-			SendDlgItemMessage(window, 0x6EB, 0x4D5, 0, 0);
-			SendDlgItemMessage(window, 0x6EB, 0x4D4, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_ALLIED, OD_SETFRAME, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_ALLIED, OD_STOPANIM, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_SOVIET, OD_SETFRAME, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_SOVIET, OD_STOPANIM, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_BOOT_CAMP, OD_SETFRAME, 0, 0);
+			SendDlgItemMessage(window, IDC_CAMPAIGN_BOOT_CAMP, OD_STOPANIM, 0, 0);
 
-			item = GetDlgItem(window, 0x6EA);
+			item = GetDlgItem(window, IDC_CAMPAIGN_ALLIED);
 			if (item) {
-				PostMessage(item, 0x4D7, 0, (LPARAM)window);
+				PostMessage(item, OD_SETFRAMENOTIFY, 0, (LPARAM)window);
 			}
-			item = GetDlgItem(window, 0x6EC);
+			item = GetDlgItem(window, IDC_CAMPAIGN_SOVIET);
 			if (item) {
-				PostMessage(item, 0x4D7, 0, (LPARAM)window);
+				PostMessage(item, OD_SETFRAMENOTIFY, 0, (LPARAM)window);
 				return(0);
 			}
 			break;
 		}
 
-		case 0x4D8:
+		case OD_FRAMENOTIFY:
 			if (wparam == 0) {
-				SendDlgItemMessage(window, CampaignHoverID, 0x4D4, 0, 0);
+				SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 				return(0);
 			}
 			break;
@@ -2415,35 +2416,35 @@ void Draw_Loading_Screen(void)
 
 	Point2D textpt;
 	wchar_t const * text = StringTable::LoadString("TXT_COPYRIGHT", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1342);
-	BitFont * font = Font_From_TPF((TextPrintType)0x16);
+	BitFont * font = Font_From_TPF(TPF_TEXT);
 	textpt.X = 0;
 	textpt.Y = bounds.Height - 40;
 	if (font) {
 		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 	}
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:WWBrand", NULL, "D:\\ra2mdpost\\Init.CPP", 0x134D);
 	if (font) {
 		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 		textpt.Y = textpt.Y + font->LineHeight + 3;
 	}
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:LoadingEx", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1357);
 	textpt.X = 10;
 	textpt.Y = 10;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:TradeMarkTop", NULL, "D:\\ra2mdpost\\Init.CPP", 0x135E);
 	textpt.X = 10;
 	textpt.Y = bounds.Height - 40;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:TradeMarkBottom", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1365);
 	textpt.X = 10;
 	textpt.Y = textpt.Y + font->LineHeight + 3;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, (TextPrintType)0x16);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
 
 	Update_Visible_Surface(true, HiddenSurface);
 	TitlePageEndTime = AudioGetTime() + 5000;
@@ -2530,37 +2531,37 @@ BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 		return rc;
 	}
 
-	res = (int *)GetWindowLong(window, 8);
+	res = (int *)GetWindowLong(window, DWL_USER);
 
 	switch (message) {
-		case 0x497:
-			handle = GetDlgItem(window, 0x5B5);
-			SendMessage(handle, 0x4CD, 0, (LPARAM)StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1630));
+		case OD_SUBCLASSED:
+			handle = GetDlgItem(window, IDC_VERSION_INFO);
+			SendMessage(handle, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1630));
 
 			sprintf(buffer, "Version %s", Version_Name());
-			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 
 			sprintf(buffer, "Internal Version %s", VerNum.Version_Name());
-			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 
 			build_date[0] = 0;
 			Build_Date_String(build_date, sizeof(build_date));
 			sprintf(buffer, "Release Build: %s by %s - %s", Build_Number_String(build_number, sizeof(build_number)), Build_By_String(build_by, sizeof(build_by)), build_date);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 
 			cpu_type = 5;
 			mmx = false;
-			SendMessage(handle, 0x4C8, 0, (LPARAM)CPUInfo);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)RAMInfo);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)VRAMInfo);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)BlitInfo);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)ProfileInfo);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)CPUInfo);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)RAMInfo);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)VRAMInfo);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)BlitInfo);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)ProfileInfo);
 			Get_CPU_Type(cpu_type, mmx, NULL, 0);
 			sprintf(buffer, "MMX %s, Vendor: %s", mmx ? "Yes" : "No", &VendorID);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 
 			Get_Language_Version(buffer);
-			SendMessage(handle, 0x4C8, 0, (LPARAM)buffer);
+			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 			break;
 
 		case WM_COMMAND:
@@ -2587,7 +2588,7 @@ void Version_Dialog(void)
 	HWND dialog;
 	int res = 0;
 
-	dialog = UI::BeginDialog(0xD4, (DLGPROC)Version_Dialog_Proc, 0);
+	dialog = UI::BeginDialog(IDD_VERSION, (DLGPROC)Version_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(dialog);
@@ -2644,7 +2645,7 @@ int Main_Menu(unsigned int timeout)
 
 	CD::Set_Required_Disk(DISK_ANY);
 
-	dialog = UI::BeginDialog(0xE2, (DLGPROC)Main_Menu_Dialog_Proc, 0);
+	dialog = UI::BeginDialog(IDD_MAIN_MENU, (DLGPROC)Main_Menu_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&retval);
 		Center_Window_Within_Window(dialog, MainWindow);
@@ -2696,26 +2697,26 @@ BOOL CALLBACK Main_Menu_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 	res = (int *)GetWindowLong(window, DWL_USER);
 
 	switch (message) {
-		case 0x497: {
-			HWND control = GetDlgItem(window, 0x71D);
+		case OD_SUBCLASSED: {
+			HWND control = GetDlgItem(window, IDC_VERSION_TEXT);
 			wchar_t text[128];
 			swprintf(text, L"%s %s", StringTable::LoadString("GUI:Version", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1757), Narrow_To_Wide(VerNum.Version_Name()));
-			SendMessage(control, 0x4B2, 0, (LPARAM)text);
+			SendMessage(control, OD_SETTEXTW, 0, (LPARAM)text);
 		}
 		break;
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x683: *res = 1; break;
-				case 0x684: *res = 2; break;
-				case 0x578: *res = 3; break;
-				case 0x686: *res = 4; break;
-				case 0x55C: *res = 5; break;
-				case 0x3EE: *res = 6; break;
+				case IDC_SINGLE_PLAYER: *res = 1; break;
+				case IDC_WWONLINE: *res = 2; break;
+				case IDC_NETWORK: *res = 3; break;
+				case IDC_MOVIES_AND_CREDITS: *res = 4; break;
+				case IDC_OPTIONS: *res = 5; break;
+				case IDC_EXIT_GAME: *res = 6; break;
 			}
 			break;
 		case WM_PAINT:
-			HWND item = GetDlgItem(window, 0x71A);
-			SendMessage(item, 0x4F0, 0, 0);
+			HWND item = GetDlgItem(window, IDC_TITLE_MOVIE);
+			SendMessage(item, OD_DRAWMOVIE, 0, 0);
 			break;
 	}
 	return(FALSE);

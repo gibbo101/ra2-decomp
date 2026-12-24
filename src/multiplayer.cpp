@@ -24,6 +24,7 @@
 #include <windows.h>
 #undef LoadString
 #include "stringtable.h"
+#include "ownrdraw.h"
 #include "mpsiege.h"
 
 // SYNTHETIC: GAMEMD 0x005D58B0 SYMBOL
@@ -212,7 +213,7 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.SpectatorFlag == -1 && !mode->AreObserversAllowed())
 			continue;
 		if (!listed || mode->AreAIPlayersAllowed()) {
-			int item = SendMessage(list, 0x4CD, 0, (LPARAM)Game_Mode_Name(*mode).text());
+			int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)Game_Mode_Name(*mode).text());
 			if (Game_Mode_ID(*mode) == id)
 				SendMessage(list, LB_SETCURSEL, item, 0);
 			SendMessage(list, LB_SETITEMDATA, item, (LPARAM)mode);
@@ -335,7 +336,7 @@ void MultiplayerGameMode::DrawTeamDropdown(HWND hwnd, DynamicVectorClass<MultiMi
 	SendMessage(hwnd, LB_RESETCONTENT, 0, 0);
 	for (int i = 0; i < maps->Count(); i++) {
 		MultiMission const * entry = (*maps)[i];
-		int item = SendMessage(hwnd, 0x4CD, 0, (LPARAM)entry);
+		int item = SendMessage(hwnd, OD_ADDSTRINGW, 0, (LPARAM)entry);
 		if (entry == map) {
 			SendMessage(hwnd, LB_SETCURSEL, item, 0);
 		}

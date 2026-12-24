@@ -222,7 +222,7 @@ bool OverlayTypeClass::Read_INI(CCINIClass & ini)
 		if (IsTiberium) {
 			Armor = ARMOR_WOOD;
 			if (Land == LAND_CLEAR) {
-				Land = (LandType)5;
+				Land = LAND_TIBERIUM;
 			}
 		}
 

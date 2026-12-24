@@ -85,7 +85,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	}
 
 	int half = BeaconManager.BeaconFrameCount / 2;
-	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, (ShapeFlags_Type)0x600, 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
 
 	if (wcslen(Text) == 0) {
 		return;
@@ -183,7 +183,7 @@ void BeaconClass::DrawRadar(Surface * surface, Rect bounds, bool toclear)
 
 	Point2D pt = Map.Coord_To_Radar_Pixel(BeaconCoord, true);
 	if (frame < BeaconManager.RadarBeaconFrameCount && !toclear) {
-		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, (ShapeFlags_Type)0x600, 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
 	}
 
 	int w = BeaconManager.RadarBeaconSize.X;
@@ -335,8 +335,8 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 
 	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 		if (house == PlayerPtr->HeapID) {
-			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP1", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32b), PlayerPtr->Scheme, TextPrintType(0x4046), 0xe1, false);
-			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP2", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32c), PlayerPtr->Scheme, TextPrintType(0x4046), 0xe1, false);
+			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP1", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32b), PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), 0xe1, false);
+			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP2", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32c), PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), 0xe1, false);
 			VoxClass::Play("EVA_BeaconPlaced", -1, -1);
 			VocClass::PlayGlobal(Rule->PlaceBeaconSound, 1.0f, 0x2000);
 
@@ -353,7 +353,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 				Ipx.Send_Global_Message(&packet, offsetof(GlobalPacketType, Beacon) + sizeof(packet.Beacon), 1, &Session.Players[p]->Address, 0, 0);
 			}
 		} else if (beacon->VisibleToPlayer()) {
-			if (RadarEventClass::Create((RadarEventType)0xb, coord.As_Cell())) {
+			if (RadarEventClass::Create(RADAREVENT_BEACON_PLACED, coord.As_Cell())) {
 				VoxClass::Play("EVA_BeaconDetected", -1, -1);
 			}
 		}
@@ -564,7 +564,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 	} else if (beacon->HouseID != PlayerPtr->HeapID) {
 		if (beacon->VisibleToPlayer()) {
 			Coord coord = beacon->BeaconCoord;
-			RadarEventClass::Create((RadarEventType)0xb, coord.As_Cell());
+			RadarEventClass::Create(RADAREVENT_BEACON_PLACED, coord.As_Cell());
 		}
 	}
 }

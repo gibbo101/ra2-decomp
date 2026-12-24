@@ -20,6 +20,8 @@
 #undef LoadString
 #include <stddef.h>
 #include "stringtable.h"
+#include "ownrdraw.h"
+#include "resources/resource_ids.h"
 
 // SYNTHETIC: GAMEMD 0x005C94F0 SYMBOL
 // _$E2
@@ -89,7 +91,7 @@ void MPScoreScreen::Present(void)
 	Rect rect(0, 0, VideoModeWidth, VideoModeHeight);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
-	Dialog_Box(0x108, MPScore_Dialog_Proc, false);
+	Dialog_Box(IDD_MPSCORE, MPScore_Dialog_Proc, false);
 	Draw_Multiplayer_Score_Screen(HiddenSurface, &rect);
 	Update_Visible_Surface(true, HiddenSurface, false);
 	Free_Multiplayer_Score_Screen_Art();
@@ -116,7 +118,7 @@ void __fastcall Set_Dialog_Number(HWND dialog, int id, int value)
 	wchar_t text[32];
 	swprintf(text, L"%d", value);
 	HWND item = GetDlgItem(dialog, id);
-	SendMessage(item, 0x4b2, 0, (LPARAM)text);
+	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 }
 
 extern HouseClass * ObserverHouse;
@@ -217,17 +219,17 @@ void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short c
 Surface * __fastcall Get_MP_Score_Bar(int index);
 
 static int MPScoreControls[MAX_MULTI_NAMES][5] = {
-	{ 0x411, 0x419, 0x6a3, 0x6a5, 0x6a6 },
-	{ 0x412, 0x41a, 0x6a4, 0x6a7, 0x6a8 },
-	{ 0x413, 0x41b, 0x6a9, 0x6aa, 0x6ab },
-	{ 0x414, 0x41c, 0x6ac, 0x6ad, 0x6ae },
-	{ 0x415, 0x41d, 0x6af, 0x6b0, 0x6b1 },
-	{ 0x416, 0x41e, 0x6b2, 0x6b3, 0x6b4 },
-	{ 0x417, 0x41f, 0x6b5, 0x6b6, 0x6b7 },
-	{ 0x418, 0x420, 0x6b8, 0x6b9, 0x6ba },
+	{ IDC_PLAYER1, IDC_MPSCORE_KILLS1, IDC_MPSCORE_LOST1, IDC_MPSCORE_BUILT1, IDC_MPSCORE_SCORE1 },
+	{ IDC_PLAYER2, IDC_MPSCORE_KILLS2, IDC_MPSCORE_LOST2, IDC_MPSCORE_BUILT2, IDC_MPSCORE_SCORE2 },
+	{ IDC_PLAYER3, IDC_MPSCORE_KILLS3, IDC_MPSCORE_LOST3, IDC_MPSCORE_BUILT3, IDC_MPSCORE_SCORE3 },
+	{ IDC_PLAYER4, IDC_MPSCORE_KILLS4, IDC_MPSCORE_LOST4, IDC_MPSCORE_BUILT4, IDC_MPSCORE_SCORE4 },
+	{ IDC_PLAYER5, IDC_MPSCORE_KILLS5, IDC_MPSCORE_LOST5, IDC_MPSCORE_BUILT5, IDC_MPSCORE_SCORE5 },
+	{ IDC_PLAYER6, IDC_MPSCORE_KILLS6, IDC_MPSCORE_LOST6, IDC_MPSCORE_BUILT6, IDC_MPSCORE_SCORE6 },
+	{ IDC_PLAYER7, IDC_MPSCORE_KILLS7, IDC_MPSCORE_LOST7, IDC_MPSCORE_BUILT7, IDC_MPSCORE_SCORE7 },
+	{ IDC_PLAYER8, IDC_MPSCORE_KILLS8, IDC_MPSCORE_LOST8, IDC_MPSCORE_BUILT8, IDC_MPSCORE_SCORE8 },
 };
-static int MPScoreHeaderIDs[2] = { 0x790, 0x791 };
-static int MPScorePlayerBarIDs[8] = { 0x78f, 0x792, 0x793, 0x794, 0x795, 0x796, 0x797, 0x798 };
+static int MPScoreHeaderIDs[2] = { IDC_MPSCORE_GAME_BAR, IDC_MPSCORE_LABEL_BAR };
+static int MPScorePlayerBarIDs[8] = { IDC_MPSCORE_BAR1, IDC_MPSCORE_BAR2, IDC_MPSCORE_BAR3, IDC_MPSCORE_BAR4, IDC_MPSCORE_BAR5, IDC_MPSCORE_BAR6, IDC_MPSCORE_BAR7, IDC_MPSCORE_BAR8 };
 
 // FUNCTION: GAMEMD 0x005C9B10
 int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -243,7 +245,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 	}
 	int * result = (int *)GetWindowLong(window, DWL_USER);
 	switch (message) {
-		case 0x497:
+		case OD_SUBCLASSED:
 			Theme.Play_Song(Theme.From_Name("SCORE"));
 			if (Session.Type == GAME_INTERNET) {
 				swprintf(text, StringTable::LoadString("TXT_GAME", NULL, "D:\\ra2mdpost\\MPScore.cpp", 0x174), WestwoodOnline_GameID);
@@ -257,14 +259,14 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				} else {
 					title = StringTable::LoadString("GUI:MultiplayerScore", NULL, "D:\\ra2mdpost\\MPScore.cpp", 0x17c);
 				}
-				item = GetDlgItem(window, 0x694);
-				SendMessage(item, 0x4b2, 0, (LPARAM)title);
+				item = GetDlgItem(window, IDC_DIALOG_TITLE);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)title);
 			}
-			item = GetDlgItem(window, 0x6d2);
-			SendMessage(item, 0x4b2, 0, (LPARAM)text);
+			item = GetDlgItem(window, IDC_MPSCORE_GAME);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			Format_Time(text, Scen->ElapsedTimer.Value() / 60);
-			item = GetDlgItem(window, 0x3ea);
-			SendMessage(item, 0x4b2, 0, (LPARAM)text);
+			item = GetDlgItem(window, IDC_MPSCORE_TIME);
+			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			MP_Tally_Scores();
 			for (i = 0; i < Session.NumScores; i++) {
 				SortedScores[i] = &Session.Score[i];
@@ -293,36 +295,36 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				int id = MPScoreControls[i][0];
 				wchar_t * name = SortedScores[i]->Name;
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x4b2, 0, (LPARAM)name);
+				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)name);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = MPScoreControls[i][1];
 				Set_Dialog_Number(window, id, SortedScores[i]->Kills[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = MPScoreControls[i][2];
 				Set_Dialog_Number(window, id, SortedScores[i]->Lost[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = MPScoreControls[i][3];
 				Set_Dialog_Number(window, id, SortedScores[i]->Built[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 				id = MPScoreControls[i][4];
 				Set_Dialog_Number(window, id, SortedScores[i]->Score[0]);
 				item = GetDlgItem(window, id);
-				SendMessage(item, 0x498, 0, color);
+				SendMessage(item, OD_SETCOLOR, 0, color);
 			}
 			break;
 
 		case WM_COMMAND:
-			if (LOWORD(wparam) == 0x6d1) {
+			if (LOWORD(wparam) == IDC_MPSCORE_OK) {
 				*result = 1;
 			}
 			break;
 
 		case WM_PAINT:
-			item = GetDlgItem(window, 0x6d2);
+			item = GetDlgItem(window, IDC_MPSCORE_GAME);
 			Get_Display_Rect(item, &first);
 			int last_id = MPScoreControls[Session.NumScores - 1][4];
 			item = GetDlgItem(window, last_id);

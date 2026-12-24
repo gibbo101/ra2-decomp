@@ -1753,7 +1753,7 @@ bool TechnoClass::CanAutoTargetObject(
 	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
 
 	if (!(method & 0x18200)
-		&& GetFireErrorWithoutRange((TechnoClass *)object, which) == 5) {
+		&& GetFireErrorWithoutRange((TechnoClass *)object, which) == FIRE_ILLEGAL) {
 		return(false);
 	}
 	if (object->EstimatedHealth <= 0 && TClass->VHPScan == 2) return(false);
@@ -4386,7 +4386,7 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 							infil_ok = true;
 						}
 					}
-					if (Can_Fire((ObjectClass *)object, primary, true) != (FireErrorType)5 || infil_ok || ctrldown) {
+					if (Can_Fire((ObjectClass *)object, primary, true) != FIRE_ILLEGAL || infil_ok || ctrldown) {
 						return(ACTION_ATTACK);
 					}
 				}
@@ -4779,14 +4779,14 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 		House->Tracking_Remove(this);
 		newowner->Tracking_Add(this);
 		switch (Fetch_RTTI()) {
-			case 6:
+			case RTTI_BUILDING:
 				if (!Techno_Type_Class()->DontScore) {
 					newowner->BuildingsKilled[Owner()]++;
 				}
 				break;
-			case 1:
-			case 2:
-			case 15:
+			case RTTI_UNIT:
+			case RTTI_AIRCRAFT:
+			case RTTI_INFANTRY:
 				if (!Techno_Type_Class()->DontScore) {
 					newowner->UnitsKilled[Owner()]++;
 				}
@@ -5046,11 +5046,11 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 					}
 					if (Techno_Type_Class()->DebrisAnims.Count() > 0) {
 						for (int i = 0; i < remaining; i++) {
-							new AnimClass(Techno_Type_Class()->DebrisAnims[Random_Pick(0, Techno_Type_Class()->DebrisAnims.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(0x600), 0, false);
+							new AnimClass(Techno_Type_Class()->DebrisAnims[Random_Pick(0, Techno_Type_Class()->DebrisAnims.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 						}
 					} else if (Techno_Type_Class()->DebrisTypes.Count() == 0) {
 						for (int i = 0; i < remaining; i++) {
-							new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(0x600), 0, false);
+							new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 						}
 					}
 				}
@@ -5452,19 +5452,19 @@ int TechnoClass::Get_Z_Fudge_Column(void) const
 		CellClass * south_east = &Map[Adjacent_Cell(cell, FACING_SE)];
 
 		if (south != NULL && east != NULL && south_east != NULL) {
-			if (south->ITType != (IsometricTileType)0xFFFF && south->ITType != (IsometricTileType)0xFF) {
+			if (south->ITType != ISOTILE_NONE && south->ITType != ISOTILE_NONE_LEGACY) {
 				int tile = south->ITType - IsometricTileTypeClass::BridgeSet + 1;
 				if (tile >= 7 && tile <= 16) {
 					fudge = 1;
 				}
 			}
-			if (east->ITType != (IsometricTileType)0xFFFF && east->ITType != (IsometricTileType)0xFF) {
+			if (east->ITType != ISOTILE_NONE && east->ITType != ISOTILE_NONE_LEGACY) {
 				int tile = east->ITType - IsometricTileTypeClass::BridgeSet + 1;
 				if (tile >= 7 && tile <= 16) {
 					fudge = 1;
 				}
 			}
-			if (south_east->ITType != (IsometricTileType)0xFFFF && south_east->ITType != (IsometricTileType)0xFF) {
+			if (south_east->ITType != ISOTILE_NONE && south_east->ITType != ISOTILE_NONE_LEGACY) {
 				int tile = south_east->ITType - IsometricTileTypeClass::BridgeSet + 1;
 				if (tile >= 7 && tile <= 16) {
 					fudge++;
@@ -6752,7 +6752,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 			if (!infantry->IsTeamRecruitable || !infantry->Is_Weapon_Equipped() || !infantry->IsAutocreateRecruitable ||
 					(!infantry->Current_Mission_Control().IsRecruitable && Session.Type == GAME_NORMAL)) continue;
 
-			if (infantry->GetFireErrorWithoutRange((AbstractClass *)enemy, 0) == 5) {
+			if (infantry->GetFireErrorWithoutRange((AbstractClass *)enemy, 0) == FIRE_ILLEGAL) {
 				continue;
 			}
 
@@ -6811,7 +6811,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 			if (!unit->IsTeamRecruitable || !unit->Is_Weapon_Equipped() || !unit->IsAutocreateRecruitable ||
 					(!unit->Current_Mission_Control().IsRecruitable && Session.Type == GAME_NORMAL)) continue;
 
-			if (unit->GetFireErrorWithoutRange((AbstractClass *)enemy, 0) == 5) {
+			if (unit->GetFireErrorWithoutRange((AbstractClass *)enemy, 0) == FIRE_ILLEGAL) {
 				continue;
 			}
 			if (unit->Class->ResourceGatherer || unit->BunkerLinkedItem != NULL) {
@@ -7653,7 +7653,7 @@ void TechnoClass::Draw_Pips(Point2D const &point, Point2D const &center, Rect co
 		wchar_t text[10];
 		swprintf(text, L"%d", group < 10 ? group : 0);
 		Point2D where = point + Point2D(-4, yval - 3);
-		Rect box = Drawing_GetTextDimensions(text, where, 0x49, 2, -2);
+		Rect box = Drawing_GetTextDimensions(text, where, TPF_EFNT|TPF_FULLSHADOW, 2, -2);
 		box = Intersect(box, window);
 		box.X--;
 		box.Width++;
@@ -7661,7 +7661,7 @@ void TechnoClass::Draw_Pips(Point2D const &point, Point2D const &center, Rect co
 		int pixel = DSurface::Build_Hicolor_Pixel(color);
 		LogicalSurface->Fill_Rect(box, 0);
 		LogicalSurface->Draw_Rect(box, pixel);
-		Plain_Text_Print_Wide(text, LogicalSurface, &window, &where, pixel, 0, (TextPrintType)0x49, -1, 1);
+		Plain_Text_Print_Wide(text, LogicalSurface, &window, &where, pixel, 0, TextPrintType(TPF_EFNT|TPF_FULLSHADOW), -1, 1);
 	}
 }
 
@@ -7683,11 +7683,11 @@ void TechnoClass::DrawVeterancyPips(Point2D const & point, Rect const & rect) co
 	}
 
 	Point2D xy = point + Point2D(5, 2);
-	if (RTTI != (RTTIType)15) {
+	if (RTTI != RTTI_INFANTRY) {
 		xy.X += 5;
 		xy.Y += 4;
 	}
-	Draw_Shape(*LogicalSurface, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(0xE00), NULL, -2, ZGRAD_GROUND, 1000);
+	Draw_Shape(*LogicalSurface, *NormalDrawer, shapes, frame, xy, rect, ShapeFlags_Type(SHAPE_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER), NULL, -2, ZGRAD_GROUND, 1000);
 }
 
 Point2D Simple_Text_Print_Wide(wchar_t const * text, Surface * surface, Rect const * bounds, Point2D const * pt, unsigned fore, unsigned back, TextPrintType flags, int unused);
@@ -7701,12 +7701,12 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 
 	if (RTTI == RTTI_BUILDING && ((BuildingClass const *)this)->Class->Power > 0 && !IsLeader) {
 		swprintf(buffer, StringTable::LoadString("TXT_POWER_DRAIN2", NULL, "D:\\ra2mdpost\\Techno.CPP", 15483), House->Power_Output(), House->Power_Drain());
-		Rect box = Drawing_GetTextDimensions(buffer, point2, 0x149, 4, 2);
+		Rect box = Drawing_GetTextDimensions(buffer, point2, TPF_EFNT|TPF_CENTER|TPF_FULLSHADOW, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
 		LogicalSurface->Fill_Rect(box, 0);
 		LogicalSurface->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(buffer, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		Simple_Text_Print_Wide(buffer, LogicalSurface, &cliprect, &point2, color, 0, TextPrintType(TPF_EFNT|TPF_CENTER|TPF_FULLSHADOW), 1);
 	}
 
 	if (IsLeader) {
@@ -7714,12 +7714,12 @@ void TechnoClass::Draw_Text_Overlay(Point2D const & point1, Point2D const & poin
 		if (RTTI == RTTI_BUILDING && ((BuildingClass const *)this)->Class->Width() == 1) {
 			text = StringTable::LoadString("TXT_PRI", NULL, "D:\\ra2mdpost\\Techno.CPP", 15504);
 		}
-		Rect box = Drawing_GetTextDimensions(text, point2, 0x149, 4, 2);
+		Rect box = Drawing_GetTextDimensions(text, point2, TPF_EFNT|TPF_CENTER|TPF_FULLSHADOW, 4, 2);
 		box = Intersect(box, cliprect);
 		int color = DSurface::Build_Hicolor_Pixel(House->RemapColorRGB);
 		LogicalSurface->Fill_Rect(box, 0);
 		LogicalSurface->Draw_Rect(box, color);
-		Simple_Text_Print_Wide(text, LogicalSurface, &cliprect, &point2, color, 0, (TextPrintType)0x149, 1);
+		Simple_Text_Print_Wide(text, LogicalSurface, &cliprect, &point2, color, 0, TextPrintType(TPF_EFNT|TPF_CENTER|TPF_FULLSHADOW), 1);
 	}
 }
 
@@ -7880,9 +7880,9 @@ void TechnoClass::Try_To_Cloak(void)
 	if (IsSinking) {
 		if ((AngleRotatedForwards < 0.0f ? -AngleRotatedForwards : AngleRotatedForwards) < (float)(M_PI / 4)) {
 			switch (PrimaryFacing.Current().As_Dir8()) {
-				case 0:
-				case 6:
-				case 7:
+				case FACING_N:
+				case FACING_W:
+				case FACING_NW:
 					AngleRotatedForwards -= 0.01;
 					return;
 
@@ -9511,13 +9511,13 @@ bool TechnoClass::CanAttackOnTheMove(void) const
 int __fastcall Attack_Move_Action(int action, Cell const & cell, ObjectClass * object)
 {
 	bool held = Is_Attack_Move_Armed();
-	if (action == 1) {
+	if (action == ACTION_MOVE) {
 		if (held) {
-			return(62);
+			return(ACTION_ATTACK_MOVE_NAV);
 		}
-	} else if (action == 5) {
+	} else if (action == ACTION_ATTACK) {
 		if (held) {
-			return(63);
+			return(ACTION_ATTACK_MOVE_TAR);
 		}
 	}
 	return(action);
@@ -9566,7 +9566,7 @@ void TechnoClass::Draw_Behind_Marker(Point2D const &center, Rect const &rect)
 {
 	if (Visual_Character(false, NULL) == VISUAL_NORMAL && !BehindAnim) {
 		if (Rule->Behind) {
-			BehindAnim = new AnimClass(Rule->Behind, Center_Coord(), 0, 1, ShapeFlags_Type(0x600), 0);
+			BehindAnim = new AnimClass(Rule->Behind, Center_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 			if (BehindAnim) {
 				BehindAnim->Attach_To(this);
 				if (!Options.ShowHidden)
@@ -9814,7 +9814,7 @@ void TechnoClass::Start_Drain(BuildingClass * building)
 		if (building->CaptureManager != NULL) {
 			building->CaptureManager->FreeAll();
 		}
-		AnimClass * anim = new AnimClass(Rule->DrainAnimationType, Center_Coord(), 0, 1, ShapeFlags_Type(0x600));
+		AnimClass * anim = new AnimClass(Rule->DrainAnimationType, Center_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER));
 		DrainAnim = anim;
 		if (anim != NULL) {
 			anim->Attach_To(this);

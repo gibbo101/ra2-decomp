@@ -235,7 +235,7 @@ AnimClass * HouseClass::PsiWarn(HouseClass * house, CellClass * target, BulletCl
 	AnimType type = AnimTypeClass::From_Name(name);
 	AnimTypeClass * animtype = AnimTypes[type];
 	Coord coord = target->Center_Coord();
-	AnimClass * anim = new AnimClass(animtype, coord, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+	AnimClass * anim = new AnimClass(animtype, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 	anim->Set_Attached_Bullet(bullet);
 	anim->Set_Owner_House(house);
 	anim->Invisible = true;
@@ -435,7 +435,7 @@ void BuildingClass::Create_Damage_Fires(void)
 			if (DamageFireAnims[i]) return;
 			Coord c = Coord(TacticalMap->Pixel_To_Lepton(Class->DamageFireOffset[i]), 0);
 			c += Render_Coord();
-			AnimClass * anim = new AnimClass(Rule->DamageFireTypes[idx], c, 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			AnimClass * anim = new AnimClass(Rule->DamageFireTypes[idx], c, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			if (anim) {
 				DamageFireAnims[i] = anim;
 				anim->ZAdjust = (((Class->DamageFireOffset[i].Y - (Class->Height() + Class->Width()) * 15) * 3) >> 1) - 10;
@@ -468,7 +468,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 			BASECLASS::Receive_Message(from, message, param);
 			if (!House->Is_Ally(from)) return(RADIO_STATIC);
 			if (Mission == MISSION_CONSTRUCTION || Mission == MISSION_DECONSTRUCTION || BState == BSTATE_CONSTRUCTION || (!ScenarioInit && !HasFreeLink((TechnoClass *)from) && !Class->UnitAbsorb && !Class->InfantryAbsorb)) return(RADIO_NEGATIVE);
-			if (((TechnoClass *)from)->Techno_Type_Class()->MZone != 5) {
+			if (((TechnoClass *)from)->Techno_Type_Class()->MZone != MZONE_AMPHIBIOUS) {
 				if ((Techno_Type_Class()->Naval && !((TechnoClass *)from)->Techno_Type_Class()->Naval) || (!Techno_Type_Class()->Naval && ((TechnoClass *)from)->Techno_Type_Class()->Naval)) {
 					return(RADIO_NEGATIVE);
 				}
@@ -803,9 +803,9 @@ void BuildingClass::Draw_It(Point2D const &drawpoint, Rect const &cliprect) cons
 		BYTE green = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint = (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -816,9 +816,9 @@ void BuildingClass::Draw_It(Point2D const &drawpoint, Rect const &cliprect) cons
 		BYTE green = Rule->ColorAdd[Rule->ForceShieldColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->ForceShieldColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint |= (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -928,9 +928,9 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 		BYTE green = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint = (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -941,9 +941,9 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 		BYTE green = Rule->ColorAdd[Rule->ForceShieldColor].Get_Green();
 		BYTE blue = Rule->ColorAdd[Rule->ForceShieldColor].Get_Blue();
 		switch (DSurface::Get_Primary_Color_Mode()) {
-		case 2:
+		case COLORMODE_565:
 			tint |= (((red << 6) | green) << 5) | blue;
-		case 1:
+		case COLORMODE_556:
 			tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 		default:
 			tint |= (((green >> 1) | (red << 5)) << 5) | blue;
@@ -1162,7 +1162,7 @@ void BuildingClass::DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect
 		if (factory) {
 			TechnoClass * object = factory->Get_Object();
 			if (object) {
-				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(0xe00));
+				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)object->Techno_Type_Class()->Get_Cameo_Data(), 0, *location, *rect, ShapeFlags_Type(SHAPE_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER));
 			}
 		}
 	}
@@ -1672,13 +1672,13 @@ void BuildingClass::AI(void)
 				if ((Frame + i) % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
 					Coord coord(TacticalMap->Pixel_To_Lepton(Class->MuzzleFlash[i]), 0);
 					coord = coord + Render_Coord();
-					AnimClass * anim = new AnimClass(Rule->ChronoSparkle1, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+					AnimClass * anim = new AnimClass(Rule->ChronoSparkle1, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 					anim->ZAdjust = -200;
 				}
 			}
 		} else {
 			if (Frame % 24 == 0 && Rule->ChronoSparkle1 != NULL) {
-				new AnimClass(Rule->ChronoSparkle1, Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rule->ChronoSparkle1, Get_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			}
 		}
 		if (TarCom != NULL) {
@@ -2022,7 +2022,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 			coord.Z = PositionCoord.Z;
 			Coord ccoord = cell;
 			pos = coord + Coord_Scatter(ccoord, CELL_LEPTON / 4);
-			new AnimClass(Class->Explosion.Pick(Scen->RandomNumber), pos, Random_Pick(0, 3), 1, (ShapeFlags_Type)0x600, 0, false);
+			new AnimClass(Class->Explosion.Pick(Scen->RandomNumber), pos, Random_Pick(0, 3), 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 		}
 	}
 
@@ -2031,7 +2031,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 			Coord coord = Adjacent_Coord_With_Height(PositionCoord, ExplosionFacings[i]);
 			if (Map[coord].Overlay != OVERLAY_NONE) {
 				if (OverlayTypes[Map[coord].Overlay]->IsExplosive) {
-					new AnimClass(AnimTypes[AnimTypeClass::From_Name("FIRE3")], coord, Random_Pick(1, 3) + 3, 1, (ShapeFlags_Type)0x600, 0, false);
+					new AnimClass(AnimTypes[AnimTypeClass::From_Name("FIRE3")], coord, Random_Pick(1, 3) + 3, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				}
 			}
 		}
@@ -2060,7 +2060,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 	if (Class->DestroyAnim.Count() > 0) {
 		AnimTypeClass const * type = Class->DestroyAnim.Pick(Scen->RandomNumber);
 		if (type != NULL) {
-			AnimClass * anim = new AnimClass(type, Render_Coord(), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+			AnimClass * anim = new AnimClass(type, Render_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			if (Techno_Type_Class()->Palette != NULL) {
 				anim->LightConvert = GetRemapColour();
 				if (Class->PaletteFile[0]) {
@@ -2227,17 +2227,17 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 								case 3:
 								case 4:
 								case 5:
-									anim = new AnimClass(Rule->OnFire[0], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, Random_Pick(1, 3), (ShapeFlags_Type)0x600, 0, false);
+									anim = new AnimClass(Rule->OnFire[0], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, Random_Pick(1, 3), ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 									break;
 
 								case 6:
 								case 7:
 								case 8:
-									anim = new AnimClass(Rule->OnFire[1], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, Random_Pick(1, 3), (ShapeFlags_Type)0x600, 0, false);
+									anim = new AnimClass(Rule->OnFire[1], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, Random_Pick(1, 3), ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 									break;
 
 								case 9:
-									anim = new AnimClass(Rule->OnFire[2], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, 1, (ShapeFlags_Type)0x600, 0, false);
+									anim = new AnimClass(Rule->OnFire[2], Coord_Scatter(coord, 3 * CELL_LEPTON / 8, false), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 									break;
 							}
 							if (anim) {
@@ -2444,7 +2444,7 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 		return(true);
 	}
 
-	if (action == (ActionType)0x37) {
+	if (action == ACTION_DETONATE) {
 		OutList.Add(EventClass(AttachedBomb->OwnerHouse->HeapID, EventClass::DETONATE, TargetClass(this)));
 	} else if (action == ACTION_MOVE) {
 		RTTIType build = Class->ToBuild;
@@ -2468,7 +2468,7 @@ bool BuildingClass::Active_Click_With(ActionType action, Cell const & cell, Cell
 		return(true);
 	}
 
-	if (action == (ActionType)6 || action == ACTION_MOVE) {
+	if (action == ACTION_HARVEST || action == ACTION_MOVE) {
 		bool blocked = false;
 		if (Class->IsConstructionYard) {
 			if (!House->Is_Human_Player() || !Session.Type || !Session.Options.MCVRedeploy || MindControlledBy != NULL) {
@@ -2501,8 +2501,8 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell, bool play_eva)
 		mzone = MZONE_FLYER;
 	}
 	if (Class->Naval) {
-		speed = (SpeedType)6;
-		mzone = (MZoneType)4;
+		speed = SPEED_AMPHIBIOUS;
+		mzone = MZONE_AMPHIBIOUS_CRUSHER;
 	}
 
 	Coord here = Position;
@@ -9017,7 +9017,7 @@ void BuildingClass::KillOccupants(TechnoClass *killer)
 			Coord coord(TacticalMap->Pixel_To_Lepton(Class->MuzzleFlash[index]), 0);
 			coord = coord + Render_Coord();
 			AnimClass *anim = new AnimClass(killer->Get_Class_Weapon_Data(0)->Weapon->AssaultAnim, coord, 0, 1,
-			                                ShapeFlags_Type(0x600), 0, false);
+			                                ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			anim->ZAdjust = -200;
 			killer->RegisterDestruction(Occupants[index]);
 			Occupants[index]->Delete_Me();

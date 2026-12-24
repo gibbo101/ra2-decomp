@@ -66,6 +66,7 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 // _$E41
 
 #include "movieunlock.h"
+#include "resources/resource_ids.h"
 
 MovieUnlockableInfo MovieUnlockableInfo::Common[] = {
 	{"A00_F00E", "Name:IntroMovie", -1},
@@ -485,6 +486,11 @@ namespace UI {
 bool __fastcall Command_Allows_Modified_Key(CommandClass const * command, int key);
 bool __fastcall Command_Allows_Key(int key);
 
+#define HKD_FILL_COMMANDS	(WM_USER + 100)
+#define HKD_SHOW_COMMAND	(WM_USER + 101)
+#define HKD_APPLY_HOTKEY	(WM_USER + 102)
+#define HKD_REINIT			(WM_USER + 103)
+
 // FUNCTION: GAMEMD 0x005FB320
 BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -500,20 +506,20 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 	retval = (int *)GetWindowLong(window, DWL_USER);
 
 	switch (message) {
-		case 0x466: {
-			HWND list_commands = GetDlgItem(window, 0x4C8);
+		case HKD_APPLY_HOTKEY: {
+			HWND list_commands = GetDlgItem(window, IDC_KEY_COMMANDS);
 			int selection = SendMessage(list_commands, LB_GETCURSEL, 0, 0);
 			if (selection != LB_ERR) {
 				CommandClass const * cmd = (CommandClass const *)SendMessage(list_commands, LB_GETITEMDATA, selection, 0);
-				HWND hotkey = GetDlgItem(window, 0x4CD);
-				int key = Hotkey_To_Key(SendMessage(hotkey, 0x402, 0, 0));
+				HWND hotkey = GetDlgItem(window, IDC_KEY_HOTKEY);
+				int key = Hotkey_To_Key(SendMessage(hotkey, HKM_GETHOTKEY, 0, 0));
 
 				if (!Command_Allows_Modified_Key(cmd, key)) {
-					HWND error = GetDlgItem(window, 0x63D);
-					SendMessage(error, 0x4B2, 0, (LPARAM)StringTable::LoadString("Error:CannotMap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3EC));
+					HWND error = GetDlgItem(window, IDC_KEY_ERROR);
+					SendMessage(error, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("Error:CannotMap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3EC));
 				} else if (!Command_Allows_Key(key)) {
-					HWND error = GetDlgItem(window, 0x63D);
-					SendMessage(error, 0x4B2, 0, (LPARAM)StringTable::LoadString("Error:CannotRemap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3F4));
+					HWND error = GetDlgItem(window, IDC_KEY_ERROR);
+					SendMessage(error, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("Error:CannotRemap", NULL, "D:\\ra2mdpost\\Options.CPP", 0x3F4));
 					return(TRUE);
 				} else {
 					for (int i = 0; i < HotkeyCommands.Count(); i++) {
@@ -532,28 +538,28 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 			return(TRUE);
 		}
 
-		case 0x467: {
-			HWND cmb_category = GetDlgItem(window, 0x4C7);
+		case HKD_REINIT: {
+			HWND cmb_category = GetDlgItem(window, IDC_KEY_CATEGORY);
 			SendMessage(cmb_category, CB_RESETCONTENT, 0, 0);
 			for (int i = 0; i < AllCommands.Count(); i++) {
 				CommandClass const * cmd = AllCommands[i];
-				if (SendMessage(cmb_category, 0x4BE, 0, (LPARAM)cmd->Get_Category()) == -1) {
-					SendMessage(cmb_category, 0x4C2, 0, (LPARAM)cmd->Get_Category());
+				if (SendMessage(cmb_category, OD_COMBOFINDSTRINGW, 0, (LPARAM)cmd->Get_Category()) == -1) {
+					SendMessage(cmb_category, OD_COMBOADDSTRINGW, 0, (LPARAM)cmd->Get_Category());
 				}
 			}
 			SendMessage(cmb_category, CB_SETCURSEL, 0, 0);
 			current_selection = -1;
-			SendMessage(window, 0x464, 0, 0);
+			SendMessage(window, HKD_FILL_COMMANDS, 0, 0);
 			return(TRUE);
 		}
 
-		case 0x465: {
-			HWND list_commands = GetDlgItem(window, 0x4C8);
+		case HKD_SHOW_COMMAND: {
+			HWND list_commands = GetDlgItem(window, IDC_KEY_COMMANDS);
 			int selection = SendMessage(list_commands, LB_GETCURSEL, 0, 0);
 			if (selection != LB_ERR) {
 				CommandClass const * cmd = (CommandClass const *)SendMessage(list_commands, LB_GETITEMDATA, selection, 0);
-				HWND description = GetDlgItem(window, 0x4CB);
-				SendMessage(description, 0x4B2, 0, (LPARAM)cmd->Get_Description());
+				HWND description = GetDlgItem(window, IDC_KEY_DESCRIPTION);
+				SendMessage(description, OD_SETTEXTW, 0, (LPARAM)cmd->Get_Description());
 
 				int key = 0;
 				for (int i = 0; i < HotkeyCommands.Count(); i++) {
@@ -563,44 +569,44 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 					}
 				}
 
-				HWND key_label = GetDlgItem(window, 0x63C);
+				HWND key_label = GetDlgItem(window, IDC_KEY_CURRENT_SHORTCUT);
 				UI::GetKeyboardKeyString(Key_To_Hotkey(key), buffer);
-				SendMessage(key_label, 0x4B2, 0, (LPARAM)buffer);
+				SendMessage(key_label, OD_SETTEXTW, 0, (LPARAM)buffer);
 
-				HWND hotkey = GetDlgItem(window, 0x4CD);
-				SendMessage(hotkey, 0x401, 0, 0);
+				HWND hotkey = GetDlgItem(window, IDC_KEY_HOTKEY);
+				SendMessage(hotkey, HKM_SETHOTKEY, 0, 0);
 
-				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
+				HWND hotkey_name = GetDlgItem(window, IDC_KEY_ASSIGNED_TO);
+				SendMessage(hotkey_name, OD_SETTEXTW, 0, (LPARAM)L"");
 				return(TRUE);
 			}
 			return(TRUE);
 		}
 
-		case 0x464: {
-			HWND cmb_category = GetDlgItem(window, 0x4C7);
+		case HKD_FILL_COMMANDS: {
+			HWND cmb_category = GetDlgItem(window, IDC_KEY_CATEGORY);
 			if (SendMessage(cmb_category, CB_GETCURSEL, 0, 0) != current_selection) {
 				current_selection = SendMessage(cmb_category, CB_GETCURSEL, 0, 0);
-				SendMessage(cmb_category, 0x4B3, ARRAY_SIZE(buffer), (LPARAM)buffer);
-				HWND list_commands = GetDlgItem(window, 0x4C8);
+				SendMessage(cmb_category, OD_GETTEXTW, ARRAY_SIZE(buffer), (LPARAM)buffer);
+				HWND list_commands = GetDlgItem(window, IDC_KEY_COMMANDS);
 				SendMessage(list_commands, LB_RESETCONTENT, 0, 0);
 				for (int i = 0; i < AllCommands.Count(); i++) {
 					CommandClass const * cmd = AllCommands[i];
 					if (wcsicmp(cmd->Get_Category(), buffer) == 0) {
-						int index = SendMessage(list_commands, 0x4CD, 0, (LPARAM)cmd->Get_Display_Name());
+						int index = SendMessage(list_commands, OD_ADDSTRINGW, 0, (LPARAM)cmd->Get_Display_Name());
 						if (index != LB_ERR) {
 							SendMessage(list_commands, LB_SETITEMDATA, index, (LPARAM)cmd);
 						}
 					}
 				}
-				HWND description = GetDlgItem(window, 0x4CB);
-				SendMessage(description, 0x4B2, 0, (LPARAM)L"");
-				HWND key_label = GetDlgItem(window, 0x63C);
-				SendMessage(key_label, 0x4B2, 0, (LPARAM)L"");
-				HWND hotkey_name = GetDlgItem(window, 0x63B);
-				SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)L"");
+				HWND description = GetDlgItem(window, IDC_KEY_DESCRIPTION);
+				SendMessage(description, OD_SETTEXTW, 0, (LPARAM)L"");
+				HWND key_label = GetDlgItem(window, IDC_KEY_CURRENT_SHORTCUT);
+				SendMessage(key_label, OD_SETTEXTW, 0, (LPARAM)L"");
+				HWND hotkey_name = GetDlgItem(window, IDC_KEY_ASSIGNED_TO);
+				SendMessage(hotkey_name, OD_SETTEXTW, 0, (LPARAM)L"");
 				SendMessage(hotkey_name, LB_SETCURSEL, 0, 0);
-				SendMessage(window, 0x465, 0, 0);
+				SendMessage(window, HKD_SHOW_COMMAND, 0, 0);
 				return(TRUE);
 			}
 			return(TRUE);
@@ -608,7 +614,7 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case 0x686:
+				case IDC_BACK:
 					if (HIWORD(wparam) == BN_CLICKED) {
 						CCINIClass ini;
 						ini.Clear();
@@ -634,10 +640,10 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 					}
 					break;
 
-				case 0x4C8:
+				case IDC_KEY_COMMANDS:
 					if (HIWORD(wparam) == LBN_SELCHANGE) {
-						SendMessage(window, 0x465, 0, 0);
-						HWND hotkey = GetDlgItem(window, 0x4CD);
+						SendMessage(window, HKD_SHOW_COMMAND, 0, 0);
+						HWND hotkey = GetDlgItem(window, IDC_KEY_HOTKEY);
 						if (hotkey != NULL) {
 							SetFocus(hotkey);
 							return(TRUE);
@@ -645,34 +651,34 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 					}
 					break;
 
-				case 0x4CF:
-					SendMessage(window, 0x466, 0, 0);
-					SendMessage(window, 0x465, 0, 0);
+				case IDC_KEY_ASSIGN:
+					SendMessage(window, HKD_APPLY_HOTKEY, 0, 0);
+					SendMessage(window, HKD_SHOW_COMMAND, 0, 0);
 					return(TRUE);
 
-				case 0x4D0:
+				case IDC_KEY_RESET_ALL:
 					if (HIWORD(wparam) == BN_CLICKED) {
 						DebugString("Deleting users KEYBOARDMD.INI\n");
 						CCFileClass file("KEYBOARDMD.INI");
 						file.Delete();
 						Init_Hotkeys();
-						SendMessage(window, 0x467, 0, 0);
+						SendMessage(window, HKD_REINIT, 0, 0);
 						return(TRUE);
 					}
 					break;
 
-				case 0x4C7:
+				case IDC_KEY_CATEGORY:
 					if (HIWORD(wparam) == CBN_SELCHANGE) {
-						SendMessage(window, 0x464, 0, 0);
+						SendMessage(window, HKD_FILL_COMMANDS, 0, 0);
 						return(TRUE);
 					}
 					break;
 
-				case 0x4CD:
+				case IDC_KEY_HOTKEY:
 					if (HIWORD(wparam) == EN_CHANGE) {
-						HWND error = GetDlgItem(window, 0x63D);
-						SendMessage(error, 0x4B2, 0, (LPARAM)L"");
-						int key = Hotkey_To_Key(SendMessage((HWND)lparam, 0x402, 0, 0));
+						HWND error = GetDlgItem(window, IDC_KEY_ERROR);
+						SendMessage(error, OD_SETTEXTW, 0, (LPARAM)L"");
+						int key = Hotkey_To_Key(SendMessage((HWND)lparam, HKM_GETHOTKEY, 0, 0));
 						wchar_t const * key_name;
 						if (HotkeyCommands.Is_Present(key)) {
 							key_name = HotkeyCommands[key]->Get_Display_Name();
@@ -682,16 +688,16 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 						} else {
 							key_name = L"";
 						}
-						HWND hotkey_name = GetDlgItem(window, 0x63B);
-						SendMessage(hotkey_name, 0x4B2, 0, (LPARAM)key_name);
+						HWND hotkey_name = GetDlgItem(window, IDC_KEY_ASSIGNED_TO);
+						SendMessage(hotkey_name, OD_SETTEXTW, 0, (LPARAM)key_name);
 						return(TRUE);
 					}
 					break;
 			}
 			return(TRUE);
 
-		case 0x497:
-			SendMessage(window, 0x467, 0, 0);
+		case OD_SUBCLASSED:
+			SendMessage(window, HKD_REINIT, 0, 0);
 			return(FALSE);
 	}
 
@@ -703,7 +709,7 @@ bool OptionsClass::Hotkey_Dialog(void)
 {
 	int res = -1;
 
-	HWND handle = UI::BeginDialog(163, Hotkey_Dialog_Proc, 0);
+	HWND handle = UI::BeginDialog(IDD_OPT_KEYBOARD, Hotkey_Dialog_Proc, 0);
 	if (handle != NULL) {
 		SetWindowLong(handle, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(handle);
@@ -758,9 +764,9 @@ all_done:
 void OptionsClass::Fill_Movie_List(HWND list)
 {
 	if (MovieUnlockableInfo::Common[0].Filename && MovieUnlockableInfo::Common[0].Description) {
-		int item = SendMessage(list, 0x4cd, 0, (LPARAM)StringTable::LoadString(MovieUnlockableInfo::Common[0].Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
+		int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MovieUnlockableInfo::Common[0].Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
 		if (item != -1) {
-			SendMessage(list, 0x19a, item, (LPARAM)MovieUnlockableInfo::Common);
+			SendMessage(list, LB_SETITEMDATA, item, (LPARAM)MovieUnlockableInfo::Common);
 		}
 	}
 
@@ -768,9 +774,9 @@ void OptionsClass::Fill_Movie_List(HWND list)
 		int count = LastUnlockedSovMovie + 1;
 		for (MovieUnlockableInfo * info = MovieUnlockableInfo::Soviet; info->Filename && count > 0; info++, count--) {
 			if (info->Filename && info->Description) {
-				int item = SendMessage(list, 0x4cd, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
+				int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
 				if (item != -1) {
-					SendMessage(list, 0x19a, item, (LPARAM)info);
+					SendMessage(list, LB_SETITEMDATA, item, (LPARAM)info);
 				}
 			}
 		}
@@ -780,9 +786,9 @@ void OptionsClass::Fill_Movie_List(HWND list)
 		int count = LastUnlockedAllMovie + 1;
 		for (MovieUnlockableInfo * info = MovieUnlockableInfo::Allied; info->Filename && count > 0; info++, count--) {
 			if (info->Filename && info->Description) {
-				int item = SendMessage(list, 0x4cd, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
+				int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
 				if (item != -1) {
-					SendMessage(list, 0x19a, item, (LPARAM)info);
+					SendMessage(list, LB_SETITEMDATA, item, (LPARAM)info);
 				}
 			}
 		}
