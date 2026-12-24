@@ -2920,7 +2920,7 @@ static bool WaypointLinePattern[16] = {
 void Tactical::Draw_Waypoints(bool inshroud)
 {
 	int phase = (0x7FFFFFFF - Frame) % TICKS_PER_SECOND;
-	MouseType cursor = MouseType(60);
+	MouseType cursor = MOUSE_DISALLOWED;
 	int start = Map.Get_Mouse_Start_Frame(cursor);
 	int framecount = Map.Get_Mouse_Frame_Count(cursor);
 	int frame = WaypointAnimCounter % framecount + start;

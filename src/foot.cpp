@@ -67,6 +67,7 @@
 #include "color.hh"
 #include "tube.hh"
 #include "cast.h"
+#include "ra2enums.h"
 
 extern bool AllowVoice;
 
@@ -1729,10 +1730,10 @@ void FootClass::Per_Cell_Process(PCPType why)
 		int y = cell.Y;
 		if (((!cellptr->IsUnderBridge && !cellptr->WasUnderBridge) || IsOnBridge) && tag != NULL) {
 			tag->Spring(TEVENT_PLAYER_ENTERED, this, Get_Cell());
-			tag->Spring((TEventType)0x3b, this, Get_Cell());
+			tag->Spring(TEVENT_ENTERED_OR_OVERFLOWN, this, Get_Cell());
 			if (RTTI == RTTI_INFANTRY && ((InfantryClass *)this)->Class->IsAgent) {
-				tag->Spring((TEventType)0x35, this, Get_Cell());
-				tag->Spring((TEventType)0x36, this, Get_Cell());
+				tag->Spring(TEVENT_SPY_AS_HOUSE, this, Get_Cell());
+				tag->Spring(TEVENT_SPY_AS_INFANTRY, this, Get_Cell());
 			}
 		}
 
@@ -2502,7 +2503,7 @@ void FootClass::AI(void)
 		}
 
 		if (Frame % 16 == 0 && In_Air() && Get_Cell_Ptr()->Tag != NULL) {
-			Get_Cell_Ptr()->Tag->Spring((TEventType)0x3b, this, Get_Cell());
+			Get_Cell_Ptr()->Tag->Spring(TEVENT_ENTERED_OR_OVERFLOWN, this, Get_Cell());
 		}
 
 		int oldwalked = TotalFramesWalked;

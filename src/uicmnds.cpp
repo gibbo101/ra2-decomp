@@ -629,7 +629,7 @@ bool Is_Attack_Move_Armed(void)
 // FUNCTION: GAMEMD 0x00731CB0
 int Attack_Move_Cursor(void)
 {
-	return 0x47;
+	return MOUSE_ATTACK_MOVE;
 }
 
 // FUNCTION: GAMEMD 0x00731CC0
@@ -641,13 +641,13 @@ int Guard_Area_Cursor(void)
 // FUNCTION: GAMEMD 0x00731CD0
 int Attack_Move_Mouse_Frame(void)
 {
-	return Map.Get_Mouse_Start_Frame((MouseType)0x4d, false);
+	return Map.Get_Mouse_Start_Frame(MOUSE_ATTACK_MOVE_FRAME, false);
 }
 
 // FUNCTION: GAMEMD 0x00731CE0
 int Guard_Area_Mouse_Frame(void)
 {
-	return Map.Get_Mouse_Start_Frame((MouseType)0x4c, false);
+	return Map.Get_Mouse_Start_Frame(MOUSE_GUARD_AREA_FRAME, false);
 }
 
 // FUNCTION: GAMEMD 0x00731CF0

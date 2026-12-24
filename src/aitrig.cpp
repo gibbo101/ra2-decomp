@@ -44,6 +44,7 @@ char const * TRIG_DIFFICULTIES[DIFF_COUNT] = {
 char const * NONE_STRING = "<none>";
 char const * ALL_STRING = "<all>";
 #include "side.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0041E160 SYMBOL
 // _$E32
@@ -157,14 +158,14 @@ void AITriggerTypeClass::Compute_CRC(CRCEngine & crc) const
 		case AIT_ENEMY_OWNS_X_COND_N:
 		case AIT_HOUSE_OWNS_X_COND_N:
 		case AIT_ENEMY_MONEY_COND_N:
-		case 7:
+		case AIT_CIVILIAN_OWNS_X_COND_N:
 			crc(Params.Number);
 			crc(Params.Condition);
 			break;
 		case AIT_POWER_YELLOW:
 		case AIT_POWER_RED:
-		case 5:
-		case 6:
+		case AIT_IRON_CURTAIN_CHARGED:
+		case AIT_CHRONOSPHERE_CHARGED:
 			goto common;
 	}
 common:
@@ -298,13 +299,13 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 			case AIT_ENEMY_MONEY_COND_N:
 				res = HouseCredits(house, enemy);
 				break;
-			case 5:
+			case AIT_IRON_CURTAIN_CHARGED:
 				res = IronCurtainCharged(house, enemy);
 				break;
-			case 6:
+			case AIT_CHRONOSPHERE_CHARGED:
 				res = ChronoSphereCharged(house, enemy);
 				break;
-			case 7:
+			case AIT_CIVILIAN_OWNS_X_COND_N:
 				res = CivilianHouseOwns(house, enemy);
 				break;
 		}

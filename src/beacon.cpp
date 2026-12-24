@@ -8,6 +8,7 @@
 #include "rect.h"
 #include "globals.h"
 #include "geometry.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0042FF80 SYMBOL
 // _$E2
@@ -341,7 +342,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 			VocClass::PlayGlobal(Rule->PlaceBeaconSound, 1.0f, 0x2000);
 
 			GlobalPacketType packet;
-			packet.Command = (NetCommandType)0x20;
+			packet.Command = NET_PLACE_BEACON;
 			strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 			packet.Beacon.X = coord.X;
 			packet.Beacon.Y = coord.Y;
@@ -493,7 +494,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 				goto end;
 			}
 			if (beaconhouse == PlayerPtr->HeapID && selected) {
-				packet.Command = (NetCommandType)0x21;
+				packet.Command = NET_DELETE_BEACON;
 				strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 				packet.Beacon.House = (unsigned char)beaconhouse;
 				packet.Beacon.ID = (unsigned char)k;
@@ -540,7 +541,7 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 		return;
 	}
 	if (selected && beacon->HouseID == PlayerPtr->HeapID && broadcast) {
-		packet.Command = (NetCommandType)0x22;
+		packet.Command = NET_BEACON_TEXT;
 		strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 		if (message) {
 			wcsncpy(packet.BeaconText.Text, message, 128);

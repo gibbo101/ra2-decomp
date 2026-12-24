@@ -14,8 +14,9 @@ enum AITriggerEnum {
 	AIT_POWER_YELLOW,
 	AIT_POWER_RED,
 	AIT_ENEMY_MONEY_COND_N,
+	// ra2enums.h has the values after these.
 
-	AIT_COUNT,
+	AIT_COUNT = 8,
 	AIT_NONE = -1,
 };
 

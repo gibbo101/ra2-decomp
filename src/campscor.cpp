@@ -22,6 +22,7 @@
 #include "stringtable.h"
 #include "ownrdraw.h"
 #include "resources/resource_ids.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0046D120 SYMBOL
 // _$E2
@@ -148,7 +149,7 @@ HWND WS_Find_Dialog(int id);
 void Campaign_Score_Send_Options(void)
 {
 	GlobalPacketType packet;
-	packet.Command = (NetCommandType)0x32;
+	packet.Command = NET_COOP_OPTIONS;
 	strcpy(packet.Name, Session.Handle);
 	if (Is_Host()) {
 		DebugString("Sending Campaign Options...\n");
@@ -183,7 +184,7 @@ void Campaign_Score_Send_Options(void)
 bool Campaign_Score_Decode_Options(void)
 {
 	bool changed = false;
-	if (Session.GPacket.Command == 0x32) {
+	if (Session.GPacket.Command == NET_COOP_OPTIONS) {
 		DebugString("Decoding Campaign Options...\n");
 		int difficulty = Session.GPacket.CampaignOptions.Difficulty;
 		if (Options.CampDifficulty != difficulty) {
@@ -247,7 +248,7 @@ bool Campaign_Score_Decode_Options(void)
 void Campaign_Score_Send_Slot(void)
 {
 	GlobalPacketType packet;
-	packet.Command = (NetCommandType)0x33;
+	packet.Command = NET_COOP_SLOT;
 	strcpy(packet.Name, Session.Handle);
 	packet.CampaignSlot.Start = Session.Players[0]->Get_Start();
 	packet.CampaignSlot.Country = Session.Players[0]->Get_Country();
@@ -797,7 +798,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					*result = 2;
 					AdvanceToNextMission = false;
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-						_Send_To_Players((NetCommandType)0x24);
+						_Send_To_Players(NET_COOP_LEAVE);
 					}
 					return(1);
 
@@ -1212,13 +1213,13 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						if (Is_Host() && a7) {
 							Campaign_Score_Send_Options();
 						}
-						_Send_To_Players((NetCommandType)0x26);
+						_Send_To_Players(NET_COOP_READY);
 					}
 					_Refresh_Dialog();
 				} else {
 					Set_Flag(Session.LocalSlot, false);
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-						_Send_To_Players((NetCommandType)0x25);
+						_Send_To_Players(NET_COOP_NOT_READY);
 					}
 				}
 				if (Is_Host() && Campaign_Score_All_Ready()) {
@@ -1226,7 +1227,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 						AdvanceToNextMission = false;
 						break;
 					}
-					_Send_To_Players((NetCommandType)0x34);
+					_Send_To_Players(NET_COOP_REQUEST_CONFIRM);
 					Session.MPGameMode->AddAIPlayers();
 					Session.Assign_Random_Choices();
 					CampaignReadyCount++;
@@ -1250,7 +1251,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				continue;
 			}
 
-			if (Session.GPacket.Command == 0x26) {
+			if (Session.GPacket.Command == NET_COOP_READY) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
@@ -1267,23 +1268,23 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				}
 				_Refresh_Dialog();
 				if (Is_Host() && Campaign_Score_All_Ready() && a7) {
-					_Send_To_Players((NetCommandType)0x34);
+					_Send_To_Players(NET_COOP_REQUEST_CONFIRM);
 					Session.MPGameMode->AddAIPlayers();
 					Session.Assign_Random_Choices();
 					CampaignReadyCount++;
 					Campaign_Score_Send_Options();
 				}
 				continue;
-			} else if (Session.GPacket.Command == 0x23) {
+			} else if (Session.GPacket.Command == NET_COOP_CONFIRM) {
 				CampaignReadyCount++;
 				if (CampaignReadyCount == Session.NumScores) {
 					AdvanceToNextMission = true;
-					_Send_To_Players((NetCommandType)0x31);
+					_Send_To_Players(NET_COOP_NEXT_MISSION);
 					break;
 				}
-			} else if (Session.GPacket.Command == 0x34) {
+			} else if (Session.GPacket.Command == NET_COOP_REQUEST_CONFIRM) {
 				requested = true;
-			} else if (Session.GPacket.Command == 0x24) {
+			} else if (Session.GPacket.Command == NET_COOP_LEAVE) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
@@ -1312,7 +1313,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				_Enable_Item(dialog, IDC_CANCEL, TRUE);
 				PMessagePrintf(-1, StringTable::LoadString("GUI:PlayerLeftCoop", NULL, "D:\\ra2mdpost\\CampScor.cpp", 0x66f), _Sender_Name());
 				continue;
-			} else if (Session.GPacket.Command == 0x25) {
+			} else if (Session.GPacket.Command == NET_COOP_NOT_READY) {
 				int i;
 				for (i = 0; i < Session.NumScores; i++) {
 					if (strcmp(Session.GPacket.Name, Wide_To_Narrow(CampaignScoreRows[i]->Name)) == 0) {
@@ -1328,7 +1329,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 				}
 				continue;
-			} else if (Session.GPacket.Command == 0x31) {
+			} else if (Session.GPacket.Command == NET_COOP_NEXT_MISSION) {
 				AdvanceToNextMission = true;
 				break;
 			} else if (Session.GPacket.Command == NET_MESSAGE) {
@@ -1336,7 +1337,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					PMessagePrintf(Session.GPacket.Message.Color, L"[%s] %s", _Sender_Name(), Session.GPacket.Message.Buf);
 				}
 				continue;
-			} else if (Session.GPacket.Command == 0x32) {
+			} else if (Session.GPacket.Command == NET_COOP_OPTIONS) {
 				if (Campaign_Score_Decode_Options()) {
 					Campaign_Score_Enable_Local_Player(dialog, true);
 					LocalPlayerReady = false;
@@ -1345,10 +1346,10 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				}
 				if (requested) {
 					_Enable_Item(dialog, IDC_CANCEL, FALSE);
-					_Send_To_Players((NetCommandType)0x23);
+					_Send_To_Players(NET_COOP_CONFIRM);
 				}
 				continue;
-			} else if (Session.GPacket.Command == 0x33) {
+			} else if (Session.GPacket.Command == NET_COOP_SLOT) {
 				if (Campaign_Score_Decode_Slot()) {
 					Campaign_Score_Send_Options();
 					Campaign_Score_Enable_Local_Player(dialog, true);
@@ -1361,7 +1362,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 
 			if (Is_Host() && Campaign_Score_All_Ready() && a7) {
 				AdvanceToNextMission = true;
-				_Send_To_Players((NetCommandType)0x31);
+				_Send_To_Players(NET_COOP_NEXT_MISSION);
 				break;
 			}
 		}

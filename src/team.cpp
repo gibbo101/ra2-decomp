@@ -57,6 +57,7 @@
 
 #include "target.hh"
 #include "tube.hh"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x006E8880 SYMBOL
 // _$E2
@@ -121,7 +122,7 @@ static inline bool _Conscript(TeamClass * team, FootClass * unit)
 {
 	if (_Is_It_Breathing(unit) && !unit->IsInitiated) {
 		TeamMissionType action = team->Script->Get_Current_Mission().Mission;
-		int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+		int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
 		if (unit->Distance(team->Zone) > stray) {
 			if (unit->NavCom == NULL) {
 				unit->QueueMission(MISSION_MOVE, false);
@@ -376,7 +377,6 @@ void TeamClass::AI(void)
 		TeamMissionClass mission = Script->Get_Current_Mission();
 
 		#define INVOKE(e) case TMISSION_ ## e: TMission_ ## e (&mission, is_next); break;
-		#define INVOKE_YR(n, e) case (TeamMissionType)n: TMission_ ## e (&mission, is_next); break;
 
 		switch (mission.Mission) {
 			INVOKE(UNLOAD_TRUCK);
@@ -425,24 +425,24 @@ void TeamClass::AI(void)
 			INVOKE(FULLY_LOADED);
 			INVOKE(ATTACK_BUILDING_WITH_PROPERTY);
 			INVOKE(MOVETO_BUILDING_WITH_PROPERTY);
-			INVOKE_YR(0x3A, MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY);
+			INVOKE(MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY);
 			INVOKE(SCOUT);
 			INVOKE(UNLOAD);
 			INVOKE(SUCCESS);
 			INVOKE(FLASH);
 			INVOKE(PLAY_ANIM);
 			INVOKE(TALK_BUBBLE);
-			INVOKE_YR(0x35, MOVE_TO_ENEMY_APPROACH);
-			INVOKE_YR(0x36, MOVE_TO_BASE_FRONT);
-			INVOKE_YR(0x37, IRON_CURTAIN);
-			INVOKE_YR(0x38, CHRONO_BUILDING);
-			INVOKE_YR(0x39, CHRONO_ATTACK);
-			INVOKE_YR(0x3B, ATT_WAYPT_BUILDING);
-			INVOKE_YR(0x3C, ENTER_GRINDER);
-			INVOKE_YR(0x3D, ENTER_TANK_BUNKER);
-			INVOKE_YR(0x3E, ENTER_BIO_REACTOR);
-			INVOKE_YR(0x3F, ENTER_BATTLE_BUNKER);
-			INVOKE_YR(0x40, GARRISON_STRUCTURE);
+			INVOKE(MOVE_TO_ENEMY_APPROACH);
+			INVOKE(MOVE_TO_BASE_FRONT);
+			INVOKE(IRON_CURTAIN);
+			INVOKE(CHRONO_BUILDING);
+			INVOKE(CHRONO_ATTACK);
+			INVOKE(ATT_WAYPT_BUILDING);
+			INVOKE(ENTER_GRINDER);
+			INVOKE(ENTER_TANK_BUNKER);
+			INVOKE(ENTER_BIO_REACTOR);
+			INVOKE(ENTER_BATTLE_BUNKER);
+			INVOKE(GARRISON_STRUCTURE);
 		}
 
 	} else {
@@ -1159,7 +1159,7 @@ bool TeamClass::Coordinate_Regroup(void)
 
 		if (_Is_It_Playing(unit)) {
 			TeamMissionType action = Script->Get_Current_Mission().Mission;
-			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+			int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
 			if (unit->Distance(Zone) > stray) {
 				if (unit->Mission == MISSION_GUARD_AREA && unit->TarCom != NULL) {
 					goto hold;
@@ -1216,7 +1216,7 @@ void TeamClass::Coordinate_Move(void)
 
 				if (_Is_It_Playing(unit) && unit->Mission != MISSION_UNLOAD && unit->MissionQueue != MISSION_UNLOAD) {
 					TeamMissionType action = Script->Get_Current_Mission().Mission;
-					int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+					int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
 					if (unit->In_Air()) {
 						stray *= 2;
 					}
@@ -1299,7 +1299,7 @@ bool TeamClass::Lagging_Units(void)
 
 		if (_Is_It_Playing(unit)) {
 			TeamMissionType action = Script->Get_Current_Mission().Mission;
-			int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+			int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
 			if (unit->RTTI == RTTI_AIRCRAFT) {
 				stray *= 3;
 			}
@@ -1934,7 +1934,7 @@ void TeamClass::TMission_DO(TeamMissionClass * mission, bool)
 		if (_Is_It_Playing(unit)) {
 			if (unit->TarCom == NULL && unit->NavCom == NULL) {
 				TeamMissionType action = Script->Get_Current_Mission().Mission;
-				int stray = (action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance;
+				int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
 				if (unit->Distance(Zone) > stray * 2 && do_mission != MISSION_GUARD_AREA) {
 					unit->QueueMission(MISSION_MOVE, false);
 					unit->Assign_Destination(Zone, true);
@@ -2919,7 +2919,7 @@ void TeamClass::TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool)
 int TeamClass::Stray_Distance(void)
 {
 	TeamMissionType action = Script->Get_Current_Mission().Mission;
-	return((action == (TeamMissionType)0x36 || action == (TeamMissionType)0x35) ? Rule->RelaxedStray : Rule->StrayDistance);
+	return((action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance);
 }
 
 // FUNCTION: GAMEMD 0x006F03F0

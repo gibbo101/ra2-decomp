@@ -107,6 +107,7 @@ PlanningTokenClass * __fastcall Planning_New_Token(TechnoClass * techno);
 #include "bench.hh"
 #include "tube.hh"
 #include "trajhelp.h"
+#include "ra2enums.h"
 
 bool TechnoClass::ActionLines = true;
 
@@ -4088,7 +4089,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 					CreateRadBeams(weapon->WarheadPtr->SpreadFactor);
 				} else if (weapon->IsMagBeam) {
 					if (Wave == NULL || (As_Building(target) == NULL && Wave == NULL)) {
-						Wave = new WaveClass(target_coord, fire_coord, this, WaveType(3), (TechnoClass *)target);
+						Wave = new WaveClass(target_coord, fire_coord, this, WAVE_MAGNETIC, (TechnoClass *)target);
 					}
 				}
 

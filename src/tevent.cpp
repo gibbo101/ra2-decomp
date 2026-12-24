@@ -21,6 +21,7 @@
 #include "techno.h"
 #include "tracker.h"
 #include "vector.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0071E410 SYMBOL
 // _$E2
@@ -94,7 +95,7 @@ TEventClass::~TEventClass(void)
 bool TEventClass::operator () (TEventType event, HouseClass const * house, ObjectClass const * object, CDTimerClass<FrameTimerClass> & timer, bool & tripped, TechnoClass * source)
 {
 	switch (Event) {
-		case 60: {
+		case TEVENT_TECHTYPE_EXISTS: {
 			int found = -1;
 			for (int index = TechnoTypes.Count() - 1; index >= 0; index--) {
 				if (String == TechnoTypes[index]->IniName) {
@@ -118,7 +119,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			return(false);
 		}
 
-		case 61: {
+		case TEVENT_TECHTYPE_NOT_EXIST: {
 			int found = -1;
 			for (int index = TechnoTypes.Count() - 1; index >= 0; index--) {
 				if (String == TechnoTypes[index]->IniName) {
@@ -199,18 +200,18 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		}
 	}
 
-	if (Event == TEVENT_PLAYER_ENTERED || Event == TEVENT_CROSS_HORIZONTAL || Event == TEVENT_CROSS_VERTICAL || Event == TEVENT_ENTERS_ZONE || Event == 59) {
+	if (Event == TEVENT_PLAYER_ENTERED || Event == TEVENT_CROSS_HORIZONTAL || Event == TEVENT_CROSS_VERTICAL || Event == TEVENT_ENTERS_ZONE || Event == TEVENT_ENTERED_OR_OVERFLOWN) {
 		if (event != Event || (Data.House != HOUSE_NONE && HouseClass::FindByCountryIndex(Data.House) == NULL) || !object || (Data.House != HOUSE_NONE && object->Owner() != HouseClass::FindByCountryIndex(Data.House)->HeapID)) return(false);
 		tripped = true;
 		EventHouse = object->Owner_HouseClass();
 		return(true);
 	}
-	else if (Event == 53) {
+	else if (Event == TEVENT_SPY_AS_HOUSE) {
 		if (event != Event || object == NULL || Data.House == HOUSE_NONE || HouseClass::FindByCountryIndex(Data.House) == NULL || object->GetDisguiseHouse(true) == NULL || object->GetDisguiseHouse(true)->HeapID != HouseClass::FindByCountryIndex(Data.House)->HeapID) return(false);
 		tripped = true;
 		return(true);
 	}
-	else if (Event == 54) {
+	else if (Event == TEVENT_SPY_AS_INFANTRY) {
 		if (event != Event || object == NULL) return(false);
 		ObjectTypeClass * disguise = object->GetDisguise(true);
 		if (disguise->Fetch_RTTI() != RTTI_INFANTRYTYPE || Data.Value == -1 || disguise->Fetch_Heap_ID() != Data.Value) return(false);
@@ -273,7 +274,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 				tripped = true;
 				break;
 
-			case 57:
+			case TEVENT_BUILDING_NOT_EXIST:
 				if (house->ABQuantity.Value(Data.Structure) != 0) return(false);
 				tripped = true;
 				break;
@@ -318,7 +319,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 				if (house->Power_Fraction() >= 1) return(false);
 				break;
 
-			case 58:
+			case TEVENT_POWER_FULL:
 				if (house->Power_Fraction() < 1) return(false);
 				break;
 
@@ -338,11 +339,11 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 				if (house->AUQuantity.Total() > 0 || house->AIQuantity.Total() > 0) return(false);
 				break;
 
-			case 55:
+			case TEVENT_NAVAL_UNITS_DESTROYED:
 				if (house->OwnedNavy > 0) return(false);
 				break;
 
-			case 56:
+			case TEVENT_LAND_UNITS_DESTROYED:
 				if (house->CurUnits - house->OwnedNavy > 0) return(false);
 				if (house->CurInfantry > 0) return(false);
 				break;
@@ -423,11 +424,11 @@ NeedType Event_Needs(TEventType event)
 		case TEVENT_ALL_DESTROYED:
 		case TEVENT_LOW_POWER:
 		case TEVENT_ATTACKED_BY:
-		case 53:
-		case 55:
-		case 56:
-		case 58:
-		case 59:
+		case TEVENT_SPY_AS_HOUSE:
+		case TEVENT_NAVAL_UNITS_DESTROYED:
+		case TEVENT_LAND_UNITS_DESTROYED:
+		case TEVENT_POWER_FULL:
+		case TEVENT_ENTERED_OR_OVERFLOWN:
 			return(NEED_HOUSE);
 
 		case TEVENT_NUNITS_DESTROYED:
@@ -451,14 +452,14 @@ NeedType Event_Needs(TEventType event)
 
 		case TEVENT_BUILDING_EXISTS:
 		case TEVENT_BUILD:
-		case 57:
+		case TEVENT_BUILDING_NOT_EXIST:
 			return(NEED_STRUCTURE);
 
 		case TEVENT_BUILD_UNIT:
 			return(NEED_UNIT);
 
 		case TEVENT_BUILD_INFANTRY:
-		case 54:
+		case TEVENT_SPY_AS_INFANTRY:
 			return(NEED_INFANTRY);
 
 		case TEVENT_BUILD_AIRCRAFT:
@@ -470,8 +471,8 @@ NeedType Event_Needs(TEventType event)
 		case TEVENT_NEAR_WAYPOINT:
 			return(NEED_WAYPOINT);
 
-		case 60:
-		case 61:
+		case TEVENT_TECHTYPE_EXISTS:
+		case TEVENT_TECHTYPE_NOT_EXIST:
 			return(NEED_NUMBER_AND_TECHNO);
 
 		default:
@@ -494,9 +495,9 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_DISCOVERED:
 		case TEVENT_NONE:
 		case TEVENT_BRIDGE_DESTROYED:
-		case 53:
-		case 54:
-		case 59:
+		case TEVENT_SPY_AS_HOUSE:
+		case TEVENT_SPY_AS_INFANTRY:
+		case TEVENT_ENTERED_OR_OVERFLOWN:
 			attach = AttachType(attach | ATTACH_CELL);
 			break;
 
@@ -561,10 +562,10 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_CREDITS_BELOW:
 		case TEVENT_THIEVED:
 		case TEVENT_ANY:
-		case 55:
-		case 56:
-		case 57:
-		case 58:
+		case TEVENT_NAVAL_UNITS_DESTROYED:
+		case TEVENT_LAND_UNITS_DESTROYED:
+		case TEVENT_BUILDING_NOT_EXIST:
+		case TEVENT_POWER_FULL:
 			attach = AttachType(attach | ATTACH_HOUSE);
 			break;
 
@@ -586,8 +587,8 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_AMBIENT_GREATER_THAN:
 		case TEVENT_LEAVES_MAP:
 		case TEVENT_PICKUP_CRATE_ANY:
-		case 60:
-		case 61:
+		case TEVENT_TECHTYPE_EXISTS:
+		case TEVENT_TECHTYPE_NOT_EXIST:
 			attach = AttachType(attach | ATTACH_GENERAL);
 			break;
 
@@ -658,11 +659,11 @@ HRESULT STDMETHODCALLTYPE TEventClass::Save(IStream * stream, BOOL cleardirty)
 bool TEventClass::Is_Time_Based(void) const
 {
 	switch (Event) {
-		case 1: case 2: case 3: case 4: case 6: case 7:
-		case 18: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26:
-		case 29: case 31: case 33: case 34: case 35:
-		case 38: case 39: case 40: case 41: case 42: case 43: case 44:
-		case 48: case 49: case 50: case 53: case 54: case 59:
+		case TEVENT_PLAYER_ENTERED: case TEVENT_SPIED: case TEVENT_THIEVED: case TEVENT_DISCOVERED: case TEVENT_ATTACKED: case TEVENT_DESTROYED:
+		case TEVENT_EVAC_CIVILIAN: case TEVENT_BUILD: case TEVENT_BUILD_UNIT: case TEVENT_BUILD_INFANTRY: case TEVENT_BUILD_AIRCRAFT: case TEVENT_LEAVES_MAP: case TEVENT_ENTERS_ZONE: case TEVENT_CROSS_HORIZONTAL: case TEVENT_CROSS_VERTICAL:
+		case TEVENT_DESTROYED_ANY_X: case TEVENT_BRIDGE_DESTROYED: case TEVENT_SELECTED: case TEVENT_NEAR_WAYPOINT: case TEVENT_ENEMY_IN_SPOTLIGHT:
+		case TEVENT_FIRST_DAMAGED: case TEVENT_ENTER_YELLOW: case TEVENT_ENTER_RED: case TEVENT_FIRST_DAMAGED_ANY: case TEVENT_ENTER_YELLOW_ANY: case TEVENT_ENTER_RED_ANY: case TEVENT_ATTACKED_BY:
+		case TEVENT_DESTROYED_ANY: case TEVENT_PICKUP_CRATE: case TEVENT_PICKUP_CRATE_ANY: case TEVENT_SPY_AS_HOUSE: case TEVENT_SPY_AS_INFANTRY: case TEVENT_ENTERED_OR_OVERFLOWN:
 			return(true);
 	}
 	return(false);
@@ -672,7 +673,7 @@ bool TEventClass::Is_Time_Based(void) const
 bool TEventClass::Is_To_Flag_As_Tripped(void) const
 {
 	switch (Event) {
-		case 1: case 6: case 31: case 44: case 59:
+		case TEVENT_PLAYER_ENTERED: case TEVENT_ATTACKED: case TEVENT_BRIDGE_DESTROYED: case TEVENT_ATTACKED_BY: case TEVENT_ENTERED_OR_OVERFLOWN:
 			return(false);
 	}
 	return(true);

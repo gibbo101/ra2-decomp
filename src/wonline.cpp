@@ -9920,6 +9920,7 @@ WideWstring Control_Tooltip(HWND window, HWND control);
 
 #include "version.h"
 #include "dbgprint.h"
+#include "ra2enums.h"
 
 bool __fastcall Is_Seated_Entry(NodeNameType *slot);
 void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass *options);
@@ -12512,7 +12513,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 								responses[i] = Session.GPacket.Command;
 								num_responses++;
 							}
-							if (Session.GPacket.Command == 42) {
+							if (Session.GPacket.Command == NET_DONT_GO) {
 								DebugString("Packet type is NET_DONT_GO\n");
 								responses[i] = Session.GPacket.Command;
 								num_responses++;
@@ -12563,7 +12564,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 		if (!dont_go && num_responses == Session.Players.Count() - 1 && !no_scenario) {
 			packet.Command = NET_GO;
 		} else {
-			packet.Command = (NetCommandType)42;
+			packet.Command = NET_DONT_GO;
 			dont_go = true;
 			if (result == 0) {
 				result = 1;
@@ -12587,7 +12588,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			memset(&packet, 0, sizeof(packet));
 			packet.Command = NET_READY_TO_GO;
 			if (dont_go) {
-				packet.Command = (NetCommandType)42;
+				packet.Command = NET_DONT_GO;
 			}
 			::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
 			User * host = Get_Channel_Host();
@@ -12657,7 +12658,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 						DebugString("Got NET_GO from host\n");
 						goto done;
 					}
-					if (Session.GPacket.Command == 42) {
+					if (Session.GPacket.Command == NET_DONT_GO) {
 						DebugString("Got NET_DONT_GO from host\n");
 						dont_go = true;
 						int k;

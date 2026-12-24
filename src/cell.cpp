@@ -70,6 +70,7 @@
 #include "ramp.hh"
 #include "tube.hh"
 #include "cast.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0047B150 SYMBOL
 // _$E2
@@ -364,7 +365,7 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 
 	OverlayType overlay = Overlay;
 	if (overlay == OVERLAY_NONE) goto tile;
-	if ((overlay == OVERLAY_LOWBRIDGE_27 || overlay == OVERLAY_LOWBRIDGE_28) && (Overlay == OVERLAY_NONE || Overlay == (OverlayType)0xE7 || Overlay == (OverlayType)0xE8)) goto tile;
+	if ((overlay == OVERLAY_LOWBRIDGE_27 || overlay == OVERLAY_LOWBRIDGE_28) && (Overlay == OVERLAY_NONE || Overlay == OVERLAY_LOWBRIDGE2_27 || Overlay == OVERLAY_LOWBRIDGE2_28)) goto tile;
 	if (overlay != (OverlayType)0xEF) {
 		OverlayTypeClass * otype = OverlayTypes[overlay];
 

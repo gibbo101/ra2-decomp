@@ -1837,7 +1837,7 @@ RetcodeType __fastcall Process_Serial_Packet(char *multi_packet_buf, int first_t
 		return(RC_SERIAL_PROCESSED);
 	}
 
-	if (serial_packet->Command == 0x78) {
+	if (serial_packet->Command == SERIAL_TAUNT) {
 		if ((Session.LANTaunts && Session.Type == GAME_IPX) || (Session.WOLTaunts && Session.Type == GAME_INTERNET)) {
 			Play_Taunt(*(unsigned char *)&serial_packet->Message.Message[0]);
 			return(RC_SERIAL_PROCESSED);

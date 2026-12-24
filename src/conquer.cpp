@@ -71,6 +71,7 @@
 #include <io.h>
 #include <share.h>
 #include "geometry.h"
+#include "ra2enums.h"
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
@@ -156,47 +157,47 @@ void Ingame_Menu_Dialog(void)
 
 		while (SpecialDialog != SDLG_NONE) {
 			switch (SpecialDialog) {
-				case 9:
+				case SDLG_RESTATE_MISSION:
 					Restate_Mission(Scen);
-					if (SpecialDialog == 9) {
+					if (SpecialDialog == SDLG_RESTATE_MISSION) {
 						SpecialDialog = SDLG_NONE;
 					}
 					break;
 
-				case 8:
+				case SDLG_SPECIAL:
 					Map.Diplomacy_Dialog();
-					if (SpecialDialog == 8) {
+					if (SpecialDialog == SDLG_SPECIAL) {
 						SpecialDialog = SDLG_NONE;
 					}
 					break;
 
-				case 1:
+				case SDLG_OPTIONS:
 					Game_Options_Dialog();
-					if (SpecialDialog != 1) {
+					if (SpecialDialog != SDLG_OPTIONS) {
 						break;
 					}
 					SpecialDialog = SDLG_NONE;
 					break;
 
-				case 5:
+				case SDLG_SETTINGS:
 					GameControlsClass().Dialog();
-					if (SpecialDialog != 5) {
+					if (SpecialDialog != SDLG_SETTINGS) {
 						break;
 					}
 					SpecialDialog = SDLG_OPTIONS;
 					break;
 
-				case 6:
+				case SDLG_SOUND:
 					SoundControlsClass().Dialog();
 					SpecialDialog = SDLG_SETTINGS;
 					break;
 
-				case 4:
+				case SDLG_KEYBOARD:
 					Options.Hotkey_Dialog();
 					SpecialDialog = SDLG_SETTINGS;
 					break;
 
-				case 3:
+				case SDLG_ABORT:
 					switch (Abort_Dialog()) {
 						case 2:
 							Queue_Exit();
@@ -220,7 +221,7 @@ void Ingame_Menu_Dialog(void)
 					SpecialDialog = SDLG_NONE;
 					break;
 
-				case 2:
+				case SDLG_SURRENDER:
 					if (Game::ObserverMode) {
 						Queue_Exit();
 					} else if (!PlayerPtr->IsDefeated && !PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie && Surrender_Dialog(StringTable::LoadString("TXT_SURRENDER", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x1e7))) {
@@ -231,7 +232,7 @@ void Ingame_Menu_Dialog(void)
 					SpecialDialog = SDLG_NONE;
 					break;
 
-				case 7:
+				case SDLG_WOL_OPTIONS:
 					DoFindPage();
 					SpecialDialog = SDLG_NONE;
 					break;
@@ -566,19 +567,19 @@ void IPX_Call_Back(void)
 						break;
 					}
 
-					case 32:
+					case NET_PLACE_BEACON:
 					{
 						BeaconManager.PlaceBeacon(Session.GPacket.Beacon.House, Coord(Session.GPacket.Beacon.X, Session.GPacket.Beacon.Y, Session.GPacket.Beacon.Z), Session.GPacket.Beacon.ID);
 						break;
 					}
 
-					case 33:
+					case NET_DELETE_BEACON:
 					{
 						BeaconManager.DeleteBeacon(Session.GPacket.Beacon.House, Session.GPacket.Beacon.ID);
 						break;
 					}
 
-					case 34:
+					case NET_BEACON_TEXT:
 					{
 						BeaconManager.EditBeaconMessage(Session.GPacket.BeaconText.Text, Session.GPacket.BeaconText.House, Session.GPacket.BeaconText.ID, false);
 						break;
@@ -643,7 +644,7 @@ void IPX_Call_Back(void)
 						break;
 					}
 
-					case 29:
+					case NET_TAUNT:
 					{
 						bool msg_ok = false;
 						if (!Session.NetProtect) {

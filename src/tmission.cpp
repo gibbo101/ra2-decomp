@@ -13,6 +13,7 @@
 #include "target.hh"
 #include "tmission.hh"
 #include "unload.hh"
+#include "ra2enums.h"
 #include <cstdio>
 
 // SYNTHETIC: GAMEMD 0x00723A90 SYMBOL
@@ -74,7 +75,7 @@ NeedType TeamMission_Needs(TeamMissionType tmtype)
 {
 	switch (tmtype) {
 		case TMISSION_ATTACK:
-		case 57:
+		case TMISSION_CHRONO_ATTACK:
 			return(NEED_QUARRY);
 
 		case TMISSION_MOVECELL:
@@ -103,7 +104,7 @@ NeedType TeamMission_Needs(TeamMissionType tmtype)
 		case TMISSION_MOVE:
 		case TMISSION_ATT_WAYPT:
 		case TMISSION_SPY:
-		case 59:
+		case TMISSION_ATT_WAYPT_BUILDING:
 			return(NEED_WAYPOINT);
 
 		case TMISSION_CHANGE_HOUSE:
@@ -132,8 +133,8 @@ NeedType TeamMission_Needs(TeamMissionType tmtype)
 
 		case TMISSION_ATTACK_BUILDING_WITH_PROPERTY:
 		case TMISSION_MOVETO_BUILDING_WITH_PROPERTY:
-		case 56:
-		case 58:
+		case TMISSION_CHRONO_BUILDING:
+		case TMISSION_MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY:
 			return(NEED_BUILDING_ATTACK);
 
 		case TMISSION_UNLOAD:

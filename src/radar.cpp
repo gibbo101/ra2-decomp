@@ -47,6 +47,7 @@
 #include "fastmath.h"
 #include "coord.h"
 #include "geometry.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x00652660 SYMBOL
 // _$E2
@@ -525,7 +526,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 		if (Session.Type != GAME_NORMAL && !((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode && Session.MPGameMode->IsCampaignMode() && Session.MPGameMode->IsCooperative())) {
 			SpecialDialog = SDLG_SPECIAL;
 		} else {
-			SpecialDialog = SpecialDialogType(9);
+			SpecialDialog = SDLG_RESTATE_MISSION;
 		}
 	} else if (input == 0x80F3) {
 		SpecialDialog = SDLG_OPTIONS;

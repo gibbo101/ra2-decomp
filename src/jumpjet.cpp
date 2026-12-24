@@ -26,6 +26,7 @@
 #include <math.h>
 #include "slavemgr.h"
 #include "cast.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0054AA30 SYMBOL
 // _$E2
@@ -135,7 +136,7 @@ boolean STDMETHODCALLTYPE JumpjetLocomotionClass::Process(void)
 			if (!LinkedTo->IsAttackedByLocomotor || (position.X == center.X && position.Y == center.Y)) {
 				FlightLevel = -5;
 				CurrentState = CRASHING;
-				if (LinkedTo->Fetch_RTTI() == RTTI_INFANTRY) ((InfantryClass *)LinkedTo)->Do_Action((DoType)34, false, false);
+				if (LinkedTo->Fetch_RTTI() == RTTI_INFANTRY) ((InfantryClass *)LinkedTo)->Do_Action(DO_AIR_DEATH_START, false, false);
 			} else HeadToCoord = center;
 		}
 		switch (CurrentState) {

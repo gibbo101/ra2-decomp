@@ -131,6 +131,8 @@ enum SerialCommandType {
 	SERIAL_REQ_PREVIEW,
 };
 
+#define SERIAL_TAUNT		120
+
 enum NetCommandType {
 	NET_QUERY_GAME,
 	NET_ANSWER_GAME,
@@ -154,7 +156,7 @@ enum NetCommandType {
 	NET_READY_TO_GO,
 	NET_NO_SCENARIO,
 	NET_FILE_INFO_ACK,
-	NET_COMMAND_16,
+	NET_SLOT_NAMES,
 	NET_PUB_GAMEOPT,
 	NET_PRIV_GAMEOPT,
 	NET_PREVIEW_MODE,
@@ -167,6 +169,7 @@ enum NetCommandType {
 	NET_MANGLER_REQUEST = 43,
 	NET_MANGLER_RESPONSE = 44,
 	NET_PORT_UNREACHABLE = 47,
+	// ra2enums.h has the other values.
 };
 
 struct SerialSettingsType {

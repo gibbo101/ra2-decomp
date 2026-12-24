@@ -55,6 +55,7 @@
 #include "tiprequest.h"
 #include "swap.h"
 #include "resources/resource_ids.h"
+#include "ra2enums.h"
 
 IChat * g_pChat = NULL;
 INetUtil * g_pNetUtil = NULL;
@@ -727,7 +728,7 @@ void Send_Start_Reminder(void)
 {
 	GlobalPacketType packet;
 	memset(&packet, 0, sizeof(packet));
-	packet.Command = (NetCommandType)0x28;
+	packet.Command = NET_START_REMINDER;
 	strcpy(packet.Name, Session.Handle);
 	int count = Session.Players.Count();
 	for (int i = 1; i < count; i++) {

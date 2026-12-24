@@ -45,6 +45,7 @@ int Channel_Version(void);
 #include "wstring.h"
 #include "geometry.h"
 #include "resources/resource_ids.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x005DACD0 SYMBOL
 // _$E2
@@ -162,7 +163,7 @@ void Send_Slot_Names(void)
 {
 	GlobalPacketType packet;
 	memset(&packet, 0, sizeof(GlobalPacketType));
-	packet.Command = NET_COMMAND_16;
+	packet.Command = NET_SLOT_NAMES;
 	strcpy(packet.Name, Session.Handle);
 	Get_Slot_Names((wchar_t *)packet.Options.Buf);
 	int count = Session.Players.Count();
@@ -2426,7 +2427,7 @@ static void Get_Join_Responses(void)
 			continue;
 		}
 
-		if (Session.GPacket.Command == NET_COMMAND_16) {
+		if (Session.GPacket.Command == NET_SLOT_NAMES) {
 			if (!Is_Host()) {
 				Set_Slot_Names((wchar_t *)Session.GPacket.Options.Buf);
 				display_users = true;
@@ -2434,7 +2435,7 @@ static void Get_Join_Responses(void)
 			continue;
 		}
 
-		if (Session.GPacket.Command == (NetCommandType)40) {
+		if (Session.GPacket.Command == NET_START_REMINDER) {
 			if (!Is_Host()) {
 				Handle_Start_Reminder();
 			}

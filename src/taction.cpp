@@ -63,6 +63,7 @@
 #include "weapon.h"
 #include "draw.hh"
 #include "need.hh"
+#include "ra2enums.h"
 #include <cstdio>
 
 char const * __fastcall Voc_Name(int index);
@@ -373,7 +374,7 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		case TACTION_TOGGLE_TRAIN_CARGO: success = TAction_TOGGLE_TRAIN_CARGO(house, object, trig, cell); break;
 		case TACTION_ION_CANNON: success = TAction_ION_CANNON(house, object, trig, cell); break;
 		case TACTION_MULTI_MISSILE: success = TAction_MULTI_MISSILE(house, object, trig, cell); break;
-		case 102: success = TAction_LIGHTNING_STORM(house, object, trig, cell); break;
+		case TACTION_LIGHTNING_STORM: success = TAction_LIGHTNING_STORM(house, object, trig, cell); break;
 		case TACTION_CHEM_MISSILE: success = TAction_CHEM_MISSILE(house, object, trig, cell); break;
 		case TACTION_CHANGE_ZOOM:
 		case TACTION_ACTIVATE_FIRESTORM:
@@ -415,12 +416,12 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		case TACTION_ADD_TIMER: success = TAction_ADD_TIMER(house, object, trig, cell); break;
 		case TACTION_SUB_TIMER: success = TAction_SUB_TIMER(house, object, trig, cell); break;
 		case TACTION_SET_TIMER: success = TAction_SET_TIMER(house, object, trig, cell); break;
-		case 103: success = TAction_SET_TIMER_TEXT(house, object, trig, cell); break;
+		case TACTION_SET_TIMER_TEXT: success = TAction_SET_TIMER_TEXT(house, object, trig, cell); break;
 		case TACTION_PLAY_MOVIE: success = TAction_PLAY_MOVIE(house, object, trig, cell); break;
 		case TACTION_PLAY_SOUND: success = TAction_PLAY_SOUND(house, object, trig, cell); break;
 		case TACTION_PLAY_SOUND_RANDOM: success = TAction_PLAY_SOUND_RANDOM(house, object, trig, cell); break;
 		case TACTION_PLAY_SOUND_AT: success = TAction_PLAY_SOUND_AT(house, object, trig, cell); break;
-		case 101: success = TAction_REVEAL_AROUND_WAYPOINT(house, object, trig, cell); break;
+		case TACTION_REVEAL_AROUND_WAYPOINT: success = TAction_REVEAL_AROUND_WAYPOINT(house, object, trig, cell); break;
 		case TACTION_PLAY_MUSIC: success = TAction_PLAY_MUSIC(house, object, trig, cell); break;
 		case TACTION_PLAY_SPEECH: success = TAction_PLAY_SPEECH(house, object, trig, cell); break;
 		case TACTION_1_SPECIAL: success = TAction_1_SPECIAL(house, object, trig, cell); break;
@@ -472,48 +473,48 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		case TACTION_REMOVE_PARTICLE_ANIM: success = TAction_REMOVE_PARTICLE_ANIM(house, object, trig, cell); break;
 		case TACTION_ION_LIGHTNING_STRIKE: success = TAction_ION_LIGHTNING_STRIKE(house, object, trig, cell); break;
 		case TACTION_PLAY_INGAME_MOVIE: success = TAction_PLAY_INGAME_MOVIE(house, object, trig, cell); break;
-		case 104: success = TAction_FLASH_TEAM(house, object, trig, cell); break;
-		case 105: success = TAction_TALK_BUBBLE(house, object, trig, cell); break;
-		case 106: success = TAction_SET_TECH_LEVEL(house, object, trig, cell); break;
-		case 107: success = TAction_CHRONO_IN_TEAM(house, object, trig, cell); break;
-		case 108: success = TAction_CREATE_CRATE(house, object, trig, cell); break;
-		case 109: success = TAction_IRON_CURTAIN(house, object, trig, cell); break;
-		case 110: success = TAction_PAUSE_SCENARIO(house, object, trig, cell); break;
-		case 111: success = TAction_EJECT_OCCUPANTS(house, object, trig, cell); break;
-		case 112: success = TAction_JUMP_VIEWPOINT(house, object, trig, cell); break;
-		case 113: success = TAction_CHEER(house, object, trig, cell); break;
-		case 114: success = TAction_SWITCH_TAB(house, object, trig, cell); break;
-		case 115: success = TAction_FlashCameo(house, object, trig, cell); break;
-		case 116: success = TAction_STOP_SOUND_AT(house, object, trig, cell); break;
-		case 117: success = TAction_PLAY_INGAME_MOVIE_PAUSE(house, object, trig, cell); break;
-		case 118: success = TAction_CLEAR_SMUDGES(house, object, trig, cell); break;
-		case 119: success = TAction_DESTROY_ALL_OBJECTS(house, object, trig, cell); break;
-		case 120: success = TAction_DESTROY_ALL_BUILDINGS(house, object, trig, cell); break;
-		case 121: success = TAction_DESTROY_ALL_NON_NAVAL_UNITS(house, object, trig, cell); break;
-		case 122: success = TAction_DESTROY_ALL_NAVAL_UNITS(house, object, trig, cell); break;
-		case 123: success = TAction_MIND_CONTROL_BUILDINGS(house, object, trig, cell); break;
-		case 124: success = TAction_RELINQUISH_BUILDINGS(house, object, trig, cell); break;
-		case 125: success = TAction_CreateBuildingAt(house, object, trig, cell); break;
-		case 126: success = TAction_RESTORE_STARTING_UNITS(house, object, trig, cell); break;
-		case 127: success = TAction_SET_CHRONO_SCREEN_EFFECT(house, object, trig, cell); break;
-		case 128: success = TAction_TELEPORT_HOUSE(house, object, trig, cell); break;
-		case 129: success = TAction_SetSWChargeLevel(house, object, trig, cell); break;
-		case 130: success = TAction_RESTORE_STARTING_BUILDINGS(house, object, trig, cell); break;
-		case 131: success = TAction_FlashBuildingsOfType(house, object, trig, cell); break;
-		case 132: success = TAction_SetSWRechargeTime(house, object, trig, cell); break;
-		case 133: success = TAction_ResetSWRechargeTime(house, object, trig, cell); break;
-		case 134: success = TAction_ResetSW(house, object, trig, cell); break;
-		case 135: success = TAction_SetPreferredTargetCell(house, object, trig, cell); break;
-		case 136: success = TAction_ResetTargetCell(house, object, trig, cell); break;
-		case 137: success = TAction_SetBaseCenter(house, object, trig, cell); break;
-		case 138: success = TAction_ResetBaseCenter(house, object, trig, cell); break;
-		case 139: success = TAction_RADAR_BLACKOUT(house, object, trig, cell); break;
-		case 140: success = TAction_SetDefenseCell(house, object, trig, cell); break;
-		case 141: success = TAction_ResetDefenseCell(house, object, trig, cell); break;
-		case 142: success = TAction_SET_TINT_RED(house, object, trig, cell); break;
-		case 143: success = TAction_SET_TINT_GREEN(house, object, trig, cell); break;
-		case 144: success = TAction_SET_TINT_BLUE(house, object, trig, cell); break;
-		case 145: success = TAction_CENTER_ON_BASE(house, object, trig, cell); break;
+		case TACTION_FLASH_TEAM: success = TAction_FLASH_TEAM(house, object, trig, cell); break;
+		case TACTION_TALK_BUBBLE: success = TAction_TALK_BUBBLE(house, object, trig, cell); break;
+		case TACTION_SET_TECH_LEVEL: success = TAction_SET_TECH_LEVEL(house, object, trig, cell); break;
+		case TACTION_CHRONO_IN_TEAM: success = TAction_CHRONO_IN_TEAM(house, object, trig, cell); break;
+		case TACTION_CREATE_CRATE: success = TAction_CREATE_CRATE(house, object, trig, cell); break;
+		case TACTION_IRON_CURTAIN: success = TAction_IRON_CURTAIN(house, object, trig, cell); break;
+		case TACTION_PAUSE_SCENARIO: success = TAction_PAUSE_SCENARIO(house, object, trig, cell); break;
+		case TACTION_EJECT_OCCUPANTS: success = TAction_EJECT_OCCUPANTS(house, object, trig, cell); break;
+		case TACTION_JUMP_VIEWPOINT: success = TAction_JUMP_VIEWPOINT(house, object, trig, cell); break;
+		case TACTION_CHEER: success = TAction_CHEER(house, object, trig, cell); break;
+		case TACTION_SWITCH_TAB: success = TAction_SWITCH_TAB(house, object, trig, cell); break;
+		case TACTION_FLASH_CAMEO: success = TAction_FlashCameo(house, object, trig, cell); break;
+		case TACTION_STOP_SOUND_AT: success = TAction_STOP_SOUND_AT(house, object, trig, cell); break;
+		case TACTION_PLAY_INGAME_MOVIE_PAUSE: success = TAction_PLAY_INGAME_MOVIE_PAUSE(house, object, trig, cell); break;
+		case TACTION_CLEAR_SMUDGES: success = TAction_CLEAR_SMUDGES(house, object, trig, cell); break;
+		case TACTION_DESTROY_ALL_OBJECTS: success = TAction_DESTROY_ALL_OBJECTS(house, object, trig, cell); break;
+		case TACTION_DESTROY_ALL_BUILDINGS: success = TAction_DESTROY_ALL_BUILDINGS(house, object, trig, cell); break;
+		case TACTION_DESTROY_ALL_NON_NAVAL_UNITS: success = TAction_DESTROY_ALL_NON_NAVAL_UNITS(house, object, trig, cell); break;
+		case TACTION_DESTROY_ALL_NAVAL_UNITS: success = TAction_DESTROY_ALL_NAVAL_UNITS(house, object, trig, cell); break;
+		case TACTION_MIND_CONTROL_BUILDINGS: success = TAction_MIND_CONTROL_BUILDINGS(house, object, trig, cell); break;
+		case TACTION_RELINQUISH_BUILDINGS: success = TAction_RELINQUISH_BUILDINGS(house, object, trig, cell); break;
+		case TACTION_CREATE_BUILDING_AT: success = TAction_CreateBuildingAt(house, object, trig, cell); break;
+		case TACTION_RESTORE_STARTING_UNITS: success = TAction_RESTORE_STARTING_UNITS(house, object, trig, cell); break;
+		case TACTION_SET_CHRONO_SCREEN_EFFECT: success = TAction_SET_CHRONO_SCREEN_EFFECT(house, object, trig, cell); break;
+		case TACTION_TELEPORT_HOUSE: success = TAction_TELEPORT_HOUSE(house, object, trig, cell); break;
+		case TACTION_SET_SW_CHARGE_LEVEL: success = TAction_SetSWChargeLevel(house, object, trig, cell); break;
+		case TACTION_RESTORE_STARTING_BUILDINGS: success = TAction_RESTORE_STARTING_BUILDINGS(house, object, trig, cell); break;
+		case TACTION_FLASH_BUILDINGS_OF_TYPE: success = TAction_FlashBuildingsOfType(house, object, trig, cell); break;
+		case TACTION_SET_SW_RECHARGE_TIME: success = TAction_SetSWRechargeTime(house, object, trig, cell); break;
+		case TACTION_RESET_SW_RECHARGE_TIME: success = TAction_ResetSWRechargeTime(house, object, trig, cell); break;
+		case TACTION_RESET_SW: success = TAction_ResetSW(house, object, trig, cell); break;
+		case TACTION_SET_PREFERRED_TARGET_CELL: success = TAction_SetPreferredTargetCell(house, object, trig, cell); break;
+		case TACTION_RESET_TARGET_CELL: success = TAction_ResetTargetCell(house, object, trig, cell); break;
+		case TACTION_SET_BASE_CENTER: success = TAction_SetBaseCenter(house, object, trig, cell); break;
+		case TACTION_RESET_BASE_CENTER: success = TAction_ResetBaseCenter(house, object, trig, cell); break;
+		case TACTION_RADAR_BLACKOUT: success = TAction_RADAR_BLACKOUT(house, object, trig, cell); break;
+		case TACTION_SET_DEFENSE_CELL: success = TAction_SetDefenseCell(house, object, trig, cell); break;
+		case TACTION_RESET_DEFENSE_CELL: success = TAction_ResetDefenseCell(house, object, trig, cell); break;
+		case TACTION_SET_TINT_RED: success = TAction_SET_TINT_RED(house, object, trig, cell); break;
+		case TACTION_SET_TINT_GREEN: success = TAction_SET_TINT_GREEN(house, object, trig, cell); break;
+		case TACTION_SET_TINT_BLUE: success = TAction_SET_TINT_BLUE(house, object, trig, cell); break;
+		case TACTION_CENTER_ON_BASE: success = TAction_CENTER_ON_BASE(house, object, trig, cell); break;
 
 		default:
 			break;
@@ -2053,25 +2054,25 @@ bool TActionClass::TAction_RADAR_BLACKOUT(HouseClass * house, ObjectClass * , Tr
 int TActionClass::GetMode(TActionType action)
 {
 	switch (action) {
-		case TACTION_TEXT_TRIGGER: case 103:
+		case TACTION_TEXT_TRIGGER: case TACTION_SET_TIMER_TEXT:
 			return(NEED_TEXT);
 
-		case TACTION_1_SPECIAL: case TACTION_FULL_SPECIAL: case 134:
+		case TACTION_1_SPECIAL: case TACTION_FULL_SPECIAL: case TACTION_RESET_SW:
 			return(NEED_SPECIAL);
 
-		case TACTION_WIN: case TACTION_LOSE: case TACTION_BEGIN_PRODUCTION: case TACTION_ALL_HUNT: case TACTION_FIRE_SALE: case TACTION_AUTOCREATE: case TACTION_CHANGE_HOUSE: case TACTION_ALL_CHANGE_HOUSE: case TACTION_MAKE_ALLY: case TACTION_MAKE_ENEMY: case TACTION_BEGIN_AI_TRIGGERS: case TACTION_STOP_AI_TRIGGERS: case 113: case 119: case 120: case 121: case 122: case 123: case 124: case 126: case 130:
+		case TACTION_WIN: case TACTION_LOSE: case TACTION_BEGIN_PRODUCTION: case TACTION_ALL_HUNT: case TACTION_FIRE_SALE: case TACTION_AUTOCREATE: case TACTION_CHANGE_HOUSE: case TACTION_ALL_CHANGE_HOUSE: case TACTION_MAKE_ALLY: case TACTION_MAKE_ENEMY: case TACTION_BEGIN_AI_TRIGGERS: case TACTION_STOP_AI_TRIGGERS: case TACTION_CHEER: case TACTION_DESTROY_ALL_OBJECTS: case TACTION_DESTROY_ALL_BUILDINGS: case TACTION_DESTROY_ALL_NON_NAVAL_UNITS: case TACTION_DESTROY_ALL_NAVAL_UNITS: case TACTION_MIND_CONTROL_BUILDINGS: case TACTION_RELINQUISH_BUILDINGS: case TACTION_RESTORE_STARTING_UNITS: case TACTION_RESTORE_STARTING_BUILDINGS:
 			return(NEED_HOUSE);
 
 		case TACTION_BASE_BUILDING: case TACTION_VEIN_GROWTH: case TACTION_TIB_GROWTH: case TACTION_ICE_GROWTH:
 			return(NEED_BOOL);
 
-		case TACTION_CREATE_TEAM: case TACTION_DESTROY_TEAM: case TACTION_REINFORCEMENTS: case 105:
+		case TACTION_CREATE_TEAM: case TACTION_DESTROY_TEAM: case TACTION_REINFORCEMENTS: case TACTION_TALK_BUBBLE:
 			return(NEED_TEAM);
 
-		case 104:
+		case TACTION_FLASH_TEAM:
 			return(NEED_TEAM_AND_TIME);
 
-		case TACTION_REINFORCEMENTS_SPECIAL: case 107:
+		case TACTION_REINFORCEMENTS_SPECIAL: case TACTION_CHRONO_IN_TEAM:
 			return(NEED_TEAM_AND_LOCATION);
 
 		case TACTION_PARTICLE_ANIM:
@@ -2083,7 +2084,7 @@ int TActionClass::GetMode(TActionType action)
 		case TACTION_PLAY_MUSIC:
 			return(NEED_THEME);
 
-		case TACTION_PLAY_MOVIE: case TACTION_PLAY_INGAME_MOVIE: case 117:
+		case TACTION_PLAY_MOVIE: case TACTION_PLAY_INGAME_MOVIE: case TACTION_PLAY_INGAME_MOVIE_PAUSE:
 			return(NEED_MOVIE);
 
 		case TACTION_PLAY_SOUND: case TACTION_PLAY_SOUND_RANDOM:
@@ -2095,10 +2096,10 @@ int TActionClass::GetMode(TActionType action)
 		case TACTION_DESTROY_TAG:
 			return(NEED_TAG);
 
-		case 106: case 115:
+		case TACTION_SET_TECH_LEVEL: case TACTION_FLASH_CAMEO:
 			return(NEED_NUMBER_AND_TECHNO);
 
-		case 129: case 132: case 133:
+		case TACTION_SET_SW_CHARGE_LEVEL: case TACTION_SET_SW_RECHARGE_TIME: case TACTION_RESET_SW_RECHARGE_TIME:
 			return(NEED_NUMBER_AND_SUPER);
 
 		case TACTION_SET_GLOBAL: case TACTION_CLEAR_GLOBAL:
@@ -2119,7 +2120,7 @@ int TActionClass::GetMode(TActionType action)
 		case TACTION_PLAY_SOUND_AT:
 			return(NEED_SOUND_AND_LOCATION);
 
-		case TACTION_DZ: case TACTION_REVEAL_SOME: case TACTION_REVEAL_ZONE: case TACTION_REDUCE_TIBERIUM: case TACTION_DAMAGE: case TACTION_LIGHT_SMALL: case TACTION_LIGHT_MEDIUM: case TACTION_LIGHT_LARGE: case TACTION_REMOVE_PARTICLE_ANIM: case TACTION_ION_LIGHTNING_STRIKE: case TACTION_ION_CANNON: case TACTION_MULTI_MISSILE: case TACTION_CHEM_MISSILE: case 101: case 102: case 109: case 112: case 116: case 128: case 135: case 137: case 140:
+		case TACTION_DZ: case TACTION_REVEAL_SOME: case TACTION_REVEAL_ZONE: case TACTION_REDUCE_TIBERIUM: case TACTION_DAMAGE: case TACTION_LIGHT_SMALL: case TACTION_LIGHT_MEDIUM: case TACTION_LIGHT_LARGE: case TACTION_REMOVE_PARTICLE_ANIM: case TACTION_ION_LIGHTNING_STRIKE: case TACTION_ION_CANNON: case TACTION_MULTI_MISSILE: case TACTION_CHEM_MISSILE: case TACTION_REVEAL_AROUND_WAYPOINT: case TACTION_LIGHTNING_STORM: case TACTION_IRON_CURTAIN: case TACTION_JUMP_VIEWPOINT: case TACTION_STOP_SOUND_AT: case TACTION_TELEPORT_HOUSE: case TACTION_SET_PREFERRED_TARGET_CELL: case TACTION_SET_BASE_CENTER: case TACTION_SET_DEFENSE_CELL:
 			return(NEED_WAYPOINT);
 
 		case TACTION_DO_EXPLOSION:
@@ -2131,7 +2132,7 @@ int TActionClass::GetMode(TActionType action)
 		case TACTION_CENTER_VIEWPOINT:
 			return(NEED_SPEED_AND_LOCATION);
 
-		case TACTION_ADD_TIMER: case TACTION_SUB_TIMER: case TACTION_SET_TIMER: case TACTION_CHANGE_ZOOM: case TACTION_ION_STORM_START: case TACTION_SET_AMBIENT_LIGHT: case TACTION_SET_AI_TRIGGER_TEAM_RATIO: case TACTION_SET_TEAM_AIRCRAFT_RATIO: case TACTION_SET_TEAM_INFANTRY_RATIO: case TACTION_SET_TEAM_UNIT_RATIO: case TACTION_WAKEUP_GROUP: case 110: case 114: case 127: case 139: case 142: case 143: case 144:
+		case TACTION_ADD_TIMER: case TACTION_SUB_TIMER: case TACTION_SET_TIMER: case TACTION_CHANGE_ZOOM: case TACTION_ION_STORM_START: case TACTION_SET_AMBIENT_LIGHT: case TACTION_SET_AI_TRIGGER_TEAM_RATIO: case TACTION_SET_TEAM_AIRCRAFT_RATIO: case TACTION_SET_TEAM_INFANTRY_RATIO: case TACTION_SET_TEAM_UNIT_RATIO: case TACTION_WAKEUP_GROUP: case TACTION_PAUSE_SCENARIO: case TACTION_SWITCH_TAB: case TACTION_SET_CHRONO_SCREEN_EFFECT: case TACTION_RADAR_BLACKOUT: case TACTION_SET_TINT_RED: case TACTION_SET_TINT_GREEN: case TACTION_SET_TINT_BLUE:
 			return(NEED_NUMBER);
 
 		case TACTION_CHANGE_SPOTLIGHT_BEHAVIOR:
@@ -2146,13 +2147,13 @@ int TActionClass::GetMode(TActionType action)
 		case TACTION_SET_AMBIENT_STEP: case TACTION_SET_AMBIENT_RATE:
 			return(NEED_FLOAT);
 
-		case 108:
+		case TACTION_CREATE_CRATE:
 			return(NEED_CRATE_AND_LOCATION);
 
-		case 125:
+		case TACTION_CREATE_BUILDING_AT:
 			return(NEED_BUILDING_AND_LOCATION);
 
-		case 131:
+		case TACTION_FLASH_BUILDINGS_OF_TYPE:
 			return(NEED_BUILDING_AND_NUMBER);
 
 		default:
@@ -2214,7 +2215,7 @@ AttachType Attaches_To(TActionType action)
 {
 	AttachType flags = ATTACH_NONE;
 	switch (action) {
-		case TACTION_CHANGE_HOUSE: case TACTION_DESTROY_OBJECT: case TACTION_SELL_ATTACHED: case TACTION_TURN_OFF_ATTACHED: case TACTION_TURN_ON_ATTACHED: case TACTION_GO_BERZERK: case 111:
+		case TACTION_CHANGE_HOUSE: case TACTION_DESTROY_OBJECT: case TACTION_SELL_ATTACHED: case TACTION_TURN_OFF_ATTACHED: case TACTION_TURN_ON_ATTACHED: case TACTION_GO_BERZERK: case TACTION_EJECT_OCCUPANTS:
 			flags = ATTACH_OBJECT;
 			break;
 		default:

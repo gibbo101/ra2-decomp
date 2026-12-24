@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 ra2-decomp contributors
+// Copyright 2025 Electronic Arts Inc.; 2026 OpenTS contributors
+// Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
+#pragma once
+
+/****************************************************************************
+**	The mouse cursor can be in different states. These states are listed
+**	below. Some of these represent animating mouse cursors. The mouse
+**	is controlled by passing one of these values to the appropriate
+**	MouseClass member function.
+*/
+enum MouseType {
+	MOUSE_NORMAL,
+	MOUSE_N,
+	MOUSE_NE,
+	MOUSE_E,
+	MOUSE_SE,
+	MOUSE_S,
+	MOUSE_SW,
+	MOUSE_W,
+	MOUSE_NW,
+	MOUSE_NO_N,
+	MOUSE_NO_NE,
+	MOUSE_NO_E,
+	MOUSE_NO_SE,
+	MOUSE_NO_S,
+	MOUSE_NO_SW,
+	MOUSE_NO_W,
+	MOUSE_NO_NW,
+	MOUSE_CAN_SELECT,
+	MOUSE_CAN_MOVE,
+	MOUSE_NO_MOVE,
+	MOUSE_STAY_ATTACK,
+	MOUSE_CAN_ATTACK,
+	MOUSE_AREA_GUARD,
+	MOUSE_TOTE,
+	MOUSE_NO_TOTE,
+	MOUSE_ENTER,
+	MOUSE_NO_ENTER,
+	MOUSE_DEPLOY,
+	MOUSE_NO_DEPLOY,
+	MOUSE_UNDEPLOY,
+	MOUSE_SELL_BACK,
+	MOUSE_SELL_UNIT,
+	MOUSE_NO_SELL_BACK,
+	MOUSE_GREPAIR,				// Engineer entering friendly building to heal it.
+	MOUSE_REPAIR,
+	MOUSE_NO_REPAIR,
+	MOUSE_IVAN_BOMB = 38,
+	MOUSE_PARA_DROP = 47,
+	MOUSE_LOOP_WAYPOINT_PATH = 49,
+	MOUSE_LIGHTNING_STORM,
+	MOUSE_DEMOLITIONS = 52,
+	MOUSE_NUCLEAR_BOMB,
+	MOUSE_IRON_CURTAIN = 57,
+	MOUSE_CHRONOSPHERE,
+	MOUSE_DISARM,
+	MOUSE_DISALLOWED,
+	MOUSE_SCROLL_COASTING,
+	MOUSE_SCROLL_COASTING_N,
+	MOUSE_SCROLL_COASTING_NE,
+	MOUSE_SCROLL_COASTING_E,
+	MOUSE_SCROLL_COASTING_SE,
+	MOUSE_SCROLL_COASTING_S,
+	MOUSE_SCROLL_COASTING_SW,
+	MOUSE_SCROLL_COASTING_W,
+	MOUSE_SCROLL_COASTING_NW,
+	MOUSE_ATTACK_MOVE = 71,
+	MOUSE_GUARD_AREA_FRAME = 76,
+	MOUSE_ATTACK_MOVE_FRAME,
+	MOUSE_BEACON,
+	MOUSE_FORCE_SHIELD,
+	MOUSE_NO_FORCE_SHIELD,
+	MOUSE_GENETIC_CONVERTER,
+	MOUSE_AIR_STRIKE,
+	MOUSE_PSYCHIC_DOMINATOR,
+	MOUSE_PSYCHIC_REVEAL,
+	MOUSE_SPY_PLANE,
+
+	MOUSE_COUNT,
+	MOUSE_FIRST=0
+};
