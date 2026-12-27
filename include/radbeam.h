@@ -6,13 +6,20 @@
 #include "rgb.h"
 #include "vector.h"
 
+// How a RadBeam is drawn.
+enum RadBeamType {
+	RADBEAM_NORMAL,
+	RADBEAM_PULSE,
+	RADBEAM_SWING
+};
+
 class TechnoClass;
 class AbstractClass;
 
 class RadBeam
 {
 	public:
-		RadBeam(int type = 0);
+		RadBeam(int type = RADBEAM_NORMAL);
 
 		static RadBeam * Allocate(int type);
 		static void Update_All(void);

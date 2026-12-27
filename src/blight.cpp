@@ -104,7 +104,7 @@ BuildingLightClass::~BuildingLightClass(void)
 // FUNCTION: GAMEMD 0x00435BE0
 void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 {
-	if (Behavior == 0 || Owner == 0 || Owner->Fetch_RTTI() != RTTI_BUILDING) {
+	if (Behavior == LIGHT_BEHAVIOR_NONE || Owner == 0 || Owner->Fetch_RTTI() != RTTI_BUILDING) {
 		return;
 	}
 	BuildingClass * building = (BuildingClass *)Owner;
@@ -238,8 +238,8 @@ void BuildingLightClass::AI()
 	case LIGHT_BEHAVIOR_CIRCLE: {
 		Coord owner_coord = Owner->PositionCoord;
 		Speed += Rule->SpotlightSpeed * 4;
-		if (Speed > 6.283185307179586) {
-			Speed -= 6.283185307179586;
+		if (Speed > DEG_TO_RAD(360)) {
+			Speed -= DEG_TO_RAD(360);
 		}
 
 		Matrix3D mtx;

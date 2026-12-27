@@ -53,6 +53,7 @@
 #include "cast.h"
 
 #include "velocity.h"
+#include "absflags.hh"
 
 inline int AircraftClass::Fetch_Object_Size(void) const
 {
@@ -570,7 +571,7 @@ int AircraftClass::Do_MISSION_UNLOAD(void)
 					if (foot != NULL && foot->Team && foot->Team->Class->Get_Origin() != CELL_NONE) {
 						Assign_Destination(New_LZ(&Map[foot->Team->Class->Get_Origin()]), true);
 					} else {
-						Assign_Destination(New_LZ(&Map[Scen->Get_Waypoint_Cell((WAYPOINT)0x2bc)]), true);
+						Assign_Destination(New_LZ(&Map[Scen->Get_Waypoint_Cell(WAYPT_REINF)]), true);
 						if (Team != NULL) {
 							Team->Assign_Mission_Target(NavCom);
 						}
@@ -660,7 +661,7 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 		VocClass::PlayAt(Rule->SpyPlaneCamera, PositionCoord);
 	}
 
-	if (dist <= 0x300) {
+	if (dist <= 3 * CELL_LEPTON_W) {
 		QueueMission(MISSION_SPYPLANE_OVERFLY, false);
 		IsLockedStraight = true;
 		int edge = House->Get_Opposite_Edge();
@@ -745,7 +746,7 @@ int AircraftClass::Do_MISSION_RETREAT(void)
 {
 	if (NavCom == NULL) {
 		int edge = House->Control.Edge;
-		if (edge < 0 || edge > 3) edge = House->Get_Edge();
+		if (edge < SOURCE_NORTH || edge > SOURCE_WEST) edge = House->Get_Edge();
 		Cell cell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 		if (cell != CELL_NONE) {
 			Assign_Destination(&Map[cell], true);
@@ -1234,7 +1235,7 @@ int AircraftClass::Do_MISSION_PATROL(void)
 			if (Ammo != 0) {
 				AbstractClass * found = Greatest_Threat(THREAT_AREA, PositionCoord, false);
 				ObjectClass * threat = NULL;
-				if (found != NULL && (found->AbstractFlags & 2)) {
+				if (found != NULL && (found->AbstractFlags & ABSTRACT_OBJECT)) {
 					threat = (ObjectClass *)found;
 				}
 				if (threat != NULL) {
@@ -2190,7 +2191,7 @@ AbstractClass * AircraftClass::Good_Fire_Location(AbstractClass * target) const
 		int best2val = -1;
 
 		Coord altcoord = COORD_NONE;
-		if (target->AbstractFlags & 4) {
+		if (target->AbstractFlags & ABSTRACT_FOOT) {
 			AbstractClass * alttarg = ((FootClass *)target)->NavCom;
 			if (alttarg != NULL) {
 				altcoord = alttarg->Center_Coord();
@@ -2776,7 +2777,7 @@ void AircraftClass::Read_INI(CCINIClass & ini)
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
 		inhouse = HouseClass::FindIndexByName(strtok(buf, ","));
-		if (inhouse != -1) {
+		if (inhouse != HOUSE_NONE) {
 			classid = AircraftTypeClass::From_Name(strtok(NULL, ","));
 
 			if (classid != AIRCRAFT_NONE) {

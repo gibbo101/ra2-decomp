@@ -111,7 +111,7 @@ int CDFileClass::Set_Search_Drives(char * pathlist)
 			}
 
 			int drive = path[0] - 'A';
-			if (drive > 0 && DiskSwap::Get_Disk_ID(drive, 2*60) == 2) {
+			if (drive > 0 && DiskSwap::Get_Disk_ID(drive, 2*60) == DISK_FIRESTORM) {
 				found = true;
 				Add_Search_Drive(path);
 			}

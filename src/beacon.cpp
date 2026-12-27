@@ -54,6 +54,7 @@
 #include "shapeset.h"
 #include "surface.h"
 #include "tactical.h"
+#include "audattr.h"
 
 extern template Rect const Intersect<int>(Rect const &, Rect const &, int *, int *);
 extern Tactical * TacticalMap;
@@ -86,7 +87,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	}
 
 	int half = BeaconManager.BeaconFrameCount / 2;
-	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
 
 	if (wcslen(Text) == 0) {
 		return;
@@ -120,7 +121,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	font->GetTextDimension(text, &width, &height, 200);
 	Rect box(pt.X - width / 2 - 4, pt.Y + 32, width + 8, height + 8);
 	RGBClass rgb = scheme->HSV;
-	Rect clip = Intersect<int>(box, bounds, 0, 0);
+	Rect clip = Intersect<int>(box, bounds, (int *) NULL, (int *) NULL);
 	int color = DSurface::Build_Hicolor_Pixel(rgb);
 	surface->Fill_Rect(clip, 0);
 	surface->Draw_Rect(clip, color);
@@ -128,7 +129,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	LTRBStruct ltrb = { bounds.X, bounds.Y, bounds.X + bounds.Width - 1, bounds.Y + bounds.Height - 1 };
 	font->SetBounds(&ltrb);
 	font->SetColor(color);
-	BitText::Instance->DrawText(font, surface, text, box.X + 4, box.Y + 4, 200, box.Height, false, 0, 0);
+	BitText::Instance->DrawText(font, surface, text, box.X + 4, box.Y + 4, 200, box.Height, DT_LEFT, 0, 0);
 }
 
 // FUNCTION: GAMEMD 0x00430580
@@ -142,7 +143,7 @@ void BeaconClass::SetCoordAndHouse(Coord coord, int house)
 	if (!(coord == COORD_NONE)) {
 		BeaconCoord = coord;
 	}
-	if (house < 8) {
+	if (house < MAX_PLAYERS) {
 		HouseID = house;
 		IsActive = 1;
 	}
@@ -170,7 +171,7 @@ void BeaconClass::SetText(wchar_t const * text)
 {
 	memset(Text, 0, sizeof(Text));
 	if (text) {
-		wcsncpy(Text, text, 127);
+		wcsncpy(Text, text, ARRAY_SIZE(Text) - 1);
 	}
 }
 
@@ -184,7 +185,7 @@ void BeaconClass::DrawRadar(Surface * surface, Rect bounds, bool toclear)
 
 	Point2D pt = Map.Coord_To_Radar_Pixel(BeaconCoord, true);
 	if (frame < BeaconManager.RadarBeaconFrameCount && !toclear) {
-		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
 	}
 
 	int w = BeaconManager.RadarBeaconSize.X;
@@ -222,12 +223,14 @@ BeaconManagerClass::~BeaconManagerClass(void)
 	Reset();
 }
 
+#define BEACONS_PER_HOUSE	3
+
 // FUNCTION: GAMEMD 0x00430980
 void BeaconManagerClass::Reset(void)
 {
 	if (AllocatedCount) {
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				if (Beacons[i][j]) {
 					delete Beacons[i][j];
 					Beacons[i][j] = 0;
@@ -280,7 +283,7 @@ void BeaconManagerClass::Draw(Surface * surface, Rect bounds)
 {
 	if (AllocatedCount) {
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				BeaconClass * beacon = Beacons[i][j];
 				if (beacon && beacon->VisibleToPlayer()) {
 					beacon->Draw(surface, bounds);
@@ -310,7 +313,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 	if (id == -1) {
 		full = true;
 		int j;
-		for (j = 0; j < 3; j++) {
+		for (j = 0; j < BEACONS_PER_HOUSE; j++) {
 			if (!Beacons[house][j]) {
 				full = false;
 				break;
@@ -339,7 +342,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP1", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32b), PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), 0xe1, false);
 			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_BEACON_HELP2", NULL, "D:\\ra2mdpost\\Beacon.CPP", 0x32c), PlayerPtr->Scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), 0xe1, false);
 			VoxClass::Play("EVA_BeaconPlaced", -1, -1);
-			VocClass::PlayGlobal(Rule->PlaceBeaconSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->PlaceBeaconSound, 1.0f, AUDIO_PAN_CENTER);
 
 			GlobalPacketType packet;
 			packet.Command = NET_PLACE_BEACON;
@@ -364,7 +367,7 @@ void BeaconManagerClass::PlaceBeacon(int house, Coord coord, int id)
 // FUNCTION: GAMEMD 0x00430F30
 bool BeaconManagerClass::CanPlaceBeacon(int house)
 {
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < BEACONS_PER_HOUSE; i++) {
 		if (!Beacons[house][i]) {
 			return true;
 		}
@@ -413,7 +416,7 @@ void BeaconManagerClass::ClearSelection(void)
 {
 	if (AllocatedCount) {
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				if (Beacons[i][j]) {
 					Beacons[i][j]->IsFlashing = 0;
 				}
@@ -427,8 +430,8 @@ BeaconClass * BeaconManagerClass::FindBeaconAt(Coord coord)
 {
 	if (AllocatedCount) {
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
-				if (Beacons[i][j] && Coord_Dist3(coord, Beacons[i][j]->BeaconCoord) < 128) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
+				if (Beacons[i][j] && Coord_Dist3(coord, Beacons[i][j]->BeaconCoord) < CELL_LEPTON_W / 2) {
 					return Beacons[i][j];
 				}
 			}
@@ -442,10 +445,10 @@ BeaconClass * BeaconManagerClass::FindSelected(int house)
 {
 	if (AllocatedCount) {
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				BeaconClass * beacon = Beacons[i][j];
 				if (beacon && beacon->IsFlashing) {
-					if (house == -1 || house == beacon->HouseID) {
+					if (house == HOUSE_NONE || house == beacon->HouseID) {
 						return beacon;
 					}
 				}
@@ -486,7 +489,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 		beacon->DrawRadar(Map.RadarSurface, Map.RadarSurface->Get_Rect(), true);
 	}
 	delete beacon;
-	for (k = 0; k < 3; k++) {
+	for (k = 0; k < BEACONS_PER_HOUSE; k++) {
 		if (beacon == Beacons[beaconhouse][k]) {
 			Beacons[beaconhouse][k] = 0;
 			AllocatedCount--;
@@ -514,7 +517,7 @@ end:
 void BeaconManagerClass::DeleteAllBeacons(int house)
 {
 	if (AllocatedCount) {
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < BEACONS_PER_HOUSE; i++) {
 			if (Beacons[house][i]) {
 				DeleteBeacon(house, i);
 			}
@@ -525,11 +528,11 @@ void BeaconManagerClass::DeleteAllBeacons(int house)
 // FUNCTION: GAMEMD 0x00431450
 void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id, bool broadcast)
 {
-	bool selected = house == -1 && id == -1;
+	bool selected = house == HOUSE_NONE && id == -1;
 	BeaconClass * beacon;
 	GlobalPacketType packet;
 	if (selected) {
-		beacon = FindSelected(-1);
+		beacon = FindSelected(HOUSE_NONE);
 	} else {
 		beacon = Beacons[house][id];
 	}
@@ -544,13 +547,13 @@ void BeaconManagerClass::EditBeaconMessage(wchar_t * message, int house, int id,
 		packet.Command = NET_BEACON_TEXT;
 		strcpy(packet.Name, Wide_To_Narrow(Session.Players[0]->Name));
 		if (message) {
-			wcsncpy(packet.BeaconText.Text, message, 128);
+			wcsncpy(packet.BeaconText.Text, message, ARRAY_SIZE(packet.BeaconText.Text));
 		} else {
 			wcscpy(packet.BeaconText.Text, Narrow_To_Wide(""));
 		}
 		packet.BeaconText.House = (char)PlayerPtr->HeapID;
 		packet.BeaconText.ID = -1;
-		for (int j = 0; j < 3; j++) {
+		for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 			if (Beacons[packet.BeaconText.House][j] == beacon) {
 				packet.BeaconText.ID = j;
 			}
@@ -576,7 +579,7 @@ void BeaconManagerClass::DrawRadar(Surface * surface, Rect bounds)
 	if (AllocatedCount) {
 		if (::Frame % RadarBeaconAnimPeriod < BeaconManager.RadarBeaconFrameCount + 1) {
 			for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-				for (int j = 0; j < 3; j++) {
+				for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 					BeaconClass * beacon = Beacons[i][j];
 					if (beacon && beacon->VisibleToPlayer()) {
 						beacon->DrawRadar(surface, bounds, false);
@@ -593,7 +596,7 @@ bool BeaconManagerClass::RadarBeaconPulsing(void)
 	if (AllocatedCount) {
 		bool any = false;
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				BeaconClass * beacon = Beacons[i][j];
 				if (beacon && beacon->VisibleToPlayer()) {
 					any = true;

@@ -385,7 +385,7 @@ void UDPInterfaceClass::Stop_Listening (void)
 // FUNCTION: GAMEMD 0x007B3920
 void UDPInterfaceClass::Add_Peer (unsigned char *address, unsigned short port)
 {
-	if (PeerCount < 16) {
+	if (PeerCount < ARRAY_SIZE(PeerPorts)) {
 		for (int i = 0; i < PeerCount; i++) {
 			if (port == PeerPorts[i] && *(unsigned int *)address == PeerAddresses[i]) {
 				return;
@@ -402,7 +402,7 @@ void UDPInterfaceClass::Add_Peer (unsigned char *address, unsigned short port)
 bool UDPInterfaceClass::Is_Reachable (unsigned char *address, unsigned short port)
 {
 	for (int i = 0; i < PeerCount; i++) {
-		if (port == PeerPorts[i] && !memcmp(address, &PeerAddresses[i], 4)) {
+		if (port == PeerPorts[i] && !memcmp(address, &PeerAddresses[i], sizeof(PeerAddresses[i]))) {
 			return(false);
 		}
 	}
@@ -569,7 +569,7 @@ int UDPInterfaceClass::Message_Handler(HWND, UINT message, UINT wParam, LONG lPa
 
 			{
 				unsigned char ip[4];
-				memcpy(ip, &addr.sin_addr.s_addr, 4);
+				memcpy(ip, &addr.sin_addr.s_addr, sizeof(ip));
 				if (Is_Reachable(ip, ntohs(addr.sin_port))) {
 					DebugString("sendto %d.%d.%d.%d ; %d\n", ip[0], ip[1], ip[2], ip[3], ntohs(addr.sin_port));
 					rc = sendto(socket, ((char const *)packet->Buffer) - sizeof(packet->CRC), packet->BufferLen + sizeof(packet->CRC), 0, (LPSOCKADDR)&addr, sizeof(addr));

@@ -169,7 +169,7 @@ AnimTypeClass::~AnimTypeClass(void)
 // FUNCTION: GAMEMD 0x00427940
 void AnimTypeClass::Init(TheaterType theater)
 {
-	for (int index = 0; index < AnimTypes.Count(); index++) {
+	for (int index = ANIM_FIRST; index < AnimTypes.Count(); index++) {
 		AnimTypeClass * anim = AnimTypes[index];
 
 		char fullname[_MAX_FNAME+_MAX_EXT];
@@ -275,7 +275,7 @@ char const * AnimTypeClass::Name_From(AnimType anim)
 AnimType AnimTypeClass::From_Name(char const * name)
 {
 	if (name != NULL) {
-		for (int index = 0; index < AnimTypes.Count(); index++) {
+		for (int index = ANIM_FIRST; index < AnimTypes.Count(); index++) {
 			if (stricmp(AnimTypes[index]->IniName, name) == 0) {
 				return(AnimType)index;
 			}

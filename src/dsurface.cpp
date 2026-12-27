@@ -30,6 +30,7 @@ EXTERN_C const GUID IID_IDirect3D2;
 EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 #include "texture3d.h"
+#include "tex3dtyp.hh"
 
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
@@ -2978,9 +2979,9 @@ int Check_Direct3D_Caps(void)
 	if (!(hardware.dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY)) return(-1);
 	if (!(hardware.dwDeviceRenderBitDepth & DDBD_16)) return(-1);
 	if (!(hardware.dwDeviceZBufferBitDepth & DDBD_16)) return(-1);
-	if (!(hardware.dpcTriCaps.dwZCmpCaps & 0xA)) return(-1);
-	if (!(hardware.dpcTriCaps.dwSrcBlendCaps & 2)) return(-1);
-	if (!(hardware.dpcTriCaps.dwDestBlendCaps & 2)) return(-1);
+	if (!(hardware.dpcTriCaps.dwZCmpCaps & (D3DPCMPCAPS_LESS|D3DPCMPCAPS_LESSEQUAL))) return(-1);
+	if (!(hardware.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ONE)) return(-1);
+	if (!(hardware.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ONE)) return(-1);
 	if (hardware.dwMaxTextureWidth < 256) return(-1);
 	if (hardware.dwMaxTextureHeight < 256) return(-1);
 	return(0);
@@ -2994,7 +2995,7 @@ int Get_Direct3D_Interfaces(void)
 		result = DirectDraw2Object->QueryInterface(IID_IDirect3D2, (void **)&Direct3D2Object);
 		if (result == DD_OK) {
 			if (Check_DirectDraw_Caps() != 0) return(-1);
-			result = 0;
+			result = DD_OK;
 		}
 	}
 	return(result);
@@ -3048,7 +3049,7 @@ int Init_Direct3D(void)
 	result = Direct3DDevice->SetCurrentViewport(Direct3DViewport);
 	if (result != D3D_OK) goto done;
 
-	RadialTexture = new Texture3D(256, 256, 0);
+	RadialTexture = new Texture3D(256, 256, TEXTURE3D_PIXELS);
 	if (RadialTexture != NULL) {
 		pixels = (unsigned short *)malloc(0x20000);
 		if (pixels != NULL) {
@@ -3072,7 +3073,7 @@ int Init_Direct3D(void)
 			SurfaceDesc desc;
 			result = surface->GetSurfaceDesc(&desc);
 			if (result == DD_OK) {
-				Direct3DZBuffer = new Texture3D(desc.dwWidth, desc.dwHeight, 1);
+				Direct3DZBuffer = new Texture3D(desc.dwWidth, desc.dwHeight, TEXTURE3D_ZBUFFER);
 				TextureCache = new Texture3DCache;
 
 				if (Direct3DZBuffer == NULL || TextureCache == NULL) return(-1);

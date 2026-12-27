@@ -77,14 +77,17 @@ void AircraftTrackerClass::Append_Bin(int index)
 	}
 }
 
+// The map is split into this many bins each way to look up aircraft by position.
+#define TRACKER_GRID_SIZE	20
+
 // FUNCTION: GAMEMD 0x00412A40
 int AircraftTrackerClass::Shift_Bin(int index, Point2D offset)
 {
-	int x = index % 20;
-	int y = index / 20;
-	x = MIN(19, MAX(0, x + offset.X));
-	y = MIN(19, MAX(0, y + offset.Y));
-	return x + y * 20;
+	int x = index % TRACKER_GRID_SIZE;
+	int y = index / TRACKER_GRID_SIZE;
+	x = MIN(TRACKER_GRID_SIZE - 1, MAX(0, x + offset.X));
+	y = MIN(TRACKER_GRID_SIZE - 1, MAX(0, y + offset.Y));
+	return x + y * TRACKER_GRID_SIZE;
 }
 
 // FUNCTION: GAMEMD 0x00412AC0
@@ -92,11 +95,11 @@ int AircraftTrackerClass::GetVectorIndex(Cell pos)
 {
 	int x = (pos.X < 0) ? 0 : pos.X;
 	int y = (pos.Y < 0) ? 0 : pos.Y;
-	int qx = x / (Map.MapRect.Width / 20);
-	int cx = (qx > 19) ? 19 : qx;
-	int qy = y / (Map.MapRect.Height / 20);
-	int cy = (qy > 19) ? 19 : qy;
-	return cx + cy * 20;
+	int qx = x / (Map.MapRect.Width / TRACKER_GRID_SIZE);
+	int cx = (qx > TRACKER_GRID_SIZE - 1) ? TRACKER_GRID_SIZE - 1 : qx;
+	int qy = y / (Map.MapRect.Height / TRACKER_GRID_SIZE);
+	int cy = (qy > TRACKER_GRID_SIZE - 1) ? TRACKER_GRID_SIZE - 1 : qy;
+	return cx + cy * TRACKER_GRID_SIZE;
 }
 
 // FUNCTION: GAMEMD 0x00412B40
@@ -249,10 +252,10 @@ HRESULT AircraftTrackerClass::Load(IStream * stream)
 	HRESULT hr;
 	for (i = 0; i < ARRAY_SIZE(TrackerVectors); i++) {
 		hr = stream->Read(&count, sizeof(count), NULL);
-		if (hr < 0) return(hr);
+		if (FAILED(hr)) return(hr);
 		for (j = 0; j < count; j++) {
 			hr = stream->Read(&techno, sizeof(techno), NULL);
-			if (hr < 0) return(hr);
+			if (FAILED(hr)) return(hr);
 			TrackerVectors[i].Add(techno);
 		}
 		for (j = 0; j < count; j++) {
@@ -290,10 +293,10 @@ HRESULT AircraftTrackerClass::Save(IStream * stream)
 	for (i = 0; i < ARRAY_SIZE(TrackerVectors); i++) {
 		count = TrackerVectors[i].Count();
 		hr = stream->Write(&count, sizeof(count), NULL);
-		if (hr < 0) return(hr);
+		if (FAILED(hr)) return(hr);
 		for (j = 0; j < count; j++) {
 			hr = stream->Write(&TrackerVectors[i][j], sizeof(TechnoClass *), NULL);
-			if (hr < 0) return(hr);
+			if (FAILED(hr)) return(hr);
 		}
 	}
 	return(S_OK);

@@ -42,6 +42,7 @@
 #include "tracker.h"
 #include "vector.h"
 #include "zbuffer.h"
+#include "intensty.hh"
 
 
 IsometricTileType IsometricTileTypeClass::RampStart;
@@ -166,7 +167,7 @@ struct ShadowCasterInfo {
 	ShadowCasterInfo(int frame = 0, int index = 0, int x = 0, int y = 0);
 };
 
-ShadowCasterInfo ShadowCasterCliffInfo[40] = {
+ShadowCasterInfo ShadowCasterCliffInfo[CLIFF_COUNT] = {
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
@@ -184,22 +185,22 @@ ShadowCasterInfo ShadowCasterCliffInfo[40] = {
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
-	ShadowCasterInfo(0,0,30,30),
-	ShadowCasterInfo(0,0,30,30),
-	ShadowCasterInfo(0,0,30,30),
-	ShadowCasterInfo(1,0,30,30),
-	ShadowCasterInfo(1,0,30,30),
-	ShadowCasterInfo(2,1,60,15),
-	ShadowCasterInfo(3,1,60,15),
-	ShadowCasterInfo(4,1,60,15),
-	ShadowCasterInfo(5,0,90,30),
-	ShadowCasterInfo(6,0,60,15),
-	ShadowCasterInfo(7,1,30,0),
-	ShadowCasterInfo(8,0,60,15),
-	ShadowCasterInfo(9,0,60,15),
-	ShadowCasterInfo(10,1,0,-15),
-	ShadowCasterInfo(11,1,0,-15),
-	ShadowCasterInfo(12,0,60,15),
+	ShadowCasterInfo(0,0,ISO_TILE_PIXEL_W/2,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(0,0,ISO_TILE_PIXEL_W/2,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(0,0,ISO_TILE_PIXEL_W/2,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(1,0,ISO_TILE_PIXEL_W/2,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(1,0,ISO_TILE_PIXEL_W/2,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(2,1,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(3,1,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(4,1,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(5,0,(ISO_TILE_PIXEL_W/2)*3,ISO_TILE_PIXEL_H),
+	ShadowCasterInfo(6,0,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(7,1,ISO_TILE_PIXEL_W/2,0),
+	ShadowCasterInfo(8,0,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(9,0,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
+	ShadowCasterInfo(10,1,0,-(ISO_TILE_PIXEL_H/2)),
+	ShadowCasterInfo(11,1,0,-(ISO_TILE_PIXEL_H/2)),
+	ShadowCasterInfo(12,0,ISO_TILE_PIXEL_W,ISO_TILE_PIXEL_H/2),
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
@@ -209,7 +210,7 @@ ShadowCasterInfo ShadowCasterCliffInfo[40] = {
 	ShadowCasterInfo(),
 };
 
-ShadowCasterInfo ShadowCasterSlopeInfo[10] = {
+ShadowCasterInfo ShadowCasterSlopeInfo[SLOPE_COUNT] = {
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
 	ShadowCasterInfo(),
@@ -460,7 +461,7 @@ LightConvertClass * IsometricTileTypeClass::Find_Or_Make_Drawer(int r, int g, in
 		}
 	}
 
-	int levels = 53;
+	int levels = DRAWER_INTENSITY_LEVELS;
 	if (r + g + b < 2000) {
 		levels = 27;
 	}
@@ -486,7 +487,7 @@ void IsometricTileTypeClass::Init_Drawers(void)
 		i--;
 	}
 
-	TileDrawers.Add(new LightConvertClass(IsoTilePalette, GamePalette, *VisibleSurface, 1000, 1000, 1000, false, NULL, 53));
+	TileDrawers.Add(new LightConvertClass(IsoTilePalette, GamePalette, *VisibleSurface, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT, false, NULL, DRAWER_INTENSITY_LEVELS));
 
 	InvalidCell.Drawer = NULL;
 	InvalidCell.Init_Drawer();
@@ -1230,7 +1231,7 @@ void IsometricTileTypeClass::Draw_Shadow_Caster(int index, Surface * surf, Point
 		for (int i = 0; i < ARRAY_SIZE(ShadowCasterTiles); i++) {
 			caster_index = tiletype - ShadowCasterTiles[i];
 			if (caster_index >= 0 && caster_index < ARRAY_SIZE(ShadowCasterCliffInfo)) break;
-			if (i == 4) return;
+			if (i == ARRAY_SIZE(ShadowCasterTiles) - 1) return;
 		}
 		if (index == ShadowCasterCliffInfo[caster_index].Index) {
 			frame = ShadowCasterCliffInfo[caster_index].Frame;
@@ -1366,7 +1367,7 @@ extern "C" void __cdecl Iso_Blit_Asm2(IsoBlitState *state);
 void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, Surface & surface, int x, int y, Rect cliprect, int height, int brightness, bool use_z, int cell_variation, bool fill, bool depth_only, bool fog, signed int fog_color) const
 {
 	static IsoBlitState IsoDrawData;
-	static int const _iso_row_bases[30] = {
+	static int const _iso_row_bases[ISO_TILE_PIXEL_H] = {
 		0, 4, 12, 24, 40, 60, 84, 112, 144, 180, 220, 264, 312, 364, 420, 480, 536, 588, 636, 680, 720, 756, 788, 816, 840, 860, 876, 888, 896, 900
 	};
 
@@ -2200,10 +2201,10 @@ bool IsometricTileTypeClass::Get_Tile_Image(int tilenum, unsigned char **buffer,
 // FUNCTION: GAMEMD 0x00549A00
 void World_To_Screen(int x, int y, int & xx, int & yy)
 {
-	xx = x * 60 / 2;
-	yy = x * 30 / 2;
-	xx += y * 60 / -2;
-	yy += y * 30 / 2;
+	xx = x * ISO_TILE_PIXEL_W / 2;
+	yy = x * ISO_TILE_PIXEL_H / 2;
+	xx += y * ISO_TILE_PIXEL_W / -2;
+	yy += y * ISO_TILE_PIXEL_H / 2;
 }
 
 // FUNCTION: GAMEMD 0x00549A60

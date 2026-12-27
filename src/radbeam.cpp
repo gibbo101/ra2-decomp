@@ -13,6 +13,7 @@
 #include "techno.h"
 #include "surface.h"
 #include "_tactica.h"
+#include "absflags.hh"
 
 // SYNTHETIC: GAMEMD 0x00658E80 SYMBOL
 // _$E2
@@ -53,7 +54,7 @@ RadBeam * RadBeam::Allocate(int type)
 {
 	RadBeam * beam = new RadBeam(type);
 	TrackedRadBeamList.Add(beam);
-	beam->SegmentLength = (type == 1) ? 10 : 20;
+	beam->SegmentLength = (type == RADBEAM_PULSE) ? 10 : 20;
 	return(beam);
 }
 
@@ -75,7 +76,7 @@ void RadBeam::Update_All(void)
 	int active = 0;
 	for (int i = total - 1; i >= 0; --i) {
 		RadBeam * beam = TrackedRadBeamList[i];
-		if (beam->Type == 2) {
+		if (beam->Type == RADBEAM_SWING) {
 			++count;
 			if (beam->IsVisible)
 				++active;
@@ -93,7 +94,7 @@ void RadBeam::Update_All(void)
 	for (i = total - 1; i >= 0; --i) {
 		RadBeam * beam = TrackedRadBeamList[i];
 		bool finished;
-		if (beam->Type == 1) {
+		if (beam->Type == RADBEAM_PULSE) {
 			int step = int(inverse_rate * 10.0);
 			if (step < 10)
 				step = 10;
@@ -101,7 +102,7 @@ void RadBeam::Update_All(void)
 				step = 100;
 			beam->Set_Segment_Length(step);
 			finished = beam->Draw_Pulse();
-		} else if (beam->Type == 2) {
+		} else if (beam->Type == RADBEAM_SWING) {
 			if (beam->IsVisible) {
 				if (NonCriticalRandomNumber(0, 99) < int(drop * 100.0)) {
 					beam->Hide();
@@ -116,7 +117,7 @@ void RadBeam::Update_All(void)
 				beam->Firer->FiringRadBeam = NULL;
 				beam->Firer = NULL;
 			}
-			if (beam->Owner != NULL && (beam->Owner->AbstractFlags & 1)) {
+			if (beam->Owner != NULL && (beam->Owner->AbstractFlags & ABSTRACT_TECHNO)) {
 				if (As_Techno(beam->Owner)->FiringRadBeam == beam) {
 					As_Techno(beam->Owner)->FiringRadBeam = NULL;
 					beam->Owner = NULL;
@@ -259,7 +260,7 @@ bool RadBeam::Draw_Pulse(void)
 	}
 	if (IsContinuous && Owner != NULL) {
 		Coord target;
-		if (!(Owner->AbstractFlags & 2)) {
+		if (!(Owner->AbstractFlags & ABSTRACT_OBJECT)) {
 			target = Owner->As_Coord();
 		} else {
 			target = ((ObjectClass *)Owner)->Target_Coord();
@@ -460,4 +461,4 @@ void RadBeam::Compute_Swing_Step(void)
 	Tint.Set_Blue(blue);
 }
 
-double DegreesToRadians = 0.017453292519943295;
+double DegreesToRadians = M_PI / 180.0;

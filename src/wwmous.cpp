@@ -82,8 +82,8 @@ void __cdecl Start_Mouse_Thread(void)
 		MouseThread.ThreadHandle = CreateThread(0, 0x1000, Mouse_Thread, &MouseThread, 0, &MouseThread.ThreadID);
 		if (MouseThread.ThreadHandle != 0) {
 			MouseThreadActive = 1;
-			if (SetThreadPriority(MouseThread.ThreadHandle, 15) == 0) {
-				FormatMessageA(0x1000, 0, GetLastError(), 0, message, 0x400, 0);
+			if (SetThreadPriority(MouseThread.ThreadHandle, THREAD_PRIORITY_TIME_CRITICAL) == 0) {
+				FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, ARRAY_SIZE(message), 0);
 				DebugString("Unable to change the priority of the mouse thread - %s\n", message);
 				while (MouseThread.Done == 0) {
 					Sleep(0);

@@ -279,8 +279,8 @@ void Movie_Audio_Resume(void)
 		AudioStreamerUnlockAllStreams();
 		AudioStreamerResumeAllStreams();
 		AudioStreamerFadeInAllStreams();
-		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x4000);
-		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x4000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, AUDIO_LEVEL_MAX);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, AUDIO_LEVEL_MAX);
 		Theme_Resume();
 		MovieStreamsSuspended = false;
 	}
@@ -293,8 +293,8 @@ void Movie_Audio_Suspend(void)
 		Theme_Suspend();
 		AudioStreamerLockAllStreams();
 		AudioStreamerPauseAllStreams();
-		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x2000);
-		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x2000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, AUDIO_LEVEL_MAX / 2);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, AUDIO_LEVEL_MAX / 2);
 		MovieStreamsSuspended = true;
 	}
 }

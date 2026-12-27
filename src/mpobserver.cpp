@@ -6,10 +6,11 @@
 #include "always.h"
 #include "mpsiege.h"
 #include "stringtable.h"
+#include "modeteam.hh"
 
 // FUNCTION: GAMEMD 0x005C9470
 MultiplayerObserverTeam::MultiplayerObserverTeam(void) :
-	MultiplayerTeam(StringTable::LoadString("MP:ObserverTeam", NULL, "D:\\ra2mdpost\\MPObserver.cpp", 5), -1)
+	MultiplayerTeam(StringTable::LoadString("MP:ObserverTeam", NULL, "D:\\ra2mdpost\\MPObserver.cpp", 5), MODE_TEAM_OBSERVER)
 {
 }
 

@@ -31,7 +31,6 @@
 #include "voc.h"
 #include "_rules.h"
 #include "rules.h"
-#include "queue.h"
 #include "fastmath.h"
 #include "mission.h"
 
@@ -124,6 +123,16 @@ DynamicVectorClass<PlanningNodeClass *> PlanningNodeClass::DrawnNodeArray;
 DynamicVectorClass<PlanningTokenClass *> PlanningTokenClass::Tokens;
 
 #include "tactical.h"
+#include "noticeid.hh"
+#include "audpan.hh"
+#include "planevt.hh"
+
+enum PlanningOrderType {
+	PLANNING_ORDER_ACCEPTED = -1,
+	PLANNING_ORDER_REFUSED,
+	PLANNING_ORDER_AFTER_TERMINATING,
+	PLANNING_ORDER_AFTER_CONTINUAL
+};
 
 // SYNTHETIC: GAMEMD 0x006339A0 SYMBOL
 // _$E172
@@ -1466,6 +1475,14 @@ static inline void Reset_Planning_Command_Flags(void)
 	PlanningLoopSelectionHandled = false;
 }
 
+// Why the last order in planning mode was refused.
+#define PLANNING_REFUSAL_NONE			-1
+#define PLANNING_REFUSAL_TERMINATING	0
+#define PLANNING_REFUSAL_CONTINUAL		1
+#define PLANNING_REFUSAL_NODE_MAXIMUM	2
+
+#define MAX_PLANNING_NODES	16
+
 // FUNCTION: GAMEMD 0x006370B0
 void __fastcall Planning_Reset_State(void)
 {
@@ -1487,7 +1504,7 @@ void __fastcall Planning_Reset_State(void)
 	PlanningRejectedHoverAddress = 0;
 	PlanningRefusalMessageShown = false;
 	PlanningClearingTokens = false;
-	PlanningPendingRefusal = -1;
+	PlanningPendingRefusal = PLANNING_REFUSAL_NONE;
 	memset(PlanningHintDisplayCounts, 0, sizeof(PlanningHintDisplayCounts));
 }
 
@@ -1527,9 +1544,9 @@ void __fastcall Planning_Update(void)
 	}
 	Planning_Process_Queue();
 	int refusal = PlanningPendingRefusal;
-	if (refusal != -1) {
+	if (refusal != PLANNING_REFUSAL_NONE) {
 		Planning_Refuse_Command(refusal);
-		PlanningPendingRefusal = -1;
+		PlanningPendingRefusal = PLANNING_REFUSAL_NONE;
 	}
 	Reset_Planning_Command_Flags();
 	PlanningRefusalMessageShown = false;
@@ -1552,7 +1569,7 @@ void __fastcall Planning_Store_Event(EventClass const & source)
 	EventClass * event = new EventClass;
 	*event = source;
 	if (event->Type == EventClass::MEGAMISSION) {
-		event->Data.MegaMission.IsPlanningEvent = 2;
+		event->Data.MegaMission.IsPlanningEvent = PLANNING_EVENT_REPLAY;
 	}
 	PlanningTokenClass::OwnedEventVector.Add(event);
 }
@@ -1642,9 +1659,9 @@ void __fastcall Planning_Begin(void)
 {
 	if (!PlanningNodeClass::PlanningModeActive) {
 		PlanningNodeClass::PlanningModeActive = true;
-		VocClass::PlayGlobal(Rule->StartPlanningModeSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->StartPlanningModeSound, 1.0f, AUDIO_PAN_CENTER);
 		if (PlanningNoticeListener) {
-			PlanningNoticeListener->Handle_Notification(0x11c7, 0);
+			PlanningNoticeListener->Handle_Notification(NOTICE_PLANNING_BEGIN, 0);
 		}
 	}
 }
@@ -1659,9 +1676,9 @@ void __fastcall Planning_End(void)
 		PlanningSelectedNode = 0;
 		PlanningHighlightedNode = 0;
 		PlanningNodeClass::PlanningModeActive = false;
-		VocClass::PlayGlobal(Rule->EndPlanningModeSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->EndPlanningModeSound, 1.0f, AUDIO_PAN_CENTER);
 		if (PlanningNoticeListener) {
-			PlanningNoticeListener->Handle_Notification(0x11c8, 0);
+			PlanningNoticeListener->Handle_Notification(NOTICE_PLANNING_END, 0);
 		}
 	}
 }
@@ -1728,7 +1745,7 @@ bool __fastcall Planning_Allows_Event_Type(int type)
 void __fastcall Planning_Send_Event(EventClass event)
 {
 	if (event.Type == EventClass::MEGAMISSION) {
-		event.Data.MegaMission.IsPlanningEvent = true;
+		event.Data.MegaMission.IsPlanningEvent = PLANNING_EVENT_ADD;
 		Add_Outgoing_Event(event);
 	}
 }
@@ -1797,13 +1814,13 @@ bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event)
 	PlanningNodeClass * node = Planning_Find_Node(event->ID, where, event->Frame);
 	if (node && node->Has_Member(techno)) return true;
 	int status = Planning_Order_Kind(techno, *event);
-	if (status != -1) {
+	if (status != PLANNING_ORDER_ACCEPTED) {
 		if (mine) {
-			if (status == 0) {
+			if (status == PLANNING_ORDER_REFUSED) {
 				Planning_Refuse_Order(*event);
-			} else if (status == 1) {
+			} else if (status == PLANNING_ORDER_AFTER_TERMINATING) {
 				Planning_Refuse("MSG:PostTerminatingCommand");
-			} else if (status == 2) {
+			} else if (status == PLANNING_ORDER_AFTER_CONTINUAL) {
 				Planning_Refuse("MSG:PostContinualCommand");
 			}
 		}
@@ -1815,7 +1832,7 @@ bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event)
 	}
 	if (mine) {
 		int refusal = Planning_Event_Result(token, *event);
-		if (refusal != -1) {
+		if (refusal != PLANNING_REFUSAL_NONE) {
 			Planning_Set_Pending_Refusal(refusal);
 		}
 	}
@@ -1829,7 +1846,7 @@ bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event)
 	if (count == 0) {
 		PlanningTokenClass::Technos.Add(techno);
 		Planning_Raise_Count(event->ID);
-	} else if (count == 16) {
+	} else if (count == MAX_PLANNING_NODES) {
 		if (mine) {
 			Planning_Refuse("MSG:NodeMaximum");
 		}
@@ -1846,7 +1863,7 @@ bool __fastcall Planning_Add_Order(TechnoClass * techno, EventClass * event)
 		node->Add_Member(techno, event);
 	}
 	if (mine) {
-		VocClass::PlayGlobal(Rule->AddPlanningModeCommandSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->AddPlanningModeCommandSound, 1.0f, AUDIO_PAN_CENTER);
 	}
 	return true;
 }
@@ -1873,8 +1890,8 @@ void __fastcall Planning_Clear_Techno(TechnoClass * techno, EventClass * event)
 	if (techno != NULL) {
 		PlanningTokenClass * token = techno->Get_Planning_Token();
 		if (token != NULL) {
-			int flag = event != NULL ? event->Data.MegaMission.IsPlanningEvent : 0;
-			if (flag == 0 && token->Node_Count() > 0) {
+			int flag = event != NULL ? event->Data.MegaMission.IsPlanningEvent : PLANNING_EVENT_NONE;
+			if (flag == PLANNING_EVENT_NONE && token->Node_Count() > 0) {
 				Planning_Cancel_Token(techno);
 			}
 			token->Clear_Event_Pending();
@@ -1998,29 +2015,29 @@ static inline TargetClass Planning_Target(xTargetClass const & packed)
 int __fastcall Planning_Order_Kind(TechnoClass * techno, EventClass const & event)
 {
 	if (Planning_Stop_Type(event.Type)) {
-		return 0;
+		return PLANNING_ORDER_REFUSED;
 	}
 	int mission = event.Data.MegaMission.Mission;
 	xTargetClass const & target = event.Data.MegaMission.Target;
 	if (Planning_Order_Stays_Put(techno, mission, Planning_Target(target))) {
-		return 0;
+		return PLANNING_ORDER_REFUSED;
 	}
 	PlanningTokenClass * token = techno->Get_Planning_Token();
 	if (token == NULL) {
-		return -1;
+		return PLANNING_ORDER_ACCEPTED;
 	}
 	int count = token->Node_Count();
 	if (count > 0) {
 		EventClass const & previous = token->Event_At(count - 1);
 		int last = previous.Data.MegaMission.Mission;
 		if (Planning_Terminal_Mission(last)) {
-			return 1;
+			return PLANNING_ORDER_AFTER_TERMINATING;
 		}
 		if (Mission_Fits(last, Planning_Target(previous.Data.MegaMission.Target))) {
-			return 2;
+			return PLANNING_ORDER_AFTER_CONTINUAL;
 		}
 	}
-	return -1;
+	return PLANNING_ORDER_ACCEPTED;
 }
 
 // FUNCTION: GAMEMD 0x00638DC0
@@ -2126,6 +2143,8 @@ fail:
 int __fastcall Planning_Count(int slot);
 AbstractClass * __fastcall First_Target_Object(EventClass * event);
 
+#define MAX_PLANNING_UNITS	128
+
 // FUNCTION: GAMEMD 0x00639130
 bool __fastcall Planning_Can_Add(void)
 {
@@ -2144,12 +2163,12 @@ bool __fastcall Planning_Can_Add(void)
 				}
 			}
 		}
-		if (used + fresh > 128) {
+		if (used + fresh > MAX_PLANNING_UNITS) {
 			if (!PlanningRefusalMessageShown) {
 				PlanningRefusalMessageShown = true;
 				wchar_t const * text = StringTable::LoadString("MSG:PlannerMaximum", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 				Show_Command_Message(text, 0x1e0);
-				VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 			}
 			return false;
 		}
@@ -2166,7 +2185,7 @@ PlanningNodeClass * __fastcall Planning_Find_Node(int house, Coord coord, int id
 		if (node->Lead_At(coord)) {
 			if (id == -1 || id == node->Get_Id()) {
 				int owner = Planning_House(node->Member_Owner(0));
-				if (house == -1 || house == owner) {
+				if (house == HOUSE_NONE || house == owner) {
 					return node;
 				}
 			}
@@ -2350,24 +2369,31 @@ void __fastcall Planning_Convert_Loop_Moves(TechnoClass * techno)
 	}
 }
 
+enum PlanningSelectionType {
+	PLANNING_SELECTION_VALID = -1,
+	PLANNING_SELECTION_AIRCRAFT,
+	PLANNING_SELECTION_BUILDINGS,
+	PLANNING_SELECTION_UNKNOWNS
+};
+
 // FUNCTION: GAMEMD 0x00639DA0
 int Planning_Selection_Kind(void)
 {
-	int type = -1;
+	int type = PLANNING_SELECTION_VALID;
 	int count = CurrentObject.Count();
 	for (int i = 0; i < count; i++) {
 		ObjectClass * object = CurrentObject[i];
 		if (!object->Is_Techno()) {
-			type = 2;
+			type = PLANNING_SELECTION_UNKNOWNS;
 			break;
 		}
 		if (!((TechnoClass *)object)->CanUseWaypoint()) {
 			if (object != NULL && object->Fetch_RTTI() == RTTI_AIRCRAFT) {
-				type = 0;
+				type = PLANNING_SELECTION_AIRCRAFT;
 			} else if (object != NULL && object->Fetch_RTTI() == RTTI_BUILDING) {
-				type = 1;
+				type = PLANNING_SELECTION_BUILDINGS;
 			} else {
-				type = 2;
+				type = PLANNING_SELECTION_UNKNOWNS;
 			}
 			break;
 		}
@@ -2413,7 +2439,7 @@ void __fastcall Planning_Message(char const * name);
 // FUNCTION: GAMEMD 0x00639F60
 void __fastcall Planning_Raise_Count(int slot)
 {
-	if (slot >= 0 && slot < 24) {
+	if (slot >= 0 && slot < ARRAY_SIZE(PlanningPerHouseCounts)) {
 		PlanningPerHouseCounts[slot] = PlanningPerHouseCounts[slot] + 1;
 	}
 }
@@ -2421,7 +2447,7 @@ void __fastcall Planning_Raise_Count(int slot)
 // FUNCTION: GAMEMD 0x00639F80
 void __fastcall Planning_Uncount(int slot)
 {
-	if (slot >= 0 && slot < 24) {
+	if (slot >= 0 && slot < ARRAY_SIZE(PlanningPerHouseCounts)) {
 		int value = PlanningPerHouseCounts[slot] - 1;
 		if (value < 0) {
 			PlanningPerHouseCounts[slot] = 0;
@@ -2434,7 +2460,7 @@ void __fastcall Planning_Uncount(int slot)
 // FUNCTION: GAMEMD 0x00639FB0
 int __fastcall Planning_Count(int slot)
 {
-	bool valid = slot >= 0 && slot < 24;
+	bool valid = slot >= 0 && slot < ARRAY_SIZE(PlanningPerHouseCounts);
 	int value = 0;
 	if (valid) {
 		value = PlanningPerHouseCounts[slot];
@@ -2450,24 +2476,24 @@ void __fastcall Planning_Refuse_Event(EventClass * event)
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoDeploy", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			Show_Command_Message(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	} else if (event->Type == EventClass::IDLE) {
 		if (!PlanningRefusalMessageShown) {
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoStop", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			Show_Command_Message(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	} else if (event->Type == EventClass::SCATTER) {
 		if (!PlanningRefusalMessageShown) {
 			PlanningRefusalMessageShown = true;
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeNoScatter", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			Show_Command_Message(text, 0x1e0);
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
-	VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 }
 
 // FUNCTION: GAMEMD 0x0063A0D0
@@ -2495,14 +2521,17 @@ void __fastcall Planning_Intro(bool button, bool intro)
 	}
 }
 
+#define PLANNING_HELP_LOOP		3
+#define PLANNING_HELP_DELETE	4
+
 // FUNCTION: GAMEMD 0x0063A1B0
 void __fastcall Planning_Help(int slot)
 {
 	if (PlanningHintDisplayCounts[slot] < 1) {
-		if (slot == 3) {
+		if (slot == PLANNING_HELP_LOOP) {
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeLoopHelp", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			Show_Command_Message(text, 0x1e0);
-		} else if (slot == 4) {
+		} else if (slot == PLANNING_HELP_DELETE) {
 			wchar_t const * text = StringTable::LoadString("MSG:PlanningModeDeleteHelp", NULL, "D:\\ra2mdpost\\PlanMgr.cpp", 0xca1);
 			Show_Command_Message(text, 0x1e0);
 		}
@@ -2523,7 +2552,7 @@ void __fastcall Planning_Refuse(char const * name)
 	if (!PlanningRefusalMessageShown) {
 		PlanningRefusalMessageShown = true;
 		Planning_Message(name);
-		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 	}
 }
 
@@ -2542,11 +2571,11 @@ void __fastcall Planning_Refuse_Order(EventClass const & event)
 // FUNCTION: GAMEMD 0x0063A360
 void __fastcall Planning_Refuse_Selection(int kind)
 {
-	if (kind == 0) {
+	if (kind == PLANNING_SELECTION_AIRCRAFT) {
 		Planning_Refuse("MSG:PlanningModeNoAircraft");
-	} else if (kind == 1) {
+	} else if (kind == PLANNING_SELECTION_BUILDINGS) {
 		Planning_Refuse("MSG:PlanningModeNoBuildings");
-	} else if (kind == 2) {
+	} else if (kind == PLANNING_SELECTION_UNKNOWNS) {
 		Planning_Refuse("MSG:PlanningModeNoUnknowns");
 	}
 }
@@ -2557,15 +2586,15 @@ int __fastcall Planning_Event_Result(PlanningTokenClass * token, EventClass cons
 	int mission = event.Data.MegaMission.Mission;
 	xTargetClass const & target = event.Data.MegaMission.Target;
 	if (Planning_Terminal_Mission(mission)) {
-		return 0;
+		return PLANNING_REFUSAL_TERMINATING;
 	}
 	if (Planning_Cell_Mission(mission, target)) {
-		return 0;
+		return PLANNING_REFUSAL_TERMINATING;
 	}
-	if (token->Node_Count() == 15) {
-		return 2;
+	if (token->Node_Count() == MAX_PLANNING_NODES - 1) {
+		return PLANNING_REFUSAL_NODE_MAXIMUM;
 	}
-	return -1;
+	return PLANNING_REFUSAL_NONE;
 }
 
 // FUNCTION: GAMEMD 0x0063A4A0
@@ -2578,11 +2607,11 @@ void __fastcall Planning_Set_Pending_Refusal(int value)
 void __fastcall Planning_Refuse_Command(int kind)
 {
 	Unselect_All_Objects(TacticalMap);
-	if (kind == 0) {
+	if (kind == PLANNING_REFUSAL_TERMINATING) {
 		Planning_Refuse("MSG:PostTerminatingCommand");
-	} else if (kind == 1) {
+	} else if (kind == PLANNING_REFUSAL_CONTINUAL) {
 		Planning_Refuse("MSG:PostContinualCommand");
-	} else if (kind == 2) {
+	} else if (kind == PLANNING_REFUSAL_NODE_MAXIMUM) {
 		Planning_Refuse("MSG:NodeMaximum");
 	}
 }
@@ -2778,10 +2807,10 @@ void __fastcall Planning_Connect_Selection(void)
 		for (int j = 0; j < total; ++j) {
 			Planning_Send_Pair(units[j], selected);
 		}
-		if (total > 0) Planning_Help(3);
+		if (total > 0) Planning_Help(PLANNING_HELP_LOOP);
 	} else {
 		PlanningHighlightedNode = selected;
-		Planning_Help(4);
+		Planning_Help(PLANNING_HELP_DELETE);
 	}
 }
 

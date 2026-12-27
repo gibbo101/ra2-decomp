@@ -30,6 +30,7 @@
 #include "layer.hh"
 #include "tube.hh"
 #include <new.h>
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x0069EA40 SYMBOL
 // _$E2
@@ -464,7 +465,7 @@ boolean STDMETHODCALLTYPE ShipLocomotionClass::Process(void)
 	if (Is_Moving_Now() && (Frame % 8) == 0) {
 		if (!LinkedTo->Techno_Type_Class()->Underwater && !LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
 			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rule->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			}
 		}
 	}
@@ -1065,7 +1066,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					if (!LinkedTo->IsActive)
 						return false;
 					if (LinkedTo->IsNewNavCom)
-						VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+						VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, 0);
 					LinkedTo->IsNewNavCom = false;
 				}
 			}
@@ -1239,7 +1240,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 				}
 			} else {
 				if (LinkedTo->IsNewNavCom)
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, 0);
 			}
 
 			if (cando == MOVE_NO && retry) {

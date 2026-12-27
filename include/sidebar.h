@@ -172,7 +172,7 @@ class SidebarClass : public PowerClass
 					DOWN_Y_OFFSET=UP_Y_OFFSET,
 					TEXT_X_OFFSET=30,
 					TEXT_Y_OFFSET=2,
-					CAMEO_TEXT_Y_OFFSET=41,
+					CAMEO_TEXT_Y_OFFSET=36,
 					QUEUE_COUNT_X_OFFSET=60
 				};
 
@@ -265,17 +265,17 @@ class SidebarClass : public PowerClass
 
 		bool IsToRedrawCredits;
 
-		HouseClass * DiplomacyHouses[8];
-		int DiplomacyKills[8];
-		int DiplomacyOwned[8];
-		int DiplomacyCredits[8];
-		ColorScheme * DiplomacyColors[8];
-		int DiplomacyRung[8];
-		int DiplomacyPoints[8];
-		int DiplomacyWins[8];
-		int DiplomacyLosses[8];
-		int DiplomacyDisconnects[8];
-		int DiplomacyWinStreak[8];
+		HouseClass * DiplomacyHouses[MAX_PLAYERS];
+		int DiplomacyKills[MAX_PLAYERS];
+		int DiplomacyOwned[MAX_PLAYERS];
+		int DiplomacyCredits[MAX_PLAYERS];
+		ColorScheme * DiplomacyColors[MAX_PLAYERS];
+		int DiplomacyRung[MAX_PLAYERS];
+		int DiplomacyPoints[MAX_PLAYERS];
+		int DiplomacyWins[MAX_PLAYERS];
+		int DiplomacyLosses[MAX_PLAYERS];
+		int DiplomacyDisconnects[MAX_PLAYERS];
+		int DiplomacyWinStreak[MAX_PLAYERS];
 		unsigned char IsLadderUpdated;
 		int DiplomacyNumHouses;
 

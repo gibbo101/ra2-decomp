@@ -5,8 +5,8 @@
 
 #include "always.h"
 
-#include "draw.h"
 
+#include "draw.h"
 #include "blit.h"
 #include "bsurface.h"
 #include "convert.h"

@@ -48,6 +48,18 @@
 #include "coord.h"
 #include "geometry.h"
 #include "ra2enums.h"
+#include "audattr.h"
+
+// Button numbers beside the radar.
+#define BUTTON_BRIEFING	242
+#define BUTTON_OPTIONS	243
+
+// Steps between a briefing announcement and its movie.
+enum {
+	TRANSMISSION_ANNOUNCE,
+	TRANSMISSION_SPEAKING,
+	TRANSMISSION_FADING
+};
 
 // SYNTHETIC: GAMEMD 0x00652660 SYMBOL
 // _$E2
@@ -150,7 +162,7 @@ RadarClass::RadarClass(void) :
 	SuspendedRadarMode(0),
 	IsScenarioHeld(false),
 	IsMoviePlaying(false),
-	TransmissionVox(-1),
+	TransmissionVox(VOX_NONE),
 	DoesRadarExist(false),
 	IsToRedraw(0),
 	FullRedraw(0),
@@ -207,7 +219,9 @@ struct FileSystem {
 #include "_tooltip.h"
 #include "cctooltip.h"
 #include "ownrdraw.h"
+#include "voxtype.hh"
 #include "resources/resource_ids.h"
+#include "wolopt.h"
 
 extern RGBClass TooltipColor;
 
@@ -280,6 +294,7 @@ void RadarClass::Set_Buttons(bool on)
 }
 
 #include "scenario.h"
+#include "toggletp.hh"
 
 // FUNCTION: GAMEMD 0x00652E90
 void RadarClass::Init_For_House(void)
@@ -288,12 +303,12 @@ void RadarClass::Init_For_House(void)
 	DisposeOfArt();
 
 	int side = Scen->PlayerSideIndex;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		RadHeight = (SidebarWidth - 144) / 2 + 4;
 		BriefingButtonRect.X = RadX + 11;
 		BriefingButtonRect.Y = RadY + 4;
 		OptionsButtonRect.X = RadX + 83;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		RadHeight = (SidebarWidth - 145) / 2 + 5;
 		BriefingButtonRect.X = RadX + 14;
 		BriefingButtonRect.Y = RadY + 5;
@@ -324,22 +339,22 @@ void RadarClass::Init_IO(void)
 	BASECLASS::Init_IO();
 
 	if (!Debug_Map) {
-		RadarStatics::BriefingButton.ID = 242;
+		RadarStatics::BriefingButton.ID = BUTTON_BRIEFING;
 		RadarStatics::BriefingButton.DrawOnSidebar = true;
 		RadarStatics::BriefingButton.ShapeDrawer = SidebarDrawer;
 		RadarStatics::BriefingButton.IsOn = false;
-		RadarStatics::BriefingButton.IsToggleType = 0;
-		RadarStatics::BriefingButton.Set_Flags(5);
+		RadarStatics::BriefingButton.IsToggleType = TOGGLE_NONE;
+		RadarStatics::BriefingButton.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE);
 		RadarStatics::BriefingButton.Set_Position(BriefingButtonRect.X, BriefingButtonRect.Y);
 		RadarStatics::BriefingButton.Set_Shape((ShapeSet const *)BriefingButtonShape, 0, 0);
 		RadarStatics::BriefingButton.Flag_To_Redraw();
 
 		RadarStatics::OptionsButton.ShapeDrawer = SidebarDrawer;
-		RadarStatics::OptionsButton.ID = 243;
+		RadarStatics::OptionsButton.ID = BUTTON_OPTIONS;
 		RadarStatics::OptionsButton.DrawOnSidebar = true;
 		RadarStatics::OptionsButton.IsOn = false;
-		RadarStatics::OptionsButton.IsToggleType = 0;
-		RadarStatics::OptionsButton.Set_Flags(5);
+		RadarStatics::OptionsButton.IsToggleType = TOGGLE_NONE;
+		RadarStatics::OptionsButton.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE);
 		RadarStatics::OptionsButton.Set_Position(OptionsButtonRect.X, OptionsButtonRect.Y);
 		RadarStatics::OptionsButton.Set_Shape((ShapeSet const *)OptionsButtonShape, 0, 0);
 		RadarStatics::OptionsButton.Flag_To_Redraw();
@@ -383,11 +398,11 @@ void RadarClass::Draw_It(bool forced)
 						RadarAnimFrame = 0;
 					}
 				} else {
-					if (++RadarAnimFrame >= 32) {
+					if (++RadarAnimFrame >= MAX_RADAR_FRAMES) {
 						MovieSound.EndLooping();
 						RadarState = RSTATE_ACTIVE;
 						FullRedraw = true;
-						RadarAnimFrame = 32;
+						RadarAnimFrame = MAX_RADAR_FRAMES;
 					}
 				}
 			}
@@ -418,7 +433,7 @@ void RadarClass::Draw_It(bool forced)
 					IsToRedraw = false;
 					if (full) {
 						ConvertClass * drawer = Get_Radar_Converter();
-						Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+						Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 						Draw_Names();
 						LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 					} else {
@@ -522,20 +537,20 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 		Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 	}
 
-	if (input == 0x80F2) {
+	if (input == (BUTTON_BRIEFING | KN_BUTTON)) {
 		if (Session.Type != GAME_NORMAL && !((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode && Session.MPGameMode->IsCampaignMode() && Session.MPGameMode->IsCooperative())) {
 			SpecialDialog = SDLG_SPECIAL;
 		} else {
 			SpecialDialog = SDLG_RESTATE_MISSION;
 		}
-	} else if (input == 0x80F3) {
+	} else if (input == (BUTTON_OPTIONS | KN_BUTTON)) {
 		SpecialDialog = SDLG_OPTIONS;
 	}
 
 	if (IngameVQ.Count() > 0 && RadarMode != RMODE_MOVIE && RadarMode != RMODE_4) {
 		SuspendedRadarMode = RadarMode;
 		Radar_Activate(RMODE_4, 0);
-		TransmissionState = 0;
+		TransmissionState = TRANSMISSION_ANNOUNCE;
 	}
 
 	if (RadarMode == RMODE_4) {
@@ -737,17 +752,17 @@ void RadarClass::Draw_Names(void)
 	}
 
 	ConvertClass * drawer = Get_Radar_Converter();
-	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+	Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 
 	y = RadOffX + 2;
-	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_NAME_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1268), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
-	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_KILLS_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1270), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), Fetch_Scheme_By_Name("Grey", 1), 0, TextPrintType(TPF_EFNT|TPF_RIGHT|TPF_NOSHADOW));
+	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_NAME_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1268), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), Fetch_Scheme_By_Name("Grey", 1), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
+	Fancy_Text_Print_Wide(StringTable::LoadString("TXT_KILLS_COLON", NULL, "D:\\ra2mdpost\\Radar.CPP", 1270), SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), Fetch_Scheme_By_Name("Grey", 1), TBLACK, TextPrintType(TPF_EFNT|TPF_RIGHT|TPF_NOSHADOW));
 
 	y += 7;
-	SidebarSurface->Draw_Line(Point2D(RadHeight, y), Point2D(RadOffY + RadHeight - 1, y), SidebarDrawer->Convert_Pixel(14));
+	SidebarSurface->Draw_Line(Point2D(RadHeight, y), Point2D(RadOffY + RadHeight - 1, y), SidebarDrawer->Convert_Pixel(LTGREY));
 	y += 4;
 
-	for (house = 0; house < Houses.Count(); house++) {
+	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		ptr = Houses[house];
 
 		if (!ptr || !ptr->Class->IsMultiplay) continue;
@@ -773,15 +788,15 @@ void RadarClass::Draw_Names(void)
 			txt[18] = '.';
 			txt[19] = 0;
 		}
-		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), color, 0, TextPrintType(style));
+		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadHeight, y), color, TBLACK, TextPrintType(style));
 
 		kills = 0;
-		for (h = 0; h < ARRAY_SIZE(ptr->UnitsKilled); h++) {
+		for (h = HOUSE_FIRST; h < ARRAY_SIZE(ptr->UnitsKilled); h++) {
 			kills += ptr->UnitsKilled[h];
 			kills += ptr->BuildingsKilled[h];
 		}
 		swprintf(txt, L"%2d", kills);
-		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), color, 0, TextPrintType(style | TPF_RIGHT));
+		Fancy_Text_Print_Wide(txt, SidebarSurface, &SidebarSurface->Get_Rect(), &(Point2D const &)Point2D(RadOffY + RadHeight - 2, y), color, TBLACK, TextPrintType(style | TPF_RIGHT));
 
 		y += 9;
 	}
@@ -806,7 +821,7 @@ void RadarClass::Reposition_Sidebar(void)
 	RadarButton.Flag_To_Redraw();
 
 	ToolTip tip;
-	tip.ID = 242;
+	tip.ID = BUTTON_BRIEFING;
 	tip.Text = (int)"Tip:BriefingButton";
 	if (Session.Type != GAME_NORMAL) {
 		tip.Text = (int)"Tip:DiplomacyButton";
@@ -815,16 +830,16 @@ void RadarClass::Reposition_Sidebar(void)
 	tip.Region.Y = RadarStatics::BriefingButton.Y;
 	tip.Region.Width = RadarStatics::BriefingButton.Width;
 	tip.Region.Height = RadarStatics::BriefingButton.Height;
-	ToolTips->Remove(242);
+	ToolTips->Remove(BUTTON_BRIEFING);
 	ToolTips->Add(&tip);
 
-	tip.ID = 243;
+	tip.ID = BUTTON_OPTIONS;
 	tip.Text = (int)"Tip:OptionsButton";
 	tip.Region.X = RadarStatics::OptionsButton.X;
 	tip.Region.Y = RadarStatics::OptionsButton.Y;
 	tip.Region.Width = RadarStatics::OptionsButton.Width;
 	tip.Region.Height = RadarStatics::OptionsButton.Height;
-	ToolTips->Remove(243);
+	ToolTips->Remove(BUTTON_OPTIONS);
 	ToolTips->Add(&tip);
 
 	FullRedraw = true;
@@ -1701,7 +1716,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 			MovieSound.EndLooping();
 			if (sound) {
 				VocType voc = Rule->RadarOn;
-				VocClass::PlayGlobal(voc, 1.0f, 0x2000);
+				VocClass::PlayGlobal(voc, 1.0f, AUDIO_PAN_CENTER);
 			}
 			DebugString("Radar: ACTIVATING\n");
 		}
@@ -1710,7 +1725,7 @@ void RadarClass::Set_Radar_State(bool on, bool sound)
 		RadarState = RSTATE_DEACTIVATING;
 		if (sound) {
 			VocType voc = Rule->RadarOff;
-			VocClass::PlayGlobal(voc, 1.0f, 0x2000);
+			VocClass::PlayGlobal(voc, 1.0f, AUDIO_PAN_CENTER);
 		}
 		DebugString("Radar: DEACTIVING\n");
 	}
@@ -1824,9 +1839,9 @@ void RadarClass::Render_Radar(void)
 	Cell center = Map[TacticalMap->Pixel_To_Cell(Point2D(TacticalRect.X + TacticalRect.Width / 2, TacticalRect.Y + TacticalRect.Height / 2))].Fetch_CellID();
 
 	RadarViewRect = Cell_To_Radar_Pixel(center);
-	RadarViewRect.Width = ((2 * TacticalRect.Width) / (60 / ZoomFactor) + 1.0f);
-	RadarViewRect.Height = ((2 * TacticalRect.Height) / (30 / ZoomFactor));
-	RadarViewRect -= Point2D(TacticalRect.Width / (60 / ZoomFactor), (2 * TacticalRect.Height) / (30 / ZoomFactor) * 0.5f);
+	RadarViewRect.Width = ((2 * TacticalRect.Width) / (ISO_TILE_PIXEL_W / ZoomFactor) + 1.0f);
+	RadarViewRect.Height = ((2 * TacticalRect.Height) / (ISO_TILE_PIXEL_H / ZoomFactor));
+	RadarViewRect -= Point2D(TacticalRect.Width / (ISO_TILE_PIXEL_W / ZoomFactor), (2 * TacticalRect.Height) / (ISO_TILE_PIXEL_H / ZoomFactor) * 0.5f);
 
 	if (RadarViewRect.X < RadarRect.X) {
 		RadarViewRect.X = RadarRect.X;
@@ -1898,7 +1913,7 @@ void RadarClass::Render_Radar(void)
 			if (FullRedraw) {
 				ConvertClass * drawer = Get_Radar_Converter();
 				LastDrawRect = RadarRect;
-				Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+				Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 			}
 
 			if (LastDrawRect.Is_Valid()) {
@@ -1933,21 +1948,21 @@ void RadarClass::Render_Radar(void)
 void RadarClass::Update_Transmission(void)
 {
 	switch (TransmissionState) {
-		case 0:
+		case TRANSMISSION_ANNOUNCE:
 			Flush_Speech();
-			VoxClass::PlayIndex(TransmissionVox, 0, 3);
+			VoxClass::PlayIndex(TransmissionVox, VOX_TYPE_STANDARD, VOX_PRIORITY_CRITICAL);
 			Add_Speech_Hold();
-			TransmissionState = 1;
+			TransmissionState = TRANSMISSION_SPEAKING;
 			break;
-		case 1:
+		case TRANSMISSION_SPEAKING:
 			if (Is_Speech_Finished(TransmissionVox)) {
 				if (IngameVQ.Count()) {
 					AudioStreamerFadeOutAllStreams();
 				}
-				TransmissionState = 2;
+				TransmissionState = TRANSMISSION_FADING;
 			}
 			break;
-		case 2:
+		case TRANSMISSION_FADING:
 			if (IngameVQ.Count() == 0 || AudioStreamerAllFaded()) {
 				if (IngameVQ.Count()) {
 					Remove_Speech_Hold();
@@ -1955,7 +1970,7 @@ void RadarClass::Update_Transmission(void)
 				}
 				Radar_Activate(RMODE_MOVIE, false);
 				MovieSound.EndLooping();
-				MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
+				MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, AUDIO_PAN_CENTER), NULL);
 				Set_Frame_Rate_Limit(Rule->DetailMinFrameRateMovie);
 			}
 			break;
@@ -1980,7 +1995,7 @@ void RadarClass::Play_Movie(void)
 
 	if (FullRedraw == true && !IsMoviePlaying) {
 		ConvertClass * drawer = Get_Radar_Converter();
-		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, 32, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
+		Draw_Shape(*SidebarSurface, *drawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadWidth), SidebarSurface->Get_Rect());
 		LastDrawRect = Rect(RadX, RadWidth, SidebarWidth, 110);
 		DebugString("Radar: Movie full redrawn\n");
 	}
@@ -2008,7 +2023,7 @@ void RadarClass::Play_Movie(void)
 		if (has) {
 			DebugString("Radar: Next movie.\n");
 			MovieSound.EndLooping();
-			MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, 0x2000), NULL);
+			MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOn, 1.0f, AUDIO_PAN_CENTER), NULL);
 			RadarState = RSTATE_NEXT_MOVIE;
 			RadarAnimFrame = RADAR_ACTIVATED_FRAME;
 		}
@@ -2023,7 +2038,7 @@ void RadarClass::Play_Movie(void)
 		Movie_Audio_Resume();
 		hold = has;
 		MovieSound.EndLooping();
-		MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, 0x2000), NULL);
+		MovieSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->MovieOff, 1.0f, AUDIO_PAN_CENTER), NULL);
 		Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
 		IsToRedraw = true;
 	}
@@ -2066,10 +2081,10 @@ int Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 }
 void Request_Alliance(int);
 LRESULT Set_Check_Box_Skinned(HWND window, bool enabled);
-static int DiplomacyNameIDs[8] = {IDC_DIPLOMACY_PLAYER1, IDC_DIPLOMACY_PLAYER2, IDC_DIPLOMACY_PLAYER3, IDC_DIPLOMACY_PLAYER4, IDC_DIPLOMACY_PLAYER5, IDC_DIPLOMACY_PLAYER6, IDC_DIPLOMACY_PLAYER7, IDC_DIPLOMACY_PLAYER8};
-static int DiplomacyKillsIDs[8] = {IDC_DIPLOMACY_KILLS1, IDC_DIPLOMACY_KILLS2, IDC_DIPLOMACY_KILLS3, IDC_DIPLOMACY_KILLS4, IDC_DIPLOMACY_KILLS5, IDC_DIPLOMACY_KILLS6, IDC_DIPLOMACY_KILLS7, IDC_DIPLOMACY_KILLS8};
-static int DiplomacyAllianceIDs[8] = {-1, IDC_DIPLOMACY_ALLY2, IDC_DIPLOMACY_ALLY3, IDC_DIPLOMACY_ALLY4, IDC_DIPLOMACY_ALLY5, IDC_DIPLOMACY_ALLY6, IDC_DIPLOMACY_ALLY7, IDC_DIPLOMACY_ALLY8};
-static int DiplomacyChatIDs[8] = {-1, IDC_DIPLOMACY_CHAT2, IDC_DIPLOMACY_CHAT3, IDC_DIPLOMACY_CHAT4, IDC_DIPLOMACY_CHAT5, IDC_DIPLOMACY_CHAT6, IDC_DIPLOMACY_CHAT7, IDC_DIPLOMACY_CHAT8};
+static int DiplomacyNameIDs[MAX_PLAYERS] = {IDC_DIPLOMACY_PLAYER1, IDC_DIPLOMACY_PLAYER2, IDC_DIPLOMACY_PLAYER3, IDC_DIPLOMACY_PLAYER4, IDC_DIPLOMACY_PLAYER5, IDC_DIPLOMACY_PLAYER6, IDC_DIPLOMACY_PLAYER7, IDC_DIPLOMACY_PLAYER8};
+static int DiplomacyKillsIDs[MAX_PLAYERS] = {IDC_DIPLOMACY_KILLS1, IDC_DIPLOMACY_KILLS2, IDC_DIPLOMACY_KILLS3, IDC_DIPLOMACY_KILLS4, IDC_DIPLOMACY_KILLS5, IDC_DIPLOMACY_KILLS6, IDC_DIPLOMACY_KILLS7, IDC_DIPLOMACY_KILLS8};
+static int DiplomacyAllianceIDs[MAX_PLAYERS] = {-1, IDC_DIPLOMACY_ALLY2, IDC_DIPLOMACY_ALLY3, IDC_DIPLOMACY_ALLY4, IDC_DIPLOMACY_ALLY5, IDC_DIPLOMACY_ALLY6, IDC_DIPLOMACY_ALLY7, IDC_DIPLOMACY_ALLY8};
+static int DiplomacyChatIDs[MAX_PLAYERS] = {-1, IDC_DIPLOMACY_CHAT2, IDC_DIPLOMACY_CHAT3, IDC_DIPLOMACY_CHAT4, IDC_DIPLOMACY_CHAT5, IDC_DIPLOMACY_CHAT6, IDC_DIPLOMACY_CHAT7, IDC_DIPLOMACY_CHAT8};
 
 static inline void Clear_Diplomacy_Label(HWND dialog, int id)
 {
@@ -2082,18 +2097,18 @@ static void Hide_Diplomacy_Control(HWND parent, int id)
 	EnableWindow(control, FALSE);
 	ShowWindow(control, SW_HIDE);
 }
-static int Find_Diplomacy_Control(int const (&controls)[8], int id)
+static int Find_Diplomacy_Control(int const (&controls)[MAX_PLAYERS], int id)
 {
-	for (int i = 0; i < 8; ++i) {
+	for (int i = 0; i < ARRAY_SIZE(controls); ++i) {
 		if (controls[i] == id) {
 			return i;
 		}
 	}
 	return -1;
 }
-static bool Is_Diplomacy_Control(int const (&controls)[8], int id)
+static bool Is_Diplomacy_Control(int const (&controls)[MAX_PLAYERS], int id)
 {
-	for (int i = 0; i < 8; ++i) {
+	for (int i = 0; i < ARRAY_SIZE(controls); ++i) {
 		if (controls[i] == id) {
 			return true;
 		}
@@ -2127,7 +2142,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 			HouseClass * house;
 			if (houseIndex < count && (house = Houses[houseIndex]) != NULL && house->Class->IsMultiplay) {
-				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == 2) {
+				if (!Rule->AlliesAllowed || ObserverHouse == PlayerPtr || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP) {
 					ShowWindow(allianceControl, SW_HIDE);
 				} else {
 					Set_Check_Box_Skinned(allianceControl, true);
@@ -2145,7 +2160,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 					if (!Session.MultiplayerObserver) {
 						SendMessage(chatControl, BM_SETCHECK, Session.PlayerChatEnabled[houseIndex], 0);
 					} else {
-						SendMessage(chatControl, BM_SETCHECK, 1, 0);
+						SendMessage(chatControl, BM_SETCHECK, BST_CHECKED, 0);
 						EnableWindow(chatControl, 0);
 					}
 					hasChatControls = true;
@@ -2199,28 +2214,28 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 		HWND control = (HWND)lparam;
 		int id = GetDlgCtrlID(control);
 		if (id == IDC_RETURN) {
-			if (!HIWORD(wparam)) {
+			if (HIWORD(wparam) == BN_CLICKED) {
 				KillTimer(dialog, 0);
 				*(int *)GetWindowLong(dialog, DWL_USER) = IDC_RETURN;
 			}
 		} else if (Is_Diplomacy_Control(DiplomacyAllianceIDs, id)) {
 			int code = HIWORD(wparam);
-			if (code == 1 || code == 0) {
+			if (code == BST_CHECKED || code == BST_UNCHECKED) {
 				int houseIndex = Find_Diplomacy_Control(DiplomacyAllianceIDs, id);
 				if (houseIndex == PlayerPtr->HeapID) {
 					houseIndex = 0;
 				}
-				if (code == 0) {
-					SendMessage(control, BM_SETCHECK, 1, 0);
-				} else if (code == 1) {
-					SendMessage(control, BM_SETCHECK, 0, 0);
+				if (code == BST_UNCHECKED) {
+					SendMessage(control, BM_SETCHECK, BST_CHECKED, 0);
+				} else if (code == BST_CHECKED) {
+					SendMessage(control, BM_SETCHECK, BST_UNCHECKED, 0);
 				}
 				Request_Alliance(houseIndex);
 			}
 		} else if (Is_Diplomacy_Control(DiplomacyChatIDs, id)) {
 			int code = HIWORD(wparam);
-			if (code == 1 || code == 0) {
-				bool listen = HIWORD(wparam) == 1;
+			if (code == BST_CHECKED || code == BST_UNCHECKED) {
+				bool listen = HIWORD(wparam) == BST_CHECKED;
 				int houseIndex = Find_Diplomacy_Control(DiplomacyChatIDs, id);
 				if (houseIndex == PlayerPtr->HeapID) {
 					houseIndex = 0;
@@ -2229,11 +2244,11 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 			}
 		} else if (id == IDC_TAUNTS_ON) {
 			int code = HIWORD(wparam);
-			if (code == 1 || code == 0) {
+			if (code == BST_CHECKED || code == BST_UNCHECKED) {
 				if (Session.Type == GAME_IPX) {
-					Session.LANTaunts = code == 1;
+					Session.LANTaunts = code == BST_CHECKED;
 				} else if (Session.Type == GAME_INTERNET) {
-					Session.WOLTaunts = code == 1;
+					Session.WOLTaunts = code == BST_CHECKED;
 				}
 			}
 		}
@@ -2276,7 +2291,7 @@ void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house
 		HWND flag = GetDlgItem(dialog, Player_Control_ID(index));
 		Surface * surface = Country_Flag(house->Class->HeapID);
 		if (house == ObserverHouse) {
-			surface = Country_Flag(-3);
+			surface = Country_Flag(LOBBY_OBSERVER);
 		}
 		Set_Control_Image(flag, surface);
 
@@ -2302,7 +2317,7 @@ void RadarClass::Update_Diplomacy_Row(HWND dialog, int index, HouseClass * house
 		} else if (Session.MultiplayerObserver) {
 			int chat_id = DiplomacyChatIDs[index];
 			HWND chat = GetDlgItem(dialog, chat_id);
-			SendMessage(chat, BM_SETCHECK, 1, 0);
+			SendMessage(chat, BM_SETCHECK, BST_CHECKED, 0);
 			EnableWindow(chat, FALSE);
 		}
 
@@ -2358,7 +2373,7 @@ void RadarClass::Diplomacy_Dialog(void)
 {
 	int result;
 
-	HWND dialog = OwnerDraw::Begin_Dialog(0x73, Diplomacy_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_DIPLOMACY, Diplomacy_Dialog_Proc, 0);
 	IgnoreInput = true;
 	Keyboard->Clear();
 	if (dialog) {
@@ -2367,7 +2382,7 @@ void RadarClass::Diplomacy_Dialog(void)
 		result = 0;
 		while (true) {
 			if (OwnerDraw::Dialog_Message_Handler()) {
-				result = 0x423;
+				result = IDC_RETURN;
 				break;
 			}
 			if (result) {

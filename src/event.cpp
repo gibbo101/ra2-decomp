@@ -38,6 +38,9 @@
 #include "techtype.h"
 #include "unit.h"
 #include "unittype.h"
+#include "absflags.hh"
+#include "ramp.hh"
+#include "planevt.hh"
 
 extern int WestwoodOnline_Tournament;
 
@@ -263,7 +266,7 @@ EventClass::EventClass(int index, TargetClass src, MissionType mission, TargetCl
 	if (index >= 0) {
 		ID = index;
 		Type = MEGAMISSION;
-		Data.MegaMission.IsPlanningEvent = false;
+		Data.MegaMission.IsPlanningEvent = PLANNING_EVENT_NONE;
 		Data.MegaMission.Whom = src;
 		Data.MegaMission.Mission = mission;
 		Data.MegaMission.Target = target;
@@ -580,7 +583,7 @@ void EventClass::Execute(void)
 		case MEGAMISSION_F:
 		case MEGAMISSION:
 			techno = Data.MegaMission.Whom.As_Techno();
-			if (Data.MegaMission.IsPlanningEvent == true) {
+			if (Data.MegaMission.IsPlanningEvent == PLANNING_EVENT_ADD) {
 				Planning_Execute(this);
 				break;
 			}
@@ -637,7 +640,7 @@ void EventClass::Execute(void)
 				techno->QueueMission(mission, false);
 
 				FootClass * foot;
-				if (techno->AbstractFlags & 4) {
+				if (techno->AbstractFlags & ABSTRACT_FOOT) {
 					foot = (FootClass *)techno;
 				} else {
 					foot = NULL;
@@ -682,7 +685,7 @@ void EventClass::Execute(void)
 					break;
 				}
 
-				if (!techno->IsOnBridge && Map[(Coord const &)techno->PositionCoord].Ramp == 0 && techno->Is_On_Elevation()) {
+				if (!techno->IsOnBridge && Map[(Coord const &)techno->PositionCoord].Ramp == RAMP_NONE && techno->Is_On_Elevation()) {
 					break;
 				}
 
@@ -725,7 +728,7 @@ void EventClass::Execute(void)
 			if (techno != NULL && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered && techno->StunDuration == 0) {
 
 				if (!techno->IsOnBridge) {
-					if (Map[(Coord const &)techno->PositionCoord].Ramp == 0 && techno->Is_On_Elevation()) {
+					if (Map[(Coord const &)techno->PositionCoord].Ramp == RAMP_NONE && techno->Is_On_Elevation()) {
 						break;
 					}
 				}
@@ -813,7 +816,7 @@ void EventClass::Execute(void)
 
 				WWMessageBox().Process(StringTable::LoadString("TXT_SAVING_GAME", NULL, "D:\\ra2mdpost\\Event.CPP", 1460), StringTable::LoadString("TXT_NONE", NULL, "D:\\ra2mdpost\\Event.CPP", 1460), NULL, NULL);
 
-				Save_Game("SAVEGAME.NET", StringTable::LoadString("TXT_MULTIPLAYER_GAME", NULL, "D:\\ra2mdpost\\Event.CPP", 1462));
+				Save_Game(NET_SAVE_FILE_NAME, StringTable::LoadString("TXT_MULTIPLAYER_GAME", NULL, "D:\\ra2mdpost\\Event.CPP", 1462));
 
 				while (timer > 0) {
 					Call_Back();
@@ -823,7 +826,7 @@ void EventClass::Execute(void)
 				Map.Flag_To_Redraw(GS_REDRAW_ALL);
 				Map.Render();
 			} else {
-				Save_Game("SAVEGAME.NET", StringTable::LoadString("TXT_MULTIPLAYER_GAME", NULL, "D:\\ra2mdpost\\Event.CPP", 1473));
+				Save_Game(NET_SAVE_FILE_NAME, StringTable::LoadString("TXT_MULTIPLAYER_GAME", NULL, "D:\\ra2mdpost\\Event.CPP", 1473));
 			}
 			break;
 

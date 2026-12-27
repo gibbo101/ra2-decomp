@@ -21,6 +21,7 @@
 #include "tube.h"
 #include "layer.hh"
 #include <new.h>
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x005AFCE0 SYMBOL
 // _$E2
@@ -103,7 +104,7 @@ void STDMETHODCALLTYPE MechLocomotionClass::Move_To(CoordStruct to)
 	if (!LinkedTo->IsUnderEMP() && !LinkedTo->IsParalyzed() && !LinkedTo->IsBeingWarpedOut() && !LinkedTo->IsWarpingIn()) {
 		DestinationCoord = to;
 		if (Map[(Coord)to].IsUnderBridge) {
-			DestinationCoord.Z += Tactical::Pixel_To_Z_Lepton(60);
+			DestinationCoord.Z += Tactical::Pixel_To_Z_Lepton(4 * ISO_TILE_PIXEL_H / 2);
 		}
 		IsMoving = true;
 	}
@@ -167,7 +168,7 @@ void MechLocomotionClass::Movement_AI(bool continue_moving)
 						} else {
 
 							if (LinkedTo->IsNewNavCom) {
-								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 							}
 							LinkedTo->IsNewNavCom = false;
 

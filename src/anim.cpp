@@ -128,10 +128,10 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	StageClass(),
 	Type((AnimTypeClass *)type),
 	OwnerObject(NULL),
-	OwnerHouse(-1),
+	OwnerHouse(HOUSE_NONE),
 	AlternativeDrawer(NULL),
 	LightConvertIndex(-1),
-	TintColor(1000),
+	TintColor(NORMAL_LIGHT),
 	ZAdjust(0),
 	YSortAdjust(0),
 	FlamingGuyCoords(COORD_NONE),
@@ -257,8 +257,8 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	}
 
 	if (Type == Rule->FlareAnim) {
-		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 0);
-		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 1);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, 0, 0, 0, 1, 0);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, 0, 0, 0, 1, 1);
 	}
 
 	loop = MAX(loop, 1);
@@ -276,10 +276,10 @@ AnimClass::AnimClass(void) :
 	StageClass(),
 	Type(NULL),
 	OwnerObject(NULL),
-	OwnerHouse(-1),
+	OwnerHouse(HOUSE_NONE),
 	AlternativeDrawer(NULL),
 	LightConvertIndex(-1),
-	TintColor(1000),
+	TintColor(NORMAL_LIGHT),
 	ZAdjust(0),
 	YSortAdjust(0),
 	IsBuildingAnim(false),
@@ -500,7 +500,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			}
 
 			int height = HeightAGL;
-			int brightness = 1000;
+			int brightness = NORMAL_LIGHT;
 			ConvertClass * convert;
 
 			if (Type->IsVeins) {
@@ -511,7 +511,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			} else if (IsAttachedToCell) {
 				CellClass * cellptr = &Map[Render_Coord().As_Cell()];
 				if (cellptr->Drawer == NULL) {
-					cellptr->Init_Drawer(0, 0x10000, 0, 1000, 1000, 1000);
+					cellptr->Init_Drawer(0, 0x10000, 0, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT);
 				}
 				convert = cellptr->Drawer;
 				if (!Type->UseNormalLight) {
@@ -533,7 +533,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			}
 
 			if (IsBouncing) {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
 			}
 
 			WORD tint = 0;
@@ -545,9 +545,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 						BYTE green = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
 						BYTE blue = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
-						case 2: tint = (((red << 6) | green) << 5) | blue;
+						case COLORMODE_565: tint = (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
-						case 1: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
+						case COLORMODE_556: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 							// Fall through.
 						default: tint |= (((green >> 1) | (red << 5)) << 5) | blue;
 						}
@@ -557,9 +557,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 						BYTE green = Rule->ColorAdd[Rule->ForceShieldColor].Get_Green();
 						BYTE blue = Rule->ColorAdd[Rule->ForceShieldColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
-						case 2: tint |= (((red << 6) | green) << 5) | blue;
+						case COLORMODE_565: tint |= (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
-						case 1: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
+						case COLORMODE_556: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 							// Fall through.
 						default: tint |= (((green >> 1) | (red << 5)) << 5) | blue;
 						}
@@ -589,7 +589,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			} else {
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness, tint, 0, 0, Point2D(0, 0));
 				if (Type->Shadow) {
-					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
 				}
 			}
 		}
@@ -659,7 +659,7 @@ BounceResultType AnimClass::Bounce_AI(void)
 // FUNCTION: GAMEMD 0x00423AC0
 void AnimClass::AI(void)
 {
-	if (!IsInert && Type->Report != -1) {
+	if (!IsInert && Type->Report != VOC_NONE) {
 		Voc_Update_At(Center_Coord(), &StartSoundAudioController);
 	}
 
@@ -986,7 +986,7 @@ void AnimClass::Start(void)
 {
 	Mark(MARK_CHANGE);
 
-	if (!IsInert && Type->Report != -1) {
+	if (!IsInert && Type->Report != VOC_NONE) {
 		VocClass::PlayAt(Type->Report, Center_Coord(), &StartSoundAudioController);
 	} else {
 		StartSoundAudioController.Stop();
@@ -1089,10 +1089,10 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x004251F0
 void AnimClass::Do_Atom_Damage(HousesType ownerhouse, Cell const & cell)
 {
-	Coord coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
+	Coord coord(cell.X * CELL_LEPTON_W + CELL_LEPTON_W / 2, cell.Y * CELL_LEPTON_H + CELL_LEPTON_H / 2, 0);
 	Explosion_Damage(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
 	if (Session.Type == GAME_NORMAL) {
-		Set_Palette(GamePalette, 30, Call_Back);
+		Set_Palette(GamePalette, FADE_PALETTE_SLOW, Call_Back);
 	}
 }
 
@@ -1217,7 +1217,7 @@ void AnimClass::Delete_Me(void)
 	}
 	Attach_To(NULL);
 	StartSoundAudioController.EndLooping();
-	if (!IsInert && Type != NULL && Type->StopSound != -1) {
+	if (!IsInert && Type != NULL && Type->StopSound != VOC_NONE) {
 		VocClass::PlayAt(Type->StopSound, Center_Coord(), &StopSoundAudioController);
 	}
 	BASECLASS::Delete_Me();

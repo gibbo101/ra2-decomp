@@ -97,6 +97,7 @@ extern ULONG COMRefCount;
 #include "vanim.h"
 #include "vector3.h"
 #include "voc.h"
+#include "absflags.hh"
 
 // SYNTHETIC: GAMEMD 0x004662E0 SYMBOL
 // _$E159
@@ -202,6 +203,8 @@ bool BulletClass::Mark(MarkType mark)
 #include "voxel.h"
 
 #include "lightstorm.h"
+#include "spotflag.hh"
+#include "explres.hh"
 
 static inline int Coord_Dist(Coord const & a, Coord const & b);
 
@@ -396,7 +399,7 @@ void BulletClass::AI(void)
 		}
 		TVelocity3D<double> velocity = Velocity;
 		Coord target_coord = TarCom != NULL ? TarCom->As_Coord() : COORD_NONE;
-		if (TarCom != NULL && (TarCom->AbstractFlags & 2)) {
+		if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_OBJECT)) {
 			target_coord = ((ObjectClass *)TarCom)->Target_Coord();
 		}
 		double & rotvar = Rule->MissileROTVar;
@@ -605,7 +608,7 @@ void BulletClass::AI(void)
 					if (anim != ANIM_NONE) {
 						AnimTypeClass * anim_type = AnimTypes[anim];
 						if (anim_type != NULL) {
-							NextAnim = new AnimClass(anim_type, PositionCoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(PositionCoord));
+							NextAnim = new AnimClass(anim_type, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(PositionCoord));
 							SpawnNextAnim = true;
 							AnimPtrTracker.Add(this);
 							break;
@@ -828,7 +831,7 @@ bool BulletClass::Is_Forced_To_Explode(Coord & coord) const
 		return(true);
 	}
 
-	if (Class->IsAntiAircraft && TarCom != NULL && TarCom->In_Air() && Distance(TarCom) < 128) {
+	if (Class->IsAntiAircraft && TarCom != NULL && TarCom->In_Air() && Distance(TarCom) < CELL_LEPTON / 2) {
 		return(true);
 	}
 
@@ -862,7 +865,7 @@ void BulletClass::Bullet_Explodes(bool forced)
 			}
 
 			if (target != NULL && target->In_Which_Layer() != LAYER_GROUND) {
-				if (Distance(TarCom) < 128) {
+				if (Distance(TarCom) < CELL_LEPTON / 2) {
 					coord = target->Target_Coord();
 				}
 			} else if (TarCom != NULL && Distance(TarCom) < 42) {
@@ -894,7 +897,7 @@ void BulletClass::Bullet_Explodes(bool forced)
 // FUNCTION: GAMEMD 0x004690B0
 void BulletClass::Detonate(Coord const & coord)
 {
-	int result = 1;
+	int result = EXPLOSION_MISSED;
 	bool nullified = false;
 
 	if (Warhead->ShakeXlo != 0 || Warhead->ShakeXhi != 0) {
@@ -911,12 +914,12 @@ void BulletClass::Detonate(Coord const & coord)
 	if (Warhead->MindControl) {
 		if (Payback != NULL && Payback->CaptureManager != NULL) {
 			ObjectClass * object = As_Object(TarCom);
-			bool player = (TarCom != NULL && (TarCom->AbstractFlags & 1) && ((TechnoClass *)TarCom)->House->Is_Player_Control());
+			bool player = (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_TECHNO) && ((TechnoClass *)TarCom)->House->Is_Player_Control());
 			if (object != NULL && object->IsActive && object->Tag != NULL) {
 				object->Tag->Spring(TEVENT_ATTACKED, object, CELL_NONE, false, Payback);
 				object->Tag->Spring(TEVENT_ATTACKED_BY, object, CELL_NONE, false, Payback);
 			}
-			if (Payback->CaptureManager->CaptureUnit(TarCom) && Rule->YuriMindControlSound != -1) {
+			if (Payback->CaptureManager->CaptureUnit(TarCom) && Rule->YuriMindControlSound != VOC_NONE) {
 				if (Payback->House->Is_Player_Control() || player) {
 					VocClass::PlayAt(Rule->YuriMindControlSound, object->PositionCoord);
 				}
@@ -934,10 +937,10 @@ void BulletClass::Detonate(Coord const & coord)
 		}
 	} else if (Warhead->Temporal) {
 		if (Payback != NULL && TarCom != NULL) {
-			if (!(TarCom->AbstractFlags & 4) || As_Foot(TarCom)->In_Which_Layer() == LAYER_GROUND) {
+			if (!(TarCom->AbstractFlags & ABSTRACT_FOOT) || As_Foot(TarCom)->In_Which_Layer() == LAYER_GROUND) {
 				TechnoClass * techno = (TechnoClass *)TarCom;
 				if (techno != NULL) {
-					if (!(techno->AbstractFlags & 1)) {
+					if (!(techno->AbstractFlags & ABSTRACT_TECHNO)) {
 						techno = NULL;
 					} else if (techno->BunkerLinkedItem != NULL && techno->Fetch_RTTI() == RTTI_UNIT) {
 						techno = techno->BunkerLinkedItem;
@@ -979,7 +982,7 @@ void BulletClass::Detonate(Coord const & coord)
 			}
 		}
 	} else if (Warhead->Airstrike) {
-		if (Payback != NULL && TarCom != NULL && (TarCom->AbstractFlags & 1) && Payback->Airstrike != NULL) {
+		if (Payback != NULL && TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_TECHNO) && Payback->Airstrike != NULL) {
 			if (Payback->Airstrike->CanStartMission(As_Techno(TarCom))) {
 				Payback->Airstrike->StartMission(As_Techno(TarCom));
 			}
@@ -998,7 +1001,7 @@ void BulletClass::Detonate(Coord const & coord)
 			Payback->DirectRockerLinkedUnit = (FootClass *)techno;
 		}
 	} else if (Warhead->BombDisarm) {
-		if (TarCom != NULL && (TarCom->AbstractFlags & 2) && ((ObjectClass *)TarCom)->AttachedBomb != NULL) {
+		if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_OBJECT) && ((ObjectClass *)TarCom)->AttachedBomb != NULL) {
 			((ObjectClass *)TarCom)->AttachedBomb->Disarm();
 		}
 	} else if (Warhead->MakesDisguise) {
@@ -1018,7 +1021,7 @@ void BulletClass::Detonate(Coord const & coord)
 		}
 		result = Explosion_Damage(coord, damage, Payback, Warhead, true, house);
 		if (!IsActive) return;
-		if (result == 2) {
+		if (result == EXPLOSION_NULLIFIED) {
 			nullified = true;
 		}
 	}
@@ -1031,7 +1034,7 @@ void BulletClass::Detonate(Coord const & coord)
 	LandType land = LAND_NONE;
 	if (HeightAGL < LEVEL_LEPTON_H * 2) {
 		land = Map[Get_Coord()].Land_Type();
-		if (land == LAND_WATER && result == 0) {
+		if (land == LAND_WATER && result == EXPLOSION_HIT) {
 			ObjectClass * occupier = Map[Get_Coord()].Cell_Occupier();
 			if (occupier != NULL && occupier->Fetch_RTTI() == RTTI_UNIT) {
 				UnitTypeClass * utype = ((UnitClass *)occupier)->Class;
@@ -1046,22 +1049,22 @@ void BulletClass::Detonate(Coord const & coord)
 
 	if (IsBright && !nullified) {
 		unsigned int flags = 0;
-		if (Warhead->CLDisableRed) flags = 2;
-		if (Warhead->CLDisableGreen) flags |= 4;
-		if (Warhead->CLDisableBlue) flags |= 8;
+		if (Warhead->CLDisableRed) flags = SPOTLIGHT_NO_RED;
+		if (Warhead->CLDisableGreen) flags |= SPOTLIGHT_NO_GREEN;
+		if (Warhead->CLDisableBlue) flags |= SPOTLIGHT_NO_BLUE;
 		Combat_Lighting(blast, Strength, Warhead, true, flags);
 	}
 
 	if (nullified) {
 		AnimTypeClass const * nullanim = Rule->WeaponNullifyAnim;
 		if (nullanim != NULL) {
-			new AnimClass(nullanim, blast, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(blast));
+			new AnimClass(nullanim, blast, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast));
 		}
 		return;
 	}
 
 	if (anim != NULL) {
-		AnimClass * aptr = new AnimClass(anim, blast, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(blast));
+		AnimClass * aptr = new AnimClass(anim, blast, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast));
 		if (aptr == NULL && Warhead == Rule->NukeWarhead) {
 			HousesType house = HOUSE_NONE;
 			if (Payback != NULL) {
@@ -1090,7 +1093,7 @@ void BulletClass::Detonate(Coord const & coord)
 		}
 		if (Warhead->DebrisTypes.Count() == 0) {
 			for (; count > 0; count--) {
-				new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rule->MetallicDebris[Random_Pick(0, Rule->MetallicDebris.Count() - 1)], Center_Coord() + Coord(0, 0, 20), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			}
 		}
 	}
@@ -1100,9 +1103,9 @@ void BulletClass::Detonate(Coord const & coord)
 		BulletTypeClass const * btype = weapon->Bullet;
 		FacingType face = FACING_N;
 		CellClass * cell = Get_Cell_Ptr();
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < FACING_COUNT; i++) {
 			CellClass * adjacent = &cell->Adjacent_Cell(face);
-			face = Facing_Add(face, 1);
+			face = Facing_Add(face, FACING_45);
 			BulletClass * bullet = Create_Bullet(btype, adjacent, Payback, weapon->Attack, weapon->WarheadPtr, 50, false);
 			if (bullet != NULL) {
 				TVelocity3D<double> velocity(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed / 10);
@@ -1312,7 +1315,7 @@ void BulletClass::Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const &
 	ShapeFlags_Type f = ShapeFlags_Type(flags & ~SHAPE_REMAP);
 	if (Class->Flat) {
 		extra = FlatVoxelZAdjust;
-		f = ShapeFlags_Type(f | 0x2000);
+		f = ShapeFlags_Type(f | SHAPE_ZGRAD);
 	}
 
 	Blit_Block(*LogicalSurface, *ColorSchemes[Class->Color]->Converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + drawpoint, cliprect, NULL, ColorSchemes[Class->Color]->Converter->Blitter_From_Flags(f), extra, Class->Flat ? ZGRAD_GROUND : ZGRAD_90DEG, brightness, 0, 0);

@@ -16,6 +16,7 @@ namespace WorldDominationTour {
 #include "ccfile.h"
 #include "ini.h"
 #include "wdtcampaign.h"
+#include "wdtowner.hh"
 
 using namespace WorldDominationTour;
 
@@ -82,7 +83,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 		rc_ptr<State> state = CycleHistory->Get_State(properties->Get_Current_Tick());
 		unsigned index = properties->State->NumTerritories;
 		while (index--) {
-			if (state->Get_Territory_State(index) == 1) {
+			if (state->Get_Territory_State(index) == WDT_FACTION_DISPUTED) {
 				DynamicVectorClass<rc_ptr<WDTTerritory> > &territories = properties->State->Territories;
 				rc_ptr<WDTTerritory> territory = index < (unsigned)territories.Count()
 					? territories[index] : rc_ptr<WDTTerritory>();
@@ -173,7 +174,7 @@ void WorldDominationTour::Campaign::Reset_INI(void)
 	INIClass ini;
 	Load_INI(ini);
 	ini.Put_Int(Name, "CampaignID", 0);
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ARRAY_SIZE(PreviousTicks); i++) {
 		Wstring key = Wstring("LastDay") + WDT_Country_Name(i);
 		ini.Put_Int(Name, key, 0);
 	}
@@ -212,11 +213,11 @@ void WorldDominationTour::Campaign::Set_Faction(int faction)
 void __stdcall Load_INI(INIClass & ini)
 {
 	CDFileClass file;
-	file.Open("WDTHist.ini", 1);
+	file.Open("WDTHist.ini");
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("WDTHist.ini", 1);
+		file.Open("WDTHist.ini");
 	}
 	ini.Load(file);
 	file.Close();

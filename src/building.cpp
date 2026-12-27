@@ -83,11 +83,27 @@
 #include "tiberium.h"
 #include "unit.h"
 #include "unittype.h"
+
+enum TankBunkerStateType {
+	TANK_BUNKER_IDLE,
+	TANK_BUNKER_CHECK_OCCUPANTS,
+	TANK_BUNKER_ROTATE_TO_TRACK,
+	TANK_BUNKER_MOVE_ON_TRACK,
+	TANK_BUNKER_ROTATE_IN_BUNKER,
+	TANK_BUNKER_RAISE_WALLS,
+	TANK_BUNKER_BUNKERED
+};
 #include "vox.h"
 #include "warhead.h"
 #include "weapon.h"
 #include "color.hh"
 #include "cast.h"
+
+enum PrismStageType {
+	PRISM_IDLE,
+	PRISM_MASTER,
+	PRISM_SLAVE
+};
 
 static int LaserFenceFacingBits[] = { 1 << 0, 1 << 1, 1 << 2, 1 << 3 };
 
@@ -130,6 +146,15 @@ public:
 AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * controller);
 #include "temporal.h"
 #include "airctype.h"
+#include "ra2overlay.hh"
+#include "audattr.h"
+#include "absflags.hh"
+
+// Tracks that take a unit into a tank bunker, by the direction the unit faces.
+#define TRACK_BUNKER_NE	0x43
+#define TRACK_BUNKER_SE	0x44
+#define TRACK_BUNKER_SW	0x45
+#define TRACK_BUNKER_NW	0x46
 
 inline int BuildingClass::Fetch_Object_Size(void) const
 {
@@ -199,7 +224,7 @@ bool __fastcall Building_Player_Detector_Covers_Target(TechnoClass * techno)
 					if (Is_Cell(destination)) {
 						bool in_range = building->Is_Cell_In_Psychic_Range((CellClass *)destination);
 						if (in_range) return in_range;
-					} else if (destination->AbstractFlags & 1) {
+					} else if (destination->AbstractFlags & ABSTRACT_TECHNO) {
 						bool in_range = building->Is_In_Psychic_Range(destination);
 						if (in_range) return in_range;
 					}
@@ -222,7 +247,7 @@ bool __fastcall Psychic_Detector_Covers_Cell(HouseClass * house, CellClass * cel
 			Coord a = bld->Center_Coord();
 			Coord b = cell->Cell_Coord();
 			Coord delta = Coord(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
-			if (delta.Length() <= bld->Class->PsychicDetectionRadius << 8) return true;
+			if (delta.Length() <= bld->Class->PsychicDetectionRadius * CELL_LEPTON) return true;
 		}
 	}
 	return false;
@@ -320,9 +345,9 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	Brightness(NORMAL_LIGHT),
 	UpgradeLevel(0),
 	GateFrame(-1),
-	PrismStage(0),
+	PrismStage(PRISM_IDLE),
 	DelayBeforeFiring(0),
-	TankBunkerState(0)
+	TankBunkerState(TANK_BUNKER_IDLE)
 {
 	Create_ID();
 
@@ -389,7 +414,7 @@ BuildingClass::~BuildingClass(void)
 		Cloaking_AI(true);
 	}
 
-	if (Fetch_Super_Weapon() != -1 || Fetch_Super_Weapon2() != -1) {
+	if (Fetch_Super_Weapon() != SUPER_NONE || Fetch_Super_Weapon2() != SUPER_NONE) {
 		House->Update_Present_Super_Weapons();
 	}
 
@@ -438,7 +463,7 @@ void BuildingClass::Create_Damage_Fires(void)
 			AnimClass * anim = new AnimClass(Rule->DamageFireTypes[idx], c, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			if (anim) {
 				DamageFireAnims[i] = anim;
-				anim->ZAdjust = (((Class->DamageFireOffset[i].Y - (Class->Height() + Class->Width()) * 15) * 3) >> 1) - 10;
+				anim->ZAdjust = (((Class->DamageFireOffset[i].Y - (Class->Height() + Class->Width()) * (ISO_TILE_PIXEL_H / 2)) * 3) >> 1) - 10;
 				if (anim->ZAdjust > 0) anim->ZAdjust = 0;
 				if (anim->Type->End > 0) anim->Set_Stage(Random_Pick(0, anim->Type->End - 1));
 				if (++idx >= count) idx = 0;
@@ -893,6 +918,10 @@ void BuildingClass::Draw_It(Point2D const &drawpoint, Rect const &cliprect) cons
 }
 
 #include "voxfacing.h"
+#include "cratrand.hh"
+#include "recoil.hh"
+#include "buildcat.hh"
+#include "sidetab.hh"
 
 // FUNCTION: GAMEMD 0x0043DA80
 void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
@@ -1030,11 +1059,11 @@ void BuildingClass::Draw_Extras(Point2D & xy, Rect & rect)
 				barrel_matrix = matrix;
 				Vector3 vec2 = matrix.Get_Translation();
 				barrel_matrix.Translate(-vec2);
-				if (TurretRecoil.State != 0) {
+				if (TurretRecoil.State != RECOIL_INACTIVE) {
 					matrix.Translate_X(-TurretRecoil.TravelSoFar);
 					key = -1;
 				}
-				if (BarrelRecoil.State != 0) {
+				if (BarrelRecoil.State != RECOIL_INACTIVE) {
 					barrel_matrix.Translate_X(-BarrelRecoil.TravelSoFar);
 					key = -1;
 				}
@@ -1155,7 +1184,7 @@ void BuildingClass::Draw_Overlays(Point2D * location, Rect * rect) const
 	if ((SpiedBy & (1 << PlayerPtr->Class->House)) && IsSelected) {
 		FactoryClass * factory;
 		if (House->Is_Human_Player()) {
-			factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, 0);
+			factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		} else {
 			factory = Factory;
 		}
@@ -1490,7 +1519,7 @@ void BuildingClass::AI(void)
 	}
 
 	if (powered != WasOnline) {
-		if (Class->WorkingSound != -1 || Class->NotWorkingSound != -1) {
+		if (Class->WorkingSound != VOC_NONE || Class->NotWorkingSound != VOC_NONE) {
 			Audio8.End();
 			if (powered) {
 				VocClass::PlayAt(Class->WorkingSound, Get_Coord(), &Audio8);
@@ -1500,7 +1529,7 @@ void BuildingClass::AI(void)
 		}
 		Update_Power_State();
 		WasOnline = powered;
-	} else if (Class->WorkingSound != -1 || Class->NotWorkingSound != -1) {
+	} else if (Class->WorkingSound != VOC_NONE || Class->NotWorkingSound != VOC_NONE) {
 		Voc_Update_At(Get_Coord(), &Audio8);
 	}
 
@@ -1640,7 +1669,7 @@ void BuildingClass::AI(void)
 					for (int x = -2; x < 3; x++) {
 						IsometricTileType tile = Map[Get_Cell() + Cell(x, y)].ITType;
 						int overlay = Map[Get_Cell() + Cell(x, y)].Overlay;
-						if ((tile >= IsometricTileTypeClass::TrainBridgeSet && tile < IsometricTileTypeClass::TrainBridgeSet + 16) || (overlay >= 0x4a && overlay <= 0x65)) {
+						if ((tile >= IsometricTileTypeClass::TrainBridgeSet && tile < IsometricTileTypeClass::TrainBridgeSet + TRAIN_BRIDGE_COUNT) || (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_28)) {
 							wood = true;
 						}
 					}
@@ -1888,9 +1917,9 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			Map.Flag_To_Redraw();
 		}
 
-		if (Class->NaturalParticleSystem != NULL && ParticleSystems[2] == NULL) {
+		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL) {
 			Coord sysloc = Class->NaturalParticleLocation;
-			ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + sysloc, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
+			ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + sysloc, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
 		}
 
 		if (Class == Rule->WallTower) {
@@ -1960,7 +1989,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		}
 
 		if (Class->ToBuild != RTTI_NONE) {
-			House->Update_Factories(Class->ToBuild, Class->Naval, 0);
+			House->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		}
 
 		return(true);
@@ -2064,7 +2093,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 			if (Techno_Type_Class()->Palette != NULL) {
 				anim->AlternativeDrawer = GetRemapColour();
 				if (Class->PaletteFile[0]) {
-					strncpy(anim->PaletteName, Class->PaletteFile, 32);
+					strncpy(anim->PaletteName, Class->PaletteFile, sizeof(anim->PaletteName));
 				}
 			}
 		}
@@ -2072,7 +2101,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 
 	DynamicVectorClass<ParticleSystemTypeClass const *> list;
 	for (int i = Techno_Type_Class()->DestroyParticleSystems.Count() - 1; i >= 0; i--) {
-		if (Techno_Type_Class()->DestroyParticleSystems[i]->BehavesLike == 0) {
+		if (Techno_Type_Class()->DestroyParticleSystems[i]->BehavesLike == PSYS_BEHAVIOR_SMOKE) {
 			list.Add(Techno_Type_Class()->DestroyParticleSystems[i]);
 		}
 	}
@@ -2104,7 +2133,7 @@ void BuildingClass::AfterDestruction(void)
 			Cell newcell = origin + *offset++;
 			CellClass * cellptr = &Map[newcell];
 			cellptr->Register_For_Redraw();
-			cellptr->Overlay = (OverlayType)0xef;
+			cellptr->Overlay = OVERLAY_RUBBLE;
 			cellptr->Rubble = NULL;
 			cellptr->Recalc_Attributes(-1);
 			Map.Update_Cell_Zone(cellptr->CellID);
@@ -2122,9 +2151,9 @@ void BuildingClass::AfterDestruction(void)
 	if (Class->CrateBeneath) {
 		Cell cell = Render_Coord().As_Cell();
 		if (Class->CrateBeneathIsMoney) {
-			Map.PlacePowerupCrate(cell, 0);
+			Map.PlacePowerupCrate(cell, CRATE_MONEY);
 		} else {
-			Map.PlacePowerupCrate(cell, 20);
+			Map.PlacePowerupCrate(cell, CRATE_RANDOM);
 		}
 	}
 }
@@ -2212,7 +2241,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 					}
 
 				case RESULT_MAJOR:
-					if (Techno_Type_Class()->DamageSound == -1) {
+					if (Techno_Type_Class()->DamageSound == VOC_NONE) {
 						VocClass::PlayIndexAtPos(Rule->BuildingDamageSound, PositionCoord, 0);
 					}
 					while (*offset != REFRESH_EOL) {
@@ -3200,7 +3229,7 @@ bool BuildingClass::Limbo(void)
 		}
 
 		if (Class->ToBuild != RTTI_NONE) {
-			House->Update_Factories(Class->ToBuild, Class->Naval, 0);
+			House->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		}
 	}
 
@@ -3285,14 +3314,14 @@ void BuildingClass::Grand_Opening(bool captured)
 			}
 			if (Class->IsHelipad) {
 				House->AirportDocks += Class->NumberOfDocks;
-				Map.Request_Column_Redraw(3);
+				Map.Request_Column_Redraw(SIDEBAR_TAB_UNIT);
 			}
 
 			if (Class->SuperWeapon != SUPER_NONE) {
 				for (int i = 0; i < House->SuperWeapon.Count(); i++) {
 					SuperClass * super = House->SuperWeapon[i];
 					if (super->Class->Type == Class->SuperWeapon) {
-						if (super->Control.Value() / 15 * 60 <= 4) {
+						if (super->Control.Value() / TICKS_PER_SECOND * 60 <= 4) {
 							Begin_Anim(BANIM_SUPER_THREE, HealthRatio <= Rule->ConditionYellow);
 						} else {
 							Begin_Anim(BANIM_SUPER_ONE, HealthRatio <= Rule->ConditionYellow);
@@ -3525,7 +3554,7 @@ void BuildingClass::Sell_Back(int control)
 			Commence();
 		}
 		if (House->Is_Player_Control()) {
-			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER);
 		}
 	} else {
 		if (Class->IsFirestormWall) {
@@ -3718,11 +3747,11 @@ Coord BuildingClass::Docking_Coord(TechnoClass * docker) const
 		return(BASECLASS::Docking_Coord(docker) + Coord(CELL_LEPTON_W / 2, 0, 0));
 	} else if (Class->Bunker && docker != NULL) {
 		Dir256 dir = ::Direction(Center_Coord(), docker->Center_Coord()).As_Dir256();
-		if (dir >= 0 && dir < 0x40) {
+		if (dir >= DIR_N && dir < DIR_E) {
 			return(Center_Coord() + Coord(CELL_LEPTON_W / 2, -CELL_LEPTON_H / 2, 0));
-		} else if (dir >= 0x40 && dir < 0x80) {
+		} else if (dir >= DIR_E && dir < DIR_S) {
 			return(Center_Coord() + Coord(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0));
-		} else if (dir >= 0x80 && dir < 0xC0) {
+		} else if (dir >= DIR_S && dir < DIR_W) {
 			return(Center_Coord() + Coord(-CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0));
 		} else {
 			return(Center_Coord() + Coord(-CELL_LEPTON_W / 2, -CELL_LEPTON_H / 2, 0));
@@ -3925,7 +3954,7 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 			if (contact != NULL) {
 				bool captured = false;
 				bool was_tethered = false;
-				if (!(contact->AbstractFlags & 4)) {
+				if (!(contact->AbstractFlags & ABSTRACT_FOOT)) {
 					contact = NULL;
 				} else if (Transmit_Message(RADIO_NEED_TO_MOVE, contact) == RADIO_ROGER &&
 					(Class->IsWeaponsFactory || ::Distance(contact->Center_Coord(), Docking_Coord(contact)) < CELL_LEPTON / 4)) {
@@ -4087,8 +4116,8 @@ bool BuildingClass::Captured(HouseClass * newowner, bool announce)
 			House->AirportDocks += Class->NumberOfDocks;
 		}
 		if (Class->ToBuild != RTTI_NONE) {
-			oldowner->Update_Factories(Class->ToBuild, Class->Naval, 0);
-			newowner->Update_Factories(Class->ToBuild, Class->Naval, 0);
+			oldowner->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
+			newowner->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		}
 		for (int i = 0; i < reestablish.Count(); i++) {
 			Transmit_Message(RADIO_HELLO, reestablish[i]->Contact);
@@ -4180,9 +4209,9 @@ int BuildingClass::Do_MISSION_GUARD(void)
 		IsReadyToCommence = true;
 		if (!Class->IsEMPulseCannon) {
 			bool idle = false;
-			if (Class->SuperWeapon != -1 && SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding && House->ABQuantity.Value(SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding->HeapID) == 0) {
+			if (Class->SuperWeapon != SUPER_NONE && SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding && House->ABQuantity.Value(SuperWeapons[Class->SuperWeapon]->Class->AuxBuilding->HeapID) == 0) {
 				idle = true;
-			} else if (Class->SuperWeapon == -1) {
+			} else if (Class->SuperWeapon == SUPER_NONE) {
 				idle = true;
 			}
 			if (idle) {
@@ -4200,13 +4229,14 @@ int BuildingClass::Do_MISSION_GUARD(void)
 			return(100);
 		}
 
+		enum { INITIAL_ENTRY, IDLE };
 		switch (Status) {
-			case 0:
+			case INITIAL_ENTRY:
 				Begin_Mode(BSTATE_IDLE);
-				Status = 1;
+				Status = IDLE;
 				break;
 
-			case 1:
+			case IDLE:
 				if (Class->IsCanUnitRepair || Class->IsCanUnitReload || Class->Bunker) {
 					for (int index = 0; index < RadioLinks.Length(); index++) {
 						TechnoClass * contact = Radio_Link(index);
@@ -4249,24 +4279,25 @@ int BuildingClass::Do_MISSION_GUARD_AREA(void)
 // FUNCTION: GAMEMD 0x00449A50
 int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 {
+	enum { INITIAL, DURING };
 	switch (Status) {
-		case 0:
+		case INITIAL:
 			Begin_Mode(BSTATE_CONSTRUCTION);
 			Transmit_Message(RADIO_BUILDING);
 			{
 				int sound = Class->BuildupSound;
-				if (sound == -1) {
+				if (sound == VOC_NONE) {
 					sound = Rule->Construction;
 				}
-				if (sound != -1) {
+				if (sound != VOC_NONE) {
 					VocClass::PlayAt(sound, PositionCoord, &Audio7);
 				}
 			}
 			IsToDisplay = true;
-			Status = 1;
+			Status = DURING;
 			break;
 
-		case 1:
+		case DURING:
 			IsToDisplay = true;
 			Voc_Update_At(PositionCoord, &Audio7);
 			if (IsReadyToCommence) {
@@ -4320,7 +4351,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 		}
 		if (Can_Be_Undeployed() && Class->UndeploysInto != NULL) {
 			VoiceDeploy();
-			if (Techno_Type_Class()->DeploySound != -1) {
+			if (Techno_Type_Class()->DeploySound != VOC_NONE) {
 				VocClass::PlayAt(Techno_Type_Class()->DeploySound, PositionCoord);
 			}
 		}
@@ -4420,7 +4451,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			}
 			if (House->Is_Player_Control() && !Considered_Vehicle()) {
 				if (!Can_Be_Undeployed()) VocClass::PlayAt(Rule->SellSound, PositionCoord);
-				if (Class->PackupSound != -1) VocClass::PlayAt(Class->PackupSound, PositionCoord, &Audio7);
+				if (Class->PackupSound != VOC_NONE) VocClass::PlayAt(Class->PackupSound, PositionCoord, &Audio7);
 			}
 			Status = DURING;
 			Begin_Mode(BSTATE_CONSTRUCTION);
@@ -4730,16 +4761,16 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 				}
 				if (best != NULL) {
 					SupportingPrisms++;
-					best->Start_Delayed_Fire(2, Fire_Coord(0, Coord(0, 0, 0)));
+					best->Start_Delayed_Fire(PRISM_SLAVE, Fire_Coord(0, Coord(0, 0, 0)));
 				} else {
 					CoordStruct coord;
 					coord.X = 0;
-					Start_Delayed_Fire(1, coord);
+					Start_Delayed_Fire(PRISM_MASTER, coord);
 				}
 			} else if (Class->IsAnimDelayedFire) {
 				CoordStruct coord;
 				coord.X = primary;
-				Start_Delayed_Fire(1, coord);
+				Start_Delayed_Fire(PRISM_MASTER, coord);
 			} else {
 				Fire_At(TarCom, primary);
 			}
@@ -4781,14 +4812,15 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 	}
 
 	if (Class->IsConstructionYard) {
+		enum { INITIAL, IDLE, DURING };
 		switch (Status) {
-			case 0:
+			case INITIAL:
 				Begin_Mode(BSTATE_ACTIVE);
 				Begin_Anim(BANIM_PRE_PRODUCTION, HealthRatio <= Rule->ConditionYellow, false);
-				Status = 2;
+				Status = DURING;
 				break;
 
-			case 2:
+			case DURING:
 				if (!HasAnyLink()) {
 					QueueMission(MISSION_GUARD, false);
 					End_Anim(BANIM_PRE_PRODUCTION);
@@ -4802,9 +4834,10 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 	}
 
 	if (Class->IsHospital) {
+		enum { INITIAL, IDLE, DURING };
 		switch (Status) {
-			case 0:
-				Status = 2;
+			case INITIAL:
+				Status = DURING;
 				IsReadyToCommence = false;
 				BuildingStage.Set_Stage(0);
 				BuildingStage.Set_Rate(1);
@@ -4814,7 +4847,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				}
 				break;
 
-			case 2:
+			case DURING:
 				BuildingStage.Graphic_Logic();
 				if (BuildingStage.Fetch_Stage() >= (Rule->IRepairRate * TICKS_PER_MINUTE)) {
 					IsReadyToCommence = false;
@@ -4850,9 +4883,10 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 	}
 
 	if (Class->IsArmory) {
+		enum { INITIAL, IDLE, DURING };
 		switch (Status) {
-			case 0:
-				Status = 2;
+			case INITIAL:
+				Status = DURING;
 				IsReadyToCommence = false;
 				BuildingStage.Set_Stage(0);
 				BuildingStage.Set_Rate(1);
@@ -4860,7 +4894,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				Ammo = MAX(Ammo, 0);
 				break;
 
-			case 2:
+			case DURING:
 				BuildingStage.Graphic_Logic();
 				if (BuildingStage.Fetch_Stage() >= (Rule->IRepairRate * TICKS_PER_MINUTE)) {
 					FootClass * contact = (FootClass *)Radio_Link(0);
@@ -4881,8 +4915,9 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 	}
 
 	if (Class->IsCanUnitRepair) {
+		enum { INITIAL, IDLE, DURING };
 		switch (Status) {
-			case 0:
+			case INITIAL:
 				{
 					if (!HasAnyLink()) {
 						End_Anim(BANIM_PRODUCTION);
@@ -4905,7 +4940,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 						distance = 200;
 					}
 					if (Transmit_Message(RADIO_NEED_TO_MOVE) == RADIO_ROGER && DistanceToDockingCoord(Radio_Link(0)) < distance) {
-						Status = 1;
+						Status = IDLE;
 						return(TICKS_PER_SECOND/4);
 					}
 					if (!House->IonSensitivesShouldBeOffline()) {
@@ -4914,7 +4949,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 					break;
 				}
 
-			case 1:
+			case IDLE:
 				{
 					if (!HasAnyLink()) {
 						if (Anim_Active(BANIM_PRODUCTION) || Anim_Active(BANIM_SPECIAL_TWO)) {
@@ -4984,11 +5019,11 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 						} else {
 							if (client->IsUseless && !client->House->Is_Human_Player()) {
 								client->Sell_Back(1);
-								Status = 0;
+								Status = INITIAL;
 								IsReadyToCommence = true;
 							} else {
 								if (IsOwnedByPlayer) VoxClass::Play("EVA_Repairing");
-								Status = 2;
+								Status = DURING;
 								Begin_Anim(BANIM_SPECIAL_ONE, HealthRatio <= Rule->ConditionYellow, false);
 								End_Anim(BANIM_ACTIVE_ONE);
 								End_Anim(BANIM_IDLE);
@@ -5003,13 +5038,13 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				}
 				break;
 
-			case 2:
+			case DURING:
 				if (!HasAnyLink()) {
 					End_Anim(BANIM_PRODUCTION);
 					End_Anim(BANIM_SPECIAL_TWO);
 					Begin_Anim(BANIM_SPECIAL_THREE, HealthRatio <= Rule->ConditionYellow, false);
 					Begin_Anim(BANIM_ACTIVE_ONE, HealthRatio <= Rule->ConditionYellow, false);
-					Status = 1;
+					Status = IDLE;
 					return(1);
 				}
 
@@ -5034,7 +5069,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 							End_Anim(BANIM_SPECIAL_TWO);
 							Begin_Anim(BANIM_SPECIAL_THREE, HealthRatio <= Rule->ConditionYellow, false);
 							Begin_Anim(BANIM_ACTIVE_ONE, HealthRatio <= Rule->ConditionYellow, false);
-							Status = 1;
+							Status = IDLE;
 							break;
 
 						case RADIO_ALL_DONE:
@@ -5049,7 +5084,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 								End_Anim(BANIM_SPECIAL_TWO);
 								Begin_Anim(BANIM_SPECIAL_THREE, HealthRatio <= Rule->ConditionYellow, false);
 								Begin_Anim(BANIM_ACTIVE_ONE, HealthRatio <= Rule->ConditionYellow, false);
-								Status = 1;
+								Status = IDLE;
 
 								FootClass * foot = As_Foot(Contact_With_Whom());
 								if (foot->ArchiveTarget != NULL && !foot->House->Is_Human_Player()) {
@@ -5138,7 +5173,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 			BulletTypeClass const * bullet_type = weapon->Bullet;
 			WarheadTypeClass const * warhead = weapon->WarheadPtr;
 			int strength = weapon->Attack;
-			BulletClass * bullet = Create_Bullet(bullet_type, target, this, strength, warhead, 255, true);
+			BulletClass * bullet = Create_Bullet(bullet_type, target, this, strength, warhead, MPH_LIGHT_SPEED, true);
 			if (bullet != NULL) {
 				bullet->Set_Weapon_Type((WeaponTypeClass *)weapon);
 				if (PsiWarnAnim != NULL) {
@@ -5764,7 +5799,7 @@ void BuildingClass::Detach_All(bool all)
 				Abandon_Orphaned_Production(House->Primary_Unused3);
 				Abandon_Orphaned_Production(House->Primary_ForDefenses);
 			} else {
-				FactoryClass * factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, 0);
+				FactoryClass * factory = House->Fetch_Factory(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 				if (factory) {
 					Abandon_Orphaned_Production(factory);
 				}
@@ -5982,7 +6017,7 @@ void BuildingClass::Read_INI(CCINIClass & ini)
 		ini.Get_String(INI_NAME, entry, NULL, buf, sizeof(buf));
 
 		int bhouse = HouseClass::FindIndexByName(strtok(buf, ","));
-		if (bhouse == -1) {
+		if (bhouse == HOUSE_NONE) {
 			continue;
 		}
 		bhptr = Houses[bhouse];
@@ -6263,11 +6298,11 @@ void BuildingClass::Rotation_AI(void)
 // FUNCTION: GAMEMD 0x004503F0
 void BuildingClass::Run_Delayed_Fire(void)
 {
-	if (PrismStage != 0) {
+	if (PrismStage != PRISM_IDLE) {
 		if (--DelayBeforeFiring <= 0) {
 			DelayBeforeFiring = 0;
 			switch (PrismStage) {
-				case 1:
+				case PRISM_MASTER:
 					if (TarCom != NULL) {
 						if (Can_Fire(TarCom, PrismTargetCoords.X, true) == FIRE_OK) {
 							BulletClass * bullet = Fire_At(TarCom, PrismTargetCoords.X);
@@ -6279,14 +6314,14 @@ void BuildingClass::Run_Delayed_Fire(void)
 					}
 					break;
 
-				case 2:
+				case PRISM_SLAVE:
 					FireLaser(PrismTargetCoords);
 					break;
 
 				default:
 					break;
 			}
-			PrismStage = 0;
+			PrismStage = PRISM_IDLE;
 		}
 	}
 }
@@ -6462,7 +6497,7 @@ void BuildingClass::Animation_AI(void)
 		for (int i = 0; i < House->SuperWeapon.Count(); i++) {
 			SuperClass * super = House->SuperWeapon[i];
 			if (super->Class->Type == Class->SuperWeapon) {
-				if (super->Control.Value() * (1.0f / 900.0f) <= Class->ChargedAnimTime) {
+				if (super->Control.Value() * (1.0f / (float)TICKS_PER_MINUTE) <= Class->ChargedAnimTime) {
 					if (Anim_Active(BANIM_SUPER_ONE)) {
 						End_Anim(BANIM_SUPER_ONE);
 						Replay_Anim(this, BANIM_SUPER_TWO, HealthRatio <= Rule->ConditionYellow);
@@ -6520,11 +6555,11 @@ int BuildingClass::How_Many_Survivors(void) const
 	if (IsSurvivorless || !Class->IsCrew) return(0);
 
 	int divisor;
-	if (House->ActLike == 0) {
+	if (House->ActLike == HOUSE_GOOD) {
 		divisor = Rule->AlliedSurvivorDivisor;
-	} else if (House->ActLike == 1) {
+	} else if (House->ActLike == HOUSE_BAD) {
 		divisor = Rule->SovietSurvivorDivisor;
-	} else if (House->ActLike == 2) {
+	} else if (House->ActLike == HOUSE_NEUTRAL) {
 		divisor = Rule->ThirdSurvivorDivisor;
 	} else {
 		return(0);
@@ -6870,7 +6905,7 @@ void BuildingClass::Turn_On(void)
 		Power_On();
 
 		if (Class->ToBuild != RTTI_NONE) {
-			House->Update_Factories(Class->ToBuild, Class->Naval, 0);
+			House->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		}
 
 		if (House->Is_Player_Control()) {
@@ -6895,7 +6930,7 @@ void BuildingClass::Turn_Off(void)
 		}
 
 		if (Class->ToBuild != RTTI_NONE) {
-			House->Update_Factories(Class->ToBuild, Class->Naval, 0);
+			House->Update_Factories(Class->ToBuild, Class->Naval, BUILDCAT_DONT_CARE);
 		}
 	}
 }
@@ -7063,7 +7098,7 @@ bool BuildingClass::Is_In_Psychic_Range(AbstractClass const * target)
 	Coord a = Center_Coord();
 	Coord b = target->Center_Coord();
 	int distance = Coord(a - b).Length();
-	return(distance <= Class->PsychicDetectionRadius << 8);
+	return(distance <= Class->PsychicDetectionRadius * CELL_LEPTON);
 }
 
 // FUNCTION: GAMEMD 0x00452940
@@ -7072,7 +7107,7 @@ bool BuildingClass::Is_Cell_In_Psychic_Range(CellClass const * cell)
 	Coord a = Center_Coord();
 	Coord b = cell->Cell_Coord();
 	int distance = Coord(a - b).Length();
-	return(distance <= Class->PsychicDetectionRadius << 8);
+	return(distance <= Class->PsychicDetectionRadius * CELL_LEPTON);
 }
 
 // FUNCTION: GAMEMD 0x004529E0
@@ -7951,9 +7986,9 @@ void BuildingClass::Cloaking_AI(bool fast)
 			Set_Anim_Translucency(TranslucencyLevel);
 			if (TranslucencyLevel == 15) {
 				Cloak = CLOAKED;
-				if (ParticleSystems[2] != NULL) {
-					delete ParticleSystems[2];
-					ParticleSystems[2] = NULL;
+				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] != NULL) {
+					delete ParticleSystems[ATTACHED_PARTICLE_NATURAL];
+					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = NULL;
 				}
 			}
 		}
@@ -7969,9 +8004,9 @@ void BuildingClass::Cloaking_AI(bool fast)
 			Set_Anim_Translucency(TranslucencyLevel);
 			if (TranslucencyLevel == 0) {
 				Cloak = UNCLOAKED;
-				if (ParticleSystems[2] == NULL && Class->NaturalParticleLocation != COORD_NONE) {
+				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && Class->NaturalParticleLocation != COORD_NONE) {
 					Coord coord = Coord(Class->NaturalParticleLocation);
-					ParticleSystems[2] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
+					ParticleSystems[ATTACHED_PARTICLE_NATURAL] = new ParticleSystemClass(Class->NaturalParticleSystem, PositionCoord + coord, &Map[Get_Coord()], NULL, COORD_NONE, NULL);
 				}
 			}
 		}
@@ -8411,7 +8446,7 @@ int BuildingClass::GetRadialIndicatorRange(void) const
 	} else {
 		WeaponDataStruct const * weapon = TechnoClass::GetTurretWeapon();
 		if (Is_Weapon_Valid(weapon) && weapon->Weapon->Range > 0) {
-			range = weapon->Weapon->Range / 256;
+			range = weapon->Weapon->Range / CELL_LEPTON_W;
 		}
 	}
 	return(range);
@@ -8432,7 +8467,7 @@ void BuildingClass::Draw_Radial_Indicator(DWORD which)
 				}
 				DrawRadialIndicator(Center_Coord(), color, (float)range, false, false, false, true);
 			}
-			int radius = (int)(((double)range + 0.5) / fastmath::sqrt(2.0) * 60.0);
+			int radius = (int)(((double)range + 0.5) / fastmath::sqrt(2.0) * ISO_TILE_PIXEL_W);
 			unsigned size = (radius * pulse) >> 10;
 			if (size > 32) {
 				DrawRadialIndicator(Center_Coord(), House->RemapColorRGB, (float)size, false, false, true, true);
@@ -8457,7 +8492,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 	if (in_pixels) {
 		radius = (int)radius_in;
 	} else {
-		radius = (int)(((double)radius_in + 0.5) / fastmath::sqrt(2.0) * 60.0);
+		radius = (int)(((double)radius_in + 0.5) / fastmath::sqrt(2.0) * ISO_TILE_PIXEL_W);
 	}
 
 	Point2D point;
@@ -8483,12 +8518,12 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 
 			for (int i = 0; i < 4; i++) {
 				double angle = (double)(::Frame + i) * 0.005;
-				angle = angle - (double)(int)(angle * 0.15915494309189535) * 6.283185307179586;
+				angle = angle - (double)(int)(angle / DEG_TO_RAD(360)) * DEG_TO_RAD(360);
 				Point2D end;
 
-				if (fabs(angle - 1.5707963267948966) < 0.001) {
+				if (fabs(angle - DEG_TO_RAD(90)) < 0.001) {
 					end = point + Point2D(0, -radius_y);
-				} else if (fabs(angle - 4.71238898038469) < 0.001) {
+				} else if (fabs(angle - DEG_TO_RAD(270)) < 0.001) {
 					end = point + Point2D(0, radius_y);
 				} else {
 					double slope = fastmath::tan(angle);
@@ -8496,8 +8531,8 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 					double radius_x_sq = radius_x * radius_x;
 					double xdist = fastmath::sqrt(1.0 / (slope * slope / radius_y_sq + 1.0 / radius_x_sq));
 					double ydist = fastmath::sqrt((1.0 - xdist * xdist / radius_x_sq) * radius_y_sq);
-					double xoffset = angle > 1.5707963267948966 && angle < 4.71238898038469 ? -xdist : xdist;
-					if (angle < 3.141592653589793) {
+					double xoffset = angle > DEG_TO_RAD(90) && angle < DEG_TO_RAD(270) ? -xdist : xdist;
+					if (angle < DEG_TO_RAD(180)) {
 						ydist = -ydist;
 					}
 					end = point + Point2D(xoffset, ydist);
@@ -8597,9 +8632,9 @@ void BuildingClass::Infiltrate(HouseClass * house)
 				VoxClass::Play("EVA_EnemyBasePoweredDown", -1, -1);
 			}
 		} else if (Rule->BuildTech.Is_In_List(Class)) {
-			if (Class->AIBasePlanningSide == 0) {
+			if (Class->AIBasePlanningSide == SIDE_GDI) {
 				house->Side0TechInfiltrated = true;
-			} else if (Class->AIBasePlanningSide == 1) {
+			} else if (Class->AIBasePlanningSide == SIDE_NOD) {
 				house->Side1TechInfiltrated = true;
 			} else {
 				house->Side2TechInfiltrated = true;
@@ -8969,7 +9004,7 @@ void BuildingClass::Update_Garrison_Owner(void)
 		}
 		if (GetOccupantCount() == 0 && House != civilian) {
 			if (House->Is_Player_Control()) {
-				VocClass::PlayGlobal(Rule->BuildingAbandonedSound, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rule->BuildingAbandonedSound, 1.0f, AUDIO_PAN_CENTER);
 				if (RadarEventClass::Create(RADAREVENT_GARRISON_ABANDONED, Get_Cell())) {
 					VoxClass::Play("EVA_StructureAbandoned", -1, -1);
 				}
@@ -9125,7 +9160,7 @@ bool BuildingClass::ForceCreate(Coord & coord, unsigned facing)
 		}
 		ObjectClass * object = cellptr->Cell_Occupier();
 		while (object != NULL) {
-			if (!(object->AbstractFlags & 1) || object->Fetch_RTTI() == RTTI_BUILDING) {
+			if (!(object->AbstractFlags & ABSTRACT_TECHNO) || object->Fetch_RTTI() == RTTI_BUILDING) {
 				for (a = displaced.Count() - 1; a >= 0; a--) {
 					TechnoClass * techno = displaced[a];
 					Coord loc = techno->PositionCoord;
@@ -9195,18 +9230,18 @@ void BuildingClass::UpdateBunker(void)
 {
 	TechnoClass * unit = BunkerLinkedItem ? BunkerLinkedItem : Radio_Link(0);
 	if (unit == NULL) {
-		TankBunkerState = 0;
+		TankBunkerState = TANK_BUNKER_IDLE;
 		QueueMission(MISSION_GUARD, false);
 		return;
 	}
 	if (unit->Fetch_RTTI() != RTTI_UNIT) {
-		TankBunkerState = 0;
+		TankBunkerState = TANK_BUNKER_IDLE;
 		QueueMission(MISSION_GUARD, false);
 		return;
 	}
 
 	switch (TankBunkerState) {
-		case 0: {
+		case TANK_BUNKER_IDLE: {
 			if (unit->Get_Cell_Ptr()->Cell_Building() != this) {
 				break;
 			}
@@ -9217,27 +9252,27 @@ void BuildingClass::UpdateBunker(void)
 			Cell cell = Get_Cell();
 			while (*list != REFRESH_EOL) {
 				CellClass * cellptr = &Map[*list + cell];
-				TechnoClass * other = cellptr->Cell_Techno(Point2D(128, 128), false, this);
+				TechnoClass * other = cellptr->Cell_Techno(Point2D(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2), false, this);
 				if (other != NULL && other != unit) {
 					other->Scatter(Center_Coord(), true, false);
 				}
 				list++;
 			}
-			TankBunkerState = 1;
+			TankBunkerState = TANK_BUNKER_CHECK_OCCUPANTS;
 			break;
 		}
 
-		case 1: {
+		case TANK_BUNKER_CHECK_OCCUPANTS: {
 			bool blocked = false;
 			Cell const * list = Occupy_List(false);
 			Cell cell = Get_Cell();
 			while (*list != REFRESH_EOL) {
 				CellClass * cellptr = &Map[*list + cell];
-				TechnoClass * other = cellptr->Cell_Techno(Point2D(128, 128), false, this);
+				TechnoClass * other = cellptr->Cell_Techno(Point2D(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2), false, this);
 				if (other != NULL && other != unit) {
 					blocked = true;
-					if ((other->AbstractFlags & 4) && ((FootClass *)other)->NavCom == NULL) {
-						TankBunkerState = 1;
+					if ((other->AbstractFlags & ABSTRACT_FOOT) && ((FootClass *)other)->NavCom == NULL) {
+						TankBunkerState = TANK_BUNKER_CHECK_OCCUPANTS;
 						return;
 					}
 				}
@@ -9248,34 +9283,34 @@ void BuildingClass::UpdateBunker(void)
 			}
 			DirType dir = Direction(unit->Center_Coord());
 			unit->PrimaryFacing.Set_Desired(dir.Right_180());
-			TankBunkerState = 2;
+			TankBunkerState = TANK_BUNKER_ROTATE_TO_TRACK;
 			break;
 		}
 
-		case 2: {
+		case TANK_BUNKER_ROTATE_TO_TRACK: {
 			if (unit->PrimaryFacing.Is_Rotating()) {
 				break;
 			}
 			unsigned v = ((unsigned)unit->PrimaryFacing.Current().Raw >> 7) + 1 & 0x1fe;
 			int track;
 			if (v == 0x40) {
-				track = 0x43;
+				track = TRACK_BUNKER_NE;
 			} else if (v == 0x1c0) {
-				track = 0x46;
+				track = TRACK_BUNKER_NW;
 			} else {
-				track = 0x44;
+				track = TRACK_BUNKER_SE;
 				if (v != 0xc0) {
-					track = 0x45;
+					track = TRACK_BUNKER_SW;
 				}
 			}
 			Coord center = Center_Coord();
 			((FootClass *)unit)->Locomotion->Force_Track(track, center);
 			((FootClass *)unit)->Set_Speed(1.0);
-			TankBunkerState = 3;
+			TankBunkerState = TANK_BUNKER_MOVE_ON_TRACK;
 			break;
 		}
 
-		case 3:
+		case TANK_BUNKER_MOVE_ON_TRACK:
 			if (unit->Get_Cell_Ptr()->Cell_Building() != this) {
 				break;
 			}
@@ -9283,26 +9318,26 @@ void BuildingClass::UpdateBunker(void)
 				break;
 			}
 			unit->PrimaryFacing.Set_Desired(DirType(DIR_S));
-			TankBunkerState = 4;
+			TankBunkerState = TANK_BUNKER_ROTATE_IN_BUNKER;
 			break;
 
-		case 4:
+		case TANK_BUNKER_ROTATE_IN_BUNKER:
 			if (unit->PrimaryFacing.Is_Rotating()) {
 				break;
 			}
 			Replay_Anim(this, BANIM_SPECIAL_ONE, HealthRatio <= Rule->ConditionYellow);
 			Replay_Anim(this, BANIM_SPECIAL_TWO, HealthRatio <= Rule->ConditionYellow);
-			TankBunkerState = 5;
+			TankBunkerState = TANK_BUNKER_RAISE_WALLS;
 			break;
 
-		case 5:
+		case TANK_BUNKER_RAISE_WALLS:
 			BunkerLinkedItem = unit;
 			unit->BunkerLinkedItem = this;
 			unit->Group = -1;
 			unit->Unselect();
-			TankBunkerState = 6;
+			TankBunkerState = TANK_BUNKER_BUNKERED;
 			BunkerLinkedItem->QueueMission(MISSION_GUARD, true);
-			if (Rule->BunkerWallsUpSound != -1) {
+			if (Rule->BunkerWallsUpSound != VOC_NONE) {
 				VocClass::PlayAt(Rule->BunkerWallsUpSound, PositionCoord);
 			}
 			break;
@@ -9312,14 +9347,17 @@ void BuildingClass::UpdateBunker(void)
 	}
 }
 
+// Track to drive out of a tank bunker.
+#define TRACK_OUT_OF_BUNKER	71
+
 // FUNCTION: GAMEMD 0x004593A0
 void BuildingClass::UnloadBunker(void)
 {
 	TechnoClass * unit = BunkerLinkedItem;
 	if (unit != NULL && unit->Fetch_RTTI() == RTTI_UNIT) {
 		((FootClass *)unit)->Locomotion->Power_On();
-		Coord center = Center_Coord() + Coord(-128, 128, 0);
-		((FootClass *)unit)->Locomotion->Force_Track(0x47, center);
+		Coord center = Center_Coord() + Coord(-CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
+		((FootClass *)unit)->Locomotion->Force_Track(TRACK_OUT_OF_BUNKER, center);
 		((FootClass *)unit)->Set_Speed(1.0);
 		unit->BunkerLinkedItem = NULL;
 		BunkerLinkedItem = NULL;
@@ -9333,7 +9371,7 @@ void BuildingClass::ClearBunker(void)
 	End_Anim(BANIM_SPECIAL_ONE);
 	End_Anim(BANIM_SPECIAL_TWO);
 	if (BunkerLinkedItem != NULL) {
-		if (Rule->BunkerWallsDownSound != -1) {
+		if (Rule->BunkerWallsDownSound != VOC_NONE) {
 			VocClass::PlayAt(Rule->BunkerWallsDownSound, PositionCoord);
 		}
 		Replay_Anim(this, BANIM_SPECIAL_THREE, HealthRatio <= Rule->ConditionYellow);
@@ -9341,7 +9379,7 @@ void BuildingClass::ClearBunker(void)
 		Transmit_Message(RADIO_OVER_OUT);
 		BunkerLinkedItem->BunkerLinkedItem = NULL;
 		BunkerLinkedItem = NULL;
-		TankBunkerState = 0;
+		TankBunkerState = TANK_BUNKER_IDLE;
 		QueueMission(MISSION_GUARD, false);
 	}
 }
@@ -9351,7 +9389,7 @@ void BuildingClass::EmptyBunker(void)
 {
 	End_Anim(BANIM_SPECIAL_ONE);
 	End_Anim(BANIM_SPECIAL_TWO);
-	if (Rule->BunkerWallsDownSound != -1) {
+	if (Rule->BunkerWallsDownSound != VOC_NONE) {
 		VocClass::PlayAt(Rule->BunkerWallsDownSound, PositionCoord);
 	}
 	Replay_Anim(this, BANIM_SPECIAL_THREE, HealthRatio <= Rule->ConditionYellow);
@@ -9361,22 +9399,22 @@ void BuildingClass::EmptyBunker(void)
 		unit = BunkerLinkedItem;
 	}
 	if (unit == NULL) {
-		TankBunkerState = 0;
+		TankBunkerState = TANK_BUNKER_IDLE;
 		QueueMission(MISSION_GUARD, false);
 		return;
 	}
 	if (unit->Fetch_RTTI() == RTTI_UNIT) {
 		unit->BunkerLinkedItem = NULL;
 		((FootClass *)unit)->Locomotion->Power_On();
-		Coord center = Center_Coord() + Coord(-128, 128, 0);
-		((FootClass *)unit)->Locomotion->Force_Track(0x47, center);
+		Coord center = Center_Coord() + Coord(-CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
+		((FootClass *)unit)->Locomotion->Force_Track(TRACK_OUT_OF_BUNKER, center);
 		((FootClass *)unit)->Set_Speed(1.0);
 		Cell exit = Get_Cell() + Cell(-1, 1);
 		CellClass * dest = &Map[Map.Nearby_Location(exit, unit->Techno_Type_Class()->Speed)];
 		unit->Assign_Destination(dest, true);
 		unit->QueueMission(MISSION_MOVE, false);
 		BunkerLinkedItem = NULL;
-		TankBunkerState = 0;
+		TankBunkerState = TANK_BUNKER_IDLE;
 		QueueMission(MISSION_GUARD, false);
 		Transmit_Message(RADIO_OVER_OUT);
 	}

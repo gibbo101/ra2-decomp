@@ -97,6 +97,7 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 }
 
 #include "filesystem.h"
+#include "intensty.hh"
 
 char const * SnowExtension = "SNO";
 char const * TemperateExtension = "TEM";
@@ -427,7 +428,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 	}
 	memcpy(&pal, file, sizeof(pal));
 
-	for (int slot = 0; slot < 256; slot++) {
+	for (int slot = 0; slot < ARRAY_SIZE(pal); slot++) {
 		RGBClass & entry = pal[slot];
 		RGBClass color = entry;
 		entry.Set_Red(color.Get_Red() << 2);
@@ -443,7 +444,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 		ColorScheme * scheme = new ColorScheme(id, base, pal, GamePalette, 1, false);
 		scheme->ID = index * 2;
 		schemes->Add(scheme);
-		scheme = new ColorScheme(id, base, pal, GamePalette, 53, false);
+		scheme = new ColorScheme(id, base, pal, GamePalette, DRAWER_INTENSITY_LEVELS, false);
 		scheme->ID = index * 2 + 1;
 		schemes->Add(scheme);
 	}

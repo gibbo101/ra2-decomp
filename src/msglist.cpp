@@ -24,6 +24,8 @@
 #include "geometry.h"
 #include <cstdio>
 #include <math.h>
+#include "audattr.h"
+#include "ra2text.hh"
 
 // SYNTHETIC: GAMEMD 0x005D37C0 SYMBOL
 // _$E2
@@ -196,7 +198,7 @@ TextLabelClass * MessageListClass::Add_Message(wchar_t const * name, int id, wch
 		}
 		delete txtlabel;
 	}
-	txtlabel = new TextLabelClass(message, MessagePos.MessageX, MessagePos.MessageY, color, (TextPrintType)(style | 0x8000));
+	txtlabel = new TextLabelClass(message, MessagePos.MessageX, MessagePos.MessageY, color, (TextPrintType)(style | TPF_FADED_BACKGROUND));
 	if (Session.Type == GAME_INTERNET) txtlabel->Animate = !singleplayer && Session.WOLScrollText;
 	else if (Session.Type == GAME_IPX) txtlabel->Animate = !singleplayer && Session.LANScrollText;
 	else txtlabel->Animate = !singleplayer;
@@ -219,7 +221,7 @@ TextLabelClass * MessageListClass::Add_Message(wchar_t const * name, int id, wch
 		delete txtlabel;
 		return NULL;
 	}
-	if (!singleplayer) VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000, NULL);
+	if (!singleplayer) VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, AUDIO_PAN_CENTER, NULL);
 	if (MessageList) txtlabel->Add_Tail(*MessageList);
 	else MessageList = txtlabel;
 	Compute_Y();
@@ -387,7 +389,7 @@ TextLabelClass * MessageListClass::Add_Edit(int color,
 	OverflowBuf[0] = 0;
 	EditCurPos = EditInitPos = wcslen(to);
 	EditLabel = new TextLabelClass(EditBuf, EditPos.EditX, EditPos.EditY,
-		color, (TextPrintType)(style | 0x8000));
+		color, (TextPrintType)(style | TPF_FADED_BACKGROUND));
 	if (width > 0) {
 		EditLabel->PixWidth = width;
 	} else {
@@ -486,7 +488,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 
 		if ((input & (~KN_RLSE_BIT)) == KN_LMOUSE ||
 			(input & (~KN_RLSE_BIT)) == KN_RMOUSE) {
-			if ((input & 2) && IsEdit) {
+			if ((input & KN_RMOUSE) && IsEdit) {
 				Remove_Edit();
 				return(2);
 			}
@@ -505,7 +507,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 					|| (input & 0xff) == (KN_RETURN & 0xff)
 					|| (input & 0xff) == (KN_BACKSPACE & 0xff)
 					|| (input & 0xff) == (KN_ESC & 0xff)
-					|| (char)ascii == 8) {
+					|| (char)ascii == KA_BACKSPACE) {
 				} else {
 					input = KN_NONE;
 					return(0);
@@ -546,7 +548,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 				break;
 
 			case KA_BACKSPACE & 0xff:
-				if (input != 8) {
+				if (input != KN_BACKSPACE) {
 					if (EditCurPos > EditInitPos) {
 						EditCurPos--;
 						EditBuf[EditCurPos] = 0;
@@ -610,7 +612,7 @@ void MessageListClass::Draw(void)
 			txt[0] = CursorChar;
 			Point2D pt(EditLabel->X + textwidth, EditLabel->Y);
 			Fancy_Text_Print_Wide(txt, LogicalSurface, &LogicalSurface->Get_Rect(), &pt,
-				ColorSchemes[EditLabel->Color], 0, EditLabel->Style);
+				ColorSchemes[EditLabel->Color], TBLACK, EditLabel->Style);
 		}
 		Show_Mouse();
 	}

@@ -235,7 +235,7 @@ int WS_Wait_Dialog(HWND window, bool (*callback)(void), bool, bool place_on_top,
 		}
 
 		MessageLoopCount++;
-		while (Peek_Windows_Message(&msg, NULL, 0, 0, 1)) {
+		while (Peek_Windows_Message(&msg, NULL, 0, 0, PM_REMOVE)) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 			if (!WS_Has_Dialog(window)) {

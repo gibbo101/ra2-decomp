@@ -17,6 +17,26 @@
 #include "techno.h"
 #include "cast.h"
 
+enum SlaveControlStatus {
+	SLAVE_WAITING,
+	SLAVE_SCANNING,
+	SLAVE_MOVING_TO_TIBERIUM,
+	SLAVE_HARVESTING,
+	SLAVE_BRINGING_IT_BACK,
+	SLAVE_RESPAWNING,
+	SLAVE_DEAD
+};
+
+enum SlaveManagerStatus {
+	SLAVEMGR_READY,
+	SLAVEMGR_SCANNING,
+	SLAVEMGR_TRAVELLING,
+	SLAVEMGR_DEPLOYING,
+	SLAVEMGR_WORKING,
+	SLAVEMGR_SCANNING_AGAIN,
+	SLAVEMGR_PACKING_UP
+};
+
 // SYNTHETIC: GAMEMD 0x006AEF10 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x006AEF40 SYMBOL
@@ -79,7 +99,7 @@ SlaveManagerClass::SlaveManagerClass(TechnoClass * owner, InfantryTypeClass cons
 		SlaveNodes.Add(node);
 	}
 	RespawnTimer = CDTimerClass<FrameTimerClass>(10);
-	State = 0;
+	State = SLAVEMGR_READY;
 	LastScanFrame = 0;
 	SlaveManagers.Add(this);
 }
@@ -94,7 +114,7 @@ SlaveManagerClass::SlaveManagerClass(void) :
 	RegenRate = 0;
 	ReloadRate = 0;
 	RespawnTimer = CDTimerClass<FrameTimerClass>(0);
-	State = 0;
+	State = SLAVEMGR_READY;
 	LastScanFrame = 0;
 	SlaveManagers.Add(this);
 }
@@ -151,7 +171,7 @@ void SlaveManagerClass::CreateSlave(SlaveControl * node)
 	if (node->Slave != NULL) {
 		node->Slave->Limbo();
 		node->Slave->SlaveOwner = Owner;
-		node->State = 0;
+		node->State = SLAVE_WAITING;
 		node->RespawnTimer = CDTimerClass<FrameTimerClass>(0);
 	}
 }
@@ -162,50 +182,50 @@ void SlaveManagerClass::Update_Slaves(void)
 	for (int index = 0; index < SlaveNodes.Count(); index++) {
 		SlaveControl * node = SlaveNodes[index];
 		InfantryClass * slave = node->Slave;
-		if (slave == NULL && node->State != 6) {
+		if (slave == NULL && node->State != SLAVE_DEAD) {
 			Begin_Slave_Respawn(index);
 		}
 		switch (node->State) {
-			case 1: {
+			case SLAVE_SCANNING: {
 				Cell cell = slave->Search_For_Tiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W, false);
 				if (cell != CELL_NONE) {
 					slave->Assign_Destination(&Map[cell]);
 					slave->QueueMission(MISSION_MOVE, false);
-					node->State = 2;
+					node->State = SLAVE_MOVING_TO_TIBERIUM;
 				} else {
 					slave->Assign_Archive_Target(NULL);
 					slave->Assign_Destination(&Map[Get_Dock_Cell()]);
 					slave->QueueMission(MISSION_MOVE, false);
-					node->State = 4;
+					node->State = SLAVE_BRINGING_IT_BACK;
 				}
 				break;
 			}
-			case 2:
+			case SLAVE_MOVING_TO_TIBERIUM:
 				if (slave->Get_Cell_Ptr()->Is_Tiberium_Land()) {
 					slave->Start_Harvesting();
-					node->State = 3;
+					node->State = SLAVE_HARVESTING;
 				} else if (slave->NavCom == NULL) {
-					node->State = 1;
+					node->State = SLAVE_SCANNING;
 				}
 				break;
-			case 3:
+			case SLAVE_HARVESTING:
 				if (slave->Is_Fully_Loaded()) {
 					slave->Assign_Archive_Target(slave->Get_Cell_Ptr());
 					slave->Assign_Destination(&Map[Get_Dock_Cell()]);
 					slave->QueueMission(MISSION_MOVE, false);
-					node->State = 4;
+					node->State = SLAVE_BRINGING_IT_BACK;
 					break;
 				}
 				if (!slave->Get_Cell_Ptr()->Is_Tiberium_Land()) {
 					slave->Stop_Harvesting();
-					node->State = 1;
+					node->State = SLAVE_SCANNING;
 					break;
 				}
 				if (!slave->Is_Harvesting()) {
-					node->State = 1;
+					node->State = SLAVE_SCANNING;
 				}
 				break;
-			case 4: {
+			case SLAVE_BRINGING_IT_BACK: {
 				bool reset = false;
 				if (slave->NavCom != NULL) {
 					if (Distance(Cell(slave->NavCom->Center_Coord()), Get_Dock_Cell()) > Rule->ApproachTargetResetMultiplier) {
@@ -222,20 +242,20 @@ void SlaveManagerClass::Update_Slaves(void)
 					slave->Limbo();
 					int reload = ReloadRate;
 					node->RespawnTimer = CDTimerClass<FrameTimerClass>(reload);
-					node->State = 5;
+					node->State = SLAVE_RESPAWNING;
 				}
 				break;
 			}
-			case 5: {
+			case SLAVE_RESPAWNING: {
 				int remaining = node->RespawnTimer.Value();
 				if (remaining == 0) {
 					slave->Strength = slave->Class->MaxStrength;
 					slave->EstimatedHealth = slave->Class->MaxStrength;
-					node->State = 0;
+					node->State = SLAVE_WAITING;
 				}
 				break;
 			}
-			case 6: {
+			case SLAVE_DEAD: {
 				int remaining = node->RespawnTimer.Value();
 				if (remaining == 0) {
 					CreateSlave(node);
@@ -250,74 +270,74 @@ void SlaveManagerClass::Update_Slaves(void)
 void SlaveManagerClass::Update_Owner(void)
 {
 	switch (State) {
-	case 0:
+	case SLAVEMGR_READY:
 		{
 			BuildingClass *building = As_Building(Owner);
 			if (building != NULL && building->CurrentMission != MISSION_DECONSTRUCTION && building->CurrentMission != MISSION_CONSTRUCTION) {
-				Set_State(5);
+				Set_State(SLAVEMGR_SCANNING_AGAIN);
 			}
 		}
 		break;
-	case 1:
+	case SLAVEMGR_SCANNING:
 		{
 			UnitClass *unit = As_Unit(Owner);
 			if (unit != NULL && unit->NavCom != NULL) {
-				Set_State(2);
+				Set_State(SLAVEMGR_TRAVELLING);
 				break;
 			}
 			Cell target = Find_Tiberium();
 			Cell cell = target;
 			if (cell == CELL_NONE) {
-				Set_State(0);
+				Set_State(SLAVEMGR_READY);
 				break;
 			}
 			cell = Find_Deploy_Cell(cell);
 			if (cell == CELL_NONE) {
-				Set_State(0);
+				Set_State(SLAVEMGR_READY);
 			} else {
 				Owner->Assign_Destination(&Map[cell]);
 				Owner->QueueMission(MISSION_MOVE, false);
-				Set_State(2);
+				Set_State(SLAVEMGR_TRAVELLING);
 			}
 		}
 		break;
-	case 2:
+	case SLAVEMGR_TRAVELLING:
 		{
 			UnitClass *unit = As_Unit(Owner);
 			if (unit == NULL) {
-				Set_State(0);
+				Set_State(SLAVEMGR_READY);
 			} else if (unit->NavCom == NULL) {
 				if (unit->Try_To_Deploy()) {
-					Set_State(4);
+					Set_State(SLAVEMGR_WORKING);
 				} else {
 					RespawnTimer = CDTimerClass<FrameTimerClass>(30);
-					Set_State(3);
+					Set_State(SLAVEMGR_DEPLOYING);
 				}
 			}
 		}
 		break;
-	case 3:
+	case SLAVEMGR_DEPLOYING:
 		{
 			UnitClass *unit = As_Unit(Owner);
 			if (unit == NULL) {
-				Set_State(0);
+				Set_State(SLAVEMGR_READY);
 			} else if (unit->Try_To_Deploy()) {
-				Set_State(4);
+				Set_State(SLAVEMGR_WORKING);
 			} else {
-				Set_State(1);
+				Set_State(SLAVEMGR_SCANNING);
 			}
 		}
 		break;
-	case 4:
-		if (Owner->Fetch_RTTI() == RTTI_BUILDING && As_Building(Owner)->BState != 0) {
-			Set_State(5);
+	case SLAVEMGR_WORKING:
+		if (Owner->Fetch_RTTI() == RTTI_BUILDING && As_Building(Owner)->BState != BSTATE_CONSTRUCTION) {
+			Set_State(SLAVEMGR_SCANNING_AGAIN);
 		} else if (As_Unit(Owner) && !As_Unit(Owner)->IsDeploying && Owner->CurrentMission == MISSION_GUARD) {
-			Set_State(2);
+			Set_State(SLAVEMGR_TRAVELLING);
 		}
 		break;
-	case 5:
+	case SLAVEMGR_SCANNING_AGAIN:
 		if (As_Unit(Owner)) {
-			Set_State(0);
+			Set_State(SLAVEMGR_READY);
 			break;
 		}
 		if (!Is_Tiberium_Nearby()) {
@@ -325,19 +345,19 @@ void SlaveManagerClass::Update_Owner(void)
 			Cell cell = Find_Deploy_Cell(target);
 			short nearer = Distance(cell, target);
 			short farther = Distance(Owner->Get_Cell(), target);
-			if (nearer + Rule->SlaveMinerScanCorrection / 256 < farther) {
+			if (nearer + Rule->SlaveMinerScanCorrection / CELL_LEPTON_W < farther) {
 				Owner->SkipDeployVoice = true;
 				Owner->Assign_Archive_Target(Owner->Get_Cell_Ptr());
 				Owner->QueueMission(MISSION_DECONSTRUCTION, false);
-				Set_State(6);
+				Set_State(SLAVEMGR_PACKING_UP);
 			}
 		}
-		if (State != 6) Send_Out_Slaves();
+		if (State != SLAVEMGR_PACKING_UP) Send_Out_Slaves();
 		break;
-	case 6:
+	case SLAVEMGR_PACKING_UP:
 		if (Owner->Fetch_RTTI() == RTTI_UNIT) {
 			Guard_Slaves();
-			Set_State(1);
+			Set_State(SLAVEMGR_SCANNING);
 		}
 		break;
 	}
@@ -346,14 +366,14 @@ void SlaveManagerClass::Update_Owner(void)
 // FUNCTION: GAMEMD 0x006B0260
 bool SlaveManagerClass::Is_Tiberium_Nearby(void)
 {
-	Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / 256, false);
+	Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / CELL_LEPTON_W, false);
 	return cell != CELL_NONE;
 }
 
 // FUNCTION: GAMEMD 0x006B02C0
 Cell SlaveManagerClass::Find_Tiberium(void)
 {
-	return Owner->Search_For_Tiberium(Rule->SlaveMinerLongScan / 256, true);
+	return Owner->Search_For_Tiberium(Rule->SlaveMinerLongScan / CELL_LEPTON_W, true);
 }
 
 // FUNCTION: GAMEMD 0x006B0300
@@ -391,7 +411,7 @@ void SlaveManagerClass::Guard_Slaves(void)
 		SlaveControl * node = SlaveNodes[index];
 		int state = node->State;
 		InfantryClass * slave = node->Slave;
-		if (state != 6 && slave != NULL) {
+		if (state != SLAVE_DEAD && slave != NULL) {
 			slave->Guard();
 		}
 	}
@@ -403,7 +423,7 @@ void SlaveManagerClass::Send_Out_Slaves(void)
 	for (int index = SlaveNodes.Count() - 1; index >= 0; index--) {
 		SlaveControl * node = SlaveNodes[index];
 		InfantryClass * slave = node->Slave;
-		if (node->State == 0) {
+		if (node->State == SLAVE_WAITING) {
 			Cell cell;
 			if (Owner != NULL && Owner->Fetch_RTTI() == RTTI_BUILDING) {
 				BuildingClass * building = As_Building(Owner);
@@ -419,7 +439,7 @@ void SlaveManagerClass::Send_Out_Slaves(void)
 				coord = Map.Closest_Free_Spot(coord, false);
 				if (coord != COORD_NONE && coord != CELL_CENTER_COORD && slave->Unlimbo(coord, DIR_N)) {
 					slave->Scatter(Owner->Center_Coord(), true, true);
-					node->State = 1;
+					node->State = SLAVE_SCANNING;
 				}
 			}
 		}
@@ -494,7 +514,7 @@ void SlaveManagerClass::Begin_Slave_Respawn(int index)
 		node->Slave->SlaveOwner = NULL;
 	}
 	node->Slave = NULL;
-	node->State = 6;
+	node->State = SLAVE_DEAD;
 	node->RespawnTimer = CDTimerClass<FrameTimerClass>(RegenRate);
 }
 
@@ -544,7 +564,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 			}
 		}
 	}
-	if (GameActive && first != NULL && !ScenarioInit && Rule->SlavesFreeSound != -1) {
+	if (GameActive && first != NULL && !ScenarioInit && Rule->SlavesFreeSound != VOC_NONE) {
 		VocClass::PlayAt(Rule->SlavesFreeSound, Coord(first->Position));
 	}
 	Owner = NULL;
@@ -553,7 +573,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 // FUNCTION: GAMEMD 0x006B0C80
 void SlaveManagerClass::AllGuard(void)
 {
-	State = 0;
+	State = SLAVEMGR_READY;
 	LastScanFrame = ::Frame;
 	Guard_Slaves();
 }
@@ -561,9 +581,9 @@ void SlaveManagerClass::AllGuard(void)
 // FUNCTION: GAMEMD 0x006B0CC0
 void SlaveManagerClass::Wake_Up(void)
 {
-	if (State == 0) {
-		State = 1;
-		LastScanFrame = 0x7FFFFFFF;
+	if (State == SLAVEMGR_READY) {
+		State = SLAVEMGR_SCANNING;
+		LastScanFrame = INT_MAX;
 		Guard_Slaves();
 	}
 }
@@ -571,9 +591,9 @@ void SlaveManagerClass::Wake_Up(void)
 // FUNCTION: GAMEMD 0x006B0D10
 void SlaveManagerClass::Begin_Deploy(void)
 {
-	if (State == 0) {
-		State = 4;
-		LastScanFrame = 0x7FFFFFFF;
+	if (State == SLAVEMGR_READY) {
+		State = SLAVEMGR_WORKING;
+		LastScanFrame = INT_MAX;
 		Guard_Slaves();
 	}
 }
@@ -581,9 +601,9 @@ void SlaveManagerClass::Begin_Deploy(void)
 // FUNCTION: GAMEMD 0x006B0D60
 void SlaveManagerClass::Building_Placed(void)
 {
-	if (State == 0) {
-		State = 4;
-		LastScanFrame = 0x7FFFFFFF;
+	if (State == SLAVEMGR_READY) {
+		State = SLAVEMGR_WORKING;
+		LastScanFrame = INT_MAX;
 		Guard_Slaves();
 	}
 }
@@ -596,13 +616,13 @@ void SlaveManagerClass::Relocate(void)
 		Cell cell;
 		cell = Find_Deploy_Cell(target);
 		if (cell == CELL_NONE) {
-			Set_State(0);
+			Set_State(SLAVEMGR_READY);
 			Owner->QueueMission(MISSION_GUARD, false);
 			return;
 		}
 		Owner->Assign_Destination(&Map[cell]);
 		Owner->QueueMission(MISSION_MOVE, false);
-		Set_State(2);
+		Set_State(SLAVEMGR_TRAVELLING);
 		Guard_Slaves();
 	} else if (Owner != NULL && Owner->Fetch_RTTI() == RTTI_BUILDING && Owner->ArchiveTarget != NULL) {
 		Cell target = Owner->ArchiveTarget->Center_Coord();
@@ -610,19 +630,19 @@ void SlaveManagerClass::Relocate(void)
 		cell = Find_Deploy_Cell(target);
 		if (cell != CELL_NONE) {
 			Owner->Assign_Archive_Target(&Map[cell]);
-			Set_State(6);
+			Set_State(SLAVEMGR_PACKING_UP);
 			Guard_Slaves();
 		}
 	} else {
 		Owner->QueueMission(MISSION_GUARD, false);
-		Set_State(0);
+		Set_State(SLAVEMGR_READY);
 	}
 }
 
 // FUNCTION: GAMEMD 0x006B1020
 bool SlaveManagerClass::ShouldWakeUpNow(void)
 {
-	if (Owner != NULL && State == 0) {
+	if (Owner != NULL && State == SLAVEMGR_READY) {
 		if (!Owner->House->IsHuman) {
 			return true;
 		}
@@ -630,7 +650,7 @@ bool SlaveManagerClass::ShouldWakeUpNow(void)
 			return true;
 		}
 		if (Rule->SlaveMinerKickFrameDelay + LastScanFrame < ::Frame) {
-			Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / 256, false);
+			Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / CELL_LEPTON_W, false);
 			if (cell != CELL_NONE) {
 				return true;
 			}
@@ -643,10 +663,10 @@ bool SlaveManagerClass::ShouldWakeUpNow(void)
 void SlaveManagerClass::Set_State(int state)
 {
 	State = state;
-	if (state == 0) {
+	if (state == SLAVEMGR_READY) {
 		LastScanFrame = ::Frame;
 	} else {
-		LastScanFrame = 0x7FFFFFFF;
+		LastScanFrame = INT_MAX;
 	}
 }
 

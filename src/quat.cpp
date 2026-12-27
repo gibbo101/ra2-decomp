@@ -142,7 +142,7 @@ Quaternion Conjugate(const Quaternion & q)
 
 static float project_to_sphere(float r, float x, float y)
 {
-	const float SQRT2 = 1.41421356f;
+	const float SQRT2 = (float)M_SQRT2;
 	float t, z;
 	float d = fastmath::sqrt(x * x + y * y);
 

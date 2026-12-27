@@ -24,6 +24,7 @@
 
 #include <math.h>
 #include "resources/resource_ids.h"
+#include "abortdlg.hh"
 
 
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -176,7 +177,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 						int fudge = 3 - SendMessage(handle, TBM_GETPOS, 0, 0);
 						if (fudge != Session.LatencyFudge) {
 							if (!LatencyTimer) {
-								CDTimerClass<SystemTimerClass> fresh(900);
+								CDTimerClass<SystemTimerClass> fresh(15 * TIMER_SECOND);
 								LatencyTimer = fresh;
 								OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::LATENCYFUDGE, fudge));
 								DebugString("LATENCYFUDGE event created - %d\n", fudge);
@@ -187,10 +188,10 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 					}
 					handle = GetDlgItem(window, IDC_GAME_SPEED_SLIDER);
 					if (handle) {
-						int speed = 6 - SendMessage(handle, TBM_GETPOS, 0, 0);
+						int speed = (OptionsClass::MAX_SPEED_SETTING - 1) - SendMessage(handle, TBM_GETPOS, 0, 0);
 						if (Options.GameSpeed != speed) {
 							if (!SpeedAdjustTimer) {
-								CDTimerClass<SystemTimerClass> fresh(900);
+								CDTimerClass<SystemTimerClass> fresh(15 * TIMER_SECOND);
 								SpeedAdjustTimer = fresh;
 								OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::GAMESPEED, speed));
 							} else {
@@ -310,8 +311,8 @@ void Game_Options_On_INITDIALOG(HWND window)
 
 		handle = GetDlgItem(window, IDC_GAME_SPEED_SLIDER);
 		if (handle) {
-			Slider_SetRange(handle, 0, 6);
-			Slider_SetPos(handle, 6 - Options.GameSpeed);
+			Slider_SetRange(handle, 0, OptionsClass::MAX_SPEED_SETTING - 1);
+			Slider_SetPos(handle, (OptionsClass::MAX_SPEED_SETTING - 1) - Options.GameSpeed);
 		}
 	}
 }
@@ -354,11 +355,11 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	switch (message) {
 	case WM_COMMAND: {
 		int * retval = (int *)GetWindowLong(window, DWL_USER);
-		if (HIWORD(wparam) == 0) {
+		if (HIWORD(wparam) == BN_CLICKED) {
 			switch (LOWORD(wparam)) {
 				case IDOK:
 				case IDC_GOPTIONS_RESUME:
-					*retval = 1;
+					*retval = ABORT_RESUME;
 					break;
 
 				case IDC_GOPTIONS_LEAVE:
@@ -375,12 +376,12 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	case OD_SUBCLASSED:
 		leave = GetDlgItem(window, IDC_GOPTIONS_LEAVE);
 		SendMessage(leave, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Leave", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x223));
-		AbortLeaveResult = 2;
+		AbortLeaveResult = ABORT_LEAVE;
 		restart = GetDlgItem(window, IDC_GOPTIONS_RESTART);
 		AbortRestartResult = 0;
 		if (Session.Type == GAME_NORMAL) {
 			SendMessage(restart, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Restart", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x22E));
-			AbortRestartResult = 5;
+			AbortRestartResult = ABORT_RESTART;
 		} else if (Session.Type == GAME_SKIRMISH) {
 			ShowWindow(restart, SW_HIDE);
 		} else if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
@@ -391,9 +392,9 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 				}
 			}
 			if (humans >= 2 && !PlayerPtr->IsDefeated) {
-				AbortLeaveResult = 3;
+				AbortLeaveResult = ABORT_SURRENDER;
 				SendMessage(restart, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString("GUI:Observe", NULL, "D:\\ra2mdpost\\GOptions.CPP", 0x24A));
-				AbortRestartResult = 4;
+				AbortRestartResult = ABORT_OBSERVE;
 			} else {
 				ShowWindow(restart, SW_HIDE);
 			}

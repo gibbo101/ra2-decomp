@@ -138,19 +138,19 @@ void __fastcall Message_Box_On_WM_COMMAND(HWND window, int id, int control, int 
 	switch (id) {
 		case IDOK:
 		case IDCANCEL:
-			if (notify_code == 0) {
+			if (notify_code == BN_CLICKED) {
 				*retval = 1;
 			}
 			break;
 
 		case IDC_MSGBOX_OK:
-			if (notify_code == 0) {
+			if (notify_code == BN_CLICKED) {
 				*retval = 0;
 			}
 			break;
 
 		case IDC_MSGBOX_BTN3:
-			if (notify_code == 0) {
+			if (notify_code == BN_CLICKED) {
 				*retval = 2;
 			}
 			break;

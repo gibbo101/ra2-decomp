@@ -15,6 +15,8 @@
 #include "win.h"
 #include <math.h>
 
+#define PERIOD_RESOLUTION 1
+
 // SYNTHETIC: GAMEMD 0x005B1B80 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x005B1BA0 SYMBOL
@@ -52,7 +54,7 @@ MillisecondTimerClass::MillisecondTimerClass(void)
 	unsigned int low = Get_CPU_Rate(high);
 
 	if (low == 0 && high == 0) {
-		timeBeginPeriod(1);
+		timeBeginPeriod(PERIOD_RESOLUTION);
 
 	} else {
 		double dl = low;
@@ -68,7 +70,7 @@ MillisecondTimerClass::MillisecondTimerClass(void)
 MillisecondTimerClass::~MillisecondTimerClass(void)
 {
 	if (Frequency != 1.0) {
-		timeEndPeriod(1);
+		timeEndPeriod(PERIOD_RESOLUTION);
 	}
 }
 

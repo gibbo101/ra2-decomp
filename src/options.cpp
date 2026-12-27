@@ -109,16 +109,16 @@ int __fastcall Hotkey_To_Key(int hotkey)
 {
 	int key = hotkey & 0xFF;
 	unsigned int mods = (hotkey >> 8) & 0xFF;
-	if (mods & 4) {
+	if (mods & HOTKEYF_ALT) {
 		key |= KN_ALT_BIT;
 	}
-	if (mods & 2) {
+	if (mods & HOTKEYF_CONTROL) {
 		key |= KN_CTRL_BIT;
 	}
-	if (mods & 1) {
+	if (mods & HOTKEYF_SHIFT) {
 		key |= KN_SHIFT_BIT;
 	}
-	if (mods & 8) {
+	if (mods & HOTKEYF_EXT) {
 		key = 0;
 	}
 	return key;
@@ -129,16 +129,16 @@ int __fastcall Key_To_Hotkey(unsigned short key)
 {
 	int mods = 0;
 	if (key & KN_ALT_BIT) {
-		mods = 4;
+		mods = HOTKEYF_ALT;
 	}
 	if (key & KN_CTRL_BIT) {
-		mods |= 2;
+		mods |= HOTKEYF_CONTROL;
 	}
 	if (key & KN_SHIFT_BIT) {
-		mods |= 1;
+		mods |= HOTKEYF_SHIFT;
 	}
 	if (key & WWKEY_VK_BIT) {
-		mods |= 8;
+		mods |= HOTKEYF_EXT;
 	}
 	return (key & 0xFF) | (mods << 8);
 }
@@ -211,7 +211,7 @@ void OptionsClass::Set_Repeat(bool on)
 void OptionsClass::Set_Score_Volume(float volume, bool feedback)
 {
 	ScoreVolume = MIN(volume, 1.0);
-	AudioLevelSet(&AudioScoreAttribs->VolumeLevel, ScoreVolume * 16384.0f);
+	AudioLevelSet(&AudioScoreAttribs->VolumeLevel, ScoreVolume * AUDIO_VOLUME_MAX);
 	Theme.Set_Volume(ScoreVolume * 255.0);
 	DebugString("ScoreVolume = %f\n", ScoreVolume);
 }
@@ -220,9 +220,9 @@ void OptionsClass::Set_Score_Volume(float volume, bool feedback)
 void OptionsClass::Set_Sound_Volume(float volume, bool feedback)
 {
 	SoundVolume = MIN(volume, 1.0);
-	AudioLevelSet(&AudioSoundAttribs->VolumeLevel, SoundVolume * 16384.0f);
+	AudioLevelSet(&AudioSoundAttribs->VolumeLevel, SoundVolume * AUDIO_VOLUME_MAX);
 	if (feedback) {
-		VocClass::PlayGlobal(Rule->GenericBeep, 1.0f, 0x2000, NULL);
+		VocClass::PlayGlobal(Rule->GenericBeep, 1.0f, AUDIO_PAN_CENTER, NULL);
 	}
 	DebugString("SoundVolume = %f\n", SoundVolume);
 }
@@ -232,9 +232,9 @@ void OptionsClass::Set_Voice_Volume(float volume, bool feedback)
 {
 	VoiceVolume = MIN(volume, 1.0);
 	Set_Speech_Volume(VoiceVolume * 255.0);
-	AudioLevelSet(&AudioVoiceAttribs->VolumeLevel, VoiceVolume * 16384.0f);
+	AudioLevelSet(&AudioVoiceAttribs->VolumeLevel, VoiceVolume * AUDIO_VOLUME_MAX);
 	if (feedback) {
-		VocClass::PlayGlobal(Rule->GenericBeep, VoiceVolume, 0x2000, NULL);
+		VocClass::PlayGlobal(Rule->GenericBeep, VoiceVolume, AUDIO_PAN_CENTER, NULL);
 	}
 	DebugString("VoiceVolume = %f\n", VoiceVolume);
 }
@@ -253,8 +253,8 @@ void OptionsClass::Load_Settings(void)
 	DebugString("Difficulty = %d\n", Difficulty);
 
 	CampDifficulty = ConfigINI.Get_Int("Options", "CampDifficulty", CampDifficulty);
-	CampDifficulty = MIN(CampDifficulty, 2);
-	CampDifficulty = MAX(CampDifficulty, 0);
+	CampDifficulty = MIN(CampDifficulty, DIFF_HARD);
+	CampDifficulty = MAX(CampDifficulty, DIFF_EASY);
 	DebugString("CampDifficulty = %d\n", CampDifficulty);
 
 	ScrollMethod = ConfigINI.Get_Int("Options", "ScrollMethod", ScrollMethod);
@@ -313,7 +313,7 @@ void OptionsClass::Load_Settings(void)
 	LastUnlockedSovMovie = -1;
 	LastUnlockedAllMovie = -1;
 	wchar_t netid[200];
-	ConfigINI.Get_UnicodeString("Network", "NetID", L"", netid, 200);
+	ConfigINI.Get_UnicodeString("Network", "NetID", L"", netid, ARRAY_SIZE(netid));
 	if (netid[0] != 0) {
 		for (wchar_t * c = netid; *c; c++) {
 			*c = ~*c;
@@ -627,7 +627,7 @@ BOOL CALLBACK Hotkey_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 
 						RawFileClass file("KeyboardMD.ini");
 						ini.Save(file, false);
-						*retval = 1;
+						*retval = IDOK;
 						return(TRUE);
 					}
 					break;
@@ -765,7 +765,7 @@ void OptionsClass::Fill_Movie_List(HWND list)
 {
 	if (MovieUnlockableInfo::Common[0].Filename && MovieUnlockableInfo::Common[0].Description) {
 		int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MovieUnlockableInfo::Common[0].Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
-		if (item != -1) {
+		if (item != LB_ERR) {
 			SendMessage(list, LB_SETITEMDATA, item, (LPARAM)MovieUnlockableInfo::Common);
 		}
 	}
@@ -775,7 +775,7 @@ void OptionsClass::Fill_Movie_List(HWND list)
 		for (MovieUnlockableInfo * info = MovieUnlockableInfo::Soviet; info->Filename && count > 0; info++, count--) {
 			if (info->Filename && info->Description) {
 				int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
-				if (item != -1) {
+				if (item != LB_ERR) {
 					SendMessage(list, LB_SETITEMDATA, item, (LPARAM)info);
 				}
 			}
@@ -787,7 +787,7 @@ void OptionsClass::Fill_Movie_List(HWND list)
 		for (MovieUnlockableInfo * info = MovieUnlockableInfo::Allied; info->Filename && count > 0; info++, count--) {
 			if (info->Filename && info->Description) {
 				int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString(info->Description, NULL, "D:\\ra2mdpost\\Options.CPP", 0x4f1));
-				if (item != -1) {
+				if (item != LB_ERR) {
 					SendMessage(list, LB_SETITEMDATA, item, (LPARAM)info);
 				}
 			}

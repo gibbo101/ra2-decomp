@@ -144,6 +144,11 @@
 // SYNTHETIC: GAMEMD 0x006BB050 SYMBOL
 // _$E2
 #include "msanim.h"
+#include "audrec.hh"
+
+// Mutexes that keep the game and its AutoPlay program to one copy each.
+#define APP_GUID		"29e3bb2a-2f36-11d3-a72c-0090272fa661"
+#define AUTOPLAY_GUID	"01AF9993-3492-11d3-8F6F-0060089C05B1"
 
 // SYNTHETIC: GAMEMD 0x006BB070 SYMBOL
 // _$E5
@@ -681,9 +686,9 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		DebugString("Launcher not running....Bail!\n");
 		return(EXIT_SUCCESS);
 	}
-	Unsorted::AppMutex = ::CreateMutex(NULL, FALSE, "29e3bb2a-2f36-11d3-a72c-0090272fa661");
+	Unsorted::AppMutex = ::CreateMutex(NULL, FALSE, APP_GUID);
 	if (::GetLastError() == ERROR_ALREADY_EXISTS) {
-		HWND main_wnd = ::FindWindow("29e3bb2a-2f36-11d3-a72c-0090272fa661", NULL);
+		HWND main_wnd = ::FindWindow(APP_GUID, NULL);
 		if (main_wnd != NULL) {
 			::SetForegroundWindow(main_wnd);
 			::ShowWindow(main_wnd, SW_RESTORE);
@@ -697,7 +702,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	} else {
 		DebugString("Create AppMutex okay.\n");
 		do {
-			AutoPlayMutex = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+			AutoPlayMutex = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, AUTOPLAY_GUID);
 			if (AutoPlayMutex != NULL) {
 				DebugString("Waiting for Autoplay to quit!\n");
 				if (::WaitForSingleObject(AutoPlayMutex, 30000) == WAIT_FAILED) {
@@ -707,7 +712,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 				}
 			}
 			if (AutoPlayMutex == NULL) {
-				AutoPlayMutex = CreateMutex(NULL, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+				AutoPlayMutex = CreateMutex(NULL, FALSE, AUTOPLAY_GUID);
 				if (GetLastError() == ERROR_ALREADY_EXISTS) {
 					CloseHandle(AutoPlayMutex);
 					AutoPlayMutex = NULL;
@@ -838,9 +843,9 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			}
 		}
 		if (AudioRecordingMode && Audio_File_Init(1000, 102400)) {
-			if (AudioRecordingMode == 1) {
+			if (AudioRecordingMode == AUDIO_RECORDING_RECORD) {
 				Audio_File_Record("session.ipb");
-			} else if (AudioRecordingMode == 2) {
+			} else if (AudioRecordingMode == AUDIO_RECORDING_PLAY) {
 				Audio_File_Open_Stream("session.ipb");
 			}
 		}

@@ -40,6 +40,7 @@
 #include "_voxel.h"
 
 #include <math.h>
+#include "ramp.hh"
 
 // SYNTHETIC: GAMEMD 0x007491A0 SYMBOL
 // _$E2
@@ -116,7 +117,7 @@ VoxelAnimClass::VoxelAnimClass(VoxelAnimTypeClass const * type, Coord const & co
 		BounceClass::Init(Center_Coord(), Class->Elasticity, 1.4f, 0.0, velocity, (abs(rnd) % int(Class->MaxAngularVelocity - Class->MinAngularVelocity + 1.0)) + Class->MinAngularVelocity);
 	}
 
-	if (Class->StartSound != -1) {
+	if (Class->StartSound != VOC_NONE) {
 		VocClass::PlayAt(Class->StartSound, coord, &StartSoundAudioController);
 	} else {
 		StartSoundAudioController.EndLooping();
@@ -269,7 +270,7 @@ AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * con
 // FUNCTION: GAMEMD 0x00749F30
 void VoxelAnimClass::AI(void)
 {
-	if (Class->StartSound != -1) {
+	if (Class->StartSound != VOC_NONE) {
 		Voc_Update_At(Center_Coord(), &StartSoundAudioController);
 	}
 	if (IsToDie) {
@@ -307,11 +308,11 @@ void VoxelAnimClass::AI(void)
 					}
 				}
 				if (Class->IsTiberium && !bridge) {
-					for (int facing = 0; facing < 8; facing++) {
+					for (int facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
 						CellClass &cell = Map[Adjacent_Cell(Cell(center), (FacingType)facing)];
 						if (cell.Can_Tiberium_Germinate(0)) {
 							TiberiumClass *tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
-							if (cell.Ramp != 0) {
+							if (cell.Ramp != RAMP_NONE) {
 								new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + cell.Ramp * 2 + tiberium->Variety + Random_Pick(0, 1) - 2], Cell(cell.CellID), HOUSE_NONE);
 							} else {
 								new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + Random_Pick(0, 11)], Cell(cell.CellID), HOUSE_NONE);
@@ -330,7 +331,7 @@ void VoxelAnimClass::AI(void)
 				CellClass &cell = Map[Get_Bounce_Coord()];
 				if (cell.Can_Tiberium_Germinate(0)) {
 					TiberiumClass *tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
-					if (cell.Ramp != 0) {
+					if (cell.Ramp != RAMP_NONE) {
 						new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + cell.Ramp * 2 + tiberium->Variety + Random_Pick(0, 1) - 2], Cell(cell.CellID), HOUSE_NONE);
 					} else {
 						new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + Random_Pick(0, 11)], Cell(cell.CellID), HOUSE_NONE);
@@ -347,7 +348,7 @@ void VoxelAnimClass::AI(void)
 	}
 	if (Class->TrailerAnim != 0 && Frame % 2 == 0) {
 		new AnimClass(Class->TrailerAnim,
-			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG * 0.019245008972988385 + 0.5)),
+			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG / (ISO_TILE_PIXEL_W * 0.8660254037844) + 0.5)),
 			1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 	}
 	int result = BounceClass::AI();
@@ -355,7 +356,7 @@ void VoxelAnimClass::AI(void)
 		Velocity.Z += Gravity;
 	}
 	switch (result) {
-		case 1:
+		case BOUNCE_IMPACT:
 			if (Map[Coord(Position)].Land_Type() == LAND_WATER) {
 				ECCounter = 0;
 			} else {
@@ -371,7 +372,7 @@ void VoxelAnimClass::AI(void)
 				}
 			}
 			break;
-		case 2:
+		case BOUNCE_SETTLED:
 			ECCounter = 0;
 			break;
 	}

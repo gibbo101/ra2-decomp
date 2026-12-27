@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "always.h"
 #include "pixelfx.h"
+#include "fxphase.hh"
 
 // FUNCTION: GAMEMD 0x00631D40
 void PixelFXClass::Init(int type)
@@ -49,16 +50,16 @@ PixelFXClass::PixelFXClass(int type)
 void PixelFXClass::Update(int frames)
 {
 	Phase += Rate * frames;
-	if (Phase > 0x2000) {
-		Phase = 0x2000;
+	if (Phase > PIXELFX_PHASE_END) {
+		Phase = PIXELFX_PHASE_END;
 	}
 	int t = Phase & 0xFFF;
-	if (Phase & 0x1000) {
-		t = 0x1000 - t;
+	if (Phase & PIXELFX_PHASE_HALF) {
+		t = PIXELFX_PHASE_HALF - t;
 	}
-	Current[0] = (ColorB[0] * (0x1000 - t) + ColorA[0] * t) >> 12;
-	Current[1] = (ColorB[1] * (0x1000 - t) + ColorA[1] * t) >> 12;
-	Current[2] = (ColorB[2] * (0x1000 - t) + ColorA[2] * t) >> 12;
+	Current[0] = (ColorB[0] * (PIXELFX_PHASE_HALF - t) + ColorA[0] * t) >> 12;
+	Current[1] = (ColorB[1] * (PIXELFX_PHASE_HALF - t) + ColorA[1] * t) >> 12;
+	Current[2] = (ColorB[2] * (PIXELFX_PHASE_HALF - t) + ColorA[2] * t) >> 12;
 }
 
 // FUNCTION: GAMEMD 0x00631EE0

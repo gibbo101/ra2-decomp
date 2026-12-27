@@ -133,12 +133,12 @@ int __fastcall Audio_Init(int enable)
 		format.Flags = mAUDIO_FORMAT_PCM;
 		AudioFormatUpdate(&format);
 
-		AudioMainDevice = AudioOpenDevice(-1, &format);
+		AudioMainDevice = AudioOpenDevice(AUDIO_DEVICE_DEFAULT, &format);
 		if (!AudioMainDevice || AudioDeviceCreateChannels(AudioMainDevice, 0x10) != 0x10) {
 			enable = 0;
 		} else {
 			Audio_Global_Levels = &AudioMainDevice->Attribs;
-			if (CCFileClass("AUDIOMD.MIX").Is_Available(0)) {
+			if (CCFileClass("AUDIOMD.MIX").Is_Available()) {
 				AudioMix = new MixFileClass("AUDIOMD.MIX", &FastKey);
 			} else {
 				AudioMix = new MixFileClass("AUDIO.MIX", &FastKey);
@@ -164,7 +164,7 @@ int __fastcall Audio_Init(int enable)
 void Audio_Shutdown(void)
 {
 	if (AudioMainDevice) {
-		AudioDeviceStopAllChannels(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 	AudioKillAllEvents();
 	AudioStreamerStopAllStreams();
@@ -205,7 +205,7 @@ int Audio_Open_Device(void)
 	format.Flags = mAUDIO_FORMAT_PCM;
 	AudioFormatUpdate(&format);
 
-	AudioMainDevice = AudioOpenDevice(-1, &format);
+	AudioMainDevice = AudioOpenDevice(AUDIO_DEVICE_DEFAULT, &format);
 	if (AudioMainDevice && AudioDeviceCreateChannels(AudioMainDevice, 0x10) == 0x10) {
 		return 1;
 	}
@@ -225,7 +225,7 @@ void Audio_Close_Device(void)
 void Audio_Stop_Events(void)
 {
 	if (AudioMainDevice) {
-		AudioDeviceStopAllChannels(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 	AudioKillAllEvents();
 }
@@ -234,7 +234,7 @@ void Audio_Stop_Events(void)
 void Audio_Pause_Channels(void)
 {
 	if (AudioMainDevice) {
-		AudioDevicePauseAllChannels(AudioMainDevice, 1);
+		AudioDevicePauseAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 	AudioPauseAllEvents();
 	Sound_Pause_All();
@@ -246,7 +246,7 @@ void Audio_Resume_Channels(void)
 	Sound_Resume_All();
 	AudioResumeAllEvents();
 	if (AudioMainDevice) {
-		AudioDeviceResumeAllChannels(AudioMainDevice, 1);
+		AudioDeviceResumeAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 }
 
@@ -254,7 +254,7 @@ void Audio_Resume_Channels(void)
 void Audio_Stop_All(void)
 {
 	if (AudioMainDevice) {
-		AudioDeviceStopAllChannels(AudioMainDevice, 1);
+		AudioDeviceStopAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 	AudioKillAllEvents();
 	AudioStreamerStopAllStreams();
@@ -265,7 +265,7 @@ void Audio_Pause_All(void)
 {
 	if (!ChronoScreenEffect::Active()) {
 		if (AudioMainDevice) {
-			AudioDevicePauseAllChannels(AudioMainDevice, 1);
+			AudioDevicePauseAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 		}
 		AudioPauseAllEvents();
 		Sound_Pause_All();
@@ -282,7 +282,7 @@ void Audio_Resume_All(void)
 	Sound_Resume_All();
 	AudioResumeAllEvents();
 	if (AudioMainDevice) {
-		AudioDeviceResumeAllChannels(AudioMainDevice, 1);
+		AudioDeviceResumeAllChannels(AudioMainDevice, AUDIO_CHANNEL_TYPE_STD);
 	}
 }
 

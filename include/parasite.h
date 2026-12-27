@@ -15,6 +15,14 @@ class ParasiteClass;
 EXTERN_C const CLSID CLSID_ParasiteClass;
 extern DynamicVectorClass<ParasiteClass *> LiveParasites;
 
+enum GrappleStateType {
+	GRAPPLE_START,
+	GRAPPLE_GRAB,
+	GRAPPLE_PUSH_LEFT,
+	GRAPPLE_PUSH_RIGHT,
+	GRAPPLE_DAMAGE
+};
+
 class ParasiteClass : public AbstractClass
 {
 		typedef AbstractClass BASECLASS;

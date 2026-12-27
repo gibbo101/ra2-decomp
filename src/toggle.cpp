@@ -6,6 +6,7 @@
 #include "always.h"
 #include "toggle.h"
 #include "_xmouse.h"
+#include "toggletp.hh"
 
 // SYNTHETIC: GAMEMD 0x00723E40 SYMBOL
 // _$E2
@@ -14,7 +15,7 @@ ToggleClass::ToggleClass(unsigned id, int x, int y, int w, int h) :
 	BASECLASS(id, x, y, w, h, LEFTPRESS|LEFTRELEASE, true),
 	IsPressed(false),
 	IsOn(false),
-	IsToggleType(0)
+	IsToggleType(TOGGLE_NONE)
 {
 }
 
@@ -64,13 +65,13 @@ int ToggleClass::Action(unsigned flags, KeyNumType &key, int modifier)
 	if (flags & (LEFTRELEASE|RIGHTRELEASE)) {
 		if (IsPressed) {
 			if (overbutton) {
-				if (IsToggleType == 1) {
+				if (IsToggleType == TOGGLE_ON_OFF) {
 					IsOn = (IsOn == false);
 					IsPressed = false;
 					Flag_To_Redraw();
 					return BASECLASS::Action(flags, key, 0);
 				}
-				if (IsToggleType == 2 && !IsOn) {
+				if (IsToggleType == TOGGLE_ON_ONLY && !IsOn) {
 					IsOn = true;
 				}
 			}

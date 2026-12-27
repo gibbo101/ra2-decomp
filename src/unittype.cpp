@@ -95,7 +95,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	StartFiringFrame(-1),
 	StartDeathFrame(-1),
 	MaxDeathCounter(-1),
-	Facings(8),
+	Facings(FACING_COUNT),
 	WalkFrames(12),
 	FiringFrames(0),
 	HeapID(UNIT_NONE),
@@ -134,7 +134,7 @@ UnitTypeClass::~UnitTypeClass(void)
 UnitType UnitTypeClass::From_Name(char const * name)
 {
 	if (name != NULL) {
-		for (int classid = 0; classid < UnitTypes.Count(); classid++) {
+		for (int classid = UNIT_FIRST; classid < UnitTypes.Count(); classid++) {
 			if (stricmp(UnitTypes[classid]->Name(), name) == 0) {
 				return(UnitType(classid));
 			}
@@ -160,7 +160,7 @@ void UnitTypeClass::One_Time(void)
 {
 	if (EightBitSurface == NULL) {
 		EightBitSurface = new BSurface(256, 256, 1);
-		EightBitSurface->Fill(0);
+		EightBitSurface->Fill(TBLACK);
 	}
 	if (EightBitDrawer == NULL) {
 		EightBitDrawer = new ConvertClass(GamePalette, GamePalette, *EightBitSurface, 1, false);
@@ -190,9 +190,9 @@ ObjectClass * UnitTypeClass::Create_One_Of(HouseClass * house) const
 Point3D UnitTypeClass::Pixel_Dimensions(void) const
 {
 	int width = MaxSize - (MaxSize / 4);
-	width = min(width, 60);
+	width = min(width, ISO_TILE_PIXEL_W);
 	int height = MaxSize - (MaxSize / 4);
-	height = min(height, 60);
+	height = min(height, ISO_TILE_PIXEL_W);
 	return(Point3D(width, width, height));
 }
 
@@ -304,7 +304,7 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 		strcpy(defvalue, AltImageFile);
 		ini.Get_String(Name(), "AltImage", defvalue, AltImageFile, sizeof(AltImageFile));
 
-		char filename[260];
+		char filename[_MAX_PATH];
 		_makepath(filename, NULL, NULL, AltImageFile, ".SHP");
 		AltImage = FileSystem::LoadFile(filename, false);
 
@@ -400,7 +400,7 @@ HRESULT STDMETHODCALLTYPE UnitTypeClass::Load(IStream * stream)
 		Fetch_Normal_Image();
 
 		if (AltImage != NULL) {
-			char filename[260];
+			char filename[_MAX_PATH];
 			_makepath(filename, NULL, NULL, AltImageFile, ".SHP");
 			AltImage = FileSystem::LoadFile(filename, false);
 		}

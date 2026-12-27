@@ -43,6 +43,9 @@
 #include <math.h>
 #include "geometry.h"
 
+// Class name and title of the game window.
+#define WINDOW_NAME	"Yuri's Revenge"
+
 HINSTANCE ProgramInstance;
 
 HWND MainWindow;
@@ -175,7 +178,7 @@ namespace OwnerDraw { int __fastcall ServiceIMEMessage(HWND window, UINT message
 LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lParam)
 {
 	if (PacketTransport) {
-		if (message == (UINT) PacketTransport->Protocol_Event_Message(INVALID_SOCKET) || message == 0x475) {
+		if (message == (UINT) PacketTransport->Protocol_Event_Message(INVALID_SOCKET) || message == WM_UDPASYNCEVENT + 1) {
 			if (PacketTransport->Message_Handler(hwnd, message, wParam, lParam)) {
 				return(DefWindowProc(hwnd, message, wParam, lParam));
 			} else {
@@ -200,7 +203,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 			return(0);
 
 		case WM_PAINT:
-			if (SpecialDialog == 0) {
+			if (SpecialDialog == SDLG_NONE) {
 				if (GameInFocus == true || WindowedMode == true) {
 					if (MouseCursor != NULL && VisibleSurface != NULL && HiddenSurface != NULL && CompositeSurface != NULL) {
 						if (ScenarioActive == true) {
@@ -319,7 +322,7 @@ LRESULT CALLBACK Windows_Procedure(HWND hwnd, UINT message, UINT wParam, LONG lP
 			mb[0] = (char)wParam;
 			mb[1] = 0;
 		}
-		int converted = MultiByteToWideChar(0, 0, mb, strlen(mb), (LPWSTR)&wc, 1);
+		int converted = MultiByteToWideChar(CP_ACP, 0, mb, strlen(mb), (LPWSTR)&wc, 1);
 		IMEResultString[length] = (converted == 1) ? wc : 0;
 		IMEResultString[length + 1] = 0;
 		return(0);
@@ -416,19 +419,19 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
 	wndclass.hCursor = ProgramCursor;
 	wndclass.hbrBackground = NULL;
 	wndclass.lpszMenuName = NULL;
-	wndclass.lpszClassName = "Yuri's Revenge";
+	wndclass.lpszClassName = WINDOW_NAME;
 
 	RegisterClass(&wndclass);
 
 	if (WindowedMode) {
-		MainWindow = CreateWindowEx(0, "Yuri's Revenge", "Yuri's Revenge", WS_SYSMENU|WS_CAPTION|WS_MINIMIZEBOX|WS_CLIPCHILDREN, 0, 0, 0, 0, NULL, NULL, instance, NULL);
+		MainWindow = CreateWindowEx(0, WINDOW_NAME, WINDOW_NAME, WS_SYSMENU|WS_CAPTION|WS_MINIMIZEBOX|WS_CLIPCHILDREN, 0, 0, 0, 0, NULL, NULL, instance, NULL);
 
 		RECT rect;
 		SetRect(&rect, 0, 0, width, height);
 		AdjustWindowRectEx(&rect, GetWindowLong(MainWindow, GWL_STYLE), GetMenu(MainWindow) != 0, GetWindowLong(MainWindow, GWL_EXSTYLE));
 		MoveWindow(MainWindow, 0, 0, rect.right - rect.left, rect.bottom - rect.top, 1);
 	} else {
-		MainWindow = CreateWindowEx(WS_EX_TOPMOST, "Yuri's Revenge", "Yuri's Revenge", WS_POPUP|WS_CLIPCHILDREN, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), NULL, NULL, instance, NULL);
+		MainWindow = CreateWindowEx(WS_EX_TOPMOST, WINDOW_NAME, WINDOW_NAME, WS_POPUP|WS_CLIPCHILDREN, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), NULL, NULL, instance, NULL);
 	}
 
 	Game::hIMC = ImmGetContext(MainWindow);
@@ -439,7 +442,7 @@ void Create_Main_Window(HINSTANCE instance, int command_show, int width, int hei
 	UpdateWindow(MainWindow);
 	SetFocus(MainWindow);
 
-	RegisterHotKey(MainWindow, 1, MOD_ALT|MOD_CONTROL|MOD_SHIFT, 'M');
+	RegisterHotKey(MainWindow, 1, MOD_ALT|MOD_CONTROL|MOD_SHIFT, VK_M);
 
 	SetCursor(LoadCursor(ProgramInstance, MAKEINTRESOURCE(IDC_CURSOR1)));
 }
@@ -493,11 +496,11 @@ void OwnerDraw::UpdateIMECompositionString(void)
 	IMECompositionCursorPos = 0;
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = ImmGetCompositionStringA(Game::hIMC, GCS_COMPSTR, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, GCS_COMPSTR, buffer, sizeof(buffer) - 1);
 		if (size > 0) {
 			buffer[size] = 0;
-			int wide = MultiByteToWideChar(0, 0, buffer, -1, IMECompositionString, 256);
-			IMECompositionString[256] = 0;
+			int wide = MultiByteToWideChar(CP_ACP, 0, buffer, -1, IMECompositionString, ARRAY_SIZE(IMECompositionString) - 1);
+			IMECompositionString[ARRAY_SIZE(IMECompositionString) - 1] = 0;
 			int length;
 			if (wide < 0) {
 				length = 0;
@@ -523,11 +526,11 @@ void __fastcall IME_Send_Result(HWND window)
 {
 	if (Game::hIMC) {
 		char buffer[513];
-		int size = ImmGetCompositionStringA(Game::hIMC, GCS_RESULTSTR, buffer, 512);
+		int size = ImmGetCompositionStringA(Game::hIMC, GCS_RESULTSTR, buffer, sizeof(buffer) - 1);
 		if (size > 0) {
 			buffer[size] = 0;
 			wchar_t wide[257];
-			int count = MultiByteToWideChar(0, 0, buffer, strlen(buffer), wide, 256);
+			int count = MultiByteToWideChar(CP_ACP, 0, buffer, strlen(buffer), wide, ARRAY_SIZE(wide) - 1);
 			if (count < 0) {
 				count = 0;
 			}
@@ -638,7 +641,7 @@ wchar_t OwnerDraw::ConvertIMECharToWide(unsigned int wparam, long lparam)
 		mb[0] = (char)wparam;
 		mb[1] = 0;
 	}
-	int converted = MultiByteToWideChar(0, 0, mb, strlen(mb), (LPWSTR)&wc, 1);
+	int converted = MultiByteToWideChar(CP_ACP, 0, mb, strlen(mb), (LPWSTR)&wc, 1);
 	return (converted == 1) ? wc : 0;
 }
 

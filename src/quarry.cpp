@@ -5,7 +5,7 @@
 
 #include "always.h"
 #include "quarry.h"
-#include "threat.hh"
+#include "ra2threat.hh"
 #include "win.h"
 
 char const * const QuarryName[QUARRY_COUNT] = {

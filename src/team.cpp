@@ -91,7 +91,9 @@
 ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 
 #include "ion.h"
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+#include "audattr.h"
+#include "absflags.hh"
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
 BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -892,7 +894,7 @@ int TeamClass::Recruit(int typeindex)
 						while (f) {
 							Add(f, false);
 							f = (FootClass *)(ObjectClass *)f->Next;
-							if (f == NULL || !(f->AbstractFlags & 4)) break;
+							if (f == NULL || !(f->AbstractFlags & ABSTRACT_FOOT)) break;
 						}
 					}
 				}
@@ -1265,7 +1267,7 @@ void TeamClass::Coordinate_Move(void)
 					}
 
 					bool at_dest = (unit->RTTI == RTTI_AIRCRAFT && unit->NavCom == unit->Get_Cell_Ptr());
-					bool hovering = ((unit->AbstractFlags & 1) && unit->TClass->BalloonHover && dist < stray);
+					bool hovering = ((unit->AbstractFlags & ABSTRACT_TECHNO) && unit->TClass->BalloonHover && dist < stray);
 					if (unit->NavCom != NULL && !at_dest && !hovering) {
 						finished = hovering;
 					}
@@ -1715,7 +1717,7 @@ void TeamClass::TMission_PATROL(TeamMissionClass * mission, bool first_time)
 		}
 	}
 
-	if (Target != NULL && (Target->AbstractFlags & 2)) {
+	if (Target != NULL && (Target->AbstractFlags & ABSTRACT_OBJECT)) {
 		Coordinate_Attack();
 	} else {
 		Coordinate_Move();
@@ -2106,7 +2108,7 @@ void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass * mission, bool)
 // FUNCTION: GAMEMD 0x006EDE90
 void TeamClass::TMission_PLAY_SOUND(TeamMissionClass * mission, bool)
 {
-	VocClass::PlayGlobal(mission->Data.Sound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(mission->Data.Sound, 1.0f, AUDIO_PAN_CENTER);
 	IsNextMission = true;
 }
 
@@ -2763,7 +2765,7 @@ void TeamClass::TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool fir
 		Coord base = leader->House->Center_Of_Base();
 		DirType dir;
 		if (enemy == NULL) {
-			dir = DirType((Dir256)Random_Pick(0, 255));
+			dir = DirType(Random_Pick(DIR_MIN, DIR_MAX));
 		} else {
 			Coord target = enemy->Center_Of_Base();
 			target = target - base;

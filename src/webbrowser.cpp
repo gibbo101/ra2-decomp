@@ -165,7 +165,7 @@ bool WebBrowser::Show_Page(char *page)
 	if (Get_Page_URL(page, url, sizeof(url))) {
 		DebugString("Showing webpage '%s' - %s\n", page, url);
 		if (Browser) {
-			mbstowcs(PendingURL, url, 512);
+			mbstowcs(PendingURL, url, ARRAY_SIZE(PendingURL));
 
 			char path[MAX_PATH];
 			if (Get_HTML_Path(path, MAX_PATH)) {
@@ -377,8 +377,8 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 {
 	char nickName[64];
 	char password[64];
-	wcstombs(nickName, nick, 64);
-	wcstombs(password, pass, 64);
+	wcstombs(nickName, nick, sizeof(nickName));
+	wcstombs(password, pass, sizeof(password));
 
 	Wstring name(nickName);
 	DebugString("Register WWOnline login: %s - %s\n", nickName, password);

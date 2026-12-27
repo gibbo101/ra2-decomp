@@ -77,6 +77,7 @@
 #include "stringtable.h"
 
 #include <cmath>
+#include "absflags.hh"
 
 namespace Unsorted {
 }
@@ -925,7 +926,7 @@ ObjectClass * DisplayClass::Next_Object(ObjectClass * object) const
 			ObjectClass * obj = Layer[_layers[lindex]][uindex];
 
 			if (obj != NULL) {
-				TechnoClass * techno = (obj->AbstractFlags & 1) ? (TechnoClass *)obj : NULL;
+				TechnoClass * techno = (obj->AbstractFlags & ABSTRACT_TECHNO) ? (TechnoClass *)obj : NULL;
 				if (obj->Is_Players_Army() && techno != NULL && techno->CanBeSelectedNow()) {
 					if (firstobj == NULL) firstobj = obj;
 					if (foundmatch) return(obj);
@@ -958,7 +959,7 @@ ObjectClass * DisplayClass::Prev_Object(ObjectClass * object) const
 			ObjectClass * obj = Layer[_layers[lindex]][uindex];
 
 			if (obj != NULL) {
-				TechnoClass * techno = (obj->AbstractFlags & 1) ? (TechnoClass *)obj : NULL;
+				TechnoClass * techno = (obj->AbstractFlags & ABSTRACT_TECHNO) ? (TechnoClass *)obj : NULL;
 				if (obj->Is_Players_Army() && techno != NULL && techno->CanBeSelectedNow()) {
 					if (firstobj == NULL) firstobj = obj;
 					if (foundmatch) return(obj);
@@ -2632,7 +2633,7 @@ void DisplayClass::All_To_Look(bool units_only, bool is_fog)
 {
 	for (int index = 0; index < Layer[LAYER_GROUND].Count(); index++) {
 		ObjectClass * object = Layer[LAYER_GROUND][index];
-		if (object != NULL && (object->AbstractFlags & 1)) {
+		if (object != NULL && (object->AbstractFlags & ABSTRACT_TECHNO)) {
 			TechnoClass * tech = (TechnoClass *)object;
 			if (tech->Fetch_RTTI() == RTTI_BUILDING && units_only) continue;
 
@@ -2751,7 +2752,7 @@ char const * DisplayClass::Help_Text(int id)
 	Map.Resolve_Point(point, cell, coord, object, fog, shadow);
 
 	if (ShowCursorCoordinates) {
-		swprintf(CursorCoordinateText, L"(%d,%d)", coord.X / 256, coord.Y / 256);
+		swprintf(CursorCoordinateText, L"(%d,%d)", coord.X / CELL_LEPTON_W, coord.Y / CELL_LEPTON_H);
 		return((char const *)CursorCoordinateText);
 	}
 

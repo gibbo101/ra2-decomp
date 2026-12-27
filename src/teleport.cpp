@@ -21,6 +21,8 @@
 #include "noinit.h"
 #include <new.h>
 #include <math.h>
+#include "absflags.hh"
+#include "teleport.hh"
 
 // SYNTHETIC: GAMEMD 0x00717DF0 SYMBOL
 // _$E2
@@ -60,7 +62,7 @@ TeleportLocomotionClass::TeleportLocomotionClass(void) :
 	IsMoving(false),
 	Unknown35(false),
 	Unknown36(false),
-	State(0),
+	State(TELEPORT_IDLE),
 	Timer(),
 	Piggybacker(NULL)
 {
@@ -160,7 +162,7 @@ bool TeleportLocomotionClass::Clear_Arrival(Coord to, bool occupy)
 
 		CellClass * cptr = &Map[Cell(LinkedTo->Center_Coord())];
 		bool bridge = cptr->Is_Bridge_Here;
-		if ((overlay != -1 && !OverlayTypes[overlay]->IsTiberium && !bridge) || skip) {
+		if ((overlay != OVERLAY_NONE && !OverlayTypes[overlay]->IsTiberium && !bridge) || skip) {
 			MZoneType mzone = LinkedTo->Techno_Type_Class()->MZone;
 			if (mzone == MZONE_FLYER) {
 				mzone = MZONE_NORMAL;
@@ -305,7 +307,7 @@ bool TeleportLocomotionClass::Pick_Arrival(Coord const & coord)
 
 			if (LastCoords == COORD_NONE) {
 				ObjectClass * obj = (ObjectClass *)LinkedTo->NavCom;
-				if (obj != NULL && (obj->AbstractFlags & 2)) {
+				if (obj != NULL && (obj->AbstractFlags & ABSTRACT_OBJECT)) {
 					MZoneType mzone = LinkedTo->Techno_Type_Class()->MZone;
 					Cell navcell = obj->Destination_Coord().As_Cell();
 					CellClass * cellptr = &Map[LinkedTo->Destination_Coord()];
@@ -363,7 +365,7 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Do_Turn(DirStruct coord)
 static inline void Chrono_Out_Sound(FootClass * object)
 {
 	int sound = object->Techno_Type_Class()->ChronoOutSound;
-	if (sound != -1 || (sound = Rule->ChronoOutSound) != -1) {
+	if (sound != VOC_NONE || (sound = Rule->ChronoOutSound) != VOC_NONE) {
 		VocClass::PlayAt(sound, object->PositionCoord);
 	}
 }
@@ -371,7 +373,7 @@ static inline void Chrono_Out_Sound(FootClass * object)
 static inline void Chrono_In_Sound(FootClass * object)
 {
 	int sound = object->Techno_Type_Class()->ChronoInSound;
-	if (sound != -1 || (sound = Rule->ChronoInSound) != -1) {
+	if (sound != VOC_NONE || (sound = Rule->ChronoInSound) != VOC_NONE) {
 		VocClass::PlayAt(sound, object->PositionCoord);
 	}
 }
@@ -379,18 +381,18 @@ static inline void Chrono_In_Sound(FootClass * object)
 // FUNCTION: GAMEMD 0x007192F0
 boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 {
-	if (LinkedTo->WarpingOut && State == 0 && LinkedTo->TeleportState == 0) {
+	if (LinkedTo->WarpingOut && State == TELEPORT_IDLE && LinkedTo->TeleportState == TELEPORT_IDLE) {
 		Process_Delay();
 		return(false);
 	}
 
-	if (State == 0 && LinkedTo->TeleportState != 0) {
+	if (State == TELEPORT_IDLE && LinkedTo->TeleportState != TELEPORT_IDLE) {
 		State = LinkedTo->TeleportState;
 		return(false);
 	}
 
 	if (!LinkedTo->IsImmobilized) {
-		if (State <= 0) {
+		if (State <= TELEPORT_IDLE) {
 			if (Is_Moving()) {
 				if (LinkedTo->PositionCoord == LastCoords || LastCoords == COORD_NONE) {
 					LinkedTo->Assign_Destination(NULL, true);
@@ -447,24 +449,24 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 				cell->Goodie_Check(LinkedTo);
 				LinkedTo->Assign_Destination(NULL, true);
 				new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
-				LinkedTo->TeleportState = 0;
+				LinkedTo->TeleportState = TELEPORT_IDLE;
 				return(false);
 			}
 			return(false);
 		}
-	} else if (State == 0) {
+	} else if (State == TELEPORT_IDLE) {
 		LinkedTo->BeingWarpedOut = true;
 		Timer = 60;
 		State++;
 		return(false);
 	}
 
-	if (State == 1) {
+	if (State == TELEPORT_CHARGING) {
 		Process_Delay();
 		return(false);
 	}
 
-	if (State == 2) {
+	if (State == TELEPORT_DEPART) {
 		new AnimClass(Rule->WarpOut, LinkedTo->PositionCoord);
 		LinkedTo->Mark(MARK_UP);
 		Chrono_Out_Sound(LinkedTo);
@@ -481,7 +483,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		return(false);
 	}
 
-	if (State == 3) {
+	if (State == TELEPORT_FIND_ARRIVAL) {
 		if (Clear_Arrival(LinkedTo->ChronoDestCoords, false)) {
 			State++;
 		}
@@ -489,7 +491,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		return(false);
 	}
 
-	if (State == 4) {
+	if (State == TELEPORT_CLEAR_ARRIVAL) {
 		Clear_Arrival(LinkedTo->ChronoDestCoords, true);
 		LinkedTo->Set_Coord(LastCoords);
 		LinkedTo->Set_Height_AGL(0);
@@ -498,7 +500,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		return(false);
 	}
 
-	if (State == 5) {
+	if (State == TELEPORT_ARRIVE) {
 		LinkedTo->Set_Coord(LastCoords);
 		LinkedTo->Set_Height_AGL(0);
 		LinkedTo->Mark(MARK_DOWN);
@@ -506,7 +508,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		if (!Map.In_Local_Radar(LinkedTo->PositionCell)) {
 			LinkedTo->IsInPlayfield = false;
 		}
-		if (LinkedTo->TeleportState == 0) {
+		if (LinkedTo->TeleportState == TELEPORT_IDLE) {
 			Check_Landing(LastCoords);
 		}
 		if (LinkedTo->IsActive) {
@@ -524,18 +526,18 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 		return(false);
 	}
 
-	if (State == 6) {
+	if (State == TELEPORT_WARPING_IN) {
 		Process_Delay();
 		return(false);
 	}
 
-	if (State == 7) {
+	if (State == TELEPORT_DONE) {
 		LinkedTo->WarpingOut = false;
 		LinkedTo->Assign_Archive_Target(NULL);
 		LinkedTo->Assign_Destination(NULL, true);
 		IsMoving = false;
-		LinkedTo->TeleportState = 0;
-		State = 0;
+		LinkedTo->TeleportState = TELEPORT_IDLE;
+		State = TELEPORT_IDLE;
 	}
 	return(false);
 }
@@ -551,7 +553,7 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Process_Delay(void)
 				LinkedTo->Enter_Idle_Mode(false, true);
 			}
 		}
-		if (State > 0) {
+		if (State > TELEPORT_IDLE) {
 			State++;
 		}
 	}
@@ -660,7 +662,7 @@ HRESULT STDMETHODCALLTYPE TeleportLocomotionClass::End_Piggyback(ILocomotion ** 
 // FUNCTION: GAMEMD 0x00719F30
 boolean STDMETHODCALLTYPE TeleportLocomotionClass::Is_Ok_To_End(void)
 {
-	if (!Is_Moving() && Piggybacker != NULL && !Unknown35 && !LinkedTo->IsImmobilized && State == 0 && !LinkedTo->IsAttackedByLocomotor) {
+	if (!Is_Moving() && Piggybacker != NULL && !Unknown35 && !LinkedTo->IsImmobilized && State == TELEPORT_IDLE && !LinkedTo->IsAttackedByLocomotor) {
 		return(true);
 	}
 	return(false);

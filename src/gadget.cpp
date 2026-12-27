@@ -12,6 +12,7 @@
 #include "scheme.h"
 #include "xmouse.h"
 #include "rect.h"
+#include "gadgmod.hh"
 
 GadgetClass * GadgetClass::StuckOn = NULL;
 GadgetClass * GadgetClass::LastList = NULL;
@@ -267,13 +268,13 @@ KeyNumType GadgetClass::Input(void)
 
 	modifier = 0;
 	if (Keyboard->Down(Options.KeySelect1) || Keyboard->Down(Options.KeySelect2)) {
-		modifier |= 1;
+		modifier |= GADGET_MODIFIER_SELECT;
 	}
 	if (Keyboard->Down(Options.KeyForceAttack1) || Keyboard->Down(Options.KeyForceAttack2)) {
-		modifier |= 2;
+		modifier |= GADGET_MODIFIER_FORCE_ATTACK;
 	}
 	if (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2)) {
-		modifier |= 4;
+		modifier |= GADGET_MODIFIER_FORCE_MOVE;
 	}
 
 	if (key) {

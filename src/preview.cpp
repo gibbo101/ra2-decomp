@@ -4,6 +4,7 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
+#include "data.h"
 #include "preview.h"
 #include "rect.h"
 #include "overtype.h"
@@ -121,14 +122,14 @@ void MapPreviewClass::Blit_Preview(HWND window)
 		ConvertClass * convert = Get_Shell_Converter();
 		ColorScheme * scheme = Fetch_Scheme_By_Name("Yellow", 1);
 
-		if (Scen->NumberStartingPoints > 0 && Scen->NumberStartingPoints <= 8) {
+		if (Scen->NumberStartingPoints > 0 && Scen->NumberStartingPoints <= MAX_PLAYERS) {
 			for (int i = 0; i < Scen->NumberStartingPoints; i++) {
 				int x = ((Scen->StartingPoints[i].X - Scen->StartX) * 1000 / Scen->Width) * destrect.Width / 1000 + destrect.X;
 				int y = ((Scen->StartingPoints[i].Y - Scen->StartY) * 1000 / Scen->Height) * destrect.Height / 1000 + destrect.Y;
 				if (button != NULL) {
 					Draw_Shape(*AlternateSurface, *convert, button, 0, Point2D(x - 9, y - 6), AlternateSurface->Get_Rect(), SHAPE_WIN_REL);
 				}
-				Fancy_Text_Print_Wide(L"%d", AlternateSurface, &AlternateSurface->Get_Rect(), &(Point2D const &)Point2D(x - 2, y - 6), scheme, 8, TextPrintType(0x19), i + 1);
+				Fancy_Text_Print_Wide(L"%d", AlternateSurface, &AlternateSurface->Get_Rect(), &(Point2D const &)Point2D(x - 2, y - 6), scheme, 8, TextPrintType(TPF_EFNT|TPF_NOSHADOW), i + 1);
 			}
 		}
 	}
@@ -173,7 +174,7 @@ void MapPreviewClass::DrawMap(XSurface & surface)
 
 		int count = 0;
 		int i;
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < MAX_PLAYERS; i++) {
 			if (Scen->Is_Valid_Waypoint(i)) {
 				count++;
 			}
@@ -247,7 +248,7 @@ Point2D MapPreviewClass::Cell_To_Preview_Pixel(Cell cell) const
 	int x;
 	int y;
 	TacticalMap->Lepton_To_Map_Pixel(Coord(cell).X, Coord(cell).Y, x, y);
-	return(Point2D(x / 60, y / 30));
+	return(Point2D(x / ISO_TILE_PIXEL_W, y / ISO_TILE_PIXEL_H));
 }
 
 void __cdecl DebugString(char const * format, ...);
@@ -314,7 +315,7 @@ void MapPreviewClass::Create_Preview(void)
 			int level = 100;
 			int radarcolor = 0;
 
-			if (cptr->Overlay != -1) {
+			if (cptr->Overlay != OVERLAY_NONE) {
 				OverlayTypeClass *optr = OverlayTypes[cptr->Overlay];
 				RGBClass rgb = optr->Get_Radar_Color(cptr->OverlayData);
 				if (optr->IsTiberium) {
@@ -395,7 +396,7 @@ void MapPreviewClass::Create_Preview(void)
 		cptr = Map.Iterate();
 	}
 
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < FACING_COUNT; i++) {
 		if (Scen->Is_Valid_Waypoint(i)) {
 			Point2D pixel =
 				Cell_To_Preview_Pixel(Scen->Get_Waypoint_Cell(i));
@@ -529,7 +530,7 @@ bool MapPreviewClass::Read_PCX_Preview(char const * filename)
 
 		if (surf != NULL && surf->Get_Width() && surf->Get_Height()) {
 			SurfacePtr = new DSurface(surf->Get_Width(), surf->Get_Height(), true);
-			SurfacePtr->Fill(0);
+			SurfacePtr->Fill(TBLACK);
 			SurfacePtr->Blit_From(*surf);
 			delete surf;
 			return(true);

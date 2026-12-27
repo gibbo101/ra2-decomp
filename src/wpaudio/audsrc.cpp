@@ -7,6 +7,16 @@
 #include "wwfile.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+
+#define WAVE_FORMAT_PCM			1
+#define WAVE_FORMAT_IMA_ADPCM	0x11
+
+// Chunk names of a wave file.
+#define RIFF_ID		0x46464952
+#define WAVE_ID		0x45564157
+#define FMT_ID		0x20746d66
+#define DATA_ID		0x61746164
 
 struct WaveFormat
 {
@@ -152,13 +162,13 @@ int __fastcall AudioFormatReadWaveFile(FileClass * file, AudioFormat * format, i
 		goto done;
 	}
 
-	file->Seek(0, 0);
+	file->Seek(0, SEEK_SET);
 
 	if (file->Read(&rh, sizeof(rh)) != sizeof(rh)) {
 		goto done;
 	}
 
-	if (rh.form != 0x46464952 || rh.type != 0x45564157) {
+	if (rh.form != RIFF_ID || rh.type != WAVE_ID) {
 		goto done;
 	}
 
@@ -168,7 +178,7 @@ int __fastcall AudioFormatReadWaveFile(FileClass * file, AudioFormat * format, i
 		}
 
 		switch (chunk.type) {
-		case 0x20746d66:
+		case FMT_ID:
 			if (chunk.length < 0x12) {
 				wformat = (WaveFormat *)malloc(0x12);
 				memset(wformat, 0, 0x12);
@@ -179,11 +189,11 @@ int __fastcall AudioFormatReadWaveFile(FileClass * file, AudioFormat * format, i
 			file->Read(wformat, chunk.length);
 			wformat->cbSize = (unsigned short)chunk.length;
 			break;
-		case 0x61746164:
+		case DATA_ID:
 			*bytes = chunk.length;
 			goto got_data;
 		default:
-			file->Seek(chunk.length, 1);
+			file->Seek(chunk.length, SEEK_CUR);
 			break;
 		}
 	}
@@ -195,11 +205,11 @@ got_data:
 		goto done;
 	}
 
-	if (wformat->wFormatTag == 0x11) {
+	if (wformat->wFormatTag == WAVE_FORMAT_IMA_ADPCM) {
 		format->BlockSize = wformat->nBlockAlign;
 		format->Compression = AUDIO_COMPRESS_IMA_ADPCM;
 		format->SampleWidth = 2;
-	} else if (wformat->wFormatTag == 1) {
+	} else if (wformat->wFormatTag == WAVE_FORMAT_PCM) {
 		format->Compression = AUDIO_COMPRESS_NONE;
 		format->SampleWidth = wformat->wBitsPerSample / 8;
 	} else {

@@ -148,7 +148,7 @@ class RadarClass: public DisplayClass
 
 		enum RadarClassEnums {
 			RADAR_ACTIVATED_FRAME = 25,
-			MAX_RADAR_FRAMES = 40
+			MAX_RADAR_FRAMES = 32
 		};
 
 		Rect LastDrawRect;

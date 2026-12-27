@@ -27,6 +27,7 @@
 
 extern Mouse * MouseCursor;
 
+#define MOUSE_HOTSPOT_MIN 0
 #define MOUSE_HOTSPOT_CENTER 12345
 #define MOUSE_HOTSPOT_MAX 54321
 
@@ -531,91 +532,95 @@ inline MouseClass::MouseClass(NoInitClass const & x) :
 // TEMPLATE: GAMEMD 0x005BEA30
 // ??0?$DynamicVectorClass@U?$HashObject@II@@@@QAE@IPBU?$HashObject@II@@@Z
 
-MouseClass::MouseStruct MouseClass::MouseControl[86] = {
-	{0, 1, 0, 1, 1, 0, 0},
-	{2, 1, 0, -1, -1, 12345, 0},
-	{3, 1, 0, -1, -1, 54321, 0},
-	{4, 1, 0, -1, -1, 54321, 12345},
-	{5, 1, 0, -1, -1, 54321, 54321},
-	{6, 1, 0, -1, -1, 12345, 54321},
-	{7, 1, 0, -1, -1, 0, 54321},
-	{8, 1, 0, -1, -1, 0, 12345},
-	{9, 1, 0, -1, -1, 0, 0},
-	{10, 1, 0, -1, -1, 12345, 0},
-	{11, 1, 0, -1, -1, 54321, 0},
-	{12, 1, 0, -1, -1, 54321, 12345},
-	{13, 1, 0, -1, -1, 54321, 54321},
-	{14, 1, 0, -1, -1, 12345, 54321},
-	{15, 1, 0, -1, -1, 0, 54321},
-	{16, 1, 0, -1, -1, 0, 12345},
-	{17, 1, 0, -1, -1, 0, 0},
-	{18, 13, 4, -1, -1, 12345, 12345},
-	{31, 10, 4, 42, 10, 12345, 12345},
-	{41, 1, 0, 52, 1, 12345, 12345},
-	{53, 5, 4, 63, 5, 12345, 12345},
-	{58, 5, 4, 63, 5, 12345, 12345},
-	{68, 5, 4, 73, 5, 12345, 12345},
-	{78, 10, 4, -1, 10, 12345, 12345},
-	{88, 1, 0, -1, 1, 12345, 12345},
-	{89, 10, 4, 100, 10, 12345, 12345},
-	{99, 1, 0, 63, 1, 12345, 12345},
-	{110, 9, 4, -1, -1, 12345, 12345},
-	{119, 1, 0, -1, -1, 12345, 12345},
-	{120, 9, 4, -1, -1, 12345, 12345},
-	{129, 10, 4, -1, -1, 12345, 12345},
-	{139, 10, 4, -1, -1, 12345, 12345},
-	{149, 1, 0, -1, -1, 12345, 12345},
-	{150, 20, 4, -1, -1, 12345, 12345},
-	{170, 20, 4, -1, -1, 12345, 12345},
-	{190, 1, 0, -1, -1, 12345, 12345},
-	{191, 7, 0, -1, -1, 12345, 12345},
-	{199, 5, 0, -1, -1, 12345, 12345},
-	{204, 5, 0, -1, -1, 12345, 12345},
-	{209, 5, 0, -1, -1, 12345, 12345},
-	{214, 5, 0, -1, -1, 12345, 12345},
-	{219, 5, 0, -1, -1, 12345, 12345},
-	{224, 5, 0, -1, -1, 12345, 12345},
-	{229, 5, 0, -1, -1, 12345, 12345},
-	{234, 5, 0, -1, -1, 12345, 12345},
-	{239, 10, 0, -1, -1, 12345, 12345},
-	{249, 10, 0, -1, -1, 12345, 12345},
-	{259, 10, 0, 516, -1, 12345, 12345},
-	{269, 10, 0, -1, -1, 12345, 12345},
-	{356, 1, 0, -1, -1, 12345, 12345},
-	{279, 20, 4, 514, 1, 12345, 12345},
-	{299, 10, 0, -1, -1, 12345, 12345},
-	{309, 10, 4, -1, -1, 12345, 12345},
-	{319, 10, 4, 513, 1, 12345, 12345},
-	{329, 10, 0, -1, -1, 12345, 12345},
-	{339, 6, 0, -1, -1, 12345, 12345},
-	{345, 1, 0, -1, -1, 12345, 12345},
-	{346, 5, 0, -1, -1, 12345, 12345},
-	{357, 12, 0, -1, -1, 12345, 12345},
-	{369, 15, 0, -1, -1, 12345, 12345},
-	{384, 1, 0, -1, -1, 12345, 12345},
-	{385, 1, 0, -1, -1, 12345, 12345},
-	{386, 1, 0, -1, -1, 12345, 12345},
-	{387, 1, 0, -1, -1, 12345, 12345},
-	{388, 1, 0, -1, -1, 12345, 12345},
-	{389, 1, 0, -1, -1, 12345, 12345},
-	{390, 1, 0, -1, -1, 12345, 12345},
-	{391, 1, 0, -1, -1, 12345, 12345},
-	{392, 1, 0, -1, -1, 12345, 12345},
-	{393, 1, 0, -1, -1, 12345, 12345},
-	{394, 10, 4, -1, -1, 12345, 12345},
-	{404, 9, 4, 63, 5, 12345, 12345},
-	{413, 9, 4, -1, -1, 12345, 12345},
-	{422, 9, 4, -1, -1, 12345, 12345},
-	{431, 1, 0, -1, -1, 12345, 12345},
-	{432, 1, 0, -1, -1, 12345, 12345},
-	{433, 1, 0, -1, -1, 12345, 12345},
-	{434, 1, 0, -1, -1, 12345, 12345},
-	{435, 15, 4, -1, -1, 12345, 12345},
-	{450, 10, 4, -1, 1, 12345, 12345},
-	{460, 10, 4, -1, -1, 12345, 12345},
-	{470, 10, 4, -1, -1, 12345, 12345},
-	{480, 8, 4, -1, -1, 12345, 12345},
-	{488, 8, 4, 516, -1, 12345, 12345},
-	{496, 8, 4, 515, 1, 12345, 12345},
-	{504, 8, 4, 512, 1, 12345, 12345},
+#define HSMIN MOUSE_HOTSPOT_MIN
+#define HSMAX MOUSE_HOTSPOT_MAX
+#define HSCNR MOUSE_HOTSPOT_CENTER
+
+MouseClass::MouseStruct MouseClass::MouseControl[MOUSE_COUNT] = {
+	{0, 1, 0, 1, 1, HSMIN, HSMIN},	// MOUSE_NORMAL
+	{2, 1, 0, -1, -1, HSCNR, HSMIN},	// MOUSE_N
+	{3, 1, 0, -1, -1, HSMAX, HSMIN},	// MOUSE_NE
+	{4, 1, 0, -1, -1, HSMAX, HSCNR},	// MOUSE_E
+	{5, 1, 0, -1, -1, HSMAX, HSMAX},	// MOUSE_SE
+	{6, 1, 0, -1, -1, HSCNR, HSMAX},	// MOUSE_S
+	{7, 1, 0, -1, -1, HSMIN, HSMAX},	// MOUSE_SW
+	{8, 1, 0, -1, -1, HSMIN, HSCNR},	// MOUSE_W
+	{9, 1, 0, -1, -1, HSMIN, HSMIN},	// MOUSE_NW
+	{10, 1, 0, -1, -1, HSCNR, HSMIN},	// MOUSE_NO_N
+	{11, 1, 0, -1, -1, HSMAX, HSMIN},	// MOUSE_NO_NE
+	{12, 1, 0, -1, -1, HSMAX, HSCNR},	// MOUSE_NO_E
+	{13, 1, 0, -1, -1, HSMAX, HSMAX},	// MOUSE_NO_SE
+	{14, 1, 0, -1, -1, HSCNR, HSMAX},	// MOUSE_NO_S
+	{15, 1, 0, -1, -1, HSMIN, HSMAX},	// MOUSE_NO_SW
+	{16, 1, 0, -1, -1, HSMIN, HSCNR},	// MOUSE_NO_W
+	{17, 1, 0, -1, -1, HSMIN, HSMIN},	// MOUSE_NO_NW
+	{18, 13, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_CAN_SELECT
+	{31, 10, 4, 42, 10, HSCNR, HSCNR},	// MOUSE_CAN_MOVE
+	{41, 1, 0, 52, 1, HSCNR, HSCNR},	// MOUSE_NO_MOVE
+	{53, 5, 4, 63, 5, HSCNR, HSCNR},	// MOUSE_STAY_ATTACK
+	{58, 5, 4, 63, 5, HSCNR, HSCNR},	// MOUSE_CAN_ATTACK
+	{68, 5, 4, 73, 5, HSCNR, HSCNR},	// MOUSE_AREA_GUARD
+	{78, 10, 4, -1, 10, HSCNR, HSCNR},	// MOUSE_TOTE
+	{88, 1, 0, -1, 1, HSCNR, HSCNR},	// MOUSE_NO_TOTE
+	{89, 10, 4, 100, 10, HSCNR, HSCNR},	// MOUSE_ENTER
+	{99, 1, 0, 63, 1, HSCNR, HSCNR},	// MOUSE_NO_ENTER
+	{110, 9, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_DEPLOY
+	{119, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_NO_DEPLOY
+	{120, 9, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_UNDEPLOY
+	{129, 10, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_SELL_BACK
+	{139, 10, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_SELL_UNIT
+	{149, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_NO_SELL_BACK
+	{150, 20, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_GREPAIR
+	{170, 20, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_REPAIR
+	{190, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_NO_REPAIR
+	{191, 7, 0, -1, -1, HSCNR, HSCNR},
+	{199, 5, 0, -1, -1, HSCNR, HSCNR},
+	{204, 5, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_IVAN_BOMB
+	{209, 5, 0, -1, -1, HSCNR, HSCNR},
+	{214, 5, 0, -1, -1, HSCNR, HSCNR},
+	{219, 5, 0, -1, -1, HSCNR, HSCNR},
+	{224, 5, 0, -1, -1, HSCNR, HSCNR},
+	{229, 5, 0, -1, -1, HSCNR, HSCNR},
+	{234, 5, 0, -1, -1, HSCNR, HSCNR},
+	{239, 10, 0, -1, -1, HSCNR, HSCNR},
+	{249, 10, 0, -1, -1, HSCNR, HSCNR},
+	{259, 10, 0, 516, -1, HSCNR, HSCNR},	// MOUSE_PARA_DROP
+	{269, 10, 0, -1, -1, HSCNR, HSCNR},
+	{356, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_LOOP_WAYPOINT_PATH
+	{279, 20, 4, 514, 1, HSCNR, HSCNR},	// MOUSE_LIGHTNING_STORM
+	{299, 10, 0, -1, -1, HSCNR, HSCNR},
+	{309, 10, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_DEMOLITIONS
+	{319, 10, 4, 513, 1, HSCNR, HSCNR},	// MOUSE_NUCLEAR_BOMB
+	{329, 10, 0, -1, -1, HSCNR, HSCNR},
+	{339, 6, 0, -1, -1, HSCNR, HSCNR},
+	{345, 1, 0, -1, -1, HSCNR, HSCNR},
+	{346, 5, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_IRON_CURTAIN
+	{357, 12, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_CHRONOSPHERE
+	{369, 15, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_DISARM
+	{384, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_DISALLOWED
+	{385, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING
+	{386, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_N
+	{387, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_NE
+	{388, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_E
+	{389, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_SE
+	{390, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_S
+	{391, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_SW
+	{392, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_W
+	{393, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_SCROLL_COASTING_NW
+	{394, 10, 4, -1, -1, HSCNR, HSCNR},
+	{404, 9, 4, 63, 5, HSCNR, HSCNR},	// MOUSE_ATTACK_MOVE
+	{413, 9, 4, -1, -1, HSCNR, HSCNR},
+	{422, 9, 4, -1, -1, HSCNR, HSCNR},
+	{431, 1, 0, -1, -1, HSCNR, HSCNR},
+	{432, 1, 0, -1, -1, HSCNR, HSCNR},
+	{433, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_GUARD_AREA_FRAME
+	{434, 1, 0, -1, -1, HSCNR, HSCNR},	// MOUSE_ATTACK_MOVE_FRAME
+	{435, 15, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_BEACON
+	{450, 10, 4, -1, 1, HSCNR, HSCNR},	// MOUSE_FORCE_SHIELD
+	{460, 10, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_NO_FORCE_SHIELD
+	{470, 10, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_GENETIC_CONVERTER
+	{480, 8, 4, -1, -1, HSCNR, HSCNR},	// MOUSE_AIR_STRIKE
+	{488, 8, 4, 516, -1, HSCNR, HSCNR},	// MOUSE_PSYCHIC_DOMINATOR
+	{496, 8, 4, 515, 1, HSCNR, HSCNR},	// MOUSE_PSYCHIC_REVEAL
+	{504, 8, 4, 512, 1, HSCNR, HSCNR},	// MOUSE_SPY_PLANE
 };

@@ -268,19 +268,19 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 	unsigned short ch = *text++;
 	while (ch) {
 		switch (ch) {
-		case 10:
-		case 13:
-			if (previous != 13) {
+		case '\n':
+		case '\r':
+			if (previous != '\r') {
 				line_width = 0;
 				count = 0;
 				total_height += line_height;
 			}
 			break;
-		case 9:
+		case '\t':
 			line_width += TabWidth;
 			line_width -= line_width % TabWidth;
 			break;
-		case 32:
+		case ' ':
 			break_text = text;
 			break_width = max_line_width;
 		default: {
@@ -350,12 +350,12 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 		unsigned short ch = *text;
 		while (ch) {
 			switch (ch) {
-				case 9:
+				case '\t':
 					width += TabWidth;
 					width -= width % TabWidth;
 					break;
-				case 10:
-				case 13:
+				case '\n':
+				case '\r':
 					break;
 				default: {
 					unsigned char * bitmap = GetCharacterBitmap(ch);
@@ -367,10 +367,10 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 			++count;
 			if (width > maxwidth) {
 				--count;
-				if (wrap && ch > 32) {
+				if (wrap && ch > ' ') {
 					--text;
 					int split = count;
-					while (split && *text > 32) {
+					while (split && *text > ' ') {
 						--split;
 						--text;
 					}
@@ -379,7 +379,7 @@ int BitFont::Chars_In_Width(wchar_t const * text, int maxwidth, int maxchars, in
 				break;
 			}
 			if (maxchars && count == maxchars) break;
-			if (wrap && (ch == 13 || ch == 10)) break;
+			if (wrap && (ch == '\r' || ch == '\n')) break;
 			ch = *++text;
 		}
 	}
@@ -423,7 +423,7 @@ void BitFont::Set_Tab_Origin(int x)
 // FUNCTION: GAMEMD 0x00434120
 int BitFont::Blit(unsigned short ch, int x, int y, int override_color)
 {
-	if (ch == 9) {
+	if (ch == '\t') {
 		x += TabWidth;
 		return x - (x - TabOrigin) % TabWidth;
 	}
@@ -543,7 +543,7 @@ int BitFont::Draw_String(wchar_t const * text, int x, int y, int length, int rev
 				ratio += 31;
 				t--;
 			}
-			if (ch != 13 && ch != 10) {
+			if (ch != '\r' && ch != '\n') {
 				x = Blit(ch, x, y, -1);
 			}
 			if (length && --length == 0) break;
@@ -573,7 +573,7 @@ void BitFont::Make_Missing_Char(void)
 {
 	MissingChar = malloc(InternalPTR->FontHeight * InternalPTR->Stride + 2);
 	if (InternalPTR) {
-		unsigned char * src = GetCharacterBitmap(0x58);
+		unsigned char * src = GetCharacterBitmap('X');
 		if (src) {
 			*(unsigned char *)MissingChar = *src++;
 			unsigned char * dst = (unsigned char *)MissingChar + 1;
@@ -599,7 +599,7 @@ void BitFont::Widen_Space(void)
 	if (InternalPTR) {
 		LineHeight++;
 		unsigned char * p = 0;
-		int index = InternalPTR->SymbolTable[0x20];
+		int index = InternalPTR->SymbolTable[' '];
 		if (index) p = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
 		(*p)++;
 	}
@@ -611,7 +611,7 @@ void BitFont::Set_Wide_Space(void)
 	if (InternalPTR) {
 		LineHeight++;
 		unsigned char * space = 0;
-		int index = InternalPTR->SymbolTable[0x20];
+		int index = InternalPTR->SymbolTable[' '];
 		if (index) space = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
 		unsigned char * dest = 0;
 		index = InternalPTR->SymbolTable[0x3000];

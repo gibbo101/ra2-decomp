@@ -518,7 +518,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 			case IDC_PHONE_NAME:
 				if (HIWORD(wparam) == EN_MAXTEXT || HIWORD(wparam) == EN_KILLFOCUS) {
-					Edit_GetTextW((HWND)lparam, buffer, 64);
+					Edit_GetTextW((HWND)lparam, buffer, ARRAY_SIZE(buffer));
 					wcstrim(buffer);
 					Edit_SetTextW((HWND)lparam, buffer);
 				}
@@ -539,7 +539,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 			case IDC_PHONE_NUMBER:
 				if (HIWORD(wparam) == EN_MAXTEXT || HIWORD(wparam) == EN_KILLFOCUS) {
-					Edit_GetText((HWND)lparam, buffer, 64);
+					Edit_GetText((HWND)lparam, buffer, ARRAY_SIZE(buffer));
 					strtrim((char *)buffer);
 					Edit_SetText((HWND)lparam, buffer);
 				}

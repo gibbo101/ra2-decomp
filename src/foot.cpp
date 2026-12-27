@@ -68,6 +68,8 @@
 #include "tube.hh"
 #include "cast.h"
 #include "ra2enums.h"
+#include "audattr.h"
+#include "absflags.hh"
 
 extern bool AllowVoice;
 
@@ -175,7 +177,7 @@ FootClass::FootClass(HouseClass * house) :
 	Path[0] = FACING_NONE;
 	MoveSoundAudioController.Init();
 	Feet.Add(this);
-	AbstractFlags |= 4;
+	AbstractFlags |= ABSTRACT_FOOT;
 	TeamPtrTracker.Add(this);
 }
 
@@ -656,10 +658,10 @@ int FootClass::Do_MISSION_ATTACK(void)
 	int delay = Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2);
 
 	if (TarCom != NULL) {
-		if ((this != NULL && RTTI == RTTI_INFANTRY && (RTTI == RTTI_INFANTRY ? (InfantryClass *)this : NULL)->Class->CloseRange) || (PrimaryWeapon != NULL && PrimaryWeapon->Range <= 0x200)) {
+		if ((this != NULL && RTTI == RTTI_INFANTRY && (RTTI == RTTI_INFANTRY ? (InfantryClass *)this : NULL)->Class->CloseRange) || (PrimaryWeapon != NULL && PrimaryWeapon->Range <= 2 * CELL_LEPTON_W)) {
 			int dist = ((Point2D)Center_Coord()).Distance_To((Point2D)TarCom->Center_Coord());
-			if (dist <= 0x300) {
-				if ((double)dist >= 281.6) {
+			if (dist <= 3 * CELL_LEPTON_W) {
+				if ((double)dist >= 1.1 * CELL_LEPTON_W) {
 					delay /= 2;
 				}
 			}
@@ -951,7 +953,7 @@ AbstractClass * FootClass::Approach_Target(bool force)
 			if (TarCom->RTTI == RTTI_CELL) {
 				tarbridge = ((CellClass *)TarCom)->IsUnderBridge;
 			} else {
-				if (TarCom != NULL && (TarCom->AbstractFlags & 2)) {
+				if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_OBJECT)) {
 					tarbridge = ((ObjectClass *)TarCom)->IsOnBridge;
 				}
 			}
@@ -963,7 +965,7 @@ AbstractClass * FootClass::Approach_Target(bool force)
 			if (Techno_Type_Class()->CloseRange) {
 				Coord mycoord = Get_Cell_Ptr()->Center_Coord();
 				Coord tarcoord;
-				if (TarCom != NULL && (TarCom->AbstractFlags & 1)) {
+				if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_TECHNO)) {
 					tarcoord = As_Techno(TarCom)->Get_Cell_Ptr()->Center_Coord();
 				} else {
 					tarcoord = TarCom->Center_Coord();
@@ -1219,10 +1221,10 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 		dtime += Random_Pick(1, 5);
 
 		if (TarCom != NULL) {
-			if ((this != NULL && RTTI == RTTI_INFANTRY && (RTTI == RTTI_INFANTRY ? (InfantryClass *)this : NULL)->Class->CloseRange) || (PrimaryWeapon != NULL && PrimaryWeapon->Range <= 0x200)) {
+			if ((this != NULL && RTTI == RTTI_INFANTRY && (RTTI == RTTI_INFANTRY ? (InfantryClass *)this : NULL)->Class->CloseRange) || (PrimaryWeapon != NULL && PrimaryWeapon->Range <= 2 * CELL_LEPTON_W)) {
 				int dist = Point_Distance((Point2D)Center_Coord(), (Point2D)TarCom->Center_Coord());
-				if (dist <= 0x300) {
-					if ((double)dist >= 281.6) {
+				if (dist <= 3 * CELL_LEPTON_W) {
+					if ((double)dist >= 1.1 * CELL_LEPTON_W) {
 						dtime /= 6;
 					}
 				}
@@ -1708,7 +1710,7 @@ void FootClass::Per_Cell_Process(PCPType why)
 
 		int primary = What_Weapon_Should_I_Use(TarCom);
 		bool inrange = false;
-		if (TarCom != NULL && (TarCom->AbstractFlags & 4)) {
+		if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_FOOT)) {
 			FootClass const * foot = (FootClass *)TarCom;
 			if (Techno_Type_Class()->OpenTopped) {
 				inrange = Distance(foot->Center_Coord()) < Weapon_Range(primary);
@@ -2047,7 +2049,7 @@ int FootClass::Rescue_Mission(AbstractClass * tarcom)
 		return(-Risk());
 	}
 
-	if (TarCom != NULL && (TarCom->AbstractFlags & 1) && ((TechnoClass *)TarCom)->Is_Weapon_Equipped()) {
+	if (TarCom != NULL && (TarCom->AbstractFlags & ABSTRACT_TECHNO) && ((TechnoClass *)TarCom)->Is_Weapon_Equipped()) {
 		return(0);
 	}
 
@@ -2143,7 +2145,7 @@ void FootClass::Detach(AbstractClass const * target, bool all)
 		if (!all && target != NULL && target->Is_Techno() && (cptr = &Map[target->Center_Coord()], cptr->Is_Sensed(House->HeapID))) {
 			clear = false;
 		}
-		if (Get_Mission() == MISSION_CAPTURE && RTTI == RTTI_INFANTRY && ((InfantryClass *)this)->Class->Occupier && NavCom != NULL && (NavCom->AbstractFlags & 2) && ((ObjectClass *)NavCom)->IsActive && ((ObjectClass *)NavCom)->Strength > 0 && ((ObjectClass *)NavCom)->Get_Mission() != MISSION_DECONSTRUCTION) {
+		if (Get_Mission() == MISSION_CAPTURE && RTTI == RTTI_INFANTRY && ((InfantryClass *)this)->Class->Occupier && NavCom != NULL && (NavCom->AbstractFlags & ABSTRACT_OBJECT) && ((ObjectClass *)NavCom)->IsActive && ((ObjectClass *)NavCom)->Strength > 0 && ((ObjectClass *)NavCom)->Get_Mission() != MISSION_DECONSTRUCTION) {
 		} else if (clear) {
 			FollowTarget = NULL;
 			NavCom = NULL;
@@ -2288,7 +2290,7 @@ void FootClass::Sell_Back(int control)
 	if (control != 0) {
 		if (House->Is_Player_Control()) {
 			VoxClass::Play("EVA_UnitSold", -1, -1);
-			VocClass::PlayGlobal(Rule->SellSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->SellSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 		House->Refund_Money(Refund_Amount());
 		Stun();
@@ -2498,7 +2500,7 @@ void FootClass::AI(void)
 					Map.RevealArea3(PositionCoord, LastSightRange - 3, LastSightRange + 3, 0);
 				}
 				LastSightHeight = Get_Height_AGL();
-				SightTimer = 15;
+				SightTimer = TICKS_PER_SECOND;
 			}
 		}
 
@@ -3761,7 +3763,7 @@ void FootClass::AddPassenger(FootClass * passenger)
 void FootClass::RemovePassenger(FootClass * passenger)
 {
 	Cargo.Detach(passenger);
-	if (passenger != NULL && Techno_Type_Class()->LeaveTransportSound != -1) {
+	if (passenger != NULL && Techno_Type_Class()->LeaveTransportSound != VOC_NONE) {
 		VocClass::PlayIndexAtPos(Techno_Type_Class()->LeaveTransportSound, PositionCoord, 0);
 	}
 	if (Techno_Type_Class()->Gunner && !Cargo.How_Many()) {
@@ -4168,7 +4170,7 @@ bool FootClass::ForceCreate(Coord & coord, unsigned facing)
 	if (cell.Cell_Occupier() != NULL) {
 		for (;;) {
 			occupier = cell.Cell_Occupier();
-			if (!occupier || !(occupier->AbstractFlags & 1) || occupier->RTTI == RTTI_BUILDING) {
+			if (!occupier || !(occupier->AbstractFlags & ABSTRACT_TECHNO) || occupier->RTTI == RTTI_BUILDING) {
 				for (index = objs.Count() - 1; index >= 0; index--) {
 					TechnoClass * object = objs[index];
 					Coord position = object->Position;
@@ -4221,7 +4223,7 @@ bool FootClass::ChronoWarpTo(Coord dest)
 		dest.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 	if (RTTI == RTTI_UNIT) {
-		Locomotion->Mark_All_Occupation_Bits(0);
+		Locomotion->Mark_All_Occupation_Bits(MARK_UP);
 		Locomotion->Force_Track(-1, dest);
 		Clear_Occupy_Bit(dest);
 		IsOccupyingCell = true;

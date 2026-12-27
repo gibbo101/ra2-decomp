@@ -60,7 +60,7 @@ IPXInterfaceClass::IPXInterfaceClass (void) : BASECLASS()
 int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *addr)
 {
 	int            	cbOpt;
-	int					cbAddr = 14;
+	int					cbAddr = sizeof( SOCKADDR_IPX );
 	SOCKET         	s;
 	SOCKADDR_IPX   	Addr;
 	IPX_ADDRESS_DATA  IpxData;

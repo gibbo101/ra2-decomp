@@ -76,6 +76,8 @@ extern bool Debug_Map;
 // _$E41
 void __fastcall SetNavCycleMode(int mode);
 #include "msanim.h"
+#include "absflags.hh"
+#include "navcycle.hh"
 
 #define	GRAVITY	1.4
 
@@ -86,7 +88,7 @@ ObjectClass::ObjectClass(void) :
 	Next(NULL),
 	Tag(NULL),
 	AttachedBomb(NULL),
-	CustomSound(-1),
+	CustomSound(VOC_NONE),
 	BombVisible(false),
 	Strength(255),
 	EstimatedHealth(255),
@@ -116,7 +118,7 @@ ObjectClass::ObjectClass(void) :
 	ObjectPtrTracker.Add(this);
 	AbstractTypePtrTracker.Add(this);
 	TagPtrTracker.Add(this);
-	AbstractFlags |= 2;
+	AbstractFlags |= ABSTRACT_OBJECT;
 }
 
 // FUNCTION: GAMEMD 0x005F3B50
@@ -179,10 +181,10 @@ bool ObjectClass::Is_Type_Named(char const * name) const
 void ObjectClass::AI(void)
 {
 	if (!IsInLimbo) {
-		if (Class_Of() != NULL && Class_Of()->AmbientSound != -1) {
+		if (Class_Of() != NULL && Class_Of()->AmbientSound != VOC_NONE) {
 			VocClass::PlayAt(Class_Of()->AmbientSound, Get_Coord(), &AmbientSoundController);
 		}
-		if (CustomSound != -1) {
+		if (CustomSound != VOC_NONE) {
 			VocClass::PlayAt(CustomSound, Get_Coord(), &CustomSoundController);
 		}
 	}
@@ -287,7 +289,7 @@ LayerType ObjectClass::In_Which_Layer(void) const
 // FUNCTION: GAMEMD 0x005F42A0
 int ObjectClass::Get_Ownable(void) const
 {
-	return(0x7FFFFFFF);
+	return(INT_MAX);
 }
 
 // FUNCTION: GAMEMD 0x005F42B0
@@ -468,7 +470,7 @@ bool ObjectClass::Select(void)
 		CurrentObject.Add(this);
 	}
 
-	SetNavCycleMode(0);
+	SetNavCycleMode(NAV_CYCLE_NONE);
 	IsSelected = true;
 
 	return(true);
@@ -981,7 +983,7 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					Cell cell = coord.As_Cell();
 					ok = cellptr->Is_Clear_To_Move(Techno_Type_Class()->Speed, false, false, Map.Get_Cell_Zone(&cell, mz, IsOnBridge), mz, -1, true);
 				}
-				if (ok && Unlimbo(coord, (Dir256)0x80)) {
+				if (ok && Unlimbo(coord, DIR_S)) {
 					Set_Coord(coord);
 
 					if (Fetch_RTTI() == RTTI_BULLET) {
@@ -1299,7 +1301,7 @@ void ObjectClass::Delete_Me(void)
 	if (AttachedBomb != NULL) {
 		AttachedBomb->Disarm();
 	}
-	if (this != NULL && (AbstractFlags & 1)) {
+	if (this != NULL && (AbstractFlags & ABSTRACT_TECHNO)) {
 		((TechnoClass *)this)->Kill_Cargo(NULL);
 	}
 	Detach_This_From_All(this, true);
@@ -1504,7 +1506,7 @@ Coord ObjectClass::Docking_Coord(TechnoClass * ) const
 void ObjectClass::Set_Ambient_Sound(int sound)
 {
 	CustomSound = sound;
-	if (sound == -1) {
+	if (sound == VOC_NONE) {
 		CustomSoundController.End();
 	}
 }
@@ -1512,10 +1514,10 @@ void ObjectClass::Set_Ambient_Sound(int sound)
 // FUNCTION: GAMEMD 0x005F6CD0
 bool ObjectClass::IsCrushable(TechnoClass * crusher) const
 {
-	if (crusher != NULL && crusher->Techno_Type_Class()->OmniCrusher && this != NULL && (AbstractFlags & 1) && !Techno_Type_Class()->OmniCrushResistant && Fetch_RTTI() != RTTI_BUILDING && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
+	if (crusher != NULL && crusher->Techno_Type_Class()->OmniCrusher && this != NULL && (AbstractFlags & ABSTRACT_TECHNO) && !Techno_Type_Class()->OmniCrushResistant && Fetch_RTTI() != RTTI_BUILDING && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
 		return(true);
 	}
-	if (Class_Of()->IsCrushable && this != NULL && (AbstractFlags & 1) && !((TechnoClass *)this)->Uncrushable && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
+	if (Class_Of()->IsCrushable && this != NULL && (AbstractFlags & ABSTRACT_TECHNO) && !((TechnoClass *)this)->Uncrushable && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
 		return(true);
 	}
 	return(false);

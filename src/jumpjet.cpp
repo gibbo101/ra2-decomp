@@ -27,6 +27,7 @@
 #include "slavemgr.h"
 #include "cast.h"
 #include "ra2enums.h"
+#include "noticeid.hh"
 
 // SYNTHETIC: GAMEMD 0x0054AA30 SYMBOL
 // _$E2
@@ -347,8 +348,8 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 
 	if (height >= FlightLevel) {
 		if (AircraftTracker.IsJumpjet(LinkedTo)) {
-			int face = Random_Pick(0, 7);
-			LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
+			FacingType face = Random_Pick(FACING_N, FACING_NW);
+			LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell(face), true);
 			bool down = LinkedTo->IsDown;
 			LinkedTo->Mark(MARK_UP);
 			LinkedTo->IsDown = down;
@@ -379,7 +380,7 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 		if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING) {
 			BuildingTypeClass * btype = ((BuildingClass *)contact)->Class;
 			if (btype->IsWeaponsFactory || btype->IsGDIBarracks || btype->IsNODBarracks || btype->IsYuriBarracks) {
-				LinkedTo->Handle_Notification(0x117b, 0);
+				LinkedTo->Handle_Notification(NOTICE_LEFT_FACTORY, 0);
 			}
 		}
 
@@ -486,8 +487,8 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 		} else if (LinkedTo->TarCom == NULL && !balloon) {
 			if (unit != NULL && unit->Class->IsSimpleDeployer && unit->Techno_Type_Class()->DeployToLand && !LinkedTo->IsAttackedByLocomotor) {
 				if (AircraftTracker.IsJumpjet(LinkedTo)) {
-					int face = Random_Pick(0, 7);
-					LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
+					FacingType face = Random_Pick(FACING_N, FACING_NW);
+					LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell(face), true);
 					LinkedTo->Next_Planning_Node();
 				} else {
 					LinkedTo->Get_Cell_Ptr()->TryAssignJumpjet(LinkedTo);
@@ -505,8 +506,8 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 			}
 		} else {
 			if (AircraftTracker.IsJumpjet(LinkedTo)) {
-				int face = Random_Pick(0, 7);
-				LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell((FacingType)face), true);
+				FacingType face = Random_Pick(FACING_N, FACING_NW);
+				LinkedTo->Assign_Destination(&Map[cell].Adjacent_Cell(face), true);
 			} else {
 				LinkedTo->Get_Cell_Ptr()->TryAssignJumpjet(LinkedTo);
 				bool d = LinkedTo->IsDown;
@@ -561,8 +562,8 @@ void JumpjetLocomotionClass::Process_Descent(void)
 	if (!LinkedTo->IsAttackedByLocomotor) {
 		if ((cellptr->Land_Type() == LAND_WATER || cellptr->Land_Type() == LAND_BEACH) && LinkedTo->MissionQueue != MISSION_ENTER && LinkedTo->Get_Mission() != MISSION_ENTER) {
 			if (AircraftTracker.IsJumpjet(LinkedTo)) {
-				int face = Random_Pick(0, 7);
-				LinkedTo->Assign_Destination(&LinkedTo->Get_Cell_Ptr()->Adjacent_Cell((FacingType)face), true);
+				FacingType face = Random_Pick(FACING_N, FACING_NW);
+				LinkedTo->Assign_Destination(&LinkedTo->Get_Cell_Ptr()->Adjacent_Cell(face), true);
 				bool down = LinkedTo->IsDown;
 				LinkedTo->Mark(MARK_UP);
 				LinkedTo->IsDown = down;
@@ -795,7 +796,7 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 		AircraftTracker.Remove(LinkedTo);
 		CurrentState = UNKNOWN;
 		TargetSpeed = 0;
-		LinkedTo->Handle_Notification(0x117C, 0);
+		LinkedTo->Handle_Notification(NOTICE_JUMPJET_CRASHED, 0);
 		if (LinkedTo != NULL) {
 			LinkedTo->BeingManipulatedBy = NULL;
 			LinkedTo->ChronoWarpedByHouse = NULL;

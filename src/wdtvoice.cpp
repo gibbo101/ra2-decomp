@@ -5,8 +5,8 @@
 
 #include "always.h"
 #include "audplay.h"
-#include "vox.h"
 
+#include "vox.h"
 #include "_mixfile.h"
 #include "ccfile.h"
 #include "ccrand.h"
@@ -21,6 +21,7 @@
 #include "geometry.h"
 
 #include <math.h>
+#include "wdtowner.hh"
 
 // SYNTHETIC: GAMEMD 0x00770060 SYMBOL
 // _$E9
@@ -73,12 +74,12 @@ Voices::Voices(int side) :
 	Stream(NULL)
 {
 	AudioGetDevice();
-	{ Wstring name("OldCycle"); Categories[0].Set_Name(name); }
-	{ Wstring name("History"); Categories[1].Set_Name(name); }
-	{ Wstring name("Status"); Categories[2].Set_Name(name); }
-	{ Wstring name("Territory"); Categories[3].Set_Name(name); }
-	{ Wstring name("Game"); Categories[4].Set_Name(name); }
-	{ Wstring name("Evacuate"); Categories[5].Set_Name(name); }
+	{ Wstring name("OldCycle"); Categories[VOICECAT_OLD_CYCLE].Set_Name(name); }
+	{ Wstring name("History"); Categories[VOICECAT_HISTORY].Set_Name(name); }
+	{ Wstring name("Status"); Categories[VOICECAT_STATUS].Set_Name(name); }
+	{ Wstring name("Territory"); Categories[VOICECAT_TERRITORY].Set_Name(name); }
+	{ Wstring name("Game"); Categories[VOICECAT_GAME].Set_Name(name); }
+	{ Wstring name("Evacuate"); Categories[VOICECAT_EVACUATE].Set_Name(name); }
 }
 
 // FUNCTION: GAMEMD 0x00770430
@@ -105,8 +106,8 @@ void Voices::Init(INIClass const & ini, Wstring const & section)
 		{ Wstring name("Lose"); Categories[i].Read_Voiceover(ini, section, side, OUTCOME_LOSE, name); }
 		{ Wstring name("Draw"); Categories[i].Read_Voiceover(ini, section, side, OUTCOME_DRAW, name); }
 	}
-	{ Wstring name("Startup"); Init_Standalone(ini, section, 0, name); }
-	{ Wstring name("TerritorySelect"); Init_Standalone(ini, section, 1, name); }
+	{ Wstring name("Startup"); Init_Standalone(ini, section, VOICE_STARTUP, name); }
+	{ Wstring name("TerritorySelect"); Init_Standalone(ini, section, VOICE_TERRITORY_SELECT, name); }
 }
 
 // FUNCTION: GAMEMD 0x00770850
@@ -157,7 +158,7 @@ bool __fastcall WDT_Random_Pick_Sound_Filename(int side, VOICEINDEX_LIST & list,
 // FUNCTION: GAMEMD 0x00770CE0
 bool __fastcall WDT_Make_Sound_Filename(int side, int index, Wstring & out)
 {
-	if (side == 3) {
+	if (side == WDT_FACTION_SOVIET) {
 		out = "WWD-Soviet" + Wstring_FromInt(index, 2);
 	} else {
 		out = "WWD_Allied" + Wstring_FromInt(index, 2);

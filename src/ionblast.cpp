@@ -122,7 +122,7 @@ void IonBlastClass::AI()
 		TacticalMap->Coord_To_Pixel(Position, point);
 
 		if (Lifetime == 0) {
-			if (Map[Position].Land_Type() == 2) {
+			if (Map[Position].Land_Type() == LAND_WATER) {
 				new AnimClass(
 					Rule->SplashList[Rule->SplashList.Count() - 1],
 					Position + Coord(0, 0, 5), 0, 1,

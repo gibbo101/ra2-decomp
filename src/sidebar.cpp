@@ -7,6 +7,7 @@
 #include "ftimer.h"
 #include "rect.h"
 #include "geometry.h"
+#include "wolopt.h"
 #include "sidebar.h"
 #include "_bench.h"
 #include "_convert.h"
@@ -59,7 +60,11 @@
 #include "bench.hh"
 #include "color.hh"
 #include <cmath>
+#include "country.hh"
 #include "audattr.h"
+#include "buildcat.hh"
+#include "toggletp.hh"
+#include "sidetab.hh"
 
 // Button numbers of the sidebar.
 enum ButtonNumberType {
@@ -72,6 +77,12 @@ enum ButtonNumberType {
 	BUTTON_TAB_LAST = BUTTON_TAB + 3
 };
 
+enum ProductionStateType {
+	PRODUCTION_IDLE,
+	PRODUCTION_BUILDING,
+	PRODUCTION_ON_HOLD,
+	PRODUCTION_COMPLETED
+};
 
 int DAT_0083F8C0 = 2;
 
@@ -150,7 +161,7 @@ SidebarClass::SBGadgetClass::SBGadgetClass(void) :
 // FUNCTION: GAMEMD 0x006A4E60
 SidebarClass::SidebarClass(void) :
 	BASECLASS(),
-	ActiveTabIndex(0),
+	ActiveTabIndex(SIDEBAR_TAB_BUILDING),
 	RedrawUntilFrame(0),
 	IsCameoText(false),
 	IsSidebarActive(false),
@@ -274,7 +285,7 @@ void SidebarClass::Init_Clear(void)
 		Column[index].Init_Clear();
 	}
 
-	ActiveTabIndex = 0;
+	ActiveTabIndex = SIDEBAR_TAB_BUILDING;
 	RedrawUntilFrame = 0;
 	Activate(false);
 }
@@ -284,7 +295,7 @@ void SidebarClass::Recalc_Side_Layout(void)
 {
 	int side = Scen->PlayerSideIndex;
 
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		int y = SidebarRect.Y;
 		SidebarPowerOffsetX = 0x40;
 		SidebarTabSpacing = 0x1d;
@@ -297,7 +308,7 @@ void SidebarClass::Recalc_Side_Layout(void)
 		SidebarCameoOriginY = cameos_y;
 	} else {
 		int y;
-		if (side == 1) {
+		if (side == SIDE_NOD) {
 			y = SidebarRect.Y + 7;
 		} else {
 			y = SidebarRect.Y + 7;
@@ -386,6 +397,11 @@ extern Rect __fastcall Get_Tactical_Area(void);
 extern const int SidebarWidth;
 extern const int TabBarHeight;
 
+// Pixel size of a cameo picture, and the distance from one row of cameos to the next.
+#define CAMEO_WIDTH			60
+#define CAMEO_HEIGHT		48
+#define CAMEO_ROW_HEIGHT	50
+
 // FUNCTION: GAMEMD 0x006A5130
 void SidebarClass::Recalc_Layout(bool full)
 {
@@ -405,25 +421,25 @@ void SidebarClass::Recalc_Layout(bool full)
 	}
 
 	int side = Scen->PlayerSideIndex;
-	SidebarCameoRowHeight = 50;
-	SidebarCameoAreaHeight = Max_Visible() * 50;
-	if (side == 0) {
+	SidebarCameoRowHeight = CAMEO_ROW_HEIGHT;
+	SidebarCameoAreaHeight = Max_Visible() * CAMEO_ROW_HEIGHT;
+	if (side == SIDE_GDI) {
 		SidebarScrollButtonY = SidebarCameoOriginY + SidebarCameoAreaHeight + 7;
 		SidebarWaypointOffsetX = 46;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		SidebarScrollButtonY = SidebarCameoOriginY + SidebarCameoAreaHeight + 7;
 		SidebarWaypointOffsetX = 45;
 	} else {
 		SidebarScrollButtonY = SidebarCameoOriginY + SidebarCameoAreaHeight + 7;
 		SidebarWaypointOffsetX = 45;
 	}
-	SidebarScrollStep = 50;
+	SidebarScrollStep = CAMEO_ROW_HEIGHT;
 	SidebarCameoOriginX = SidebarRect.X + 22;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		SidebarRepairX = SidebarRect.X + 20;
 		SidebarFirstTabX = SidebarRect.X + 26;
 		SidebarUpgradeX = SidebarRect.X + 39;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		SidebarRepairX = SidebarRect.X + 33;
 		SidebarFirstTabX = SidebarRect.X + 20;
 		SidebarUpgradeX = SidebarRect.X + 39;
@@ -444,7 +460,7 @@ void SidebarClass::Init_IO(void)
 
 	if (!Debug_Map) {
 		Repair.IsSticky = 1;
-		Repair.ID = 101;
+		Repair.ID = BUTTON_REPAIR;
 		Repair.X = SidebarRepairX;
 		Repair.Y = SidebarRepairY;
 		Repair.DrawOffset.X = -480;
@@ -452,26 +468,26 @@ void SidebarClass::Init_IO(void)
 		Repair.DrawOnSidebar = 1;
 		Repair.ShapeDrawer = SidebarDrawer;
 		Repair.IsOn = false;
-		Repair.IsToggleType = 1;
+		Repair.IsToggleType = TOGGLE_ON_OFF;
 		Repair.ReflectButtonState = 1;
 		Repair.StopFlashing();
 
 		Power.X = SidebarPowerOffsetX + Repair.X;
 		Power.IsSticky = 1;
-		Power.ID = 102;
+		Power.ID = BUTTON_POWER;
 		Power.Y = Repair.Y;
 		Power.DrawOffset.X = -480;
 		Power.DrawOffset.Y = 0;
 		Power.DrawOnSidebar = 1;
 		Power.ShapeDrawer = SidebarDrawer;
 		Power.IsOn = false;
-		Power.IsToggleType = 1;
+		Power.IsToggleType = TOGGLE_ON_OFF;
 		Power.ReflectButtonState = 1;
 		Power.StopFlashing();
 
 		for (int index = 0; index < STRIPS; index++) {
 			TabButtons[index].IsSticky = 1;
-			TabButtons[index].ID = 203 + index;
+			TabButtons[index].ID = BUTTON_TAB + index;
 			TabButtons[index].X = SidebarFirstTabX + SidebarTabSpacing * index;
 			TabButtons[index].Y = SidebarTabY;
 			TabButtons[index].DrawOffset.X = -480;
@@ -479,30 +495,30 @@ void SidebarClass::Init_IO(void)
 			TabButtons[index].DrawOnSidebar = 1;
 			TabButtons[index].ShapeDrawer = SidebarDrawer;
 			TabButtons[index].IsOn = false;
-			TabButtons[index].IsToggleType = 2;
+			TabButtons[index].IsToggleType = TOGGLE_ON_ONLY;
 			TabButtons[index].ReflectButtonState = 1;
 			TabButtons[index].Disable();
 			TabButtons[index].StopFlashing();
 		}
 
 		Upgrade.IsSticky = 1;
-		Upgrade.ID = 201;
+		Upgrade.ID = BUTTON_UPGRADE;
 		Upgrade.DrawOnSidebar = 1;
 		Upgrade.ShapeDrawer = SidebarDrawer;
-		Upgrade.Set_Flags(0x55);
+		Upgrade.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE);
 		Upgrade.StopFlashing();
 
 		Waypoint.IsSticky = 1;
-		Waypoint.ID = 200;
+		Waypoint.ID = BUTTON_WAYPOINT;
 		Waypoint.DrawOnSidebar = 1;
 		Waypoint.ShapeDrawer = SidebarDrawer;
-		Waypoint.Set_Flags(0x55);
+		Waypoint.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE);
 		Waypoint.StopFlashing();
 
 		for (int strip = 0; strip < STRIPS; strip++) {
 			Column[strip].X = SidebarCameoOriginX;
 			Column[strip].Y = SidebarCameoOriginY;
-			Column[strip].ObjectRect = Rect(0, 0, 60, SidebarCameoAreaHeight);
+			Column[strip].ObjectRect = Rect(0, 0, CAMEO_WIDTH, SidebarCameoAreaHeight);
 			Column[strip].Init_IO(strip);
 		}
 
@@ -518,7 +534,7 @@ void SidebarClass::Init_IO(void)
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 			DiplomacyHouses[0] = Nth_Valid_House(0);
 
-			while (DiplomacyNumHouses < 8 && DiplomacyHouses[DiplomacyNumHouses] != NULL) {
+			while (DiplomacyNumHouses < ARRAY_SIZE(DiplomacyHouses) && DiplomacyHouses[DiplomacyNumHouses] != NULL) {
 				HouseClass * house = DiplomacyHouses[DiplomacyNumHouses];
 
 				DiplomacyKills[DiplomacyNumHouses] = Kills_Of(house);
@@ -689,7 +705,7 @@ void SidebarClass::OnTechnoDestroyed(TechnoClass * techno)
 					Request_Redraw();
 				}
 			} else if (rtti == RTTI_BUILDING) {
-				if (((BuildingClass *)techno)->Class->IsHelipad && ActiveTabIndex == 3) {
+				if (((BuildingClass *)techno)->Class->IsHelipad && ActiveTabIndex == SIDEBAR_TAB_UNIT) {
 					Request_Redraw();
 				}
 			}
@@ -859,6 +875,7 @@ void SidebarClass::Enable_Column_Button(int tab)
 }
 
 #include "msanim.h"
+#include "gadgmod.hh"
 
 // FUNCTION: GAMEMD 0x006A6820
 void SidebarClass::Update_Column_Availability(int tab)
@@ -897,14 +914,14 @@ static inline int Max_Visible_Cameos(void)
 {
 	int side = Scen->PlayerSideIndex;
 	int reserved;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		reserved = 0x1a;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		reserved = 0x12;
 	} else {
 		reserved = 0x12;
 	}
-	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / 50;
+	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / CAMEO_ROW_HEIGHT;
 }
 
 extern CCToolTip * ToolTips;
@@ -1021,9 +1038,9 @@ void SidebarClass::Blit_Sidebar(bool complete)
 				if (IsToRedrawCredits) {
 					MouseCursor->Draw_Mouse(SidebarSurface, true);
 					VisibleSurface->Blit_From(
-						Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16),
+						Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, CREDITS_HEIGHT),
 						*SidebarSurface,
-						Rect(0, 0, SidebarRect.Width, 16),
+						Rect(0, 0, SidebarRect.Width, CREDITS_HEIGHT),
 						false,
 						true
 					);
@@ -1040,7 +1057,7 @@ void SidebarClass::Blit_Sidebar(bool complete)
 		MouseCursor->Draw_Mouse(SidebarSurface, true);
 		if (Map.LastDrawRect == RECT_NONE && !complete) {
 			if (IsToRedrawCredits) {
-				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, 16), *SidebarSurface, Rect(0, 0, SidebarRect.Width, 16), false, true);
+				VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y, SidebarRect.Width, CREDITS_HEIGHT), *SidebarSurface, Rect(0, 0, SidebarRect.Width, CREDITS_HEIGHT), false, true);
 				IsToRedrawCredits = false;
 			}
 			VisibleSurface->Blit_From(Rect(scrnpt.x + (Options.IsSidebarOnRight ? TacticalRect.Width : 0), scrnpt.y + SidebarRect.Y, SidebarRect.Width, SidebarSurface->Get_Height() - SidebarRect.Y), *SidebarSurface, Rect(0, SidebarRect.Y, SidebarRect.Width, SidebarRect.Height), false, true);
@@ -1055,6 +1072,8 @@ void SidebarClass::Blit_Sidebar(bool complete)
 	IsToBlitSidebar = false;
 }
 
+#define STRIP_BUTTONS	(SidebarClass::StripClass::SELECT_BUTTONS / SidebarClass::STRIPS)
+
 // FUNCTION: GAMEMD 0x006A74A0
 void SidebarClass::Activate_Tab(int tab)
 {
@@ -1064,8 +1083,8 @@ void SidebarClass::Activate_Tab(int tab)
 	current.AllowedToDraw = true;
 	int count = Max_Visible() * 2;
 	for (int added = 0; added < count; added++) {
-		StripClass::SelectButton[current.ID * 60 + added].Zap();
-		Map.Add_A_Button(StripClass::SelectButton[current.ID * 60 + added]);
+		StripClass::SelectButton[current.ID * STRIP_BUTTONS + added].Zap();
+		Map.Add_A_Button(StripClass::SelectButton[current.ID * STRIP_BUTTONS + added]);
 	}
 	Map.IsForceCompleteRedraw = true;
 	UpdateScrollButtons();
@@ -1126,34 +1145,34 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 			}
 		}
 		Activate_Demolish(PlayerPtr->CurBuildings > 0);
-		if (input == (102 | KN_BUTTON)) {
-			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000, NULL);
+		if (input == (BUTTON_POWER | KN_BUTTON)) {
+			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 			Sell_Mode_Control(-1);
-		} else if (input == (101 | KN_BUTTON)) {
-			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000, NULL);
+		} else if (input == (BUTTON_REPAIR | KN_BUTTON)) {
+			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 			Repair_Mode_Control(-1);
-		} else if (input < (203 | KN_BUTTON) || input >= (207 | KN_BUTTON)) {
+		} else if (input < (BUTTON_TAB | KN_BUTTON) || input >= ((BUTTON_TAB + STRIPS) | KN_BUTTON)) {
 			int key = input & ~KN_UNK;
 			if (key == (Upgrade.ID | KN_BUTTON)) {
 				Upgrade.IsPressed = false;
 				bool paged = Column[ActiveTabIndex].Page(false);
 				if (!paged) {
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 				} else {
-					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 				}
 			} else if (key == (Waypoint.ID | KN_BUTTON)) {
 				Waypoint.IsPressed = false;
 				bool paged = Column[ActiveTabIndex].Page(true);
 				if (!paged) {
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 				} else {
-					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+					VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 				}
 			}
 		} else {
-			SetTab(input - (203 | KN_BUTTON));
-			VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, 0x2000, NULL);
+			SetTab(input - (BUTTON_TAB | KN_BUTTON));
+			VocClass::PlayGlobal(Rule->GUITabSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 		}
 		bool redraw = false;
 		for (int index = 0; index < STRIPS; index++) {
@@ -1247,8 +1266,8 @@ bool SidebarClass::Activate(int control)
 			current.AllowedToDraw = true;
 			int count = Max_Visible() * 2;
 			for (int added = 0; added < count; added++) {
-				StripClass::SelectButton[current.ID * 60 + added].Zap();
-				Map.Add_A_Button(StripClass::SelectButton[current.ID * 60 + added]);
+				StripClass::SelectButton[current.ID * STRIP_BUTTONS + added].Zap();
+				Map.Add_A_Button(StripClass::SelectButton[current.ID * STRIP_BUTTONS + added]);
 			}
 			Map.IsForceCompleteRedraw = true;
 			UpdateScrollButtons();
@@ -1263,8 +1282,8 @@ bool SidebarClass::Activate(int control)
 			Remove_A_Button(Upgrade);
 			Remove_A_Button(Waypoint);
 			StripClass & current = Column[ActiveTabIndex];
-			for (int slot = 0; slot < 60; slot++) {
-				Map.Remove_A_Button(StripClass::SelectButton[current.ID * 60 + slot]);
+			for (int slot = 0; slot < STRIP_BUTTONS; slot++) {
+				Map.Remove_A_Button(StripClass::SelectButton[current.ID * STRIP_BUTTONS + slot]);
 			}
 			Remove_A_Button(RadarButton);
 		}
@@ -1341,7 +1360,7 @@ void SidebarClass::StripClass::Init_Clear(void)
 		Buildables[index].BuildableType = RTTI_NONE;
 		Buildables[index].IsAlt = 0;
 		Buildables[index].Factory = NULL;
-		Buildables[index].ProductionState = 0;
+		Buildables[index].ProductionState = PRODUCTION_IDLE;
 		Buildables[index].Progress.Set_Rate(0);
 		Buildables[index].Progress.Set_Stage(0);
 		Buildables[index].FlashEndFrame = 0;
@@ -1355,14 +1374,14 @@ void SidebarClass::StripClass::Init_IO(int id)
 
 	int rows = Map.Max_Visible();
 	for (int row = 0; row < rows; row++) {
-		for (int col = 0; col < 2; col++) {
-			int slot = row * 2 + col;
-			SelectClass & g = SelectButton[ID * 60 + slot];
-			g.ID = 202;
+		for (int col = 0; col < COLUMNS; col++) {
+			int slot = row * COLUMNS + col;
+			SelectClass & g = SelectButton[ID * STRIP_BUTTONS + slot];
+			g.ID = BUTTON_CAMEO;
 			g.X = Map.Column[ID].X + SidebarCameoColumnWidth * col;
 			g.Y = Map.Column[ID].Y + Cameos_Height(row);
-			g.Width = 60;
-			g.Height = 48;
+			g.Width = CAMEO_WIDTH;
+			g.Height = CAMEO_HEIGHT;
 			g.Set_Owner(*this, slot);
 		}
 	}
@@ -1373,8 +1392,8 @@ void SidebarClass::StripClass::Activate(void)
 {
 	int count = Map.GetVisibleCameoCount();
 	for (int index = 0; index < count; index++) {
-		SelectButton[ID * 60 + index].Zap();
-		Map.Add_A_Button(SelectButton[ID * 60 + index]);
+		SelectButton[ID * STRIP_BUTTONS + index].Zap();
+		Map.Add_A_Button(SelectButton[ID * STRIP_BUTTONS + index]);
 	}
 	Map.IsForceCompleteRedraw = true;
 }
@@ -1382,8 +1401,8 @@ void SidebarClass::StripClass::Activate(void)
 // FUNCTION: GAMEMD 0x006A83E0
 void SidebarClass::StripClass::Deactivate(void)
 {
-	for (int index = 0; index < 60; index++) {
-		Map.Remove_A_Button(SelectButton[ID * 60 + index]);
+	for (int index = 0; index < STRIP_BUTTONS; index++) {
+		Map.Remove_A_Button(SelectButton[ID * STRIP_BUTTONS + index]);
 	}
 }
 
@@ -1510,7 +1529,7 @@ void SidebarClass::StripClass::Insert_Buildable(RTTIType type, int id)
 			Buildables[index].BuildableID = id;
 			if (type == RTTI_BUILDINGTYPE) Buildables[index].IsAlt = Build_Category(type, id);
 			Buildables[index].Factory = NULL;
-			Buildables[index].ProductionState = 0;
+			Buildables[index].ProductionState = PRODUCTION_IDLE;
 			Buildables[index].Progress.Set_Stage(0);
 			Buildables[index].Progress.Set_Rate(0);
 			Buildables[index].FlashEndFrame = 0;
@@ -1656,7 +1675,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 	if (flash_active) {
 		redraw = true;
 	}
-	bool building_tab = ID == 0 || ID == 1;
+	bool building_tab = ID == SIDEBAR_TAB_BUILDING || ID == SIDEBAR_TAB_DEFENSE;
 	if (building_tab) {
 		bool flash = false;
 		for (int index = 0; index < BuildableCount; index++) {
@@ -1708,7 +1727,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 						case RTTI_INFANTRY:
 							OutList.Add(EventClass(pending->Owner(), EventClass::PLACE, pending->Fetch_RTTI(), -1,
 								pending->Techno_Type_Class()->Naval, CELL_NONE));
-							Buildables[index].ProductionState = 0;
+							Buildables[index].ProductionState = PRODUCTION_IDLE;
 							break;
 						}
 					}
@@ -1717,7 +1736,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 	}
 	for (int index = 0; index < BuildableCount; index++) {
-		if (Buildables[index].ProductionState == 1) {
+		if (Buildables[index].ProductionState == PRODUCTION_BUILDING) {
 			FactoryClass * factory = Buildables[index].Factory;
 			if (factory && (!factory->Is_Building() || factory->Is_On_Hold())) {
 				Buildables[index].Progress.Set_Rate(0);
@@ -1726,7 +1745,7 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 			bool advanced = Buildables[index].Progress.Graphic_Logic();
 			if (advanced) {
 				redraw = true;
-				if (Buildables[index].Progress.Fetch_Stage() >= 53) {
+				if (Buildables[index].Progress.Fetch_Stage() >= FactoryClass::STEP_COUNT - 1) {
 					Buildables[index].Progress.Set_Rate(0);
 				}
 			}
@@ -1826,7 +1845,7 @@ int SidebarClass::StripClass::Get_Progress(int index)
 	if (Buildables[index].Factory) {
 		progress = Buildables[index].Factory->Completion();
 	}
-	if (Buildables[index].ProductionState == 1) {
+	if (Buildables[index].ProductionState == PRODUCTION_BUILDING) {
 		int stage = Buildables[index].Progress.Fetch_Stage();
 		if (stage > progress) {
 			progress = (progress + stage) / 2;
@@ -1860,7 +1879,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 				scan = BuildableCount;
 			}
 			for (; scan < BuildableCount; scan++) {
-				if (Buildables[scan].ProductionState == 1 || Buildables[scan].ProductionState == 2) {
+				if (Buildables[scan].ProductionState == PRODUCTION_BUILDING || Buildables[scan].ProductionState == PRODUCTION_ON_HOLD) {
 					inproduction = true;
 					break;
 				}
@@ -1887,7 +1906,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					int x = X + SidebarClass::Cameos_Width(col) - SidebarRect.X;
 					int y = Y + SidebarClass::Cameos_Height(row);
 					bool hover = false;
-					SelectClass & button = SelectButton[ID * 60 + row * columns + col];
+					SelectClass & button = SelectButton[ID * STRIP_BUTTONS + row * columns + col];
 
 					if (IsScrolling) {
 						y -= SidebarCameoRowHeight - Slid;
@@ -1934,27 +1953,27 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 									darken = isbusy;
 									production = false;
 									switch (Buildables[index].ProductionState) {
-										case 1:
+										case PRODUCTION_BUILDING:
 											redraw = true;
 											production = true;
 											stage = Get_Progress(index);
 											darken = false;
 											break;
 
-										case 3:
+										case PRODUCTION_COMPLETED:
 											production = true;
 											completed = true;
 											darken = false;
 											break;
 
-										case 2:
+										case PRODUCTION_ON_HOLD:
 											production = true;
 											completed = false;
 											darken = true;
 											stage = Get_Progress(index);
 											break;
 
-										case 0:
+										case PRODUCTION_IDLE:
 											if (!complete) {
 												continue;
 											}
@@ -1980,7 +1999,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						production = false;
 					}
 
-					Rect rect(0, 0, x + 60, y + 48);
+					Rect rect(0, 0, x + CAMEO_WIDTH, y + CAMEO_HEIGHT);
 					if (!redraw) {
 						continue;
 					}
@@ -1990,7 +2009,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					}
 
 					if (hover) {
-						Rect box(x, y, 60, 48);
+						Rect box(x, y, CAMEO_WIDTH, CAMEO_HEIGHT);
 						RGBClass color = TooltipColor;
 						int pixel = DSurface::Build_Hicolor_Pixel(color.Get_Red(), color.Get_Green(), color.Get_Blue());
 						SidebarSurface->Draw_Rect(rect, box, pixel);
@@ -2005,23 +2024,23 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					}
 
 					if (name != NULL) {
-						Print_Cameo_Text(name, Point2D(x, y + 36), cliprect, 60);
+						Print_Cameo_Text(name, Point2D(x, y + CAMEO_TEXT_Y_OFFSET), cliprect, CAMEO_WIDTH);
 					}
 
 					int color = DSurface::Build_Hicolor_Pixel(TooltipColor);
 					bool hasqueuecount = false;
 					if (obj != NULL) {
-						FactoryClass * builder = PlayerPtr->Fetch_Factory(obj->Fetch_RTTI(), obj->Naval, 0);
+						FactoryClass * builder = PlayerPtr->Fetch_Factory(obj->Fetch_RTTI(), obj->Naval, BUILDCAT_DONT_CARE);
 						if (builder != NULL) {
 							int total = builder->Total(obj);
 							if (total > 1 || total > 0 && !builder->Is_Currently_Producing(obj)) {
 								wchar_t buffer[256];
 								swprintf(buffer, L"%d", total);
-								TextPrintType style = TextPrintType(0x242);
-								Point2D pt(x + 60, y + 1);
+								TextPrintType style = TextPrintType(TPF_RIGHT|TPF_8POINT|TPF_FULLSHADOW);
+								Point2D pt(x + QUEUE_COUNT_X_OFFSET, y + 1);
 								Rect box = Drawing_GetTextDimensions(buffer, pt, style, 2, 1);
 								ODFillRectTrans(&box, SidebarSurface, 0, 0xaf);
-								Fancy_Text_Print_Wide(L"%d", SidebarSurface, &cliprect, &pt, color, 0, style, total);
+								Fancy_Text_Print_Wide(L"%d", SidebarSurface, &cliprect, &pt, color, TBLACK, style, total);
 								hasqueuecount = true;
 							}
 						}
@@ -2029,30 +2048,30 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 
 					if (production) {
 						if (state != NULL) {
-							TextPrintType style = TextPrintType(0x142);
-							Point2D pt(x + 30, y + 1);
+							TextPrintType style = TextPrintType(TPF_CENTER|TPF_8POINT|TPF_FULLSHADOW);
+							Point2D pt(x + TEXT_X_OFFSET, y + 1);
 							Rect box = Drawing_GetTextDimensions(state, pt, style, 2, 1);
 							ODFillRectTrans(&box, SidebarSurface, 0, 0xaf);
-							Fancy_Text_Print_Wide(state, SidebarSurface, &cliprect, &pt, color, 0, style);
+							Fancy_Text_Print_Wide(state, SidebarSurface, &cliprect, &pt, color, TBLACK, style);
 						}
 
 						if (!completed) {
 							Draw_Shape(*SidebarSurface, *SidebarDrawer, (ShapeSet const *)FileSystem::GCLOCK2_SHP, stage + 1, Point2D(x, y), rect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_TRANSLUCENT50));
 
-							if (factory && !factory->Is_Building() || Buildables[index].ProductionState == 2) {
+							if (factory && !factory->Is_Building() || Buildables[index].ProductionState == PRODUCTION_ON_HOLD) {
 								wchar_t const * hold = StringTable::LoadString("TXT_HOLD", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3636);
 								if (hasqueuecount) {
-									TextPrintType style = TextPrintType(0x42);
+									TextPrintType style = TextPrintType(TPF_8POINT|TPF_FULLSHADOW);
 									Point2D pt(x + 2, y + 1);
 									Rect box = Drawing_GetTextDimensions(hold, pt, style, 2, 1);
 									ODFillRectTrans(&box, SidebarSurface, 0, 0xaf);
-									Fancy_Text_Print_Wide(hold, SidebarSurface, &cliprect, &pt, color, 0, style);
+									Fancy_Text_Print_Wide(hold, SidebarSurface, &cliprect, &pt, color, TBLACK, style);
 								} else {
-									TextPrintType style = TextPrintType(0x142);
-									Point2D pt(x + 30, y + 1);
+									TextPrintType style = TextPrintType(TPF_CENTER|TPF_8POINT|TPF_FULLSHADOW);
+									Point2D pt(x + TEXT_X_OFFSET, y + 1);
 									Rect box = Drawing_GetTextDimensions(hold, pt, style, 2, 1);
 									ODFillRectTrans(&box, SidebarSurface, 0, 0xaf);
-									Fancy_Text_Print_Wide(hold, SidebarSurface, &cliprect, &pt, color, 0, style);
+									Fancy_Text_Print_Wide(hold, SidebarSurface, &cliprect, &pt, color, TBLACK, style);
 								}
 							}
 						}
@@ -2077,13 +2096,13 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					if (house->Class != NULL) {
 						ShapeSet const * logo = NULL;
 						switch (house->Class->Side) {
-							case 0:
+							case SIDE_GDI:
 								logo = (ShapeSet const *)SidebarOBSALLIShape;
 								break;
-							case 1:
+							case SIDE_NOD:
 								logo = (ShapeSet const *)SidebarOBSSOVIShape;
 								break;
-							case 2:
+							case SIDE_CIVILIAN:
 								logo = (ShapeSet const *)SidebarOBSYURIShape;
 								break;
 						}
@@ -2097,21 +2116,21 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						ShapeSet const * flag = NULL;
 						int country = house->Class->House;
 						switch (country) {
-							case -2: flag = (ShapeSet const *)SidebarRANIShape; break;
-							case 0: flag = (ShapeSet const *)SidebarUSAIShape; break;
-							case 1: flag = (ShapeSet const *)SidebarJAPIShape; break;
-							case 2: flag = (ShapeSet const *)SidebarFRAIShape; break;
-							case 3: flag = (ShapeSet const *)SidebarGERIShape; break;
-							case 4: flag = (ShapeSet const *)SidebarGBRIShape; break;
-							case 5: flag = (ShapeSet const *)SidebarDJBIShape; break;
-							case 6: flag = (ShapeSet const *)SidebarARBIShape; break;
-							case 7: flag = (ShapeSet const *)SidebarLATIShape; break;
-							case 8: flag = (ShapeSet const *)SidebarRUSIShape; break;
-							case -3: flag = (ShapeSet const *)SidebarOBSIShape; break;
-							case 9: flag = (ShapeSet const *)SidebarYRIIShape; break;
+							case LOBBY_RANDOM: flag = (ShapeSet const *)SidebarRANIShape; break;
+							case COUNTRY_AMERICA: flag = (ShapeSet const *)SidebarUSAIShape; break;
+							case COUNTRY_KOREA: flag = (ShapeSet const *)SidebarJAPIShape; break;
+							case COUNTRY_FRANCE: flag = (ShapeSet const *)SidebarFRAIShape; break;
+							case COUNTRY_GERMANY: flag = (ShapeSet const *)SidebarGERIShape; break;
+							case COUNTRY_BRITAIN: flag = (ShapeSet const *)SidebarGBRIShape; break;
+							case COUNTRY_LIBYA: flag = (ShapeSet const *)SidebarDJBIShape; break;
+							case COUNTRY_IRAQ: flag = (ShapeSet const *)SidebarARBIShape; break;
+							case COUNTRY_CUBA: flag = (ShapeSet const *)SidebarLATIShape; break;
+							case COUNTRY_RUSSIA: flag = (ShapeSet const *)SidebarRUSIShape; break;
+							case LOBBY_OBSERVER: flag = (ShapeSet const *)SidebarOBSIShape; break;
+							case COUNTRY_YURI: flag = (ShapeSet const *)SidebarYRIIShape; break;
 						}
 						if (flag != NULL) {
-							if (country == 9) {
+							if (country == COUNTRY_YURI) {
 								ConvertClass * drawer = Get_Yuri_Flag_Converter();
 								Rect rect(0, 0, x + flag->Get_Width() + 70, y + flag->Get_Height() + 70);
 								Draw_Shape(*SidebarSurface, *drawer, flag, 0, Point2D(x + 70, y + 70), rect, SHAPE_WIN_REL);
@@ -2142,7 +2161,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 					}
 
 					Point2D pt(x + 8, y + 4);
-					Fancy_Text_Print_Wide(SidebarObserverHouseName, SidebarSurface, &cliprect, &pt, scheme, 0, TextPrintType(0x42));
+					Fancy_Text_Print_Wide(SidebarObserverHouseName, SidebarSurface, &cliprect, &pt, scheme, TBLACK, TextPrintType(TPF_8POINT|TPF_FULLSHADOW));
 
 					if (Session.Type == GAME_INTERNET) {
 						pt.Y += 17;
@@ -2151,20 +2170,20 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						} else {
 							swprintf(text, StringTable::LoadString("GUI:ObsRank", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3785), rank);
 						}
-						Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, 0, TextPrintType(0x42));
+						Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, TBLACK, TextPrintType(TPF_8POINT|TPF_FULLSHADOW));
 					}
 
 					pt.Y += 17;
 					swprintf(text, StringTable::LoadString("GUI:ObsKills", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3807), kills);
-					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, 0, TextPrintType(0x42));
+					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, TBLACK, TextPrintType(TPF_8POINT|TPF_FULLSHADOW));
 
 					pt.Y += 17;
 					swprintf(text, StringTable::LoadString("GUI:ObsUnits", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3822), owned);
-					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, 0, TextPrintType(0x42));
+					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, TBLACK, TextPrintType(TPF_8POINT|TPF_FULLSHADOW));
 
 					pt.Y += 17;
 					swprintf(text, StringTable::LoadString("GUI:ObsCredits", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 3835), money);
-					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, 0, TextPrintType(0x42));
+					Fancy_Text_Print_Wide(text, SidebarSurface, &cliprect, &pt, scheme, TBLACK, TextPrintType(TPF_8POINT|TPF_FULLSHADOW));
 				}
 			}
 
@@ -2222,7 +2241,7 @@ bool SidebarClass::StripClass::Recalc(void)
 					Map.Set_Cursor_Shape(NULL);
 				}
 			}
-			if (tech != NULL && PlayerPtr->Fetch_Factory(tech->Fetch_RTTI(), tech->Naval, 0)) {
+			if (tech != NULL && PlayerPtr->Fetch_Factory(tech->Fetch_RTTI(), tech->Naval, BUILDCAT_DONT_CARE)) {
 				OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::ABANDON_ALL,
 					Buildables[index].BuildableType, Buildables[index].BuildableID, tech->Naval));
 			}
@@ -2243,7 +2262,7 @@ bool SidebarClass::StripClass::Recalc(void)
 			Buildables[last].BuildableID = 0;
 			Buildables[last].BuildableType = RTTI_NONE;
 			Buildables[last].IsAlt = 0;
-			Buildables[last].ProductionState = 0;
+			Buildables[last].ProductionState = PRODUCTION_IDLE;
 			Buildables[last].Progress.Set_Stage(0);
 			Buildables[last].Progress.Set_Rate(0);
 			Buildables[last].FlashEndFrame = 0;
@@ -2293,7 +2312,7 @@ bool SidebarClass::StripClass::Recalc(void)
 
 // FUNCTION: GAMEMD 0x006AACB0
 SidebarClass::StripClass::SelectClass::SelectClass(void) :
-	ControlClass(0, 0, 0, 60, 48, LEFTPRESS|RIGHTPRESS|LEFTUP),
+	ControlClass(0, 0, 0, CAMEO_WIDTH, CAMEO_HEIGHT, LEFTPRESS|RIGHTPRESS|LEFTUP),
 	Strip(0),
 	Index(0)
 {
@@ -2316,7 +2335,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 	}
 
 	TechnoTypeClass const *choice = 0;
-	int spc = -1;
+	int spc = SUPER_NONE;
 
 	int index = Strip->TopIndex * 2 + Index;
 	RTTIType kind = Strip->Buildables[index].BuildableType;
@@ -2325,7 +2344,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 	FactoryClass *factory = Strip->Buildables[index].Factory;
 
 	Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
-	bool multiple = (modifier & 1) != 0;
+	bool multiple = (modifier & GADGET_MODIFIER_SELECT) != 0;
 
 	if (index < Strip->BuildableCount) {
 		if (kind != RTTI_SPECIAL) {
@@ -2335,7 +2354,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 		}
 	}
 
-	if (spc != -1) {
+	if (spc != SUPER_NONE) {
 		if (flags & LEFTUP) {
 			flags &= ~LEFTUP;
 		}
@@ -2344,7 +2363,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 		}
 		if (flags & LEFTPRESS) {
 			if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
-				VocClass::PlayGlobal(Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+				VocClass::PlayGlobal(Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 				SuperClass *super = PlayerPtr->SuperWeapon[spc];
 				if (super->Can_Place()) {
 					if (PlayerPtr->SuperWeapon[spc]->Class->Action == ACTION_NONE) {
@@ -2389,7 +2408,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 				}
 				if (!factory->Is_Building()) {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					VoxClass::Play("EVA_Canceled", -1, -1);
 					if (multiple) {
 						OutList.Add(EventClass(
@@ -2402,7 +2421,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 				} else {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					VoxClass::Play("EVA_OnHold", -1, -1);
 					OutList.Add(EventClass(
 						PlayerPtr->HeapID, EventClass::SUSPEND,
@@ -2410,11 +2429,11 @@ int SidebarClass::StripClass::SelectClass::Action(
 					Map.Column[Strip->ID].IsToRedraw = true;
 				}
 			} else {
-				if (Strip->Buildables[index].ProductionState == 1) {
-					Strip->Buildables[index].ProductionState = 2;
+				if (Strip->Buildables[index].ProductionState == PRODUCTION_BUILDING) {
+					Strip->Buildables[index].ProductionState = PRODUCTION_ON_HOLD;
 					Strip->Flag_To_Redraw();
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					VoxClass::Play("EVA_OnHold", -1, -1);
 					OutList.Add(EventClass(
 						PlayerPtr->HeapID, EventClass::SUSPEND,
@@ -2424,7 +2443,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					PlayerPtr->Fetch_Factory(kind, choice->Naval, arg);
 				if (fptr != 0 && fptr->Is_Queued(choice)) {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					if (multiple) {
 						OutList.Add(EventClass(
 							PlayerPtr->HeapID, EventClass::ABANDON_ALL,
@@ -2449,7 +2468,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						}
 					} else {
 						VocClass::PlayGlobal(
-							Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+							Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 						BuildingClass *builder =
 							pending->Who_Can_Build_Me(false, false);
 						if (!builder) {
@@ -2468,7 +2487,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 				} else {
 					VocClass::PlayGlobal(
-						Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					if (kind == RTTI_INFANTRYTYPE) {
 						VoxClass::Play("EVA_Training", -1, -1);
 					} else {
@@ -2483,7 +2502,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 						PlayerPtr->HeapID, EventClass::PRODUCE,
 						Strip->Buildables[index].BuildableType,
 						Strip->Buildables[index].BuildableID, naval));
-					Strip->Buildables[index].ProductionState = 1;
+					Strip->Buildables[index].ProductionState = PRODUCTION_BUILDING;
 					Strip->Buildables[index].Progress.Set_Stage(
 						Strip->Get_Progress(index));
 					int rate = factory->Build_Rate();
@@ -2530,7 +2549,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					bool started = false;
 					if (!limited) {
 						VocClass::PlayGlobal(
-							Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
+							Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 						if (factory == 0 && !queued) {
 							PlayerPtr->Set_Production_Pending(kind, choice->Naval, arg);
 							started = true;
@@ -2542,14 +2561,14 @@ int SidebarClass::StripClass::SelectClass::Action(
 					}
 					if (started || !queued) {
 						if (!busy && !limited) {
-							Strip->Buildables[index].ProductionState = 1;
+							Strip->Buildables[index].ProductionState = PRODUCTION_BUILDING;
 							Strip->Flag_To_Redraw();
 							TechnoTypeClass const *tech = Fetch_Techno_Type(
 								kind, Strip->Buildables[index].BuildableID);
 							if (tech) {
 								int ahead = Session.MaxAhead;
 								if (PlayerPtr->Available_Money()
-										>= tech->Cost_Of(PlayerPtr) * ahead / 54
+										>= tech->Cost_Of(PlayerPtr) * ahead / FactoryClass::STEP_COUNT
 									&& tech->Who_Can_Build_Me(
 										true, false, false,
 										PlayerPtr)) {
@@ -2563,8 +2582,8 @@ int SidebarClass::StripClass::SelectClass::Action(
 									if (time <= least) {
 										time = least;
 									}
-									int steps = time / 54;
-									if (steps * 54 < least) {
+									int steps = time / FactoryClass::STEP_COUNT;
+									if (steps * FactoryClass::STEP_COUNT < least) {
 										steps++;
 									}
 									if (steps < 1) {
@@ -2586,7 +2605,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 	}
 
 	ControlClass::Action(flags, key, 0);
-	return 1;
+	return (true);
 }
 
 // FUNCTION: GAMEMD 0x006AB990
@@ -2665,7 +2684,7 @@ bool SidebarClass::StripClass::Abandon_Production(FactoryClass const * factory)
 			((FactoryClass *)factory)->Abandon();
 			Buildables[index].Factory = NULL;
 			abandoned = true;
-			Buildables[index].ProductionState = 0;
+			Buildables[index].ProductionState = PRODUCTION_IDLE;
 		} else if (Buildables[index].Factory != NULL) {
 			idle = false;
 		}
@@ -2694,16 +2713,16 @@ void SidebarClass::Zoom_Mode_Control(void)
 int SidebarClass::GetObjectTabIdx(RTTIType type, int id, bool naval)
 {
 	if (type == RTTI_INFANTRY || type == RTTI_INFANTRYTYPE) {
-		return 2;
+		return SIDEBAR_TAB_INFANTRY;
 	}
 	if (type == RTTI_UNIT || type == RTTI_UNITTYPE || type == RTTI_AIRCRAFT || type == RTTI_AIRCRAFTTYPE) {
-		return 3;
+		return SIDEBAR_TAB_UNIT;
 	}
 	if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
-		return Build_Category(type, id) == 5;
+		return Build_Category(type, id) == BUILDCAT_COMBAT;
 	}
 	if (type == RTTI_SUPERWEAPON || type == RTTI_SUPERWEAPONTYPE || type == RTTI_SPECIAL) {
-		return 1;
+		return SIDEBAR_TAB_DEFENSE;
 	}
 	return -1;
 }
@@ -2712,13 +2731,13 @@ int SidebarClass::GetObjectTabIdx(RTTIType type, int id, bool naval)
 int SidebarClass::GetObjectTabIdxByCat(RTTIType type, int buildCat, bool naval)
 {
 	if (type == RTTI_INFANTRYTYPE) {
-		return 2;
+		return SIDEBAR_TAB_INFANTRY;
 	}
 	if (type == RTTI_UNITTYPE || type == RTTI_AIRCRAFTTYPE) {
-		return 3;
+		return SIDEBAR_TAB_UNIT;
 	}
 	if (type == RTTI_BUILDINGTYPE) {
-		return buildCat == 5;
+		return buildCat == BUILDCAT_COMBAT;
 	}
 	return -1;
 }
@@ -2781,7 +2800,7 @@ void SidebarClass::Reposition_Sidebar(void)
 	for (int strip = 0; strip < STRIPS; strip++) {
 		for (int row = 0; row < rows; row++) {
 			for (int col = 0; col < COLUMNS; col++) {
-				int slot = strip * 60 + row * COLUMNS + col;
+				int slot = strip * STRIP_BUTTONS + row * COLUMNS + col;
 				StripClass::SelectClass *button = &StripClass::SelectButton[slot];
 				int cameo_y = SidebarCameoOriginY + SidebarCameoRowHeight * row + 1;
 				int cameo_x = SidebarCameoOriginX + SidebarCameoColumnWidth * col;
@@ -2793,14 +2812,14 @@ void SidebarClass::Reposition_Sidebar(void)
 	if (ToolTips) {
 		ToolTip tooltip;
 		for (int tab = 0; tab < STRIPS; tab++) {
-			tooltip.ID = 203 + tab;
+			tooltip.ID = BUTTON_TAB + tab;
 			tooltip.Text = 0;
 			ShapeButtonClass const &tab_button = TabButtons[tab];
 			tooltip.Region.Set(tab_button.X, tab_button.Y, tab_button.Width, tab_button.Height);
 			ToolTips->Remove(tooltip.ID);
 			ToolTips->Add(&tooltip);
 		}
-		for (int index = 0; index < 60; index++) {
+		for (int index = 0; index < STRIP_BUTTONS; index++) {
 			ToolTips->Remove(GADGET_CAMEO + index);
 		}
 		for (int cameo = 0; cameo < count; cameo++) {
@@ -2812,22 +2831,22 @@ void SidebarClass::Reposition_Sidebar(void)
 			ToolTips->Add(&tooltip);
 		}
 		tooltip.Flag = false;
-		tooltip.ID = 102;
+		tooltip.ID = BUTTON_POWER;
 		tooltip.Text = (int)"TXT_SELL_MODE";
 		tooltip.Region.Set(Power.X, Power.Y, Power.Width, Power.Height);
 		ToolTips->Remove(tooltip.ID);
 		ToolTips->Add(&tooltip);
-		tooltip.ID = 101;
+		tooltip.ID = BUTTON_REPAIR;
 		tooltip.Text = (int)"TXT_REPAIR_MODE";
 		tooltip.Region.Set(Repair.X, Repair.Y, Repair.Width, Repair.Height);
 		ToolTips->Remove(tooltip.ID);
 		ToolTips->Add(&tooltip);
-		tooltip.ID = 200;
+		tooltip.ID = BUTTON_WAYPOINT;
 		tooltip.Text = 0;
 		tooltip.Region.Set(Waypoint.X, Waypoint.Y, Waypoint.Width, Waypoint.Height);
 		ToolTips->Remove(tooltip.ID);
 		ToolTips->Add(&tooltip);
-		tooltip.ID = 201;
+		tooltip.ID = BUTTON_UPGRADE;
 		tooltip.Text = 0;
 		tooltip.Region.Set(Upgrade.X, Upgrade.Y, Upgrade.Width, Upgrade.Height);
 		ToolTips->Remove(tooltip.ID);
@@ -2842,22 +2861,22 @@ char const * SidebarClass::Help_Text(int id)
 	wchar_t const * text = (wchar_t const *)PowerClass::Help_Text(id);
 	if (text) return (char const *)text;
 	bool disabled = false;
-	if (id == 200) {
+	if (id == BUTTON_WAYPOINT) {
 		text = StringTable::LoadString("Tip:ScrollUp", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13cd);
 		disabled = !Waypoint.Is_Enabled();
-	} else if (id == 201) {
+	} else if (id == BUTTON_UPGRADE) {
 		text = StringTable::LoadString("Tip:ScrollDown", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13d3);
 		disabled = !Upgrade.Is_Enabled();
-	} else if (id >= 203 && id < 207) {
-		int tab = id - 203;
-		if (tab == 0) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
-		else if (tab == 1) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
-		else if (tab == 2) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
-		else if (tab == 3) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
+	} else if (id >= BUTTON_TAB && id < BUTTON_TAB + STRIPS) {
+		int tab = id - BUTTON_TAB;
+		if (tab == SIDEBAR_TAB_BUILDING) text = StringTable::LoadString("Tip:Tab1", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13db);
+		else if (tab == SIDEBAR_TAB_DEFENSE) text = StringTable::LoadString("Tip:Tab2", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13dd);
+		else if (tab == SIDEBAR_TAB_INFANTRY) text = StringTable::LoadString("Tip:Tab3", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13df);
+		else if (tab == SIDEBAR_TAB_UNIT) text = StringTable::LoadString("Tip:Tab4", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13e1);
 		disabled = !TabButtons[tab].Is_Enabled();
 	} else {
 		int rows = Max_Visible();
-		if (id >= 1000 && id < 1000 + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - 1000);
+		if (id >= GADGET_CAMEO && id < GADGET_CAMEO + rows * 2) return (char const *)Column[ActiveTabIndex].Help_Text(id - GADGET_CAMEO);
 	}
 	if (disabled) {
 		swprintf(SidebarDisabledHelpText, L"%s\n(%s)", text, StringTable::LoadString("Tip:Disabled", NULL, "D:\\ra2mdpost\\Sidebar.CPP", 0x13f4));
@@ -2871,14 +2890,14 @@ int SidebarClass::Max_Visible(void)
 {
 	int side = Scen->PlayerSideIndex;
 	int reserved;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		reserved = 0x1a;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		reserved = 0x12;
 	} else {
 		reserved = 0x12;
 	}
-	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / 50;
+	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / CAMEO_ROW_HEIGHT;
 }
 
 // FUNCTION: GAMEMD 0x006AC430
@@ -2886,14 +2905,14 @@ int SidebarClass::GetVisibleCameoCount(void)
 {
 	int side = Scen->PlayerSideIndex;
 	int reserved;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		reserved = 0x1a;
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		reserved = 0x12;
 	} else {
 		reserved = 0x12;
 	}
-	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / 50 * 2;
+	return (SidebarRect.Y - SidebarCameoOriginY - reserved + SidebarRect.Height - 7) / CAMEO_ROW_HEIGHT * 2;
 }
 
 
@@ -2918,7 +2937,7 @@ void __fastcall Print_Cameo_Text(wchar_t const * text, Point2D const & point, Re
 		int text_height;
 		font->GetTextDimension(text, &text_width, &text_height, width);
 		xy.Y += font->LineHeight - text_height;
-		BitText::Instance->DrawText(font, SidebarSurface, text, xy.X, xy.Y, width, 0, 0, 0, 0);
+		BitText::Instance->DrawText(font, SidebarSurface, text, xy.X, xy.Y, width, 0, DT_LEFT, 0, 0);
 	}
 }
 
@@ -2963,13 +2982,13 @@ found:
 	RTTIType rtti = type->Fetch_RTTI();
 	int tab;
 	if (rtti == RTTI_INFANTRY || rtti == RTTI_INFANTRYTYPE) {
-		tab = 2;
+		tab = SIDEBAR_TAB_INFANTRY;
 	} else if (rtti == RTTI_UNIT || rtti == RTTI_UNITTYPE || rtti == RTTI_AIRCRAFT || rtti == RTTI_AIRCRAFTTYPE) {
-		tab = 3;
+		tab = SIDEBAR_TAB_UNIT;
 	} else if (rtti == RTTI_BUILDING || rtti == RTTI_BUILDINGTYPE) {
-		tab = Build_Category(rtti, id) == 5;
+		tab = Build_Category(rtti, id) == BUILDCAT_COMBAT;
 	} else if (rtti == RTTI_SUPERWEAPON || rtti == RTTI_SUPERWEAPONTYPE || rtti == RTTI_SPECIAL) {
-		tab = 1;
+		tab = SIDEBAR_TAB_DEFENSE;
 	} else {
 		return;
 	}

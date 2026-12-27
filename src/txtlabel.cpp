@@ -16,6 +16,7 @@
 #include "voc.h"
 #include <mmsystem.h>
 #include <math.h>
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x0072A230 SYMBOL
 // _$E2
@@ -107,7 +108,7 @@ int TextLabelClass::Draw_Me(int forced)
 						AnimTiming = now;
 					}
 					if (AnimPos <= length) {
-						VocClass::PlayGlobal(Rule->MessageCharTyped, 1.0f, 0x2000, 0);
+						VocClass::PlayGlobal(Rule->MessageCharTyped, 1.0f, AUDIO_PAN_CENTER, 0);
 					}
 				}
 				Draw_Edit_Text(LogicalSurface, &rect, Text, length, font, color, &ScrollPosition, Has_Focus(), 0, 1,

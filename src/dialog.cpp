@@ -23,6 +23,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <wchar.h>
+#include "ra2text.hh"
 
 // SYNTHETIC: GAMEMD 0x004A59C0 SYMBOL
 // _$E4
@@ -35,9 +36,9 @@ Rect Drawing_GetTextDimensions(wchar_t const * text, Point2D loc, unsigned short
 	int height = font->LineHeight;
 	int x = loc.X;
 
-	if (flags & 0x100) {
+	if (flags & TPF_CENTER) {
 		x -= width / 2;
-	} else if (flags & 0x200) {
+	} else if (flags & TPF_RIGHT) {
 		x -= width;
 	}
 	return Rect(x - marginX, loc.Y - marginY, width + marginX * 2, height + marginY * 2);
@@ -92,7 +93,7 @@ int Count_Text_Lines(wchar_t const * text, int unused, int columns, int * width,
 	*height = 0;
 	BitFont * font = BitFont::Instance;
 	if (text && font) {
-		font->GetTextDimension(text, width, height, font->Char_Pixel_Width(0x57) * columns);
+		font->GetTextDimension(text, width, height, font->Char_Pixel_Width(L'W') * columns);
 		return *height / font->LineHeight;
 	}
 	return 0;
@@ -113,10 +114,10 @@ Point2D Simple_Text_Print_Wide(wchar_t const * text, Surface * surface, Rect con
 	} else if (flags & TPF_RIGHT) {
 		x -= width;
 	}
-	if (flags & 0x8000) {
+	if (flags & TPF_FADED_BACKGROUND) {
 		Rect box(x - 1, y - 1, width + 2, height + 2);
 		surface->Fill_Rect_Trans(box, RGBClass(0, 0, 0), 60);
-	} else if (flags & 0x400) {
+	} else if (flags & TPF_BLACK_BACKGROUND) {
 		Rect box(x - 1, y - 1, width + 2, height + 2);
 		surface->Fill_Rect(box, 0);
 	}

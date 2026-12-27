@@ -93,6 +93,10 @@ BinkHandle::~BinkHandle(void)
 	}
 }
 
+// Flags of the Bink SDK.
+#define BINKFILEHANDLE	0x00800000
+#define BINKCOPYALL		0x80000000
+
 // FUNCTION: GAMEMD 0x00432750
 bool BinkHandle::Open(char const * name)
 {
@@ -101,7 +105,7 @@ bool BinkHandle::Open(char const * name)
 	if (AudioDeviceAvailable()) {
 		BinkSetSoundSystem(BinkOpenDirectSound, (unsigned int)GetDirectSoundObject());
 	}
-	bool exists = (RawFileClass(name).Is_Available(0) == 1);
+	bool exists = (RawFileClass(name).Is_Available() == 1);
 	if (exists) {
 		Bink = BinkOpen(name, 0);
 	} else {
@@ -111,7 +115,7 @@ bool BinkHandle::Open(char const * name)
 			FileHandle = CreateFileA(mix->Filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
 			if (FileHandle != INVALID_HANDLE_VALUE) {
 				SetFilePointer(FileHandle, offset, NULL, FILE_BEGIN);
-				Bink = BinkOpen(FileHandle, 0x800000);
+				Bink = BinkOpen(FileHandle, BINKFILEHANDLE);
 			}
 		}
 	}
@@ -214,7 +218,7 @@ void BinkHandle::Play(void)
 		}
 		MessageLoopCount++;
 		MSG msg;
-		if (Peek_Windows_Message(&msg, 0, 0, 0, 0)) {
+		if (Peek_Windows_Message(&msg, 0, 0, 0, PM_NOREMOVE)) {
 			if (!Get_Windows_Message(&msg, 0, 0, 0)) {
 				break;
 			}
@@ -301,7 +305,7 @@ bool BinkHandle::Draw_Frame(Surface * surface, int x, int y)
 			int height = surface->Get_Height();
 			unsigned int flags = CopyFlags;
 			if (subtitle) {
-				flags |= 0x80000000;
+				flags |= BINKCOPYALL;
 			}
 			BinkCopyToBuffer(Bink, buffer, pitch, height, x, y, flags);
 			surface->Unlock();
@@ -350,7 +354,7 @@ void BinkHandle::Redraw_Frame(Surface * surface, int x, int y)
 	if (buffer != NULL) {
 		int pitch = surface->Stride();
 		int height = surface->Get_Height();
-		BinkCopyToBuffer(Bink, buffer, pitch, height, x, y, CopyFlags | 0x80000000);
+		BinkCopyToBuffer(Bink, buffer, pitch, height, x, y, CopyFlags | BINKCOPYALL);
 		surface->Unlock();
 	}
 	Draw_Subtitle(surface);
@@ -368,7 +372,7 @@ void BinkHandle::Copy_Frame(Surface * surface, int x, int y, bool subtitle)
 		int height = surface->Get_Height();
 		unsigned int flags = CopyFlags;
 		if (subtitle) {
-			flags |= 0x80000000;
+			flags |= BINKCOPYALL;
 		}
 		BinkInfo * bink = Bink;
 		BinkCopyToBuffer(bink, buffer, pitch, height, x, y, flags);

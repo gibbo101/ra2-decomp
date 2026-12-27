@@ -140,6 +140,9 @@
 #include "wwfont.h"
 #include "bench.hh"
 #include "scrnsel.hh"
+#include "sidetab.hh"
+#include "audpan.hh"
+#include "wonlres.hh"
 #include <ctime>
 #include <dos.h>
 #include "resources/resource_ids.h"
@@ -522,7 +525,7 @@ bool Init_Rules(void)
 	if (Rules.Count() == 1) {
 		RuleINI = Rules[0];
 	} else {
-		int rules_choice = DialogBoxParam(ProgramInstance, MAKEINTRESOURCE(147), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
+		int rules_choice = DialogBoxParam(ProgramInstance, MAKEINTRESOURCE(IDD_RULES_CHOICE), MainWindow, (DLGPROC)Rules_Choice_Dialog_Proc, (LPARAM)&Rules);
 		if (rules_choice == -1) {
 			rules_choice = 0;
 		}
@@ -687,23 +690,23 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDC_BACK:
-					*result = 0x12;
+					*result = SEL_NONE;
 					return(0);
 
 				case IDC_SKIRMISH:
-					*result = 0xB;
+					*result = SEL_SKIRMISH_GAME;
 					return(0);
 
 				case IDC_NEW_CAMPAIGN:
-					*result = 8;
+					*result = SEL_CAMPAIGN_GAME;
 					return(0);
 
 				case IDC_LOAD_SAVED_GAME:
-					*result = 9;
+					*result = SEL_LOAD_GAME;
 					return(0);
 
 				case 0x68A:
-					*result = 10;
+					*result = SEL_SINGLE_PLAYER_AGAIN;
 					return(0);
 			}
 			break;
@@ -741,19 +744,19 @@ BOOL CALLBACK Extras_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
 					case IDC_SNEAK_PEEKS:
-						*result = 0xD;
+						*result = SEL_SNEAK_PEEKS;
 						break;
 
 					case IDC_PLAY_MOVIES:
-						*result = 0xE;
+						*result = SEL_PLAY_MOVIES;
 						break;
 
 					case IDC_VIEW_CREDITS:
-						*result = 0xF;
+						*result = SEL_VIEW_CREDITS;
 						break;
 
 					case IDC_BACK:
-						*result = 0x12;
+						*result = SEL_NONE;
 						break;
 				}
 				break;
@@ -779,7 +782,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 		case OD_SUBCLASSED:
 			if (list) {
 				Options.Fill_Movie_List(list);
-				if (SendMessage(list, LB_SETCURSEL, LastMovieSelection, 0) == -1) {
+				if (SendMessage(list, LB_SETCURSEL, LastMovieSelection, 0) == LB_ERR) {
 					SendMessage(list, LB_SETCURSEL, 0, 0);
 				}
 			} else if (result) {
@@ -797,7 +800,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 					break;
 
 				case IDC_MOVIE_LIST:
-					if (HIWORD(wparam) == 0) {
+					if (HIWORD(wparam) == BN_CLICKED) {
 						changed = true;
 					}
 					break;
@@ -812,7 +815,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 	if (list && changed) {
 		int sel = SendMessage(list, LB_GETCURSEL, 0, 0);
 		LastMovieSelection = sel;
-		if (sel != -1) {
+		if (sel != LB_ERR) {
 			int data = SendMessage(list, LB_GETITEMDATA, sel, 0);
 			if (data && result) {
 				*result = data;
@@ -892,7 +895,7 @@ static CampaignType Choose_Campaign(void)
 {
 	CampaignPick pick;
 	pick.Done = false;
-	pick.Choice = -1;
+	pick.Choice = CAMPAIGN_NONE;
 
 	if (Campaigns.Count() == 0) {
 		Init_Campaigns();
@@ -911,10 +914,10 @@ static CampaignType Choose_Campaign(void)
 		Center_Window_Within_Window(dialog, MainWindow);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!pick.Done && OwnerDraw::Dialog_Message_Handler() != true) {
-			if (PendingSideVoc != -1 && CampaignAudioTime < AudioGetTime()) {
+			if (PendingSideVoc != VOC_NONE && CampaignAudioTime < AudioGetTime()) {
 				CampaignAudio.Stop();
-				VocClass::PlayGlobal(PendingSideVoc, 1.0f, 0x2000, &CampaignAudio);
-				PendingSideVoc = -1;
+				VocClass::PlayGlobal(PendingSideVoc, 1.0f, AUDIO_PAN_CENTER, &CampaignAudio);
+				PendingSideVoc = VOC_NONE;
 			}
 			if (SurfacesRestored) {
 				SurfacesRestored = 0;
@@ -982,11 +985,11 @@ restart:
 	}
 
 	if (Session.Type == GAME_NORMAL) {
-		selection = 0x12;
+		selection = SEL_NONE;
 	} else if (Session.Type == GAME_INTERNET) {
-		selection = 0x11;
+		selection = SEL_INTERNET_RETURN;
 	} else {
-		selection = 0x10;
+		selection = SEL_MULTIPLAYER_GAME;
 	}
 
 	if (!Debug_Map) {
@@ -1015,15 +1018,15 @@ restart:
 				Start_Network_Session();
 			}
 
-			if (selection == 0x12 && !Debug_ForceScenario) {
-				selection = Main_Menu(3600);
+			if (selection == SEL_NONE && !Debug_ForceScenario) {
+				selection = Main_Menu(ATTRACT_MODE_TIMEOUT);
 			}
 
 			if (Debug_ForceScenario) {
-				selection = 8;
+				selection = SEL_CAMPAIGN_GAME;
 			}
 
-			if (selection != 7) {
+			if (selection != SEL_EXIT) {
 				Theme.Play_Song(Theme.From_Name("INTRO"));
 			}
 
@@ -1031,7 +1034,7 @@ restart:
 
 			switch (selection) {
 
-				case -1:
+				case SEL_TIMEOUT:
 					if (Session.Attract && Session.RecordFile.Is_Available()) {
 						Session.Play = true;
 
@@ -1041,61 +1044,61 @@ restart:
 							Theme.Stop(true);
 						} else {
 							Session.Play = false;
-							selection = 0x12;
+							selection = SEL_NONE;
 						}
 					} else {
-						selection = 0x12;
+						selection = SEL_NONE;
 					}
 					break;
 
-				case 1:
+				case SEL_SINGLE_PLAYER:
 					Game::ObserverMode = false;
 					selection = Dialog_Box(IDD_SINGLE_PLAYER, Single_Player_Dialog_Proc, true);
 					break;
 
-				case 2:
-					selection = 0x10;
+				case SEL_INTERNET:
+					selection = SEL_MULTIPLAYER_GAME;
 					Session.Type = GAME_INTERNET;
-					Set_Address_Protocol(2);
+					Set_Address_Protocol(PROTOCOL_UDP);
 					break;
 
-				case 3:
-					selection = 0x10;
+				case SEL_NETWORK:
+					selection = SEL_MULTIPLAYER_GAME;
 					Session.Type = GAME_IPX;
-					Set_Address_Protocol(1);
+					Set_Address_Protocol(PROTOCOL_IPX);
 					break;
 
-				case 4:
+				case SEL_EXTRAS:
 					selection = Dialog_Box(IDD_MOVIES_AND_CREDITS, Extras_Dialog_Proc, true);
 					break;
 
-				case 5:
-					selection = 0x12;
+				case SEL_OPTIONS:
+					selection = SEL_NONE;
 					Main_Options_Dialog();
 					break;
 
-				case 6: {
+				case SEL_CONFIRM_EXIT: {
 					wchar_t const * text = StringTable::LoadString("GUI:ExitAreYouSure", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C6);
 					wchar_t const * ok = StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C7);
 					wchar_t const * cancel = StringTable::LoadString("GUI:Cancel", NULL, "D:\\ra2mdpost\\Init.CPP", 0x9C8);
 					Darken_Surface(NULL, true);
 					if (WWMessageBox().Process(text, ok, cancel, NULL) == 0) {
-						selection = 7;
+						selection = SEL_EXIT;
 						Options.Save_Settings();
 					} else {
 						Darken_Surface(NULL, true);
-						selection = 0x12;
+						selection = SEL_NONE;
 					}
 					break;
 				}
 
-				case 13:
-					selection = 4;
+				case SEL_SNEAK_PEEKS:
+					selection = SEL_EXTRAS;
 					Play_Movie("RENEGADE.BIK", THEME_NONE, 1, 1, 1, 0);
 					Darken_Surface(NULL, true);
 					break;
 
-				case 14: {
+				case SEL_PLAY_MOVIES: {
 					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)Dialog_Box(IDD_MOVIE_LIST, Movie_List_Dialog_Proc, true);
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
@@ -1103,19 +1106,19 @@ restart:
 							Darken_Surface(NULL, true);
 						}
 					} else {
-						selection = 4;
+						selection = SEL_EXTRAS;
 					}
 					break;
 				}
 
-				case 15:
-					selection = 4;
+				case SEL_VIEW_CREDITS:
+					selection = SEL_EXTRAS;
 					Show_Who_Was_Responsible();
 					Theme.Queue_Song(Theme.From_Name("INTRO"));
 					Darken_Surface(NULL, true);
 					break;
 
-				case 7: {
+				case SEL_EXIT: {
 					Theme.Stop(true);
 
 					int timeout = (TickCount + 50 * TIMER_SECOND);
@@ -1133,13 +1136,13 @@ restart:
 					return(false);
 				}
 
-				case 8:
+				case SEL_CAMPAIGN_GAME:
 					new (&Environment) EnvironmentClass;
 
 					Scen->Campaign = Choose_Campaign();
 					if (Scen->Campaign == CAMPAIGN_NONE) {
 						process = true;
-						selection = 1;
+						selection = SEL_SINGLE_PLAYER;
 						break;
 					}
 
@@ -1174,7 +1177,7 @@ restart:
 					process = false;
 					break;
 
-				case 9:
+				case SEL_LOAD_GAME:
 					ScenarioInit++;
 					Init_Campaigns();
 					ScenarioInit--;
@@ -1182,19 +1185,19 @@ restart:
 						process = false;
 						gameloaded = true;
 					} else {
-						selection = 1;
+						selection = SEL_SINGLE_PLAYER;
 					}
 					break;
 
-				case 10:
-					selection = 1;
+				case SEL_SINGLE_PLAYER_AGAIN:
+					selection = SEL_SINGLE_PLAYER;
 					break;
 
-				case 11:
+				case SEL_SKIRMISH_GAME:
 					Session.Type = GAME_SKIRMISH;
 
-				case 0x10:
-				case 0x11: {
+				case SEL_MULTIPLAYER_GAME:
+				case SEL_INTERNET_RETURN: {
 					Session.Read_MultiPlayer_Settings();
 
 					for (int house = 0; house < HouseTypes.Count(); house++) {
@@ -1205,13 +1208,13 @@ restart:
 
 					switch (Session.Type) {
 						case GAME_NORMAL:
-							selection = 0x12;
+							selection = SEL_NONE;
 							continue;
 
 						case GAME_SKIRMISH:
 							if (!Skirmish_Mode_Dialog()) {
 								Session.Type = GAME_NORMAL;
-								selection = 1;
+								selection = SEL_SINGLE_PLAYER;
 							}
 							break;
 
@@ -1226,16 +1229,16 @@ restart:
 								if ((Session.Type == GAME_NULL_MODEM && Session.ModemType == MODEM_NULL_HOST) || (Session.Type == GAME_MODEM && Session.ModemType == MODEM_DIALER)) {
 									if (!ModemHost().Dialog()) {
 										Session.Type = GAME_NORMAL;
-										selection = 0x12;
+										selection = SEL_NONE;
 									}
 								} else {
 									if (ModemGuest().Dialog() == false) {
 										Session.Type = GAME_NORMAL;
-										selection = 0x12;
+										selection = SEL_NONE;
 									}
 								}
 							} else {
-								selection = 0x12;
+								selection = SEL_NONE;
 								Session.Type = GAME_NORMAL;
 								continue;
 							}
@@ -1247,12 +1250,12 @@ restart:
 							memset(Session.PlayerFirewall, 0, sizeof(Session.PlayerFirewall));
 							Session.RouterProbePort2 = 0;
 							bool success = Start_Network_Session();
-							int res = Wonline_Main(selection == 0x11);
-							selection = 0x10;
+							int res = Wonline_Main(selection == SEL_INTERNET_RETURN);
+							selection = SEL_MULTIPLAYER_GAME;
 							Session.NetOpen = false;
 
 							switch (res) {
-								case -1:
+								case WONLINE_DOWNLOAD_PATCH:
 									Theme.Stop(true);
 
 									if (!HicolorFlag) {
@@ -1266,26 +1269,26 @@ restart:
 									PacketTransport = NULL;
 									return(false);
 
-								case -2:
-								case 0:
+								case WONLINE_UNAVAILABLE:
+								case WONLINE_BACK:
 									if (PacketTransport != NULL) {
 										delete PacketTransport;
 									}
 
 									PacketTransport = NULL;
-									selection = 0x12;
+									selection = SEL_NONE;
 									Session.Type = GAME_NORMAL;
 									Theme.Play_Song(Theme.From_Name("INTRO"));
 									break;
 
-								case 1:
+								case WONLINE_OK:
 									DebugString("Return from WOL to play a %d player game\n", Session.Players.Count());
 									if (success) {
 										process = false;
 										SelectGameProtocol = 2;
 									} else {
 										Session.Type = GAME_NORMAL;
-										selection = 0x12;
+										selection = SEL_NONE;
 
 										if (PacketTransport != NULL) {
 											delete PacketTransport;
@@ -1296,14 +1299,14 @@ restart:
 									}
 									break;
 
-								case 2:
+								case WONLINE_SKIRMISH:
 									if (PacketTransport != NULL) {
 										delete PacketTransport;
 									}
 
 									PacketTransport = NULL;
 									Session.Type = GAME_NORMAL;
-									selection = 0xB;
+									selection = SEL_SKIRMISH_GAME;
 									break;
 							}
 							break;
@@ -1344,7 +1347,7 @@ restart:
 									process = false;
 								} else {
 									Session.Type = GAME_NORMAL;
-									selection = 0x12;
+									selection = SEL_NONE;
 
 									if (PacketTransport != NULL) {
 										delete PacketTransport;
@@ -1378,7 +1381,7 @@ restart:
 
 		Hide_Mouse();
 
-		if (selection != 8) {
+		if (selection != SEL_CAMPAIGN_GAME) {
 			if (!HicolorFlag) {
 				Set_Palette(BlackPalette, FADE_PALETTE_MEDIUM, Call_Back);
 			}
@@ -1503,7 +1506,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				case IDC_BACK: {
 					CampaignPick * pick = (CampaignPick *)GetWindowLong(window, DWL_USER);
 					if (pick) {
-						pick->Choice = -1;
+						pick->Choice = CAMPAIGN_NONE;
 						pick->Done = true;
 						return(0);
 					}
@@ -1511,7 +1514,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				}
 
 				case IDC_CAMPAIGN_LOAD:
-					if (HIWORD(wparam) == 0) {
+					if (HIWORD(wparam) == BN_CLICKED) {
 						CampaignPick * pick = (CampaignPick *)GetWindowLong(window, DWL_USER);
 						if (pick) {
 							HWND list = GetDlgItem(window, IDC_LIST);
@@ -1539,7 +1542,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						SendDlgItemMessage(window, CampaignHoverID, OD_SETFRAME, 0, 0);
 						SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
 						CampaignAudioTime = AudioGetTime() + 500;
-						PendingSideVoc = -1;
+						PendingSideVoc = VOC_NONE;
 						CampaignHoverID = 0;
 					}
 					if (id == IDC_CAMPAIGN_ALLIED) {
@@ -1573,7 +1576,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			if (child) {
 				int id = GetDlgCtrlID(child);
 				if (id == IDC_CAMPAIGN_ALLIED || id == IDC_CAMPAIGN_SOVIET || id == IDC_CAMPAIGN_BOOT_CAMP) {
-					VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
+					VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, AUDIO_PAN_CENTER);
 					CampaignPressedButton = child;
 					SetCapture(window);
 				}
@@ -1606,10 +1609,10 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 							if (item) {
 								Options.Difficulty = SendMessage(item, TBM_GETPOS, 0, 0);
 							}
-							if (PendingSideVoc != -1) {
+							if (PendingSideVoc != VOC_NONE) {
 								CampaignAudio.Stop();
-								VocClass::PlayGlobal(PendingSideVoc, 1.0f, 0x2000, &CampaignAudio);
-								PendingSideVoc = -1;
+								VocClass::PlayGlobal(PendingSideVoc, 1.0f, AUDIO_PAN_CENTER, &CampaignAudio);
+								PendingSideVoc = VOC_NONE;
 							}
 						}
 					}
@@ -1723,7 +1726,7 @@ bool Start_Network_Session(void)
 
 	Session.CommProtocol = COMM_PROTOCOL_MULTI_E_COMP;
 	PacketTransport->Open_Socket(0);
-	Ipx.Set_Timing(30, (unsigned int)-1, 600, true);
+	Ipx.Set_Timing(TIMER_SECOND / 2, (unsigned int)-1, 10 * TIMER_SECOND, true);
 	DebugString("About to initialise the network code\n");
 	bool success = Init_Network();
 	PacketTransport->Start_Listening();
@@ -1784,6 +1787,8 @@ void __fastcall Set_Jabber_Option(int value);
 void __fastcall Set_Str_Option(int value);
 void __fastcall Set_Packet_Loss_Percent(int value);
 
+#define PARM_INSTALL		0xD95C68A2		// "FROMINSTALL"
+
 // FUNCTION: GAMEMD 0x0052F620
 bool Parse_Command_Line(int argc, char * argv[])
 {
@@ -1828,7 +1833,7 @@ bool Parse_Command_Line(int argc, char * argv[])
 			return(false);
 		}
 
-		if (Obfuscate(string) == 0xD95C68A2) {
+		if (Obfuscate(string) == PARM_INSTALL) {
 			Special.IsFromInstall = true;
 			continue;
 		}
@@ -2167,7 +2172,7 @@ ConvertClass * FileSystem::GRFXTXT_Convert;
 // FUNCTION: GAMEMD 0x00530460
 bool Init_Secondary_Mixfiles(void)
 {
-	char name[260];
+	char name[_MAX_PATH];
 	int cd;
 
 	if (CCFileClass("CONQMD.MIX").Is_Available()) {
@@ -2212,7 +2217,7 @@ bool Init_Secondary_Mixfiles(void)
 	DebugStringNoPrefix(" CAMEO.MIX");
 	if (CameoMix == NULL) return false;
 
-	cd = CD::Get_Current_Disk(60) + 1;
+	cd = CD::Get_Current_Disk(TIMER_SECOND) + 1;
 	if (CD::Is_Override_Swap() == true) {
 		strcpy(name, "MAPSMD*.MIX");
 		if (CDFileClass::Find_First_File(name) == true) {
@@ -2423,29 +2428,29 @@ void Draw_Loading_Screen(void)
 	if (font) {
 		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 	}
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, TBLACK, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:WWBrand", NULL, "D:\\ra2mdpost\\Init.CPP", 0x134D);
 	if (font) {
 		textpt.X = bounds.Width - font->String_Pixel_Width(text, 0) - 10;
 		textpt.Y = textpt.Y + font->LineHeight + 3;
 	}
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, TBLACK, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:LoadingEx", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1357);
 	textpt.X = 10;
 	textpt.Y = 10;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, TBLACK, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:TradeMarkTop", NULL, "D:\\ra2mdpost\\Init.CPP", 0x135E);
 	textpt.X = 10;
 	textpt.Y = bounds.Height - 40;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, TBLACK, TPF_TEXT);
 
 	text = StringTable::LoadString("GUI:TradeMarkBottom", NULL, "D:\\ra2mdpost\\Init.CPP", 0x1365);
 	textpt.X = 10;
 	textpt.Y = textpt.Y + font->LineHeight + 3;
-	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, 0, TPF_TEXT);
+	Fancy_Text_Print_Wide(text, HiddenSurface, &bounds, &textpt, 0xFFFF, TBLACK, TPF_TEXT);
 
 	Update_Visible_Surface(true, HiddenSurface);
 	TitlePageEndTime = AudioGetTime() + 5000;
@@ -2550,7 +2555,7 @@ BOOL CALLBACK Version_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 			sprintf(buffer, "Release Build: %s by %s - %s", Build_Number_String(build_number, sizeof(build_number)), Build_By_String(build_by, sizeof(build_by)), build_date);
 			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)buffer);
 
-			cpu_type = 5;
+			cpu_type = PROC_PENTIUM_PRO;
 			mmx = false;
 			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)CPUInfo);
 			SendMessage(handle, OD_ADDSTRING, 0, (LPARAM)RAMInfo);
@@ -2642,7 +2647,7 @@ BOOL CALLBACK Main_Menu_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 int Main_Menu(unsigned int timeout)
 {
 	HWND dialog;
-	int retval = 0x12;
+	int retval = SEL_NONE;
 
 	CD::Set_Required_Disk(DISK_ANY);
 
@@ -2657,20 +2662,20 @@ int Main_Menu(unsigned int timeout)
 
 		do {
 			if (OwnerDraw::Dialog_Message_Handler()) {
-				retval = 7;
+				retval = SEL_EXIT;
 			}
 			Title_Screen_Restore();
 
 			if (Keyboard->Check()) {
 				int input = Keyboard->Get();
-				if ((input & 0x800) == 0) {
+				if ((input & KN_RLSE_BIT) == 0) {
 					if (Cheat_Key_Process((char)input) == true) {
-						VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, 0x2000);
+						VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, AUDIO_PAN_CENTER);
 						Title_Screen_Restore(true);
 					}
 				}
 			}
-		} while (retval == 0x12);
+		} while (retval == SEL_NONE);
 
 		OwnerDraw::End_Dialog(dialog);
 
@@ -2678,7 +2683,7 @@ int Main_Menu(unsigned int timeout)
 		GetSystemTime(&t);
 		CryptRandom.Seed_Byte(t.wMilliseconds);
 	} else {
-		retval = 7;
+		retval = SEL_EXIT;
 	}
 
 	SetFocus(MainWindow);
@@ -2707,12 +2712,12 @@ BOOL CALLBACK Main_Menu_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		break;
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
-				case IDC_SINGLE_PLAYER: *res = 1; break;
-				case IDC_WWONLINE: *res = 2; break;
-				case IDC_NETWORK: *res = 3; break;
-				case IDC_MOVIES_AND_CREDITS: *res = 4; break;
-				case IDC_OPTIONS: *res = 5; break;
-				case IDC_EXIT_GAME: *res = 6; break;
+				case IDC_SINGLE_PLAYER: *res = SEL_SINGLE_PLAYER; break;
+				case IDC_WWONLINE: *res = SEL_INTERNET; break;
+				case IDC_NETWORK: *res = SEL_NETWORK; break;
+				case IDC_MOVIES_AND_CREDITS: *res = SEL_EXTRAS; break;
+				case IDC_OPTIONS: *res = SEL_OPTIONS; break;
+				case IDC_EXIT_GAME: *res = SEL_CONFIRM_EXIT; break;
 			}
 			break;
 		case WM_PAINT:
@@ -2826,8 +2831,8 @@ class SetStructureTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[0].Has_Buildables()) {
-				Map.SetTab(0);
+			if (Map.Column[SIDEBAR_TAB_BUILDING].Has_Buildables()) {
+				Map.SetTab(SIDEBAR_TAB_BUILDING);
 				BuildingClass * building = Get_Structure_Tab_Object();
 				if (building != NULL) {
 					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
@@ -2857,8 +2862,8 @@ class SetDefenseTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[1].Has_Buildables()) {
-				Map.SetTab(1);
+			if (Map.Column[SIDEBAR_TAB_DEFENSE].Has_Buildables()) {
+				Map.SetTab(SIDEBAR_TAB_DEFENSE);
 				BuildingClass * building = Get_Defense_Tab_Object();
 				if (building != NULL) {
 					PlayerPtr->Manual_Place(building->Who_Can_Build_Me(false, false), building);
@@ -2888,8 +2893,8 @@ class SetInfantryTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[2].Has_Buildables()) {
-				Map.SetTab(2);
+			if (Map.Column[SIDEBAR_TAB_INFANTRY].Has_Buildables()) {
+				Map.SetTab(SIDEBAR_TAB_INFANTRY);
 			}
 		}
 };
@@ -2915,8 +2920,8 @@ class SetUnitTabCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Map.Column[3].Has_Buildables()) {
-				Map.SetTab(3);
+			if (Map.Column[SIDEBAR_TAB_UNIT].Has_Buildables()) {
+				Map.SetTab(SIDEBAR_TAB_UNIT);
 			}
 		}
 };
@@ -3610,7 +3615,7 @@ class BeaconPlacementCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Session.Type != GAME_NORMAL && Session.Type != 5) {
+			if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 				Command_Beacon();
 			}
 		}
@@ -4019,9 +4024,9 @@ class MultiplayerSyncCommandClass : public CommandClass
 		{
 			Game::EnableMPSyncDebug = !Game::EnableMPSyncDebug;
 			if (Game::EnableMPSyncDebug) {
-				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(0x4046), 0x96, false);
+				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info ON"), 3, TextPrintType(TPF_USE_GRAD_PAL|TPF_6PT_GRAD|TPF_FULLSHADOW), 0x96, false);
 			} else {
-				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(0x4046), 0x96, false);
+				Session.Messages.Add_Message(NULL, 0, Narrow_To_Wide("Extra sync info OFF"), 3, TextPrintType(TPF_USE_GRAD_PAL|TPF_6PT_GRAD|TPF_FULLSHADOW), 0x96, false);
 			}
 		}
 };
@@ -4113,7 +4118,7 @@ class PageUserCommandClass : public CommandClass
 		}
 		virtual void Execute(int key) const
 		{
-			if (Session.Type == 4) {
+			if (Session.Type == GAME_INTERNET) {
 				Queue_PageUser();
 			}
 		}
@@ -4687,14 +4692,14 @@ void __fastcall Init_Theater(TheaterType theater)
 
 		unsigned char * ptr = (unsigned char *)FileSystem::LoadFile(n.fullname, false);
 		if (ptr != NULL) {
-			for (int color = 0; color < 256; color++) {
+			for (int color = 0; color < PaletteClass::COLOR_COUNT; color++) {
 				unsigned char r = (unsigned char)((*ptr++)<<2);
 				unsigned char g = (unsigned char)((*ptr++)<<2);
 				unsigned char b = (unsigned char)((*ptr++)<<2);
 				GamePalette[color] = RGBClass(r, g, b);
 			}
 		} else {
-			for (int color = 0; color < 256; color++) {
+			for (int color = 0; color < PaletteClass::COLOR_COUNT; color++) {
 				GamePalette[color] = RGBClass(color, 255 - color, ((color << 2) & 0xff));
 			}
 		}
@@ -4781,6 +4786,7 @@ void __fastcall Select_Tooltip_Color(int side);
 #include "diskswap.h"
 
 #include "cdfile.h"
+#include "cpuclass.hh"
 
 // FUNCTION: GAMEMD 0x00534FA0
 bool __fastcall Prep_For_Side(int side)
@@ -4788,13 +4794,13 @@ bool __fastcall Prep_For_Side(int side)
 	char name[64];
 
 	Set_EVA_Index(side);
-	if (side == 2) {
-		side = 1;
+	if (side == SIDE_CIVILIAN) {
+		side = SIDE_NOD;
 	}
 	int disk = side;
-	if (side == -1) {
-		int cd = DiskSwap::Get_Disk_ID(CDFileClass::Get_CD_Drive(), 0x3C);
-		if (cd != 0 && cd != 1) {
+	if (side == SIDE_NONE) {
+		int cd = DiskSwap::Get_Disk_ID(CDFileClass::Get_CD_Drive(), TIMER_SECOND);
+		if (cd != DISK_GDI && cd != DISK_NOD) {
 			DebugString("     FAILED!  This was not disk one or two!!!\n");
 			return(false);
 		}
@@ -4869,7 +4875,7 @@ ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass con
 {
 	ObjectClass * best_obj = NULL;
 	int best_value = -1;
-	int best_distance = 0x7FFFFFFF;
+	int best_distance = INT_MAX;
 
 	if (CurrentObject.Count() > 0) {
 		for (int index = 0; index < CurrentObject.Count(); index++) {
@@ -4895,7 +4901,7 @@ ObjectClass * __fastcall Best_Selected_Object(Cell const * cell, ObjectClass con
 			}
 
 			if (value >= best_value) {
-				int distance = 0x7FFFFFFF;
+				int distance = INT_MAX;
 				bool has_cell = cell != NULL;
 				if (has_cell || target != NULL) {
 					Coord here = obj->Center_Coord();
@@ -4950,17 +4956,17 @@ int Get_Performance_Profile(void)
 		int vram_rating;
 		cpu_rating = 5;
 		switch (cpu_type) {
-			case -1:
+			case CPU_CLASS_UNKNOWN:
 				break;
-			case 3:
-			case 5:
+			case CPU_CLASS_PENTIUM_II:
+			case CPU_CLASS_CELERON:
 				cpu_rating = mhz / 100 + 1;
 				break;
-			case 4:
-			case 7:
+			case CPU_CLASS_PENTIUM_III:
+			case CPU_CLASS_AMD:
 				cpu_rating = mhz / 100 + 2;
 				break;
-			case 6:
+			case CPU_CLASS_PENTIUM_4:
 				cpu_rating = mhz / 100 + 3;
 				break;
 			default:
@@ -4993,7 +4999,7 @@ int Get_Performance_Profile(void)
 		vram_rating = 5;
 		if (DirectDrawObject != NULL) {
 			DDCAPS_DX3 caps;
-			caps.dwSize = 0x13C;
+			caps.dwSize = sizeof(caps);
 			if (DirectDrawObject->GetCaps((LPDDCAPS)&caps, NULL) == 0) {
 				DWORD total = caps.dwVidMemTotal;
 				if (total <= caps.dwVidMemFree) {
@@ -5723,6 +5729,7 @@ int Get_Performance_Profile(void)
 // ?Increase_Table_Size@?$IndexClass@HPBVCommandClass@@@@AAE_NH@Z
 
 #include "pk.h"
+#include "intensty.hh"
 
 
 
@@ -5849,7 +5856,7 @@ static bool Bootstrap(void)
 	VoxelDrawSystem::EnableZBuffer = 0;
 	Init_Voxel_Matrices();
 
-	TerrainDrawer = new ConvertClass(GamePalette, GamePalette, *VisibleSurface, 0x35, false);
+	TerrainDrawer = new ConvertClass(GamePalette, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 
 	PaletteClass pal;
 	memmove(&pal[0], FileSystem::LoadFile("ANIM.PAL", false), sizeof(pal));
@@ -5857,28 +5864,28 @@ static bool Bootstrap(void)
 		pal[index] = RGBClass((unsigned char)(pal[index].Get_Red() << 2), (unsigned char)(pal[index].Get_Green() << 2),
 			(unsigned char)(pal[index].Get_Blue() << 2));
 	}
-	AnimDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, 0x35, false);
+	AnimDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 
 	memmove(&pal[0], FileSystem::LoadFile("PALETTE.PAL", false), sizeof(pal));
 	for (index = 0; index < 256; index++) {
 		pal[index] = RGBClass((unsigned char)(pal[index].Get_Red() << 2), (unsigned char)(pal[index].Get_Green() << 2),
 			(unsigned char)(pal[index].Get_Blue() << 2));
 	}
-	NormalDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, 0x35, false);
+	NormalDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 
 	memmove(&pal[0], FileSystem::LoadFile("UNITSNO.PAL", false), sizeof(pal));
 	for (index = 0; index < 256; index++) {
 		pal[index] = RGBClass((unsigned char)(pal[index].Get_Red() << 2), (unsigned char)(pal[index].Get_Green() << 2),
 			(unsigned char)(pal[index].Get_Blue() << 2));
 	}
-	VoxelDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, 0x35, false);
+	VoxelDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 
 	memmove(&pal[0], FileSystem::LoadFile("CAMEO.PAL", false), sizeof(pal));
 	for (index = 0; index < 256; index++) {
 		pal[index] = RGBClass((unsigned char)(pal[index].Get_Red() << 2), (unsigned char)(pal[index].Get_Green() << 2),
 			(unsigned char)(pal[index].Get_Blue() << 2));
 	}
-	CameoDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, 0x35, false);
+	CameoDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 
 	memmove(&pal[0], FileSystem::LoadFile("MOUSEPAL.PAL", false), sizeof(pal));
 	for (index = 0; index < 256; index++) {
@@ -5921,7 +5928,7 @@ char _cmd_buffer[128];
 
 
 
-int PendingSideVoc = -1;
+int PendingSideVoc = VOC_NONE;
 CheatEntryStruct CheatEntries[] = {
 	{ &VisceroidsAsSnoBees, "PENGO", " PG", false },
 	{ &Just4Fun, "THETEAM", NULL, false },
@@ -5931,9 +5938,9 @@ CheatEntryStruct CheatEntries[] = {
 const char * CampaignAlliedStart = "all1";
 const char * CampaignSovietStart = "sov1";
 const char * CampaignBootCampStart = "tut1";
-int SovietSelectVoc = -1;
-int AlliedSelectVoc = -1;
-int BootCampSelectVoc = -1;
+int SovietSelectVoc = VOC_NONE;
+int AlliedSelectVoc = VOC_NONE;
+int BootCampSelectVoc = VOC_NONE;
 int LastMovieSelection = -1;
 int SelectGameProtocol = -1;
 int LastTauntTime = -1;

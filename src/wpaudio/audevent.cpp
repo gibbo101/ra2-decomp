@@ -73,41 +73,41 @@ struct EventKeyword
 };
 
 static EventKeyword PriorityKeywords[] = {
-	{"LOWEST", 0},
-	{"LOW", 1},
-	{"NORMAL", 2},
-	{"HIGH", 3},
-	{"CRITICAL", 4},
-	{NULL, 2}
+	{"LOWEST", AUDIO_PRIORITY_LOWEST},
+	{"LOW", AUDIO_PRIORITY_LOW},
+	{"NORMAL", AUDIO_PRIORITY_NORMAL},
+	{"HIGH", AUDIO_PRIORITY_HIGH},
+	{"CRITICAL", AUDIO_PRIORITY_CRITICAL},
+	{NULL, AUDIO_PRIORITY_NORMAL}
 };
 
 static EventKeyword TypeKeywords[] = {
-	{"AMBIENT", 0x1000},
-	{"VIOLENT", 0x1},
-	{"MOVEMENT", 0x2},
-	{"QUIET", 0x4},
-	{"LOUD", 0x8},
-	{"GLOBAL", 0x10},
-	{"SCREEN", 0x20},
-	{"LOCAL", 0x40},
-	{"PLAYER", 0x80},
+	{"AMBIENT", AUDIO_EVENT_TYPE_AMBIENT},
+	{"VIOLENT", AUDIO_EVENT_TYPE_VIOLENT},
+	{"MOVEMENT", AUDIO_EVENT_TYPE_MOVEMENT},
+	{"QUIET", AUDIO_EVENT_TYPE_QUIET},
+	{"LOUD", AUDIO_EVENT_TYPE_LOUD},
+	{"GLOBAL", AUDIO_EVENT_TYPE_GLOBAL},
+	{"SCREEN", AUDIO_EVENT_TYPE_SCREEN},
+	{"LOCAL", AUDIO_EVENT_TYPE_LOCAL},
+	{"PLAYER", AUDIO_EVENT_TYPE_PLAYER},
 	{"NORMAL", 0x0},
-	{"GUN_SHY", 0x200},
-	{"NOISE_SHY", 0x100},
-	{"UNSHROUD", 0x400},
-	{"SHROUD", 0x800},
+	{"GUN_SHY", AUDIO_EVENT_TYPE_GUN_SHY},
+	{"NOISE_SHY", AUDIO_EVENT_TYPE_NOISE_SHY},
+	{"UNSHROUD", AUDIO_EVENT_TYPE_UNSHROUD},
+	{"SHROUD", AUDIO_EVENT_TYPE_SHROUD},
 	{NULL, 0}
 };
 
 static EventKeyword ControlKeywords[] = {
-	{"ALL", 0x4},
-	{"LOOP", 0x1},
-	{"RANDOM", 0x2},
-	{"PREDELAY", 0x8},
-	{"INTERRUPT", 0x10},
-	{"ATTACK", 0x20},
-	{"DECAY", 0x40},
-	{"AMBIENT", 0x80},
+	{"ALL", AUDIO_EVENT_CTRL_ALL},
+	{"LOOP", AUDIO_EVENT_CTRL_LOOP},
+	{"RANDOM", AUDIO_EVENT_CTRL_RANDOM},
+	{"PREDELAY", AUDIO_EVENT_CTRL_PREDELAY},
+	{"INTERRUPT", AUDIO_EVENT_CTRL_INTERRUPT},
+	{"ATTACK", AUDIO_EVENT_CTRL_ATTACK},
+	{"DECAY", AUDIO_EVENT_CTRL_DECAY},
+	{"AMBIENT", AUDIO_EVENT_CTRL_AMBIENT},
 	{NULL, 0}
 };
 
@@ -1335,14 +1335,14 @@ VocEvent * __fastcall Audio_Event_Type_Find(char const * name)
 	ListNodeInit(&eclass->Header);
 	eclass->SamplesOK = 1;
 	eclass->Control = 0;
-	eclass->Type = 0x20;
+	eclass->Type = AUDIO_EVENT_TYPE_SCREEN;
 	eclass->Limit = 3;
-	eclass->Priority = 2;
+	eclass->Priority = AUDIO_PRIORITY_NORMAL;
 	eclass->Range = 10;
 	eclass->MinVolume = 0.2f;
 	AudioLevelInit(&eclass->Volume, AUDIO_LEVEL_MAX);
-	strncpy(eclass->Name, name, 31);
-	eclass->Name[31] = 0;
+	strncpy(eclass->Name, name, sizeof(eclass->Name) - 1);
+	eclass->Name[sizeof(eclass->Name) - 1] = 0;
 	ListNodeInsert((ListNode *)&audioEventClasses, &eclass->Header);
 	return eclass;
 }
@@ -1572,10 +1572,10 @@ int __fastcall Audio_Event_Apply_Keyword(int * type, char const * name)
 		}
 	}
 	if (type) {
-		if (entry->Value & 0x60) {
-			*type &= ~0x60;
-		} else if (entry->Value & 0xC00) {
-			*type &= ~0xC00;
+		if (entry->Value & (AUDIO_EVENT_TYPE_SCREEN|AUDIO_EVENT_TYPE_LOCAL)) {
+			*type &= ~(AUDIO_EVENT_TYPE_SCREEN|AUDIO_EVENT_TYPE_LOCAL);
+		} else if (entry->Value & (AUDIO_EVENT_TYPE_UNSHROUD|AUDIO_EVENT_TYPE_SHROUD)) {
+			*type &= ~(AUDIO_EVENT_TYPE_UNSHROUD|AUDIO_EVENT_TYPE_SHROUD);
 		}
 		*type |= entry->Value;
 	}

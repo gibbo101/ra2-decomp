@@ -16,6 +16,12 @@
 #include <stdio.h>
 #include "win.h"
 
+enum AudioFileModeType {
+	AUDIO_FILE_CLOSED,
+	AUDIO_FILE_RECORD,
+	AUDIO_FILE_PLAYBACK
+};
+
 // SYNTHETIC: GAMEMD 0x0053DDE0 SYMBOL
 // _$E2
 
@@ -48,6 +54,10 @@ struct MessageRecord {
 
 #include "dbgprint.h"
 
+// Kinds of entry in a session recording.
+#define AUDIO_RECORD_MESSAGE	0
+#define AUDIO_RECORD_MOUSE		1
+
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall Audio_File_Shutdown(void);
 void __fastcall Add_Audio_File_Window(HWND window);
@@ -69,7 +79,7 @@ int AudioFileCursorX = 0;
 int AudioFileCursorY = 0;
 int AudioFileLastCursorX = 0;
 int AudioFileLastCursorY = 0;
-int AudioFileMode = 0;
+int AudioFileMode = AUDIO_FILE_CLOSED;
 int AudioFileReady = 0;
 int * AudioFileWindows = NULL;
 int AudioFileWindowCount = 0;
@@ -97,7 +107,7 @@ int __fastcall Audio_File_Init(int count, int size)
 		if (size < 0x2800) size = 0x2800;
 		AudioFileWindows = new int[count];
 		if (AudioFileWindows) {
-			memset(AudioFileWindows, 0, count * 4);
+			memset(AudioFileWindows, 0, count * sizeof(HWND));
 			AudioFileWindowCount = 0;
 			AudioFileWindowSlots = count;
 			AudioFileThread.Stop = 0;
@@ -112,8 +122,8 @@ int __fastcall Audio_File_Init(int count, int size)
 			AudioFileThreadHandle = CreateThread(0, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &AudioFileThread, 0, &AudioFileThreadId);
 			if (AudioFileThreadHandle) {
 				AudioFileThreadRunning = 1;
-				if (!SetThreadPriority(AudioFileThreadHandle, 2)) {
-					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, 0x400, 0);
+				if (!SetThreadPriority(AudioFileThreadHandle, THREAD_PRIORITY_HIGHEST)) {
+					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, ARRAY_SIZE(message), 0);
 					DebugString("Unable to change the priority of the Streamer Thread - %s\n", message);
 				} else {
 					AudioFileRing = STM_StreamCreate();
@@ -149,14 +159,14 @@ DWORD WINAPI Audio_File_Thread(StreamerThreadData * data)
 		STM_STREAM * stream = AudioFileRing;
 		if (AudioFileRing && AudioFileMode && AudioFileStream) {
 			EnterCriticalSection(&AudioFileLock);
-			if (AudioFileMode == 2 && STM_StreamTotalBytesIn(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
+			if (AudioFileMode == AUDIO_FILE_PLAYBACK && STM_StreamTotalBytesIn(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
 				if (AudioFileReadQueue) {
 					int transferred;
-					if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_StreamTotalBytesTillFull(stream), &transferred) != 1) {
+					if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_StreamTotalBytesTillFull(stream), &transferred) != STM_OK) {
 						AudioFileFillFailed = 1;
 					}
 				}
-			} else if (AudioFileMode == 1 && STM_StreamTotalBytesTillFull(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
+			} else if (AudioFileMode == AUDIO_FILE_RECORD && STM_StreamTotalBytesTillFull(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
 				if (AudioFileFlushQueue) {
 					STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, (unsigned int)STM_StreamTotalBytes(stream) / 2, 0);
 					fflush(AudioFileStream);
@@ -278,7 +288,7 @@ int __fastcall Audio_File_Record(char const * name)
 	if (AudioFileReady && !AudioFileStream) {
 		EnterCriticalSection(&AudioFileLock);
 		AudioFileStream = fopen(name, "wb");
-		if (AudioFileStream) AudioFileMode = 1;
+		if (AudioFileStream) AudioFileMode = AUDIO_FILE_RECORD;
 		LeaveCriticalSection(&AudioFileLock);
 		return AudioFileStream != 0;
 	}
@@ -293,8 +303,8 @@ int __fastcall Audio_File_Open_Stream(char const * name)
 		AudioFileStream = fopen(name, "rb");
 		AudioFileFillFailed = 0;
 		if (AudioFileStream) {
-			AudioFileMode = 2;
-			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), 0) != 1) {
+			AudioFileMode = AUDIO_FILE_PLAYBACK;
+			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), 0) != STM_OK) {
 				AudioFileFillFailed = 1;
 			}
 		}
@@ -310,7 +320,7 @@ void __fastcall Audio_File_Close_Stream(void)
 	if (AudioFileReady) {
 		EnterCriticalSection(&AudioFileLock);
 		StreamerThreadFlush();
-		AudioFileMode = 0;
+		AudioFileMode = AUDIO_FILE_CLOSED;
 		if (AudioFileStream) {
 			fclose(AudioFileStream);
 			AudioFileStream = 0;
@@ -324,7 +334,7 @@ void __fastcall StreamerThreadFlush(void)
 {
 	if (AudioFileReady) {
 		EnterCriticalSection(&AudioFileLock);
-		if (AudioFileStream && AudioFileRing && AudioFileMode == 1 && AudioFileFlushQueue) {
+		if (AudioFileStream && AudioFileRing && AudioFileMode == AUDIO_FILE_RECORD && AudioFileFlushQueue) {
 			STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileFlushQueue), 0);
 			fflush(AudioFileStream);
 		}
@@ -345,7 +355,7 @@ int __fastcall Get_Windows_Message(MSG * msg, HWND window, unsigned int filter_m
 {
 	int result;
 	do {
-		result = Peek_Windows_Message(msg, window, filter_min, filter_max, 1);
+		result = Peek_Windows_Message(msg, window, filter_min, filter_max, PM_REMOVE);
 	} while (!result);
 	if (msg->message == WM_QUIT) result = 0;
 	return result;
@@ -361,13 +371,13 @@ int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_
 	} rec;
 	POINT pt;
 
-	if (AudioFileMode == 1 && MouseCursor) {
+	if (AudioFileMode == AUDIO_FILE_RECORD && MouseCursor) {
 		GetCursorPos(&pt);
 		AudioFileCursorX = pt.x;
 		AudioFileCursorY = pt.y;
 		MouseCursor->Convert_Coordinate(AudioFileCursorX, AudioFileCursorY);
 		if (AudioFileCursorX != AudioFileLastCursorX || AudioFileCursorY != AudioFileLastCursorY) {
-			rec.mouse.Type = 1;
+			rec.mouse.Type = AUDIO_RECORD_MOUSE;
 			rec.mouse.Counter = MessageLoopCount;
 			rec.mouse.Frame = ::Frame;
 			EnterCriticalSection(&AudioFileCursorLock);

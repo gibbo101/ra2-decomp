@@ -395,7 +395,7 @@ bool LoadOptionsClass::Dialog(void)
 					switch (Style) {
 						case LOAD: {
 							if (!entry->Old) {
-								DiskID old_disk = CD::Get_Current_Disk(60);
+								DiskID old_disk = CD::Get_Current_Disk(TIMER_SECOND);
 								CD::Set_Required_Disk(entry->Num == -1 ? DISK_ANY : (DiskID)Campaigns[entry->Num]->CDNumber);
 
 								if (!CD::Force_Available()) {
@@ -637,15 +637,15 @@ void LoadOptionsClass::Fill_List(HWND window)
 					FileTimeToSystemTime(&ft, &time);
 					GetDateFormat(LANG_USER_DEFAULT, TIME_NOMINUTESORSECONDS, &time, NULL, buffer, sizeof(buffer));
 					thecell.type = OwnerDraw::CellData::TEXT;
-					int length = MultiByteToWideChar(0, 0, buffer, -1, wbuffer, 128);
-					wbuffer[127] = 0;
+					int length = MultiByteToWideChar(CP_ACP, 0, buffer, -1, wbuffer, ARRAY_SIZE(wbuffer));
+					wbuffer[ARRAY_SIZE(wbuffer) - 1] = 0;
 					wbuffer[length] = 0;
 					thecell.string.set(wbuffer);
 					SendMessage(window, OD_SETCELL, MAKEWPARAM(255, row), (LPARAM)&thecell);
 					GetTimeFormat(LANG_USER_DEFAULT, 0, &time, NULL, buffer, sizeof(buffer));
 					thecell.type = OwnerDraw::CellData::TEXT;
-					length = MultiByteToWideChar(0, 0, buffer, -1, wbuffer, 128);
-					wbuffer[127] = 0;
+					length = MultiByteToWideChar(CP_ACP, 0, buffer, -1, wbuffer, ARRAY_SIZE(wbuffer));
+					wbuffer[ARRAY_SIZE(wbuffer) - 1] = 0;
 					wbuffer[length] = 0;
 					thecell.string.set(wbuffer);
 					SendMessage(window, OD_SETCELL, MAKEWPARAM(315, row), (LPARAM)&thecell);

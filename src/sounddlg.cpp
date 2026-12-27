@@ -174,7 +174,7 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 						if (HIWORD(wparam) == 0) {
 							HWND button = GetDlgItem(window, IDC_MUSIC_VOLUME);
 							if (button) {
-								Options.Set_Score_Volume(Slider_GetPos(button) * 0.1, false);
+								Options.Set_Score_Volume(Slider_GetPos(button) / (double)VOLUME_LEVELS, false);
 								if (Options.ScoreVolume == 0.0f) {
 									Theme.Queue_Song(Theme.What_Is_Playing());
 									Theme.Stop();
@@ -182,11 +182,11 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 							}
 							button = GetDlgItem(window, IDC_SOUND_VOLUME);
 							if (button) {
-								Options.Set_Sound_Volume(Slider_GetPos(button) * 0.1, false);
+								Options.Set_Sound_Volume(Slider_GetPos(button) / (double)VOLUME_LEVELS, false);
 							}
 							button = GetDlgItem(window, IDC_VOICE_VOLUME);
 							if (button) {
-								Options.Set_Voice_Volume(Slider_GetPos(button) * 0.1, false);
+								Options.Set_Voice_Volume(Slider_GetPos(button) / (double)VOLUME_LEVELS, false);
 							}
 							int * res = (int *)GetWindowLong(window, DWL_USER);
 							*res = IDOK;
@@ -216,11 +216,11 @@ BOOL CALLBACK SoundControlsClass::Sound_Option_Dialog_Func(HWND window, UINT mes
 				if (DialogInitialized) {
 					HWND track = (HWND)lparam;
 					if (track == GetDlgItem(window, IDC_MUSIC_VOLUME)) {
-						Options.Set_Score_Volume(Slider_GetPos(track) * 0.1, true);
+						Options.Set_Score_Volume(Slider_GetPos(track) / (double)VOLUME_LEVELS, true);
 					} else if (track == GetDlgItem(window, IDC_SOUND_VOLUME)) {
-						Options.Set_Sound_Volume(Slider_GetPos(track) * 0.1, true);
+						Options.Set_Sound_Volume(Slider_GetPos(track) / (double)VOLUME_LEVELS, true);
 					} else if (track == GetDlgItem(window, IDC_VOICE_VOLUME)) {
-						Options.Set_Voice_Volume(Slider_GetPos(track) * 0.1, true);
+						Options.Set_Voice_Volume(Slider_GetPos(track) / (double)VOLUME_LEVELS, true);
 					}
 				}
 				break;

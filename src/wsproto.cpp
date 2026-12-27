@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <math.h>
 #include "geometry.h"
+#include <limits.h>
 
 extern WinsockInterfaceClass * PacketTransport;
 
@@ -248,7 +249,7 @@ bool WinsockInterfaceClass::Init(void)
 	unsigned long protocol_buffer_len = sizeof(protocol_buffer);
 	int count = EnumProtocolsA(WS_Protocol_List, protocol_buffer, &protocol_buffer_len);
 	if (count != -1) {
-		int min_size = 0x7fffffff;
+		int min_size = INT_MAX;
 		PROTOCOL_INFOA *info = (PROTOCOL_INFOA *)protocol_buffer;
 		for (int i = 0; i < count; i++) {
 			DebugString("Found protocol %s, max frame size is %d\n", info[i].lpProtocol, info[i].dwMessageSize);
@@ -256,7 +257,7 @@ bool WinsockInterfaceClass::Init(void)
 				min_size = info[i].dwMessageSize;
 			}
 		}
-		if (min_size != 0x7fffffff && min_size > 400) {
+		if (min_size != INT_MAX && min_size > 400) {
 			MaxPacketSize = min_size;
 		}
 	} else {

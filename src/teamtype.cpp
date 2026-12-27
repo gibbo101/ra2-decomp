@@ -117,7 +117,7 @@ TeamTypeClass::TeamTypeClass(char const * name) :
 	Script(NULL),
 	TaskForce(NULL),
 	Scope(SCOPE_LOCAL),
-	TaskForceMZone(9),
+	TaskForceMZone(MZONE_FLYER),
 	IsReachCheckNeeded(true),
 	HasNavalTransport(false),
 	AvoidThreats(false),
@@ -679,7 +679,7 @@ void TeamTypeClass::Process_Task_Force(void)
 {
 	IsReachCheckNeeded = true;
 	HasNavalTransport = false;
-	TaskForceMZone = 9;
+	TaskForceMZone = MZONE_FLYER;
 	for (int index = 0; index < TaskForce->ClassCount; index++) {
 		TechnoTypeClass const * type = TaskForce->Members[index].Class;
 		if (type->Naval) {

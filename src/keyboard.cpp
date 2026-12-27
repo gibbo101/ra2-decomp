@@ -91,7 +91,7 @@ bool WWKeyboardClass::Is_Mouse_Key(unsigned short key)
 bool WWKeyboardClass::Is_Wheel_Key(unsigned short key)
 {
 	key &= 0xFF;
-	return(key == 0xA);
+	return(key == VK_NONE_0A);
 }
 
 // FUNCTION: GAMEMD 0x0054F000
@@ -172,7 +172,7 @@ bool WWKeyboardClass::Put_Wheel_Message(int delta)
 		return(true);
 	}
 	if (Available_Buffer_Room() >= 2) {
-		Put_Key_Message(0xA, false);
+		Put_Key_Message(VK_NONE_0A, false);
 		Put(delta & 0xFF);
 		return(true);
 	}
@@ -237,9 +237,9 @@ char WWKeyboardClass::To_Edit_ASCII(unsigned short key)
 			return('\b');
 		case VK_END:
 			return('\\');
-		case 0xA: {
+		case VK_NONE_0A: {
 			char c = (char)MouseWheel;
-			if (c == 0xD) {
+			if (c == '\r') {
 				c = 0;
 			}
 			MouseWheel = 0;

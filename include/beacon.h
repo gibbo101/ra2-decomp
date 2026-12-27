@@ -53,7 +53,7 @@ class BeaconManagerClass
 		BeaconClass * FindBeaconAt(Coord coord);
 		BeaconClass * FindSelected(int house);
 
-		BeaconClass * Beacons[8][3];
+		BeaconClass * Beacons[MAX_PLAYERS][3];
 		int AllocatedCount;
 		Point2D BeaconSize;
 		int BeaconFrameCount;

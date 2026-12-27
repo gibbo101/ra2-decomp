@@ -136,7 +136,7 @@ bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool 
 			return(true);
 		}
 		if (house.Is_Player_Control()) {
-			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 		return(false);
 	}

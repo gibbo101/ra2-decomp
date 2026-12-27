@@ -57,6 +57,7 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 void __cdecl DebugString(char const * format, ...);
 
 #include "ownertalk.h"
+#include "ipxchan.hh"
 
 extern int PacketRouterLocalPort;
 
@@ -448,13 +449,13 @@ int IPXManagerClass::Index_Of_Connection(IPXConnClass * connection)
 		}
 	}
 	if (connection == MulticastChannel) {
-		return -4;
+		return CONNECTION_MULTICAST;
 	}
 	if (connection == LobbyChannel) {
-		return -3;
+		return CONNECTION_LOBBY;
 	}
 	if (connection == GlobalChannel) {
-		return -2;
+		return CONNECTION_GLOBAL;
 	}
 	return CONNECTION_NONE;
 }
@@ -659,12 +660,12 @@ int IPXManagerClass::Get_Private_Message(void *buf, int *buflen, int *conn_id)
 bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
 	char *from, unsigned short port)
 {
-	static unsigned long loopback[2] = {0, htonl(0x7F000001)};
+	static unsigned long loopback[2] = {0, htonl(INADDR_LOOPBACK)};
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter && OwnerTalk.RouterProcess) {
 		if (packet->ForwardPort == PacketRouterLocalPort) {
 			packet->ForwardPort = port;
-			memcpy(&packet->ForwardAddress, from + 4, 4);
+			memcpy(&packet->ForwardAddress, from + 4, sizeof(packet->ForwardAddress));
 			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(0), port);
 			PacketTransport->WriteTo(buf, buflen, loopback, 12, false, true, PacketRouterLocalPort);
 			return true;
@@ -672,7 +673,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 		if (packet->ForwardPort) {
 			NetNodeType node;
 			Session.Players[0]->Address.Get_Node(node);
-			if (memcmp(node, &packet->ForwardAddress, 4) == 0 && Session.PlayerPorts[0] == packet->ForwardPort) {
+			if (memcmp(node, &packet->ForwardAddress, sizeof(packet->ForwardAddress)) == 0 && Session.PlayerPorts[0] == packet->ForwardPort) {
 				DebugString("Packet is supposed to be forwarded to us - just adding it to our queue\n");
 				return false;
 			}
@@ -680,11 +681,11 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 				unsigned short oldport = packet->ForwardPort;
 				IPXAddressClass address;
 				NetNodeType dest;
-				memcpy(dest, &packet->ForwardAddress, 4);
+				memcpy(dest, &packet->ForwardAddress, sizeof(packet->ForwardAddress));
 				address.Set_Node(dest);
 				address.Set_Port(oldport);
 				packet->ForwardPort = 0;
-				memset(&packet->ForwardAddress, 0, 4);
+				memset(&packet->ForwardAddress, 0, sizeof(packet->ForwardAddress));
 				DebugString("Forwarding packet from router to %s\n", address.As_String(0));
 				PacketTransport->WriteTo(buf, buflen, &address, 12, false, true, oldport);
 				return true;
@@ -1139,7 +1140,7 @@ void IPXManagerClass::Store_Stats(void)
 
 #include "dsurface.h"
 
-extern unsigned long RouterResponseTimes[8];
+extern unsigned long RouterResponseTimes[MAX_PLAYERS];
 
 // FUNCTION: GAMEMD 0x00542620
 void IPXManagerClass::Multiplayer_Debug_Print(void)
@@ -1148,17 +1149,17 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 	Surface * surface = CompositeSurface;
 
 	swprintf(buffer, L"Rtry delta: %d", 1000 * RetryDelta / TIMER_SECOND);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 402), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 402), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_NOSHADOW|TPF_EFNT));
 
 	swprintf(buffer, L"Rtry timeout: %d", 1000 * Timeout / TIMER_SECOND);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 412), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 412), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 	swprintf(buffer, L"Lat Fudge : %d", Session.LatencyFudge);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 422), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 422), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 	if (SentFrameSyncTimer / TIMER_SECOND) {
 		swprintf(buffer, L"FSPS : %d", SentFrameSyncCount / (SentFrameSyncTimer / TIMER_SECOND));
-		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 432), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 432), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_NOSHADOW|TPF_EFNT));
 		if ((Frame & 0x7F) == 0x7F) {
 			SentFrameSyncTimer = 0;
 			SentFrameSyncCount = 0;
@@ -1167,7 +1168,7 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
 		swprintf(buffer, L"MC resp: %d", 1000 * Ipx.Multicast_Response_Time() / TIMER_SECOND);
-		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 442), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 442), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 	}
 
 	for (int i = 0; i < NumConnections; i++) {
@@ -1178,27 +1179,27 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 			wchar_t name[200];
 
 			swprintf(name, L"%s", Connection[i]->Name);
-			Fancy_Text_Print_Wide(name, surface, &surface->Get_Rect(), &Point2D(x, 302), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(name, surface, &surface->Get_Rect(), &Point2D(x, 302), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int avg = Connection[i]->Queue->Avg_Response_Time();
 			swprintf(buffer, L"Average  : %d", 1000 * avg / TIMER_SECOND);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 311), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 311), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int max = Connection[i]->Queue->Max_Response_Time();
 			swprintf(buffer, L"Max      : %d", 1000 * max / TIMER_SECOND);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 319), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 319), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int resends = Connection[i]->Num_Resends();
 			swprintf(buffer, L"Resends  : %d", resends);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 327), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 327), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int numlost = MAX(0, Connection[i]->Num_Lost());
 			swprintf(buffer, L"Num lost : %d", numlost);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 335), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 335), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int pcnt_lost = Connection[i]->Percent_Lost();
 			swprintf(buffer, L"Pcnt lost: %d", pcnt_lost);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 343), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 343), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int process_time = 0;
 			for (int j = 0; j < Session.Players.Count(); ++j) {
@@ -1208,20 +1209,20 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 				}
 			}
 			swprintf(buffer, L"Process : %d", process_time);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 351), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 351), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Frame   : %d", -Session.PlayerLatency[i]);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 359), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 359), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Queue s/r: %d/%d", Connection[i]->Queue->Num_Send(), Connection[i]->Queue->Num_Receive());
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 367), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 367), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Missed o/m: %d/%d", Connection[i]->Missed_Overall(), Connection[i]->Missed_Magic());
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 375), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 375), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
 				swprintf(buffer, L"Rout resp: %d", 1000 * RouterResponseTimes[i] / TIMER_SECOND);
-				Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 383), ColorSchemes[scheme], 0, TextPrintType(0x19));
+				Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 383), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 			}
 		}
 	}

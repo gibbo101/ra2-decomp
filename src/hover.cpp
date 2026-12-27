@@ -25,6 +25,7 @@
 #include "unit.h"
 #include "tube.hh"
 #include "globals.h"
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x00513A10 SYMBOL
 // _$E2
@@ -242,7 +243,7 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Process(void)
 				}
 			}
 			if (ok == MOVE_NO) {
-				if (LinkedTo->CurrentTube >= 0) {
+				if (LinkedTo->CurrentTube >= TUBE_FIRST) {
 					return(false);
 				}
 				Stop();
@@ -290,7 +291,7 @@ boolean STDMETHODCALLTYPE HoverLocomotionClass::Process(void)
 	if (Is_Moving_Now() && (Frame % 10) == 0) {
 		if (!LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
 			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->Get_Coord(), 0, 1, ShapeFlags_Type(0x600), 0);
+				new AnimClass(Rule->Wake, LinkedTo->Get_Coord(), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 			}
 		}
 	}
@@ -407,7 +408,7 @@ MoveType HoverLocomotionClass::While_Moving(bool first_pass)
 
 	if (nextface == FACING_COUNT) {
 		TubeType tubenum = (TubeType)Map[LinkedTo->Get_Coord()].Tube;
-		if (tubenum >= 0 && tubenum < Tubes.Count()) {
+		if (tubenum >= TUBE_FIRST && tubenum < Tubes.Count()) {
 			LinkedTo->Mark(MARK_UP);
 			LinkedTo->Clear_Occupy_Bit(LinkedTo->PositionCoord);
 			TubeClass * tube = Tubes[tubenum];
@@ -756,7 +757,7 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 					if (!LinkedTo->IsActive) return;
 					if (LinkedTo->IsNewNavCom) {
 						VocClass::PlayGlobal(
-							Rule->ScoldSound, 1.0f, 0x2000);
+							Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 					}
 					LinkedTo->IsNewNavCom = false;
 				}

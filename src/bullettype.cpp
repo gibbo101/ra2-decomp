@@ -200,7 +200,7 @@ bool BulletTypeClass::Read_INI(CCINIClass & ini)
 BulletType BulletTypeClass::From_Name(char const * name)
 {
 	if (stricmp(name, "<none>")) {
-		for (int index = 0; index < BulletTypes.Count(); index++) {
+		for (int index = BULLET_FIRST; index < BulletTypes.Count(); index++) {
 			if (stricmp(name, BulletTypes[index]->Name()) == 0) {
 				return(BulletType(index));
 			}

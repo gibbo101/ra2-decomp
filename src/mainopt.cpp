@@ -46,6 +46,9 @@
 #include <math.h>
 #include "resources/resource_ids.h"
 
+// Asks the network options page to show the chosen card.
+#define OD_REFRESH_IPX	(WM_USER + 100)
+
 // SYNTHETIC: GAMEMD 0x0055F760 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0055F780 SYMBOL
@@ -88,11 +91,11 @@ BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
 					case IDC_TRY_MODE_OK:
-						*result = 1;
+						*result = IDOK;
 						break;
 
 					case IDC_TRY_MODE_CANCEL:
-						*result = 2;
+						*result = IDCANCEL;
 						return(0);
 				}
 				break;
@@ -132,7 +135,7 @@ bool Mode_Prompt_Dialog(void)
 		}
 		OwnerDraw::End_Dialog(dialog);
 	}
-	return(res == 1);
+	return(res == IDOK);
 }
 
 // FUNCTION: GAMEMD 0x0055FAA0
@@ -170,7 +173,7 @@ void Apply_Game_Settings(HWND window)
 
 	item = GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER);
 	if (item) {
-		Options.ScrollRate = 6 - SendMessage(item, TBM_GETPOS, 0, 0);
+		Options.ScrollRate = (OptionsClass::MAX_SCROLL_SETTING - 1) - SendMessage(item, TBM_GETPOS, 0, 0);
 	}
 
 	item = GetDlgItem(window, IDC_MUSIC_VOLUME);
@@ -260,15 +263,15 @@ void Main_Options_Dialog(void)
 namespace OwnerDraw {
 	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-char const * Main_Options_Detail_Level_Labels[3] = {
+char const * Main_Options_Detail_Level_Labels[OptionsClass::MAX_DETAIL_SETTING] = {
 	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
 };
 
-char const * Main_Options_Difficulty_Labels[3] = {
+char const * Main_Options_Difficulty_Labels[OptionsClass::MAX_DIFFICULTY_SETTING] = {
 	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
 };
 
-char const * Main_Options_Scroll_Speed_Labels[7] = {
+char const * Main_Options_Scroll_Speed_Labels[OptionsClass::MAX_SCROLL_SETTING] = {
 	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
 };
 
@@ -277,6 +280,15 @@ extern int AudioDeviceAvailable(void);
 // FUNCTION: GAMEMD 0x0055FDB0
 BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
+	enum {
+		MIN_WIDTH = 640,
+		MIN_HEIGHT = 480,
+		MAX_WIDTH = 1024,
+		MAX_HEIGHT = 768,
+		MAX_HI_WIDTH = 4096,
+		MAX_HI_HEIGHT = 4096,
+	};
+
 	static int * _video_modes;
 	static int _current_mode = -1;
 	static bool _initialized = false;
@@ -293,14 +305,14 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 						*result = LOWORD(wparam);
 						break;
 					case IDC_BACK:
-						if (HIWORD(wparam) == 0) {
+						if (HIWORD(wparam) == BN_CLICKED) {
 							delete [] _video_modes;
 							_video_modes = NULL;
 							*(int *)GetWindowLong(window, DWL_USER) = IDC_OPTMAIN_MAINMENU;
 						}
 						break;
 					case IDC_OPTMAIN_RESOLUTION:
-						if (HIWORD(wparam) == 1) {
+						if (HIWORD(wparam) == CBN_SELCHANGE) {
 							Center_Window_Within_Window(window, MainWindow);
 							HWND list = GetDlgItem(window, IDC_OPTMAIN_RESOLUTION);
 							if (list) {
@@ -362,9 +374,9 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				}
 				HWND list = GetDlgItem(window, IDC_OPTMAIN_RESOLUTION);
 				if (Options.AllowHiResModes) {
-					_video_modes = EnumDisplayModes(640, 480, 4096, 4096, 16);
+					_video_modes = EnumDisplayModes(MIN_WIDTH, MIN_HEIGHT, MAX_HI_WIDTH, MAX_HI_HEIGHT, 16);
 				} else {
-					_video_modes = EnumDisplayModes(640, 480, 1024, 768, 16);
+					_video_modes = EnumDisplayModes(MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT, 16);
 				}
 				int * modes = _video_modes;
 				int initial_mode = -1;
@@ -392,7 +404,7 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				handle = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 				if (handle) {
 					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-					Slider_SetRange(handle, 0, 2);
+					Slider_SetRange(handle, 0, OptionsClass::MAX_DIFFICULTY_SETTING - 1);
 					Slider_SetPos(handle, Options.Difficulty);
 				}
 				handle = GetDlgItem(window, IDC_TARGET_LINES);
@@ -404,8 +416,8 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				handle = GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER);
 				if (handle) {
 					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-					Slider_SetRange(handle, 0, 6);
-					Slider_SetPos(handle, 6 - Options.ScrollRate);
+					Slider_SetRange(handle, 0, OptionsClass::MAX_SCROLL_SETTING - 1);
+					Slider_SetPos(handle, (OptionsClass::MAX_SCROLL_SETTING - 1) - Options.ScrollRate);
 				}
 				int available = AudioDeviceAvailable();
 				handle = GetDlgItem(window, IDC_MUSIC_VOLUME);
@@ -504,7 +516,7 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 					netcard = 0;
 				}
 				SendMessage(combobox, CB_SETCURSEL, netcard, 0);
-				SendMessage(window, 0x464, 0, 0);
+				SendMessage(window, OD_REFRESH_IPX, 0, 0);
 
 				_current_ipx = -1;
 				handle = GetDlgItem(window, IDC_IPX_SOCKET);
@@ -519,9 +531,9 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 				}
 				SendMessage(handle, EM_LIMITTEXT, 11, 0);
 				if (Session.SendDelay) {
-					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, 1, 0);
+					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, BST_CHECKED, 0);
 				} else {
-					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, 0, 0);
+					SendDlgItemMessage(window, IDC_IPX_FIREWALL, BM_SETCHECK, BST_UNCHECKED, 0);
 				}
 				handle = GetDlgItem(window, IDC_IPX_PORT);
 				if (handle != (HWND)-1 && Session.PortNumberOverride) {
@@ -809,14 +821,14 @@ bool Test_Display_Mode_Dialog(int width, int height)
 
 	DebugString("Testing display mode @ %dx%d\n", width, height);
 	Hide_Mouse();
-	HiddenSurface->Fill(0);
+	HiddenSurface->Fill(TBLACK);
 	Update_Visible_Surface();
 
 	if (!Change_Display_Mode(width, height)) {
 		return(false);
 	}
 
-	HiddenSurface->Fill(0);
+	HiddenSurface->Fill(TBLACK);
 	Update_Visible_Surface();
 	Show_Mouse();
 	Darken_Surface(NULL, true);
@@ -839,7 +851,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 		}
 
 		OwnerDraw::End_Dialog(dialog);
-		if (rc != 1) {
+		if (rc != IDOK) {
 			DebugString("Resetting display mode @ %dx%d\n", Options.ScreenWidth, Options.ScreenHeight);
 			Change_Display_Mode(Options.ScreenWidth, Options.ScreenHeight);
 			LogicalSurface = HiddenSurface;
@@ -862,11 +874,11 @@ BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			case WM_COMMAND:
 				switch (LOWORD(wparam)) {
 					case IDC_TRY_MODE_OK:
-						*result = 1;
+						*result = IDOK;
 						break;
 
 					case IDC_TRY_MODE_CANCEL:
-						*result = 2;
+						*result = IDCANCEL;
 						return(0);
 				}
 				break;
@@ -934,14 +946,14 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					}
 					delete [] _modes;
 					_modes = NULL;
-					*result = 1;
+					*result = IDOK;
 				}
 				break;
 
 				case IDC_BACK:
 					delete [] _modes;
 					_modes = NULL;
-					*result = 2;
+					*result = IDCANCEL;
 					break;
 			}
 			break;

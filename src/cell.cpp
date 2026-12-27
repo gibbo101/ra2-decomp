@@ -71,6 +71,11 @@
 #include "tube.hh"
 #include "cast.h"
 #include "ra2enums.h"
+#include "ra2overlay.hh"
+#include "absflags.hh"
+
+// Tiles in the WaterCaves set.
+#define WATER_CAVES_COUNT	4
 
 // SYNTHETIC: GAMEMD 0x0047B150 SYMBOL
 // _$E2
@@ -261,12 +266,12 @@ CellClass::CellClass(void) :
 	OccupiedBy(0),
 	Intensity(0x10000),
 	Ambient(0),
-	Brightness(1000),
-	TileBrightness(1000),
-	AltBrightness(1000),
-	RedTint(1000),
-	GreenTint(1000),
-	BlueTint(1000),
+	Brightness(NORMAL_LIGHT),
+	TileBrightness(NORMAL_LIGHT),
+	AltBrightness(NORMAL_LIGHT),
+	RedTint(NORMAL_LIGHT),
+	GreenTint(NORMAL_LIGHT),
+	BlueTint(NORMAL_LIGHT),
 	LastBridgeDrawRedraws(-1),
 	IsIceGrowthAllowed(false),
 	SubTile(0),
@@ -370,7 +375,7 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 		OverlayTypeClass * otype = OverlayTypes[overlay];
 
 		if (!otype->IsTiberium) {
-			if ((overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) || (overlay >= 0xCD && overlay <= 0xE6)) {
+			if ((overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) || (overlay >= OVERLAY_LOWBRIDGE2_01 && overlay <= OVERLAY_LOWBRIDGE2_26)) {
 				lowcolor = OverlayTypes[overlay]->Get_Radar_Color(1);
 			} else {
 				lowcolor = OverlayTypes[overlay]->Get_Radar_Color(OverlayData);
@@ -553,7 +558,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 					return false;
 				}
 			} else {
-				if (ITType >= 0 && ITType < IsometricTileTypes.Count() && !IsometricTileTypes[ITType]->IsMorphable) {
+				if (ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count() && !IsometricTileTypes[ITType]->IsMorphable) {
 					return false;
 				}
 				if (Cell_Building() != 0) {
@@ -573,13 +578,13 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 		}
 	}
 
-	if (Overlay != -1) {
+	if (Overlay != OVERLAY_NONE) {
 		HouseClass *owner = 0;
-		if (Owner >= 0) {
+		if (Owner >= HOUSE_FIRST) {
 			owner = Houses[Owner];
 		}
 
-		if (Overlay == 2 || Overlay == 0) {
+		if (Overlay == OVERLAY_BRICK_WALL || Overlay == OVERLAY_SANDBAG_WALL) {
 			if (what != 0) {
 				if (what->ToOverlay != 0 && what->ToOverlay->HeapID == Overlay && OverlayData >= 0x10 || what == Rule->WallTower || what == Rule->GDIGateOne || what == Rule->GDIGateTwo) {
 					if (owner == who) {
@@ -591,7 +596,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 
 		if (Overlay == OVERLAY_NOD_WALL) {
 			if (what != 0) {
-				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == 0x1A && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
+				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == OVERLAY_NOD_WALL && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
 					if (owner == who) {
 						return true;
 					}
@@ -599,8 +604,8 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 			}
 		}
 
-		if (what != 0 && what->IsLaserFence && (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != -1)) {
-			if (Is_Bridge_Here() || WasUnderBridge || Ramp != 0) {
+		if (what != 0 && what->IsLaserFence && (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != TIBERIUM_NONE)) {
+			if (Is_Bridge_Here() || WasUnderBridge || Ramp != RAMP_NONE) {
 				return false;
 			}
 			return true;
@@ -611,8 +616,8 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 		}
 	}
 
-	if (speed == -1) {
-		if (Is_Bridge_Here() || WasUnderBridge || Ramp != 0) {
+	if (speed == SPEED_NONE) {
+		if (Is_Bridge_Here() || WasUnderBridge || Ramp != RAMP_NONE) {
 			return false;
 		}
 		if (what->Naval) {
@@ -637,7 +642,7 @@ bool CellClass::Fixup_LAT(void)
 	IsometricTileType waterbridge2 = IsometricTileType(waterbridge1 + 1);
 	if (waterbridge1 == ISOTILE_INVALID) waterbridge2 = ISOTILE_INVALID;
 	IsometricTileType shore1 = IsometricTileTypeClass::ShorePieces;
-	IsometricTileType shore2 = IsometricTileType(shore1 + 41);
+	IsometricTileType shore2 = IsometricTileType(shore1 + SHORE_PIECES_COUNT - 1);
 	if (shore1 == ISOTILE_INVALID) shore2 = ISOTILE_INVALID;
 	IsometricTileType cleartorough1 = IsometricTileTypeClass::ClearToRoughLat;
 	IsometricTileType cleartorough2 = IsometricTileType(cleartorough1 + 15);
@@ -661,7 +666,7 @@ bool CellClass::Fixup_LAT(void)
 	}
 	IsometricTileType miscpave2 = IsometricTileTypeClass::MiscPaveTile;
 	IsometricTileType miscpave1 = miscpave2;
-	miscpave2 = IsometricTileType(miscpave2 + 13);
+	miscpave2 = IsometricTileType(miscpave2 + MISC_PAVE_TILE_COUNT - 1);
 	if (miscpave1 == ISOTILE_INVALID) {
 		miscpave2 = ISOTILE_INVALID;
 	}
@@ -678,12 +683,12 @@ bool CellClass::Fixup_LAT(void)
 		median2 = ISOTILE_INVALID;
 	}
 	IsometricTileType rampsmooth1 = IsometricTileTypeClass::RampSmooth;
-	IsometricTileType rampsmooth2 = IsometricTileType(rampsmooth1 + 11);
+	IsometricTileType rampsmooth2 = IsometricTileType(rampsmooth1 + RAMP_SMOOTH_COUNT - 1);
 	if (rampsmooth1 == ISOTILE_INVALID) {
 		rampsmooth2 = ISOTILE_INVALID;
 	}
 	IsometricTileType ramp1 = IsometricTileTypeClass::RampStart;
-	IsometricTileType ramp2 = IsometricTileType(ramp1 + 19);
+	IsometricTileType ramp2 = IsometricTileType(ramp1 + RAMP_BASE_COUNT - 1);
 	if (ramp1 == ISOTILE_INVALID) {
 		ramp2 = ISOTILE_INVALID;
 	}
@@ -1320,7 +1325,7 @@ InfantryClass * CellClass::Cell_Infantry(bool bridge) const
 // FUNCTION: GAMEMD 0x0047EC90
 bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & cliprect, bool zeroalpha)
 {
-	Point2D point = Point2D(30, -1);
+	Point2D point = Point2D(ISO_TILE_PIXEL_W / 2, -1);
 
 	bool ok = false;
 	if (IsCursorHere || IsFoundationCopyHere) {
@@ -1330,7 +1335,7 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 			loco = ((BuildingTypeClass const *)pending)->Speed;
 		}
 
-		int lift = 15 * Height;
+		int lift = (ISO_TILE_PIXEL_H / 2) * Height;
 		point -= Point2D(0, lift);
 		int height_offset = -2 - lift;
 		if (Ramp) {
@@ -1367,7 +1372,7 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 			}
 		}
 
-		ShapeFlags_Type flags = ShapeFlags_Type(zeroalpha ? 0x10600 : 0x20600);
+		ShapeFlags_Type flags = ShapeFlags_Type(zeroalpha ? SHAPE_ZERO_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER : SHAPE_NONZERO_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER);
 
 		if (IsFoundationCopyHere) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
@@ -1464,7 +1469,7 @@ void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect,
 // FUNCTION: GAMEMD 0x0047F510
 void CellClass::Draw_Overlay_Shadow(Point2D const & xpoint, Rect const & cliprect)
 {
-	int yoffset = 15 * Height;
+	int yoffset = (ISO_TILE_PIXEL_H / 2) * Height;
 	OverlayTypeClass * otype = OverlayTypes[Overlay];
 	ShapeSet const * shape = (ShapeSet const *)otype->Get_Image_Data();
 
@@ -1473,7 +1478,7 @@ void CellClass::Draw_Overlay_Shadow(Point2D const & xpoint, Rect const & cliprec
 
 	if (IsBridgeDeck) {
 		if (OverlayData >= OVERLAYDATA_BRIDGE_NS_FULL1 && OverlayData <= OVERLAYDATA_BRIDGE_NS_END2) {
-			point += Point2D(-15, 7);
+			point += Point2D(-(ISO_TILE_PIXEL_W / 4), ISO_TILE_PIXEL_H / 4);
 		}
 	}
 	if (Drawer == NULL) {
@@ -1507,7 +1512,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 	OverlayTypeClass * otype = OverlayTypes[Overlay];
 
 	Point2D point = Overlay_Draw_Offset() + xpoint;
-	int yoffset = 15 * GetLevel();
+	int yoffset = (ISO_TILE_PIXEL_H / 2) * GetLevel();
 	point -= cliprect.Top_Left();
 
 	if (Drawer == NULL) {
@@ -1564,13 +1569,13 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 		Draw_Shape(*LogicalSurface, *ColorSchemes[PlayerPtr->Scheme]->Converter, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
 	} else if (otype->HeapID == OVERLAY_VEINS) {
 		if (Ramp != RAMP_NONE) {
-			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(30, -2));
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(ISO_TILE_PIXEL_W / 2, -2));
 		} else {
 			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness);
 		}
 	} else {
 		bool flat = otype->IsDrawFlat;
-		int offsetY = flat ? 0 : -15;
+		int offsetY = flat ? 0 : -(ISO_TILE_PIXEL_H / 2);
 		if (otype->IsARock) {
 			offsetY = 0;
 		}
@@ -1623,7 +1628,7 @@ Rect CellClass::Overlay_Render_Rect(void) const
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
 
 	point += Overlay_Draw_Offset();
-	point.X -= 30;
+	point.X -= ISO_TILE_PIXEL_W / 2;
 
 	if (image == NULL) {
 		return(Rect(0, 0, 0, 0));
@@ -1663,11 +1668,11 @@ Rect CellClass::Overlay_Shadow_Render_Rect(void) const
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
 
 	point += Overlay_Draw_Offset();
-	point.X -= 30;
+	point.X -= ISO_TILE_PIXEL_W / 2;
 
 	if (IsBridgeDeck) {
 		if (OverlayData >= OVERLAYDATA_BRIDGE_NS_FULL1 && OverlayData <= OVERLAYDATA_BRIDGE_NS_END2) {
-			point += Point2D(-15, 7);
+			point += Point2D(-(ISO_TILE_PIXEL_W / 4), ISO_TILE_PIXEL_H / 4);
 		}
 	}
 
@@ -1681,14 +1686,14 @@ Rect CellClass::Cell_Render_Rect(void) const
 {
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
-	point.X += -30;
-	point.Y += TacticalRect.Y - 15 * Height;
+	point.X += -ISO_TILE_PIXEL_W / 2;
+	point.Y += TacticalRect.Y - (ISO_TILE_PIXEL_H / 2) * Height;
 
 	Rect rect;
 	rect.X = point.X;
 	rect.Y = point.Y;
-	rect.Width = 60;
-	rect.Height = 30;
+	rect.Width = ISO_TILE_PIXEL_W;
+	rect.Height = ISO_TILE_PIXEL_H;
 
 	if (ITType == ISOTILE_NONE) {
 		return(rect);
@@ -1720,17 +1725,17 @@ Point2D CellClass::Overlay_Draw_Offset(void) const
 {
 	Point2D offset = ::Overlay_Draw_Offset(Overlay);
 	if (IsBridgeDeck) {
-		offset.Y -= 16;
+		offset.Y -= ISO_TILE_PIXEL_H / 2 + 1;
 		if (OverlayData >= OVERLAYDATA_BRIDGE_NS_FULL1 && OverlayData <= OVERLAYDATA_BRIDGE_NS_END2) {
-			offset.Y -= 15;
+			offset.Y -= ISO_TILE_PIXEL_H / 2;
 		}
-	} else if (Overlay == 0xEF) {
-		offset.Y -= 15;
+	} else if (Overlay == OVERLAY_RUBBLE) {
+		offset.Y -= ISO_TILE_PIXEL_H / 2;
 	}
-	int height_offset = 15 * Height;
+	int height_offset = (ISO_TILE_PIXEL_H / 2) * Height;
 	int view_y = TacticalRect.Y;
 	offset.Y += view_y - height_offset;
-	offset += Point2D(30, 15);
+	offset += Point2D(ISO_TILE_PIXEL_W / 2, ISO_TILE_PIXEL_H / 2);
 	return(offset);
 }
 
@@ -1797,7 +1802,7 @@ void CellClass::Draw_Shadow_Cast(Point2D const & point, Rect const & cliprect)
 
 	Fetch_Icon(isotype, subtile, NULL, false);
 	if (isotype->IsShadowCaster) {
-		isotype->Draw_Shadow_Caster(subtile, LogicalSurface, Point2D(point.X, point.Y - 15 * Height), cliprect, -2 - 15 * (Height - 4));
+		isotype->Draw_Shadow_Caster(subtile, LogicalSurface, Point2D(point.X, point.Y - (ISO_TILE_PIXEL_H / 2) * Height), cliprect, -2 - (ISO_TILE_PIXEL_H / 2) * (Height - BRIDGE_CELL_HEIGHT));
 	}
 }
 
@@ -1833,14 +1838,14 @@ void CellClass::Draw_It(Point2D const & xdrawpoint, Rect const & cliprect, bool 
 
 		CellCount++;
 
-		Point2D drawpoint(xdrawpoint.X, xdrawpoint.Y - 15 * Height);
+		Point2D drawpoint(xdrawpoint.X, xdrawpoint.Y - (ISO_TILE_PIXEL_H / 2) * Height);
 
 		if (ittype->Get_Image_Data()) {
 			ittype->Draw_Tile(Drawer, subtile, *LogicalSurface, drawpoint.X, drawpoint.Y + TacticalRect.Y, cliprect, Height, TileBrightness, true, icon, false, false, false, 0);
 		}
 
 		if (Smudge != SMUDGE_NONE) {
-			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(30, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
+			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(ISO_TILE_PIXEL_W / 2, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
 		}
 	}
 }
@@ -1852,7 +1857,7 @@ bool CellClass::Has_Wall_Or_Gate(OverlayType type, FacingType facing) const
 		return(true);
 	}
 	if (type == OVERLAY_NONE) {
-		if (Overlay == OVERLAY_GDI_WALL || Overlay == OVERLAY_NOD_WALL || (int)Overlay == 0xF3) {
+		if (Overlay == OVERLAY_GDI_WALL || Overlay == OVERLAY_NOD_WALL || Overlay == OVERLAY_YURI_WALL) {
 			return(true);
 		}
 		return(false);
@@ -2153,7 +2158,7 @@ Coord CellClass::Closest_Free_Spot(Coord const & xcoord, bool any, bool bridge, 
 		return(spot);
 	}
 
-	unsigned char * sequence = (spot_index == 0) ? &_alternate[Random_Pick(0, 3)][0] : &_sequence[spot_index][0];
+	unsigned char * sequence = (spot_index == 0) ? &_alternate[Random_Pick(0, ARRAY_SIZE(_alternate) - 1)][0] : &_sequence[spot_index][0];
 	for (int index = 0; index < 4; index++) {
 		int pos = *sequence++;
 
@@ -2577,7 +2582,7 @@ crate_money:
 			case CRATE_NAPALM:
 				DebugString("Crate at %d,%d contains napalm\n", CellID.X, CellID.Y);
 				coord = (object->Center_Coord() + Cell_Coord()) / 2;
-				new AnimClass(AnimTypes[0], coord);
+				new AnimClass(AnimTypes[ANIM_NAPALM3], coord);
 				damage = data;
 				if (object != NULL) {
 					int d = damage;
@@ -2814,7 +2819,7 @@ bool CellClass::Is_Clear_To_Move(SpeedType loco, bool ignoreinfantry, bool ignor
 	 	overlay = OverlayTypes[Overlay];
 	}
 	if (overlay != NULL && overlay->IsWall) {
-		if (check != MZONE_DESTROYER && check != MZONE_AMPHIBIOUS_DESTROYER && check != MZONE_INFANTRY_DESTROYER && (check != MZONE_CRUSHER && check != MZONE_AMPHIBIOUS_CRUSHER || !overlay->IsCrushable) && check != 12) {
+		if (check != MZONE_DESTROYER && check != MZONE_AMPHIBIOUS_DESTROYER && check != MZONE_INFANTRY_DESTROYER && (check != MZONE_CRUSHER && check != MZONE_AMPHIBIOUS_CRUSHER || !overlay->IsCrushable) && check != MZONE_CRUSHER_ALL) {
 			return(false);
 		}
 
@@ -2991,7 +2996,7 @@ HRESULT STDMETHODCALLTYPE CellClass::Load(IStream * stream)
 		Swizzle_Pointer(&RadSite);
 		Swizzle_Pointer(&Rubble);
 
-		if (Overlay == OVERLAY_CRATE || Overlay == 0xf2) {
+		if (Overlay == OVERLAY_CRATE || Overlay == OVERLAY_WATER_CRATE) {
 			Overlay = OVERLAY_NONE;
 			OverlayData = 0;
 		}
@@ -3519,7 +3524,7 @@ int CellClass::Tiberium_Value(void) const
 // FUNCTION: GAMEMD 0x00485060
 bool CellClass::Is_Tile_Water(void) const
 {
-	return(ITType >= IsometricTileTypeClass::WaterSet && ITType < IsometricTileTypeClass::WaterSet + 14);
+	return(ITType >= IsometricTileTypeClass::WaterSet && ITType < IsometricTileTypeClass::WaterSet + WATER_COUNT);
 }
 
 // FUNCTION: GAMEMD 0x00485080
@@ -3608,9 +3613,9 @@ void CellClass::Register_As_Dirty(void)
 {
 	Point2D point;
 	TacticalMap->Coord_To_Pixel(Coord_Whole(CellID), point);
-	point.Y += TacticalRect.Y - 15 * Height;
-	point -= Point2D(30, 15);
-	TacticalMap->Register_Dirty_Area(Rect(point, 60, 30));
+	point.Y += TacticalRect.Y - (ISO_TILE_PIXEL_H / 2) * Height;
+	point -= Point2D(ISO_TILE_PIXEL_W / 2, ISO_TILE_PIXEL_H / 2);
+	TacticalMap->Register_Dirty_Area(Rect(point, ISO_TILE_PIXEL_W, ISO_TILE_PIXEL_H));
 }
 
 // FUNCTION: GAMEMD 0x00485390
@@ -3622,7 +3627,7 @@ int CellClass::Get_Vein_Frame(void) const
 		if (adjacent.Overlay == OVERLAY_NONE) continue;
 		if (adjacent.Ramp > RAMP_NONE && !OverlayTypes[adjacent.Overlay]->IsVeins) continue;
 		if ((adjacent.Overlay != OVERLAY_VEINS && OverlayTypes[adjacent.Overlay]->IsVeins) ||
-			(adjacent.Overlay == OVERLAY_VEINS && adjacent.OverlayData >= 0x30)) {
+			(adjacent.Overlay == OVERLAY_VEINS && adjacent.OverlayData >= OVERLAYDATA_FIRST_SOLID_VEIN)) {
 			frame |= 1 << i;
 		}
 	}
@@ -3664,7 +3669,7 @@ void CellClass::Redraw_Veins(void)
 
 	OverlayData = 0;
 	int frame = Get_Vein_Frame();
-	if (frame == 0 || Ramp != 0) {
+	if (frame == 0 || Ramp != RAMP_NONE) {
 		Overlay = OVERLAY_NONE;
 	} else {
 		OverlayData = 3 * frame + abs(Scen->RandomNumber() % 3);
@@ -3674,7 +3679,7 @@ void CellClass::Redraw_Veins(void)
 	for (FacingType dir = FACING_N; dir < FACING_COUNT; dir = FacingType(dir + FACING_90)) {
 		CellClass & adjacent = Adjacent_Cell(dir);
 
-		if (adjacent.Ramp == 0 && adjacent.Overlay == OVERLAY_VEINS && adjacent.OverlayData < 0x30) {
+		if (adjacent.Ramp == RAMP_NONE && adjacent.Overlay == OVERLAY_VEINS && adjacent.OverlayData < OVERLAYDATA_FIRST_SOLID_VEIN) {
 			int adjframe = adjacent.Get_Vein_Frame();
 
 			Rect rect(0, 0, 0, 0);
@@ -3825,7 +3830,7 @@ bool CellClass::Is_Tile_Cliff(void) const
 	}
 
 	if (IS_TILE_IN_VALID_SET(CliffRamps, CLIFF_RAMPS_COUNT)) return(true);
-	if (IS_TILE_IN_VALID_SET(WaterCaves, 4)) return(true);
+	if (IS_TILE_IN_VALID_SET(WaterCaves, WATER_CAVES_COUNT)) return(true);
 	if (IS_TILE_IN_VALID_SET(BridgeSet, BRIDGE_COUNT)) return(true);
 	if (IS_TILE_IN_VALID_SET(TrainBridgeSet, TRAIN_BRIDGE_COUNT)) return(true);
 	if (IS_TILE_IN_VALID_SET(DestroyableCliffs, DESTROYABLE_CLIFFS_COUNT)) return(true);
@@ -3967,7 +3972,7 @@ bool CellClass::Is_Tile_Clear_To_Sand_LAT(void) const
 // FUNCTION: GAMEMD 0x004867B0
 bool CellClass::Is_Tile_Clear_To_Green_LAT(void) const
 {
-	if (ITType == IsometricTileTypeClass::GreenTile || (ITType >= IsometricTileTypeClass::ClearToGreenLat && ITType < IsometricTileTypeClass::ClearToGreenLat + 16)) {
+	if (ITType == IsometricTileTypeClass::GreenTile || IS_TILE_IN_SET(ClearToGreenLat, 16)) {
 		return(true);
 	}
 	return(false);
@@ -4396,7 +4401,7 @@ void CellClass::Kill_Illegal_Occupiers(bool kill_jumpjets)
 	while (object) {
 		ObjectClass * next = object->Next;
 		if (object->Can_Enter_Cell(this) == MOVE_NO ||
-			(kill_jumpjets && object && (object->AbstractFlags & 1) && ((TechnoClass *)object)->Techno_Type_Class()->JumpJet) ||
+			(kill_jumpjets && object && (object->AbstractFlags & ABSTRACT_TECHNO) && ((TechnoClass *)object)->Techno_Type_Class()->JumpJet) ||
 			(object && object->Fetch_RTTI() == RTTI_AIRCRAFT)) {
 			int damage = object->Strength;
 			object->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);

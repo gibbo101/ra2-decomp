@@ -64,7 +64,7 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
-MPlayerScoreType * SortedScores[8];
+MPlayerScoreType * SortedScores[MAX_PLAYERS];
 int DAT_00ABF9F4;
 int DAT_00ABF9F8 = 0;
 
@@ -189,7 +189,7 @@ void MP_Score_Sort(void)
 		SortedScores[i] = &Session.Score[i];
 	}
 	if (count > 1) {
-		qsort(SortedScores, count, 4, Sort_Scores);
+		qsort(SortedScores, count, sizeof(SortedScores[0]), Sort_Scores);
 	}
 }
 
@@ -229,7 +229,7 @@ static int MPScoreControls[MAX_MULTI_NAMES][5] = {
 	{ IDC_PLAYER8, IDC_MPSCORE_KILLS8, IDC_MPSCORE_LOST8, IDC_MPSCORE_BUILT8, IDC_MPSCORE_SCORE8 },
 };
 static int MPScoreHeaderIDs[2] = { IDC_MPSCORE_GAME_BAR, IDC_MPSCORE_LABEL_BAR };
-static int MPScorePlayerBarIDs[8] = { IDC_MPSCORE_BAR1, IDC_MPSCORE_BAR2, IDC_MPSCORE_BAR3, IDC_MPSCORE_BAR4, IDC_MPSCORE_BAR5, IDC_MPSCORE_BAR6, IDC_MPSCORE_BAR7, IDC_MPSCORE_BAR8 };
+static int MPScorePlayerBarIDs[MAX_PLAYERS] = { IDC_MPSCORE_BAR1, IDC_MPSCORE_BAR2, IDC_MPSCORE_BAR3, IDC_MPSCORE_BAR4, IDC_MPSCORE_BAR5, IDC_MPSCORE_BAR6, IDC_MPSCORE_BAR7, IDC_MPSCORE_BAR8 };
 
 // FUNCTION: GAMEMD 0x005C9B10
 int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -264,7 +264,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 			}
 			item = GetDlgItem(window, IDC_MPSCORE_GAME);
 			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
-			Format_Time(text, Scen->ElapsedTimer.Value() / 60);
+			Format_Time(text, Scen->ElapsedTimer.Value() / TIMER_SECOND);
 			item = GetDlgItem(window, IDC_MPSCORE_TIME);
 			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
 			MP_Tally_Scores();
@@ -272,7 +272,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				SortedScores[i] = &Session.Score[i];
 			}
 			if (Session.NumScores > 1) {
-				qsort(SortedScores, Session.NumScores, 4, Sort_Scores);
+				qsort(SortedScores, Session.NumScores, sizeof(SortedScores[0]), Sort_Scores);
 			}
 			for (i = 0; i < ARRAY_SIZE(MPScoreHeaderIDs); i++) {
 				int header = MPScoreHeaderIDs[i];
@@ -372,7 +372,7 @@ extern char * YuriScoreBar10PCX;
 // FUNCTION: GAMEMD 0x005CA110
 Surface * __fastcall Get_MP_Score_Bar(int index)
 {
-	if (Scen->PlayerSideIndex == 0) {
+	if (Scen->PlayerSideIndex == SIDE_GDI) {
 		if (index == 0) {
 			return SurfaceCache.GetSurface(AlliedScoreBar01PCX, NULL);
 		}
@@ -403,7 +403,7 @@ Surface * __fastcall Get_MP_Score_Bar(int index)
 		if (index == 9) {
 			return SurfaceCache.GetSurface(AlliedScoreBar10PCX, NULL);
 		}
-	} else if (Scen->PlayerSideIndex == 1) {
+	} else if (Scen->PlayerSideIndex == SIDE_NOD) {
 		if (index == 0) {
 			return SurfaceCache.GetSurface(SovietScoreBar01PCX, NULL);
 		}
@@ -434,7 +434,7 @@ Surface * __fastcall Get_MP_Score_Bar(int index)
 		if (index == 9) {
 			return SurfaceCache.GetSurface(SovietScoreBar10PCX, NULL);
 		}
-	} else if (Scen->PlayerSideIndex == 2) {
+	} else if (Scen->PlayerSideIndex == SIDE_CIVILIAN) {
 		if (index == 0) {
 			return SurfaceCache.GetSurface(YuriScoreBar01PCX, NULL);
 		}

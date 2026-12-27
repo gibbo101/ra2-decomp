@@ -52,8 +52,8 @@ void CD::Set_Required_Disk(DiskID disk)
 		return;
 	}
 
-	if (disk >= 0) {
-		disk = (DiskID)2;
+	if (disk >= DISK_FIRST) {
+		disk = DISK_FIRESTORM;
 	}
 
 	RequiredCD = disk;
@@ -198,7 +198,7 @@ bool CD::Swap(DiskID disk)
 		return(false);
 	}
 
-	bool newthemes = CCFileClass("THEMEMD.MIX").Is_Available(0);
+	bool newthemes = CCFileClass("THEMEMD.MIX").Is_Available();
 	if (newthemes) {
 		DebugString("     Initializing Themes.MIX\n");
 		ScoresMix = new MixFileClass("THEMEMD.MIX", &FastKey);
@@ -210,7 +210,7 @@ bool CD::Swap(DiskID disk)
 	Theme.Scan();
 
 	sprintf(mixname, "MOVMD%02d.MIX", disk);
-	if (CCFileClass(mixname).Is_Available(0)) {
+	if (CCFileClass(mixname).Is_Available()) {
 		DebugString("     Initializing %s\n", mixname);
 		MoviesMix = new MixFileClass(mixname, &FastKey);
 		if (!MoviesMix) {

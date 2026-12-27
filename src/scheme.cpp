@@ -136,7 +136,7 @@ ColorScheme::ColorScheme(char const * name, HSVClass & hsv, const PaletteClass &
 	Underline(16),
 	Bar(21)
 {
-	Converter = (LightConvertClass *)Build_Light_Converter(HSV, pal1, pal2, &Palette, *VisibleSurface, shade_count, 1000, 1000, 1000, _indexes);
+	Converter = (LightConvertClass *)Build_Light_Converter(HSV, pal1, pal2, &Palette, *VisibleSurface, shade_count, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT, _indexes);
 
 	if (add_to_array) {
 		ColorSchemes.Add(this);

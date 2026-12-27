@@ -58,7 +58,7 @@ GraphicMenuAnimItem::GraphicMenuAnimItem(int id, MSEngine & engine, Point2D cons
 	CCFileClass image_file(image);
 	CCFileClass palette_file(palette);
 
-	if (image_file.Is_Available(0) && palette_file.Is_Available(0)) {
+	if (image_file.Is_Available() && palette_file.Is_Available()) {
 		Drawer = Create_Drawer(palette.text());
 		MSShapeAnim * anim = new MSShapeAnim(image, origin.X, origin.Y, Drawer, rate, loop, SHAPE_NORMAL);
 		if (anim != NULL) {

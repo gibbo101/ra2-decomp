@@ -33,6 +33,8 @@
 #include "weapon.h"
 #include "xpipe.h"
 #include "xstraw.h"
+#include "wolopt.h"
+#include "vhpscan.hh"
 
 char const * const ActionName[ACTION_COUNT] = {
 	"None", "Move", "NoMove", "Enter", "Self", "Attack",
@@ -725,9 +727,9 @@ bool CCINIClass::Put_HousesType(char const * section, char const * entry, Houses
 	strcpy(buffer, "<none>");
 	if (Index_IsMP(value)) {
 		Name_From_Player_At(value, buffer, sizeof(buffer));
-	} else if (value == -2) {
+	} else if (value == LOBBY_RANDOM) {
 		strcpy(buffer, "<random>");
-	} else if (value == -3) {
+	} else if (value == LOBBY_OBSERVER) {
 		strcpy(buffer, "<random>");
 	} else if (value != HOUSE_NONE && value >= 0 && value < HouseTypes.Count()) {
 		strcpy(buffer, HouseTypes[value]->Name());
@@ -1317,7 +1319,7 @@ TypeList<int> CCINIClass::Get_BuildingType_List(CCINIClass const & ini, char con
 // FUNCTION: GAMEMD 0x00477440
 void CCINIClass::Get_Int3(char const * section, char const * entry, int * first, int * second, int * third) const
 {
-	char buffer[512] = "";
+	char buffer[MAX_LINE_LENGTH] = "";
 
 	if (Get_String(section, entry, "", buffer, sizeof(buffer))) {
 		char * token = strtok(buffer, ",");
@@ -1332,7 +1334,7 @@ void CCINIClass::Get_Int3(char const * section, char const * entry, int * first,
 // FUNCTION: GAMEMD 0x00477510
 bool CCINIClass::Put_Int3(char const * section, char const * entry, int first, int second, int third)
 {
-	char buffer[512] = "";
+	char buffer[MAX_LINE_LENGTH] = "";
 
 	sprintf(buffer, "%d,%d,%d", first, second, third);
 	return(Put_String(section, entry, buffer));
@@ -1348,13 +1350,13 @@ int CCINIClass::Get_VHPScan(char const * section, char const * entry, int defval
 	Get_String(section, entry, _vhpscan[defvalue], buffer, sizeof(buffer));
 	char * token = strtok(buffer, ",");
 	if (!strcmpi(token, "None")) {
-		return(0);
+		return(VHPSCAN_NONE);
 	}
 	if (!strcmpi(token, "Normal")) {
-		return(1);
+		return(VHPSCAN_NORMAL);
 	}
 	if (!strcmpi(token, "Strong")) {
-		return(2);
+		return(VHPSCAN_STRONG);
 	}
 	return(defvalue);
 }

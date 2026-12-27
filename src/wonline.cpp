@@ -100,6 +100,17 @@ extern int WestwoodOnline_Tournament;
 #include "srfcache.h"
 #include "stringtable.h"
 
+// Connection results the players report to each other.
+#define TALK_REPORTED_PROBLEM		0
+#define TALK_LOCAL_PROBLEM			1
+#define TALK_FORWARDER_PROBLEM		2
+#define TALK_HOST_ABORTED			3
+
+// Reasons a match search fails.
+#define MATCH_FAILURE_NONE		0
+#define MATCH_FAILURE_NO_AGENT	1
+#define MATCH_FAILURE_TIMEOUT	2
+
 #define CHANNELTYPE_CHAT                 0
 #define CHANNELTYPE_GAME                 41
 
@@ -112,6 +123,14 @@ extern int WestwoodOnline_Tournament;
 #define WOL_REFRESH_LISTS                (WM_USER + 403)
 #define WOL_DOWNLOAD_COMPLETE            (WM_USER + 500)
 #define WOL_DOWNLOAD_FAILED              (WM_USER + 501)
+
+#define MAX_USERNAME_LEN				10
+#define MAX_PASSWORD_LEN				9
+#define MAX_USER_COUNT					16
+#define WOL_LOBBY_NUM					8
+#define WOL_LOBBY_PASSWORD				"zotclot9"
+#define LOB_PREFIX						"Lob_41_"
+#define LADDER_CODE(x)					(x & 0xFFFF00)
 
 #define EV_ABORT                         0
 #define EV_GOT_SERVERS                   1
@@ -169,10 +188,39 @@ public:
 
 #include <io.h>
 #include <math.h>
+
+// Orders of the game list.
+#define GAMESORT_ALPHA					0
+#define GAMESORT_ALPHA_REVERSED			1
+#define GAMESORT_PASSWORD				2
+#define GAMESORT_PASSWORD_REVERSED		3
+#define GAMESORT_OBSERVER				4
+#define GAMESORT_OBSERVER_REVERSED		5
+#define GAMESORT_RESOLUTION				6
+#define GAMESORT_RESOLUTION_REVERSED	7
+#define GAMESORT_TOURNAMENT				8
+#define GAMESORT_TOURNAMENT_REVERSED	9
+#define GAMESORT_BATTLECLAN				10
+#define GAMESORT_BATTLECLAN_REVERSED	11
+#define GAMESORT_NORMAL					12
+#define GAMESORT_NORMAL_REVERSED		13
+#define GAMESORT_PING					14
+#define GAMESORT_PING_REVERSED			15
+
+// Orders of the player list.
+#define USERSORT_NAME					0
+#define USERSORT_NAME_REVERSED			1
+#define USERSORT_RANK					2
+#define USERSORT_RANK_REVERSED			3
+#define USERSORT_SQUAD					4
+#define USERSORT_SQUAD_REVERSED			5
+
 #include "theme.h"
 #include "audpan.hh"
 #include "routmode.hh"
 #include "gamestrt.hh"
+#include "lobcolor.hh"
+#include "modeteam.hh"
 
 // FUNCTION: GAMEMD 0x0077B8A0
 // FUNCTION: GAMEMD 0x0077B8C0
@@ -338,13 +386,13 @@ Wstring g_MatchOpponent;
 bool Is_Matchmaking_Session(void)
 {
 	int t = Session.WOLWelcomeChoice;
-	return(t == 3 || t == 1 || t == 2);
+	return(t == WOL_CHOICE_WORLD_DOMINATION || t == WOL_CHOICE_QUICK_MATCH || t == WOL_CHOICE_QUICK_COOP);
 }
 
 // FUNCTION: GAMEMD 0x0077CF60
 bool Is_Quick_Coop(void)
 {
-	return Session.WOLWelcomeChoice == 2;
+	return Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP;
 }
 
 // FUNCTION: GAMEMD 0x0077CF70
@@ -773,8 +821,8 @@ void Send_Player_List(void)
 		} else {
 			name = Slot_Tag(slot);
 		}
-		strncat(list, name.get(), 0x100);
-		strncat(list, ",", 0x100);
+		strncat(list, name.get(), sizeof(list));
+		strncat(list, ",", sizeof(list));
 	}
 	g_pChat->RequestPublicGameOptions(list);
 }
@@ -853,7 +901,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 			return;
 		}
 	} else if (result <= 32) {
-		ODMessageBox(StringTable::LoadString("TXT_NOBROWSER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5BA), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("TXT_NOBROWSER", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5BA), MB_OK, Wait_Callback_Thunk, 0);
 	}
 }
 
@@ -1053,7 +1101,7 @@ struct ChannelUserInfo {
 	int Accepted;
 	char Rest[0x70];
 };
-ChannelUserInfo g_UserInfo[16];
+ChannelUserInfo g_UserInfo[MAX_USER_COUNT];
 int Channel_Version(void);
 int Count_AI_Slots(void);
 bool No_Observer_Slot(void);
@@ -1067,9 +1115,9 @@ void __fastcall Encode_Channel_ExInfo(char * out)
 	int house0_count = 0;
 	for (int j = 0; j < (int)g_CurrentChannel.currentUsers; j++) {
 		int house = g_UserInfo[j].House;
-		if (house == 0) {
+		if (house == HOUSE_GOOD) {
 			house0_count++;
-		} else if (house == 1) {
+		} else if (house == HOUSE_BAD) {
 			house1_count++;
 		}
 	}
@@ -1144,7 +1192,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 		return;
 	}
 	Session.Players[i]->Slot.Status = status;
-	if (pair && (Session.WOLWelcomeChoice == 3 || Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2) && !g_GameStartRequested && i == 1 && g_UserList.length() == 2) {
+	if (pair && (Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_MATCH || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP) && !g_GameStartRequested && i == 1 && g_UserList.length() == 2) {
 		User *temp, *head = NULL;
 		User source;
 		memset(&source, 0, sizeof(source));
@@ -1155,7 +1203,7 @@ void __fastcall SetPlayerAccepted(Wstring const & who, int status)
 			temp->next = head;
 			head = temp;
 		}
-		g_MatchFailureReason = 0;
+		g_MatchFailureReason = MATCH_FAILURE_NONE;
 		g_CurrentMatchmakingState = MATCH_STATE_STARTING;
 		g_MatchStateTimeout = 90;
 		g_MatchStateTimestamp = time(0);
@@ -1208,6 +1256,9 @@ void __fastcall Fill_Start_Combo(HWND dialog, int id);
 void __fastcall Fill_Team_Combo(HWND dialog, int id);
 int __fastcall Slot_Control_Id(int kind);
 
+// How long a ping may take before it counts as lost, in milliseconds.
+#define PING_TIMEOUT	1000
+
 // FUNCTION: GAMEMD 0x0077ED00
 int __fastcall Assign_House_And_Color(Wstring const & who, int country, int color, int start, int team)
 {
@@ -1242,8 +1293,8 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 		slot->Set_Country(country);
 		int combo = Player_Side_Combo_ID(index);
 		int selection = Side_Combo_Data(dialog, combo, -1);
-		if (country == -3) {
-			if (selection != -3) {
+		if (country == LOBBY_OBSERVER) {
+			if (selection != LOBBY_OBSERVER) {
 				Fill_Observer_Combo(dialog, combo);
 				Fill_Random_Start_Combo(dialog, Player_Start_Combo_ID(index));
 				Fill_Observer_Team_Combo(dialog, Player_Team_Combo_ID(index));
@@ -1251,9 +1302,9 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 				SendMessage(GetDlgItem(dialog, item), OD_DRAWDISABLED, 0, 1);
 				combo = Player_Color_Combo_ID(index);
 				Fill_Random_Color_Combo(dialog, combo);
-				Select_Color_Combo(dialog, combo, 8);
+				Select_Color_Combo(dialog, combo, LOBBY_COLOR_OBSERVER);
 			}
-		} else if (selection == -3) {
+		} else if (selection == LOBBY_OBSERVER) {
 			Fill_Side_Combo(dialog, combo);
 			Fill_Start_Combo(dialog, Player_Start_Combo_ID(index));
 			Fill_Team_Combo(dialog, Player_Team_Combo_ID(index));
@@ -1261,10 +1312,10 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 			SendMessage(GetDlgItem(dialog, item), OD_DRAWDISABLED, 0, 0);
 			combo = Player_Color_Combo_ID(index);
 			Fill_Color_Combo(dialog, combo);
-			Select_Color_Combo(dialog, combo, -2);
+			Select_Color_Combo(dialog, combo, LOBBY_RANDOM);
 		}
-		if (slot->Get_Country() == -3) {
-			slot->Slot.ModeTeamIndex = -1;
+		if (slot->Get_Country() == LOBBY_OBSERVER) {
+			slot->Slot.ModeTeamIndex = MODE_TEAM_OBSERVER;
 		}
 	}
 	if (Session.Slots[index]->Get_Color() != color) {
@@ -1283,7 +1334,7 @@ void __cdecl DebugString(char const * format, ...);
 bool __fastcall Request_Channel_List(unsigned int type, unsigned char ping)
 {
 	DebugString("Requesting channel list type = %d, ping = %d\n", type, ping);
-	if (g_pChat->RequestChannelList(type, ping) != 0) {
+	if (g_pChat->RequestChannelList(type, ping) != S_OK) {
 		return false;
 	}
 	g_ChanListQueue.addTail(type);
@@ -1328,7 +1379,7 @@ bool Wait_For_Channel_List(void)
 			}
 			WOL_Wait_Callback();
 		}
-		if (index == (DWORD)-1) {
+		if (index == WAIT_FAILED) {
 			Focus_Chat_Input();
 			DebugString("WaitForMultipleObjects() failed in Get_Channel_List\n");
 			return false;
@@ -1400,7 +1451,7 @@ int g_SelectedLadderSKU;
 extern int g_GameSKU;
 Channel s_TempChannel;
 Server g_WDTServer;
-extern int WDT_TERRITORY_LOBBY_INDEXES[8];
+extern int WDT_TERRITORY_LOBBY_INDEXES[WOL_LOBBY_NUM];
 extern char g_OwnSquadName[0x29];
 int g_CurrentServerIndex;
 int g_TargetServerIndex;
@@ -1412,7 +1463,7 @@ extern int g_ServerType;
 extern int g_SuspendChatPump;
 extern int g_LastChatListTime;
 int g_LastGameListTime;
-wchar_t const * g_Lobbies[8];
+wchar_t const * g_Lobbies[WOL_LOBBY_NUM];
 extern DWORD g_dwChatAdvise;
 extern DWORD g_dwNetUtilAdvise;
 extern DWORD g_dwDownloadAdvise;
@@ -1460,14 +1511,14 @@ bool WOL_Wait_Callback(void)
 		if ((unsigned)(time(NULL) - g_MatchStateTimestamp) > (unsigned)g_MatchStateTimeout) {
 			if (g_CurrentMatchmakingState != MATCH_STATE_SEARCHING) {
 				if (g_CurrentMatchmakingState >= MATCH_STATE_JOIN_CHANNEL && g_CurrentMatchmakingState <= MATCH_STATE_REQUESTED) {
-					Set_Match_State(MATCH_STATE_FAILED, -1, 2);
+					Set_Match_State(MATCH_STATE_FAILED, -1, MATCH_FAILURE_TIMEOUT);
 				} else {
 					PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchTimeout", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x97A));
-					Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, 0);
+					Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, MATCH_FAILURE_NONE);
 				}
 				SetEvent(g_WaitEventHandles[EV_ERROR]);
 			} else {
-				Set_Match_State(MATCH_STATE_SEARCHING, 180, 0);
+				Set_Match_State(MATCH_STATE_SEARCHING, 180, MATCH_FAILURE_NONE);
 			}
 		}
 	}
@@ -1487,7 +1538,7 @@ bool WOL_Wait_Callback(void)
 				Wstring name;
 				g_WDTTeamLookupQueue.removeTail(name);
 				char * rawName = name.get();
-				if (strlen(rawName) > 9) rawName[9] = '\0';
+				if (strlen(rawName) > MAX_USERNAME_LEN - 1) rawName[MAX_USERNAME_LEN - 1] = '\0';
 				strcpy((char *)new_user->name, rawName);
 				if (last_user == NULL) list = new_user;
 				else last_user->next = new_user;
@@ -1518,7 +1569,7 @@ bool WOL_Wait_Callback(void)
 				Wstring name;
 				g_UserLocaleLookupQueue.removeTail(name);
 				char * rawName = name.get();
-				if (strlen(rawName) > 9) rawName[9] = '\0';
+				if (strlen(rawName) > MAX_USERNAME_LEN - 1) rawName[MAX_USERNAME_LEN - 1] = '\0';
 				strcpy((char *)new_user->name, rawName);
 				if (last_user == NULL) {
 					list = new_user;
@@ -1538,7 +1589,7 @@ bool WOL_Wait_Callback(void)
 		}
 		g_LastChannelLocaleRequestTime = time(0);
 	}
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3 && time(0) > g_NextWDTStatePollTime) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION && time(0) > g_NextWDTStatePollTime) {
 		g_NextWDTStatePollTime = time(0) + 30;
 		Get_WDT_State_Silent();
 	}
@@ -1557,7 +1608,7 @@ bool WOL_Wait_Callback(void)
 			prev_exinfo = time(NULL);
 		}
 	}
-	if (g_GameStarted != 2) {
+	if (g_GameStarted != GAME_START_DONE) {
 		if (g_pChat && g_CurrentChannel.type != CHANNELTYPE_CHAT && time(NULL) - prev_ping > 10) {
 			Wstring self = ((Wstring const &)g_NickName).toLower();
 			if (!Is_Matchmaking_Session()) {
@@ -1571,14 +1622,14 @@ bool WOL_Wait_Callback(void)
 					in_addr address;
 					address.s_addr = user.ipaddr;
 					if (user.ipaddr != 0) {
-						g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
+						g_pNetUtil->RequestPing(inet_ntoa(address), PING_TIMEOUT, &handle);
 					}
 				}
 			}
 			prev_ping = time(NULL);
 		}
 	}
-	if (g_GameStarted == 2 && g_StartGameReceived && !g_StartGameRunning) Start_Game_Now();
+	if (g_GameStarted == GAME_START_DONE && g_StartGameReceived && !g_StartGameRunning) Start_Game_Now();
 	Handle_Preview_Download();
 	return false;
 }
@@ -1603,7 +1654,7 @@ void Reset_WOL_Globals(void)
 	g_BuddyList.clear();
 	g_BuddyRequests.clear();
 	g_BuddyStatus.clear();
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		int sku = WORLDDOM_SKU;
 		g_InstalledLadderSKU = sku;
 		g_SelectedLadderSKU = sku;
@@ -1614,12 +1665,12 @@ void Reset_WOL_Globals(void)
 		g_SelectedLadderSKU = sku;
 		g_ActiveLadder = &g_GeneralLadderDict;
 	}
-	memset(&g_CurrentChannel, 0, 0x10C);
-	memset(&s_TempChannel, 0, 0x10C);
+	memset(&g_CurrentChannel, 0, sizeof(g_CurrentChannel));
+	memset(&s_TempChannel, 0, sizeof(s_TempChannel));
 	memset(&PlayerState.GameServer, 0, sizeof(PlayerState.GameServer));
 	memset(&g_WDTServer, 0, sizeof(g_WDTServer));
 	g_LastErrorMessage[0] = 0;
-	g_MatchFailureReason = 0;
+	g_MatchFailureReason = MATCH_FAILURE_NONE;
 	g_CurrentMatchmakingState = MATCH_STATE_IDLE;
 	g_MatchStateTimeout = -1;
 	g_MatchStateTimestamp = time(NULL);
@@ -1661,7 +1712,7 @@ void Reset_WOL_Globals(void)
 	g_LadderPos = 1;
 	g_JoinLobbyNow = 0;
 	g_ChanListQueue.clear();
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	g_UserAge = 0;
 	g_UserConsent = 0;
 	g_RuleCRC = RulesClass::Get_Rule_Unique_ID();
@@ -1687,7 +1738,7 @@ void Refresh_Lobby_List(void)
 	}
 	Wstring top;
 	int topIndex = SendMessage(list, LB_GETTOPINDEX, 0, 0);
-	if (topIndex != -1) {
+	if (topIndex != LB_ERR) {
 		Get_List_Item_Text(list, topIndex, &top);
 	}
 	SendMessage(list, OD_DISABLEPAINT, 0, 1);
@@ -1699,8 +1750,8 @@ void Refresh_Lobby_List(void)
 		if (strncmp((char *)chan.name, g_LobbyPrefix, strlen(g_LobbyPrefix)) == 0) {
 			int number = atol((char *)chan.name + strlen(g_LobbyPrefix));
 			bool current = strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0;
-			int copy = number / 8;
-			int slot = number % 8;
+			int copy = number / WOL_LOBBY_NUM;
+			int slot = number % WOL_LOBBY_NUM;
 			wchar_t info[80];
 			if (copy == 0) {
 				swprintf(info, L"%s  (%d)", g_Lobbies[slot], chan.currentUsers);
@@ -1730,7 +1781,7 @@ void Refresh_Lobby_List(void)
 		}
 	}
 	int found = SendMessage(list, OD_FINDSTRINGEXACT, 0, (LPARAM)top.text());
-	if (found != -1) {
+	if (found != LB_ERR) {
 		SendMessage(list, LB_SETTOPINDEX, found, 0);
 	}
 	SendMessage(list, OD_DISABLEPAINT, 0, 0);
@@ -1773,7 +1824,7 @@ WideWstring __fastcall User_Tooltip(User * user)
 	}
 	if (g_UserLocales.contains(name)) {
 		if (g_pChat) {
-			int locale = 0;
+			int locale = LOC_UNKNOWN;
 			g_UserLocales.getValue(name, locale);
 			if (locale) {
 				text += Wide_Prepend(L" : ", Locale_Name(locale));
@@ -1810,10 +1861,10 @@ WideWstring __fastcall Game_List_Row_Text(HWND list, int index)
 	if (item >= 0 && item < g_GameChannelList.length()) {
 		g_GameChannelList.get(chan, item);
 		Wstring name((char *)chan.name);
-		name.truncate((char)0x27);
+		name.truncate('\'');
 		User user;
 		memset(&user, 0, sizeof(user));
-		strncpy((char *)user.name, name.get(), 10);
+		strncpy((char *)user.name, name.get(), sizeof(user.name));
 		WideWstring text = User_Tooltip(&user);
 		text += WideWstring(L", ");
 		if (chan.latency != -1) {
@@ -1866,62 +1917,62 @@ extern int g_GameChannelListSortMode;
 bool __fastcall Is_Game_In_Sort_Pass(Channel * chan, int mode, int observer_allowed, int has_observer)
 {
 	int filter = g_GameChannelListSortMode;
-	if ((filter == 2 && mode == 1) || (filter == 3 && mode == 0)) {
+	if ((filter == GAMESORT_PASSWORD && mode == 1) || (filter == GAMESORT_PASSWORD_REVERSED && mode == 0)) {
 		if (chan->flags & CHAN_MODE_KEY) {
 			return true;
 		}
 	}
-	if ((filter == 2 && mode == 0) || (filter == 3 && mode == 1)) {
+	if ((filter == GAMESORT_PASSWORD && mode == 0) || (filter == GAMESORT_PASSWORD_REVERSED && mode == 1)) {
 		if (!(chan->flags & CHAN_MODE_KEY)) {
 			return true;
 		}
 	}
-	if ((filter == 4 && mode == 1) || (filter == 5 && mode == 0)) {
+	if ((filter == GAMESORT_OBSERVER && mode == 1) || (filter == GAMESORT_OBSERVER_REVERSED && mode == 0)) {
 		if (observer_allowed || has_observer) {
 			return true;
 		}
 	}
-	if ((filter == 4 && mode == 0) || (filter == 5 && mode == 1)) {
+	if ((filter == GAMESORT_OBSERVER && mode == 0) || (filter == GAMESORT_OBSERVER_REVERSED && mode == 1)) {
 		if (!observer_allowed && !has_observer) {
 			return true;
 		}
 	}
-	if ((filter == 6 && mode == 1) || (filter == 7 && mode == 0)) {
+	if ((filter == GAMESORT_RESOLUTION && mode == 1) || (filter == GAMESORT_RESOLUTION_REVERSED && mode == 0)) {
 		if ((chan->reserved >> 9) & 3) {
 			return true;
 		}
 	}
-	if ((filter == 6 && mode == 0) || (filter == 7 && mode == 1)) {
+	if ((filter == GAMESORT_RESOLUTION && mode == 0) || (filter == GAMESORT_RESOLUTION_REVERSED && mode == 1)) {
 		if (!((chan->reserved >> 9) & 3)) {
 			return true;
 		}
 	}
-	if ((filter == 8 && mode == 1) || (filter == 9 && mode == 0)) {
+	if ((filter == GAMESORT_TOURNAMENT && mode == 1) || (filter == GAMESORT_TOURNAMENT_REVERSED && mode == 0)) {
 		if (chan->tournament) {
 			return true;
 		}
 	}
-	if ((filter == 8 && mode == 0) || (filter == 9 && mode == 1)) {
+	if ((filter == GAMESORT_TOURNAMENT && mode == 0) || (filter == GAMESORT_TOURNAMENT_REVERSED && mode == 1)) {
 		if (!chan->tournament) {
 			return true;
 		}
 	}
-	if ((filter == 10 && mode == 1) || (filter == 11 && mode == 0)) {
+	if ((filter == GAMESORT_BATTLECLAN && mode == 1) || (filter == GAMESORT_BATTLECLAN_REVERSED && mode == 0)) {
 		if (Is_Channel_Flag_8(chan)) {
 			return true;
 		}
 	}
-	if ((filter == 10 && mode == 0) || (filter == 11 && mode == 1)) {
+	if ((filter == GAMESORT_BATTLECLAN && mode == 0) || (filter == GAMESORT_BATTLECLAN_REVERSED && mode == 1)) {
 		if (!Is_Channel_Flag_8(chan)) {
 			return true;
 		}
 	}
-	if ((filter == 12 && mode == 1) || (filter == 13 && mode == 0)) {
+	if ((filter == GAMESORT_NORMAL && mode == 1) || (filter == GAMESORT_NORMAL_REVERSED && mode == 0)) {
 		if (!Is_Channel_Tournament(chan)) {
 			return true;
 		}
 	}
-	if ((filter == 12 && mode == 0) || (filter == 13 && mode == 1)) {
+	if ((filter == GAMESORT_NORMAL && mode == 0) || (filter == GAMESORT_NORMAL_REVERSED && mode == 1)) {
 		if (Is_Channel_Tournament(chan)) {
 			return true;
 		}
@@ -2012,12 +2063,12 @@ void Refresh_Game_List(void)
 	}
 	Wstring selected;
 	int cur = SendMessage(list, LB_GETCURSEL, 0, 0);
-	if (cur != -1) {
+	if (cur != LB_ERR) {
 		Get_List_Item_Text(list, cur, &selected);
 	}
 	Wstring top;
 	int topIndex = SendMessage(list, LB_GETTOPINDEX, 0, 0);
-	if (topIndex != -1) {
+	if (topIndex != LB_ERR) {
 		Get_List_Item_Text(list, topIndex, &top);
 	}
 	SendMessage(list, OD_DISABLEPAINT, 0, 1);
@@ -2026,15 +2077,15 @@ void Refresh_Game_List(void)
 	int filter = g_GameChannelListSortMode;
 	int count = g_GameChannelList.length();
 	int passes = 1;
-	if (filter == 2 || filter == 3 || filter == 8 || filter == 9 || filter == 10 || filter == 11 || filter == 6 || filter == 7 || filter == 4 || filter == 5 || filter == 12 || filter == 13) {
+	if (filter == GAMESORT_PASSWORD || filter == GAMESORT_PASSWORD_REVERSED || filter == GAMESORT_TOURNAMENT || filter == GAMESORT_TOURNAMENT_REVERSED || filter == GAMESORT_BATTLECLAN || filter == GAMESORT_BATTLECLAN_REVERSED || filter == GAMESORT_RESOLUTION || filter == GAMESORT_RESOLUTION_REVERSED || filter == GAMESORT_OBSERVER || filter == GAMESORT_OBSERVER_REVERSED || filter == GAMESORT_NORMAL || filter == GAMESORT_NORMAL_REVERSED) {
 		passes = 2;
 	}
 	SortEntry * entries = new SortEntry[count];
 	Channel chan;
 	if (entries == NULL) {
-		g_GameChannelListSortMode = 0;
+		g_GameChannelListSortMode = GAMESORT_ALPHA;
 	}
-	if (g_GameChannelListSortMode == 0xF) {
+	if (g_GameChannelListSortMode == GAMESORT_PING_REVERSED) {
 		int n = g_GameChannelList.length();
 		memset(&chan, 0, sizeof(chan));
 		for (int i = 0; i < n; i++) {
@@ -2043,7 +2094,7 @@ void Refresh_Game_List(void)
 			entries[i].Pad = i;
 			entries[i].Key = ping;
 		}
-		qsort(entries, n, 8, (CompareFn)Compare_Pings_Reversed);
+		qsort(entries, n, sizeof(entries[0]), (CompareFn)Compare_Pings_Reversed);
 	} else {
 		int n = g_GameChannelList.length();
 		memset(&chan, 0, sizeof(chan));
@@ -2053,7 +2104,7 @@ void Refresh_Game_List(void)
 			entries[i].Pad = i;
 			entries[i].Key = ping;
 		}
-		qsort(entries, n, 8, (CompareFn)Compare_Pings);
+		qsort(entries, n, sizeof(entries[0]), (CompareFn)Compare_Pings);
 	}
 
 	for (int pass = 0; pass < 2; pass++) {
@@ -2061,8 +2112,8 @@ void Refresh_Game_List(void)
 			for (int j = 0; j < count; j++) {
 				memset(&chan, 0, sizeof(chan));
 				int idx = j;
-				if (g_GameChannelListSortMode != 1) {
-					if (g_GameChannelListSortMode != 0) {
+				if (g_GameChannelListSortMode != GAMESORT_ALPHA_REVERSED) {
+					if (g_GameChannelListSortMode != GAMESORT_ALPHA) {
 						int s = entries[j].Pad;
 						if (s >= 0 && s < count) {
 							idx = s;
@@ -2183,7 +2234,7 @@ void Refresh_Game_List(void)
 	int found = SendMessage(list, OD_FINDSTRINGEXACT, 0, (LPARAM)selected.text());
 	SendMessage(list, LB_SETCURSEL, found, 0);
 	found = SendMessage(list, OD_FINDSTRINGEXACT, 0, (LPARAM)top.text());
-	if (found != -1) {
+	if (found != LB_ERR) {
 		SendMessage(list, LB_SETTOPINDEX, found, 0);
 	}
 	SendMessage(list, OD_DISABLEPAINT, 0, 0);
@@ -2554,15 +2605,15 @@ extern int g_UserListSortMode;
 void __fastcall Insert_User(User * user)
 {
 	int mode = g_UserListSortMode;
-	if (mode == 1) {
+	if (mode == USERSORT_NAME_REVERSED) {
 		Insert_User_By_Name(user, false);
-	} else if (mode == 2) {
+	} else if (mode == USERSORT_RANK) {
 		Insert_User_By_Rank(user, true);
-	} else if (mode == 3) {
+	} else if (mode == USERSORT_RANK_REVERSED) {
 		Insert_User_By_Rank(user, false);
-	} else if (mode == 4) {
+	} else if (mode == USERSORT_SQUAD) {
 		Insert_User_By_Squad(user, true);
-	} else if (mode == 5) {
+	} else if (mode == USERSORT_SQUAD_REVERSED) {
 		Insert_User_By_Squad(user, false);
 	} else {
 		Insert_User_By_Name(user, true);
@@ -2697,12 +2748,9 @@ static inline int Compare_User_Names(UserSort const * a, UserSort const * b)
 	char * an = a->Name;
 	int la = strlen(an);
 	int lb = strlen(bn);
-	int r;
+	int r = 0;
 	if (la && lb) {
 		r = strcmpi(an, bn);
-		if (r != 0) {
-			goto done;
-		}
 	} else {
 		if (la > 0) {
 			return -1;
@@ -2711,14 +2759,15 @@ static inline int Compare_User_Names(UserSort const * a, UserSort const * b)
 			return 1;
 		}
 	}
-	User first;
-	User second;
-	memset(&first, 0, sizeof(first));
-	memset(&second, 0, sizeof(second));
-	g_UserList.get(first, a->Index);
-	g_UserList.get(second, b->Index);
-	r = strcmpi((char *)first.name, (char *)second.name);
-done:
+	if (r == 0) {
+		User first;
+		User second;
+		memset(&first, 0, sizeof(first));
+		memset(&second, 0, sizeof(second));
+		g_UserList.get(first, a->Index);
+		g_UserList.get(second, b->Index);
+		r = strcmpi((char *)first.name, (char *)second.name);
+	}
 	return r;
 }
 
@@ -2884,6 +2933,7 @@ Surface * __fastcall Rank_Image(RankedUser * user)
 }
 
 #include "multiplayer.h"
+#include "coopcamp.h"
 
 void __fastcall Refresh_Slot_Settings(HWND dialog, bool full);
 void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
@@ -2910,7 +2960,8 @@ int g_DialogDisplayLatin;
 int g_DialogBuddyDisplayState;
 int g_DialogDisplaySquad;
 
-#include "coopcamp.h"
+#include "country.hh"
+#include "slotmode.hh"
 
 // FUNCTION: GAMEMD 0x00783C80
 void __fastcall Draw_Player_List(int keep_selection, bool refresh_all)
@@ -2975,7 +3026,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool refresh_all)
 			Char_To_Wide(info, (char *)user.name, -1);
 			thecell.string.set(info);
 
-			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 				if ((user.flags & CHAT_USER_CHANNELOWNER) == 0) {
 					int color;
 					Wstring team = Wstring_Narrow(thecell.string.get());
@@ -3116,7 +3167,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool refresh_all)
 
 			slot_index = Player_Name_To_Index((char *)user.name);
 
-			house = 0;
+			house = HOUSE_GOOD;
 			star = 0;
 			if (slot_index != -1) {
 				house = g_UserInfo[slot_index].House;
@@ -3168,39 +3219,39 @@ void __fastcall Draw_Player_List(int keep_selection, bool refresh_all)
 
 			thecell.type = OwnerDraw::CellData::SURFACE;
 			switch (house) {
-				case 0:
+				case COUNTRY_AMERICA:
 					thecell.surf = SurfaceCache.GetSurface("usai.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_GDI", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1186));
 					break;
-				case 1:
+				case COUNTRY_KOREA:
 					thecell.surf = SurfaceCache.GetSurface("japi.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_GDI", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x118A));
 					break;
-				case 2:
+				case COUNTRY_FRANCE:
 					thecell.surf = SurfaceCache.GetSurface("frai.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_GDI", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x118E));
 					break;
-				case 3:
+				case COUNTRY_GERMANY:
 					thecell.surf = SurfaceCache.GetSurface("geri.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_GDI", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1192));
 					break;
-				case 4:
+				case COUNTRY_BRITAIN:
 					thecell.surf = SurfaceCache.GetSurface("gbri.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_GDI", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1196));
 					break;
-				case 5:
+				case COUNTRY_LIBYA:
 					thecell.surf = SurfaceCache.GetSurface("djbi.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_NOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x119A));
 					break;
-				case 6:
+				case COUNTRY_IRAQ:
 					thecell.surf = SurfaceCache.GetSurface("arbi.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_NOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x119E));
 					break;
-				case 7:
+				case COUNTRY_CUBA:
 					thecell.surf = SurfaceCache.GetSurface("lati.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_NOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x11A2));
 					break;
-				case 8:
+				case COUNTRY_RUSSIA:
 					thecell.surf = SurfaceCache.GetSurface("rusi.pcx", NULL);
 					swprintf(info, L"%s", StringTable::LoadString("TXT_NOD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x11A6));
 					break;
@@ -3623,7 +3674,7 @@ public:
 				g_GeneralLadderDict.add(ladder_name, *temp);
 			}
 
-			if (g_CurrentChannel.type == CHANNELTYPE_CHAT && (g_UserListSortMode == 2 || g_UserListSortMode == 3)) {
+			if (g_CurrentChannel.type == CHANNELTYPE_CHAT && (g_UserListSortMode == USERSORT_RANK || g_UserListSortMode == USERSORT_RANK_REVERSED)) {
 				int count = g_UserList.length();
 				User user;
 				for (int i = 0; i < count; i++) {
@@ -3751,9 +3802,9 @@ public:
 		if (message) {
 			wchar_t text[0x1400];
 			Char_To_Wide(text, message, -1);
-			ODMessageBox(text, 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(text, MB_OK, Wait_Callback_Thunk, 0);
 		} else {
-			ODMessageBox(L"Unknown Status", 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(L"Unknown Status", MB_OK, Wait_Callback_Thunk, 0);
 		}
 		HWND chat = WS_Find_Dialog(IDD_WOL_WAITING);
 		if (chat) {
@@ -3858,6 +3909,7 @@ extern int g_CommandLineRouterMode;
 extern int ManglerServerCount;
 int ManglerServerPorts[64];
 #include "ccrand.h"
+#include "locstat.hh"
 
 extern int icons_loaded;
 
@@ -3867,10 +3919,10 @@ void __fastcall Apply_Endpoint_Map(char *options);
 
 static inline void Set_Initial_Player_Options(NodeNameType *node)
 {
-	node->Set_Country(-2);
-	node->Set_Color(-2);
-	node->Set_Start(-2);
-	node->Set_Team(-2);
+	node->Set_Country(LOBBY_RANDOM);
+	node->Set_Color(LOBBY_RANDOM);
+	node->Set_Start(LOBBY_RANDOM);
+	node->Set_Team(LOBBY_RANDOM);
 }
 
 bool Slots_Filled(void);
@@ -3905,7 +3957,7 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview);
 
 static inline void Clear_Channel(Channel & channel)
 {
-	memset(&channel, 0, 0x10C);
+	memset(&channel, 0, sizeof(channel));
 }
 
 bool Channel_Full(void);
@@ -4129,7 +4181,7 @@ public:
 			sprintf(fullpath, "%s/%s", updates->patchpath, updates->patchfile);
 			sprintf(localfile, "%s\\%s", updates->localpath, updates->patchfile);
 			CreateDirectory((char *)updates->localpath, NULL);
-			g_pDownload->DownloadFile((char *)updates->server, (char *)updates->login, (char *)updates->password, fullpath, localfile, "SOFTWARE\\Westwood\\Yuri's Revenge");
+			g_pDownload->DownloadFile((char *)updates->server, (char *)updates->login, (char *)updates->password, fullpath, localfile, APP_REG_KEY);
 			i++;
 			swprintf(status, StringTable::LoadString("TXT_DOWNLOADING_X_OF_Y", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1596), i, count);
 			WideWstring text(status);
@@ -4144,7 +4196,7 @@ public:
 			}
 			updates = updates->next;
 		}
-		ODMessageBox(StringTable::LoadString("TXT_GAME_RESTART", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x15B6), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("TXT_GAME_RESTART", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x15B6), MB_OK, Wait_Callback_Thunk, 0);
 		SetEvent(g_WaitEventHandles[EV_QUITGAME]);
 		SetCurrentDirectory(working_dir);
 		return 0;
@@ -4258,7 +4310,7 @@ public:
 			wcscpy(g_LastErrorMessage, StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1693));
 			SetEvent(g_WaitEventHandles[EV_ABORT]);
 			break;
-		case 0:
+		case S_OK:
 			if (icons_loaded == 0) {
 				char const * gametypes;
 				g_pChat->GetGametypeList(&gametypes);
@@ -4368,8 +4420,8 @@ public:
 			Char_To_Wide(joinname, (char *)channel->name, -1);
 			if (strncmp((char *)channel->name, g_LobbyPrefix, 7) == 0) {
 				int lobby = atol((char *)channel->name + strlen(g_LobbyPrefix));
-				int d = lobby / 8;
-				int m = lobby % 8;
+				int d = lobby / WOL_LOBBY_NUM;
+				int m = lobby % WOL_LOBBY_NUM;
 				if (d == 0) {
 					swprintf(joinname, L"%s", g_Lobbies[m]);
 				} else {
@@ -4400,7 +4452,7 @@ public:
 					SetEvent(g_WaitEventHandles[EV_ERROR]);
 				} else {
 					ODMessageBox(
-						StringTable::LoadString("TXT_GAME_CLOSED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x173C), 0,
+						StringTable::LoadString("TXT_GAME_CLOSED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x173C), MB_OK,
 						Wait_Callback_Thunk, false);
 				}
 			} else if (result == CHAT_E_BADCHANNELPASSWORD) {
@@ -4409,7 +4461,7 @@ public:
 								   StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1743));
 					SetEvent(g_WaitEventHandles[EV_ERROR]);
 				} else {
-					ODMessageBox(StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1746), 0,
+					ODMessageBox(StringTable::LoadString("TXT_BADPASS", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1746), MB_OK,
 								 Wait_Callback_Thunk, false);
 				}
 			} else if (result == CHAT_E_CHANNELFULL) {
@@ -4419,14 +4471,14 @@ public:
 					SetEvent(g_WaitEventHandles[EV_ERROR]);
 				} else {
 					ODMessageBox(
-						StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1750), 0,
+						StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1750), MB_OK,
 						Wait_Callback_Thunk, false);
 					if (s_TempChannel.type == CHANNELTYPE_CHAT) {
 						SetEvent(g_WaitEventHandles[EV_ERROR]);
 					}
 				}
 			} else if (result == CHAT_E_BANNED) {
-				ODMessageBox(StringTable::LoadString("TXT_JOINBAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1759), 0,
+				ODMessageBox(StringTable::LoadString("TXT_JOINBAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1759), MB_OK,
 							 Wait_Callback_Thunk, false);
 				SetEvent(g_WaitEventHandles[EV_ERROR]);
 				g_CurrentLobby++;
@@ -4539,9 +4591,9 @@ public:
 			}
 		} else {
 			if (g_CurrentChannel.type == CHANNELTYPE_GAME) {
-				VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rule->PlayerJoined, 1.0f, AUDIO_PAN_CENTER, 0);
 			}
-			if (channel->type != CHANNELTYPE_CHAT && (g_GameStartRequested || g_GameStarted != 0 || g_StartGameReceived)) {
+			if (channel->type != CHANNELTYPE_CHAT && (g_GameStartRequested || g_GameStarted != GAME_START_NONE || g_StartGameReceived)) {
 				g_pChat->RequestUserKick(user);
 				return 0;
 			}
@@ -4553,7 +4605,7 @@ public:
 				Wstring ladder_name;
 				ladder_name.set((char *)user->name);
 				ladder_name.toLower();
-				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 					Wstring name;
 					bool found = false;
 					for (i = 0; i < g_WDTTeamLookupQueue.length(); i++) {
@@ -4685,7 +4737,7 @@ public:
 					Session.Players.Add(node);
 					Assign_Slot(node);
 					if (Is_Internal_Session() && channel->type != CHANNELTYPE_CHAT) {
-						if (Session.WOLWelcomeChoice != 3) {
+						if (Session.WOLWelcomeChoice != WOL_CHOICE_WORLD_DOMINATION) {
 							DecodePubGameopt(g_MatchStartText, NULL);
 						} else {
 							Apply_Endpoint_Map(strchr(g_MatchStartText, ':'));
@@ -4801,7 +4853,7 @@ public:
 			ladder_name.set((char *)users->name);
 			ladder_name.toLower();
 
-			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 				if (!g_WDTTeams.contains(ladder_name)) {
 					g_WDTTeamLookupQueue.addHead(ladder_name);
 				}
@@ -4959,7 +5011,7 @@ public:
 		bool ok = listed == count && all_found;
 		if (!ok) {
 			g_GameStartRequested = false;
-			g_GameStarted = 0;
+			g_GameStarted = GAME_START_NONE;
 		} else {
 			if (Is_Matchmaking_Session()) {
 				HWND dialog = WS_Find_Dialog(IDD_WOL_MATCHING);
@@ -4985,7 +5037,7 @@ public:
 			g_StartGameRunning = false;
 			g_StartGameReceived = true;
 			User_List_To_Session_Players(users);
-			g_GameStarted = 2;
+			g_GameStarted = GAME_START_DONE;
 			DebugString("Starting a %d player game.\n", Session.NumPlayers);
 			User *host = Get_Channel_Host();
 			if (host)
@@ -5157,7 +5209,7 @@ public:
 					host = Get_Channel_Host();
 					if (host && !stricmp((char *)host->name, g_NickName.text())) {
 						if (Slots_Filled()) {
-							Set_Slot_Node(window, Slot_Control_Id(row), LobbyObserverEntry, 0);
+							Set_Slot_Node(window, Slot_Control_Id(row), LobbyObserverEntry, SLOT_NOTIFY_NONE);
 							changed = true;
 							Send_Player_List();
 							PumpGameopts(true, false);
@@ -5167,7 +5219,7 @@ public:
 							player->Slot.ModeTeamIndex = 0;
 							Set_Slot_Node(window, Slot_Control_Id(LobbyObserverSlot), LobbyObserverEntry, 0);
 							index = Assign_Slot(player);
-							Set_Slot_Node(window, Slot_Control_Id(index), player, 0);
+							Set_Slot_Node(window, Slot_Control_Id(index), player, SLOT_NOTIFY_NONE);
 							Send_Player_List();
 							Session.PlayerFirewall[index] = Session.PlayerFirewall[row];
 							Session.PlayerLocalAddress[index] = Session.PlayerLocalAddress[row];
@@ -5179,7 +5231,7 @@ public:
 					host = Get_Channel_Host();
 					if (host && !stricmp((char *)host->name, g_NickName.text())) {
 						if (No_Observer_Slot()) {
-							Set_Slot_Node(window, Slot_Control_Id(index), LobbyOpenEntry, 0);
+							Set_Slot_Node(window, Slot_Control_Id(index), LobbyOpenEntry, SLOT_NOTIFY_NONE);
 							Send_Player_List();
 						} else {
 							player->Set_Country(-3);
@@ -5192,7 +5244,7 @@ public:
 							SendMessage(GetDlgItem(window, observer_control), OD_DRAWDISABLED, 0, 1);
 							int control = Player_Color_Combo_ID(LobbyObserverSlot);
 							Fill_Random_Color_Combo(window, control);
-							Select_Color_Combo(window, control, 8);
+							Select_Color_Combo(window, control, LOBBY_COLOR_OBSERVER);
 							index = LobbyObserverSlot;
 							PumpGameopts(true, false);
 							Draw_Player_List(0, false);
@@ -5443,7 +5495,7 @@ public:
 		if (g_ChatAutoReplyEnabled) {
 			g_pChat->RequestPrivateUnicodeMessage(user, g_ChatReplyMsg.get());
 		}
-		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, AUDIO_PAN_CENTER);
 		return 0;
 	}
 
@@ -5497,7 +5549,7 @@ public:
 		if (g_ChatAutoReplyEnabled) {
 			g_pChat->RequestPrivateUnicodeMessage(user, g_ChatReplyMsg.get());
 		}
-		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, AUDIO_PAN_CENTER);
 		return 0;
 	}
 
@@ -5506,7 +5558,7 @@ public:
 	HRESULT __stdcall OnPageSend(HRESULT result)
 	{
 		wchar_t message[128];
-		if (result == 0) {
+		if (result == S_OK) {
 			SMessagePrintf(ColorSystem, StringTable::LoadString("TXT_PAGESENT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1FFD));
 			return 0;
 		}
@@ -5572,8 +5624,8 @@ public:
 				strcpy(name, (char *)channel->name);
 				if (!strncmp(name, g_LobbyPrefix, 7)) {
 					int value = atol(name + strlen(g_LobbyPrefix));
-					int division = value / 8;
-					int remainder = value % 8;
+					int division = value / WOL_LOBBY_NUM;
+					int remainder = value % WOL_LOBBY_NUM;
 					if (division == 0)
 						sprintf(name, "%s", g_Lobbies[remainder]);
 					else
@@ -5612,8 +5664,8 @@ public:
 					if (channel->type == CHANNELTYPE_CHAT &&
 						!strncmp((char *)channel->name, g_LobbyPrefix, strlen(g_LobbyPrefix))) {
 						int value = atol((char *)channel->name + strlen(g_LobbyPrefix));
-						int division = value / 8;
-						location.set(g_Lobbies[value % 8]);
+						int division = value / WOL_LOBBY_NUM;
+						location.set(g_Lobbies[value % WOL_LOBBY_NUM]);
 						if (division != 0) {
 							location += L" ";
 							location += WideWstring_FromInt(division + 1);
@@ -5644,8 +5696,8 @@ public:
 				if (channel->type == CHANNELTYPE_CHAT &&
 					!strncmp((char *)channel->name, g_LobbyPrefix, strlen(g_LobbyPrefix))) {
 					int value = atol((char *)channel->name + strlen(g_LobbyPrefix));
-					int division = value / 8;
-					int remainder = value % 8;
+					int division = value / WOL_LOBBY_NUM;
+					int remainder = value % WOL_LOBBY_NUM;
 					WideWstring lobby(g_Lobbies[remainder]);
 					if (division != 0) {
 						lobby += L" ";
@@ -5738,7 +5790,7 @@ public:
 				DebugString("NetStatus disconnect ingame\n");
 			} else {
 				if (WS_Find_Dialog(IDD_WOL_CUSTOM_MATCH)) {
-					ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x211E), 0, Wait_Callback_Thunk, 0);
+					ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x211E), MB_OK, Wait_Callback_Thunk, 0);
 				}
 				g_IgnoreNetStatus = 1;
 				g_ConnectionLost = 1;
@@ -5820,7 +5872,7 @@ public:
 				name.set((char *)channels->name);
 				name.truncate('\'');
 				name.toLower();
-				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+				if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 					Wstring temp;
 					bool found = false;
 					for (int m = 0; m < g_WDTTeamLookupQueue.length(); m++) {
@@ -5991,10 +6043,10 @@ public:
 	// CChatEventSink::OnServerBannedYou
 	HRESULT __stdcall OnServerBannedYou(HRESULT result, time_t bannedTill)
 	{
-		if (!g_PlayingNetGame && result == 0) {
+		if (!g_PlayingNetGame && result == S_OK) {
 			wchar_t text[200];
 			swprintf(text, StringTable::LoadString("TXT_BANNEDTILL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2269), ctime(&bannedTill));
-			ODMessageBox(text, 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(text, MB_OK, Wait_Callback_Thunk, 0);
 		}
 		return 0;
 	}
@@ -6017,7 +6069,7 @@ public:
 	// CChatEventSink::OnUserFlags
 	HRESULT __stdcall OnUserFlags(HRESULT result, LPCSTR name, unsigned int flags, unsigned int mask)
 	{
-		if (result == 0) {
+		if (result == S_OK) {
 			for (int i = 0; i < g_UserList.length(); i++) {
 				User user;
 				if (g_UserList.get(user, i) && stricmp((char *)user.name, name) == 0) {
@@ -6048,8 +6100,8 @@ public:
 		memset(_kickmessage, 0, sizeof(_kickmessage));
 		if (_strnicmp((char *)channel->name, g_LobbyPrefix, strlen(g_LobbyPrefix)) == 0) {
 			int lobby = atol((char *)channel->name + strlen(g_LobbyPrefix));
-			int copy = lobby / 8;
-			int slot = lobby % 8;
+			int copy = lobby / WOL_LOBBY_NUM;
+			int slot = lobby % WOL_LOBBY_NUM;
 			if (copy == 0) {
 				sprintf(_kickmessage, "%s", g_Lobbies[slot]);
 			} else {
@@ -6069,7 +6121,7 @@ public:
 				wide = message;
 			}
 			if (!g_CurrentChannel.type) {
-				ODMessageBox(wide.get(), 0, Wait_Callback_Thunk, 0);
+				ODMessageBox(wide.get(), MB_OK, Wait_Callback_Thunk, 0);
 				g_CurrentLobby++;
 			} else {
 				HWND dialog = WS_Find_Dialog(IDD_WOL_CUSTOM_MATCH);
@@ -6111,7 +6163,7 @@ public:
 				} else {
 					profile = g_PlayerProfile;
 				}
-				profile->SetLocale(users->locale, 2);
+				profile->SetLocale(users->locale, LOCALE_FROM_SERVER);
 				if (options.IsStoreLoginAllowed()) {
 					profile->Save(&g_NickName);
 				}
@@ -6170,7 +6222,7 @@ public:
 	// CChatEventSink::OnSetTeam
 	HRESULT __stdcall OnSetTeam(HRESULT result, int newteam)
 	{
-		if (result == 0) {
+		if (result == S_OK) {
 			Session.House = newteam;
 			Wstring name;
 			char handle[64];
@@ -6250,6 +6302,12 @@ public:
 // SYNTHETIC: GAMEMD 0x007AC5D0
 // ??_GWonlineStringDialogControl@@UAEPAXI@Z
 
+#include "pagecmd.hh"
+#include "wonlres.hh"
+
+// The Westwood Online API the game is built for.
+#define WOLAPI_VERSION	0x10010
+
 // FUNCTION: GAMEMD 0x00785370
 int __fastcall Startup_Chat(HINSTANCE instance)
 {
@@ -6267,8 +6325,8 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 		result = AtlAdvise(g_pChat, g_pChatSink->GetUnknown(), IID_IChatEvent, &g_dwChatAdvise);
 	}
 	if (g_pChat == NULL || result != S_OK) {
-		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23DC), 0, (bool (*)(void))NULL, 0);
-		return -2;
+		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23DC), MB_OK, (bool (*)(void))NULL, 0);
+		return WONLINE_UNAVAILABLE;
 	}
 	CoCreateInstance(CLSID_NetUtil, NULL, CLSCTX_INPROC_SERVER, IID_INetUtil, (void **)&g_pNetUtil);
 	if (g_pNetUtil != NULL) {
@@ -6276,8 +6334,8 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 		result = AtlAdvise(g_pNetUtil, g_pNetUtilSink->GetUnknown(), IID_INetUtilEvent, &g_dwNetUtilAdvise);
 	}
 	if (g_pNetUtil == NULL || result != S_OK) {
-		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23EC), 0, (bool (*)(void))NULL, 0);
-		return -2;
+		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23EC), MB_OK, (bool (*)(void))NULL, 0);
+		return WONLINE_UNAVAILABLE;
 	}
 	CoCreateInstance(CLSID_Download, NULL, CLSCTX_INPROC_SERVER, IID_IDownload, (void **)&g_pDownload);
 	if (g_pDownload != NULL) {
@@ -6285,14 +6343,14 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 		result = AtlAdvise(g_pDownload, g_pDownloadSink->GetUnknown(), IID_IDownloadEvent, &g_dwDownloadAdvise);
 	}
 	if (g_pDownload == NULL || result != S_OK) {
-		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23FC), 0, (bool (*)(void))NULL, 0);
-		return -2;
+		ODMessageBox(StringTable::LoadString("TXT_APIMISSING", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x23FC), MB_OK, (bool (*)(void))NULL, 0);
+		return WONLINE_UNAVAILABLE;
 	}
 	unsigned long version;
 	g_pChat->GetVersion(&version);
-	if (version < 0x10010) {
-		ODMessageBox(StringTable::LoadString("TXT_APIWRONGVERSION", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2408), 0, (bool (*)(void))NULL, 0);
-		return -2;
+	if (version < WOLAPI_VERSION) {
+		ODMessageBox(StringTable::LoadString("TXT_APIWRONGVERSION", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2408), MB_OK, (bool (*)(void))NULL, 0);
+		return WONLINE_UNAVAILABLE;
 	}
 	g_pChat->SetAttributeValue("RegPath", APP_REG_KEY);
 	HKEY key;
@@ -6309,7 +6367,7 @@ int __fastcall Startup_Chat(HINSTANCE instance)
 			RegCloseKey(key);
 		}
 	}
-	return 1;
+	return WONLINE_OK;
 }
 
 static int Compare_Users(User *u1, User *u2)
@@ -6339,19 +6397,19 @@ void __fastcall Handle_User_Leave(User *user)
 {
 	stricmp(g_NickName.get(), (char *)user->name);
 	if (g_CurrentChannel.type != CHANNELTYPE_CHAT) {
-		VocClass::PlayGlobal(Rule->PlayerLeft, 1.0f, 0x2000, 0);
+		VocClass::PlayGlobal(Rule->PlayerLeft, 1.0f, AUDIO_PAN_CENTER, 0);
 	}
 	if (user->flags & CHAT_USER_MYSELF) {
 		DebugString("Local user leaving channel\n");
-		if (g_GameStarted != 0) {
+		if (g_GameStarted != GAME_START_NONE) {
 			DebugString("Local user leaving channel after game start\n");
 		}
 		wchar_t name[64];
 		Char_To_Wide(name, (char *)g_CurrentChannel.name, -1);
-		if (strncmp((char *)g_CurrentChannel.name, g_LobbyPrefix, 7) == 0) {
+		if (strncmp((char *)g_CurrentChannel.name, g_LobbyPrefix, sizeof(LOB_PREFIX) - 1) == 0) {
 			int number = atol((char *)g_CurrentChannel.name + strlen(g_LobbyPrefix));
-			int page = number / 8;
-			int lobby = number % 8;
+			int page = number / WOL_LOBBY_NUM;
+			int lobby = number % WOL_LOBBY_NUM;
 			if (page == 0) {
 				swprintf(name, L"%s", g_Lobbies[lobby]);
 			} else {
@@ -6385,7 +6443,7 @@ void __fastcall Handle_User_Leave(User *user)
 			Free_Coop_Game_Setup_Art();
 			ShowWindow(guest, SW_HIDE);
 			OwnerDraw::SetUserData2(guest, 1);
-			if (Session.WOLWelcomeChoice == 4) {
+			if (Session.WOLWelcomeChoice == WOL_CHOICE_CUSTOM_MATCH) {
 				if (g_PlayingNetGame) {
 					if (main) {
 						ShowWindow(main, SW_HIDE);
@@ -6397,7 +6455,7 @@ void __fastcall Handle_User_Leave(User *user)
 						PostMessageA(main, WOL_REFRESH_LISTS, 0, 0);
 					}
 				}
-			} else if (Session.WOLWelcomeChoice == 5) {
+			} else if (Session.WOLWelcomeChoice == WOL_CHOICE_PLAY_BUDDY) {
 				DebugString("Setting g_JoinLobbyNow, Guest\n");
 				g_JoinLobbyNow = 1;
 			}
@@ -6408,7 +6466,7 @@ void __fastcall Handle_User_Leave(User *user)
 			Free_Coop_Game_Setup_Art();
 			ShowWindow(game, SW_HIDE);
 			OwnerDraw::SetUserData2(game, 1);
-			if (Session.WOLWelcomeChoice == 4) {
+			if (Session.WOLWelcomeChoice == WOL_CHOICE_CUSTOM_MATCH) {
 				if (g_PlayingNetGame) {
 					if (main) {
 						ShowWindow(main, SW_HIDE);
@@ -6420,7 +6478,7 @@ void __fastcall Handle_User_Leave(User *user)
 						PostMessageA(main, WOL_REFRESH_LISTS, 0, 0);
 					}
 				}
-			} else if (Session.WOLWelcomeChoice == 5) {
+			} else if (Session.WOLWelcomeChoice == WOL_CHOICE_PLAY_BUDDY) {
 				DebugString("Setting g_JoinLobbyNow, Host\n");
 			}
 		}
@@ -6434,7 +6492,7 @@ void __fastcall Handle_User_Leave(User *user)
 		--Session.Suspended;
 		return;
 	}
-	if (g_GameStarted == 2) {
+	if (g_GameStarted == GAME_START_DONE) {
 		DebugString("other player leaving channel after Game Started\n");
 		return;
 	}
@@ -6457,8 +6515,8 @@ void __fastcall Handle_User_Leave(User *user)
 			if (g_CurrentChannel.type != CHANNELTYPE_CHAT) {
 				memmove(&g_UserInfo[index],
 						&g_UserInfo[index + 1],
-						sizeof(ChannelUserInfo) * (15 - index));
-				if (g_GameStarted != 2) {
+						sizeof(ChannelUserInfo) * (MAX_USER_COUNT - 1 - index));
+				if (g_GameStarted != GAME_START_DONE) {
 					for (unsigned j = 1; j < ARRAY_SIZE(g_UserInfo); ++j) {
 						g_UserInfo[j].Accepted = 0;
 						EnableWindow(GetDlgItem(GameoptWindow(), IDC_ACCEPT), 1);
@@ -6501,7 +6559,7 @@ void __fastcall Handle_User_Leave(User *user)
 			if (WS_Top_Window_ID() == IDD_MAPGEN_FS) {
 				HWND window = WS_Top_Window();
 				int index = SendDlgItemMessageA(window, IDC_MAPGEN_GAMETYPE, LB_GETCURSEL, 0, 0);
-				if (index != -1) {
+				if (index != LB_ERR) {
 					MultiplayerGameMode *mode =
 						(MultiplayerGameMode *)SendDlgItemMessageA(window, IDC_MAPGEN_GAMETYPE, LB_GETITEMDATA, index, 0);
 					if (mode) {
@@ -6527,7 +6585,7 @@ static inline void Reset_Wait_Event_At(int index)
 void Logout_WOnline(void)
 {
 	g_IgnoreNetStatus = 1;
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		g_WDTTeams.clear();
 	}
 	if (g_pChat) {
@@ -6535,7 +6593,7 @@ void Logout_WOnline(void)
 			Reset_Wait_Event_At(i);
 		}
 		WOL_Wait_Callback();
-		if (g_pChat->RequestLogout() == 0) {
+		if (g_pChat->RequestLogout() == S_OK) {
 			Show_Wait_Window(WOL_WAIT_LOGOUT_DONE, StringTable::LoadString("TXT_WOL_LOGGING_OUT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2537), 0);
 			for (int tries = 0; tries < 5; tries++) {
 				DWORD index;
@@ -6599,6 +6657,9 @@ char g_WDTHost[128];
 int g_WDTPort;
 extern int g_LanguageCode;
 
+#define WDT_REQ_STATE_EVERYTHING 3
+#define WDT_REQ_STATE_LAST_CYCLE 5
+
 // FUNCTION: GAMEMD 0x00786270
 bool Get_WDT_State_Silent(void)
 {
@@ -6620,7 +6681,7 @@ bool Get_WDT_State_Silent(void)
 	}
 	if (g_pNetUtil != NULL) {
 		DebugString("Get_WDT_State_Silent: WDTHost is %s, port is %d\n", g_WDTHost, g_WDTPort);
-		g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 3);
+		g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, WDT_REQ_STATE_EVERYTHING);
 		return true;
 	}
 	return false;
@@ -6632,7 +6693,7 @@ int __fastcall Startup_Chat(HINSTANCE instance);
 int Initialize_Wonline(void)
 {
 	if (g_WOnlineInitialized) {
-		return 1;
+		return WONLINE_OK;
 	}
 	g_WOnlineInitialized = 1;
 	Init_Lobby_Entries();
@@ -6682,8 +6743,8 @@ static inline Wstring Strip_Server_Prefix(Server * server)
 static inline void Check_Locale(Wstring & key, int & locale, rc_ptr<PlayerProfile> & profile, User & user)
 {
 	if (profile.Get() != NULL && profile.Get()->Locale != locale) {
-		if (profile.Get()->Locale == 0) {
-			profile.Get()->SetLocale(locale, 2);
+		if (profile.Get()->Locale == LOC_UNKNOWN) {
+			profile.Get()->SetLocale(locale, LOCALE_FROM_SERVER);
 			profile.Get()->Save(&g_NickName);
 		}
 		int value = profile.Get()->Locale;
@@ -6694,22 +6755,9 @@ static inline void Check_Locale(Wstring & key, int & locale, rc_ptr<PlayerProfil
 	}
 }
 
-static inline int Wait_For_Event(void)
-{
-	int timeout = 30000;
-	int wait;
-	while ((wait = WaitForMultipleObjects(EV_COUNT, g_WaitEventHandles, FALSE, 100)) == WAIT_TIMEOUT) {
-		timeout -= 100;
-		if (timeout <= 0) {
-			return EV_COUNT;
-		}
-		WOL_Wait_Callback();
-	}
-	ResetEvent(g_WaitEventHandles[wait]);
-	return wait;
-}
-
 bool __fastcall Connect_To_Server(Server * server);
+
+int __fastcall Wait_For_Wait_Event(int seconds, int count);
 
 // FUNCTION: GAMEMD 0x007864C0
 bool __fastcall Connect_To_Server(Server * server)
@@ -6726,13 +6774,13 @@ bool __fastcall Connect_To_Server(Server * server)
 	g_pChat->RequestConnection(server, 0x14, g_PlaintextPassword);
 	int tries = 0x14;
 	for (;;) {
-		int wait = Wait_For_Event();
+		int wait = Wait_For_Wait_Event(30, EV_COUNT);
 		if (wait == EV_ABORT) {
 			Close_Wonline_Wait(WOL_WAIT_ALL);
 			return false;
 		}
 		if (wait == EV_ERROR) {
-			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x25F3), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x25F3), MB_OK, Wait_Callback_Thunk, 0);
 			Close_Wonline_Wait(WOL_WAIT_ALL);
 			return false;
 		}
@@ -6741,7 +6789,7 @@ bool __fastcall Connect_To_Server(Server * server)
 			return false;
 		}
 		if (tries-- < 0) {
-			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x25FA), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x25FA), MB_OK, Wait_Callback_Thunk, 0);
 			Close_Wonline_Wait(WOL_WAIT_ALL);
 			return false;
 		}
@@ -6750,7 +6798,7 @@ bool __fastcall Connect_To_Server(Server * server)
 		}
 	}
 	Close_Wonline_Wait(WOL_WAIT_ALL);
-	g_pChat->SetClientVersion(0x10010);
+	g_pChat->SetClientVersion(WOLAPI_VERSION);
 	g_IgnoreNetStatus = 0;
 	Session.Read_MultiPlayer_Settings();
 	WOLOptionsClass options;
@@ -6760,7 +6808,7 @@ bool __fastcall Connect_To_Server(Server * server)
 	} else {
 		profile = g_PlayerProfile;
 	}
-	if (Session.WOLWelcomeChoice == 4 || Session.WOLWelcomeChoice == 5) {
+	if (Session.WOLWelcomeChoice == WOL_CHOICE_CUSTOM_MATCH || Session.WOLWelcomeChoice == WOL_CHOICE_PLAY_BUDDY) {
 		{
 			Wstring name = Strip_Server_Prefix(server);
 			profile.Get()->SetName(&name);
@@ -6775,8 +6823,8 @@ bool __fastcall Connect_To_Server(Server * server)
 	Session.Write_MultiPlayer_Settings();
 	WOL_Set_Last_Valid_Persona(g_NickName);
 	if (g_pNetUtil != NULL && strlen(g_LadderServerHost) != 0) {
-		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU), -1, 0, 0);
+		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU));
 	}
 	for (int j = 0; j < ARRAY_SIZE(g_WaitEventHandles); j++) {
 		ResetEvent(g_WaitEventHandles[j]);
@@ -6786,13 +6834,13 @@ bool __fastcall Connect_To_Server(Server * server)
 	strcpy((char *)user.name, g_NickName.get());
 	g_pChat->RequestUserLocale(&user);
 	for (;;) {
-		int wait = Wait_For_Event();
+		int wait = Wait_For_Wait_Event(30, EV_COUNT);
 		if (wait == EV_ABORT) {
 			Close_Wonline_Wait(WOL_WAIT_ALL);
 			break;
 		}
 		if (wait == EV_ERROR) {
-			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x264F), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x264F), MB_OK, Wait_Callback_Thunk, 0);
 			Close_Wonline_Wait(WOL_WAIT_ALL);
 			break;
 		}
@@ -6806,25 +6854,25 @@ bool __fastcall Connect_To_Server(Server * server)
 	}
 	Wstring key = ((Wstring const &)g_NickName).toLower();
 	if (g_UserLocales.contains(key)) {
-		int locale = 0;
+		int locale = LOC_UNKNOWN;
 		g_UserLocales.getValue(key, locale);
-		if (locale != 0) {
+		if (locale != LOC_UNKNOWN) {
 			Check_Locale(key, locale, profile, user);
 			return true;
 		}
 	}
-	int pick = 0;
+	int pick = LOC_UNKNOWN;
 	if (profile.Get() != NULL) {
 		pick = profile->Locale;
 	}
-	if (pick == 0) {
+	if (pick == LOC_UNKNOWN) {
 		pick = Select_WDT_Location();
 		if (profile.Get() != NULL) {
-			profile->SetLocale(pick, 3);
+			profile->SetLocale(pick, LOCALE_FROM_PLAYER);
 			profile->Save(&g_NickName);
 		}
 	}
-	if (pick != 0) {
+	if (pick != LOC_UNKNOWN) {
 		g_pChat->RequestSetLocale((Locale)pick);
 		g_pChat->RequestUserLocale(&user);
 		int locale = pick;
@@ -6913,7 +6961,7 @@ bool Handle_Connection_Error(void)
 			ViewHTML(url, 1);
 		}
 	} else {
-		ODMessageBox(g_LastErrorMessage, 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(g_LastErrorMessage, MB_OK, Wait_Callback_Thunk, 0);
 	}
 	return result;
 }
@@ -6935,7 +6983,7 @@ namespace OwnerDraw { void __fastcall End_Dialog(HWND window); }
 
 static inline bool Is_Internal_Session(void)
 {
-	return Session.WOLWelcomeChoice == 3 || Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2;
+	return Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_MATCH || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP;
 }
 
 static void Focus_Dialog_Item(HWND window, int id)
@@ -6945,13 +6993,17 @@ static void Focus_Dialog_Item(HWND window, int id)
 
 int Request_Server_List_With_Wait(void);
 
+#define SERVER_LIST_OK 0
+#define SERVER_LIST_FAILED 1
+#define SERVER_LIST_QUIT 2
+
 // FUNCTION: GAMEMD 0x00787010
 int Login_WOL(void)
 {
 	bool failed = false;
 	g_OnConnectionResult = 0;
 	int result = Initialize_Wonline();
-	if (result != 1) {
+	if (result != WONLINE_OK) {
 		return result;
 	}
 	memset(&g_CurrentChannel, 0, sizeof(g_CurrentChannel));
@@ -6960,18 +7012,18 @@ int Login_WOL(void)
 	g_GameChannelList.clear();
 	g_UserList.clear();
 	g_ChannelCount = 0;
-	result = 0;
+	result = WONLINE_BACK;
 	int error = Request_Server_List_With_Wait();
 	switch (error) {
-		case 0:
+		case SERVER_LIST_OK:
 			break;
-		case 2:
+		case SERVER_LIST_QUIT:
 			failed = true;
-			result = -1;
+			result = WONLINE_DOWNLOAD_PATCH;
 			break;
 		default:
 			failed = true;
-			result = -2;
+			result = WONLINE_UNAVAILABLE;
 			break;
 	}
 	WOLOptionsClass options;
@@ -7001,7 +7053,7 @@ int Login_WOL(void)
 				if (index != -1) {
 					g_CurrentServerIndex = index;
 					if (Connect_To_Selected_Server()) {
-						return 1;
+						return WONLINE_OK;
 					}
 					failed = Handle_Connection_Error();
 				}
@@ -7015,7 +7067,7 @@ int Login_WOL(void)
 			WOL_Set_Auto_Login_Persona(empty);
 		}
 		if (failed) {
-			return 0;
+			return WONLINE_BACK;
 		}
 		DebugString("Creating login dlg\n");
 		SimpleWonlineDialogControl control;
@@ -7063,14 +7115,14 @@ int Login_WOL(void)
 					Session.Write_MultiPlayer_Settings();
 				}
 				if (!saved.IsAutoLoginAllowed() || !WOL_Get_Auto_Login()) {
-					return 1;
+					return WONLINE_OK;
 				}
 				Darken_Surface(NULL, true);
 				SimpleWonlineDialogControl next;
 				Load_Auto_Login_Query_Art();
 				Run_Dialog_Control(IDD_WOL_AUTOLOGIN, Wonline_Autologin_Dialog_Proc, &next);
 				Free_Auto_Login_Query_Art();
-				return 1;
+				return WONLINE_OK;
 			}
 		}
 	}
@@ -7097,7 +7149,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 static inline bool Is_WDT_Session(void)
 {
-	return Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3;
+	return Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION;
 }
 
 // FUNCTION: GAMEMD 0x00787770
@@ -7105,21 +7157,21 @@ int __fastcall Join_WOL_Lobby(HWND win, bool first_time)
 {
 	int retval = 0;
 
-	if (g_PlayingNetGame && Is_WDT_Session() && Session.Winner != -1 && Session.Winner < 8) {
+	if (g_PlayingNetGame && Is_WDT_Session() && Session.Winner != -1 && Session.Winner < MAX_PLAYERS) {
 		Wstring name = Narrow_Text(Session.Score[Session.Winner].Name);
 		if (strnicmp(name.get(), Session.Handle, sizeof(Session.Handle)) == 0) {
-			if (Session.House == 0) {
+			if (Session.House == HOUSE_GOOD) {
 				Play_WDT_Sound(g_WDT_GDIWinEmphasisSounds);
-			} else if (Session.House == 1) {
+			} else if (Session.House == HOUSE_BAD) {
 				Play_WDT_Sound(g_WDT_NodWinEmphasisSounds);
 			}
-		} else if (Session.House == 0) {
+		} else if (Session.House == HOUSE_GOOD) {
 			Play_WDT_Sound(g_WDT_GDILoseEmphasisSounds);
 		}
 	}
 
 	g_PlayingNetGame = 0;
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	if (Is_WDT_Session()) {
 		g_pChat->RequestSetTeam(Session.House);
 		if (!g_WDTSoundsInited) {
@@ -7130,7 +7182,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool first_time)
 
 	if (g_ConnectionLost) {
 		int result = Login_WOL();
-		if (result != 1) {
+		if (result != WONLINE_OK) {
 			return result;
 		}
 	}
@@ -7228,7 +7280,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool first_time)
 		}
 		if (idx != EV_EXIT) {
 			if (idx == EV_SKIRMISH) {
-				retval = 2;
+				retval = WONLINE_SKIRMISH;
 				break;
 			}
 			if (idx == EV_ERROR) {
@@ -7253,7 +7305,7 @@ logout:
 
 cleanup:
 	Close_Wonline_Wait(WOL_WAIT_ALL);
-	ODMessageBox(g_LastErrorMessage, 0, Wait_Callback_Thunk, 0);
+	ODMessageBox(g_LastErrorMessage, MB_OK, Wait_Callback_Thunk, 0);
 	if (win) {
 		WS_Destroy_Dialog(win, 0);
 	}
@@ -7311,7 +7363,7 @@ int __fastcall Pick_Lobby(bool check_capacity)
 	char entry[32];
 	int i;
 
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		memset(buf, 0, sizeof(buf));
 		memset(wide_name, 0, sizeof(buf));
 		memset(entry, 0, sizeof(entry));
@@ -7339,7 +7391,7 @@ int __fastcall Pick_Lobby(bool check_capacity)
 
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			if (wcscmp(g_Lobbies[i], wide_name) == 0) {
 				if (!check_capacity || (int)chan.currentUsers <= user_cap) {
 					return i;
@@ -7360,7 +7412,7 @@ int __fastcall Pick_Lobby(bool check_capacity)
 	unsigned int fewest = 10000;
 	for (i = 0; i < count; i++) {
 		g_UserChannels.get(chan, i);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			size_t territory_prefix_length = wcslen(wide_name);
 			if (wcsncmp(g_Lobbies[i], wide_name, territory_prefix_length) == 0) {
 				if (!check_capacity || (int)chan.currentUsers <= user_cap) {
@@ -7425,10 +7477,10 @@ bool __fastcall Leave_Channel(int id, int wait)
 long __fastcall Request_Channel_Join(Channel * chan, Wstring & key, WideWstring text)
 {
 	if (strcmp((char *)chan->name, (char *)g_CurrentChannel.name) == 0 || strcmp((char *)chan->name, (char *)s_TempChannel.name) == 0) {
-		return 0;
+		return S_OK;
 	}
 	if (!Leave_Channel(WOL_WAIT_CHANNEL_LEAVE, 1)) {
-		return 1;
+		return S_FALSE;
 	}
 	strcpy((char *)chan->key, key.text());
 	s_TempChannel = *chan;
@@ -7446,10 +7498,10 @@ int __fastcall Join_Lobby(bool check_capacity)
 		g_UserChannels.get(chan, lobby);
 		long result;
 		{
-			Wstring key("zotclot9");
+			Wstring key(WOL_LOBBY_PASSWORD);
 			result = Request_Channel_Join(&chan, key, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2A01)));
 		}
-		if (result == 0) {
+		if (result == S_OK) {
 			HWND dialog = WS_Find_Dialog(IDD_WOL_CUSTOM_MATCH);
 			if (dialog) {
 				SetFocus(GetDlgItem(dialog, IDC_INPUT));
@@ -7575,16 +7627,16 @@ first_nick_retry:
 	}
 	g_UserConsent = 0;
 	g_UserAge = -1;
-	if (g_pNetUtil->RequestAgeCheck(month, day, year, email) != 0) {
-		ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ABB), 0, Wait_Callback_Thunk, 0);
+	if (g_pNetUtil->RequestAgeCheck(month, day, year, email) != S_OK) {
+		ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ABB), MB_OK, Wait_Callback_Thunk, 0);
 		goto pick_dialog;
 	}
 	Show_Wait_Window(WOL_WAIT_NEW_NICK, StringTable::LoadString("WOL:RequestingNickname", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ABE), 1);
 	if (g_UserAge < 0) {
 		if (g_AgeCheckResult == NETUTIL_E_INVALIDFIELD) {
-			ODMessageBox(StringTable::LoadString("TXT_REQUIRED_FIELD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AC2), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_REQUIRED_FIELD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AC2), MB_OK, Wait_Callback_Thunk, 0);
 		} else {
-			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AC4), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AC4), MB_OK, Wait_Callback_Thunk, 0);
 		}
 		goto first_nick_retry;
 	}
@@ -7645,18 +7697,18 @@ pick_dialog:
 		shareinfo = g_WOLRegistrationShareInfo;
 	}
 	if (strcmp(pass, verify) != 0) {
-		ODMessageBox(StringTable::LoadString("TXT_PASSWORD_VERIFY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B41), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("TXT_PASSWORD_VERIFY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B41), MB_OK, Wait_Callback_Thunk, 0);
 		goto pick_dialog;
 	}
 	if (strlen(pass) != 8) {
-		ODMessageBox(StringTable::LoadString("TXT_PASSWORD_TOO_SHORT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B46), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("TXT_PASSWORD_TOO_SHORT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B46), MB_OK, Wait_Callback_Thunk, 0);
 		goto pick_dialog;
 	}
-	if (g_pNetUtil->RequestNewNick(nick, pass, email, parent_email, newsletter, shareinfo) != 0) {
+	if (g_pNetUtil->RequestNewNick(nick, pass, email, parent_email, newsletter, shareinfo) != S_OK) {
 		goto cant_connect;
 	}
 	Show_Wait_Window(WOL_WAIT_NEW_NICK, StringTable::LoadString("TXT_REQ_NICK", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B4D), 1);
-	if (g_OnNewNickResult >= 0) {
+	if (SUCCEEDED(g_OnNewNickResult)) {
 		goto done;
 	}
 	goto pick_dialog;
@@ -7665,24 +7717,24 @@ date_chain:
 	if (month < 12) {
 		if (day > 0 && day <= 31) {
 			if (year <= 0) {
-				ODMessageBox(StringTable::LoadString("TXT_INVALID_YEAR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAE), 0, Wait_Callback_Thunk, 0);
+				ODMessageBox(StringTable::LoadString("TXT_INVALID_YEAR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAE), MB_OK, Wait_Callback_Thunk, 0);
 				goto first_nick_retry;
 			}
 			if (strlen(email) < 6) {
-				ODMessageBox(StringTable::LoadString("TXT_INVALID_EMAIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AB0), 0, Wait_Callback_Thunk, 0);
+				ODMessageBox(StringTable::LoadString("TXT_INVALID_EMAIL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AB0), MB_OK, Wait_Callback_Thunk, 0);
 			} else {
-				ODMessageBox(StringTable::LoadString("TXT_REQUIRED_FIELD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AB2), 0, Wait_Callback_Thunk, 0);
+				ODMessageBox(StringTable::LoadString("TXT_REQUIRED_FIELD", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AB2), MB_OK, Wait_Callback_Thunk, 0);
 			}
 		} else {
-			ODMessageBox(StringTable::LoadString("TXT_INVALID_DAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAC), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_INVALID_DAY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAC), MB_OK, Wait_Callback_Thunk, 0);
 		}
 		goto first_nick_retry;
 	}
 invalid_month:
-	ODMessageBox(StringTable::LoadString("TXT_INVALID_MONTH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAA), 0, Wait_Callback_Thunk, 0);
+	ODMessageBox(StringTable::LoadString("TXT_INVALID_MONTH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2AAA), MB_OK, Wait_Callback_Thunk, 0);
 	goto first_nick_retry;
 cant_connect:
-	ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B4B), 0, Wait_Callback_Thunk, 0);
+	ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2B4B), MB_OK, Wait_Callback_Thunk, 0);
 done:
 	ShowWindow(win, SW_SHOW);
 	OwnerDraw::SetUserData2(win, 0);
@@ -7829,6 +7881,13 @@ class WonlineStringDialogControl : public SimpleWonlineDialogControl
 		Wstring Text;
 };
 
+// Bits of Channel::reserved. The lobby number takes the low byte.
+#define CHANNEL_BATTLE_CLAN			0x0100
+#define CHANNEL_LIMIT_640			0x0200
+#define CHANNEL_LIMIT_800			0x0400
+#define CHANNEL_QUICK_MATCH			0x0800
+#define CHANNEL_WORLD_DOMINATION	0x1000
+
 // FUNCTION: GAMEMD 0x00789960
 bool __fastcall Join_Game_Channel(Channel * chan, bool extra)
 {
@@ -7837,9 +7896,9 @@ bool __fastcall Join_Game_Channel(Channel * chan, bool extra)
 	}
 	unsigned int mask = chan->reserved;
 	int limit;
-	if (mask & 0x400) {
+	if (mask & CHANNEL_LIMIT_800) {
 		limit = 800;
-	} else if (mask & 0x200) {
+	} else if (mask & CHANNEL_LIMIT_640) {
 		limit = 640;
 	} else {
 		limit = 1024;
@@ -7847,7 +7906,7 @@ bool __fastcall Join_Game_Channel(Channel * chan, bool extra)
 	if (Options.ScreenWidth > limit) {
 		{
 			const wchar_t * text;
-			if (mask & 0x400) {
+			if (mask & CHANNEL_LIMIT_800) {
 				text = StringTable::LoadString("WOL:ResolutionLimited800", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2CE3);
 			} else {
 				text = StringTable::LoadString("WOL:ResolutionLimited640", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2CE4);
@@ -7873,7 +7932,7 @@ bool __fastcall Join_Game_Channel(Channel * chan, bool extra)
 		name = dialog.Text;
 		name.replace(" ", "_");
 	}
-	return Request_Channel_Join(chan, name, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2D1B))) == 0;
+	return Request_Channel_Join(chan, name, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2D1B))) == S_OK;
 }
 
 char g_FindUserName[11];
@@ -7962,16 +8021,16 @@ bool __fastcall Host_Game(void)
 	strcpy((char *)channel.exInfo, user_options);
 	if (Is_WDT_Session()) {
 		channel.tournament = 1;
-		channel.reserved |= 0x1000;
+		channel.reserved |= CHANNEL_WORLD_DOMINATION;
 	} else if (Is_Internal_Session()) {
 		if (Is_Quick_Coop()) channel.tournament = 0;
 		else channel.tournament = 1;
-		channel.reserved |= 0x800;
+		channel.reserved |= CHANNEL_QUICK_MATCH;
 	} else {
 		channel.tournament = control.Tournament;
-		if (control.BattleClan) channel.reserved |= 0x100;
+		if (control.BattleClan) channel.reserved |= CHANNEL_BATTLE_CLAN;
 		Session.WOLLimitResolution = control.LimitResolution;
-		if (control.LimitResolution) channel.reserved |= Options.ScreenWidth == 800 ? 0x400 : 0x200;
+		if (control.LimitResolution) channel.reserved |= Options.ScreenWidth == 800 ? CHANNEL_LIMIT_800 : CHANNEL_LIMIT_640;
 	}
 	channel.reserved += g_CurrentLobby;
 	Leave_Channel(WOL_WAIT_CHANNEL_LEAVE | WOL_WAIT_IDLE, false);
@@ -7995,20 +8054,20 @@ bool __fastcall Host_Game(void)
 		Session.Set_Color(profile->Color, false);
 	}
 	Session.Start = -1;
-	Session.InitialStart = -2;
+	Session.InitialStart = LOBBY_RANDOM;
 	who->Set_Country(Session.Chosen_House());
 	who->Set_Color(Session.Chosen_Color());
-	who->Set_Start(-2);
-	who->Set_Team(-2);
+	who->Set_Start(LOBBY_RANDOM);
+	who->Set_Team(LOBBY_RANDOM);
 	who->Slot.Status = 1;
 	who->Slot.ModeTeamIndex = 0;
-	LobbyObserverSlot = 7;
+	LobbyObserverSlot = MAX_PLAYERS - 1;
 	Game::ObserverMode = control.Observer;
 	Update_Observer_Buttons(0);
 	if (Game::ObserverMode) {
 		LobbyObserverSlot = 0;
-		who->Slot.ModeTeamIndex = -1;
-		who->Set_Country(-3);
+		who->Slot.ModeTeamIndex = MODE_TEAM_OBSERVER;
+		who->Set_Country(LOBBY_OBSERVER);
 	}
 	Session.Players.Add(who);
 	Seat_First_Player(0);
@@ -8016,13 +8075,13 @@ bool __fastcall Host_Game(void)
 	HRESULT result = g_pChat->RequestChannelCreate(&channel);
 	bool bad_key = result == CHAT_E_PARAMERROR;
 	if (bad_key) {
-		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), 0, Wait_Callback_Thunk, false);
+		ODMessageBox(Wonline_Text("TXT_BAD_CHANKEY", 0x2E0D), MB_OK, Wait_Callback_Thunk, false);
 		Close_Wonline_Wait(WOL_WAIT_IDLE);
 		return false;
 	}
-	bool failed = result != 0;
+	bool failed = result != S_OK;
 	if (failed) {
-		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), 0, Wait_Callback_Thunk, false);
+		ODMessageBox(Wonline_Text("TXT_CANTCREATE_CHAN", 0x2E13), MB_OK, Wait_Callback_Thunk, false);
 		Close_Wonline_Wait(WOL_WAIT_IDLE);
 		return false;
 	}
@@ -8092,35 +8151,35 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 	struct { wchar_t prefix[64]; wchar_t message[64]; } buf;
 	User user;
 	wchar_t name[16];
-	int result = 0;
+	int result = PAGE_COMMAND_NONE;
 
 	wcscpy(buf.prefix, StringTable::LoadString("TXT_PAGE_COMMAND", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2E8E));
 	if (wcsnicmp(input, buf.prefix, wcslen(buf.prefix)) == 0) {
 		int length = 0;
 		int size = wcslen(input) + 1;
-		wchar_t * copy = (wchar_t *)operator new(size * 2);
+		wchar_t * copy = (wchar_t *)operator new(size * sizeof(wchar_t));
 		if (!copy) {
-			return 0;
+			return PAGE_COMMAND_NONE;
 		}
 		copy = wcsncpy(copy, input, size);
 		if (!copy) {
-			return 0;
+			return PAGE_COMMAND_NONE;
 		}
 		wchar_t * cursor = copy + wcslen(buf.prefix);
 		while (*cursor && wcsncmp(cursor, L" ", 1) == 0) {
 			cursor++;
 		}
-		while (*cursor && wcsncmp(cursor, L" ", 1) != 0 && length <= 10) {
+		while (*cursor && wcsncmp(cursor, L" ", 1) != 0 && length <= MAX_USERNAME_LEN) {
 			name[length++] = *cursor++;
 		}
 		name[length] = 0;
 		while (*cursor && wcsncmp(cursor, L" ", 1) == 0) {
 			cursor++;
 		}
-		if (length > 10) {
-			result = 1;
+		if (length > MAX_USERNAME_LEN) {
+			result = PAGE_COMMAND_DONE;
 		} else if (length == 0) {
-			result = 1;
+			result = PAGE_COMMAND_DONE;
 		} else {
 			bool muted = false;
 			if (Is_Multiplayer_Observer()) {
@@ -8136,11 +8195,11 @@ int __fastcall Parse_Page_Command(wchar_t * input)
 					strcpy((char *)user.name, Wide_To_Narrow(name));
 					g_pChat->RequestUnicodePage(&user, cursor);
 				}
-				result = 1;
+				result = PAGE_COMMAND_DONE;
 			} else {
 				int scheme = GadgetClass::Get_Color_Scheme();
 				Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2ECA), scheme, TPF_TEXT, int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
-				result = 2;
+				result = PAGE_COMMAND_REFUSED;
 			}
 		}
 		delete copy;
@@ -8161,19 +8220,19 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 	wchar_t shortcmd[128];
 	User user;
 	wchar_t cmd[128];
-	int result = 0;
+	int result = PAGE_COMMAND_NONE;
 
 	wcscpy(cmd, StringTable::LoadString("TXT_REPLY_COMMAND", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2EDE));
 	wcscpy(shortcmd, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2EDF));
 	if (wcsnicmp(input, cmd, wcslen(cmd)) == 0 || wcsncmp(input, shortcmd, wcslen(shortcmd)) == 0) {
 		int size = wcslen(input) + 1;
-		wchar_t * copy = (wchar_t *)operator new(size * 2);
+		wchar_t * copy = (wchar_t *)operator new(size * sizeof(wchar_t));
 		if (!copy) {
-			return 0;
+			return PAGE_COMMAND_NONE;
 		}
 		copy = wcsncpy(copy, input, size);
 		if (!copy) {
-			return 0;
+			return PAGE_COMMAND_NONE;
 		}
 		wchar_t * cursor;
 		if (wcsncmp(input, cmd, wcslen(cmd)) == 0) {
@@ -8199,7 +8258,7 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 					strcpy((char *)user.name, g_LastPagerName);
 					g_pChat->RequestUnicodePage(&user, cursor);
 				}
-				result = 1;
+				result = PAGE_COMMAND_DONE;
 			} else {
 				wcscpy(message, StringTable::LoadString("TXT_NO_ONE_WHOM_TO_REPLY", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2F12));
 				HWND top = WS_Top_Window();
@@ -8215,12 +8274,12 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 					int scheme = GadgetClass::Get_Color_Scheme();
 					Session.Messages.Add_Message(NULL, 0, message, scheme, TPF_TEXT, int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				}
-				result = 2;
+				result = PAGE_COMMAND_REFUSED;
 			}
 		} else {
 			int scheme = GadgetClass::Get_Color_Scheme();
 			Session.Messages.Add_Message(NULL, 0, StringTable::LoadString("TXT_OBSERVER_CANT_PAGE", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x2F2A), scheme, TPF_TEXT, int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
-			result = 2;
+			result = PAGE_COMMAND_REFUSED;
 		}
 		delete copy;
 	}
@@ -8257,6 +8316,10 @@ void Free_WOL_Options_Art(void);
 bool Host_Game(void);
 BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
+// Timers that reload the two lists in the custom match lobby.
+#define LOBBY_GAMES_TIMER		0
+#define LOBBY_CHANNELS_TIMER	1
+
 // FUNCTION: GAMEMD 0x0078AC10
 BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -8272,13 +8335,13 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					EnableWindow(GetDlgItem(window, IDC_REFCHAN), TRUE);
 					return FALSE;
 
-				case 1:
+				case LOBBY_CHANNELS_TIMER:
 					if (WS_Top_Window() == window && !Request_Chat_Channel_List(false)) {
 						SetEvent(g_WaitEventHandles[EV_ERROR]);
 					}
 					break;
 
-				case 0:
+				case LOBBY_GAMES_TIMER:
 					if (WS_Top_Window() == window && !Request_Game_Channel_List(1, false)) {
 						SetEvent(g_WaitEventHandles[EV_ERROR]);
 					}
@@ -8295,7 +8358,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			break;
 
 		case WM_DESTROY:
-			KillTimer(window, 0);
+			KillTimer(window, LOBBY_GAMES_TIMER);
 			KillTimer(window, IDC_REFCHAN);
 			Write_Observer_Mode();
 			return FALSE;
@@ -8320,11 +8383,11 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			switch (LOWORD(wparam)) {
 				case IDC_CHANNELS: {
 					int index = SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0);
-					if (index == -1) {
+					if (index == LB_ERR) {
 						return FALSE;
 					}
 					int extra = SendMessage((HWND)lparam, LB_GETITEMDATA, index, 0);
-					if (HIWORD(wparam) == LBN_SELCHANGE && extra != -1) {
+					if (HIWORD(wparam) == LBN_SELCHANGE && extra != LB_ERR) {
 						Channel chan;
 						if (g_UserChannels.get(chan, extra)) {
 							if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) != 0 && strcmp((char *)chan.name, (char *)s_TempChannel.name) != 0) {
@@ -8372,11 +8435,11 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						SendMessage(input, OD_SETTEXTW, 0, (LPARAM)L"");
 						if (text.length() > 0) {
 							int parsed = Parse_Page_Command(text.get());
-							if (parsed != 0) {
-								if (parsed == 1) {
+							if (parsed != PAGE_COMMAND_NONE) {
+								if (parsed == PAGE_COMMAND_DONE) {
 									int count = 0;
 									unsigned length = text.length() + 1;
-									wchar_t * copy = (wchar_t *)operator new(length * 2);
+									wchar_t * copy = (wchar_t *)operator new(length * sizeof(wchar_t));
 									wcscpy(primary_command, StringTable::LoadString("TXT_PAGE_COMMAND", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x31C3));
 									if (!copy) {
 										return FALSE;
@@ -8390,7 +8453,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 										++body;
 									}
 									while (*body) {
-										if (wcsncmp(body, L" ", 1) == 0 || count > 10) {
+										if (wcsncmp(body, L" ", 1) == 0 || count > MAX_USERNAME_LEN) {
 											break;
 										}
 										nickname[count++] = *body++;
@@ -8399,7 +8462,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 									while (*body && wcsncmp(body, L" ", 1) == 0) {
 										++body;
 									}
-									if (count > 10) {
+									if (count > MAX_USERNAME_LEN) {
 										PMessagePrintf(-1, StringTable::LoadString("TXT_NAME_TOO_LONG", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x31E1));
 									} else if (count == 0) {
 										PMessagePrintf(-1, StringTable::LoadString("TXT_NO_NAME_SPECIFIED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x31E3));
@@ -8412,7 +8475,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 								}
 							} else if (Reply_To_Last_Pager(text.get())) {
 								unsigned length = text.length() + 1;
-								wchar_t * copy = (wchar_t *)operator new(length * 2);
+								wchar_t * copy = (wchar_t *)operator new(length * sizeof(wchar_t));
 								wcscpy(primary_command, StringTable::LoadString("TXT_REPLY_COMMAND", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x31FB));
 								wcscpy(alternate_command, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x31FC));
 								if (!copy) {
@@ -8520,7 +8583,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					int index = SendMessage(list, LB_GETCURSEL, 0, 0);
 					bool joined = false;
 					int extra = -1;
-					if (index != -1) {
+					if (index != LB_ERR) {
 						extra = SendMessage(list, LB_GETITEMDATA, index, 0);
 						if (extra >= 0 && extra < g_GameChannelList.length()) {
 							Channel chan;
@@ -8611,31 +8674,31 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					return FALSE;
 
 				case IDC_LOBBY_PLAYBUDDY:
-					Session.WOLWelcomeChoice = 5;
-					Session.WOLReturnChoice = 4;
+					Session.WOLWelcomeChoice = WOL_CHOICE_PLAY_BUDDY;
+					Session.WOLReturnChoice = WOL_CHOICE_CUSTOM_MATCH;
 					Set_Dialog_Waiting(window);
 					SetEvent(g_WaitEventHandles[EV_EXIT]);
 					return FALSE;
 
 				case IDC_GAMESORT_ALPHA:
-					g_GameChannelListSortMode = (g_GameChannelListSortMode == 0);
+					g_GameChannelListSortMode = (g_GameChannelListSortMode == GAMESORT_ALPHA);
 					Refresh_Game_List();
 					return FALSE;
 
 				case IDC_GAMESORT_PING:
-					g_GameChannelListSortMode = (g_GameChannelListSortMode == 14) ? 15 : 14;
+					g_GameChannelListSortMode = (g_GameChannelListSortMode == GAMESORT_PING) ? GAMESORT_PING_REVERSED : GAMESORT_PING;
 					Refresh_Game_List();
 					return FALSE;
 
 				case IDC_GAMESORT_RESLOCK:
-					if (g_GameChannelListSortMode == 6) {
-						g_GameChannelListSortMode = 7;
-					} else if (g_GameChannelListSortMode == 7) {
-						g_GameChannelListSortMode = 4;
-					} else if (g_GameChannelListSortMode == 4) {
-						g_GameChannelListSortMode = 5;
+					if (g_GameChannelListSortMode == GAMESORT_RESOLUTION) {
+						g_GameChannelListSortMode = GAMESORT_RESOLUTION_REVERSED;
+					} else if (g_GameChannelListSortMode == GAMESORT_RESOLUTION_REVERSED) {
+						g_GameChannelListSortMode = GAMESORT_OBSERVER;
+					} else if (g_GameChannelListSortMode == GAMESORT_OBSERVER) {
+						g_GameChannelListSortMode = GAMESORT_OBSERVER_REVERSED;
 					} else {
-						g_GameChannelListSortMode = 6;
+						g_GameChannelListSortMode = GAMESORT_RESOLUTION;
 					}
 					Refresh_Game_List();
 					return FALSE;
@@ -8656,7 +8719,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					int index = SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0);
 					int extra = -1;
 					bool joinable = false;
-					if (index != -1) {
+					if (index != LB_ERR) {
 						extra = SendMessage((HWND)lparam, LB_GETITEMDATA, index, 0);
 						if (extra >= 0 && extra < g_GameChannelList.length()) {
 							Channel chan;
@@ -8699,10 +8762,10 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 						}
 					}
 					int selected = SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0);
-					if (!g_GameListResetPending || selected != -1) {
+					if (!g_GameListResetPending || selected != LB_ERR) {
 						g_LastSelectedGameIndex = extra;
 					}
-					if (g_GameListResetPending && selected == -1) {
+					if (g_GameListResetPending && selected == LB_ERR) {
 						g_GameListResetPending = 0;
 					}
 					HWND join_button = GetDlgItem(window, IDC_JOINLEAVE);
@@ -8726,7 +8789,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 				}
 
 				case IDC_GAMESORT_PASSWORD:
-					g_GameChannelListSortMode = (g_GameChannelListSortMode == 2) ? 3 : 2;
+					g_GameChannelListSortMode = (g_GameChannelListSortMode == GAMESORT_PASSWORD) ? GAMESORT_PASSWORD_REVERSED : GAMESORT_PASSWORD;
 					Refresh_Game_List();
 					return FALSE;
 
@@ -8741,52 +8804,52 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					break;
 
 				case IDC_GAMESORT_GAMETYPE:
-					if (g_GameChannelListSortMode == 12) {
-						g_GameChannelListSortMode = 8;
+					if (g_GameChannelListSortMode == GAMESORT_NORMAL) {
+						g_GameChannelListSortMode = GAMESORT_TOURNAMENT;
 						Refresh_Game_List();
-					} else if (g_GameChannelListSortMode == 13) {
-						g_GameChannelListSortMode = 8;
+					} else if (g_GameChannelListSortMode == GAMESORT_NORMAL_REVERSED) {
+						g_GameChannelListSortMode = GAMESORT_TOURNAMENT;
 						Refresh_Game_List();
-					} else if (g_GameChannelListSortMode == 8) {
-						g_GameChannelListSortMode = 10;
+					} else if (g_GameChannelListSortMode == GAMESORT_TOURNAMENT) {
+						g_GameChannelListSortMode = GAMESORT_BATTLECLAN;
 						Refresh_Game_List();
-					} else if (g_GameChannelListSortMode == 9) {
-						g_GameChannelListSortMode = 10;
+					} else if (g_GameChannelListSortMode == GAMESORT_TOURNAMENT_REVERSED) {
+						g_GameChannelListSortMode = GAMESORT_BATTLECLAN;
 						Refresh_Game_List();
 					} else {
-						g_GameChannelListSortMode = 12;
+						g_GameChannelListSortMode = GAMESORT_NORMAL;
 						Refresh_Game_List();
 					}
 					return FALSE;
 
 				case IDC_PLAYERSORT_ALPHA:
-					if (g_UserListSortMode == 0) {
-						g_UserListSortMode = 1;
+					if (g_UserListSortMode == USERSORT_NAME) {
+						g_UserListSortMode = USERSORT_NAME_REVERSED;
 						Sort_Users_By_Name(false);
 					} else {
-						g_UserListSortMode = 0;
+						g_UserListSortMode = USERSORT_NAME;
 						Sort_Users_By_Name(true);
 					}
 					Draw_Player_List(0, true);
 					return FALSE;
 
 				case IDC_PLAYERSORT_RANK:
-					if (g_UserListSortMode == 2) {
-						g_UserListSortMode = 3;
+					if (g_UserListSortMode == USERSORT_RANK) {
+						g_UserListSortMode = USERSORT_RANK_REVERSED;
 						Sort_Users_By_Rank(false);
 					} else {
-						g_UserListSortMode = 2;
+						g_UserListSortMode = USERSORT_RANK;
 						Sort_Users_By_Rank(true);
 					}
 					Draw_Player_List(0, true);
 					return FALSE;
 
 				case IDC_PLAYERSORT_CLAN:
-					if (g_UserListSortMode == 4) {
-						g_UserListSortMode = 5;
+					if (g_UserListSortMode == USERSORT_SQUAD) {
+						g_UserListSortMode = USERSORT_SQUAD_REVERSED;
 						Sort_Users_By_Squad(false);
 					} else {
-						g_UserListSortMode = 4;
+						g_UserListSortMode = USERSORT_SQUAD;
 						Sort_Users_By_Squad(true);
 					}
 					Draw_Player_List(0, true);
@@ -8847,8 +8910,8 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			Refresh_Game_List();
 			Draw_Player_List(0, false);
 			SetFocus(GetDlgItem(window, IDC_INPUT));
-			SetTimer(window, 0, 30000, NULL);
-			SetTimer(window, 1, 53000, NULL);
+			SetTimer(window, LOBBY_GAMES_TIMER, 30000, NULL);
+			SetTimer(window, LOBBY_CHANNELS_TIMER, 53000, NULL);
 			return FALSE;
 
 		case OD_GETITEMTIPTEXT: {
@@ -8933,9 +8996,9 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						if (g_pChat) {
 							HWND item = GetDlgItem(window, IDC_NAME);
 							if (item) {
-								char name[10];
-								SendMessage(item, OD_GETTEXT, 10, (LPARAM)name);
-								name[9] = 0;
+								char name[MAX_USERNAME_LEN];
+								SendMessage(item, OD_GETTEXT, MAX_USERNAME_LEN, (LPARAM)name);
+								name[MAX_USERNAME_LEN - 1] = 0;
 								memset(&user, 0, sizeof(user));
 								strcpy((char *)user.name, name);
 								g_pChat->RequestFind(&user);
@@ -9014,7 +9077,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 						char name[64];
 						memset(name, 0, sizeof(name));
 						SendDlgItemMessage(window, IDC_NAME, OD_GETTEXT, 60, (LPARAM)name);
-						name[9] = 0;
+						name[MAX_USERNAME_LEN - 1] = 0;
 						strcpy((char *)user.name, name);
 						if (strlen((char *)user.name) != 0) {
 							g_pChat->RequestFind(&user);
@@ -9038,7 +9101,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			return FALSE;
 
 		case OD_SUBCLASSED: {
-			SendDlgItemMessage(window, IDC_NAME, EM_LIMITTEXT, 9, 0);
+			SendDlgItemMessage(window, IDC_NAME, EM_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
 			HWND item = GetDlgItem(window, IDC_NAME);
 			SendMessage(item, OD_SETASCIIONLY, 1, 0);
 			item = GetDlgItem(window, IDC_NAME);
@@ -9056,9 +9119,9 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			Focus_Next_Tab_Item((HWND)lparam, wparam != 0);
 			if ((HWND)lparam == GetDlgItem(window, IDC_NAME)) {
 				if (g_pChat) {
-					char name[10];
-					SendMessage((HWND)lparam, OD_GETTEXT, 10, (LPARAM)name);
-					name[9] = 0;
+					char name[MAX_USERNAME_LEN];
+					SendMessage((HWND)lparam, OD_GETTEXT, MAX_USERNAME_LEN, (LPARAM)name);
+					name[MAX_USERNAME_LEN - 1] = 0;
 					memset(&user, 0, sizeof(user));
 					strcpy((char *)user.name, name);
 					g_pChat->RequestFind(&user);
@@ -9109,7 +9172,7 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			break;
 
 		case WOL_DOWNLOAD_FAILED:
-			ODMessageBox(StringTable::LoadString("TXT_DOWNLOAD_FAILED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3959), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_DOWNLOAD_FAILED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x3959), MB_OK, Wait_Callback_Thunk, 0);
 			g_pDownload->Abort();
 			WS_Destroy_Dialog(window, IDCANCEL);
 			break;
@@ -9196,9 +9259,9 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 				case IDC_NEWGAME_1ON1:
 					if (IsDlgButtonChecked(window, IDC_NEWGAME_2ON2)) {
-						CheckDlgButton(window, IDC_NEWGAME_2ON2, 0);
+						CheckDlgButton(window, IDC_NEWGAME_2ON2, BST_UNCHECKED);
 					} else {
-						CheckDlgButton(window, IDC_NEWGAME_1ON1, 1);
+						CheckDlgButton(window, IDC_NEWGAME_1ON1, BST_CHECKED);
 					}
 					return FALSE;
 
@@ -9211,9 +9274,9 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					return FALSE;
 				case IDC_NEWGAME_2ON2:
 					if (IsDlgButtonChecked(window, IDC_NEWGAME_1ON1)) {
-						CheckDlgButton(window, IDC_NEWGAME_1ON1, 0);
+						CheckDlgButton(window, IDC_NEWGAME_1ON1, BST_UNCHECKED);
 					} else {
-						CheckDlgButton(window, IDC_NEWGAME_2ON2, 1);
+						CheckDlgButton(window, IDC_NEWGAME_2ON2, BST_CHECKED);
 					}
 					return FALSE;
 
@@ -9234,17 +9297,17 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				SendMessage(edit, OD_SETASCIIONLY, 1, 0);
 				edit = GetDlgItem(window, IDC_WOL_PASSWORD);
 				SendMessage(edit, OD_SETTEXT, 0, (LPARAM)"");
-				SendDlgItemMessage(window, IDC_WOL_PASSWORD, EM_LIMITTEXT, 8, 0);
+				SendDlgItemMessage(window, IDC_WOL_PASSWORD, EM_LIMITTEXT, MAX_PASSWORD_LEN - 1, 0);
 				Focus_Dialog_Item(window, IDC_WOL_PASSWORD);
 				CheckDlgButton(window, IDC_NEWGAME_TOURNAMENT, control->Tournament != 0);
 				CheckDlgButton(window, IDC_NEWGAME_BATTLECLAN, control->BattleClan != 0);
-				if (!(Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) && g_OwnSquadID < 1) {
+				if (!(Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) && g_OwnSquadID < 1) {
 					EnableWindow(GetDlgItem(window, IDC_NEWGAME_BATTLECLAN), FALSE);
 				}
 				HWND box = GetDlgItem(window, IDC_LIMITRES);
 				bool big = Options.ScreenWidth >= 0x400;
 				EnableWindow(box, !big);
-				SendMessage(box, BM_SETCHECK, (control->LimitResolution && !big) ? 1 : 0, 0);
+				SendMessage(box, BM_SETCHECK, (control->LimitResolution && !big) ? BST_CHECKED : BST_UNCHECKED, 0);
 				HWND box2 = GetDlgItem(window, IDC_OBSERVE);
 				SendMessage(box2, BM_SETCHECK, control->Observer != 0, 0);
 			}
@@ -9310,7 +9373,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				SendMessage(edit, OD_SETASCIIONLY, 1, 0);
 				edit = GetDlgItem(window, IDC_WOL_PASSWORD);
 				SendMessage(edit, OD_SETTEXT, 0, (LPARAM)"");
-				SendDlgItemMessage(window, IDC_WOL_PASSWORD, EM_LIMITTEXT, 8, 0);
+				SendDlgItemMessage(window, IDC_WOL_PASSWORD, EM_LIMITTEXT, MAX_PASSWORD_LEN - 1, 0);
 				Focus_Dialog_Item(window, IDC_WOL_PASSWORD);
 			}
 			break;
@@ -9517,9 +9580,9 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				SendMessage(item, OD_SETASCIIONLY, 1, 0);
 				item = GetDlgItem(window, IDC_CONSENT_PARENT_EMAIL);
 				SendMessage(item, OD_SETASCIIONLY, 1, 0);
-				SendMessage(GetDlgItem(window, IDC_NICKNAME), EM_LIMITTEXT, 9, 0);
-				SendMessage(GetDlgItem(window, IDC_WOL_PASSWORD), EM_LIMITTEXT, 8, 0);
-				SendMessage(GetDlgItem(window, IDC_VERIFY), EM_LIMITTEXT, 8, 0);
+				SendMessage(GetDlgItem(window, IDC_NICKNAME), EM_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
+				SendMessage(GetDlgItem(window, IDC_WOL_PASSWORD), EM_LIMITTEXT, MAX_PASSWORD_LEN - 1, 0);
+				SendMessage(GetDlgItem(window, IDC_VERIFY), EM_LIMITTEXT, MAX_PASSWORD_LEN - 1, 0);
 				Focus_Dialog_Item(window, IDC_NICKNAME);
 			}
 			break;
@@ -9921,6 +9984,7 @@ WideWstring Control_Tooltip(HWND window, HWND control);
 
 #include "version.h"
 #include "dbgprint.h"
+#include "mapstate.hh"
 #include "ra2enums.h"
 
 bool __fastcall Is_Seated_Entry(NodeNameType *slot);
@@ -9940,6 +10004,9 @@ void __fastcall Select_Player_Color(HWND dialog, int slot);
 void __fastcall Select_Player_Start(HWND dialog, int slot);
 void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enabled);
 void __fastcall Refresh_Slot_Images(HWND dialog);
+
+// Has the host broadcast every user's ping.
+#define USER_PINGS_TIMER	0x14af8
 
 // FUNCTION: GAMEMD 0x0078F7F0
 BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -9962,7 +10029,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 					Session.Options.Credits = SendDlgItemMessageA(window, IDC_CREDITS, TBM_GETPOS, 0, 0);
 				if (GetDlgItem(window, IDC_GAME_SPEED_SLIDER))
 					Session.Options.GameSpeed = 6 - SendDlgItemMessageA(window, IDC_GAME_SPEED_SLIDER, TBM_GETPOS, 0, 0);
-				for (int accepted = 1; accepted < 8; ++accepted)
+				for (int accepted = 1; accepted < MAX_PLAYERS; ++accepted)
 					g_UserInfo[accepted].Accepted = 0;
 				Clear_Accept_States();
 				Draw_Player_List(0, false);
@@ -10046,7 +10113,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				break;
 			}
 			if (changed) {
-				for (int accepted = 1; accepted < 8; ++accepted)
+				for (int accepted = 1; accepted < MAX_PLAYERS; ++accepted)
 					g_UserInfo[accepted].Accepted = 0;
 				Clear_Accept_States();
 				Draw_Player_List(0, false);
@@ -10112,7 +10179,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				delete MultiplayerMapPreview;
 				MultiplayerMapPreview = 0;
 			}
-			WS_Destroy_Dialog(window, 2);
+			WS_Destroy_Dialog(window, IDCANCEL);
 			Free_Coop_Game_Setup_Art();
 			ShowWindow(window, SW_HIDE);
 			OwnerDraw::SetUserData2(window, 1);
@@ -10146,8 +10213,8 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				SendMessageA((HWND)lparam, OD_SETTEXTW, 0, (LPARAM)L"");
 				if (text.length() > 0) {
 					int parsed = Parse_Page_Command(text.get());
-					if (parsed != 0) {
-						if (parsed == 1) {
+					if (parsed != PAGE_COMMAND_NONE) {
+						if (parsed == PAGE_COMMAND_DONE) {
 							int count = 0;
 							unsigned length = text.length() + 1;
 							wchar_t *copy = (wchar_t *)operator new(length * 2);
@@ -10162,14 +10229,14 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 							while (*body && wcsncmp(body, L" ", 1) == 0)
 								++body;
 							while (*body) {
-								if (wcsncmp(body, L" ", 1) == 0 || count > 10)
+								if (wcsncmp(body, L" ", 1) == 0 || count > MAX_USERNAME_LEN)
 									break;
 								nickname[count++] = *body++;
 							}
 							nickname[count] = 0;
 							while (*body && wcsncmp(body, L" ", 1) == 0)
 								++body;
-							if (count > 10)
+							if (count > MAX_USERNAME_LEN)
 								PMessagePrintf(-1, StringTable::LoadString("TXT_NAME_TOO_LONG", 0,
 																		   "D:\\ra2mdpost\\wonline.cpp", 0x41a8));
 							else if (count == 0)
@@ -10231,7 +10298,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				goto host_unhandled;
 			{
 				NodeNameType *entry = Combo_Selected_Data(window, command, -1);
-				Set_Slot_Node(window, command, entry, 2);
+				Set_Slot_Node(window, command, entry, SLOT_NOTIFY_ALL);
 			}
 			return 0;
 		case IDC_SIDE2:
@@ -10326,7 +10393,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 															   "D:\\ra2mdpost\\wonline.cpp", 0x40bf));
 					return 0;
 				}
-			if (Session.Type == 4 && Session.WOLWelcomeChoice == 3) {
+			if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 				if (g_UserList.length() < (int)g_CurrentChannel.maxUsers) {
 					PMessagePrintf(
 						-1,
@@ -10336,7 +10403,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				}
 				int team1 = 0, team2 = 0;
 				for (i = 0; i < g_UserList.length(); ++i) {
-					if (g_UserInfo[i].House == 0)
+					if (g_UserInfo[i].House == HOUSE_GOOD)
 						++team2;
 					else
 						++team1;
@@ -10427,7 +10494,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				head = temp;
 			}
 			g_pChat->RequestGameStart(head);
-			g_GameStarted = 1;
+			g_GameStarted = GAME_START_REQUESTED;
 			g_GameStartRequested = true;
 			temp = head;
 			while (temp) {
@@ -10481,7 +10548,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			IsRandomMap = false;
 			OwnerDraw::DrawCampaignMenuTransition(window, false);
 			Darken_Surface(0, true);
-			bool cancelled = Scenario_Dialog(MainWindow) == 2;
+			bool cancelled = Scenario_Dialog(MainWindow) == IDCANCEL;
 			ShowWindow(window, SW_SHOW);
 			OwnerDraw::SetUserData2(window, 0);
 			SetFocus(GetDlgItem(window, IDC_INPUT));
@@ -10523,7 +10590,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			Set_Skirmish_Dialog_Text(window);
 			if (strcmp(filename, Session.ScenarioFileName) ||
 				wcscmp(description, Session.Options.ScenarioDescription)) {
-				for (int accepted = 1; accepted < 8; ++accepted)
+				for (int accepted = 1; accepted < MAX_PLAYERS; ++accepted)
 					g_UserInfo[accepted].Accepted = 0;
 			}
 			Clear_Accept_States();
@@ -10599,7 +10666,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Fill_Team_Combos(window);
 		Reset_Slot_Teams(-1);
 		Session.PlayingAgainstVersion = VerNum.Version_Number();
-		SetTimer(window, 0x14af8, 5000, 0);
+		SetTimer(window, USER_PINGS_TIMER, 5000, 0);
 		DisplayGameopts(window, 1);
 		Refresh_Slot_Settings(window, true);
 		SetFocus(GetDlgItem(window, IDC_INPUT));
@@ -10616,7 +10683,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				in_addr address;
 				address.s_addr = user.ipaddr;
 				DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
-				g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
+				g_pNetUtil->RequestPing(inet_ntoa(address), PING_TIMEOUT, &handle);
 				++i;
 			} while (i < count);
 			return 0;
@@ -10639,7 +10706,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		}
 		goto host_unhandled;
 	case WM_TIMER: {
-		if (wparam != 0x14af8 || !Is_Host())
+		if (wparam != USER_PINGS_TIMER || !Is_Host())
 			goto host_unhandled;
 		Broadcast_User_Pings();
 		if (g_GameStarted)
@@ -10656,7 +10723,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			in_addr address;
 			address.s_addr = user.ipaddr;
 			DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(address));
-			g_pNetUtil->RequestPing(inet_ntoa(address), 1000, &handle);
+			g_pNetUtil->RequestPing(inet_ntoa(address), PING_TIMEOUT, &handle);
 			++i;
 		} while (i < count);
 		return 0;
@@ -10766,12 +10833,12 @@ void __fastcall Leave_Channel_With_Message(HWND window)
 {
 	if (window) {
 		if (!Game::ObserverMode) {
-			ODMessageBox(StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4351), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_CHANNEL_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4351), MB_OK, Wait_Callback_Thunk, 0);
 		} else {
-			ODMessageBox(StringTable::LoadString("TXT_OBSERVER_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4353), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_OBSERVER_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4353), MB_OK, Wait_Callback_Thunk, 0);
 		}
-		if (g_pChat->RequestChannelLeave() < 0) {
-			WS_Destroy_Dialog(window, 2);
+		if (FAILED(g_pChat->RequestChannelLeave())) {
+			WS_Destroy_Dialog(window, IDCANCEL);
 		}
 	}
 }
@@ -10852,7 +10919,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 				if (text.length() > 0) {
 					int page = Parse_Page_Command(text.get());
 					if (page) {
-						if (page == 1) {
+						if (page == PAGE_COMMAND_DONE) {
 							int count = 0;
 							int length = text.length() + 1;
 							wchar_t *copy = new wchar_t[length];
@@ -10869,13 +10936,13 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 										++message_text;
 									wchar_t name[16];
 									while (*message_text && wcsncmp(message_text, L" ", 1) != 0 &&
-										   count <= 10) {
+										   count <= MAX_USERNAME_LEN) {
 										name[count++] = *message_text++;
 									}
 									name[count] = 0;
 									while (*message_text && wcsncmp(message_text, L" ", 1) == 0)
 										++message_text;
-									if (count > 10) {
+									if (count > MAX_USERNAME_LEN) {
 										PMessagePrintf(
 											-1, StringTable::LoadString("TXT_NAME_TOO_LONG", NULL,
 																		"D:\\ra2mdpost\\wonline.cpp", 17607));
@@ -11110,7 +11177,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Reset_Slot_Teams(-1);
 		Set_Scenario_Info_From_Index(-1);
 		LocalPlayerHasMap = false;
-		Session.ScenarioMaxPlayers = 8;
+		Session.ScenarioMaxPlayers = MAX_PLAYERS;
 		Set_Skirmish_Dialog_Text(window);
 		Update_Network_Dialog_Preview(window);
 		if (Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
@@ -11159,6 +11226,9 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char wait)
 
 extern int g_WaitDialogDelay;
 
+// Shows the wait dialog once it has been up for g_WaitDialogDelay.
+#define WAIT_DIALOG_TIMER	0x45
+
 // FUNCTION: GAMEMD 0x00792CF0
 BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
@@ -11167,7 +11237,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 			return FALSE;
 
 		case WM_DESTROY:
-			KillTimer(window, 0x45);
+			KillTimer(window, WAIT_DIALOG_TIMER);
 			return FALSE;
 
 		case WM_ERASEBKGND:
@@ -11191,22 +11261,22 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 
 				case IDC_DISCON:
 					SetEvent(g_WaitEventHandles[EV_ABORT]);
-					WS_Destroy_Dialog(window, 1);
+					WS_Destroy_Dialog(window, IDOK);
 					break;
 			}
 			break;
 
 		case WM_TIMER:
-			if (wparam == 0x45) {
+			if (wparam == WAIT_DIALOG_TIMER) {
 				ShowWindow(window, SW_SHOW);
-				KillTimer(window, 0x45);
+				KillTimer(window, WAIT_DIALOG_TIMER);
 				return FALSE;
 			}
 			break;
 
 		case OD_SUBCLASSED:
 			SendMessage(window, OD_SETTOP, 0, 1);
-			SetTimer(window, 0x45, g_WaitDialogDelay, NULL);
+			SetTimer(window, WAIT_DIALOG_TIMER, g_WaitDialogDelay, NULL);
 			Set_Dialog_Waiting(window);
 			HWND item = GetDlgItem(window, IDC_WAIT_ANIMATION);
 			PostMessage(item, OD_SETFRAME, 0, 0);
@@ -11243,6 +11313,7 @@ void __fastcall Close_Wonline_Wait(unsigned int mask)
 }
 
 #include "wsproto.h"
+#include "fwtype.hh"
 
 int WestwoodOnline_PingTimes[MAX_PLAYERS];
 extern WinsockInterfaceClass * PacketTransport;
@@ -11347,7 +11418,7 @@ static int PlayerDialogValues[] = {
 };
 
 char g_HasJoinedLobby = 1;
-char g_LobbyPrefix[] = "Lob_41_";
+char g_LobbyPrefix[] = LOB_PREFIX;
 char g_QuickMatchPrefix[] = "Lob_40_";
 char g_WDTPrefix[] = "Lob_35_";
 char g_QuickCoopPrefix[] = "Lob_39_";
@@ -11437,7 +11508,7 @@ BOOL CALLBACK Player_Readiness_Dialog_Proc(HWND window, UINT message, WPARAM wpa
 
 		case OD_SUBCLASSED:
 			{
-				for (int i = 0; i < 8; i++) {
+				for (int i = 0; i < MAX_PLAYERS; i++) {
 					HWND item = GetDlgItem(window, PlayerDialogValues[PlayerCheckboxOffset + i]);
 					memset(PlayerState.Checked, 0, sizeof(PlayerState.Checked));
 					if (i > Session.Players.Count() - 1) {
@@ -11498,21 +11569,21 @@ void Report_Connection_Errors(void)
 	bool reported = false;
 	for (int slot = 0; slot < Session.Players.Count(); slot++) {
 		switch (g_ConnectionStatus[slot]) {
-			case 0:
+			case TALK_REPORTED_PROBLEM:
 				reported = true;
 				DebugString("Player %s was unable to establish a connection\n", Wide_To_Narrow(Session.Players[slot]->Name));
 				swprintf(message, StringTable::LoadString("TXT_TALK_REPORTED_PROBLEM", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4998), Session.Players[slot]->Name);
 				PMessagePrintf(ColorSystem, message);
 				break;
 
-			case 1:
+			case TALK_LOCAL_PROBLEM:
 				reported = true;
 				DebugString("Unable to connect to player %s\n", Wide_To_Narrow(Session.Players[slot]->Name));
 				swprintf(message, StringTable::LoadString("TXT_TALK_LOCAL_PROBLEM", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x49A2), Session.Players[slot]->Name);
 				PMessagePrintf(ColorSystem, message);
 				break;
 
-			case 2:
+			case TALK_FORWARDER_PROBLEM:
 				reported = true;
 				if (slot == host_slot) {
 					DebugString("Unable to talk to the pserver port\n");
@@ -11524,7 +11595,7 @@ void Report_Connection_Errors(void)
 				}
 				break;
 
-			case 3:
+			case TALK_HOST_ABORTED:
 				reported = true;
 				DebugString("The game host reported a connection problem between players\n");
 				PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_TALK_HOST_ABORTED", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x49BB));
@@ -11564,7 +11635,7 @@ unsigned short __fastcall Get_Port_Blitz_Port_Number(int send_port, int mangled_
 // FUNCTION: GAMEMD 0x007937B0
 int __fastcall Build_Player_Pairs(int (*pairs)[2])
 {
-	int order[8];
+	int order[MAX_PLAYERS];
 	memset(order, 0, sizeof(order));
 	int i = 0;
 	int * out = order;
@@ -11681,7 +11752,7 @@ void Resend_Pending_Requests(void)
 			char const *name = Wide_To_Narrow(Session.Slots[Session.KeepAliveSlots[i]]->Name);
 			DebugString("Sending keepalive NET_PING packet to %s\n", name);
 			Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 0, Session.Slots[Session.KeepAliveSlots[i]]->Name);
-			Session.KeepAliveTimers[i] = CDTimerClass<SystemTimerClass>(1200);
+			Session.KeepAliveTimers[i] = CDTimerClass<SystemTimerClass>(20 * TIMER_SECOND);
 		}
 	}
 }
@@ -11690,9 +11761,14 @@ void Resend_Pending_Requests(void)
 void __fastcall Queue_Peer_Timeout(int slot)
 {
 	Session.KeepAliveSlots[Session.KeepAliveCount] = slot;
-	Session.KeepAliveTimers[Session.KeepAliveCount] = 1200;
+	Session.KeepAliveTimers[Session.KeepAliveCount] = 20 * TIMER_SECOND;
 	Session.KeepAliveCount++;
 }
+
+// How far a connection between two players has come.
+#define CONNRESULT_FAILED		0
+#define CONNRESULT_TRY1			1
+#define CONNRESULT_CONNECTED	11
 
 // FUNCTION: GAMEMD 0x00793D20
 unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
@@ -11715,7 +11791,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 		}
 	}
 	if (session_players_index == -1) {
-		Send_Public_Options(0, NULL);
+		Send_Public_Options(CONNRESULT_FAILED, NULL);
 		DebugString("session_players_index == %d, returning false from Start_Talking_To.\n", session_players_index);
 		return false;
 	}
@@ -11754,7 +11830,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			unsigned short mangled_port = 0;
 
 			DebugString("Raw firewall behavior is %d\n", behavior);
-			if ((behavior & 0x40) == 0) {
+			if ((behavior & FIREWALL_TYPE_DESTINATION_PORT_DELTA) == 0) {
 				DebugString("No destination port delta - looking for earlier connections at the same address\n");
 				for (int r = 0; r < Session.KeepAliveCount; r++) {
 					int slot = Session.KeepAliveSlots[r];
@@ -11785,9 +11861,9 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			my_mangled_port = mangled_port;
 		}
 
-		timeout = CDTimerClass<SystemTimerClass>(360);
+		timeout = CDTimerClass<SystemTimerClass>(6 * TIMER_SECOND);
 		if (trying > 0) {
-			timeout = CDTimerClass<SystemTimerClass>(240);
+			timeout = CDTimerClass<SystemTimerClass>(4 * TIMER_SECOND);
 		}
 		while (timeout.Value() != 0 && ((mangling == true && Session.OtherPlayersMangledPorts[partner] == last_send_port) || (mangling == false && Session.OtherPlayersMangledPorts[partner] == 0))) {
 			WOL_Wait_Callback();
@@ -11806,7 +11882,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 
 			if (FirewallHelper.Is_Netgear() && !FirewallHelper.Is_Netgear(Session.PlayerFirewall[partner])) {
 				DebugString("Doing the netgear sleep thing\n");
-				CDTimerClass<SystemTimerClass> netgear_timer(240);
+				CDTimerClass<SystemTimerClass> netgear_timer(4 * TIMER_SECOND);
 				while (netgear_timer.Value() != 0) {
 					WOL_Wait_Callback();
 				}
@@ -11815,14 +11891,14 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			const wchar_t * slot_name = Session.Slots[partner]->Name;
 			char * name = Wide_To_Narrow(slot_name);
 			DebugString("Sending NET_PORT_PROBE packet to %s at port %d\n", name, Session.PlayerPorts[session_players_index]);
-			timeout = CDTimerClass<SystemTimerClass>(360);
+			timeout = CDTimerClass<SystemTimerClass>(6 * TIMER_SECOND);
 			resend_timer = CDTimerClass<SystemTimerClass>(0);
 
 			do {
 				if (resend_timer == 0) {
 					DebugString("Sending NET_PORT_PROBE packet to player %S\n", Session.Slots[partner]->Name);
 					Ipx.Send_Global_Message_To_Name(&packet, offsetof(GlobalPacketType, GameInfo), 0, Session.Slots[partner]->Name);
-					resend_timer = CDTimerClass<SystemTimerClass>(30);
+					resend_timer = CDTimerClass<SystemTimerClass>(TIMER_SECOND / 2);
 				}
 				WOL_Wait_Callback();
 
@@ -11837,7 +11913,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 								if (Session.Players[session_players_index]->Address.Is_Same_Node(address)) {
 									if (stricmp(Wide_To_Narrow(Session.Slots[partner]->Name), receive_packet.Name) == 0) {
 										DebugString("Got NET_PORT_PROBE packet from %s\n", receive_packet.Name);
-										Send_Public_Options(11, receive_packet.Name);
+										Send_Public_Options(CONNRESULT_CONNECTED, receive_packet.Name);
 										Mark_Player_Checked(session_players_index);
 										Queue_Peer_Timeout(partner);
 										gotit = true;
@@ -11850,14 +11926,14 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 					}
 				}
 
-				if (gotit && Session.ConnectionResults[tag] == 11) {
+				if (gotit && Session.ConnectionResults[tag] == CONNRESULT_CONNECTED) {
 					DebugString("Got connection result - my packet must have got through\n");
 					break;
 				}
 
 				int result = Session.ConnectionResults[tag];
-				if (result >= 1 && result < 11) {
-					int their_try = result - 1;
+				if (result >= CONNRESULT_TRY1 && result < CONNRESULT_CONNECTED) {
+					int their_try = result - CONNRESULT_TRY1;
 					if (their_try > trying) {
 						DebugString("Other player is trying again - their_try = %d\n", their_try);
 						trying = their_try - 1;
@@ -11868,7 +11944,7 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			} while (timeout.Value() != 0);
 		}
 
-		if (gotit && Session.ConnectionResults[tag] == 11) {
+		if (gotit && Session.ConnectionResults[tag] == CONNRESULT_CONNECTED) {
 			DebugString("gotit && Session.ConnectionResults[completion_index] == CONNRESULT_CONNECTED\n");
 			break;
 		}
@@ -11877,12 +11953,13 @@ unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries)
 			break;
 		}
 		trying++;
-		Send_Public_Options(trying + 1, Wide_To_Narrow(Session.Slots[partner]->Name));
+		Send_Public_Options(trying + CONNRESULT_TRY1, Wide_To_Narrow(Session.Slots[partner]->Name));
 		DebugString("Trying again - trying = %d\n", trying);
 	} while (true);
 
 	return gotit;
 }
+
 
 #include "wspudp.h"
 
@@ -11903,9 +11980,16 @@ VOID (__stdcall * SnmpUtilMemFreePtr)(LPVOID mem);
 
 #include "ownertalk.h"
 #include "wolapi/downloaddefs.h"
+#include "wdtowner.hh"
 
 extern int Frame;
 bool Connect_Player_Pairs(void);
+
+// How agreeing with the other players on the map went.
+#define SCENARIO_TRANSFER_OK		0
+#define SCENARIO_TRANSFER_REFUSED	1	// A player did not answer or is not ready to go.
+#define SCENARIO_TRANSFER_MISMATCH	2	// A player does not have the map and could not be sent it.
+
 int __fastcall Negotiate_Scenario_Transfer(bool go);
 unsigned char __fastcall Start_Talking_To(int partner, int tag, int retries);
 void Resend_Pending_Requests(void);
@@ -11937,13 +12021,13 @@ bool Connect_Player_Pairs(void)
 		if (stricmp(name, g_NickName.get()) == 0) {
 			partner = second;
 			tag = i * 2 + 1;
-			Session.ConnectionResults[i * 2] = 11;
+			Session.ConnectionResults[i * 2] = CONNRESULT_CONNECTED;
 		}
 		name = Wide_To_Narrow(Session.Slots[second]->Name);
 		if (stricmp(name, g_NickName.get()) == 0) {
 			partner = first;
 			tag = i * 2;
-			Session.ConnectionResults[i * 2 + 1] = 11;
+			Session.ConnectionResults[i * 2 + 1] = CONNRESULT_CONNECTED;
 		}
 		if (partner != -1) {
 			int retries;
@@ -11959,7 +12043,7 @@ bool Connect_Player_Pairs(void)
 			}
 		} else {
 			DebugString("Waiting for other guys to connect\n");
-			timer = CDTimerClass<SystemTimerClass>(960);
+			timer = CDTimerClass<SystemTimerClass>(16 * TIMER_SECOND);
 			int best = 0;
 			do {
 				Sleep(5);
@@ -11967,27 +12051,27 @@ bool Connect_Player_Pairs(void)
 				Resend_Pending_Requests();
 				int res1 = Session.ConnectionResults[i * 2];
 				int res2 = Session.ConnectionResults[i * 2 + 1];
-				if ((res1 == 11 || res1 == 0) && (res2 == 11 || res2 == 0)) {
+				if ((res1 == CONNRESULT_CONNECTED || res1 == CONNRESULT_FAILED) && (res2 == CONNRESULT_CONNECTED || res2 == CONNRESULT_FAILED)) {
 					DebugString("Got both results - woohoo!\n");
 					break;
 				}
-				if (res1 >= 1 && res1 < 11 && res1 - 1 > best) {
-					DebugString("Connecting player 1 is trying again - try_now = %d\n", res1 - 1);
-					best = res1 - 1;
-					timer = CDTimerClass<SystemTimerClass>(840);
+				if (res1 >= CONNRESULT_TRY1 && res1 < CONNRESULT_CONNECTED && res1 - CONNRESULT_TRY1 > best) {
+					DebugString("Connecting player 1 is trying again - try_now = %d\n", res1 - CONNRESULT_TRY1);
+					best = res1 - CONNRESULT_TRY1;
+					timer = CDTimerClass<SystemTimerClass>(14 * TIMER_SECOND);
 				}
-				if (res2 >= 1 && res2 < 11 && res2 - 1 > best) {
-					DebugString("Connecting player 2 is trying again - try_now = %d\n", res2 - 1);
-					best = res2 - 1;
-					timer = CDTimerClass<SystemTimerClass>(840);
+				if (res2 >= CONNRESULT_TRY1 && res2 < CONNRESULT_CONNECTED && res2 - CONNRESULT_TRY1 > best) {
+					DebugString("Connecting player 2 is trying again - try_now = %d\n", res2 - CONNRESULT_TRY1);
+					best = res2 - CONNRESULT_TRY1;
+					timer = CDTimerClass<SystemTimerClass>(14 * TIMER_SECOND);
 				}
 			} while (timer.Value() != 0);
 		}
-		if (Session.ConnectionResults[i * 2] != 11) {
+		if (Session.ConnectionResults[i * 2] != CONNRESULT_CONNECTED) {
 			DebugString("res1 != CONNRESULT_CONNECTED\n");
 			return false;
 		}
-		if (Session.ConnectionResults[i * 2 + 1] != 11) {
+		if (Session.ConnectionResults[i * 2 + 1] != CONNRESULT_CONNECTED) {
 			DebugString("res2 != CONNRESULT_CONNECTED\n");
 			return false;
 		}
@@ -12003,9 +12087,9 @@ void Start_Game_Now(void)
 	DebugString("Start_Game_Now\n");
 	g_StartGameRunning = true;
 	if (g_UserList.length() == 0) {
-		g_GameStarted = 0;
+		g_GameStarted = GAME_START_NONE;
 		if (Is_Matchmaking_Session()) {
-			Set_Match_State(MATCH_STATE_FINISHED, -1, 0);
+			Set_Match_State(MATCH_STATE_FINISHED, -1, MATCH_FAILURE_NONE);
 		}
 		g_GameStartRequested = 0;
 		Start_Network_Session();
@@ -12016,12 +12100,12 @@ void Start_Game_Now(void)
 
 	PacketTransport->Discard_In_Buffers();
 	PacketTransport->Discard_Out_Buffers();
-	memset(g_ConnectionStatus, -1, 8 * sizeof(int));
+	memset(g_ConnectionStatus, -1, MAX_PLAYERS * sizeof(int));
 	Open_Readiness_Dialog();
 	for (int wait = 0; wait < 100; wait++) {
 		Call_Back();
 	}
-	Ipx.Discard_Old_Global_Packets(300);
+	Ipx.Discard_Old_Global_Packets(5 * TIMER_SECOND);
 
 	bool verified = Connect_Player_Pairs();
 	if (!verified) {
@@ -12034,13 +12118,13 @@ void Start_Game_Now(void)
 	int result = Negotiate_Scenario_Transfer(verified);
 	if (result) {
 		DebugString("Negotiate_Scenario_Transfer failed\n");
-		if (result == 2) {
-			ODMessageBox(StringTable::LoadString("TXT_SCENARIOS_DO_NOT_MATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4F44), 0, Wait_Callback_Thunk, 0);
+		if (result == SCENARIO_TRANSFER_MISMATCH) {
+			ODMessageBox(StringTable::LoadString("TXT_SCENARIOS_DO_NOT_MATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4F44), MB_OK, Wait_Callback_Thunk, 0);
 		}
 		Close_Readiness_Dialog();
-		g_GameStarted = 0;
+		g_GameStarted = GAME_START_NONE;
 		if (Is_Matchmaking_Session()) {
-			Set_Match_State(MATCH_STATE_FINISHED, -1, 0);
+			Set_Match_State(MATCH_STATE_FINISHED, -1, MATCH_FAILURE_NONE);
 		}
 		g_GameStartRequested = 0;
 		Report_Connection_Errors();
@@ -12052,7 +12136,7 @@ void Start_Game_Now(void)
 		SetEvent(g_WaitEventHandles[EV_EXIT]);
 		DebugString("Request channel leave in game start after scenario mismatch\n");
 		g_pChat->RequestChannelLeave();
-		if (Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2 || Session.WOLWelcomeChoice == 3) {
+		if (Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_MATCH || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP || Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_QUICKMATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x4F69));
 		} else {
 			Set_Chat_Auto_Reply(false, L"");
@@ -12080,8 +12164,8 @@ void Start_Game_Now(void)
 	Close_Readiness_Dialog();
 	DebugString("Closed Verify Connections Dialog\n");
 
-	if (!(Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3)) {
-		Session.House = 0;
+	if (!(Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION)) {
+		Session.House = HOUSE_GOOD;
 	}
 
 	Session.FrameSendRate = 5;
@@ -12143,7 +12227,7 @@ void Start_Game_Now(void)
 		} else if (worst < 600) {
 			Session.LatencyFudge = 1;
 		}
-		int ticks = 60 * worst / 1000;
+		int ticks = TIMER_SECOND * worst / 1000;
 		ticks += 120 * ticks / 100;
 		Ipx.Set_Timing(ticks, (unsigned int)-1, ticks * 8);
 		if (Is_Channel_Owner()) {
@@ -12209,11 +12293,11 @@ void Start_Game_Now(void)
 			}
 		}
 	}
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		User * user = NULL;
 		for (int i = 0; i < g_UserList.length(); i++) {
 			g_UserList.getPointer(&user, i);
-			if (g_UserInfo[i].House == 0) {
+			if (g_UserInfo[i].House == HOUSE_GOOD) {
 				strcat(WestwoodOnline_Clan1_Players, (char *)user->name);
 				strcat(WestwoodOnline_Clan1_Players, ",");
 			} else {
@@ -12226,7 +12310,7 @@ void Start_Game_Now(void)
 	DebugString("setting EV_STARTGAME\n");
 	SetEvent(g_WaitEventHandles[EV_STARTGAME]);
 	if (Is_Matchmaking_Session()) {
-		Set_Match_State(MATCH_STATE_FINISHED, -1, 0);
+		Set_Match_State(MATCH_STATE_FINISHED, -1, MATCH_FAILURE_NONE);
 	}
 	g_PlayingNetGame = 1;
 	DebugString("Request channel leave in game start\n");
@@ -12299,7 +12383,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 		return(false);
 	}
 
-	memcpy(server_address, &host_info->h_addr_list[0][0], 4);
+	memcpy(server_address, &host_info->h_addr_list[0][0], sizeof(server_address));
 	unsigned long temp = *((unsigned long *)(&server_address[0]));
 	temp = ntohl(temp);
 	*((unsigned long *)(&server_address[0])) = temp;
@@ -12428,9 +12512,9 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 		tConnInfoStruct * connection = connection_list[0];
 
 		temp = ntohl(connection->RemoteIP);
-		memcpy(remote_address, (unsigned char *)&temp, 4);
+		memcpy(remote_address, (unsigned char *)&temp, sizeof(remote_address));
 
-		if (!found && memcmp(remote_address, server_address, 4) == 0) {
+		if (!found && memcmp(remote_address, server_address, sizeof(remote_address)) == 0) {
 			DebugString("Found connection with same remote address as server\n");
 
 			if (server_port == 0 || server_port == (unsigned int)connection->RemotePort) {
@@ -12438,7 +12522,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 				DebugString("Connection has same port\n");
 				if (connection->State == ESTABLISHED) {
 					DebugString("Connection is ESTABLISHED\n");
-					memcpy(node, &connection->LocalIP, 4);
+					memcpy(node, &connection->LocalIP, sizeof(connection->LocalIP));
 					address->Set_Address(net, node, connection->LocalPort);
 					found = true;
 				} else {
@@ -12476,7 +12560,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 	int responses[MAX_PLAYERS];
 	bool no_scenario = false;
 	bool dont_go = !go;
-	int result = 0;
+	int result = SCENARIO_TRANSFER_OK;
 
 	Ipx.Clear_Global_Routed();
 	Ipx.Set_Timing(50, (unsigned int)-1, 5000);
@@ -12519,12 +12603,12 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 								responses[i] = Session.GPacket.Command;
 								num_responses++;
 								dont_go = true;
-								Set_Connection_Status(i, 0);
+								Set_Connection_Status(i, TALK_REPORTED_PROBLEM);
 							}
 							if (Session.GPacket.Command == NET_NO_SCENARIO) {
 								DebugString("Packet type is NET_NO_SCENARIO\n");
 								responses[i] = Session.GPacket.Command;
-								result = 2;
+								result = SCENARIO_TRANSFER_MISMATCH;
 								dont_go = true;
 								no_scenario = true;
 								num_responses++;
@@ -12536,7 +12620,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 		} while (num_responses < Session.Players.Count() - 1 && response_timer);
 
 		if (no_scenario) {
-			result = 2;
+			result = SCENARIO_TRANSFER_MISMATCH;
 		}
 
 		if (!dont_go && !no_scenario && send_scenario && num_responses == Session.Players.Count() - 1) {
@@ -12550,12 +12634,12 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				}
 			}
 			if (!Send_Remote_File(Scen->ScenarioName, GAME_INTERNET, false, true)) {
-				result = 2;
+				result = SCENARIO_TRANSFER_MISMATCH;
 				dont_go = false;
 			}
 			if (Session.Is_Random_Map()) {
 				if (!Send_Remote_File("RandMap.img", GAME_INTERNET, false, true)) {
-					result = 2;
+					result = SCENARIO_TRANSFER_MISMATCH;
 					dont_go = false;
 				}
 			}
@@ -12567,8 +12651,8 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 		} else {
 			packet.Command = NET_DONT_GO;
 			dont_go = true;
-			if (result == 0) {
-				result = 1;
+			if (result == SCENARIO_TRANSFER_OK) {
+				result = SCENARIO_TRANSFER_REFUSED;
 			}
 		}
 		::WideToCharString(packet.Name, Session.Players[0]->Name, -1);
@@ -12607,7 +12691,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 			}
 
 		} else {
-			if ((Session.WOLWelcomeChoice != 3 && (Session.WOLWelcomeChoice == 1 || Session.WOLWelcomeChoice == 2)) || (Session.ScenarioIsOfficial && !Session.Is_Random_Map())) {
+			if ((Session.WOLWelcomeChoice != WOL_CHOICE_WORLD_DOMINATION && (Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_MATCH || Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP)) || (Session.ScenarioIsOfficial && !Session.Is_Random_Map())) {
 				memset(&packet, 0, sizeof(packet));
 				packet.Command = NET_NO_SCENARIO;
 				User * host = Get_Channel_Host();
@@ -12621,19 +12705,19 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 				while (Ipx.Global_Num_Send() > 0 && timer) {
 					Call_Back();
 				}
-				result = 2;
+				result = SCENARIO_TRANSFER_MISMATCH;
 				dont_go = true;
 			} else {
 				while (WS_Destroy_Dialog(NULL, 0) == 1) {
 				}
 				Clear_Starting_Points();
 				if (!Get_File_From_Host(Session.ScenarioFileName, GAME_INTERNET, true)) {
-					result = 2;
+					result = SCENARIO_TRANSFER_MISMATCH;
 					dont_go = true;
 				} else if (!dont_go && Session.Is_Random_Map()) {
 					char preview_name[16];
 					if (!Get_File_From_Host(preview_name, GAME_INTERNET, true)) {
-						result = 2;
+						result = SCENARIO_TRANSFER_MISMATCH;
 						dont_go = true;
 					}
 				}
@@ -12665,7 +12749,7 @@ int __fastcall Negotiate_Scenario_Transfer(bool go)
 						int k;
 						for (k = 0; k < Session.Players.Count(); k++) {
 							if (stricmp(Wide_To_Narrow(Session.Players[k]->Name), (char *)host->name) == 0) {
-								Set_Connection_Status(k, 3);
+								Set_Connection_Status(k, TALK_HOST_ABORTED);
 								break;
 							}
 						}
@@ -12684,8 +12768,8 @@ done:
 	Ipx.Set_Timing(Ipx.Global_Response_Time() + 2, (unsigned int)-1, MAX(2 * TIMER_SECOND, Ipx.Global_Response_Time() * 8));
 	Ipx.Set_Global_Routed();
 
-	if (result != 2 && dont_go) {
-		result = 1;
+	if (result != SCENARIO_TRANSFER_MISMATCH && dont_go) {
+		result = SCENARIO_TRANSFER_REFUSED;
 	}
 	return(result);
 }
@@ -12718,7 +12802,7 @@ bool Handle_Preview_Download(void)
 					g_RecievingPreview = true;
 					Receive_Random_Map_Preview();
 					g_RecievingPreview = false;
-					Ipx.Set_Timing(30, -1, 600);
+					Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
 					return true;
 				}
 			}
@@ -12764,7 +12848,7 @@ int Select_WDT_Location(void)
 	SimpleWonlineDialogControl dialog;
 	int result = Run_Dialog_Control(IDD_WDT_LOCATION, Select_WDT_Location_Proc, &dialog);
 	if (result < 0) {
-		return 0;
+		return LOC_UNKNOWN;
 	}
 	return result;
 }
@@ -12831,9 +12915,9 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 				case IDOK:
 					{
 						HWND list = GetDlgItem(window, IDC_LOCATION_LIST);
-						int data = 0;
+						int data = LOC_UNKNOWN;
 						int index = SendMessage(list, LB_GETCURSEL, 0, 0);
-						if (index != -1) {
+						if (index != LB_ERR) {
 							data = SendMessage(list, LB_GETITEMDATA, index, 0);
 						}
 						control->F1(window, data);
@@ -12841,12 +12925,12 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 					return FALSE;
 
 				case IDCANCEL:
-					control->F1(window, 0);
+					control->F1(window, LOC_UNKNOWN);
 					return FALSE;
 
 				case IDC_LOCATION_LIST:
 					if (HIWORD(wparam) == LBN_SELCHANGE) {
-						EnableWindow(GetDlgItem(window, LOWORD(wparam) - 0x3EF), SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0) != -1);
+						EnableWindow(GetDlgItem(window, IDOK), SendMessage((HWND)lparam, LB_GETCURSEL, 0, 0) != LB_ERR);
 					}
 					return FALSE;
 			}
@@ -12861,8 +12945,8 @@ void Add_Test_Player_Ol_Cruddy(void)
 	NodeNameType * who = new NodeNameType;
 	Char_To_Wide(who->Name, "Ol Cruddy", -1);
 	who->Player.SquadID = -1;
-	who->Player.House = 0;
-	who->Player.Color = 3;
+	who->Player.House = HOUSE_GOOD;
+	who->Player.Color = LOBBY_COLOR_GREEN;
 	NetNumType netnum;
 	NetNodeType net;
 	memset(&netnum, 0, sizeof(netnum));
@@ -12884,8 +12968,8 @@ void Add_Test_Player_Potato(void)
 	NodeNameType * who = new NodeNameType;
 	Char_To_Wide(who->Name, "Potato", -1);
 	who->Player.SquadID = -1;
-	who->Player.House = 0;
-	who->Player.Color = 0;
+	who->Player.House = HOUSE_GOOD;
+	who->Player.Color = LOBBY_COLOR_GOLD;
 	NetNumType netnum;
 	NetNodeType net;
 	memset(&netnum, 0, sizeof(netnum));
@@ -12907,8 +12991,8 @@ void Add_Test_Player_Potato_Too(void)
 	NodeNameType * who = new NodeNameType;
 	Char_To_Wide(who->Name, "PotatoToo", -1);
 	who->Player.SquadID = -1;
-	who->Player.House = 1;
-	who->Player.Color = 2;
+	who->Player.House = HOUSE_BAD;
+	who->Player.Color = LOBBY_COLOR_BLUE;
 	NetNumType netnum;
 	NetNodeType net;
 	memset(&netnum, 0, sizeof(netnum));
@@ -12945,7 +13029,7 @@ void Start_Test_Game(void)
 	WestwoodOnline_Tournament = 0;
 	strcpy(WestwoodOnline_LoginName, g_NickName.get());
 	Clear_Vector(&Session.Players);
-	size = 0x3F7;
+	size = sizeof(computer) - 1;
 	GetComputerName(computer, &size);
 	flag = false;
 	if (stricmp(computer, "STEVE-T3") == 0) {
@@ -12970,13 +13054,13 @@ void Start_Test_Game(void)
 		Session.Players[p]->Address.Get_Address(dummy, ipaddr);
 		PacketTransport->Set_Broadcast_Address(address, 0);
 	}
-	g_GameStarted = 2;
+	g_GameStarted = GAME_START_DONE;
 	DebugString("Starting a %d player game.\n", Session.NumPlayers);
 	Char_To_Wide(Session.MasterPlayerName, "PotatoToo", -1);
 	Session.MasterPlayerID = -1;
-	Session.House = 0;
+	Session.House = HOUSE_GOOD;
 	Seed = 1;
-	BuildLevel = 10;
+	BuildLevel = MPLAYER_BUILD_LEVEL_MAX;
 	Session.Options.UnitCount = 10;
 	Session.Options.Credits = 10000;
 	Session.Options.FogOfWar = 0;
@@ -13050,11 +13134,11 @@ void Start_Test_Game(void)
 		} else if (worst < 600) {
 			Session.LatencyFudge = 1;
 		}
-		int ticks = 60 * worst / 1000;
+		int ticks = TIMER_SECOND * worst / 1000;
 		ticks += 120 * ticks / 100;
 		Ipx.Set_Timing(ticks, (unsigned int)-1, ticks * 8);
 		if (flag) {
-			Ipx.Set_Lobby_Timing(5, (unsigned int)-1, 0x78);
+			Ipx.Set_Lobby_Timing(5, (unsigned int)-1, 2 * TIMER_SECOND);
 		}
 		if (flag) {
 			unsigned ahead;
@@ -13105,7 +13189,7 @@ int Request_Server_List_With_Wait(void)
 		Show_Wait_Window(WOL_WAIT_LOGIN_DONE, text, 0);
 	}
 	int sku = WORLDDOM_SKU;
-	if (Session.WOLWelcomeChoice != 3) {
+	if (Session.WOLWelcomeChoice != WOL_CHOICE_WORLD_DOMINATION) {
 		sku = YURIS_REVENGE_SKU;
 	}
 	return Request_And_Wait_Server_List(sku);
@@ -13135,17 +13219,17 @@ int __fastcall Request_And_Wait_Server_List(int sku)
 		}
 		Reset_Wait_Event_At(index);
 		if (index == EV_ABORT) {
-			result = 1;
+			result = SERVER_LIST_FAILED;
 			break;
 		}
 		if (index == EV_QUITGAME) {
-			result = 2;
+			result = SERVER_LIST_QUIT;
 			break;
 		}
 		if (index == EV_GOT_SERVERS) {
 			done = true;
 			if (servers) {
-				result = 0;
+				result = SERVER_LIST_OK;
 				break;
 			}
 		} else if (index == EV_NETIGNORE) {
@@ -13158,7 +13242,7 @@ int __fastcall Request_And_Wait_Server_List(int sku)
 				case CHAT_E_TIMEOUT:
 				case CHAT_E_STATUSERROR:
 				case CHAT_E_UNKNOWNRESPONSE:
-					ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F45), 0, Wait_Callback_Thunk, 0);
+					ODMessageBox(StringTable::LoadString("TXT_CANT_CONNECT", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F45), MB_OK, Wait_Callback_Thunk, 0);
 					fail = true;
 					break;
 				case CHAT_S_CON_DISCONNECTED:
@@ -13169,11 +13253,11 @@ int __fastcall Request_And_Wait_Server_List(int sku)
 					break;
 			}
 			if (fail) {
-				result = 1;
+				result = SERVER_LIST_FAILED;
 				break;
 			}
 			if (ok) {
-				result = 0;
+				result = SERVER_LIST_OK;
 				break;
 			}
 		}
@@ -13210,17 +13294,17 @@ static inline void Close_Wait_Dialog(void)
 bool Request_WDT_Cycle(void)
 {
 	if (g_WDTServer.conndata == NULL) {
-		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F73), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F73), MB_OK, Wait_Callback_Thunk, 0);
 		return false;
 	}
 	for (int i = 0; i < EV_COUNT; i++) {
 		Reset_Wait_Event_At(i);
 	}
-	long result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 3);
+	long result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, WDT_REQ_STATE_EVERYTHING);
 	DebugString("WDTHost is %s, port is %d\n", g_WDTHost, g_WDTPort);
 	DebugString("Requesting current WDT cycle\n");
-	if (result != 0) {
-		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F83), 0, Wait_Callback_Thunk, 0);
+	if (result != S_OK) {
+		ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F83), MB_OK, Wait_Callback_Thunk, 0);
 		return false;
 	}
 	{
@@ -13245,7 +13329,7 @@ bool Request_WDT_Cycle(void)
 			return false;
 		}
 		if (index == EV_ERROR) {
-			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F9A), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5F9A), MB_OK, Wait_Callback_Thunk, 0);
 			Close_Wait_Dialog();
 			return false;
 		}
@@ -13259,9 +13343,9 @@ failed:
 			break;
 		}
 	}
-	result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, 5);
+	result = g_pNetUtil->RequestWDTState(g_WDTHost, g_WDTPort, WDT_REQ_STATE_LAST_CYCLE);
 	DebugString("Requesting Previous Cycle\n");
-	if (result != 0) {
+	if (result != S_OK) {
 		Close_Wait_Dialog();
 		return false;
 	}
@@ -13277,7 +13361,7 @@ failed:
 			return false;
 		}
 		if (index == EV_ERROR) {
-			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5FBB), 0, Wait_Callback_Thunk, 0);
+			ODMessageBox(StringTable::LoadString("TXT_WDT_NET_ERR", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x5FBB), MB_OK, Wait_Callback_Thunk, 0);
 			Close_Wait_Dialog();
 			return false;
 		}
@@ -13398,7 +13482,7 @@ void Open_Community_Page(void)
 	char value[0x200];
 
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, "Software\\Westwood\\Yuri's Revenge\\URL", 0, KEY_READ, &key) == ERROR_SUCCESS) {
-		size = 0x200;
+		size = sizeof(value);
 		LONG status = RegQueryValueEx(key, "Community", NULL, &type, (LPBYTE)value, &size);
 		RegCloseKey(key);
 		if (status == ERROR_SUCCESS) {
@@ -13437,12 +13521,12 @@ BOOL CALLBACK Wonline_Select_Limited_Dialog_Proc(HWND window, UINT message, WPAR
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDC_QUICK_MATCH:
-					Session.WOLWelcomeChoice = 1;
+					Session.WOLWelcomeChoice = WOL_CHOICE_QUICK_MATCH;
 					control->F1(window, IDC_QUICK_MATCH);
 					return FALSE;
 
 				case IDC_BACK:
-					Session.WOLWelcomeChoice = 0;
+					Session.WOLWelcomeChoice = WOL_CHOICE_NONE;
 					control->F1(window, IDC_BACK);
 					return FALSE;
 
@@ -13465,23 +13549,23 @@ BOOL CALLBACK Wonline_Select_Limited_Dialog_Proc(HWND window, UINT message, WPAR
 					break;
 
 				case IDC_CUSTOM_MATCH:
-					Session.WOLWelcomeChoice = 4;
+					Session.WOLWelcomeChoice = WOL_CHOICE_CUSTOM_MATCH;
 					control->F1(window, IDC_CUSTOM_MATCH);
 					return FALSE;
 
 				case IDC_PLAY_BUDDY:
-					Session.WOLWelcomeChoice = 5;
-					Session.WOLReturnChoice = 0;
+					Session.WOLWelcomeChoice = WOL_CHOICE_PLAY_BUDDY;
+					Session.WOLReturnChoice = WOL_CHOICE_NONE;
 					control->F1(window, IDC_PLAY_BUDDY);
 					break;
 
-				case 0x6E3:
-					Session.WOLWelcomeChoice = 3;
-					control->F1(window, 0x6E3);
+				case IDC_WELCOME_WDT:
+					Session.WOLWelcomeChoice = WOL_CHOICE_WORLD_DOMINATION;
+					control->F1(window, IDC_WELCOME_WDT);
 					return FALSE;
 
 				case IDC_QUICK_COOP:
-					Session.WOLWelcomeChoice = 2;
+					Session.WOLWelcomeChoice = WOL_CHOICE_QUICK_COOP;
 					control->F1(window, IDC_QUICK_COOP);
 					return FALSE;
 			}
@@ -13588,12 +13672,12 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDC_QUICK_MATCH:
-					Session.WOLWelcomeChoice = 1;
+					Session.WOLWelcomeChoice = WOL_CHOICE_QUICK_MATCH;
 					control->F1(window, IDC_QUICK_MATCH);
 					return FALSE;
 
 				case IDC_BACK:
-					Session.WOLWelcomeChoice = 0;
+					Session.WOLWelcomeChoice = WOL_CHOICE_NONE;
 					control->F1(window, IDC_BACK);
 					return FALSE;
 
@@ -13616,23 +13700,23 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					break;
 
 				case IDC_CUSTOM_MATCH:
-					Session.WOLWelcomeChoice = 4;
+					Session.WOLWelcomeChoice = WOL_CHOICE_CUSTOM_MATCH;
 					control->F1(window, IDC_CUSTOM_MATCH);
 					return FALSE;
 
 				case IDC_PLAY_BUDDY:
-					Session.WOLWelcomeChoice = 5;
-					Session.WOLReturnChoice = 0;
+					Session.WOLWelcomeChoice = WOL_CHOICE_PLAY_BUDDY;
+					Session.WOLReturnChoice = WOL_CHOICE_NONE;
 					control->F1(window, IDC_PLAY_BUDDY);
 					break;
 
 				case IDC_MY_INFORMATION:
-					Session.WOLWelcomeChoice = 6;
+					Session.WOLWelcomeChoice = WOL_CHOICE_MY_INFORMATION;
 					control->F1(window, IDC_MY_INFORMATION);
 					return FALSE;
 
 				case IDC_QUICK_COOP:
-					Session.WOLWelcomeChoice = 2;
+					Session.WOLWelcomeChoice = WOL_CHOICE_QUICK_COOP;
 					control->F1(window, IDC_QUICK_COOP);
 					return FALSE;
 			}
@@ -13726,8 +13810,8 @@ int Run_Wonline_Selection_Dialog(void)
 	WOLOptionsClass options;
 	Darken_Surface(NULL, true);
 	if (g_pNetUtil && strlen(g_LadderServerHost) != 0 && g_NickName.length() > 0) {
-		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, NULL, NULL);
-		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+		g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU), -1, NULL, NULL);
+		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU));
 	}
 	Load_Multiplay_Selection_Art();
 	if (options.IsStoreLoginAllowed()) {
@@ -13735,13 +13819,13 @@ int Run_Wonline_Selection_Dialog(void)
 		Run_Dialog_Control(IDD_WOL_WELCOME, Wonline_Select_Dialog_Proc, &dialog);
 		Free_Multiplay_Selection_Art();
 		int chosen = Session.WOLWelcomeChoice;
-		return chosen != 0;
+		return chosen != WOL_CHOICE_NONE;
 	}
 	SimpleWonlineDialogControl dialog;
 	Run_Dialog_Control(IDD_WOL_WELCOME_LIMITED, Wonline_Select_Limited_Dialog_Proc, &dialog);
 	Free_Multiplay_Selection_Art();
 	int chosen = Session.WOLWelcomeChoice;
-	return chosen != 0;
+	return chosen != WOL_CHOICE_NONE;
 }
 
 // FUNCTION: GAMEMD 0x00798F50
@@ -13813,8 +13897,8 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDC_INFO_PLAY_BUDDY:
-					Session.WOLWelcomeChoice = 5;
-					Session.WOLReturnChoice = 6;
+					Session.WOLWelcomeChoice = WOL_CHOICE_PLAY_BUDDY;
+					Session.WOLReturnChoice = WOL_CHOICE_MY_INFORMATION;
 					control->F1(window, IDC_INFO_PLAY_BUDDY);
 					return FALSE;
 
@@ -13823,7 +13907,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					return FALSE;
 
 				case IDC_BACK:
-					Session.WOLWelcomeChoice = 0;
+					Session.WOLWelcomeChoice = WOL_CHOICE_NONE;
 					control->F1(window, IDC_BACK);
 					return FALSE;
 
@@ -13835,11 +13919,11 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							ShowWindow(check, SW_HIDE);
 							int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
 							int index = -1;
-							if (item != -1) {
+							if (item != CB_ERR) {
 								index = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
 							g_NickName.clear();
-							if (index != -1) {
+							if (index != CB_ERR) {
 								char const * nick = NULL;
 								char const * pass = NULL;
 								if (g_pChat->GetNick(index, &nick, &pass) == 0) {
@@ -13848,7 +13932,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 							}
 							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							Wstring autologin = WOL_Auto_Login_Persona();
-							EnableWindow(check, index != -1);
+							EnableWindow(check, index != CB_ERR);
 							SendMessage(check, BM_SETCHECK, (autologin == g_NickName) ? BST_CHECKED : BST_UNCHECKED, 0);
 							SendMessage(check, OD_DISABLEPAINT, 0, 0);
 							ShowWindow(check, SW_SHOW);
@@ -13881,14 +13965,14 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				case IDC_PERSONA_LOCALE:
 					switch (HIWORD(wparam)) {
 						case CBN_SELCHANGE: {
-							int locale = 0;
+							int locale = LOC_UNKNOWN;
 							int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
-							if (item != -1) {
+							if (item != CB_ERR) {
 								locale = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
 							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
 							if (profile.Get()) {
-								profile->SetLocale(locale, 3);
+								profile->SetLocale(locale, LOCALE_FROM_PLAYER);
 								profile->Save(&g_NickName);
 							}
 							return FALSE;
@@ -13899,9 +13983,9 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				case IDC_PERSONA_COUNTRY:
 					switch (HIWORD(wparam)) {
 						case CBN_SELCHANGE: {
-							int country = -2;
+							int country = LOBBY_RANDOM;
 							int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
-							if (item != -1) {
+							if (item != CB_ERR) {
 								country = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
 							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
@@ -13917,9 +14001,9 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				case IDC_PERSONA_COLOR:
 					switch (HIWORD(wparam)) {
 						case CBN_SELCHANGE: {
-							int value = -2;
+							int value = LOBBY_RANDOM;
 							int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
-							if (item != -1) {
+							if (item != CB_ERR) {
 								value = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 							}
 							rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
@@ -13958,7 +14042,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					}
 					return FALSE;
 
-				case 0x6EA:
+				case IDC_NEW_ACCOUNT:
 					NewLogin(window);
 					return FALSE;
 
@@ -13966,7 +14050,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					{
 						HWND combo = GetDlgItem(window, IDC_NICKNAME);
 						int item = SendMessage(combo, CB_GETCURSEL, 0, 0);
-						if (item != -1) {
+						if (item != CB_ERR) {
 							WideWstring wide;
 							Get_Combo_Item_Wide_Text(combo, item, &wide);
 							Wstring name = Wstring_Narrow(wide);
@@ -13980,7 +14064,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 								WOL_Set_Last_Valid_Persona("");
 							}
 							int slot = SendMessage(combo, CB_GETITEMDATA, item, 0);
-							if (slot != -1) {
+							if (slot != CB_ERR) {
 								g_pChat->SetNick(slot, "", "", 1);
 								SendMessage(combo, CB_DELETESTRING, item, 0);
 							}
@@ -14013,7 +14097,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			{
 				HWND combo = GetDlgItem(window, IDC_NICKNAME);
 				Clear_ComboBox(combo);
-				SendMessage(combo, CB_LIMITTEXT, 9, 0);
+				SendMessage(combo, CB_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
 				WideWstring text(StringTable::LoadString("GUI:Default", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x629F));
 				int item = SendMessage(combo, OD_COMBOADDSTRINGW, 0, (LPARAM)text.text());
 				SendMessage(combo, CB_SETITEMDATA, item, -1);
@@ -14042,10 +14126,10 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				}
 				int index = -1;
 				int sel = SendMessage(combo, CB_GETCURSEL, 0, 0);
-				if (sel != -1) {
+				if (sel != CB_ERR) {
 					index = SendMessage(combo, CB_GETITEMDATA, sel, 0);
 				}
-				BOOL valid = index != -1;
+				BOOL valid = index != CB_ERR;
 				EnableWindow(GetDlgItem(window, IDC_FORGETACCOUNT), valid);
 				EnableWindow(GetDlgItem(window, IDC_INFO_PLAY_BUDDY), valid);
 				HWND check = GetDlgItem(window, IDC_AUTOLOGIN);
@@ -14091,25 +14175,25 @@ void Close_All_Dialogs(void)
 int Run_My_Information(void)
 {
 	int result = Initialize_Wonline();
-	if (result == 1) {
+	if (result == WONLINE_OK) {
 		result = Request_Server_List_With_Wait();
 		switch (result) {
-			case 0:
+			case SERVER_LIST_OK:
 				break;
-			case 2:
-				return -1;
+			case SERVER_LIST_QUIT:
+				return WONLINE_DOWNLOAD_PATCH;
 			default:
-				return -2;
+				return WONLINE_UNAVAILABLE;
 		}
 		if (g_pNetUtil && strlen(g_LadderServerHost) && g_NickName.length() > 0) {
-			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
+			g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU), -1, 0, 0);
+			g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), LADDER_CODE(g_GameSKU));
 		}
 		Load_My_Information_Art();
 		SimpleWonlineDialogControl control;
 		Run_Dialog_Control(IDD_WOL_MYINFO, My_Information_Dialog_Proc, &control);
 		Free_My_Information_Art();
-		return Session.WOLWelcomeChoice != 0;
+		return Session.WOLWelcomeChoice != WOL_CHOICE_NONE;
 	}
 	return result;
 }
@@ -14182,7 +14266,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 									SendMessage(edit, OD_SETTEXT, 0, (LPARAM)g_LoginPassword.text());
 									InvalidateRect(edit, NULL, FALSE);
 									g_UpdatingLoginFields = false;
-									bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == 8;
+									bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == MAX_PASSWORD_LEN - 1;
 									HWND check = GetDlgItem(window, IDC_REMEMBERACCOUNT);
 									ShowWindow(check, SW_HIDE);
 									SendMessage(check, OD_DISABLEPAINT, 0, 1);
@@ -14209,7 +14293,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 									SendMessage(edit, OD_SETTEXT, 0, (LPARAM)g_LoginPassword.text());
 									bool enable = g_RememberAccount;
 									int item = SendMessage((HWND)lparam, CB_GETCURSEL, 0, 0);
-									if (item != -1) {
+									if (item != CB_ERR) {
 										int slot = SendMessage((HWND)lparam, CB_GETITEMDATA, item, 0);
 										if (slot > 0 && slot <= 0x20) {
 											Get_Combo_Item_Text((HWND)lparam, item, &g_NickName);
@@ -14223,7 +14307,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 											enable = true;
 										}
 									}
-									bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == 8;
+									bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == MAX_PASSWORD_LEN - 1;
 									HWND check = GetDlgItem(window, IDC_REMEMBERACCOUNT);
 									SendMessage(check, BM_SETCHECK, enable, 0);
 									EnableWindow(check, FALSE);
@@ -14245,21 +14329,21 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					if (WS_Find_Dialog(IDD_WOL_LOGIN_LIMITED) && g_PlayerProfile.Get()) {
 						HWND combo = GetDlgItem(window, IDC_PERSONA_LOCALE);
 						int item = SendMessage(combo, CB_GETCURSEL, 0, 0);
-						int locale = 0;
-						if (item != -1) {
+						int locale = LOC_UNKNOWN;
+						if (item != CB_ERR) {
 							locale = SendMessage(combo, CB_GETITEMDATA, item, 0);
 						}
-						g_PlayerProfile.Get()->SetLocale(locale, 3);
+						g_PlayerProfile.Get()->SetLocale(locale, LOCALE_FROM_PLAYER);
 						return FALSE;
 					}
 					break;
 
 				case IDC_PERSONA_COUNTRY:
 					if (WS_Find_Dialog(IDD_WOL_LOGIN_LIMITED) && g_PlayerProfile.Get()) {
-						int country = -2;
+						int country = LOBBY_RANDOM;
 						HWND combo = GetDlgItem(window, IDC_PERSONA_COUNTRY);
 						int item = SendMessage(combo, CB_GETCURSEL, 0, 0);
-						if (item != -1) {
+						if (item != CB_ERR) {
 							country = SendMessage(combo, CB_GETITEMDATA, item, 0);
 						}
 						g_PlayerProfile->SetCountry(country);
@@ -14273,10 +14357,10 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 				case IDC_PERSONA_COLOR:
 					if (WS_Find_Dialog(IDD_WOL_LOGIN_LIMITED) && g_PlayerProfile.Get()) {
-						int value = -2;
+						int value = LOBBY_RANDOM;
 						HWND combo = GetDlgItem(window, IDC_PERSONA_COLOR);
 						int item = SendMessage(combo, CB_GETCURSEL, 0, 0);
-						if (item != -1) {
+						if (item != CB_ERR) {
 							value = SendMessage(combo, CB_GETITEMDATA, item, 0);
 						}
 						g_PlayerProfile->SetColor(value);
@@ -14290,7 +14374,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						Get_Control_Text((HWND)lparam, &g_LoginPassword);
 						Wstring text;
 						Get_Control_Text(GetDlgItem(window, IDC_NICKNAME), &text);
-						bool ready = text.length() > 0 && g_LoginPassword.length() == 8;
+						bool ready = text.length() > 0 && g_LoginPassword.length() == MAX_PASSWORD_LEN - 1;
 						HWND check = GetDlgItem(window, IDC_REMEMBERACCOUNT);
 						SendMessage(check, OD_DISABLEPAINT, 0, 1);
 						EnableWindow(check, ready);
@@ -14311,7 +14395,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						g_UpdatingLoginFields = true;
 						HWND combo = GetDlgItem(window, IDC_NICKNAME);
 						int item = SendMessage(combo, OD_COMBOFINDSTRINGEXACT, -1, (LPARAM)g_NickName.text());
-						if (item != -1) {
+						if (item != CB_ERR) {
 							Wstring name;
 							Get_Combo_Item_Text(combo, item, &name);
 							name.toLower();
@@ -14343,7 +14427,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					}
 					return FALSE;
 
-				case 0x6EA:
+				case IDC_NEW_ACCOUNT:
 					NewLogin(window);
 					return FALSE;
 
@@ -14360,10 +14444,10 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				HWND edit = GetDlgItem(window, IDC_WOL_PASSWORD);
 				SendMessage(combo, OD_SETASCIIONLY, 1, 0);
 				SendMessage(edit, OD_SETASCIIONLY, 1, 0);
-				SendMessage(combo, EM_LIMITTEXT, 9, 0);
-				SendMessage(edit, EM_LIMITTEXT, 8, 0);
+				SendMessage(combo, EM_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
+				SendMessage(edit, EM_LIMITTEXT, MAX_PASSWORD_LEN - 1, 0);
 				Clear_ComboBox(combo);
-				SendMessage(combo, CB_LIMITTEXT, 9, 0);
+				SendMessage(combo, CB_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
 				for (int i = 1; i < 0x20; i++) {
 					char const * nick;
 					char const * pass;
@@ -14382,7 +14466,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					SendMessage(edit, OD_SETTEXT, 0, (LPARAM)g_LoginPassword.text());
 					g_PlaintextPassword = false;
 				}
-				bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == 8;
+				bool ready = g_NickName.length() > 0 && g_LoginPassword.length() == MAX_PASSWORD_LEN - 1;
 				HWND check = GetDlgItem(window, IDC_REMEMBERACCOUNT);
 				SendMessage(check, OD_DISABLEPAINT, 0, 1);
 				SendMessage(check, BM_SETCHECK, found, 0);
@@ -14447,7 +14531,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				Get_Control_Text(GetDlgItem(window, IDC_WOL_PASSWORD), &g_LoginPassword);
 				Wstring text;
 				Get_Control_Text(GetDlgItem(window, IDC_NICKNAME), &text);
-				if (text.length() > 0 && g_LoginPassword.length() == 8) {
+				if (text.length() > 0 && g_LoginPassword.length() == MAX_PASSWORD_LEN - 1) {
 					PostMessage(GetDlgItem(window, IDC_LOGIN), BM_CLICK, 0, 0);
 				}
 			}
@@ -14517,7 +14601,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 		g_BuddyStatus.getValue(buddy, state);
 
 		int row = SendMessageA(list, OD_FINDSTRINGEXACT, 0, (LPARAM)buddy.text());
-		if (row == -1) {
+		if (row == LB_ERR) {
 			row = SendMessageA(list, OD_ADDSTRING, 0, (LPARAM)buddy.text());
 		}
 
@@ -14584,9 +14668,9 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 			} else {
 				if (channel.type == CHANNELTYPE_CHAT && strncmp((char *)channel.name, g_LobbyPrefix, strlen(g_LobbyPrefix)) == 0) {
 					int lobby = atol((char *)channel.name + strlen(g_LobbyPrefix));
-					int page = lobby / 8;
+					int page = lobby / WOL_LOBBY_NUM;
 
-					WideWstring location(g_Lobbies[lobby % 8]);
+					WideWstring location(g_Lobbies[lobby % WOL_LOBBY_NUM]);
 
 					if (page) {
 						location += L" ";
@@ -14601,7 +14685,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 			break;
 		}
 
-		case 5: {
+		case WOL_ENTRY_STATE_GAME: {
 			Channel game;
 			memset(&game, 0, sizeof(game));
 			char found = g_BuddyChannels.getValue(buddy, game);
@@ -14635,7 +14719,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 					mode.surf = SurfaceCache.GetSurface("woltrny.pcx", 0);
 					mode.hint.set(
 					    StringTable::LoadString("TXT_TOURNAMENT_GAME", 0, "D:\\ra2mdpost\\wonline.cpp", 0x680D));
-				} else if (game.reserved & 0x100) {
+				} else if (game.reserved & CHANNEL_BATTLE_CLAN) {
 					mode.surf = SurfaceCache.GetSurface("wolclan.pcx", 0);
 					mode.hint.set(
 					    StringTable::LoadString("TXT_BATTLECLAN_GAME", 0, "D:\\ra2mdpost\\wonline.cpp", 0x6810));
@@ -14644,7 +14728,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 					mode.hint.set(L"");
 				}
 
-				if (game.reserved & 0x600) {
+				if (game.reserved & (CHANNEL_LIMIT_640|CHANNEL_LIMIT_800)) {
 					if (seated_observer == 0 && observer_allowed != 0) {
 						gameType.type = OwnerDraw::CellData::SURFACE;
 						gameType.surf = SurfaceCache.GetSurface("wolrslkob.pcx", 0);
@@ -14676,7 +14760,7 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 			break;
 		}
 
-		case 6:
+		case WOL_ENTRY_STATE_PLAYING:
 			status.string.set(StringTable::LoadString("WOL:BuddyPlayingGame", 0, "D:\\ra2mdpost\\wonline.cpp", 0x683F));
 			name.color = status.color = 0x3050ff;
 			break;
@@ -14688,12 +14772,12 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 			break;
 		}
 
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_BuddyColumns), (LPARAM)&name);
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_Col_BuddyMode), (LPARAM)&mode);
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_Col_BuddyPassword), (LPARAM)&password);
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_Col_BuddyGameType), (LPARAM)&gameType);
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_Col_BuddyStatus), (LPARAM)&status);
-		SendMessageA(list, OD_SETCELL, ((unsigned short)row << 16) | ((unsigned short)g_Col_BuddyPing), (LPARAM)&ping);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_BuddyColumns, row), (LPARAM)&name);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_Col_BuddyMode, row), (LPARAM)&mode);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_Col_BuddyPassword, row), (LPARAM)&password);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_Col_BuddyGameType, row), (LPARAM)&gameType);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_Col_BuddyStatus, row), (LPARAM)&status);
+		SendMessageA(list, OD_SETCELL, MAKEWPARAM(g_Col_BuddyPing, row), (LPARAM)&ping);
 	}
 
 	int wanted = -1;
@@ -14941,7 +15025,7 @@ void __fastcall Add_Buddy(Wstring * name)
 	}
 	User user;
 	memset(&user, 0, sizeof(user));
-	strncpy((char *)user.name, name->text(), 9);
+	strncpy((char *)user.name, name->text(), MAX_USERNAME_LEN - 1);
 	g_pChat->RequestBuddyAdd(&user);
 	if (Is_Valid_New_Buddy(name)) {
 		Wstring entry(*name);
@@ -14966,7 +15050,7 @@ void __fastcall Remove_Buddy(Wstring * name)
 			g_BuddyChannels.remove(key);
 			g_BuddyStatus.remove(key);
 			memset(&user, 0, sizeof(user));
-			strncpy((char *)user.name, name->text(), 9);
+			strncpy((char *)user.name, name->text(), MAX_USERNAME_LEN - 1);
 			g_pChat->RequestBuddyDelete(&user);
 			return;
 		}
@@ -15010,8 +15094,8 @@ void Request_Buddy_Ladders(void)
 		}
 		keys += name;
 	}
-	g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, keys.get(), g_GameSKU & 0xFFFF00, -1, 0, 0);
-	g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, keys.get(), g_GameSKU & 0xFFFF00);
+	g_pNetUtil->RequestLadderList(g_LadderServerHost, g_LadderServerPort, keys.get(), LADDER_CODE(g_GameSKU), -1, 0, 0);
+	g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, keys.get(), LADDER_CODE(g_GameSKU));
 }
 
 // FUNCTION: GAMEMD 0x0079D2F0
@@ -15036,7 +15120,7 @@ void Reset_Buddy_Lists(void)
 	g_BuddyStatus.clear();
 	g_BuddyChannels.clear();
 	g_pChat->RequestBuddyList();
-	if (Session.WOLWelcomeChoice != 3 && Session.WOLWelcomeChoice != 1 && Session.WOLWelcomeChoice != 2) {
+	if (Session.WOLWelcomeChoice != WOL_CHOICE_WORLD_DOMINATION && Session.WOLWelcomeChoice != WOL_CHOICE_QUICK_MATCH && Session.WOLWelcomeChoice != WOL_CHOICE_QUICK_COOP) {
 		Refresh_Buddy_Status();
 	}
 	Request_All_Buddy_Ladders();
@@ -15136,7 +15220,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 Wstring __fastcall Buddy_Name_From_List(HWND list)
 {
 	int index = SendMessage(list, LB_GETCURSEL, 0, 0);
-	if (index == -1) {
+	if (index == LB_ERR) {
 		index = 0;
 	}
 	while (index < SendMessage(list, LB_GETCOUNT, 0, 0)) {
@@ -15315,7 +15399,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 
 		case OD_SUBCLASSED: {
 			HWND edit = GetDlgItem(window, IDC_INPUT);
-			SendMessage(edit, EM_LIMITTEXT, 9, 0);
+			SendMessage(edit, EM_LIMITTEXT, MAX_USERNAME_LEN - 1, 0);
 			SendMessage(edit, OD_SETASCIIONLY, 1, 0);
 			SendMessage(edit, OD_SETTEXT, 0, (LPARAM)"");
 			EnableWindow(GetDlgItem(window, IDC_ADD_BUDDY), FALSE);
@@ -15454,7 +15538,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 					{
 						HWND list = GetDlgItem(window, IDC_BUDDY_LIST);
 						int sel = SendMessage(list, LB_GETCURSEL, 0, 0);
-						if (sel == -1) {
+						if (sel == LB_ERR) {
 							return FALSE;
 						}
 						Wstring name;
@@ -15478,7 +15562,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 							{
 								HWND list = (HWND)lparam;
 								int sel = SendMessage(list, LB_GETCURSEL, 0, 0);
-								if (sel == -1) {
+								if (sel == LB_ERR) {
 									g_SelectedBuddy.clear();
 								} else {
 									Get_List_Item_Text(list, sel, &g_SelectedBuddy);
@@ -15552,11 +15636,11 @@ void Free_Buddy_List_Art(void);
 int Buddy_List_Main(bool first_time)
 {
 	g_PlayingNetGame = 0;
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	Start_Network_Session();
 	if (!Request_Chat_Channel_List(true)) {
-		Session.WOLReturnChoice = 0;
-		return 0;
+		Session.WOLReturnChoice = WOL_CHOICE_NONE;
+		return WONLINE_BACK;
 	}
 	Leave_Channel(WOL_WAIT_CHANNEL_LEAVE, 1);
 	g_BuddyChannels.clear();
@@ -15576,18 +15660,18 @@ int Buddy_List_Main(bool first_time)
 			if (index == EV_ABORT) {
 				Close_Wonline_Wait(WOL_WAIT_ALL);
 				OwnerDraw::End_Dialog(dialog);
-				Session.WOLReturnChoice = 0;
-				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C7B), 0, Wait_Callback_Thunk, 0);
+				Session.WOLReturnChoice = WOL_CHOICE_NONE;
+				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C7B), MB_OK, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
-				return 0;
+				return WONLINE_BACK;
 			}
 			if (index == EV_ERROR) {
 				Close_Wonline_Wait(WOL_WAIT_ALL);
 				OwnerDraw::End_Dialog(dialog);
-				Session.WOLReturnChoice = 0;
-				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C84), 0, Wait_Callback_Thunk, 0);
+				Session.WOLReturnChoice = WOL_CHOICE_NONE;
+				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C84), MB_OK, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
-				return 0;
+				return WONLINE_BACK;
 			}
 			Title_Screen_Restore(false);
 		}
@@ -15621,7 +15705,7 @@ int Buddy_List_Main(bool first_time)
 							g_GameStartRequested = false;
 							g_LastErrorMessage[0] = 0;
 							g_PlayingNetGame = 0;
-							return 2;
+							return WONLINE_SKIRMISH;
 						} else if (index == EV_STARTGAME) {
 							DebugString("Start Game from Buddy List Host\n");
 							g_GameStartRequested = false;
@@ -15629,7 +15713,7 @@ int Buddy_List_Main(bool first_time)
 							g_LastErrorMessage[0] = 0;
 							g_PlayingNetGame = 1;
 							g_JoinLobbyNow = 0;
-							return 1;
+							return WONLINE_OK;
 						}
 					} while (!g_JoinLobbyNow);
 					DebugString("Stop Buddy Host\n");
@@ -15638,7 +15722,7 @@ int Buddy_List_Main(bool first_time)
 				Close_Wonline_Wait(WOL_WAIT_ALL);
 				Reset_Wait_Events();
 				if (g_LastErrorMessage[0]) {
-					ODMessageBox(g_LastErrorMessage, 0, Wait_Callback_Thunk, 0);
+					ODMessageBox(g_LastErrorMessage, MB_OK, Wait_Callback_Thunk, 0);
 				}
 				while (WS_Destroy_Dialog(NULL, 0)) {
 				}
@@ -15661,7 +15745,7 @@ int Buddy_List_Main(bool first_time)
 						case WOL_ENTRY_STATE_LOBBY: {
 							Channel other;
 							memset(&other, 0, sizeof(other));
-							Session.WOLReturnChoice = 4;
+							Session.WOLReturnChoice = WOL_CHOICE_CUSTOM_MATCH;
 							for (int j = 0; j < g_UserChannels.length(); j++) {
 								g_UserChannels.get(other, j);
 								if (stricmp((char *)other.name, (char *)chan.name) == 0) {
@@ -15670,7 +15754,7 @@ int Buddy_List_Main(bool first_time)
 									break;
 								}
 							}
-							return 0;
+							return WONLINE_BACK;
 						}
 
 						case WOL_ENTRY_STATE_GAME: {
@@ -15721,7 +15805,7 @@ int Buddy_List_Main(bool first_time)
 										g_LastErrorMessage[0] = 0;
 										g_PlayingNetGame = 1;
 										g_JoinLobbyNow = 0;
-										return 1;
+										return WONLINE_OK;
 									}
 									if (timeout-- < 0) {
 										DebugString("Timeout from Buddy List Guest\n");
@@ -15743,11 +15827,11 @@ int Buddy_List_Main(bool first_time)
 
 			case IDC_CANCEL:
 			case IDC_BACK:
-				if (Session.WOLReturnChoice == 4) {
+				if (Session.WOLReturnChoice == WOL_CHOICE_CUSTOM_MATCH) {
 					g_HasJoinedLobby = 0;
-					return 0;
+					return WONLINE_BACK;
 				}
-				return 0;
+				return WONLINE_BACK;
 		}
 	}
 }
@@ -15777,27 +15861,27 @@ int Start_Quick_Match(void)
 		Update_Observer_Buttons(0);
 	}
 	g_PlayingNetGame = 0;
-	Set_Match_State(MATCH_STATE_IDLE, -1, 0);
+	Set_Match_State(MATCH_STATE_IDLE, -1, MATCH_FAILURE_NONE);
 	Set_Chat_Auto_Reply(true, StringTable::LoadString("TXT_AWAY_QUICKMATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6D63));
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	Start_Network_Session();
-	Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, 0);
+	Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, MATCH_FAILURE_NONE);
 	g_UserChannels.clear();
 	g_MatchOpponent.clear();
 	if (!Request_Chat_Channel_List(true)) {
 		Set_Chat_Auto_Reply(false, L"");
-		return 0;
+		return WONLINE_BACK;
 	}
 	if (g_UserChannels.length() == 0) {
-		ODMessageBox(StringTable::LoadString("WOL:NoMatchingAgentFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6D8D), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("WOL:NoMatchingAgentFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6D8D), MB_OK, Wait_Callback_Thunk, 0);
 		Set_Chat_Auto_Reply(false, L"");
-		return 0;
+		return WONLINE_BACK;
 	}
 
 	Channel chan;
 	memset(&chan, 0, sizeof(chan));
 	char const * prefix = g_QuickCoopPrefix;
-	if (Session.WOLWelcomeChoice != 2) {
+	if (Session.WOLWelcomeChoice != WOL_CHOICE_QUICK_COOP) {
 		prefix = g_QuickMatchPrefix;
 	}
 	int i;
@@ -15808,8 +15892,8 @@ int Start_Quick_Match(void)
 		}
 	}
 	if (i >= g_UserChannels.length()) {
-		ODMessageBox(StringTable::LoadString("WOL:MatchingServerUnavailable", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6DA5), 0, Wait_Callback_Thunk, 0);
-		return 0;
+		ODMessageBox(StringTable::LoadString("WOL:MatchingServerUnavailable", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6DA5), MB_OK, Wait_Callback_Thunk, 0);
+		return WONLINE_BACK;
 	}
 
 	Load_Quick_Match_Art();
@@ -15818,22 +15902,22 @@ int Start_Quick_Match(void)
 	SendMessage(dialog, OD_SETTOP, 0, 1);
 	ShowWindow(dialog, SW_SHOWNORMAL);
 	Reset_Wait_Events();
-	int result = 0;
+	int result = WONLINE_BACK;
 	Reset_Buddy_Lists();
 
 	while (true) {
 		if (g_CurrentMatchmakingState == MATCH_STATE_JOIN_CHANNEL) {
 			long joined;
 			{
-				Wstring key("zotclot9");
+				Wstring key(WOL_LOBBY_PASSWORD);
 				joined = Request_Channel_Join(&chan, key, WideWstring(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6DBF)));
 			}
-			if (joined != 0) {
-				Set_Match_State(MATCH_STATE_FAILED, -1, 1);
-				ODMessageBox(StringTable::LoadString("WOL:ChannelJoinFailure", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6DC2), 0, Wait_Callback_Thunk, 0);
+			if (joined != S_OK) {
+				Set_Match_State(MATCH_STATE_FAILED, -1, MATCH_FAILURE_NO_AGENT);
+				ODMessageBox(StringTable::LoadString("WOL:ChannelJoinFailure", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6DC2), MB_OK, Wait_Callback_Thunk, 0);
 				goto cleanup;
 			}
-			Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, 0);
+			Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, MATCH_FAILURE_NONE);
 		}
 		if (g_CurrentMatchmakingState == MATCH_STATE_IN_CHANNEL) {
 			if (strcmp((char *)chan.name, (char *)g_CurrentChannel.name) == 0) {
@@ -15857,14 +15941,14 @@ int Start_Quick_Match(void)
 			if (g_CurrentMatchmakingState == MATCH_STATE_FAILED) {
 				Leave_Channel(WOL_WAIT_CHANNEL_LEAVE, 0);
 				switch (g_MatchFailureReason) {
-					case 1:
-						ODMessageBox(StringTable::LoadString("WOL:NoMatchingAgentFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E0E), 0, Wait_Callback_Thunk, 0);
+					case MATCH_FAILURE_NO_AGENT:
+						ODMessageBox(StringTable::LoadString("WOL:NoMatchingAgentFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E0E), MB_OK, Wait_Callback_Thunk, 0);
 						break;
-					case 2:
-						ODMessageBox(StringTable::LoadString("WOL:MatchTimeout", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E14), 0, Wait_Callback_Thunk, 0);
+					case MATCH_FAILURE_TIMEOUT:
+						ODMessageBox(StringTable::LoadString("WOL:MatchTimeout", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E14), MB_OK, Wait_Callback_Thunk, 0);
 						break;
 					default:
-						ODMessageBox(StringTable::LoadString("WOL:MatchFailExit", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E19), 0, Wait_Callback_Thunk, 0);
+						ODMessageBox(StringTable::LoadString("WOL:MatchFailExit", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E19), MB_OK, Wait_Callback_Thunk, 0);
 						break;
 				}
 cleanup:
@@ -15874,9 +15958,9 @@ cleanup:
 			continue;
 		}
 		if (index == EV_MATCH_START) {
-			if (Start_Match() && Session.WOLWelcomeChoice == 3) {
+			if (Start_Match() && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 				HWND match = OwnerDraw::Begin_Dialog(IDD_WOL_MATCH_FOUND, WOL_Match_Found_Dialog_Proc, 0);
-				Set_Match_State(MATCH_STATE_WDT_FOUND, 180, 0);
+				Set_Match_State(MATCH_STATE_WDT_FOUND, 180, MATCH_FAILURE_NONE);
 				SendMessage(match, OD_SETTOP, 0, 1);
 				ShowWindow(match, SW_SHOWNORMAL);
 			}
@@ -15889,7 +15973,7 @@ cleanup:
 
 	PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchGameStarting", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6E33));
 	g_GameStartRequested = 0;
-	result = 1;
+	result = WONLINE_OK;
 
 done:
 	WS_Destroy_Dialog(dialog, 0);
@@ -15899,7 +15983,7 @@ done:
 		WS_Destroy_Dialog(match, 0);
 	}
 	if (g_CurrentMatchmakingState != MATCH_STATE_FINISHED) {
-		Set_Match_State(MATCH_STATE_IDLE, -1, 0);
+		Set_Match_State(MATCH_STATE_IDLE, -1, MATCH_FAILURE_NONE);
 	}
 	Leave_Channel(WOL_WAIT_CHANNEL_LEAVE, 1);
 	if (MultiplayerMapPreview) {
@@ -15941,10 +16025,10 @@ bool Request_Match(void)
 	if (dialog) {
 		WS_Destroy_Dialog(dialog, 0);
 	}
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	Start_Network_Session();
 	if (g_UserList.length() < 2) {
-		Set_Match_State(MATCH_STATE_FAILED, -1, 1);
+		Set_Match_State(MATCH_STATE_FAILED, -1, MATCH_FAILURE_NO_AGENT);
 		return false;
 	}
 	g_PingQueue.clear();
@@ -15963,7 +16047,7 @@ bool Request_Match(void)
 		}
 	}
 	if (host_index == -1) {
-		Set_Match_State(MATCH_STATE_FAILED, -1, 1);
+		Set_Match_State(MATCH_STATE_FAILED, -1, MATCH_FAILURE_NO_AGENT);
 		return false;
 	}
 
@@ -15983,29 +16067,29 @@ bool Request_Match(void)
 	Wstring game("Match ");
 	Wstring wdt;
 
-	if (Session.WOLWelcomeChoice == 3) {
+	if (Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		game = "MatchWDT ";
 		rc_ptr<WorldDominationTour::Campaign> campaign = *WDT_Get_New_Campaign();
 		if (campaign.Get() == NULL) {
 			wdt = ", WDS=0";
 		} else {
 			switch (campaign.Get()->PlayerFaction) {
-				case 2:
+				case WDT_FACTION_ALLIED:
 					wdt = ", WDS=0";
-					if (country > 4) {
+					if (country > COUNTRY_BRITAIN) {
 						country = -1;
 					}
 					break;
 
-				case 3:
+				case WDT_FACTION_SOVIET:
 					wdt = ", WDS=1";
-					if (country >= 0 && country <= 4) {
+					if (country >= COUNTRY_AMERICA && country <= COUNTRY_BRITAIN) {
 						country = -1;
 					}
 					break;
 
 				default:
-					Set_Match_State(MATCH_STATE_FAILED, -1, 0);
+					Set_Match_State(MATCH_STATE_FAILED, -1, MATCH_FAILURE_NONE);
 					return false;
 			}
 		}
@@ -16030,7 +16114,7 @@ bool Request_Match(void)
 	Wstring nick(g_NickName);
 	nick.toLower();
 	if (g_UserLocales.contains(nick)) {
-		int locale = 0;
+		int locale = LOC_UNKNOWN;
 		g_UserLocales.getValue(nick, locale);
 		request += ", LOC=";
 		request += Wstring_FromInt(locale);
@@ -16054,7 +16138,7 @@ bool Request_Match(void)
 	request += wdt;
 
 	g_pChat->RequestPrivateMessage(&host, request.get());
-	Set_Match_State(MATCH_STATE_REQUESTED, 180, 0);
+	Set_Match_State(MATCH_STATE_REQUESTED, 180, MATCH_FAILURE_NONE);
 	Service_Pending_Player_Pings();
 	return true;
 }
@@ -16062,7 +16146,7 @@ bool Request_Match(void)
 // FUNCTION: GAMEMD 0x007A0D10
 void Request_All_User_Pings(void)
 {
-	if (g_GameStarted == 0) {
+	if (g_GameStarted == GAME_START_NONE) {
 		User user;
 		memset(&user, 0, sizeof(user));
 		int count = g_UserList.length();
@@ -16072,7 +16156,7 @@ void Request_All_User_Pings(void)
 			in_addr addr;
 			addr.s_addr = user.ipaddr;
 			DebugString("Requesting ping for %s at %s\n", user.name, inet_ntoa(addr));
-			g_pNetUtil->RequestPing(inet_ntoa(addr), 1000, &handle);
+			g_pNetUtil->RequestPing(inet_ntoa(addr), PING_TIMEOUT, &handle);
 		}
 	}
 }
@@ -16138,7 +16222,7 @@ void Broadcast_User_Pings(void)
 	list[0] = 'P';
 	list[1] = (char)(count + '0');
 	list[2] = 0;
-	if (g_GameStarted == 0) {
+	if (g_GameStarted == GAME_START_NONE) {
 		for (int i = 0; i < count; i++) {
 			g_UserList.get(user, i);
 			int ping;
@@ -16159,7 +16243,7 @@ void Service_Pending_Player_Pings(void)
 	bool failed = false;
 	User user;
 	memset(&user, 0, sizeof(user));
-	if (g_GameStarted == 0) {
+	if (g_GameStarted == GAME_START_NONE) {
 		DebugString("Requesting match pings, request list is %d long, pending list is %d long\n", g_PingQueue.length(), g_PingsPending.length());
 		if (g_PingQueue.length() != 0) {
 			unsigned long ip = user.ipaddr;
@@ -16184,7 +16268,7 @@ void Service_Pending_Player_Pings(void)
 							DebugString("Pinging %s\n", name.get());
 							in_addr addr;
 							addr.s_addr = ip;
-							if (g_pNetUtil->RequestPing(inet_ntoa(addr), 1000, &handle) == 0 && handle >= 0) {
+							if (g_pNetUtil->RequestPing(inet_ntoa(addr), PING_TIMEOUT, &handle) == 0 && handle >= 0) {
 								g_PingsPending.addTail(name);
 								g_PingQueue.removeHead(name);
 								DebugString("Removing %s from request list\n", name.get());
@@ -16216,7 +16300,7 @@ void Send_Pending_Ping_Report(void)
 	int count = 0;
 	User user;
 	memset(&user, 0, sizeof(user));
-	if (g_GameStarted == 0) {
+	if (g_GameStarted == GAME_START_NONE) {
 		Wstring pings("Pings ");
 		DebugString("Sending ping list, pending list is %d long\n", g_PingsPending.length());
 		if (g_PingsPending.length() != 0) {
@@ -16298,13 +16382,13 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 	if (strnicmp(message, "Exit", 4) == 0) {
 		PMessagePrintf(0x40FFFF, StringTable::LoadString("WOL:MatchFailExit", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7017));
 		g_pChat->RequestChannelLeave();
-		ODMessageBox(StringTable::LoadString("WOL:MatchFailExit", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x701A), 0, Wait_Callback_Thunk, 0);
+		ODMessageBox(StringTable::LoadString("WOL:MatchFailExit", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x701A), MB_OK, Wait_Callback_Thunk, 0);
 		SetEvent(g_WaitEventHandles[EV_ABORT]);
 		return;
 	}
 	if (strnicmp(message, "Working", 7) == 0) {
 		if (g_CurrentMatchmakingState == MATCH_STATE_REQUESTED) {
-			Set_Match_State(MATCH_STATE_SEARCHING, 0xB4, 0);
+			Set_Match_State(MATCH_STATE_SEARCHING, 0xB4, MATCH_FAILURE_NONE);
 		}
 		PMessagePrintf(ColorSystem, StringTable::LoadString("GUI:MatchingProgress2", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x7026));
 		return;
@@ -16320,7 +16404,7 @@ void __fastcall Handle_Matchmaking_Command(char const * message, bool strict)
 	}
 	if (strict && strnicmp(message, "Start ", 6) == 0) {
 		message += 6;
-		strncpy(g_MatchStartText, message, 0xFF);
+		strncpy(g_MatchStartText, message, sizeof(g_MatchStartText) - 1);
 		DebugString("%s\n", g_MatchStartText);
 		SetEvent(g_WaitEventHandles[EV_MATCH_START]);
 		return;
@@ -16372,7 +16456,7 @@ void Report_Match_Player_Ping(void)
 // FUNCTION: GAMEMD 0x007A1BB0
 bool Start_Match(void)
 {
-	g_GameStarted = 0;
+	g_GameStarted = GAME_START_NONE;
 	Start_Network_Session();
 	char buffer[256];
 	strncpy(buffer, g_MatchStartText, sizeof(buffer));
@@ -16393,24 +16477,24 @@ bool Start_Match(void)
 				Report_Match_Player_Ping();
 				PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchCreatingGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70C3));
 				g_GameStartRequested = false;
-				Set_Match_State(MATCH_STATE_HOSTING, 30, 0);
+				Set_Match_State(MATCH_STATE_HOSTING, 30, MATCH_FAILURE_NONE);
 				if (Host_Game()) {
 					PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchWaitingForJoin", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70C7), second);
 					return true;
 				}
 				PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchErrorCreatingGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70CE));
-				Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, 0);
+				Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, MATCH_FAILURE_NONE);
 			} else {
 				g_MatchOpponent = first;
 				Report_Match_Player_Ping();
 				Wstring game_name = Wstring(first) + Wstring("'s_game");
 				PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchAttemptingToFindGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70D5), first);
-				Set_Match_State(MATCH_STATE_JOINING_GAME, 30, 0);
+				Set_Match_State(MATCH_STATE_JOINING_GAME, 30, MATCH_FAILURE_NONE);
 				int attempts = 1;
 				for (;;) {
 					if (!Request_Game_Channel_List(0, false) || !Wait_For_Channel_List()) {
 						PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchGameChannelNotFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70D9), first);
-						Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, 0);
+						Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, MATCH_FAILURE_NONE);
 						return false;
 					}
 					Channel channel;
@@ -16420,7 +16504,7 @@ bool Start_Match(void)
 						if (stricmp((char *)channel.name, game_name.get()) == 0) {
 							if (Join_Game_Channel(&channel, false)) {
 								PMessagePrintf(ColorSystem, StringTable::LoadString("WOL:MatchJoinedGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70E3), first);
-								Set_Match_State(MATCH_STATE_STARTING, 90, 0);
+								Set_Match_State(MATCH_STATE_STARTING, 90, MATCH_FAILURE_NONE);
 								return true;
 							}
 							PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchErrorJoiningGame", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70EB));
@@ -16431,18 +16515,18 @@ bool Start_Match(void)
 					Sleep(100);
 					if (attempts++ >= 30) {
 						PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchGameChannelNotFound", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70F3), first);
-						Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, 0);
+						Set_Match_State(MATCH_STATE_JOIN_CHANNEL, 30, MATCH_FAILURE_NONE);
 						break;
 					}
 				}
 			}
 		} else {
 			PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchBadParameters", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70B9));
-			Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, 0);
+			Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, MATCH_FAILURE_NONE);
 		}
 	} else {
 		PMessagePrintf(0x20C0FF, StringTable::LoadString("WOL:MatchBadParameters", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x70AF));
-		Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, 0);
+		Set_Match_State(MATCH_STATE_IN_CHANNEL, 20, MATCH_FAILURE_NONE);
 	}
 	return false;
 }
@@ -16525,7 +16609,7 @@ void __fastcall Set_Player_Endpoint(char * name, char * ip, unsigned long second
 		if (stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
 			unsigned long net = 0;
 			unsigned char node[6];
-			memset(node, 0, 6);
+			memset(node, 0, sizeof(node));
 			*(unsigned long *)node = second;
 			Session.PlayerLocalAddress[i].Set_Address((unsigned char *)&net, node, 0);
 			Session.PlayerFirewall[i] = third;
@@ -16551,7 +16635,7 @@ void __fastcall Apply_Endpoint_Map(char * options) {
 	char * second = strtok(NULL, ",");
 	char * third = strtok(NULL, ",");
 	Set_Player_Endpoint(name, ip, (unsigned long)second, (unsigned long)third);
-	Assign_House_And_Color(name, country, color, -2, -2);
+	Assign_House_And_Color(name, country, color, LOBBY_RANDOM, LOBBY_RANDOM);
 	char * name2 = strtok(NULL, ",");
 	char * country2_text = strtok(NULL, ",");
 	int country2 = atol(country2_text);
@@ -16561,13 +16645,13 @@ void __fastcall Apply_Endpoint_Map(char * options) {
 	char * second2 = strtok(NULL, ",");
 	char * third2 = strtok(NULL, ",");
 	Set_Player_Endpoint(name2, ip2, (unsigned long)second2, (unsigned long)third2);
-	Assign_House_And_Color(name2, country2, color2, -2, -2);
+	Assign_House_And_Color(name2, country2, color2, LOBBY_RANDOM, LOBBY_RANDOM);
 	RandomMapGen.SeedData.NumPlayers = 4;
-	strcpy(Session.ScenarioFileName, "RandMap.Sed");
+	strcpy(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME);
 	Session.Options.ScenarioIndex = -1;
 	HWND dialog = WS_Find_Dialog(IDD_WOL_MATCH_FOUND);
 	Do_Random_Map(dialog, Wait_Callback_Thunk);
-	RandomMapGen.SeedData.Save("RandMap.Sed");
+	RandomMapGen.SeedData.Save(RANDOM_MAP_FILE_NAME);
 	bool found = false;
 	int index;
 	for (index = 0; index < Session.Scenarios.Count(); index++) {
@@ -16578,7 +16662,7 @@ void __fastcall Apply_Endpoint_Map(char * options) {
 	}
 	char * digest = CalcRandomMapDigest();
 	if (!found) {
-		MultiMission * map = new MultiMission("RandMap.Sed", RandomMapGen.SeedData.MapDescription, digest, true, NULL, 2, 4);
+		MultiMission * map = new MultiMission(RANDOM_MAP_FILE_NAME, RandomMapGen.SeedData.MapDescription, digest, true, NULL, 2, 4);
 		Session.Scenarios.Add(map);
 	} else {
 		Session.Scenarios[index]->Set_Digest(digest);
@@ -16989,14 +17073,14 @@ struct tConnInfoStruct;
 inline HRESULT CDownloadEventSink::OnEnd(void)
 {
 	SendMessage(WS_Top_Window(), WOL_DOWNLOAD_COMPLETE, 0, 0);
-	return 0;
+	return S_OK;
 }
 
 // FUNCTION: GAMEMD 0x007AD460
 inline HRESULT CDownloadEventSink::OnError(int error)
 {
 	SendMessage(WS_Top_Window(), WOL_DOWNLOAD_FAILED, 0, error);
-	return 0;
+	return S_OK;
 }
 
 // FUNCTION: GAMEMD 0x007AD480
@@ -17016,7 +17100,7 @@ inline HRESULT CDownloadEventSink::OnProgressUpdate(int bytesread, int totalsize
 		SendMessage(item, OD_SETTEXTW, 0, (LPARAM)buffer);
 		prev_stat = time(NULL);
 	}
-	return 0;
+	return S_OK;
 }
 
 // FUNCTION: GAMEMD 0x007AD580
@@ -17036,13 +17120,13 @@ inline HRESULT CDownloadEventSink::OnStatusUpdate(int state)
 	}
 	HWND item = GetDlgItem(WS_Top_Window(), IDC_STATUS);
 	SendMessage(item, OD_SETTEXTW, 0, (LPARAM)buffer);
-	return 0;
+	return S_OK;
 }
 
 // FUNCTION: GAMEMD 0x007AD610
 inline HRESULT CDownloadEventSink::OnQueryResume(void)
 {
-	return 0;
+	return S_OK;
 }
 
 char g_GameServerHost[128];
@@ -17080,8 +17164,8 @@ int g_AICRC = 0;
 Dictionary<Wstring, Ladder> * g_ActiveLadder = NULL;
 
 char g_WDTSoundsInited = 0;
-int g_MatchFailureReason = 0;
-int g_CommandLineRouterMode = 0;
+int g_MatchFailureReason = MATCH_FAILURE_NONE;
+int g_CommandLineRouterMode = ROUTER_MODE_UNKNOWN;
 int ManglerServerCount = 0;
 int CurrentManglerServer = 0;
 
@@ -17089,14 +17173,14 @@ unsigned char DAT_00B77E24[2] = { 0 };  // No code references this storage.
 
 bool g_StartGameRunning = false;
 bool g_StartGameReceived = false;
-int g_GameStarted = 0;
+int g_GameStarted = GAME_START_NONE;
 bool g_RecievingPreview = false;
 
 char g_LastPagerName[16] = { 0 };
 bool g_ChatAutoReplyEnabled = false;
 
-int g_GameChannelListSortMode = 0;
-int g_UserListSortMode = 0;
+int g_GameChannelListSortMode = GAMESORT_ALPHA;
+int g_UserListSortMode = USERSORT_NAME;
 int g_IsChannelCreator = 0;
 int g_LanguageCode = 0;
 
@@ -17131,9 +17215,9 @@ char g_OwnSquadName[41];
 
 int g_ShowAllChannels;
 
-int WDT_TERRITORY_LOBBY_INDEXES[8];
+int WDT_TERRITORY_LOBBY_INDEXES[WOL_LOBBY_NUM];
 
-int g_ConnectionStatus[8];
+int g_ConnectionStatus[MAX_PLAYERS];
 
 char TCPStateNames[][32] = {
 	"?",

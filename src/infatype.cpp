@@ -110,8 +110,8 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	DeadBodies(),
 	DeathAnims(),
 	VoiceComment(),
-	EnterWaterSound(-1),
-	LeaveWaterSound(-1),
+	EnterWaterSound(VOC_NONE),
+	LeaveWaterSound(VOC_NONE),
 	IsCyborg(false),
 	NotHuman(false),
 	Ivan(false),
@@ -291,7 +291,7 @@ void InfantryTypeClass::Read_Sequence_INI(void)
 					if (token == NULL) break;
 					int voc = VocClass::From_Name(token);
 					token = strtok(NULL, " ,\t");
-					if (voc != -1 && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
+					if (voc != VOC_NONE && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
 						control[i].Sounds[control[i].SoundCount].StartFrame = frame;
 						control[i].Sounds[control[i].SoundCount].Index = voc;
 						control[i].SoundCount++;

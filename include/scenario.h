@@ -121,9 +121,9 @@ class ScenarioClass {
 		int Width;
 		int Height;
 		int NumberStartingPoints;
-		Point2D StartingPoints[8];
+		Point2D StartingPoints[MAX_PLAYERS];
 		int HouseIndices[16];
-		Cell HouseHomeCells[8];
+		Cell HouseHomeCells[MAX_PLAYERS];
 		bool TeamsPresent;
 		int NumCoopHumanStartSpots;
 
@@ -147,9 +147,9 @@ class ScenarioClass {
 
 		char ScenarioName[_MAX_PATH];
 
-		wchar_t Description[45];
+		wchar_t Description[DESCRIP_MAX + 1];
 		char UIName[32];
-		wchar_t UINameLoaded[45];
+		wchar_t UINameLoaded[DESCRIP_MAX + 1];
 
 		VQType IntroMovie;
 

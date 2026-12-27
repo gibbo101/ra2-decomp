@@ -129,7 +129,7 @@ void GameControlsClass::Set(void)
 
 	handle = GetDlgItem(_Dialog, IDC_GAME_SPEED_SLIDER);
 	if (handle) {
-		int gamespeed = 6 - SendMessage(handle, TBM_GETPOS, 0, 0);
+		int gamespeed = (OptionsClass::MAX_SPEED_SETTING - 1) - SendMessage(handle, TBM_GETPOS, 0, 0);
 		if (Options.GameSpeed != gamespeed) {
 			if (GameActive == true && Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
 				OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::GAMESPEED, gamespeed));
@@ -141,7 +141,7 @@ void GameControlsClass::Set(void)
 
 	handle = GetDlgItem(_Dialog, IDC_SCROLL_SPEED_SLIDER);
 	if (handle) {
-		Options.ScrollRate = 6 - SendMessage(handle, TBM_GETPOS, 0, 0);
+		Options.ScrollRate = (OptionsClass::MAX_SCROLL_SETTING - 1) - SendMessage(handle, TBM_GETPOS, 0, 0);
 	}
 
 	handle = GetDlgItem(_Dialog, IDC_DETAIL_LEVEL_SLIDER);
@@ -202,8 +202,8 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				ShowWindow(Tmp, SW_HIDE);
 			} else if (handle) {
 				SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, 6));
-				SendMessage(handle, TBM_SETPOS, TRUE, 6 - Options.GameSpeed);
+				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_SPEED_SETTING - 1));
+				SendMessage(handle, TBM_SETPOS, TRUE, (OptionsClass::MAX_SPEED_SETTING - 1) - Options.GameSpeed);
 			}
 
 			if (Session.MultiplayerObserver) {
@@ -226,14 +226,14 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			handle = GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER);
 			if (handle) {
 				SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, 6));
-				SendMessage(handle, TBM_SETPOS, TRUE, 6 - Options.ScrollRate);
+				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_SCROLL_SETTING - 1));
+				SendMessage(handle, TBM_SETPOS, TRUE, (OptionsClass::MAX_SCROLL_SETTING - 1) - Options.ScrollRate);
 			}
 
 			handle = GetDlgItem(window, IDC_DETAIL_LEVEL_SLIDER);
 			if (handle) {
 				SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, 2));
+				SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_DETAIL_SETTING - 1));
 				SendMessage(handle, TBM_SETPOS, TRUE, Options.DetailLevel);
 			}
 
@@ -261,7 +261,7 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				handle = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 				if (handle) {
 					SendMessage(handle, OD_TRACKNUMBERS, 0, 0);
-					SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, 2));
+					SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_DIFFICULTY_SETTING - 1));
 					SendMessage(handle, TBM_SETPOS, TRUE, Options.Difficulty);
 				}
 			}
@@ -274,19 +274,19 @@ BOOL CALLBACK Game_Controls_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				case IDC_OPT_KEYBOARD_BTN:
 					if (code == BN_CLICKED && GameActive == true) {
 						SpecialDialog = SDLG_KEYBOARD;
-						*retval = 1;
+						*retval = IDOK;
 					}
 					break;
 
 				case IDC_OPT_SOUND_BTN:
 					if (code == BN_CLICKED && GameActive == true) {
 						SpecialDialog = SDLG_SOUND;
-						*retval = 1;
+						*retval = IDOK;
 					}
 					break;
 
 				case IDC_BACK:
-					*retval = 1;
+					*retval = IDOK;
 					break;
 			}
 			break;
@@ -330,35 +330,35 @@ void __fastcall Game_Controls_Dialog_On_COMMAND(HWND window, int id, int unused,
 		case IDC_OPT_KEYBOARD_BTN:
 			if (code == BN_CLICKED && GameActive == true) {
 				SpecialDialog = SDLG_KEYBOARD;
-				*retval = 1;
+				*retval = IDOK;
 			}
 			break;
 
 		case IDC_OPT_SOUND_BTN:
 			if (code == BN_CLICKED && GameActive == true) {
 				SpecialDialog = SDLG_SOUND;
-				*retval = 1;
+				*retval = IDOK;
 			}
 			break;
 
 		case IDC_BACK:
-			*retval = 1;
+			*retval = IDOK;
 			break;
 	}
 }
 
-char const * Game_Speed_Labels[7] = {
+char const * Game_Speed_Labels[OptionsClass::MAX_SPEED_SETTING] = {
 	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
 };
 
-char const * Scroll_Speed_Labels[7] = {
+char const * Scroll_Speed_Labels[OptionsClass::MAX_SCROLL_SETTING] = {
 	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
 };
 
-char const * Detail_Level_Labels[3] = {
+char const * Detail_Level_Labels[OptionsClass::MAX_DETAIL_SETTING] = {
 	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
 };
 
-char const * Difficulty_Labels[3] = {
+char const * Difficulty_Labels[OptionsClass::MAX_DIFFICULTY_SETTING] = {
 	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
 };

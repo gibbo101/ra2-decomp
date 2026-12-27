@@ -184,6 +184,7 @@ int DropshipLoadoutClass::Get_Allowable_Index(TechnoTypeClass *ttype)
 #include "stringtable.h"
 
 #include "filesystem.h"
+#include "intensty.hh"
 
 struct ButtonFadeEffect
 {
@@ -317,7 +318,7 @@ void __fastcall Dropship_Screen(void)
 		10, 60, 110, 160
 	};
 
-	SHPReference *green_shapes[4];
+	SHPReference *green_shapes[ARRAY_SIZE(_green_btn_names)];
 	for (i = 0; i < ARRAY_SIZE(green_shapes); ++i) {
 		CCFileClass file(_green_btn_names[i]);
 		unsigned char *shape_buf = new unsigned char[file.Size()];
@@ -346,7 +347,7 @@ void __fastcall Dropship_Screen(void)
 		palette_data[i] = RGBClass(palette_data[i].Get_Red() * 4, palette_data[i].Get_Green() * 4, palette_data[i].Get_Blue() * 4);
 	}
 
-	ConvertClass *drawer_dropship = new ConvertClass(palette_data, GamePalette, *VisibleSurface, 53, false);
+	ConvertClass *drawer_dropship = new ConvertClass(palette_data, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
 	ConvertClass *drawer_dropship_alpha = new ConvertClass(palette_data, GamePalette, *VisibleSurface, 1, false);
 
 	memmove(&palette_data, FileSystem::LoadFile("CAMEO.PAL", false), sizeof(palette_data));
@@ -453,7 +454,7 @@ void __fastcall Dropship_Screen(void)
 	bool accept = false;
 	bool recent_click = false;
 
-	unsigned int light_frame[4] = {(unsigned)-1, (unsigned)-1, (unsigned)-1, (unsigned)-1};
+	unsigned int light_frame[ARRAY_SIZE(_green_light_ys)] = {(unsigned)-1, (unsigned)-1, (unsigned)-1, (unsigned)-1};
 	unsigned int light_start[4] = {0, 0, 0, 0};
 
 	bool force_light_redraw = false;
@@ -519,8 +520,8 @@ void __fastcall Dropship_Screen(void)
 		Call_Back();
 
 		int input = button_list->Input();
-		if (!recent_click && (input & 0x8000) != 0) {
-			input = input & ~0x8000;
+		if (!recent_click && (input & KN_BUTTON) != 0) {
+			input = input & ~KN_BUTTON;
 			last_input_time = ::timeGetTime();
 
 			if (input <= _cameo_count && selected_count < dropship_count * DropshipLoadoutClass::MAX_ENTRIES) {
@@ -679,7 +680,7 @@ void __fastcall Dropship_Screen(void)
 					selected_count--;
 				}
 			}
-		} else if (input == 32) {
+		} else if (input == KN_SPACE) {
 			accept = true;
 		}
 
@@ -852,13 +853,13 @@ void __fastcall Dropship_Screen(void)
 				} else {
 					pilot_frame = -1;
 					Blit_Block(*HiddenSurface, *drawer_dropship, *background_surface, Rect(_pilot_x, _pilot_y, pilotlight_shape->Get_Width(), pilotlight_shape->Get_Height()), Point2D(0, 0), Rect(screen_origin.X + _pilot_x, screen_origin.Y + _pilot_y, pilotlight_shape->Get_Width(), pilotlight_shape->Get_Height()), 0, plain_blitter);
-					pilot_timer = 60;
+					pilot_timer = TIMER_SECOND;
 					redraw = true;
 				}
 			}
 		} else {
 			if (pilot_timer == 0) {
-				if (Random_Pick(0, 0x7FFFFFFE) / (double)0x7FFFFFFE < _pilot_chance) {
+				if (Random_Pick(0, INT_MAX - 1) / (double)(INT_MAX - 1) < _pilot_chance) {
 					pilot_frame = 0;
 					pilot_start_time = ::timeGetTime();
 					Draw_Shape(*HiddenSurface, *drawer_dropship, (ShapeSet const *)pilotlight_shape, 0, Point2D(0, 0), Rect(screen_origin.X + _pilot_x, screen_origin.Y + _pilot_y, pilotlight_shape->Get_Width(), pilotlight_shape->Get_Height()), SHAPE_NORMAL);

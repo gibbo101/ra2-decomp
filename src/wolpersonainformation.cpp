@@ -12,13 +12,14 @@
 #include "playerprofile.h"
 #include "wolapi/wolapi.h"
 #include "rcptr.h"
-#include "wolopt.h"
 #undef LoadString
+#include "wolopt.h"
 #include "stringtable.h"
 #include <time.h>
 #include <stdlib.h>
 #include "ownrdraw.h"
 #include "resources/resource_ids.h"
+#include "locstat.hh"
 
 // SYNTHETIC: GAMEMD 0x007784D0 SYMBOL
 // _$E7
@@ -67,9 +68,9 @@ Wstring DefaultSection("_Default_");
 rc_ptr<PlayerProfile> __fastcall Load_Default_Profile(void)
 {
 	Wstring server;
-	int locale = 0;
-	int country = -2;
-	int color = -2;
+	int locale = LOC_UNKNOWN;
+	int country = LOBBY_RANDOM;
+	int color = LOBBY_RANDOM;
 	Wstring text;
 	WideWstring timeText;
 	WideWstring dateText;
@@ -77,7 +78,7 @@ rc_ptr<PlayerProfile> __fastcall Load_Default_Profile(void)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	if (file.Is_Available()) {
 		INIClass ini;
@@ -85,9 +86,9 @@ rc_ptr<PlayerProfile> __fastcall Load_Default_Profile(void)
 		file.Close();
 		if (ini.Find_Section(DefaultSection.text())) {
 			ini.Get_String(DefaultSection, "Server", server, server);
-			locale = ini.Get_Int(DefaultSection, "Locale", 0);
-			country = ini.Get_Int(DefaultSection, "Country", -2);
-			color = ini.Get_Int(DefaultSection, "Color", -2);
+			locale = ini.Get_Int(DefaultSection, "Locale", LOC_UNKNOWN);
+			country = ini.Get_Int(DefaultSection, "Country", LOBBY_RANDOM);
+			color = ini.Get_Int(DefaultSection, "Color", LOBBY_RANDOM);
 			ini.Get_String(DefaultSection, "UpdateTime", text, text);
 			Localize_Month(&text, &timeText);
 			text.clear();
@@ -106,7 +107,7 @@ rc_ptr<PlayerProfile> __fastcall Load_Profile(Wstring const & name)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	if (!file.Is_Available()) {
 		return Load_Default_Profile();
@@ -121,10 +122,10 @@ rc_ptr<PlayerProfile> __fastcall Load_Profile(Wstring const & name)
 	}
 	Wstring server;
 	ini.Get_String(section, "Server", server, server);
-	int locale = ini.Get_Int(section, "Locale", 0);
+	int locale = ini.Get_Int(section, "Locale", LOC_UNKNOWN);
 	bool localeVerified = ini.Get_Bool(section.get(), "LocaleVerified", false);
-	int country = ini.Get_Int(section, "Country", -2);
-	int color = ini.Get_Int(section, "Color", -2);
+	int country = ini.Get_Int(section, "Country", LOBBY_RANDOM);
+	int color = ini.Get_Int(section, "Color", LOBBY_RANDOM);
 	int rank = ini.Get_Int(section, "Rank", -1);
 	int points = ini.Get_Int(section, "Points", -1);
 	int wins = ini.Get_Int(section, "Wins", -1);
@@ -139,7 +140,7 @@ rc_ptr<PlayerProfile> __fastcall Load_Profile(Wstring const & name)
 	WideWstring dateText;
 	ini.Get_String(section, "UpdateDate", text, text);
 	Update_Date_To_Wide(&text, &dateText);
-	PlayerProfile * profile = new PlayerProfile(server, locale, localeVerified, localeVerified ? 1 : 3, country, color, rank, points, wins, losses, disconnects, matchByRes, dateText, timeText);
+	PlayerProfile * profile = new PlayerProfile(server, locale, localeVerified, localeVerified ? LOCALE_FROM_FILE : LOCALE_FROM_PLAYER, country, color, rank, points, wins, losses, disconnects, matchByRes, dateText, timeText);
 	return rc_ptr<PlayerProfile>(profile);
 }
 
@@ -293,7 +294,7 @@ void __fastcall WOL_Set_Auto_Login(bool value)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	INIClass ini;
 	if (file.Is_Available()) {
@@ -323,7 +324,7 @@ void __fastcall WOL_Set_Add_Match_Buddies(bool value)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	INIClass ini;
 	if (file.Is_Available()) {
@@ -359,7 +360,7 @@ void __fastcall WOL_Set_Auto_Login_Persona(Wstring const & value)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	INIClass ini;
 	if (file.Is_Available()) {
@@ -399,7 +400,7 @@ void __fastcall WOL_Set_Last_Valid_Persona(Wstring const & value)
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("wolinfoMD.ini", 1);
+		file.Open("wolinfoMD.ini", FileClass::READ);
 	}
 	INIClass ini;
 	if (file.Is_Available()) {
@@ -436,7 +437,7 @@ void PlayerProfile::Save(Wstring const * name)
 		if (!file.Is_Available()) {
 			file.Create();
 			file.Close();
-			file.Open("wolinfoMD.ini", 1);
+			file.Open("wolinfoMD.ini", FileClass::READ);
 		}
 		if (file.Is_Available()) {
 			INIClass ini;
@@ -484,9 +485,9 @@ void PlayerProfile::SetUpdateStamp(void)
 	struct tm * local = localtime(&now);
 	UpdateDate.clear();
 	char buf[16];
-	strftime(buf, 16, "%m", local);
+	strftime(buf, sizeof(buf), "%m", local);
 	int month = atoi(buf);
-	strftime(buf, 16, "%d", local);
+	strftime(buf, sizeof(buf), "%d", local);
 	if (month == 1) {
 		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x261));
 	} else if (month == 2) {
@@ -517,11 +518,11 @@ void PlayerProfile::SetUpdateStamp(void)
 	UpdateDate.cat(L" ");
 	UpdateDate.cat(Narrow_To_Wide(buf));
 	UpdateDate.cat(L" ");
-	strftime(buf, 16, "%Y", local);
+	strftime(buf, sizeof(buf), "%Y", local);
 	UpdateDate.cat(Narrow_To_Wide(buf));
 	char timeBuf[64];
 	timeBuf[0] = 0;
-	strftime(timeBuf, 64, "%H:%M:%S", local);
+	strftime(timeBuf, sizeof(timeBuf), "%H:%M:%S", local);
 	UpdateTime.set(Narrow_To_Wide(timeBuf));
 	IsChanged = 1;
 }
@@ -530,22 +531,22 @@ void PlayerProfile::SetUpdateStamp(void)
 void PlayerProfile::SetLocale(int locale, int state)
 {
 	if (locale == Locale) {
-		if (state == 2 && !IsLocaleVerified) {
+		if (state == LOCALE_FROM_SERVER && !IsLocaleVerified) {
 			IsLocaleVerified = 1;
 			IsChanged = 1;
 		}
 		return;
 	}
 	bool newer = state >= LocaleStatus;
-	if (Locale == 0) {
+	if (Locale == LOC_UNKNOWN) {
 		newer = true;
 	} else if (!newer) {
 		return;
 	}
-	if (locale == 0 || !newer) {
+	if (locale == LOC_UNKNOWN || !newer) {
 		return;
 	}
-	if (state == 3) {
+	if (state == LOCALE_FROM_PLAYER) {
 		IsLocaleVerified = 0;
 	}
 	Locale = locale;

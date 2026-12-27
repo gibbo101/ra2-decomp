@@ -154,6 +154,7 @@ void IPXConnClass::Close_Socket(unsigned short socket)
 #include "session.h"
 #include "ipxgconn.h"
 #include "ipxmgr.h"
+#include "ipxchan.hh"
 
 // FUNCTION: GAMEMD 0x0053F650
 int IPXConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,

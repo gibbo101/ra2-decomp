@@ -145,6 +145,22 @@ namespace WorldDominationTour
 				VOICEINDEX_LIST VoiceIndexes[OUTCOME_COUNT][2];
 			};
 
+			enum VoiceCategoryType {
+				VOICECAT_OLD_CYCLE,
+				VOICECAT_HISTORY,
+				VOICECAT_STATUS,
+				VOICECAT_TERRITORY,
+				VOICECAT_GAME,
+				VOICECAT_EVACUATE,
+				VOICECAT_COUNT
+			};
+
+			enum StandaloneVoiceType {
+				VOICE_STARTUP,
+				VOICE_TERRITORY_SELECT,
+				VOICE_COUNT
+			};
+
 			Voices(int side);
 			~Voices(void);
 			void Init(INIClass const & ini, Wstring const & section);
@@ -162,8 +178,8 @@ namespace WorldDominationTour
 
 		public:
 			int Side;
-			Category Categories[6];
-			VOICEINDEX_LIST StandaloneVoices[2];
+			Category Categories[VOICECAT_COUNT];
+			VOICEINDEX_LIST StandaloneVoices[VOICE_COUNT];
 			CDTimerClass<SystemTimerClass> Timer;
 			bool IsIdle;
 			int QueuedSampleCount;

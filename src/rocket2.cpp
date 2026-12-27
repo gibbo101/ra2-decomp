@@ -20,6 +20,16 @@
 #include "queue.h"
 #include "wsproto.h"
 
+// Messages between the game and the packet router.
+enum {
+	TALK_PLAYER_LIST = 1,
+	TALK_REMOVE_PLAYER = 2,
+	TALK_SHUTDOWN = 3,
+	TALK_HELLO = 4,
+	TALK_ADDRESS_CHANGE = 5,
+	TALK_PORT_BLITZ = 6
+};
+
 static char PacketRouterProgram[] = "mphmd.exe";
 
 // SYNTHETIC: GAMEMD 0x006635F0 SYMBOL
@@ -115,19 +125,19 @@ bool OwnerTalkClass::Send_Player_List(void)
 		return(false);
 	}
 	DebugString("About to send master player list to router\n");
-	packet.Command = 1;
+	packet.Command = TALK_PLAYER_LIST;
 	packet.Param = ConnectionList.Count();
 	for (int i = 0; i < ConnectionList.Count(); i++) {
 		packet.Entries[i] = *ConnectionList[i];
-		if (Ipx.Connection_Index(ConnectionList[i]->ID) == -1 && PlayerPtr->HeapID != ConnectionList[i]->ID) {
+		if (Ipx.Connection_Index(ConnectionList[i]->ID) == IPXManagerClass::CONNECTION_NONE && PlayerPtr->HeapID != ConnectionList[i]->ID) {
 			DebugString("Marking player %s as inactive\n", ConnectionList[i]->Name);
 			packet.Entries[i].IsActive = false;
 			packet.Entries[i].IsMaster = false;
 		}
 	}
-	Ipx.Send_Lobby_Message(&packet, 0x152, true);
+	Ipx.Send_Lobby_Message(&packet, sizeof(packet), true);
 	DebugString("Player list sent to router\n");
-	timer = 900;
+	timer = 15 * TIMER_SECOND;
 	while (Ipx.Lobby_Num_Send() > 0 && timer != 0) {
 		Call_Back();
 	}
@@ -146,7 +156,7 @@ void OwnerTalkClass::Build_Connection_List(void)
 		if (house->Is_Human_Player() && !house->IsToDie) {
 			ConnectionListStruct * entry = new ConnectionListStruct;
 			entry->ID = i;
-			strncpy(entry->Name, Wide_To_Narrow(house->UIName), 20);
+			strncpy(entry->Name, Wide_To_Narrow(house->UIName), sizeof(entry->Name));
 			for (int j = 0; j < Session.Players.Count(); j++) {
 				if (Session.Players[j]->Player.ID == i) {
 					NetNumType net;
@@ -258,18 +268,18 @@ bool OwnerTalkClass::Start_Router(unsigned char * ip)
 			DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(0));
 		}
 	}
-	int result = CreateProcess(PacketRouterProgram, command, NULL, NULL, FALSE, 0x200, NULL, NULL, &startup, &process);
+	int result = CreateProcess(PacketRouterProgram, command, NULL, NULL, FALSE, CREATE_NEW_PROCESS_GROUP, NULL, NULL, &startup, &process);
 	if (!result) {
 		DebugString("CreateProcess failed with error %d, %s\n", GetLastError(), result);
 	} else {
 		RouterProcess = process.hProcess;
 		DebugString("hRouterProcess = %d\n", process.hProcess);
 		SetFocus(MainWindow);
-		timer = 1800;
+		timer = 30 * TIMER_SECOND;
 		result = 0;
 		while (timer) {
 			Call_Back();
-			if (Ipx.Get_Lobby_Message(buffer, &length, &address, &product_id) && buffer[0] == 4) {
+			if (Ipx.Get_Lobby_Message(buffer, &length, &address, &product_id) && buffer[0] == TALK_HELLO) {
 				result = 1;
 				DebugString("Received TALK_HELLO from router\n");
 				IsRouterRunning = true;
@@ -289,7 +299,7 @@ void OwnerTalkClass::Handle_Router_Messages(void)
 
 	if (Frame > 0) {
 		while (Ipx.Get_Lobby_Message(&LobbyMessageBuffer, &length, &address, &product_id)) {
-			if (LobbyMessageBuffer.Command != 5) {
+			if (LobbyMessageBuffer.Command != TALK_ADDRESS_CHANGE) {
 				DebugString("Got spurious message %d from the router\n", LobbyMessageBuffer.Command);
 			} else {
 				DebugString("Received change of address notification.\n");
@@ -422,9 +432,9 @@ void OwnerTalkClass::Send_Shutdown(void)
 	CDTimerClass<SystemTimerClass> timer;
 
 	if (IsRouterRunning && RouterProcess != NULL) {
-		packet.Command = 3;
-		Ipx.Send_Lobby_Message(&packet, 0x152, true);
-		timer = 900;
+		packet.Command = TALK_SHUTDOWN;
+		Ipx.Send_Lobby_Message(&packet, sizeof(packet), true);
+		timer = 15 * TIMER_SECOND;
 		while (Ipx.Lobby_Num_Send() > 0 && timer != 0) {
 			Call_Back();
 		}
@@ -468,10 +478,10 @@ void OwnerTalkClass::Send_Remove_Player(int id)
 		}
 	}
 	if (IsRouterRunning) {
-		packet.Command = 2;
+		packet.Command = TALK_REMOVE_PLAYER;
 		packet.Param = id;
 		DebugString("Sending TALK_REMOVE_PLAYER to router\n");
-		Ipx.Send_Lobby_Message(&packet, 0x152, true);
+		Ipx.Send_Lobby_Message(&packet, sizeof(packet), true);
 	}
 }
 
@@ -481,10 +491,10 @@ void OwnerTalkClass::Send_Port_Blitz(char port)
 	TalkPacketType packet = {0};
 
 	if (IsRouterRunning) {
-		packet.Command = 6;
+		packet.Command = TALK_PORT_BLITZ;
 		packet.Param = port;
 		DebugString("Sending TALK_PORT_BLITZ to router\n");
-		Ipx.Send_Lobby_Message(&packet, 0x152, true);
+		Ipx.Send_Lobby_Message(&packet, sizeof(packet), true);
 	}
 }
 

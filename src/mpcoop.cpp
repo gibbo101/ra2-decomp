@@ -26,13 +26,14 @@
 #include "event.h"
 #include "queue.h"
 #include <cstring>
-#include <windows.h>
 #undef LoadString
+#include <windows.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include "stringtable.h"
 #include "ownrdraw.h"
 #include "resources/resource_ids.h"
+#include "wolopt.h"
 
 // SYNTHETIC: GAMEMD 0x005C10F0 SYMBOL
 // _$E10
@@ -74,6 +75,7 @@ extern bool AdvanceToNextMission;
 int __fastcall Get_Selected_Scenario_Row(void);
 int __fastcall Coop_House_From_Name(char const * name);
 #include "dbgprint.h"
+#include "coopmaps.hh"
 void __fastcall SendPublicGameopts(char const * text);
 bool Set_Scenario_Info_From_Index(int slot);
 int __fastcall RandomMapWaypointCount(int value);
@@ -85,7 +87,7 @@ HWND GameoptWindow(void);
 void __cdecl PMessagePrintf(int color, const wchar_t * fmt, ...);
 
 char * __fastcall Wide_To_Narrow(wchar_t const * text);
-int UsedPlayerColors[8];
+int UsedPlayerColors[MAX_PLAYERS];
 void __fastcall Hide_Slot_Controls(HWND dialog, int count);
 int __fastcall Player_Side_Combo_ID(int index);
 void __fastcall Select_Side_Combo(HWND dialog, int slot, int value);
@@ -107,7 +109,7 @@ int __fastcall Map_Player_Count(char const * name)
 		return(0);
 	}
 	int count = 0;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < MAX_PLAYERS; i++) {
 		char buffer[32];
 		sprintf(buffer, "%d", i);
 		if (ini.Get_Int("Waypoints", buffer, -1) != -1) {
@@ -204,11 +206,11 @@ bool MPCooperative::IsCountryAllowed(unsigned country)
 	if (index >= entry->Players.Count()) {
 		return(true);
 	}
-	if (country == (unsigned)-2) {
+	if (country == (unsigned)LOBBY_RANDOM) {
 		if (entry->Players[index]->Count() > 1) {
 			return(true);
 		}
-	} else if (country == (unsigned)-3) {
+	} else if (country == (unsigned)LOBBY_OBSERVER) {
 		return(true);
 	}
 	bool found = false;
@@ -253,7 +255,7 @@ int __fastcall Find_Selected_Campaign(MPCooperative * coop)
 	for (int i = 0; i < CoopCampaignList.EntryCount; i++) {
 		CoopCampEntry * entry;
 		CoopCampaignList.Get_Campaign(i, &entry);
-		for (int j = 0; j < 3; j++) {
+		for (int j = 0; j < COOP_MAPS_PER_STAGE; j++) {
 			if (Session.Options.ScenarioIndex != 0) {
 				if (strnicmp(Session.Scenarios[Session.Options.ScenarioIndex]->Get_Filename(), &entry->Maps[j * _MAX_PATH], strlen(&entry->Maps[j * _MAX_PATH])) == 0) {
 					found = i;
@@ -443,7 +445,7 @@ bool MPCooperative::ApplyMapSelection(void)
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		if (!IsCountryAllowed(Session.Players[i]->Get_Country())) {
 			if (group > 1) {
-				Session.Players[i]->Set_Country(-2);
+				Session.Players[i]->Set_Country(LOBBY_RANDOM);
 			} else {
 				int house = Coop_House_From_Name((*entry->Players[index])[0]);
 				Session.Players[i]->Set_Country(house);
@@ -460,7 +462,7 @@ int MPCooperative::DefaultCountry(void)
 	int index = 0;
 	CoopCampaignList.Get_Campaign(CampaignIndex, &entry);
 	if (entry == NULL) {
-		return(-2);
+		return(LOBBY_RANDOM);
 	}
 	if (Current != NULL) {
 		if (!Current->Get_Current_Map(&index)) {
@@ -470,14 +472,14 @@ int MPCooperative::DefaultCountry(void)
 		index = 0;
 	}
 	if (index >= entry->Players.Count()) {
-		return(-2);
+		return(LOBBY_RANDOM);
 	}
 	int group = entry->Players[index]->Count();
 	if (group == 0) {
-		return(-2);
+		return(LOBBY_RANDOM);
 	}
 	if (group > 1) {
-		return(-2);
+		return(LOBBY_RANDOM);
 	}
 	return(Coop_House_From_Name((*entry->Players[index])[0]));
 }
@@ -564,7 +566,7 @@ void MPCooperative::Show_Campaign_Controls(HWND dialog, bool show)
 	HWND button = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 	if (button) {
 		PostMessage(button, OD_TRACKNUMBERS, 0, 0);
-		PostMessage(button, TBM_SETRANGE, 1, 0x20000);
+		PostMessage(button, TBM_SETRANGE, 1, MAKELONG(0, OptionsClass::MAX_DIFFICULTY_SETTING - 1));
 		PostMessage(button, TBM_SETPOS, 1, Options.CampDifficulty);
 		if (show) {
 			ShowWindow(button, SW_SHOW);
@@ -633,7 +635,7 @@ void MPCooperative::Fill_Side_List(HWND dialog, int control)
 	int group = entry->Players[index]->Count();
 	if (group > 1) {
 		LRESULT item = SendMessage(list, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:Random", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x2ed));
-		SendMessage(list, CB_SETITEMDATA, item, -2);
+		SendMessage(list, CB_SETITEMDATA, item, LOBBY_RANDOM);
 	}
 	for (int i = 0; i < group; i++) {
 		int value = Coop_House_From_Name((*entry->Players[index])[i]);
@@ -675,8 +677,8 @@ void MPCooperative::Refresh_Player_Sides(HWND dialog)
 		int slot = Player_Side_Combo_ID(i);
 		Fill_Side_List(dialog, slot);
 		if (group > 1) {
-			Select_Side_Combo(dialog, slot, -2);
-			Session.Slots[i]->Set_Country(-2);
+			Select_Side_Combo(dialog, slot, LOBBY_RANDOM);
+			Session.Slots[i]->Set_Country(LOBBY_RANDOM);
 		} else {
 			int value = Coop_House_From_Name((*entry->Players[index])[0]);
 			Select_Side_Combo(dialog, slot, value);
@@ -721,7 +723,7 @@ bool MPCooperative::SendCampaignOptions(void)
 void Init_Coop_Player_Colors(void)
 {
 	for (int k = 0; k < ARRAY_SIZE(UsedPlayerColors); k++) {
-		UsedPlayerColors[k] = -2;
+		UsedPlayerColors[k] = LOBBY_RANDOM;
 	}
 	int count = Session.Players.Count();
 	for (int i = 0; i < count; i++) {
@@ -759,7 +761,7 @@ bool MPCooperative::SendCampaignAISettings(void)
 				do {
 					pick = Scen->RandomNumber(0, 7);
 					taken = false;
-					if (pick != -2) {
+					if (pick != LOBBY_RANDOM) {
 						for (int index = 0; index < ARRAY_SIZE(UsedPlayerColors); index++) {
 							if (UsedPlayerColors[index] == pick) {
 								taken = true;
@@ -949,7 +951,7 @@ bool MPCooperative::Assign_Start_Positions(bool official)
 					DebugString("Playernum %d:Starting position is %d, team is %d\n", node, Session.Players[node]->Get_Start(), Session.Players[node]->Get_Team());
 				} else {
 					int c = 0;
-					while ((Session.Options.AISlots.Countries[c] == -1 || Session.Options.AISlots.Starts[c] != -2) && c < 8) {
+					while ((Session.Options.AISlots.Countries[c] == -1 || Session.Options.AISlots.Starts[c] != LOBBY_RANDOM) && c < MAX_PLAYERS) {
 						c++;
 					}
 					Session.Options.AISlots.Starts[c] = start;
@@ -993,16 +995,16 @@ bool MPCooperative::AddAIPlayers(void)
 	for (int slot = Scen->NumCoopHumanStartSpots; slot < ARRAY_SIZE(Session.Options.AISlots.Difficulties); slot++) {
 		if (added < aiCount) {
 			DebugString("@@@@ Setting slot %d for AI\n", slot);
-			if (Options.CampDifficulty == 0) {
-				Session.Options.AISlots.Difficulties[slot] = 2;
+			if (Options.CampDifficulty == DIFF_EASY) {
+				Session.Options.AISlots.Difficulties[slot] = DIFF_HARD;
 			} else {
-				Session.Options.AISlots.Difficulties[slot] = (Options.CampDifficulty == 1);
+				Session.Options.AISlots.Difficulties[slot] = (Options.CampDifficulty == DIFF_NORMAL);
 			}
 			DebugString("@@@@     AI difficulty: %d\n", Session.Options.AISlots.Difficulties[slot]);
-			Session.Options.AISlots.Countries[slot] = -2;
-			Session.Options.AISlots.Colors[slot] = -2;
-			Session.Options.AISlots.Starts[slot] = -2;
-			Session.Options.AISlots.Allies[slot] = -2;
+			Session.Options.AISlots.Countries[slot] = LOBBY_RANDOM;
+			Session.Options.AISlots.Colors[slot] = LOBBY_RANDOM;
+			Session.Options.AISlots.Starts[slot] = LOBBY_RANDOM;
+			Session.Options.AISlots.Allies[slot] = LOBBY_RANDOM;
 			added++;
 		} else {
 			Session.Options.AISlots.Difficulties[slot] = -1;
@@ -1254,7 +1256,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 			void *map;
 			Campaigns[i]->Get_Map(&map, -1);
 			int map_count = maps->Count();
-			char name[260];
+			char name[_MAX_PATH];
 			MultiMission const *found = 0;
 			sprintf(name, "%s.MAP", map);
 			for (int k = 0; k < map_count; k++) {
@@ -1278,7 +1280,7 @@ void MPCooperative::DrawTeamDropdown(HWND list, DynamicVectorClass<MultiMission 
 		}
 	}
 	if (Current != 0 && Current->Has_Saved_Campaign() && !SaveListed) {
-		char name[260];
+		char name[_MAX_PATH];
 		Current->Saved_Map_Is_Undefined(name);
 		strcat(name, ".MAP");
 		int map_count = maps->Count();
@@ -1339,7 +1341,7 @@ void MPCooperative::OnPlayerLeft(void)
 		if (SaveListed) {
 			HWND list = GetDlgItem(WS_Top_Window(), IDC_SELECTMAP_LIST);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
-			if (count == -1) {
+			if (count == LB_ERR) {
 				if (Current) {
 					Current->Set_Players(L"", L"");
 				}
@@ -1428,7 +1430,7 @@ void MPCooperative::OnPlayerJoined(void)
 			}
 			HWND list = GetDlgItem(WS_Top_Window(), IDC_SELECTMAP_LIST);
 			int count = SendMessage(list, LB_GETCOUNT, 0, 0);
-			if (count == -1) {
+			if (count == LB_ERR) {
 				return;
 			}
 			SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)StringTable::LoadString("TXT_COOP_USE_SAVE", NULL, "D:\\ra2mdpost\\MPCoop.cpp", 0x77a));
@@ -1461,17 +1463,17 @@ bool MPCooperative::ShowCampaignScore(void)
 	CoopCampEntry * entry = NULL;
 	int campaign;
 	if (!Current->Get_Campaign_Type(&campaign)) {
-		campaign = -1;
+		campaign = CAMPAIGN_NONE;
 	} else {
 		CoopCampaignList.Get_Campaign(campaign, &entry);
 	}
-	int side = -1;
+	int side = SIDE_NONE;
 	if (campaign == 0 || campaign == 1) {
-		side = 0;
+		side = SIDE_GDI;
 	} else if (campaign == 2 || campaign == 3) {
-		side = 1;
+		side = SIDE_NOD;
 	} else if (campaign == 4) {
-		side = 2;
+		side = SIDE_CIVILIAN;
 	}
 	int total;
 	int index;
@@ -1520,7 +1522,7 @@ void MPCooperative::ShowCampaignEndScore(unsigned won)
 	CoopCampEntry * entry = NULL;
 	int & campaign = (int &)won;
 	if (!Current->Get_Campaign_Type(&campaign)) {
-		campaign = -1;
+		campaign = CAMPAIGN_NONE;
 	} else {
 		CoopCampaignList.Get_Campaign(campaign, &entry);
 	}
@@ -1670,11 +1672,11 @@ void MPCooperative::SetupRematch(void)
 		} else if (worst < 600) {
 			Session.LatencyFudge = 1;
 		}
-		int ticks = 60 * worst / 1000;
+		int ticks = TIMER_SECOND * worst / 1000;
 		ticks += 120 * ticks / 100;
 		Ipx.Set_Timing(ticks, (unsigned int)-1, ticks * 8);
 		if (LobbyOpen) {
-			Ipx.Set_Lobby_Timing(5, (unsigned int)-1, 0x78);
+			Ipx.Set_Lobby_Timing(5, (unsigned int)-1, 2 * TIMER_SECOND);
 		}
 		if (LobbyOpen) {
 			unsigned ahead;

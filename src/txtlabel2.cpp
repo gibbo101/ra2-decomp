@@ -15,6 +15,12 @@
 #include "_rect.h"
 #include <math.h>
 
+enum LoadScreenPaletteType {
+	LOAD_PALETTE_NONE,
+	LOAD_PALETTE_COUNTRY,
+	LOAD_PALETTE_OBSERVER
+};
+
 extern bool Debug_Map;
 
 // SYNTHETIC: GAMEMD 0x0072A690 SYMBOL
@@ -133,6 +139,10 @@ int SidePanelTileCount;
 void Free_Popup_Dialog_Shapes(void);
 void Free_Dialog_Palettes(void);
 #include "goptions.h"
+#include "sidebar.h"
+#include "country.hh"
+#include "side.hh"
+
 extern GameOptionsClass Options;
 char * RandomFlagPCX = "rani.pcx";
 char * ObserverFlagPCX = "obsi.pcx";
@@ -524,7 +534,7 @@ bool WOLSoundOptionsArtLoaded = false;
 PaletteClass * WOLSoundOptionsPalette = NULL;
 ConvertClass * WOLSoundOptionsConverter = NULL;
 
-int MultiplayerLoadScreenPaletteKind = 0;
+int MultiplayerLoadScreenPaletteKind = LOAD_PALETTE_NONE;
 
 namespace OwnerDraw { SHPStruct * SmallButtonAnimShape; }
 SHPStruct * SidePanelButtonShape;
@@ -568,9 +578,9 @@ Rect __fastcall Get_Title_Screen_Area(void)
 	rect.X = 0;
 	rect.Y = 0;
 	if (!Options.IsSidebarOnRight && !Debug_Map) {
-		rect.X = 168;
+		rect.X = SidebarClass::SIDE_WIDTH;
 	}
-	rect.Width -= 168;
+	rect.Width -= SidebarClass::SIDE_WIDTH;
 	rect.Height -= 32;
 	return rect;
 }
@@ -584,9 +594,9 @@ Rect __fastcall Get_Tactical_Area(void)
 	r.Y = 0;
 	r.Height = Options.ScreenHeight;
 	if (!Options.IsSidebarOnRight && !Debug_Map) {
-		r.X = 0xa8;
+		r.X = SidebarClass::SIDE_WIDTH;
 	}
-	r.Width -= 0xa8;
+	r.Width -= SidebarClass::SIDE_WIDTH;
 	r.Height -= 0x20;
 	return r;
 }
@@ -853,9 +863,9 @@ void __fastcall Load_Loading_Screen_Palettes(int side)
 		Load_Art_Palette(LoadScreenPAL, &LoadScreenPalette, &LoadScreenConverter);
 	}
 	if (!SideLoadScreenConverter) {
-		if (side == 0) {
+		if (side == SIDE_GDI) {
 			Load_Art_Palette(AlliedSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
-		} else if (side == 1) {
+		} else if (side == SIDE_NOD) {
 			Load_Art_Palette(SovietSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else {
 			Load_Art_Palette(YuriSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
@@ -926,10 +936,10 @@ void Free_Multiplayer_Load_Screen_Palettes(void);
 // FUNCTION: GAMEMD 0x0072B530
 void __fastcall Load_Multiplayer_Load_Screen_Palette(int country)
 {
-	if (MultiplayerLoadScreenPaletteKind == 1 && Game::ObserverMode) {
+	if (MultiplayerLoadScreenPaletteKind == LOAD_PALETTE_COUNTRY && Game::ObserverMode) {
 		Free_Multiplayer_Load_Screen_Palettes();
 	}
-	if (MultiplayerLoadScreenPaletteKind == 2 && !Game::ObserverMode) {
+	if (MultiplayerLoadScreenPaletteKind == LOAD_PALETTE_OBSERVER && !Game::ObserverMode) {
 		Free_Multiplayer_Load_Screen_Palettes();
 		goto zero;
 	}
@@ -941,30 +951,30 @@ zero:
 	}
 	if (Game::ObserverMode) {
 		Load_Art_Palette(ObserverMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		MultiplayerLoadScreenPaletteKind = 2;
+		MultiplayerLoadScreenPaletteKind = LOAD_PALETTE_OBSERVER;
 	} else {
-		if (country == 0) {
+		if (country == COUNTRY_AMERICA) {
 			Load_Art_Palette(AmericaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 1) {
+		} else if (country == COUNTRY_KOREA) {
 			Load_Art_Palette(KoreaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 2) {
+		} else if (country == COUNTRY_FRANCE) {
 			Load_Art_Palette(FranceMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 3) {
+		} else if (country == COUNTRY_GERMANY) {
 			Load_Art_Palette(GermanyMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 4) {
+		} else if (country == COUNTRY_BRITAIN) {
 			Load_Art_Palette(BritainMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 5) {
+		} else if (country == COUNTRY_LIBYA) {
 			Load_Art_Palette(LibyaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 6) {
+		} else if (country == COUNTRY_IRAQ) {
 			Load_Art_Palette(IraqMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 7) {
+		} else if (country == COUNTRY_CUBA) {
 			Load_Art_Palette(CubaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 8) {
+		} else if (country == COUNTRY_RUSSIA) {
 			Load_Art_Palette(RussiaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
-		} else if (country == 9) {
+		} else if (country == COUNTRY_YURI) {
 			Load_Art_Palette(YuriMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		}
-		MultiplayerLoadScreenPaletteKind = 1;
+		MultiplayerLoadScreenPaletteKind = LOAD_PALETTE_COUNTRY;
 	}
 }
 
@@ -3293,7 +3303,7 @@ void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * area, bool comm
 // FUNCTION: GAMEMD 0x0072FA10
 void Load_Sidebar_Shapes(void)
 {
-	if (Scen->PlayerSideIndex == 2) {
+	if (Scen->PlayerSideIndex == SIDE_CIVILIAN) {
 		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriRadarAnimSHP, RadarAnimShapeAllocated);
 		UIBackgroundShape800 = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriUIBackground800SHP, UIBackgroundShape800Allocated);
 		UIBackgroundShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriUIBackground640SHP, UIBackgroundShape640Allocated);
@@ -3321,7 +3331,7 @@ void Load_Sidebar_Shapes(void)
 // FUNCTION: GAMEMD 0x0072FBC0
 void Load_Sidebar_Palettes(void)
 {
-	if (Scen->PlayerSideIndex == 2) {
+	if (Scen->PlayerSideIndex == SIDE_CIVILIAN) {
 		Load_Art_Palette(YuriUIBackgroundPAL, &UIBackgroundPalette, &UIBackgroundConverter);
 		Load_Art_Palette(YuriRadarPAL, &RadarPalette, &RadarConverter);
 	} else {

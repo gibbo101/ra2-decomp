@@ -95,7 +95,7 @@ bool UnknownGlobalBool = true;
 bool DrawShapeShadows = true;
 bool AllowVoice = true;
 
-int BuildLevel = 10;
+int BuildLevel = MPLAYER_BUILD_LEVEL_MAX;
 bool PlayerAborts;
 bool PlayerWins;
 bool PlayerLoses;
@@ -498,13 +498,13 @@ HouseClass * PlayerPtr;
 // _$E388
 // SYNTHETIC: GAMEMD 0x004E8060 SYMBOL
 // _$E395
-NullModemClass NullModem(16, 16, 0xEC, 0x1234);
+NullModemClass NullModem(16, 16, (MAX_SERIAL_PACKET_SIZE / sizeof(EventClass)) * sizeof(EventClass) + sizeof(CommHeaderType), 0x1234);
 
 // SYNTHETIC: GAMEMD 0x004E8090 SYMBOL
 // _$E393
 // SYNTHETIC: GAMEMD 0x004E80A0 SYMBOL
 // _$E400
-IPXManagerClass Ipx(0x1C7, 0x22E, 0xA0, 0x20, 0x8813, 0xAA04);
+IPXManagerClass Ipx(MAX(sizeof(GlobalPacketType), sizeof(RemoteFileTransferType) - 32), MAX_IPX_PACKET_SIZE, 160, 32, VIRGIN_SOCKET, IPXGlobalConnClass::COMMAND_AND_CONQUER4);
 
 // SYNTHETIC: GAMEMD 0x004E80E0 SYMBOL
 // _$E398

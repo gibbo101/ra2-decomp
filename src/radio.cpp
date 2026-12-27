@@ -15,6 +15,7 @@
 #include <new.h>
 #include <cmath>
 #include "rect.h"
+#include "absflags.hh"
 
 // SYNTHETIC: GAMEMD 0x0065A540 SYMBOL
 // _$E2
@@ -82,7 +83,7 @@ RadioMessageType RadioClass::Receive_Message(RadioClass * from, RadioMessageType
 		}
 	} else if (message == RADIO_HELLO && Strength) {
 		if (!((TechnoClass *)from)->House->Is_Ally(this)) return RADIO_NEGATIVE;
-		if (this != NULL && (AbstractFlags & 1) && !((TechnoClass *)this)->House->Is_Ally(from)) return RADIO_NEGATIVE;
+		if (this != NULL && (AbstractFlags & ABSTRACT_TECHNO) && !((TechnoClass *)this)->House->Is_Ally(from)) return RADIO_NEGATIVE;
 		if (ContainsLink((TechnoClass *)from)) return RADIO_ROGER;
 		for (int i = 0; i < RadioLinks.Length(); i++) {
 			if (RadioLinks[i] == NULL) {

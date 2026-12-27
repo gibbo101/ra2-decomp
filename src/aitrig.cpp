@@ -269,7 +269,7 @@ bool AITriggerTypeClass::Process(HouseClass *house, HouseClass *enemy, bool skip
 			return(false);
 		}
 	} else if (MultiSide == 3) {
-		if (house->ActLike != (HousesType)2) {
+		if (house->ActLike != HOUSE_NEUTRAL) {
 			return(false);
 		}
 	}

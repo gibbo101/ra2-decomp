@@ -25,6 +25,7 @@
 #include "warhead.h"
 #include "scenario.h"
 #include <new.h>
+#include "ra2overlay.hh"
 
 
 // SYNTHETIC: GAMEMD 0x00628F80 SYMBOL
@@ -78,7 +79,7 @@ ParasiteClass::ParasiteClass(FootClass * owner)
 	GrappleAnimFrame = 0;
 	GrappleAnimDelay = 0;
 	GrappleAnim = NULL;
-	GrappleState = 0;
+	GrappleState = GRAPPLE_START;
 	LiveParasites.Add(this);
 }
 
@@ -113,7 +114,7 @@ void ParasiteClass::Clear_Grapple(void)
 {
 	GrappleAnimFrame = 0;
 	GrappleAnimDelay = 0;
-	GrappleState = 0;
+	GrappleState = GRAPPLE_START;
 	if (GrappleAnim != NULL) {
 		GrappleAnim->Delete_Me();
 		GrappleAnim = NULL;
@@ -128,7 +129,7 @@ void ParasiteClass::Clear_Grapple(void)
 HRESULT STDMETHODCALLTYPE ParasiteClass::Load(IStream * stream)
 {
 	HRESULT result = BASECLASS::Load(stream);
-	if (result >= 0) {
+	if (SUCCEEDED(result)) {
 		new (this) ParasiteClass(NoInitClass());
 		if (GrappleAnim != NULL) {
 			AnimPtrTracker.Add(this);
@@ -168,12 +169,12 @@ bool ParasiteClass::UpdateGrapple(void)
 	int base;
 	int limit;
 	switch (GrappleState) {
-		case 0:
-		case 1:
+		case GRAPPLE_START:
+		case GRAPPLE_GRAB:
 			base = 0;
 			limit = 3;
 			break;
-		case 2:
+		case GRAPPLE_PUSH_LEFT:
 			base = 80;
 			limit = 4;
 			break;
@@ -214,51 +215,51 @@ void ParasiteClass::UpdateSquid(void)
 	Victim->ParalysisTimer = warhead->Paralyzes;
 
 	switch (GrappleState) {
-		case 0:
+		case GRAPPLE_START:
 		{
 			Victim->AngleRotatedSideways = 0;
 			AnimType anim = AnimTypeClass::From_Name("SQDG");
-			if (anim != -1) {
+			if (anim != ANIM_NONE) {
 				AnimTypeClass * type = AnimTypes[anim];
 				if (type != NULL) {
-					AnimClass * grapple = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+					AnimClass * grapple = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 					if (grapple != NULL) {
 						GrappleAnim = grapple;
 						AnimPtrTracker.Add(this);
 					}
 				}
 			}
-			GrappleState = 1;
+			GrappleState = GRAPPLE_GRAB;
 			Reset_Grapple_Counters();
 			UpdateGrapple();
 			break;
 		}
 
-		case 1:
+		case GRAPPLE_GRAB:
 			if (UpdateGrapple()) {
-				GrappleState = Scen->RandomNumber(0, 1) ? 2 : 3;
+				GrappleState = Scen->RandomNumber(0, 1) ? GRAPPLE_PUSH_LEFT : GRAPPLE_PUSH_RIGHT;
 				Reset_Grapple_Counters();
 				UpdateGrapple();
 				Victim->CreateWakes(coord);
 			}
 			break;
 
-		case 2:
+		case GRAPPLE_PUSH_LEFT:
 			factor = -1.0;
 
-		case 3:
+		case GRAPPLE_PUSH_RIGHT:
 			if (UpdateGrapple()) {
-				GrappleState = 4;
+				GrappleState = GRAPPLE_DAMAGE;
 				Reset_Grapple_Counters();
 				UpdateGrapple();
 			}
 			{
-				double angle = GrappleAnimFrame * factor * 0.31415926535897931;
-				Victim->AngleRotatedSideways = (float)fastmath::sin(angle) * 0.78539819f;
+				double angle = GrappleAnimFrame * factor * (M_PI / 10);
+				Victim->AngleRotatedSideways = (float)fastmath::sin(angle) * (float)DEG_TO_RAD(45);
 			}
 			break;
 
-		case 4:
+		case GRAPPLE_DAMAGE:
 		{
 			Victim->AngleRotatedSideways = 0;
 			int count = Rule->SplashList.Count();
@@ -274,7 +275,7 @@ void ParasiteClass::UpdateSquid(void)
 				int ox = (int)(dx * cosine - dy * sine);
 				int oy = (int)(dx * sine + dy * cosine);
 				Coord splash = coord + Coord(ox, oy, 0);
-				new AnimClass(Rule->SplashList[Scen->RandomNumber(0, count - 1)], splash, 2, 1, ShapeFlags_Type(0x600), -10, false);
+				new AnimClass(Rule->SplashList[Scen->RandomNumber(0, count - 1)], splash, 2, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10, false);
 			}
 			if (warhead->Culling && (Victim->GetHealthStatus() == HEALTH_RED || (Victim->GetHealthStatus() == HEALTH_YELLOW && Owner->Veterancy.Is_Elite()))) {
 				if (Owner->Techno_Type_Class()->IsTrainable) {
@@ -294,7 +295,7 @@ void ParasiteClass::UpdateSquid(void)
 			damage = weapon->Attack;
 			Victim->Take_Damage(damage, 0, warhead, Owner, false, true, NULL);
 			if (Victim != NULL) {
-				GrappleState = Scen->RandomNumber(0, 1) ? 2 : 3;
+				GrappleState = Scen->RandomNumber(0, 1) ? GRAPPLE_PUSH_LEFT : GRAPPLE_PUSH_RIGHT;
 				Reset_Grapple_Counters();
 				UpdateGrapple();
 				Victim->CreateWakes(coord);
@@ -334,7 +335,7 @@ void FootClass::CreateWakes(Coord coords)
 		int ox = (int)(dx * cosine - dy * sine);
 		int oy = (int)(dx * sine + dy * cosine);
 		Coord wake = coords + Coord(ox, oy, 0);
-		new AnimClass(Rule->Wake, wake, 0, 1, ShapeFlags_Type(0x600), 0, false);
+		new AnimClass(Rule->Wake, wake, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 	}
 }
 
@@ -366,7 +367,7 @@ void ParasiteClass::AI(void)
 		if (weapon->Anim.Count() != 0) {
 			AnimTypeClass const * type = weapon->Anim[dir.As_Dir8()];
 			if (type != NULL) {
-				new AnimClass(type, coord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(type, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			}
 		}
 		dir = dir.Left_90();
@@ -438,7 +439,7 @@ void ParasiteClass::ExitUnit(void)
 	bool naval = Owner->Techno_Type_Class()->Naval;
 	int face = Victim->PrimaryFacing.Current().As_Dir8();
 	DirType dir;
-	if (face >= 0 && face <= 2) {
+	if (face >= FACING_N && face <= FACING_E) {
 		dir = Victim->PrimaryFacing.Current().Right_90();
 	} else {
 		dir = Victim->PrimaryFacing.Current().Left_90();
@@ -556,10 +557,10 @@ bool ParasiteClass::CanExistOnVictimCell(void) const
 				blocked = false;
 			}
 			int overlay = Victim->Get_Cell_Ptr()->Overlay;
-			if (overlay >= 0x4A && overlay <= 0x63) {
+			if (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) {
 				blocked = false;
 			}
-			if ((overlay < 0xCD || overlay > 0xE6) && blocked) {
+			if ((overlay < OVERLAY_LOWBRIDGE2_01 || overlay > OVERLAY_LOWBRIDGE2_26) && blocked) {
 				return false;
 			}
 		}
@@ -600,10 +601,10 @@ Coord ParasiteClass::Get_Exit_Coord(void)
 				blocked = false;
 			}
 			int overlay = Victim->Get_Cell_Ptr()->Overlay;
-			if (overlay >= 0x4A && overlay <= 0x63) {
+			if (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) {
 				blocked = false;
 			}
-			if ((overlay < 0xCD || overlay > 0xE6) && blocked) {
+			if ((overlay < OVERLAY_LOWBRIDGE2_01 || overlay > OVERLAY_LOWBRIDGE2_26) && blocked) {
 				return COORD_NONE;
 			}
 		}

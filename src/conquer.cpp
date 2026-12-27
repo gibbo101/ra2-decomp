@@ -72,6 +72,8 @@
 #include <share.h>
 #include "geometry.h"
 #include "ra2enums.h"
+#include "abortdlg.hh"
+#include "audattr.h"
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
@@ -198,22 +200,22 @@ void Ingame_Menu_Dialog(void)
 
 				case SDLG_ABORT:
 					switch (Abort_Dialog()) {
-						case 2:
+						case ABORT_LEAVE:
 							Queue_Exit();
 							break;
 
-						case 3:
+						case ABORT_SURRENDER:
 							OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::DESTRUCT));
 							_special_dialog_flag = false;
 							Queue_Exit();
 							break;
 
-						case 4:
+						case ABORT_OBSERVE:
 							OutList.Add(EventClass(PlayerPtr->HeapID, (unsigned char)EventClass::DESTRUCT));
 							_special_dialog_flag = false;
 							break;
 
-						case 5:
+						case ABORT_RESTART:
 							PlayerRestarts = true;
 							break;
 					}
@@ -262,8 +264,8 @@ void Main_Game(int argc, char * argv[])
 			char text[0x1400];
 			char caption[0x800];
 			MSGBOXPARAMS params;
-			WideCharToMultiByte(0, 0, StringTable::LoadString("TXT_INITGAME_FAILED", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x236), -1, text, sizeof(text), 0, 0);
-			WideCharToMultiByte(0, 0, StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x237), -1, caption, sizeof(caption), 0, 0);
+			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_INITGAME_FAILED", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x236), -1, text, sizeof(text), 0, 0);
+			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x237), -1, caption, sizeof(caption), 0, 0);
 			params.cbSize = sizeof(MSGBOXPARAMS);
 			params.hwndOwner = MainWindow;
 			params.hInstance = ProgramInstance;
@@ -294,7 +296,7 @@ ret_addr:
 		ScenarioInit = 0;
 		fade = true;
 
-		Set_Palette(GamePalette, 15, NULL);
+		Set_Palette(GamePalette, FADE_PALETTE_MEDIUM, NULL);
 		Keyboard->Clear();
 		if (Session.Play) {
 			MouseCursor->Hide_Mouse();
@@ -339,7 +341,7 @@ ret_addr:
 		Print_MP_Stats();
 
 		if (!HicolorFlag) {
-			Set_Palette(BlackPalette, 30, NULL);
+			Set_Palette(BlackPalette, FADE_PALETTE_SLOW, NULL);
 		}
 		Title_Screen_Restore(true);
 
@@ -448,6 +450,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 int __fastcall Play_Taunt(char taunt);
 
 #include "ownertalk.h"
+#include "navcycle.hh"
 int PortProbeInterval = 1200;
 
 static inline bool Same_Name(NodeNameType * a, NodeNameType * b)
@@ -499,7 +502,7 @@ void IPX_Call_Back(void)
 					}
 				}
 
-				CDTimerClass<SystemTimerClass> timer(120);
+				CDTimerClass<SystemTimerClass> timer(2 * TIMER_SECOND);
 				while (Ipx.Global_Num_Send() > 0 && timer > 0) {
 					Windows_Message_Handler();
 					Ipx.Service();
@@ -634,7 +637,7 @@ void IPX_Call_Back(void)
 								(TextPrintType)(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW),
 								int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 
-							VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+							VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, AUDIO_PAN_CENTER);
 
 							Map.Flag_To_Redraw(GS_REDRAW_ALL);
 
@@ -776,7 +779,7 @@ void Unselect_All(void)
 	while (CurrentObject.Count()) {
 		CurrentObject[0]->Unselect();
 	}
-	SetNavCycleMode(0);
+	SetNavCycleMode(NAV_CYCLE_NONE);
 	BeaconManager.ClearSelection();
 }
 

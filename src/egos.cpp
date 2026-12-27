@@ -32,6 +32,7 @@
 #include "color.hh"
 #include "dialog.hh"
 #include <cstring>
+#include "textalgn.hh"
 
 // SYNTHETIC: GAMEMD 0x004C3BF0 SYMBOL
 // _$E6
@@ -91,15 +92,15 @@ void EgoClass::Render(bool fresh)
 
 		int alignment = 0;
 		if (Flags & TPF_CENTER) {
-			alignment = 1;
+			alignment = TEXT_ALIGN_CENTER;
 		}else{
 			if (Flags & TPF_RIGHT){
-				alignment = 4;
+				alignment = TEXT_ALIGN_END;
 			}
 		}
 
 		if (GameInFocus) {
-			OwnerDraw::PrintTextFixedLength(0x80ffff, 0, textrect, Text, wcslen(Text), alignment, 0, CreditsBackgroundSurface, 0);
+			OwnerDraw::PrintTextFixedLength(0x80ffff, 0, textrect, Text, wcslen(Text), alignment, TEXT_ALIGN_START, CreditsBackgroundSurface, 0);
 		}
 	}
 }
@@ -186,7 +187,7 @@ void Show_Who_Was_Responsible (void)
 
 	GadgetClass::Set_Color_Scheme("Green");
 	Fancy_Text_Print_Wide(L" ", LogicalSurface, &LogicalSurface->Get_Rect(), &Point2D(0, 0), Fetch_Scheme_By_Name("LightGold"),
-		0, TextPrintType(TPF_CENTER|TPF_METAL12|TPF_FULLSHADOW));
+		TBLACK, TextPrintType(TPF_CENTER|TPF_METAL12|TPF_FULLSHADOW));
 
 	int 				length = creditsfile.Size();
 	int 				line   = 0;
@@ -306,7 +307,7 @@ void Show_Who_Was_Responsible (void)
 
 	Theme.Stop();
 
-	HiddenSurface->Fill(0);
+	HiddenSurface->Fill(TBLACK);
 	Update_Visible_Surface();
 
 	CreditsBackgroundSurface = new DSurface(VisibleRect.Width, VisibleRect.Height);
@@ -338,8 +339,8 @@ void Show_Who_Was_Responsible (void)
 			SurfacesRestored = false;
 			fresh = true;
 			if (!WindowedMode) {
-				VisibleSurface->Fill(0);
-				CreditsBackgroundSurface->Fill(0);
+				VisibleSurface->Fill(TBLACK);
+				CreditsBackgroundSurface->Fill(TBLACK);
 			}
 			Show_Mouse();
 			Hide_Mouse();
@@ -366,8 +367,8 @@ void Show_Who_Was_Responsible (void)
 		Rect scroll_source(0, 34, VideoModeWidth, VideoModeHeight - 66);
 		Rect top_band(0, 0, VideoModeWidth, 34);
 		Rect bottom_band(0, VideoModeHeight - 34, VideoModeWidth, 34);
-		CreditsBackgroundSurface->Fill_Rect(top_band, 0);
-		CreditsBackgroundSurface->Fill_Rect(bottom_band, 0);
+		CreditsBackgroundSurface->Fill_Rect(top_band, TBLACK);
+		CreditsBackgroundSurface->Fill_Rect(bottom_band, TBLACK);
 
 		for (i=EgoList.Count()-1 ; i>=0 ; i--){
 			EgoList[i]->Render(fresh);
@@ -427,7 +428,7 @@ void Show_Who_Was_Responsible (void)
 		while (TickCount - time < frame * speed && !Keyboard->Check()) {}
 	}
 
-	HiddenSurface->Fill(0);
+	HiddenSurface->Fill(TBLACK);
 	Update_Visible_Surface();
 
 	Show_Mouse();

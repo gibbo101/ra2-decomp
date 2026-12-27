@@ -78,7 +78,7 @@ bool VQA_Message_Handler(void)
 	MSG msg;
 
 	MessageLoopCount++;
-	if (Peek_Windows_Message(&msg, NULL, 0, 0, 0)) {
+	if (Peek_Windows_Message(&msg, NULL, 0, 0, PM_NOREMOVE)) {
 		if (Get_Windows_Message(&msg, NULL, 0, 0)) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);

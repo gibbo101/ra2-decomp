@@ -8,6 +8,7 @@
 #include "rect.h"
 #include "_rules.h"
 #include "mapgen.h"
+#include "house.h"
 #include "_keyboar.h"
 #include "_map.h"
 #include "_palette.h"
@@ -62,6 +63,16 @@
 #include "worlddom.h"
 #include "ramp.hh"
 #include "resources/resource_ids.h"
+#include "wolopt.h"
+
+enum RandomMapType {
+	MAPTYPE_ARCHIPELAGO,
+	MAPTYPE_CONTINENT,
+	MAPTYPE_TEAM_CONTINENTS,
+	MAPTYPE_INLAND,
+	MAPTYPE_MOUNTAINOUS,
+	MAPTYPE_COUNT
+};
 
 MapRegionClass::CellData *RMGCellData;
 int MapRegionClass::MapStartDiagonal;
@@ -148,8 +159,8 @@ int MapPreviewMinY;
 int MapPreviewMinX;
 int MapPreviewWidth;
 int MapPreviewHeight;
-Cell StartingPointCells[8];
-Point2D StartingPointPositions[8];
+Cell StartingPointCells[MAX_PLAYERS];
+Point2D StartingPointPositions[MAX_PLAYERS];
 
 extern int MapSeedCitiesMin[];
 extern int MapSeedAccessibilityMin[];
@@ -244,7 +255,7 @@ void Compute_Map_Preview_Info(void)
 	if (Scen == NULL || TacticalMap == NULL) {
 		return;
 	}
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < MAX_PLAYERS; i++) {
 		if (!Scen->Is_Valid_Waypoint(i)) {
 			break;
 		}
@@ -253,7 +264,7 @@ void Compute_Map_Preview_Info(void)
 		int y;
 		TacticalMap->Lepton_To_Map_Pixel(cell->Center_Coord().X, cell->Center_Coord().Y, x, y);
 		StartingPointCells[StartingPointCount] = Scen->Get_Waypoint_Cell(i);
-		StartingPointPositions[StartingPointCount] = Point2D(x / 60, y / 30);
+		StartingPointPositions[StartingPointCount] = Point2D(x / ISO_TILE_PIXEL_W, y / ISO_TILE_PIXEL_H);
 		StartingPointCount++;
 	}
 
@@ -268,8 +279,8 @@ void Compute_Map_Preview_Info(void)
 			int x;
 			int y;
 			TacticalMap->Lepton_To_Map_Pixel(cptr->Center_Coord().X, cptr->Center_Coord().Y, x, y);
-			int px = x / 60;
-			int py = y / 30;
+			int px = x / ISO_TILE_PIXEL_W;
+			int py = y / ISO_TILE_PIXEL_H;
 			if (px < minx) minx = px;
 			if (px > maxx) maxx = px;
 			if (py < miny) miny = py;
@@ -324,7 +335,7 @@ DynamicVectorClass<MapRegionClass *> MapRegionClass::MapRegions;
 // FUNCTION: GAMEMD 0x0058BCD0
 bool Is_Continent_Inland_Or_Mountain_Map(int value)
 {
-	return value == 1 || value == 3 || value == 4;
+	return value == MAPTYPE_CONTINENT || value == MAPTYPE_INLAND || value == MAPTYPE_MOUNTAINOUS;
 }
 
 bool Is_Inland_Or_Mountain_Map(int value);
@@ -338,32 +349,39 @@ bool Is_Not_Inland_Or_Mountain_Map(int value)
 // FUNCTION: GAMEMD 0x0058BD20
 bool Is_Inland_Or_Mountain_Map(int value)
 {
-	return value == 3 || value == 4;
+	return value == MAPTYPE_INLAND || value == MAPTYPE_MOUNTAINOUS;
 }
 
 // FUNCTION: GAMEMD 0x0058BD40
 bool Is_Mountain_Or_Inland_Map(int value)
 {
-	return value == 4 || value == 3;
+	return value == MAPTYPE_MOUNTAINOUS || value == MAPTYPE_INLAND;
 }
 
 // FUNCTION: GAMEMD 0x0058BD60
 bool Is_Inland_Or_Mountain_Map_Alt(int value)
 {
-	return value == 3 || value == 4;
+	return value == MAPTYPE_INLAND || value == MAPTYPE_MOUNTAINOUS;
 }
+
+// MapSeedClass::Resources, in the order of MapSeedResourceLabels.
+#define RESOURCES_LOW			0
+#define RESOURCES_MODERATE		1
+#define RESOURCES_HIGH			2
+#define RESOURCES_EXTREME		3
+#define RESOURCES_COUNT			4
 
 // FUNCTION: GAMEMD 0x0058BD80
 bool Use_Nearest_Resource_Start(int map_type, int resources)
 {
 	switch (map_type) {
-		case 0:
-			return resources == 3;
-		case 1:
-		case 3:
-		case 4:
-			return resources != 3;
-		case 2:
+		case MAPTYPE_ARCHIPELAGO:
+			return resources == RESOURCES_EXTREME;
+		case MAPTYPE_CONTINENT:
+		case MAPTYPE_INLAND:
+		case MAPTYPE_MOUNTAINOUS:
+			return resources != RESOURCES_EXTREME;
+		case MAPTYPE_TEAM_CONTINENTS:
 			return true;
 	}
 	return false;
@@ -2721,7 +2739,7 @@ void MapRegionClass::Pick_Start_Points(int first_waypoint)
 // FUNCTION: GAMEMD 0x00594B50
 bool Generate_Starting_Points(void)
 {
-	MZoneType map_zones[5] = {MZONE_AMPHIBIOUS, MZONE_AMPHIBIOUS, MZONE_AMPHIBIOUS, MZONE_NORMAL, MZONE_NORMAL};
+	MZoneType map_zones[MAPTYPE_COUNT] = {MZONE_AMPHIBIOUS, MZONE_AMPHIBIOUS, MZONE_AMPHIBIOUS, MZONE_NORMAL, MZONE_NORMAL};
 	int region_size_threshold = MAX(400.0, (double)RandomMapGen.LocalWidth * RandomMapGen.LocalHeight * 0.03);
 	int cell_index = Map.Zone_Reset();
 	MZoneType mzone = map_zones[RandomMapGen.SeedData.MapType];
@@ -2771,7 +2789,7 @@ bool Generate_Starting_Points(void)
 		regions[i]->Pick_Start_Points(waypoint);
 		waypoint += regions[i]->StartCount;
 	}
-	if (RandomMapGen.SeedData.MapType == 0) {
+	if (RandomMapGen.SeedData.MapType == MAPTYPE_ARCHIPELAGO) {
 		for (i = 0; i < regions.Count(); i++) {
 			if (regions[i]->StartCount == 0 && Random_Fraction() < 0.5) {
 				regions[i]->Place_Neutral_Building();
@@ -2909,11 +2927,11 @@ void MapRegionClass::Place_Neutral_Building(void)
 
 // FUNCTION: GAMEMD 0x00595680
 MapSeedClass::MapSeedClass(void) :
-	Biome(0),
-	MapType(1),
-	Resources(1),
+	Biome(BIOME_TUNDRA),
+	MapType(MAPTYPE_CONTINENT),
+	Resources(RESOURCES_MODERATE),
 	Hills(0),
-	Time(1),
+	Time(TIME_OF_DAY_AFTERNOON),
 	WaterAmount(0),
 	NumPlayers(2),
 	Tiberium(0),
@@ -3099,7 +3117,7 @@ void Clean_Up_RMCache(void)
 void Do_Random_Map(HWND dialog, bool (*callback)())
 {
 	rc_ptr<WDTTerritory> territory;
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		territory = WDT_Get_Territory(Session.WDTTerritory);
 	}
 	if (territory.Get() != NULL) {
@@ -3137,7 +3155,7 @@ void Do_Random_Map(HWND dialog, bool (*callback)())
 	}
 	RandomMapGen.Generate_Random_Map(true, dialog);
 	RandomMapGen.MapPreview->Create_Preview();
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		Send_Preview_To_Guests(RandomMapGen.MapPreview);
 	}
 
@@ -3176,6 +3194,8 @@ namespace OwnerDraw {
 	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 char Get_Skip_Draw(HWND dialog);
+
+// MapSeedClass::Width and Height, in the order of MapSeedMapSizeLabels.
 
 // FUNCTION: GAMEMD 0x00596300
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -3348,10 +3368,10 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					RandomMapGen.SeedData.Get_Settings(window);
 					RandomMapGen.SeedData.Set_Settings(window);
 					RandomMapGen.SeedData.Biome = Sim_Random_Pick(0U, 100U) >= 50;
-					RandomMapGen.SeedData.MapType = NonCriticalRandomNumber(1, 4);
-					RandomMapGen.SeedData.Time = NonCriticalRandomNumber(0, 3);
-					RandomMapGen.SeedData.Resources = NonCriticalRandomNumber(0, 3);
-					RandomMapGen.SeedData.Height = RandomMapGen.SeedData.Width = NonCriticalRandomNumber(0, 3);
+					RandomMapGen.SeedData.MapType = NonCriticalRandomNumber(MAPTYPE_CONTINENT, MAPTYPE_MOUNTAINOUS);
+					RandomMapGen.SeedData.Time = NonCriticalRandomNumber(TIME_OF_DAY_FIRST, TIME_OF_DAY_COUNT - 1);
+					RandomMapGen.SeedData.Resources = NonCriticalRandomNumber(RESOURCES_LOW, RESOURCES_EXTREME);
+					RandomMapGen.SeedData.Height = RandomMapGen.SeedData.Width = NonCriticalRandomNumber(MAPSIZE_SMALL, MAPSIZE_VERY_LARGE);
 					RandomMapGen.SeedData.Randomize(RandomMapGen.SeedData.MapType);
 					wcscpy(RandomMapGen.SeedData.MapDescription, StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 3934));
 					RandomMapGen.SeedData.Seed = NonCriticalRandomNumber(0, 65535);
@@ -3454,11 +3474,11 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 bool MapSeedRebuildPreview = true;
 
-char const * MapSeedMapTypeLabels[5] = {
+char const * MapSeedMapTypeLabels[MAPTYPE_COUNT] = {
 	"TXT_MAP_ARCHIPELAGO", "TXT_MAP_CONTINENT", "TXT_MAP_TEAM_CONTINENTS", "TXT_MAP_INLAND", "TXT_MAP_MOUNTAINOUS"
 };
 
-char const * MapSeedResourceLabels[4] = {
+char const * MapSeedResourceLabels[RESOURCES_COUNT] = {
 	"TXT_RESOURCE_LOW", "TXT_RESOURCE_MODERATE", "TXT_RESOURCE_HIGH", "TXT_RESOURCE_EXTREME"
 };
 
@@ -3466,23 +3486,23 @@ char const * MapSeedTheaterLabels[2] = {
 	"TXT_THEATER_TEMPERATE", "TXT_THEATER_SNOW"
 };
 
-char const * MapSeedTimeOfDayLabels[4] = {
+char const * MapSeedTimeOfDayLabels[TIME_OF_DAY_COUNT] = {
 	"TXT_TIME_MORNING", "TXT_TIME_AFTERNOON", "TXT_TIME_DUSK", "TXT_TIME_NIGHT"
 };
 
-char const * MapSeedMapSizeLabels[4] = {
+char const * MapSeedMapSizeLabels[MAPSIZE_COUNT] = {
 	"TXT_MAPSIZE_SMALL", "TXT_MAPSIZE_MEDIUM", "TXT_MAPSIZE_LARGE", "TXT_MAPSIZE_VERY_LARGE"
 };
 
-int MapSeedCliffsMin[5] = {50, 0, 35, 0, 0};
-int MapSeedCliffsMax[5] = {100, 100, 100, 100, 50};
-int MapSeedWaterAmountMin[5] = {75, 0, 50, 0, 0};
-int MapSeedWaterAmountMax[5] = {100, 25, 100, 100, 100};
-int MapSeedAccessibilityMax[5] = {100, 100, 100, 100, 20};
-int DAT_0082B0E4[5] = {100, 100, 100, 100, 100};
-int MapSeedCitiesMax[5] = {50, 100, 100, 100, 0};
-int MapSeedHillsMin[5] = {20, 20, 20, 20, 20};
-int MapSeedHillsMax[5] = {100, 100, 100, 100, 100};
+int MapSeedCliffsMin[MAPTYPE_COUNT] = {50, 0, 35, 0, 0};
+int MapSeedCliffsMax[MAPTYPE_COUNT] = {100, 100, 100, 100, 50};
+int MapSeedWaterAmountMin[MAPTYPE_COUNT] = {75, 0, 50, 0, 0};
+int MapSeedWaterAmountMax[MAPTYPE_COUNT] = {100, 25, 100, 100, 100};
+int MapSeedAccessibilityMax[MAPTYPE_COUNT] = {100, 100, 100, 100, 20};
+int DAT_0082B0E4[MAPTYPE_COUNT] = {100, 100, 100, 100, 100};
+int MapSeedCitiesMax[MAPTYPE_COUNT] = {50, 100, 100, 100, 0};
+int MapSeedHillsMin[MAPTYPE_COUNT] = {20, 20, 20, 20, 20};
+int MapSeedHillsMax[MAPTYPE_COUNT] = {100, 100, 100, 100, 100};
 
 // FUNCTION: GAMEMD 0x00596C70
 void MapSeedClass::Get_Settings(HWND dialog)
@@ -3559,7 +3579,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 	while (SendMessageA(handle, CB_GETCOUNT, 0, 0) > 0) {
 		SendMessageA(handle, CB_DELETESTRING, 0, 0);
 	}
-	for (i = 0; i < ARRAY_SIZE(MapSeedTimeOfDayLabels); i++) {
+	for (i = TIME_OF_DAY_FIRST; i < ARRAY_SIZE(MapSeedTimeOfDayLabels); i++) {
 		item = SendMessageA(handle, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(MapSeedTimeOfDayLabels[i], NULL, "D:\\ra2mdpost\\MapGen.cpp", 4883));
 		SendMessageA(handle, CB_SETITEMDATA, item, i);
 	}
@@ -3616,7 +3636,7 @@ void MapSeedClass::Set_Settings(HWND dialog)
 
 	handle = GetDlgItem(dialog, IDC_MAPGEN_PLAYERS);
 	int players = NumPlayers;
-	SendMessageA(handle, TBM_SETRANGE, 1, 0x80002);
+	SendMessageA(handle, TBM_SETRANGE, 1, MAKELONG(2, MAX_PLAYERS));
 	SendMessageA(handle, TBM_SETPOS, 1, players);
 	NumPlayers = players;
 }
@@ -3655,10 +3675,10 @@ void MapSeedClass::Randomize(int map_type)
 void MapSeedClass::Randomize(void)
 {
 	Biome = Sim_Random_Pick(0U, 100U) >= 50;
-	MapType = Sim_Random_Pick(1, 4);
-	Time = Sim_Random_Pick(0, 3);
-	Resources = Sim_Random_Pick(0, 3);
-	Height = Width = Sim_Random_Pick(0, 3);
+	MapType = Sim_Random_Pick((int)MAPTYPE_CONTINENT, (int)MAPTYPE_MOUNTAINOUS);
+	Time = Sim_Random_Pick((int)TIME_OF_DAY_FIRST, (int)TIME_OF_DAY_COUNT - 1);
+	Resources = Sim_Random_Pick(RESOURCES_LOW, RESOURCES_EXTREME);
+	Height = Width = Sim_Random_Pick(MAPSIZE_SMALL, MAPSIZE_VERY_LARGE);
 	Randomize(MapType);
 	Reload_Description();
 	Seed = Sim_Random_Pick(0, 65535);
@@ -3669,7 +3689,7 @@ void MapSeedClass::Randomize(void)
 void MapSeedClass::Fixup_WDT_Settings(void)
 {
 	rc_ptr<WDTTerritory> territory;
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 		territory = WDT_Get_Territory(Session.WDTTerritory);
 	}
 
@@ -3716,19 +3736,19 @@ void MapSeedClass::Fixup_WDT_Settings(void)
 
 		switch (territory->Time) {
 			case 2:
-				Time = 0;
+				Time = TIME_OF_DAY_MORNING;
 				break;
 			case 0:
-				Time = 1;
+				Time = TIME_OF_DAY_AFTERNOON;
 				break;
 			case 1:
-				Time = 2;
+				Time = TIME_OF_DAY_DUSK;
 				break;
 			case 3:
-				Time = 3;
+				Time = TIME_OF_DAY_NIGHT;
 				break;
 			default:
-				Time = 1;
+				Time = TIME_OF_DAY_AFTERNOON;
 				break;
 		}
 
@@ -3749,20 +3769,20 @@ void MapSeedClass::Fixup_WDT_Settings(void)
 // FUNCTION: GAMEMD 0x005975E0
 void MapSeedClass::Fixup_Settings(void)
 {
-	if (Resources >= 4) {
-		Resources = 3;
-	} else if (Resources < 0) {
-		Resources = 0;
+	if (Resources >= RESOURCES_COUNT) {
+		Resources = RESOURCES_EXTREME;
+	} else if (Resources < RESOURCES_LOW) {
+		Resources = RESOURCES_LOW;
 	}
-	if (MapType >= 5) {
-		MapType = 4;
-	} else if (MapType < 0) {
-		MapType = 0;
+	if (MapType >= MAPTYPE_COUNT) {
+		MapType = MAPTYPE_MOUNTAINOUS;
+	} else if (MapType < MAPTYPE_ARCHIPELAGO) {
+		MapType = MAPTYPE_ARCHIPELAGO;
 	}
-	if (Time >= 4) {
-		Time = 3;
-	} else if (Time < 0) {
-		Time = 0;
+	if (Time >= TIME_OF_DAY_COUNT) {
+		Time = TIME_OF_DAY_COUNT - 1;
+	} else if (Time < TIME_OF_DAY_FIRST) {
+		Time = TIME_OF_DAY_FIRST;
 	}
 	if (Hills > 100) {
 		Hills = 100;
@@ -3774,8 +3794,8 @@ void MapSeedClass::Fixup_Settings(void)
 	} else if (WaterAmount < 0) {
 		WaterAmount = 0;
 	}
-	if (NumPlayers > 8) {
-		NumPlayers = 8;
+	if (NumPlayers > MAX_PLAYERS) {
+		NumPlayers = MAX_PLAYERS;
 	} else if (NumPlayers < 2) {
 		NumPlayers = 2;
 	}
@@ -3800,12 +3820,12 @@ void MapSeedClass::Fixup_Settings(void)
 		Cities = 0;
 	}
 	if (Width >= 4) {
-		Width = 3;
+		Width = MAPSIZE_VERY_LARGE;
 	} else if (Width < 0) {
 		Width = 0;
 	}
 	if (Height >= 4) {
-		Height = 3;
+		Height = MAPSIZE_VERY_LARGE;
 	} else if (Height < 0) {
 		Height = 0;
 	}
@@ -3855,8 +3875,8 @@ bool MapSeedClass::Save_File(const char * file_name, const wchar_t * descr)
 		ini.Put_Int("RandomMap", "NumPlayers", NumPlayers, 0);
 		ini.Put_Int("RandomMap", "Seed", Seed, 0);
 		ini.Put_Int("RandomMap", "MapType", MapType, 0);
-		ini.Put_Int("RandomMap", "Theater", Biome, 0);
-		ini.Put_Int("RandomMap", "Time", Time, 0);
+		ini.Put_Int("RandomMap", "Theater", Biome, BIOME_FIRST);
+		ini.Put_Int("RandomMap", "Time", Time, TIME_OF_DAY_FIRST);
 		ini.Put_Int("RandomMap", "RegionSize", Cliffs, 0);
 		ini.Put_Int("RandomMap", "Ruggedness", Hills, 0);
 		ini.Put_Int("RandomMap", "Accessibility", Accessibility, 0);
@@ -3894,7 +3914,7 @@ bool MapSeedClass::Load_File(const char * file_name)
 		INIClass ini;
 
 		if (ini.Load(file, false)) {
-			ini.Get_UnicodeString("RandomMap", "Description", StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 5433), MapDescription, 128);
+			ini.Get_UnicodeString("RandomMap", "Description", StringTable::LoadString("TXT_RANDOM_MAP_DESCRIPTION", NULL, "D:\\ra2mdpost\\MapGen.cpp", 5433), MapDescription, ARRAY_SIZE(MapDescription));
 			Width = ini.Get_Int("RandomMap", "Width", Width);
 			Height = ini.Get_Int("RandomMap", "Height", Height);
 			NumPlayers = ini.Get_Int("RandomMap", "NumPlayers", NumPlayers);
@@ -3940,8 +3960,8 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 			CCFileClass file(ff->cFileName);
 			INIClass ini;
 			if (ini.Load(file, false)) {
-				if (ini.Get_UnicodeString("RandomMap", "Description", L"", buffer, 128) > 0) {
-					wcsncpy(entry->Descr, buffer, 128);
+				if (ini.Get_UnicodeString("RandomMap", "Description", L"", buffer, ARRAY_SIZE(buffer)) > 0) {
+					wcsncpy(entry->Descr, buffer, ARRAY_SIZE(entry->Descr));
 					entry->Old = false;
 					entry->Valid = true;
 				} else {
@@ -3951,9 +3971,9 @@ bool MapSeedClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 				}
 				entry->Scenario = 0;
 				entry->House = HOUSE_FIRST;
-				strncpy(entry->Filename, ff->cFileName, 32);
+				strncpy(entry->Filename, ff->cFileName, sizeof(entry->Filename));
 				if (!strlen(entry->Filename)) {
-					strncpy(entry->Filename, ff->cAlternateFileName, 32);
+					strncpy(entry->Filename, ff->cAlternateFileName, sizeof(entry->Filename));
 				}
 				entry->DateTime.dwHighDateTime = ff->ftLastWriteTime.dwHighDateTime;
 				entry->DateTime.dwLowDateTime = ff->ftLastWriteTime.dwLowDateTime;
@@ -4129,7 +4149,7 @@ char const * MapGenUrbanUnitNames[7] = {
 	"CIV1", "CIV2", "CIV3", "PICK", "WINI", "BUS", "CAR"
 };
 
-int DAT_0082B19C[5] = {4, 6, 6, 3, 0};
+int DAT_0082B19C[MAPTYPE_COUNT] = {4, 6, 6, 3, 0};
 
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
@@ -4154,14 +4174,14 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
 	if (RMGCallback) RMGCallback();
 	Load_Settings();
 	DebugString("RMG: Seeding water\n");
-	if (SeedData.MapType == 3 || SeedData.MapType == 4) {
+	if (SeedData.MapType == MAPTYPE_INLAND || SeedData.MapType == MAPTYPE_MOUNTAINOUS) {
 		if (SeedData.WaterAmount) Seed_Water();
 	} else {
 		Seed_Land();
@@ -4172,7 +4192,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4182,7 +4202,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4198,7 +4218,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4218,7 +4238,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 		if (starts) starts = Init_Start_Points();
 	}
 	DebugString("RMG: Adding tech buildings\n");
-	if (SeedData.MapType != 0) Generate_Neutral_Buildings();
+	if (SeedData.MapType != MAPTYPE_ARCHIPELAGO) Generate_Neutral_Buildings();
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Creating tiberium\n");
 	Create_Tiberium();
@@ -4246,7 +4266,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4256,7 +4276,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4274,13 +4294,13 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Creating LATs, rocks etc\n");
-	if (SeedData.Biome == 0) {
+	if (SeedData.Biome == BIOME_TUNDRA) {
 		Seed_Vegetation();
 		Generate_Vegetation();
 	} else {
@@ -4293,7 +4313,7 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	if (full_init) {
 		RandomMapGen.MapPreview->Create_Preview();
 		SendMessage(dialog, WM_PAINT, 0, 0);
-		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
+		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
 			Send_Preview_To_Guests(RandomMapGen.MapPreview);
 		}
 	}
@@ -4348,7 +4368,7 @@ void MapGeneratorClass::Init_Map(bool full_init)
 
 	Load_Settings();
 
-	if (SeedData.MapType != 3 && SeedData.MapType != 4) {
+	if (SeedData.MapType != MAPTYPE_INLAND && SeedData.MapType != MAPTYPE_MOUNTAINOUS) {
 		width_frac = MIN(width_frac, 1.2);
 		height_frac = MIN(height_frac, 1.2);
 	}
@@ -4650,13 +4670,13 @@ void MapGeneratorClass::Seed_Land(void)
 	}
 
 	switch (SeedData.MapType) {
-		case 0:
+		case MAPTYPE_ARCHIPELAGO:
 			Seed_Land_Type0();
 			break;
-		case 1:
+		case MAPTYPE_CONTINENT:
 			Seed_Land_Type1();
 			break;
-		case 2:
+		case MAPTYPE_TEAM_CONTINENTS:
 			Seed_Land_Type2();
 			break;
 	}
@@ -4666,7 +4686,7 @@ void MapGeneratorClass::Seed_Land(void)
 	while (cptr != NULL) {
 		if (cptr->ITType == IsometricTileTypeClass::WaterSet) {
 			bool inland = true;
-			for (int facing = FACING_N; facing < FACING_COUNT; facing += 2) {
+			for (int facing = FACING_N; facing < FACING_COUNT; facing += FACING_90) {
 				if (!cptr->Adjacent_Cell((FacingType)facing).Is_Tile_Clear()) {
 					inland = false;
 				}
@@ -4904,7 +4924,7 @@ void MapGeneratorClass::Seed_Land_Type2(void)
 		double half_height = (double)bounds.Height * 0.5;
 		double inverse_y = 1.0 / (half_height * half_height);
 
-		while (current < target && tries < 100) {
+		while (current < target && tries < RMGLandType2MaximumTries) {
 			int size = (int)((target - current) * (double)total);
 			size = MIN(size, maximum);
 			current = (double)(placed += Spread_Land(size, bounds, seed, true, Cell(origin.X, origin.Y), 0.75, true)) / (double)total;
@@ -4944,7 +4964,7 @@ void MapGeneratorClass::Green_Shores(void)
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
 		if (cptr->Is_Tile_Shore()) {
-			for (int facing = FACING_N; facing < FACING_COUNT; facing += 2) {
+			for (int facing = FACING_N; facing < FACING_COUNT; facing += FACING_90) {
 				CellClass * adjacent = &cptr->Adjacent_Cell((FacingType)facing);
 				if (adjacent->Is_Tile_Clear()) {
 					adjacent->ITType = IsometricTileTypeClass::GreenTile;
@@ -4965,7 +4985,7 @@ void MapGeneratorClass::Scatter_Green_Tiles(void)
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
 		if (cptr->Is_Tile_Clear_To_Green_LAT()) {
-			for (int facing = FACING_N; facing < FACING_COUNT; facing += 2) {
+			for (int facing = FACING_N; facing < FACING_COUNT; facing += FACING_90) {
 				CellClass * adjacent = &cptr->Adjacent_Cell((FacingType)facing);
 				if (adjacent->Is_Tile_Clear()) {
 					candidates.Add(adjacent);
@@ -4984,7 +5004,7 @@ void MapGeneratorClass::Scatter_Green_Tiles(void)
 		CellClass * chosen = candidates[index];
 		candidates.Delete_Index(index);
 		chosen->ITType = IsometricTileTypeClass::GreenTile;
-		for (int facing = FACING_N; facing < FACING_COUNT; facing += 2) {
+		for (int facing = FACING_N; facing < FACING_COUNT; facing += FACING_90) {
 			CellClass * adjacent = &chosen->Adjacent_Cell((FacingType)facing);
 			if (adjacent->Is_Tile_Clear()) {
 				candidates.Add(adjacent);
@@ -5146,7 +5166,7 @@ void MapGeneratorClass::Clear_Shore_Tiles(void)
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
-		if (cptr->ITType >= IsometricTileTypeClass::ShorePieces && cptr->ITType < IsometricTileTypeClass::ShorePieces + 42) {
+		if (cptr->ITType >= IsometricTileTypeClass::ShorePieces && cptr->ITType < IsometricTileTypeClass::ShorePieces + SHORE_PIECES_COUNT) {
 			cptr->ITType = ISOTILE_CLEAR;
 			cptr->SubTile = 0;
 		}
@@ -5164,7 +5184,7 @@ void MapGeneratorClass::Seed_Water(void)
 	int i;
 	int j;
 
-	if ((SeedData.MapType == 3 || SeedData.MapType == 4) && SeedData.WaterAmount > 20) {
+	if ((SeedData.MapType == MAPTYPE_INLAND || SeedData.MapType == MAPTYPE_MOUNTAINOUS) && SeedData.WaterAmount > 20) {
 		i = 0;
 		river_seeded = false;
 		while (!river_seeded && i < 10) {
@@ -5224,7 +5244,7 @@ bool MapGeneratorClass::Green_Region_Tiles(int region_id)
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
 		if (MapRegionClass::CellData::Get_Region(cptr->CellID) == region_id) {
-			if (cptr->ITType == ISOTILE_CLEAR || cptr->ITType == 0xFFFF) {
+			if (cptr->ITType == ISOTILE_CLEAR || cptr->ITType == ISOTILE_NONE) {
 				cptr->ITType = IsometricTileTypeClass::GreenTile;
 			}
 		}
@@ -5379,7 +5399,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 			Map.Reset_Iterator();
 			for (CellClass * cell = Map.Iterate(); cell; cell = Map.Iterate()) {
 				int index = MapRegionClass::CellData::Get_Region(cell->CellID);
-				if (index == region && (cell->ITType == 0 || cell->ITType == 0xffff))
+				if (index == region && (cell->ITType == ISOTILE_CLEAR || cell->ITType == ISOTILE_NONE))
 					cell->ITType = IsometricTileTypeClass::GreenTile;
 			}
 			success = 1;
@@ -5816,7 +5836,7 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 						Map.Set_Cursor_Pos(base);
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
-						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallEast + 3];
+						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallEast + WATERFALL_EAST_COUNT - 1];
 						Map.Set_Cursor_Pos(base - Cell(0, patch.Height + 2));
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
@@ -5866,7 +5886,7 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 						Map.Set_Cursor_Pos(base);
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
-						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallWest + 3];
+						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallWest + WATERFALL_WEST_COUNT - 1];
 						Map.Set_Cursor_Pos(base - Cell(0, patch.Height + 2));
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
@@ -5923,7 +5943,7 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 						Map.Set_Cursor_Pos(base);
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
-						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallSouth + 3];
+						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallSouth + WATERFALL_SOUTH_COUNT - 1];
 						Map.Set_Cursor_Pos(base + Cell(patch.Width + 2, 0));
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
@@ -5973,7 +5993,7 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 						Map.Set_Cursor_Pos(base);
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
-						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallNorth + 3];
+						Map.PendingObject = IsometricTileTypes[IsometricTileTypeClass::WaterfallNorth + WATERFALL_NORTH_COUNT - 1];
 						Map.Set_Cursor_Pos(base + Cell(patch.Width + 2, 0));
 						Map.Pick_Random_Tile_Variant(ISOTILE_CLEAR, ISOTILE_NONE + 1, height, WorkingRegionID, place_ok, false);
 
@@ -6433,7 +6453,7 @@ void MapGeneratorClass::Fixup_Cliff_Edges(void)
 	CellClass * cellptr = Map.Iterate();
 	while (cellptr != NULL) {
 		if (cellptr->ITType >= IsometricTileTypeClass::CliffSet &&
-			cellptr->ITType < IsometricTileTypeClass::CliffSet + 40) {
+			cellptr->ITType < IsometricTileTypeClass::CliffSet + CLIFF_COUNT) {
 			CellClass & south = cellptr->Adjacent_Cell(FACING_S);
 			CellClass & east = cellptr->Adjacent_Cell(FACING_E);
 			if (cellptr->ITType == south.ITType && cellptr->SubTile > south.SubTile) {
@@ -6472,18 +6492,18 @@ void MapGeneratorClass::Fixup_Cliff_Corners(void)
 		CellClass *c6 = &cptr->Adjacent_Cell(FACING_W);
 
 		int mask = Map.Get_High_Ground_Mask(cptr);
-		if (mask == 0x83) {
-			if (Map.Get_High_Ground_Mask(c3) == 0x83 && c2->Is_Tile_Clear() && Pick_Random_UInt(0, 1) == 0) {
+		if (mask == (MG_FACINGF_N | MG_FACINGF_NE | MG_FACINGF_E)) {
+			if (Map.Get_High_Ground_Mask(c3) == (MG_FACINGF_N | MG_FACINGF_NE | MG_FACINGF_E) && c2->Is_Tile_Clear() && Pick_Random_UInt(0, 1) == 0) {
 				c2->Height -= 4;
 				Set_Cell_Data_Region(c2->CellID, Get_Cell_Data_Region(cptr->CellID));
 			}
-		} else if (mask == 0x38) {
-			if (Map.Get_High_Ground_Mask(c3) == 0x38 && c6->Is_Tile_Clear() && Pick_Random_UInt(0, 1) == 0) {
+		} else if (mask == (MG_FACINGF_S | MG_FACINGF_SW | MG_FACINGF_W)) {
+			if (Map.Get_High_Ground_Mask(c3) == (MG_FACINGF_S | MG_FACINGF_SW | MG_FACINGF_W) && c6->Is_Tile_Clear() && Pick_Random_UInt(0, 1) == 0) {
 				c6->Height -= 4;
 				Set_Cell_Data_Region(c6->CellID, Get_Cell_Data_Region(cptr->CellID));
 			}
-		} else if (mask == 0xe0) {
-			if (Map.Get_High_Ground_Mask(c5) == 0xe0 && Map.Get_High_Ground_Mask(c1) == 0xe0 && cptr->Is_Tile_Clear()) {
+		} else if (mask == (MG_FACINGF_N | MG_FACINGF_W | MG_FACINGF_NW)) {
+			if (Map.Get_High_Ground_Mask(c5) == (MG_FACINGF_N | MG_FACINGF_W | MG_FACINGF_NW) && Map.Get_High_Ground_Mask(c1) == (MG_FACINGF_N | MG_FACINGF_W | MG_FACINGF_NW) && cptr->Is_Tile_Clear()) {
 				cptr->Height += 4;
 				Set_Cell_Data_Region(cptr->CellID, Get_Cell_Data_Region(c6->CellID));
 			}
@@ -6515,7 +6535,7 @@ void MapGeneratorClass::Init_Regions(void)
 // FUNCTION: GAMEMD 0x005A1E10
 void MapGeneratorClass::Make_Regions(void)
 {
-	if (SeedData.MapType == 4 || SeedData.MapType == 3) {
+	if (SeedData.MapType == MAPTYPE_MOUNTAINOUS || SeedData.MapType == MAPTYPE_INLAND) {
 		MapRegionClass::Make_Ice_Regions();
 		MapRegionClass::Make_Regions();
 		Fixup_Cliff_Corners();
@@ -6699,7 +6719,7 @@ void MapGeneratorClass::Create_Tiberium(void)
 
 		static const double _distance_scale = 15.0;
 
-		bool flag = (SeedData.Resources == 3 && Is_Continent_Inland_Or_Mountain_Map(SeedData.MapType));
+		bool flag = (SeedData.Resources == RESOURCES_EXTREME && Is_Continent_Inland_Or_Mountain_Map(SeedData.MapType));
 		for (int f = 0; f < region->StartCount; f++) {
 			amount = (int)((mean_distances[f] - min_mean_distance) * _distance_scale);
 			Create_Tiberium_Patch(Scen->Get_Waypoint_Cell((WAYPOINT)(waypoint_base + f)), amount + 500, waypoint_base + f + 1, flag);
@@ -6720,7 +6740,7 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 	Cell spread_origin = cell;
 	int placed_count = 0;
 	int restart_count = 0;
-	int overlay_base = use_gems ? 27 : 102;
+	int overlay_base = use_gems ? OVERLAY_LARGE_TIBERIUM01 : OVERLAY_TIBERIUM01;
 
 	queue->Clear();
 	CellNode *node = NULL;
@@ -6764,7 +6784,7 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 			if (cellptr->Overlay == OVERLAY_NONE) {
 				cellptr->Overlay = OverlayType(Pick_Random_UInt(0, 11) + overlay_base);
 				placed_count++;
-			} else if (cellptr->OverlayData < 11) {
+			} else if (cellptr->OverlayData < OVERLAYDATA_TIBERIUM_MAX) {
 				cellptr->OverlayData++;
 				placed_count++;
 			}
@@ -6777,7 +6797,7 @@ void MapGeneratorClass::Create_Tiberium_Patch(Cell const &cell, int count, int p
 				CellClass *newcellptr = &Map[newcell];
 				if (newcellptr->Is_Tile_Clear()) {
 					if ((newcellptr->Overlay == OVERLAY_NONE && Get_Cell_Data_Spread(newcell) != patch_id)
-							|| (newcellptr->OverlayData < 11 && newcellptr->Tiberium_Type_Here() != TIBERIUM_NONE)) {
+							|| (newcellptr->OverlayData < OVERLAYDATA_TIBERIUM_MAX && newcellptr->Tiberium_Type_Here() != TIBERIUM_NONE)) {
 						newnode->Element = newcell;
 						newnode->Score = Get_Tiberium_Score(spread_origin, newcell);
 						Set_Cell_Data_Spread(newcell, patch_id);
@@ -7748,7 +7768,7 @@ void MapGeneratorClass::Generate_Urban_Units(const DynamicVectorClass<Cell> & ce
 				}
 				Cell unit_cell = cells[Pick_Random_UInt(0, cells.Count() - 1)];
 				if (Map.In_Local_Radar(unit_cell) && Map[unit_cell].Cell_Occupier() == NULL) {
-					if (foot->Unlimbo(Coord(unit_cell), (Dir256)(Pick_Random_UInt(0, 7) * 32))) {
+					if (foot->Unlimbo(Coord(unit_cell), (Dir256)(Pick_Random_UInt(FACING_FIRST, FACING_COUNT - 1) * DIR_STEP_8))) {
 						foot->Strength = foot->Techno_Type_Class()->MaxStrength;
 						foot->EstimatedHealth = foot->Strength;
 						foot->Mark(MARK_CHANGE);
@@ -8350,7 +8370,7 @@ void MapGeneratorClass::Generate_Rural_Units(const Cell & cell)
 			}
 			Cell unit_cell = cell + Cell(Pick_Random_UInt(0, 16) - 8, Pick_Random_UInt(0, 16) - 8);
 			if (Map.In_Local_Radar(unit_cell) && Map[unit_cell].Cell_Occupier() == NULL) {
-				if (foot->Unlimbo(Coord(unit_cell), (Dir256)(Pick_Random_UInt(0, 7) * 32))) {
+				if (foot->Unlimbo(Coord(unit_cell), (Dir256)(Pick_Random_UInt(FACING_FIRST, FACING_COUNT - 1) * DIR_STEP_8))) {
 					foot->Strength = foot->Techno_Type_Class()->MaxStrength;
 					foot->EstimatedHealth = foot->Strength;
 					foot->Mark(MARK_CHANGE);
@@ -8666,7 +8686,7 @@ void MapGeneratorClass::Generate_Lights(void)
 					can_place = true;
 
 					for (j = 0; j < light_count; j++) {
-						Coord pc = Move_Coord(Coord(waypoint), j * DEG_TO_RAD(360) / light_count + angle, 8 * CELL_LEPTON);
+						Coord pc = Move_Coord(Coord(waypoint), j * DEG_TO_RAD(360) / light_count + angle, RMGLightDistance * CELL_LEPTON);
 						Cell place_cell = pc.As_Cell();
 						if (!BuildingTypes[glite]->Legal_Placement(place_cell, hptr) || !Map.In_Radar(place_cell)) {
 							can_place = false;
@@ -8676,7 +8696,7 @@ void MapGeneratorClass::Generate_Lights(void)
 
 					if (can_place) {
 						for (j = 0; j < light_count; j++) {
-							Coord pc = Move_Coord(Coord(waypoint), j * DEG_TO_RAD(360) / light_count + angle, 8 * CELL_LEPTON);
+							Coord pc = Move_Coord(Coord(waypoint), j * DEG_TO_RAD(360) / light_count + angle, RMGLightDistance * CELL_LEPTON);
 						Cell place_cell = pc.As_Cell();
 							BuildingClass * light = new BuildingClass(BuildingTypes[glite], hptr);
 							if (!light->Unlimbo(Coord(place_cell))) {
@@ -8698,7 +8718,7 @@ void MapGeneratorClass::Generate_Neutral_Buildings(void)
 {
 	MapRegionClass * region;
 	int j;
-	if (SeedData.MapType == 2) {
+	if (SeedData.MapType == MAPTYPE_TEAM_CONTINENTS) {
 		int count = Pick_Random_UInt(0, 2);
 		int i = 0;
 		while (i < count) {
@@ -8990,24 +9010,24 @@ DirtRoadTile DirtRoadTiles[] = {
 // FUNCTION: GAMEMD 0x005AC1C0
 int Dirt_Road_Tile_Index(IsometricTileType ittype)
 {
-	if (ittype >= IsometricTileTypeClass::DirtRoadCurve && ittype < IsometricTileTypeClass::DirtRoadCurve + 101) {
+	if (ittype >= IsometricTileTypeClass::DirtRoadCurve && ittype < IsometricTileTypeClass::DirtRoadCurve + DIRT_ROAD_TILE_TOTAL) {
 		return(ittype - IsometricTileTypeClass::DirtRoadCurve);
 	}
-	if (ittype < IsometricTileTypeClass::DirtRoadSlopes || ittype >= IsometricTileTypeClass::DirtRoadSlopes + 8) {
+	if (ittype < IsometricTileTypeClass::DirtRoadSlopes || ittype >= IsometricTileTypeClass::DirtRoadSlopes + DIRT_ROAD_SLOPES_COUNT) {
 		return(0);
 	}
-	return(ittype - IsometricTileTypeClass::DirtRoadSlopes + 101);
+	return(ittype - IsometricTileTypeClass::DirtRoadSlopes + DIRT_ROAD_TILE_TOTAL);
 }
 
 // FUNCTION: GAMEMD 0x005AC1F0
 void Init_Dirt_Roads(void)
 {
 	int i;
-	for (i = 0; i < 101; i++) {
+	for (i = 0; i < DIRT_ROAD_TILE_TOTAL; i++) {
 		DirtRoadTiles[i].ITType = IsometricTileType(IsometricTileTypeClass::DirtRoadCurve + i);
 	}
 	for (i = 0; i < FACING_COUNT; i++) {
-		DirtRoadTiles[i + 101].ITType = IsometricTileType(IsometricTileTypeClass::DirtRoadSlopes + i);
+		DirtRoadTiles[i + DIRT_ROAD_TILE_TOTAL].ITType = IsometricTileType(IsometricTileTypeClass::DirtRoadSlopes + i);
 	}
 }
 
@@ -9190,9 +9210,9 @@ void Init_Dirt_Roads(void)
 // SYNTHETIC: GAMEMD 0x005AC290
 // ??_GMapRegionClass@@QAEPAXI@Z
 
-int MapSeedAccessibilityMin[5] = {0, 0, 0, 0, 0};
+int MapSeedAccessibilityMin[MAPTYPE_COUNT] = {0, 0, 0, 0, 0};
 
 // Unused minimum table; the maximum tables have the same five-int gap.
-int DAT_00ABED2C[5] = {0, 0, 0, 0, 0};
+int DAT_00ABED2C[MAPTYPE_COUNT] = {0, 0, 0, 0, 0};
 
-int MapSeedCitiesMin[5] = {0, 0, 0, 0, 0};
+int MapSeedCitiesMin[MAPTYPE_COUNT] = {0, 0, 0, 0, 0};

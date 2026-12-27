@@ -82,7 +82,7 @@ ObjectTypeClass::ObjectTypeClass(char const * ininame) :
 	NoSpawnAlt(false),
 	MaxSize(0),
 	CrushSound(VOC_NONE),
-	AmbientSound(-1),
+	AmbientSound(VOC_NONE),
 	GraphicName(),
 	AlternateArcticArt(false),
 	ArcticArtInUse(false),

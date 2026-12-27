@@ -4,23 +4,23 @@
 // Derived from Electronic Arts source code; EA's GPL Section 7 terms apply (COPYING.md).
 
 #include "always.h"
-#include "vector.h"
 
 namespace WorldDominationTour {
 	class Map;
 }
 
+#include "vector.h"
 #include "refcount.h"
 #include "surface.h"
 #include "wdtfaction.h"
 #include "ini.h"
-#include "_surface.h"
 
 typedef VectorClass<Rect> RECT_LIST;
 typedef VectorCursor<Rect, RECT_LIST> RECT_ITER;
 
-#include "wdttour.h"
 
+#include "_surface.h"
+#include "wdttour.h"
 #include <cstdio>
 #include <math.h>
 #include "geometry.h"
@@ -330,7 +330,7 @@ MSShapeAnim * Map::Load_Anim(INIClass const & ini, Wstring const & section, Wstr
 			if (drawer == NULL) {
 				drawer = fallback;
 			}
-			bool available = CCFileClass(name).Is_Available(0);
+			bool available = CCFileClass(name).Is_Available();
 			if (available && drawer) {
 				return new MSShapeAnim(name, x, y, drawer, rate, true, SHAPE_NORMAL);
 			}
@@ -376,7 +376,7 @@ Map::AnimationPalette::~AnimationPalette(void)
 void Map::Start_Intro(Selection * selection, Voices * voices)
 {
 	if (IntroAnim) {
-		voices->Queue(0, true, 0);
+		voices->Queue(Voices::VOICE_STARTUP, true, 0);
 		selection->Wait_For_Anim(IntroAnim);
 	}
 	if (BackgroundAnim) {
@@ -478,7 +478,7 @@ inline void Rewind(RECT_ITER & it, RECT_LIST & list);
 void __fastcall Write_Map_INI(Wstring const & map_name, Wstring const & pcx_file_name)
 {
 	CDFileClass ifile;
-	ifile.Open("WDTMapMD.ini", 1);
+	ifile.Open("WDTMapMD.ini", FileClass::READ);
 	INIClass ini;
 	ini.Load(ifile);
 	ifile.Close();
@@ -548,9 +548,9 @@ void __fastcall Write_Map_INI(Wstring const & map_name, Wstring const & pcx_file
 		ci++;
 	}
 
-	ifile.Open("WDTMapMD.ini", 2);
+	ifile.Open("WDTMapMD.ini", FileClass::WRITE);
 	ini.Save(ifile);
-	ifile.Open("..\\code\\wdtmapMD.ini", 2);
+	ifile.Open("..\\code\\wdtmapMD.ini", FileClass::WRITE);
 	ini.Save(ifile);
 }
 

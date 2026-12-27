@@ -11,6 +11,7 @@
 #include <windows.h>
 #undef LoadString
 #include <math.h>
+#include "modeteam.hh"
 
 // SYNTHETIC: GAMEMD 0x005C5AD0 SYMBOL
 // _$E2
@@ -70,7 +71,7 @@ bool FreeForAll::CheckStartConditions(WideWstring * message)
 	NodeNameType * node;
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		node = Session.Players[i];
-		if (node->Slot.ModeTeamIndex != -1) {
+		if (node->Slot.ModeTeamIndex != MODE_TEAM_OBSERVER) {
 			Session.Players[i]->Slot.ModeTeamIndex = i;
 		}
 	}
@@ -84,7 +85,7 @@ bool FreeForAll::ApplyMapSelection(void)
 		return(false);
 	}
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (Session.Players[i]->Slot.ModeTeamIndex != -1) {
+		if (Session.Players[i]->Slot.ModeTeamIndex != MODE_TEAM_OBSERVER) {
 			Session.Players[i]->Slot.ModeTeamIndex = i;
 		}
 	}

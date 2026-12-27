@@ -48,7 +48,7 @@ ConvertClass * Create_Drawer(Wstring const & palette_name)
 
 	CCFileClass file(palette_name);
 
-	if (!file.Is_Available(0)) {
+	if (!file.Is_Available()) {
 		return(NULL);
 	}
 
@@ -229,7 +229,7 @@ bool MSFadeAnim::Advance(Surface * surface, Rect & rect)
 		Timer = Rate;
 
 		ShapeFlags_Type flags;
-		if (FadeStage < 4) {
+		if (FadeStage < ARRAY_SIZE(FadeStages)) {
 			flags = ShapeFlags_Type(ShapeFlags | FadeStages[FadeStage]);
 		} else {
 			flags = ShapeFlags_Type(ShapeFlags | FadeStages[3]);
@@ -262,7 +262,7 @@ bool MSFadeAnim::Advance(Surface * surface, Rect & rect)
 			CurFrame = StartFrame;
 		}
 
-		if (++FadeStage < 4) {
+		if (++FadeStage < ARRAY_SIZE(FadeStages)) {
 			flags = ShapeFlags_Type(ShapeFlags | FadeStages[FadeStage]);
 		} else {
 			flags = ShapeFlags_Type(ShapeFlags | FadeStages[3]);
@@ -309,7 +309,7 @@ void MSFadeAnim::Redraw(Surface * surface, Rect const * rect)
 	}
 
 	ShapeFlags_Type flags;
-	if (FadeStage < 4) {
+	if (FadeStage < ARRAY_SIZE(FadeStages)) {
 		flags = ShapeFlags_Type(ShapeFlags | FadeStages[FadeStage]);
 	} else {
 		flags = ShapeFlags_Type(ShapeFlags | FadeStages[3]);
@@ -325,7 +325,7 @@ MSOverlayAnim::MSOverlayAnim(Wstring const & name, int x, int y, ConvertClass * 
 {
 	CurFrame = frame;
 	if (!fade) {
-		FadeStage = 4;
+		FadeStage = ARRAY_SIZE(FadeStages);
 	}
 }
 
@@ -341,7 +341,7 @@ bool MSOverlayAnim::Advance(Surface * surface, Rect & rect)
 
 		Timer = Rate;
 
-		if (FadeStage < 4) {
+		if (FadeStage < ARRAY_SIZE(FadeStages)) {
 
 			rect = Shape->Get_Rect(CurFrame);
 			rect.X += XPos;
@@ -364,7 +364,7 @@ bool MSOverlayAnim::Advance(Surface * surface, Rect & rect)
 				}
 			}
 
-			if (++FadeStage >= 4) {
+			if (++FadeStage >= ARRAY_SIZE(FadeStages)) {
 				Draw_Shape(*AlternateSurface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), surface->Get_Rect(), ShapeFlags_Type(ShapeFlags | SHAPE_WIN_REL));
 			}
 			return(!Persistent);
@@ -399,7 +399,7 @@ void MSOverlayAnim::Redraw(Surface * surface, Rect const * rect)
 			}
 		}
 
-		int fading_stage = MIN(FadeStage, 3);
+		int fading_stage = MIN(FadeStage, ARRAY_SIZE(FadeStages) - 1);
 		Draw_Shape(*surface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), surface->Get_Rect(), ShapeFlags_Type(ShapeFlags | FadeStages[fading_stage]));
 	}
 }
@@ -420,7 +420,7 @@ void MSOverlayAnim::Set_Frame(int frame)
 // FUNCTION: GAMEMD 0x005CC6C0
 void MSOverlayAnim::Restore(Rect const & rect)
 {
-	int fading_stage = MIN(FadeStage, 3);
+	int fading_stage = MIN(FadeStage, ARRAY_SIZE(FadeStages) - 1);
 
 	if (Active) {
 		Draw_Shape(*AlternateSurface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), AlternateSurface->Get_Rect(), ShapeFlags_Type(ShapeFlags | FadeStages[fading_stage]));
@@ -430,7 +430,7 @@ void MSOverlayAnim::Restore(Rect const & rect)
 // FUNCTION: GAMEMD 0x005CC740
 bool MSOverlayAnim::Has_Finished(void) const
 {
-	return(!(Active && FadeStage < 4));
+	return(!(Active && FadeStage < ARRAY_SIZE(FadeStages)));
 }
 
 // FUNCTION: GAMEMD 0x005CC760
@@ -526,7 +526,7 @@ MSVQAnim::MSVQAnim(Wstring const & name, Surface * surface, MS_ANIM_LIST * vecto
 		Wstring token;
 		name.getToken(0, ".", token);
 		CCFileClass file(token + ".PCX");
-		if (file.Is_Available(0)) {
+		if (file.Is_Available()) {
 			Background = Read_PCX_File(file);
 		}
 	}
@@ -551,7 +551,7 @@ MSVQAnim::MSVQAnim(Wstring const & name, Surface * surface, MS_ANIM_LIST * vecto
 		Wstring token;
 		name.getToken(0, ".", token);
 		CCFileClass file(token + ".PCX");
-		if (file.Is_Available(0)) {
+		if (file.Is_Available()) {
 			Background = Read_PCX_File(file);
 		}
 	}
@@ -705,7 +705,7 @@ bool MSBitPrintAnim::Advance(Surface * surface, Rect & rect)
 	if (BitText::Instance != NULL && BitFont::Instance != NULL) {
 		LTRBStruct bounds = { Area.X, Area.Y, Area.X + Area.Width - 1, Area.Y + Area.Height - 1 };
 		BitFont::Instance->SetBounds(&bounds);
-		int alignment = IsCentered ? 1 : 0;
+		int alignment = IsCentered ? DT_CENTER : DT_LEFT;
 		BitText::Instance->DrawText(BitFont::Instance, surface, Text.get(), Area.X, Area.Y,
 			Area.Width, Area.Height, alignment, 0, 0);
 	}
@@ -720,7 +720,7 @@ void MSBitPrintAnim::Redraw(Surface * surface, Rect const * rect)
 		if (rect == NULL) rect = &Area;
 		LTRBStruct bounds = { rect->X, rect->Y, rect->X + rect->Width - 1, rect->Y + rect->Height - 1 };
 		BitFont::Instance->SetBounds(&bounds);
-		int alignment = IsCentered ? 1 : 0;
+		int alignment = IsCentered ? DT_CENTER : DT_LEFT;
 		BitText::Instance->DrawText(BitFont::Instance, surface, Text.get(), Area.X, Area.Y,
 			Area.Width, Area.Height, alignment, 0, 0);
 	}
@@ -1103,7 +1103,7 @@ MSPCXAnim::MSPCXAnim(Wstring const & name, MS_ANIM_LIST * vector, bool transient
 		Wstring token;
 		name.getToken(0, ".", token);
 		CCFileClass file(token + ".PCX");
-		if (file.Is_Available(0)) {
+		if (file.Is_Available()) {
 			Image = Read_PCX_File(file);
 			if (Image != NULL) {
 				Area = Image->Get_Rect();
@@ -1131,7 +1131,7 @@ MSPCXAnim::MSPCXAnim(Wstring const & name, MS_ANIM_LIST * vector, Point2D const 
 		Wstring token;
 		name.getToken(0, ".", token);
 		CCFileClass file(token + ".PCX");
-		if (file.Is_Available(0)) {
+		if (file.Is_Available()) {
 			Image = Read_PCX_File(file);
 			if (Image != NULL) {
 				Area = Image->Get_Rect();

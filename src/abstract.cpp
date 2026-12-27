@@ -48,6 +48,7 @@
 // _$E45
 
 #include "house.h"
+#include "absflags.hh"
 
 // FUNCTION: GAMEMD 0x00410170
 AbstractClass::AbstractClass(void) :
@@ -56,7 +57,7 @@ AbstractClass::AbstractClass(void) :
 	RefCount(0),
 	Dirty(false)
 {
-	AbstractFlags &= 0xF8;
+	AbstractFlags &= ~(ABSTRACT_TECHNO|ABSTRACT_OBJECT|ABSTRACT_FOOT);
 }
 
 // FUNCTION: GAMEMD 0x004101C0

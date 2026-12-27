@@ -23,9 +23,9 @@ inline int Align_Offset(int w, int width, int flags)
 {
 	int offset = 0;
 	if (w > width) {
-		if (flags & 1) {
+		if (flags & DT_CENTER) {
 			offset = (w - width) / 2;
-		} else if (flags & 2) {
+		} else if (flags & DT_RIGHT) {
 			offset = w - width;
 		}
 	}

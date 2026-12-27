@@ -19,6 +19,7 @@
 #include "techtype.h"
 #include "voc.h"
 #include "cast.h"
+#include "absflags.hh"
 
 // SYNTHETIC: GAMEMD 0x0041D070 SYMBOL
 // _$E2
@@ -101,7 +102,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			foot = NULL;
 			object = NULL;
 		} else {
-			foot = (ptr->AbstractFlags & 4) ? (FootClass *)ptr : NULL;
+			foot = (ptr->AbstractFlags & ABSTRACT_FOOT) ? (FootClass *)ptr : NULL;
 			object = (ptr->Fetch_RTTI() == RTTI_BUILDING) ? (TechnoClass *)ptr : NULL;
 		}
 		if (ptr == Owner) {
@@ -112,7 +113,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			while (FirstObject != NULL) {
 				RemovePlane(FirstObject);
 			}
-			if (Target != NULL && (Target->AbstractFlags & 1)) {
+			if (Target != NULL && (Target->AbstractFlags & ABSTRACT_TECHNO)) {
 				As_Techno(Target)->Airstrike = NULL;
 			}
 			Target = NULL;
@@ -132,7 +133,7 @@ void AirstrikeClass::InvalidatePointer(AbstractClass * ptr)
 			for (FootClass * foot = FirstObject; foot != NULL; foot = foot->Member) {
 				foot->Airstrike = NULL;
 			}
-		} else if (ptr != NULL && (ptr->AbstractFlags & 4) && ((FootClass *)ptr)->Airstrike == this) {
+		} else if (ptr != NULL && (ptr->AbstractFlags & ABSTRACT_FOOT) && ((FootClass *)ptr)->Airstrike == this) {
 			RemovePlane((FootClass *)ptr);
 		}
 	}

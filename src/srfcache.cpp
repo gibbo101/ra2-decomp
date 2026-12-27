@@ -8,7 +8,6 @@
 #include "dsurface.h"
 #include "ccfile.h"
 #include "srfcache.h"
-#include "ccfile.h"
 #include "ownrdraw.h"
 #include "pcx.h"
 #include <new>

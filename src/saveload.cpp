@@ -270,7 +270,7 @@ bool Save_Game(char const * file_name, wchar_t const * descr, bool bargraph)
 
 	IStoragePtr storage;
 	MultiByteToWideChar(
-		0, 0, file_name, -1, name,
+		CP_ACP, 0, file_name, -1, name,
 		sizeof(name) / sizeof(WCHAR));
 
 	HRESULT error = StgCreateDocfile(

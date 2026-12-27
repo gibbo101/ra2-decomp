@@ -12,17 +12,19 @@
 #include "mpfreeforall.h"
 #include "ccfile.h"
 #include "session.h"
+#include "modeteam.hh"
 #include "scenario.h"
 #include "unittype.h"
 #include "house.h"
 #include "houstype.h"
+#include "wolopt.h"
 #include "unit.h"
 #include "techno.h"
 #include "team.h"
 #include "infatype.h"
 #include "rules.h"
-#include <windows.h>
 #undef LoadString
+#include <windows.h>
 #include "stringtable.h"
 #include "ownrdraw.h"
 #include "mpsiege.h"
@@ -119,25 +121,25 @@ MultiplayerGameMode::~MultiplayerGameMode(void)
 // FUNCTION: GAMEMD 0x005D5DB0
 int MultiplayerGameMode::DefaultCountry(void)
 {
-	return(-2);
+	return(LOBBY_RANDOM);
 }
 
 // FUNCTION: GAMEMD 0x005D5DC0
 int MultiplayerGameMode::DefaultTeam(void)
 {
-	return(MustAlly ? 0 : -2);
+	return(MustAlly ? 0 : LOBBY_RANDOM);
 }
 
 // FUNCTION: GAMEMD 0x005D5DD0
 int MultiplayerGameMode::DefaultAITeam(void)
 {
-	return(AlliesAllowed ? 3 : -2);
+	return(AlliesAllowed ? 3 : LOBBY_RANDOM);
 }
 
 // FUNCTION: GAMEMD 0x005D5DE0
 bool MultiplayerGameMode::CanAllyWith(int index)
 {
-	if (MustAlly && index == -2) {
+	if (MustAlly && index == LOBBY_RANDOM) {
 		return(false);
 	}
 	return(index >= 0 && index <= 3 ? 1 : 0);
@@ -184,7 +186,7 @@ static inline int Game_Mode_ID(MultiplayerGameMode const & mode)
 void __fastcall Fill_Game_Mode_Combo(HWND combo, int id)
 {
 	Clear_ComboBox(combo);
-	bool listed = Session.Type == 5;
+	bool listed = Session.Type == GAME_SKIRMISH;
 	for (int i = 0; i < Game_Mode_Count(); i++) {
 		MultiplayerGameMode *mode = Game_Modes()[i];
 		if (!listed || mode->AreAIPlayersAllowed()) {
@@ -203,14 +205,14 @@ extern int LobbyObserverSlot;
 void __fastcall Fill_Game_Mode_List(HWND list, int id)
 {
 	SendMessage(list, LB_RESETCONTENT, 0, 0);
-	bool listed = Session.Type == 5;
+	bool listed = Session.Type == GAME_SKIRMISH;
 	for (int i = 0; i < Game_Mode_Count(); i++) {
 		MultiplayerGameMode *mode = Game_Modes()[i];
 		if (!mode->wolTourney && Session.Type == GAME_INTERNET && Is_Current_Channel_Tournament())
 			continue;
 		if (!mode->wolClanTourney && Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())
 			continue;
-		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.ModeTeamIndex == -1 && !mode->AreObserversAllowed())
+		if (LobbyObserverSlot == 0 && Session.Slots[0]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER && !mode->AreObserversAllowed())
 			continue;
 		if (!listed || mode->AreAIPlayersAllowed()) {
 			int item = SendMessage(list, OD_ADDSTRINGW, 0, (LPARAM)Game_Mode_Name(*mode).text());
@@ -225,8 +227,8 @@ void __fastcall Fill_Game_Mode_List(HWND list, int id)
 bool MultiplayerGameMode::ApplyModeDefaults(void)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (Session.Players[i]->Get_Country() == -3) {
-			Session.Players[i]->Slot.ModeTeamIndex = -1;
+		if (Session.Players[i]->Get_Country() == LOBBY_OBSERVER) {
+			Session.Players[i]->Slot.ModeTeamIndex = MODE_TEAM_OBSERVER;
 		} else {
 			Session.Players[i]->Slot.ModeTeamIndex = i;
 		}
@@ -429,7 +431,7 @@ static inline bool Is_Observer(HouseClass * house)
 	if (house != NULL) {
 		for (int k = 0; k < Session.Players.Count(); k++) {
 			if (house->Is_Human_Player() && wcscmp(house->UIName, Session.Players[k]->Name) == 0) {
-				return(Session.Players[k]->Slot.ModeTeamIndex == -1);
+				return(Session.Players[k]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER);
 			}
 		}
 	}
@@ -506,7 +508,7 @@ bool MultiplayerGameMode::StartingPositionsToHouseBaseCells(char unused)
 		HouseClass * house = Houses[i];
 		if (!house->Class->IsMultiplayPassive) {
 			int point = house->StartingPoint;
-			if (point != -2) {
+			if (point != LOBBY_RANDOM) {
 				house->Set_Base_Spawn_Cell(cells[point]);
 				Scen->HouseIndices[point] = i;
 			}
@@ -699,7 +701,7 @@ bool MultiplayerGameMode::AllyTeams(void)
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * house = Houses[i];
 		if (!house->Class->IsMultiplayPassive) {
-			if (House_Team(i) != -2 && House_Team(i) != -1) {
+			if (House_Team(i) != LOBBY_RANDOM && House_Team(i) != -1) {
 				for (int j = i + 1; j < Houses.Count(); j++) {
 					HouseClass * other = Houses[j];
 					if (!other->Class->IsMultiplayPassive && House_Team(i) == House_Team(j)) {

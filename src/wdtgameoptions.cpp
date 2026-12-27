@@ -179,10 +179,10 @@ WideWstring MapSizeGameOption::Get_String(const rc_ptr<WDTTerritory> &territory,
 int MapSizeGameOption::Get_Display_Priority(const rc_ptr<WDTTerritory> & territory)
 {
 	static int _table[4][4] = {
-		{ 0, 0, 0, 0 },
-		{ 0, 1, 2, 0 },
-		{ 0, 2, 1, 0 },
-		{ 0, 0, 0, 0 }
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_NORMAL, WDT_GAME_OPT_USER_MOD, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_USER_MOD, WDT_GAME_OPT_NORMAL, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY }
 	};
 
 	return(_table[territory->Width][territory->Height]);

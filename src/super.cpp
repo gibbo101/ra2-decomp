@@ -641,7 +641,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 						dest.Z += BRIDGE_LEPTON_HEIGHT;
 					}
 					if (unit != NULL) {
-						foot->Locomotion->Mark_All_Occupation_Bits(0);
+						foot->Locomotion->Mark_All_Occupation_Bits(MARK_UP);
 						foot->Locomotion->Force_Track(-1, dest);
 						foot->Clear_Occupy_Bit(dest);
 						foot->IsOccupyingCell = true;
@@ -750,12 +750,12 @@ void SuperClass::Place(Cell const & cell, bool player)
 				new AnimClass(Rule->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				SpecialSoundDuration = Rule->ForceShieldDuration - Rule->ForceShieldPlayFadeSoundTime;
 				*(Coord *)SpecialSoundLocation = coord;
-				if (Class->StartSound != -1) {
+				if (Class->StartSound != VOC_NONE) {
 					VocClass::PlayAt(Class->StartSound, coord, NULL);
 				}
 				House->CreatePowerOutage(Rule->ForceShieldBlackoutDuration);
 				Coord center = Map[cell].Center_Coord();
-				int radius = Rule->ForceShieldRadius * 256;
+				int radius = Rule->ForceShieldRadius * CELL_LEPTON_W;
 				if (center != COORD_NONE && center != CELL_CENTER_COORD) {
 					for (int index = Buildings.Count() - 1; index >= 0; index--) {
 						BuildingClass * building = Buildings[index];
@@ -787,11 +787,11 @@ void SuperClass::Place(Cell const & cell, bool player)
 							}
 						}
 					}
-					if (House->ActLike == 0) {
+					if (House->ActLike == HOUSE_GOOD) {
 						if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
 							for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
 								int infantry = Rule->AllyParaDropInf[index]->HeapID;
-								if (plane != -1 && infantry != -1) {
+								if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AllyParaDropNum[index]);
 								}
 							}
@@ -800,11 +800,11 @@ void SuperClass::Place(Cell const & cell, bool player)
 							Ready_Voice("EVA_ReinforcementsReady");
 							return;
 						}
-					} else if (House->ActLike == 2) {
+					} else if (House->ActLike == HOUSE_NEUTRAL) {
 						if (Rule->YuriParaDropInf.Count() == Rule->YuriParaDropNum.Count()) {
 							for (int index = 0; index < Rule->YuriParaDropInf.Count(); index++) {
 								int infantry = Rule->YuriParaDropInf[index]->HeapID;
-								if (plane != -1 && infantry != -1) {
+								if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->YuriParaDropNum[index]);
 								}
 							}
@@ -812,7 +812,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 					} else {
 						for (int index = 0; index < Rule->SovParaDropInf.Count(); index++) {
 							int infantry = Rule->SovParaDropInf[index]->HeapID;
-							if (plane != -1 && infantry != -1) {
+							if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->SovParaDropNum[index]);
 							}
 						}
@@ -842,7 +842,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 					if (Rule->AmerParaDropInf.Count() == Rule->AmerParaDropNum.Count()) {
 						for (int index = 0; index < Rule->AmerParaDropInf.Count(); index++) {
 							int infantry = Rule->AmerParaDropInf[index]->HeapID;
-							if (plane != -1 && infantry != -1) {
+							if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AmerParaDropNum[index]);
 							}
 						}
@@ -861,7 +861,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 				if (cellptr != NULL && cellptr != &InvalidCell) {
 					if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
 						for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
-							if (plane != -1) {
+							if (plane != AIRCRAFT_NONE) {
 								Create_Spy_Planes(House, plane, 1, MISSION_SPYPLANE_APPROACH, cellptr, NULL);
 							}
 						}

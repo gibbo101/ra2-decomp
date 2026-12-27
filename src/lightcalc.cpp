@@ -22,9 +22,9 @@ void Adjust_Tile_RGB(int & intensity, int & light, int & red, int & green, int &
 	green = max(green, 0);
 	blue = max(blue, 0);
 
-	red = min(red, 2000);
-	green = min(green, 2000);
-	blue = min(blue, 2000);
+	red = min(red, 2 * NORMAL_LIGHT);
+	green = min(green, 2 * NORMAL_LIGHT);
+	blue = min(blue, 2 * NORMAL_LIGHT);
 
 	intensity = 65536;
 

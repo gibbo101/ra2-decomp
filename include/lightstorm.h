@@ -27,6 +27,15 @@ class LightningStorm
 		static HouseClass * Owner;
 };
 
+enum PsyDomStatus {
+	PSYDOM_INACTIVE,
+	PSYDOM_FIRST_ANIM,
+	PSYDOM_FIRE,
+	PSYDOM_SECOND_ANIM,
+	PSYDOM_RESET,
+	PSYDOM_OVER
+};
+
 class PsyDom
 {
 	public:
@@ -40,6 +49,12 @@ class PsyDom
 		static int Status;
 		static AnimClass * Anim;
 		static HouseClass * Owner;
+};
+
+enum NukeFlashStatus {
+	NUKEFLASH_INACTIVE,
+	NUKEFLASH_FADE_IN,
+	NUKEFLASH_FADE_OUT
 };
 
 class NukeFlash

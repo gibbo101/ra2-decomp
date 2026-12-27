@@ -49,6 +49,7 @@
 // _$E48
 
 #include "dbgprint.h"
+#include "modeteam.hh"
 
 int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int start);
 
@@ -70,9 +71,9 @@ bool MultiplayerSiege::ApplyModeDefaults(void)
 		return(false);
 	}
 	if (Session.Players.Count() > 0) {
-		Session.Players[0]->Slot.ModeTeamIndex = 1;
+		Session.Players[0]->Slot.ModeTeamIndex = MODE_TEAM_DEFENDER;
 		for (int i = 1; i < Session.Players.Count(); i++) {
-			Session.Players[1]->Slot.ModeTeamIndex = 2;
+			Session.Players[1]->Slot.ModeTeamIndex = MODE_TEAM_ATTACKER;
 		}
 	}
 	return(true);
@@ -90,14 +91,14 @@ bool MultiplayerSiege::CheckStartConditions(WideWstring * message)
 		switch (Session.Players[i]->Slot.ModeTeamIndex) {
 			case 0:
 				break;
-			case 1:
+			case MODE_TEAM_DEFENDER:
 				if (defender) {
 					*message = StringTable::LoadString("MP:OnlyOneBeseiged", NULL, "D:\\ra2mdpost\\MPSiege.cpp", 0x33);
 					return(false);
 				}
 				defender = true;
 				break;
-			case 2:
+			case MODE_TEAM_ATTACKER:
 				attackers++;
 				break;
 			default:
@@ -142,7 +143,7 @@ bool MultiplayerSiege::Assign_Start_Positions(bool official)
 	memset(used, 0, sizeof(used));
 	int defender = 0;
 	while (defender < Session.Players.Count()) {
-		if (Session.Players[defender]->Slot.ModeTeamIndex == 1) {
+		if (Session.Players[defender]->Slot.ModeTeamIndex == MODE_TEAM_DEFENDER) {
 			break;
 		}
 		defender++;
@@ -196,7 +197,7 @@ bool MultiplayerSiege::SpawnBaseUnits(HouseClass * house, unsigned unused)
 		MultiplayerGameMode::SpawnBaseUnits(house, unused);
 		return(false);
 	}
-	if (Session.Players[i]->Slot.ModeTeamIndex != 1) {
+	if (Session.Players[i]->Slot.ModeTeamIndex != MODE_TEAM_DEFENDER) {
 		return(MultiplayerGameMode::SpawnBaseUnits(house, unused));
 	}
 	BuildingTypeClass const * type = (BuildingTypeClass const *)house->FirstBuildableFromArray(Rule->BuildConst);

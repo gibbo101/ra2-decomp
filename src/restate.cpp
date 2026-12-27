@@ -78,7 +78,7 @@ void __fastcall Restate_Mission(ScenarioClass * scen)
 	CCINIClass ini;
 	file.Close();
 	file.Set_Name(MissionININame);
-	if (file.Is_Available(0)) {
+	if (file.Is_Available()) {
 		ini.Load(file, false, false);
 		char const * section = scen->ScenarioName;
 		bool found;
@@ -132,7 +132,7 @@ int CALLBACK Restate_Mission_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	}
 	switch (message) {
 		case WM_COMMAND:
-			if (GetDlgCtrlID((HWND)lparam) == IDC_RETURN && HIWORD(wparam) == 0) {
+			if (GetDlgCtrlID((HWND)lparam) == IDC_RETURN && HIWORD(wparam) == BN_CLICKED) {
 				*(int *)GetWindowLong(window, DWL_USER) = IDC_RETURN;
 			}
 			break;

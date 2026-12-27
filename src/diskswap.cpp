@@ -34,7 +34,7 @@ DiskID DiskSwap::Get_Disk_ID(int cd_drive, int timeout)
 				(char *)NULL, (DWORD)0))
 		  {
 			if (!stricmp("YR1",volume_name)) {
-				index = 2;
+				index = DISK_FIRESTORM;
 			}
 			break;
 		}
@@ -81,7 +81,7 @@ bool DiskSwap::Force_Available(DiskID disk)
 
 	if (disk == DISK_LOCAL) return(true);
 
-	if (disk >= 0) disk = (DiskID)2;
+	if (disk >= DISK_FIRST) disk = DISK_FIRESTORM;
 
 	int current_drive = CDFileClass::Get_CD_Drive();
 	int cd_current = DiskSwap::Get_Disk_ID(current_drive, 1*TIMER_SECOND);
