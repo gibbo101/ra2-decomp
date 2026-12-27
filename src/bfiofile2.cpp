@@ -105,7 +105,7 @@ bool BinkHandle::Open(char const * name)
 	if (AudioDeviceAvailable()) {
 		BinkSetSoundSystem(BinkOpenDirectSound, (unsigned int)GetDirectSoundObject());
 	}
-	bool exists = (RawFileClass(name).Is_Available() == 1);
+	bool exists = (RawFileClass(name).Is_Available() == true);
 	if (exists) {
 		Bink = BinkOpen(name, 0);
 	} else {
@@ -218,8 +218,8 @@ void BinkHandle::Play(void)
 		}
 		MessageLoopCount++;
 		MSG msg;
-		if (Peek_Windows_Message(&msg, 0, 0, 0, PM_NOREMOVE)) {
-			if (!Get_Windows_Message(&msg, 0, 0, 0)) {
+		if (Peek_Windows_Message(&msg, NULL, 0, 0, PM_NOREMOVE)) {
+			if (!Get_Windows_Message(&msg, NULL, 0, 0)) {
 				break;
 			}
 			TranslateMessage(&msg);
@@ -466,8 +466,8 @@ bool __fastcall Bits_Read(BitCursor * cursor)
 		cursor->Bit = 0;
 		cursor->Ptr++;
 	}
-	if ((*cursor->Ptr & (1 << cursor->Bit)) > 0) return 1;
-	return 0;
+	if ((*cursor->Ptr & (1 << cursor->Bit)) > 0) return true;
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x004335A0

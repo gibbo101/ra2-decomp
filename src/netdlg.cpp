@@ -160,7 +160,7 @@ void __fastcall Destroy_Connection(int id, int error)
 					NetNodeType node;
 					addr->Get_Address(net, node);
 					Session.PacketRouterAddress.Set_Address(net, node, 0);
-					DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(0));
+					DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(NULL));
 					DebugString("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
 					Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 				}

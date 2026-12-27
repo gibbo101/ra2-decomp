@@ -93,7 +93,7 @@ MSFrameAnim::~MSFrameAnim(void)
 bool MSFrameAnim::Advance(Surface * surface, Rect & rect)
 {
 	if (FrameAdvanceDraws) {
-		Draw_Interface_Frame(surface, &rect, 1);
+		Draw_Interface_Frame(surface, &rect, true);
 	}
 	return false;
 }
@@ -106,10 +106,10 @@ void MSFrameAnim::Redraw(Surface * surface, Rect const * rect)
 		int h = surface->Get_Height();
 		if (rect) {
 			Rect r = *rect;
-			Draw_Interface_Frame(surface, &r, 1);
+			Draw_Interface_Frame(surface, &r, true);
 		} else {
 			Rect r(0, 0, w, h);
-			Draw_Interface_Frame(surface, &r, 1);
+			Draw_Interface_Frame(surface, &r, true);
 		}
 	}
 }

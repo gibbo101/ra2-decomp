@@ -1846,7 +1846,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 
 		RemoveSight(false, false, false, NULL);
 		UpdateSight(false, false, false, NULL, 0);
-		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
+		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
 
 		if (!IsDumping && Ready_To_Commence()) {
 			Commence();
@@ -2337,11 +2337,11 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 		}
 
 		// Draw the main shape.
-		Draw_Object(shapefile, shapenum, pt, srect, DIR_N, 256, 0, ZGRAD_GROUND, 0, brightness, 0, NULL, 0, Point2D(0, 0), ShapeFlags_Type(SHAPE_ALPHA|SHAPE_ZGRAD));
+		Draw_Object(shapefile, shapenum, pt, srect, DIR_N, 256, 0, ZGRAD_GROUND, false, brightness, 0, NULL, 0, Point2D(0, 0), ShapeFlags_Type(SHAPE_ALPHA|SHAPE_ZGRAD));
 
 		voxl = &Class->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL && !barrel_above_turret) {
-			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(Class->AuxVoxel2, 0, -1, NULL, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 		}
 
 		Dir32 d = SecondaryFacing.Current().As_Dir32();
@@ -2349,7 +2349,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 		voxl = &Class->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL && barrel_above_turret) {
-			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(Class->AuxVoxel2, 0, -1, NULL, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 		}
 
 		int apparent_brightness = Apparent_Brightness(brightness);

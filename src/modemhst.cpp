@@ -293,7 +293,7 @@ BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 			break;
 	}
 
-	return(0);
+	return(FALSE);
 }
 
 static inline LRESULT _Send_Dlg_Item_Message(HWND dialog, int id, UINT msg, WPARAM wparam, LPARAM lparam)

@@ -2492,12 +2492,12 @@ void FootClass::AI(void)
 
 		if (Locomotion->Is_Moving_Now() && In_Air() && House->Is_Ally(PlayerPtr)) {
 			if (SightTimer == 0) {
-				RemoveSight(0, 0, 0, 0);
-				UpdateSight(0, 0, 0, 0, 0);
+				RemoveSight(false, false, false, NULL);
+				UpdateSight(false, false, false, NULL, 0);
 				if (LastSightHeight != Get_Height_AGL()) {
-					Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
+					Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
 				} else {
-					Map.RevealArea3(PositionCoord, LastSightRange - 3, LastSightRange + 3, 0);
+					Map.RevealArea3(PositionCoord, LastSightRange - 3, LastSightRange + 3, false);
 				}
 				LastSightHeight = Get_Height_AGL();
 				SightTimer = TICKS_PER_SECOND;
@@ -3033,7 +3033,7 @@ void FootClass::Draw_Action_Line(bool force, int dashed) const
 			start_coord = Turret_Coord();
 			end_coord = Predict_Target_Coord();
 			RGBClass color = DSurface::Deconstruct_Hicolor_Pixel(NormalDrawer->Convert_Pixel(RED));
-			Draw_Action_Line_Between(start_coord, end_coord, color, 0, 0);
+			Draw_Action_Line_Between(start_coord, end_coord, color, false, false);
 		} else {
 			start_coord = PositionCoord;
 			if (RouteQueue.Count() == 0) {
@@ -3045,7 +3045,7 @@ void FootClass::Draw_Action_Line(bool force, int dashed) const
 				end_coord.Z = BRIDGE_LEPTON_HEIGHT + Map.Get_Height_GL(end_coord);
 			}
 			RGBClass color = DSurface::Deconstruct_Hicolor_Pixel(NormalDrawer->Convert_Pixel(GREEN));
-			Draw_Action_Line_Between(start_coord, end_coord, color, dashed, 0);
+			Draw_Action_Line_Between(start_coord, end_coord, color, dashed, false);
 		}
 	}
 }

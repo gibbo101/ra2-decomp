@@ -138,7 +138,7 @@ int GraphicMenu::Presentation(void)
 	HiddenSurface->Fill(0);
 	VisibleSurface->Blit_From(*HiddenSurface, false, true);
 	bool done = false;
-	GraphicMenuItem *selected = 0;
+	GraphicMenuItem *selected = NULL;
 	Keyboard->Clear();
 	if (CurrentAnim) {
 		Engine.Wait_For_Anim(CurrentAnim, 300000);

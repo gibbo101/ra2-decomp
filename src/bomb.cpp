@@ -156,7 +156,7 @@ BOOL BombClass::Is_Death_Bomb(void) const
 // FUNCTION: GAMEMD 0x00438A00
 int BombClass::Get_Current_Flicker_Frame(void) const
 {
-	if (DeathBomb == 1) return(12);
+	if (DeathBomb == TRUE) return(12);
 	int rate = Rule->IvanIconFlickerRate;
 	int stage = (::Frame - PlantingFrame) / (Rule->IvanTimedDelay / 6);
 	stage *= 2;
@@ -168,7 +168,7 @@ int BombClass::Get_Current_Flicker_Frame(void) const
 // FUNCTION: GAMEMD 0x00438A70
 bool BombClass::Time_To_Explode(void) const
 {
-	if (DeathBomb == 0 && ::Frame > DetonationFrame && !Harmless) return(true);
+	if (DeathBomb == FALSE && ::Frame > DetonationFrame && !Harmless) return(true);
 	return(false);
 }
 

@@ -96,7 +96,7 @@ BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 
 					case IDC_TRY_MODE_CANCEL:
 						*result = IDCANCEL;
-						return(0);
+						return(FALSE);
 				}
 				break;
 
@@ -104,10 +104,10 @@ BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 				wchar_t const * text = StringTable::LoadString("TXT_ABOUT_TO_TRY_MODE", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0xA2);
 				HWND item = GetDlgItem(window, IDC_CONFIRM_MODE_TEXT);
 				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
-				return(0);
+				return(FALSE);
 			}
 		}
-		return(0);
+		return(FALSE);
 	}
 	return(rc);
 }
@@ -445,7 +445,7 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				break;
 			}
 		}
-		return 0;
+		return FALSE;
 	}
 	return rc;
 }
@@ -879,7 +879,7 @@ BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 					case IDC_TRY_MODE_CANCEL:
 						*result = IDCANCEL;
-						return(0);
+						return(FALSE);
 				}
 				break;
 
@@ -887,10 +887,10 @@ BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				wchar_t const * text = StringTable::LoadString("GUI:ConfirmModeChange", NULL, "D:\\ra2mdpost\\MainOpt.cpp", 0x5DD);
 				HWND item = GetDlgItem(window, IDC_CONFIRM_MODE_TEXT);
 				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
-				return(0);
+				return(FALSE);
 			}
 		}
-		return(0);
+		return(FALSE);
 	}
 	return(rc);
 }

@@ -438,7 +438,7 @@ Cell MapRegionClass::Pick_Random_Clear_Map_Cell(void)
 
 // FUNCTION: GAMEMD 0x0058BF70
 MapRegionClass::MapRegionClass(Cell cell) :
-	TiberiumLayoutCells(0),
+	TiberiumLayoutCells(NULL),
 	NeighborRegions(0),
 	ID(TotalCount),
 	CellCount(0),
@@ -3008,10 +3008,10 @@ int Do_Random_Map_Dialog(bool (*callback)())
 		RMGCallback = callback;
 		RandomMapGen.SeedData.Callback = callback;
 		SetWindowLongA(dialog, DWL_USER, (LONG)&res);
-		SendMessageA(dialog, OD_SETTOP, 0, 1);
+		SendMessageA(dialog, OD_SETTOP, 0, TRUE);
 		OwnerDraw::Display_Dialog(dialog);
 		while (res == 0) {
-			if (OwnerDraw::Dialog_Message_Handler() == 1) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			if (callback != NULL) {
@@ -3407,7 +3407,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 
 				case IDC_MAPGEN_LOAD: {
 					RandomMapGen.SeedData.Get_Settings(window);
-					bool loaded = RandomMapGen.SeedData.LoadOptionsClass::Load() != 0;
+					bool loaded = RandomMapGen.SeedData.LoadOptionsClass::Load() != false;
 					if (loaded) {
 						MapSeedRebuildPreview = !loaded;
 						PostMessageA(window, WM_COMMAND, IDC_MAPGEN_PREVIEW, (LPARAM)GetDlgItem(window, IDC_MAPGEN_PREVIEW));
@@ -3636,8 +3636,8 @@ void MapSeedClass::Set_Settings(HWND dialog)
 
 	handle = GetDlgItem(dialog, IDC_MAPGEN_PLAYERS);
 	int players = NumPlayers;
-	SendMessageA(handle, TBM_SETRANGE, 1, MAKELONG(2, MAX_PLAYERS));
-	SendMessageA(handle, TBM_SETPOS, 1, players);
+	SendMessageA(handle, TBM_SETRANGE, TRUE, MAKELONG(2, MAX_PLAYERS));
+	SendMessageA(handle, TBM_SETPOS, TRUE, players);
 	NumPlayers = players;
 }
 
@@ -4094,7 +4094,7 @@ static inline void Show_Progress_Control(HWND dialog, int show)
 static inline void Initialize_Map_Progress(HWND dialog)
 {
 	Progress.Initialize(100.0, 1, dialog);
-	Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, 0);
+	Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, NULL);
 	Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
 	Progress.Display_Progress();
 	Show_Progress_Control(dialog, SW_SHOW);
@@ -4698,7 +4698,7 @@ void MapGeneratorClass::Seed_Land(void)
 		cptr = Map.Iterate();
 	}
 
-	Map.Build_All_Shores(0, 0);
+	Map.Build_All_Shores(0, false);
 
 	if (RMGCellData != NULL) {
 		int grid_size = MapCellStride * MapCellStride;
@@ -5274,7 +5274,7 @@ void MapGeneratorClass::Clear_Region_Cells(int id, int new_id, int cell_height, 
 // FUNCTION: GAMEMD 0x0059C920
 bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 {
-	unsigned char success = 1;
+	unsigned char success = true;
 	int spreadLimit = Get_Target_Water_Amount() - SeededWaterAmount;
 	if (spreadLimit <= 75)
 		return false;
@@ -5291,18 +5291,18 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 	int gridSize = MapCellStride * MapCellStride;
 	if (origin == no_origin) {
 		for (int i = 0; i < gridSize; ++i)
-			MapRegionClass::Get_Cell_Data(i).Interior = 0;
+			MapRegionClass::Get_Cell_Data(i).Interior = false;
 		Clear_Region_Border(0, 2, -2);
 		for (i = 0; i < gridSize; ++i) {
 			int storedRegion = MapRegionClass::Get_Cell_Data(i).RegionID;
 			if (storedRegion == 0 || storedRegion == WorkingRegionID)
-				MapRegionClass::Get_Cell_Data(i).Interior = 1;
+				MapRegionClass::Get_Cell_Data(i).Interior = true;
 			else if (storedRegion == -2)
 				MapRegionClass::Get_Cell_Data(i).RegionID = 0;
 		}
 	} else {
 		for (int i = 0; i < gridSize; ++i)
-			MapRegionClass::Get_Cell_Data(i).Interior = 1;
+			MapRegionClass::Get_Cell_Data(i).Interior = true;
 	}
 	int tries = 0;
 	Cell seed;
@@ -5339,7 +5339,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 	CellNode * node = heap->Extract_Min();
 	while (processed < spreadCount) {
 		{
-			if (node == 0 || !success)
+			if (node == NULL || !success)
 				break;
 			MapRegionClass::CellData::Set_Region(node->Element, WorkingRegionID);
 			CellClass * current = &Map[node->Element];
@@ -5360,7 +5360,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 						++used;
 						heap->Insert(*next++);
 					} else if (data.RegionID != 0 && data.RegionID != WorkingRegionID)
-						success = 0;
+						success = false;
 				}
 			}
 			++processed;
@@ -5379,15 +5379,15 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 			current->SubTile = 0;
 			data.RegionID = WorkingRegionID;
 		} else
-			success = 0;
+			success = false;
 		remaining = heap->Extract_Min();
 		++processed;
 	}
 	if (success) {
 		if (processed <= 75 || processed <= spreadCount / 4)
-			success = 0;
+			success = false;
 		else {
-			success = 1;
+			success = true;
 			if (origin == no_origin)
 				success = Map.Build_All_Shores(WorkingRegionID, false);
 		}
@@ -5402,7 +5402,7 @@ bool MapGeneratorClass::Seed_Lake(Cell const & origin)
 				if (index == region && (cell->ITType == ISOTILE_CLEAR || cell->ITType == ISOTILE_NONE))
 					cell->ITType = IsometricTileTypeClass::GreenTile;
 			}
-			success = 1;
+			success = true;
 		}
 	}
 	delete heap;
@@ -5795,7 +5795,7 @@ bool MapGeneratorClass::Place_Waterfall(int region_id, Cell const & cell1, Cell 
 
 	bool success = Grow_Water_Region(WorkingRegionID, 0.003f, bounds_rect, center, false);
 	if (success) {
-		success = Map.Build_All_Shores(WorkingRegionID, 0);
+		success = Map.Build_All_Shores(WorkingRegionID, false);
 		if (success) {
 			success = Grow_Region(WorkingRegionID, 2, bounds_rect, 0, 0);
 			if (success) {
@@ -8638,7 +8638,7 @@ bool MapGeneratorClass::Find_Dirt_Road_Tile(FacingType facing,Cell const &target
 			DirtRoadLink link;
 			link.Offset=path.Links[index].Offset;
 			Cell position=target_cell-link.Offset;
-			if(Can_Place_Tile(path.ITType,position,1,1)) {
+			if(Can_Place_Tile(path.ITType,position,true,true)) {
 				DirtRoadLink link2;
 				link2.Offset=path.Links[index].Offset;
 				origin=target_cell-link2.Offset;

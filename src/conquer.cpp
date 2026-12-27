@@ -264,8 +264,8 @@ void Main_Game(int argc, char * argv[])
 			char text[0x1400];
 			char caption[0x800];
 			MSGBOXPARAMS params;
-			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_INITGAME_FAILED", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x236), -1, text, sizeof(text), 0, 0);
-			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x237), -1, caption, sizeof(caption), 0, 0);
+			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_INITGAME_FAILED", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x236), -1, text, sizeof(text), NULL, NULL);
+			WideCharToMultiByte(CP_ACP, 0, StringTable::LoadString("TXT_SHORT_TITLE", NULL, "D:\\ra2mdpost\\Conquer.CPP", 0x237), -1, caption, sizeof(caption), NULL, NULL);
 			params.cbSize = sizeof(MSGBOXPARAMS);
 			params.hwndOwner = MainWindow;
 			params.hInstance = ProgramInstance;
@@ -306,7 +306,7 @@ ret_addr:
 
 		if (Session.Type == GAME_INTERNET) {
 			Register_Game_Start_Time();
-			GameStatisticsPacketSent = 0;
+			GameStatisticsPacketSent = false;
 			PacketLater = NULL;
 			ConnectionLost = false;
 		}
@@ -417,14 +417,14 @@ void Call_Back(void)
 	}
 
 	if (Session.Type == GAME_INTERNET) {
-		if (!g_ConnectionLost && time(0) != LastChatPollSecond) {
+		if (!g_ConnectionLost && time(NULL) != LastChatPollSecond) {
 			if (g_pChat != NULL && !g_SuspendChatPump) {
 				g_pChat->PumpMessages();
 			}
 			if (g_pNetUtil != NULL) {
 				g_pNetUtil->PumpMessages();
 			}
-			LastChatPollSecond = time(0);
+			LastChatPollSecond = time(NULL);
 		}
 	}
 }
@@ -1000,7 +1000,7 @@ void Print_MP_Stats(void)
 				}
 
 				fprintf(file, "\nName: %s\n", stats.Name);
-				fprintf(file, "Address: %s\n", stats.Address.As_String(0));
+				fprintf(file, "Address: %s\n", stats.Address.As_String(NULL));
 				fprintf(file, "Max avg round trip: %d\n", stats.MaxAvgRoundTrip);
 				fprintf(file, "Max round trip: %d\n", stats.MaxRoundTrip);
 				fprintf(file, "Resends: %d\n", stats.Resends);

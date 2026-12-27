@@ -330,10 +330,10 @@ int __fastcall WDT_Setup_Game(bool first_time)
 	if (VideoModeWidth > 640) {
 		WideWstring query(StringTable::LoadString("WOL:WDTResolutionQuery", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0x181));
 		if (ODMessageBox(query.get(), MB_YESNO, WOL_Wait_Callback, true) != IDYES) {
-			return 0;
+			return false;
 		}
 		if (!Test_Display_Mode_Dialog(640, 480)) {
-			return 0;
+			return false;
 		}
 		Options.ScreenWidth = 640;
 		Options.ScreenHeight = 480;
@@ -386,7 +386,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 					} else {
 						rc_ptr<Campaign> campaign = *WDT_Get_New_Campaign();
 						if (campaign.Get() == NULL) {
-							return 0;
+							return false;
 						}
 						campaign.Get()->Set_Faction(WDTChosenSide);
 						if (campaign.Get()->Is_Different_Cycle()) {

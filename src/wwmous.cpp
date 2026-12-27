@@ -62,7 +62,7 @@ static inline void Unblock_Mouse(void)
 // FUNCTION: GAMEMD 0x007B84D0
 void __cdecl Process_Mouse_Unthreaded(void)
 {
-	if (MouseThreadActive == 0 && _Mouse != 0) {
+	if (MouseThreadActive == 0 && _Mouse != NULL) {
 		_Mouse->Process_Mouse();
 	}
 }
@@ -74,16 +74,16 @@ DWORD WINAPI Mouse_Thread(void * param);
 void __cdecl Start_Mouse_Thread(void)
 {
 	char message[1024];
-	if (MouseMutex == 0) {
-		MouseMutex = CreateMutexA(0, 0, 0);
+	if (MouseMutex == NULL) {
+		MouseMutex = CreateMutexA(NULL, FALSE, NULL);
 	}
-	if (MouseThreadActive == 0 && MouseMutex != 0) {
+	if (MouseThreadActive == 0 && MouseMutex != NULL) {
 		MouseThread.Reset();
-		MouseThread.ThreadHandle = CreateThread(0, 0x1000, Mouse_Thread, &MouseThread, 0, &MouseThread.ThreadID);
-		if (MouseThread.ThreadHandle != 0) {
+		MouseThread.ThreadHandle = CreateThread(NULL, 0x1000, Mouse_Thread, &MouseThread, 0, &MouseThread.ThreadID);
+		if (MouseThread.ThreadHandle != NULL) {
 			MouseThreadActive = 1;
 			if (SetThreadPriority(MouseThread.ThreadHandle, THREAD_PRIORITY_TIME_CRITICAL) == 0) {
-				FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, ARRAY_SIZE(message), 0);
+				FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(), 0, message, ARRAY_SIZE(message), NULL);
 				DebugString("Unable to change the priority of the mouse thread - %s\n", message);
 				while (MouseThread.Done == 0) {
 					Sleep(0);
@@ -105,7 +105,7 @@ DWORD WINAPI Mouse_Thread(void * param)
 	if (info->Stop == 0) {
 		do {
 			Block_Mouse();
-			if (_Mouse != 0) {
+			if (_Mouse != NULL) {
 				_Mouse->Process_Mouse();
 			}
 			Unblock_Mouse();
@@ -129,15 +129,15 @@ void Kill_Mouse_Thread(void)
 		CloseHandle(MouseThread.ThreadHandle);
 		MouseThreadActive = 0;
 	}
-	if (MouseMutex != 0) {
+	if (MouseMutex != NULL) {
 		CloseHandle(MouseMutex);
-		MouseMutex = 0;
+		MouseMutex = NULL;
 	}
 }
 
 // FUNCTION: GAMEMD 0x007B8730
 WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
-	Image(0),
+	Image(NULL),
 	ShapeNumber(0),
 	RefCount(-1),
 	IsCaptured(false),
@@ -150,11 +150,11 @@ WWMouseClass::WWMouseClass(DSurface * surface, HWND window) :
 	ConfiningRect(RECT_NONE),
 	MouseXHot(0),
 	MouseYHot(0),
-	Background(0),
+	Background(NULL),
 	SavedRegion(RECT_NONE),
-	Alternate(0),
+	Alternate(NULL),
 	AltRegion(RECT_NONE),
-	SidebarAlternate(0),
+	SidebarAlternate(NULL),
 	SidebarAltRegion(RECT_NONE),
 	ConditionalRect(RECT_NONE),
 	ConditionalState(-1),
@@ -174,20 +174,20 @@ WWMouseClass::~WWMouseClass(void)
 {
 	Block_Mouse();
 	if (_Mouse == this) {
-		_Mouse = 0;
+		_Mouse = NULL;
 	}
 	Unblock_Mouse();
-	if (Background != 0) {
+	if (Background != NULL) {
 		delete Background;
-		Background = 0;
+		Background = NULL;
 	}
-	if (Alternate != 0) {
+	if (Alternate != NULL) {
 		delete Alternate;
-		Alternate = 0;
+		Alternate = NULL;
 	}
-	if (SidebarAlternate != 0) {
+	if (SidebarAlternate != NULL) {
 		delete SidebarAlternate;
-		SidebarAlternate = 0;
+		SidebarAlternate = NULL;
 	}
 }
 
@@ -218,7 +218,7 @@ int WWMouseClass::Get_Mouse_State(void) const
 // FUNCTION: GAMEMD 0x007B8A00
 void WWMouseClass::Set_Cursor(Point2D const & hotspot, ShapeSet const * cursor, int shape)
 {
-	if (cursor != 0) {
+	if (cursor != NULL) {
 		if (Is_Captured()) {
 			Block_Mouse();
 			if (!Is_Hidden()) Low_Hide_Mouse();
@@ -246,37 +246,37 @@ bool WWMouseClass::Is_Data_Valid(void)
 // FUNCTION: GAMEMD 0x007B8C60
 bool WWMouseClass::Validate_Copy_Buffer(void)
 {
-	if (Image != 0) {
-		if (Background != 0) {
+	if (Image != NULL) {
+		if (Background != NULL) {
 			if (Image->Get_Width() > Background->Get_Width() || Image->Get_Height() > Background->Get_Height()) {
 				delete Background;
-				Background = 0;
+				Background = NULL;
 			}
 		}
-		if (Alternate != 0) {
+		if (Alternate != NULL) {
 			if (Image->Get_Width() > Alternate->Get_Width() || Image->Get_Height() > Alternate->Get_Height()) {
 				delete Alternate;
-				Alternate = 0;
+				Alternate = NULL;
 			}
 		}
-		if (SidebarAlternate != 0) {
+		if (SidebarAlternate != NULL) {
 			if (Image->Get_Width() > SidebarAlternate->Get_Width() || Image->Get_Height() > SidebarAlternate->Get_Height()) {
 				delete SidebarAlternate;
-				SidebarAlternate = 0;
+				SidebarAlternate = NULL;
 			}
 		}
-		if (Surface != 0) {
-			if (Background == 0) {
+		if (Surface != NULL) {
+			if (Background == NULL) {
 				Background = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
-			if (Alternate == 0) {
+			if (Alternate == NULL) {
 				Alternate = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
-			if (SidebarAlternate == 0) {
+			if (SidebarAlternate == NULL) {
 				SidebarAlternate = new BSurface(Image->Get_Width(), Image->Get_Height(), Surface->Bytes_Per_Pixel());
 			}
 		}
-		return(Background != 0 && Alternate != 0 && SidebarAlternate != 0);
+		return(Background != NULL && Alternate != NULL && SidebarAlternate != NULL);
 	}
 	return false;
 }
@@ -285,7 +285,7 @@ bool WWMouseClass::Validate_Copy_Buffer(void)
 Rect WWMouseClass::Matching_Rect(void)
 {
 	Rect rect(0, 0, 0, 0);
-	if (Image != 0) {
+	if (Image != NULL) {
 		Block_Mouse();
 		rect = Image->Get_Rect(ShapeNumber);
 		rect.X += MouseX - MouseXHot;
@@ -298,7 +298,7 @@ Rect WWMouseClass::Matching_Rect(void)
 // FUNCTION: GAMEMD 0x007B8F30
 void WWMouseClass::Save_Background(void)
 {
-	if (Validate_Copy_Buffer() && Surface != 0) {
+	if (Validate_Copy_Buffer() && Surface != NULL) {
 		SavedRegion = Matching_Rect();
 		Rect rect = SavedRegion;
 		rect.X += ConfiningRect.X;
@@ -310,7 +310,7 @@ void WWMouseClass::Save_Background(void)
 // FUNCTION: GAMEMD 0x007B9040
 void WWMouseClass::Restore_Background(void)
 {
-	if (SavedRegion.Is_Valid() && Surface != 0 && Background != 0) {
+	if (SavedRegion.Is_Valid() && Surface != NULL && Background != NULL) {
 		Rect rect = SavedRegion;
 		rect.X += ConfiningRect.X;
 		rect.Y += ConfiningRect.Y;
@@ -325,7 +325,7 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 	Rect * savedregion;
 	int xoffset;
 
-	if (!Is_Hidden() && Is_Captured() && surface != 0 && surface != Surface) {
+	if (!Is_Hidden() && Is_Captured() && surface != NULL && surface != Surface) {
 		if (issidebarsurface) {
 			if (Options.IsSidebarOnRight) {
 				xoffset = -TacticalRect.Width;
@@ -348,7 +348,7 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 			savedregion = &AltRegion;
 		}
 
-		if (savesurface != 0 && Background != 0) {
+		if (savesurface != NULL && Background != NULL) {
 			Block_Mouse();
 			*savedregion = SavedRegion;
 			savedregion->X += xoffset;
@@ -369,7 +369,7 @@ void WWMouseClass::Draw_Mouse(::Surface * surface, bool issidebarsurface)
 // FUNCTION: GAMEMD 0x007B92D0
 void WWMouseClass::Erase_Mouse(::Surface * surface, bool issidebarsurface)
 {
-	if (!Is_Hidden() && Is_Captured() && surface != 0 && surface != Surface && Alternate != 0 && SidebarAlternate != 0) {
+	if (!Is_Hidden() && Is_Captured() && surface != NULL && surface != Surface && Alternate != NULL && SidebarAlternate != NULL) {
 		BSurface * savesurface;
 		Rect savedregion;
 
@@ -381,7 +381,7 @@ void WWMouseClass::Erase_Mouse(::Surface * surface, bool issidebarsurface)
 			savedregion = AltRegion;
 		}
 
-		if (savesurface != 0) {
+		if (savesurface != NULL) {
 			Block_Mouse();
 			surface->Blit_From(savedregion, *savesurface, Rect(0, 0, savedregion.Width, savedregion.Height), false, true);
 			Unblock_Mouse();
@@ -392,7 +392,7 @@ void WWMouseClass::Erase_Mouse(::Surface * surface, bool issidebarsurface)
 // FUNCTION: GAMEMD 0x007B93F0
 void WWMouseClass::Raw_Draw_Mouse(DSurface * surface, int xoffset, int yoffset)
 {
-	if (Image != 0 && surface != 0 && MouseDrawer != 0) {
+	if (Image != NULL && surface != NULL && MouseDrawer != NULL) {
 		Rect rect = SavedRegion;
 		rect.X += xoffset;
 		rect.Y += yoffset;
@@ -460,7 +460,7 @@ void WWMouseClass::Hide_Mouse(void)
 // FUNCTION: GAMEMD 0x007B9A60
 void WWMouseClass::Capture_Mouse(void)
 {
-	if (this != 0 && !Is_Captured()) {
+	if (this != NULL && !Is_Captured()) {
 		DebugString("Capture_Mouse()\n");
 		Block_Mouse();
 		IsCaptured = true;
@@ -475,7 +475,7 @@ void WWMouseClass::Capture_Mouse(void)
 // FUNCTION: GAMEMD 0x007B9C30
 void WWMouseClass::Release_Mouse(void)
 {
-	if (this != 0 && Is_Captured()) {
+	if (this != NULL && Is_Captured()) {
 		DebugString("Release_Mouse()\n");
 		Block_Mouse();
 		IsCaptured = false;
@@ -543,7 +543,7 @@ void WWMouseClass::Update_Mouse_Position(int x, int y, bool forced)
 // FUNCTION: GAMEMD 0x007BA090
 void WWMouseClass::Process_Mouse(void)
 {
-	if (Surface != 0) {
+	if (Surface != NULL) {
 		Block_Mouse();
 		int x;
 		int y;

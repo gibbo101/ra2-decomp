@@ -280,7 +280,7 @@ static void Start_Debug_Stream(void)
 		AudioStreamer * stream = AudioStreamerCreate(AudioGetDevice(), 5000);
 		DebugStreams[DebugStreamCount] = stream;
 		if (stream != NULL) {
-			if (AudioStreamerPlayWAV(stream, "intro.wav", 1) != 0) {
+			if (AudioStreamerPlayWAV(stream, "intro.wav", true) != 0) {
 				DebugStreamCount++;
 				return;
 			}

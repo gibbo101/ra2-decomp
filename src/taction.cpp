@@ -1510,8 +1510,8 @@ bool TActionClass::TAction_ION_STORM_STOP(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2660
 bool TActionClass::TAction_CLEAR_MODES(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Map.PendingObjectPtr = 0;
-	Map.PendingObject = 0;
+	Map.PendingObjectPtr = NULL;
+	Map.PendingObject = NULL;
 	Map.PendingHouse = HOUSE_NONE;
 	Map.Set_Cursor_Shape(NULL);
 	Map.Repair_Mode_Control(0);
@@ -1767,7 +1767,7 @@ bool TActionClass::TAction_SET_AMBIENT_RATE(HouseClass * , ObjectClass * , Trigg
 // FUNCTION: GAMEMD 0x006E2E60
 bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, false);
 	Scen->NormalLighting.RedTint = Data.Value;
 	return(true);
 }
@@ -1775,7 +1775,7 @@ bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerCl
 // FUNCTION: GAMEMD 0x006E2EB0
 bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, false);
 	Scen->NormalLighting.GreenTint = Data.Value;
 	return(true);
 }
@@ -1783,7 +1783,7 @@ bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2F00
 bool TActionClass::TAction_SET_TINT_BLUE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, false);
 	Scen->NormalLighting.BlueTint = Data.Value;
 	return(true);
 }

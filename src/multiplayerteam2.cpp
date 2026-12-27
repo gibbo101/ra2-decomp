@@ -126,7 +126,7 @@ bool FirewallHelperClass::Send_Probe(IPXAddressClass * address, unsigned short p
 	strcpy(packet.Name, "WW");
 	((UDPInterfaceClass *)PacketTransport)->Select_Port_Socket(port);
 	packet.ManglerData.OriginalPortNumber = port;
-	packet.ManglerData.BlitzMe = (blitz_me == 1);
+	packet.ManglerData.BlitzMe = (blitz_me == true);
 	int pending = Ipx.Global_Num_Send();
 	DebugString("Sending from port %d to %s\n", (unsigned short)port, address->As_String(NULL));
 	Ipx.Send_Global_Message(&packet, 0x38, 0, address, address->Get_Port(), packet_id);
@@ -290,7 +290,7 @@ int FirewallHelperClass::Detect(bool * detected)
 	timeout = 6 * TIMER_SECOND;
 	unsigned short mangled_port = 0;
 	while (timeout() && mangled_port == 0) {
-		Send_Probe(&manglers[0], port, packet_id, 0);
+		Send_Probe(&manglers[0], port, packet_id, false);
 		mangled_port = Find_Mangled_Port(packet_id, 0);
 	}
 
@@ -306,7 +306,7 @@ int FirewallHelperClass::Detect(bool * detected)
 	timeout = 6 * TIMER_SECOND;
 	unsigned short second_ip_mangled_port = 0;
 	while (timeout() && second_ip_mangled_port == 0) {
-		Send_Probe(&manglers[1], port, packet_id + 1, 0);
+		Send_Probe(&manglers[1], port, packet_id + 1, false);
 		second_ip_mangled_port = Find_Mangled_Port(packet_id + 1, 0);
 	}
 
@@ -347,7 +347,7 @@ int FirewallHelperClass::Detect(bool * detected)
 		while (timeout() && num_responses < ARRAY_SIZE(mangled_ports)) {
 			for (i = 0; i < ARRAY_SIZE(mangled_ports); i++) {
 				if (mangled_ports[i] == 0) {
-					Send_Probe(&manglers[0], source_ports[i], packet_id + i, 0);
+					Send_Probe(&manglers[0], source_ports[i], packet_id + i, false);
 					mangled_ports[i] = Find_Mangled_Port(packet_id + i, 0);
 					if (mangled_ports[i] != 0) {
 						num_responses++;
@@ -414,7 +414,7 @@ int FirewallHelperClass::Detect(bool * detected)
 			packet_id = packet_id + 10;
 
 			while (timeout() && mangled_port == 0) {
-				Send_Probe(&manglers[0], port1, packet_id, 0);
+				Send_Probe(&manglers[0], port1, packet_id, false);
 				mangled_port = Find_Mangled_Port(packet_id, 0);
 			}
 
@@ -426,15 +426,15 @@ int FirewallHelperClass::Detect(bool * detected)
 
 			IPXAddressClass addr = manglers[0];
 			addr.Set_Port(addr.Get_Port() + 1);
-			Send_Probe(&addr, port1, packet_id, 0);
-			Send_Probe(&addr, port1, packet_id, 0);
-			Send_Probe(&addr, port1, packet_id, 0);
+			Send_Probe(&addr, port1, packet_id, false);
+			Send_Probe(&addr, port1, packet_id, false);
+			Send_Probe(&addr, port1, packet_id, false);
 
 			packet_id++;
 			unsigned short new_mangled_port = 0;
 			timeout = 4 * TIMER_SECOND;
 			while (timeout() && new_mangled_port == 0) {
-				Send_Probe(&manglers[0], port2, packet_id, 0);
+				Send_Probe(&manglers[0], port2, packet_id, false);
 				new_mangled_port = Find_Mangled_Port(packet_id, 0);
 			}
 
@@ -659,7 +659,7 @@ unsigned short FirewallHelperClass::Get_Next_Mangled_Source_Port(unsigned short 
 	timeout = 3 * TIMER_SECOND;
 	unsigned short mangled_port = 0;
 	while (timeout() && mangled_port == 0) {
-		Send_Probe(&mangler_address, port, _packet_id, 0);
+		Send_Probe(&mangler_address, port, _packet_id, false);
 		mangled_port = Find_Mangled_Port(_packet_id, 30);
 		DebugString("FirewallHelper - Mangled port = %d\n", (int)mangled_port);
 	}

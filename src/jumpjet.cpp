@@ -580,7 +580,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 			}
 		}
 
-		MoveType move = LinkedTo->Can_Enter_Cell(cellptr, FACING_NONE, -1, 0, true);
+		MoveType move = LinkedTo->Can_Enter_Cell(cellptr, FACING_NONE, -1, NULL, true);
 		int spot = CellClass::Spot_Index(HeadToCoord);
 		bool landing = cellptr->Is_Spot_Free(spot, cellptr->IsUnderBridge) || IsLanding;
 		if (LinkedTo->Fetch_RTTI() == RTTI_UNIT && spot == 0) {
@@ -641,7 +641,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 				LinkedTo->UpdateSight(false, false, false, NULL, 0);
 			}
 			if (LinkedTo->IsActive) {
-				Map.RevealArea3(LinkedTo->PositionCoord, LinkedTo->LastSightRange - 3, LinkedTo->LastSightRange + 3, 0);
+				Map.RevealArea3(LinkedTo->PositionCoord, LinkedTo->LastSightRange - 3, LinkedTo->LastSightRange + 3, false);
 			}
 
 			if (LinkedTo->Get_Cell_Ptr()->Jumpjet == LinkedTo) {
@@ -745,7 +745,7 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 				CellClass * cellptr = &Map[LinkedTo->Get_Coord()];
 				bool water = cellptr->Land_Type() == LAND_WATER && !hit_bridge;
 				bool beach = cellptr->Land_Type() == LAND_BEACH && !hit_bridge;
-				MoveType move = LinkedTo->Can_Enter_Cell(cellptr, FACING_NONE, -1, 0, true);
+				MoveType move = LinkedTo->Can_Enter_Cell(cellptr, FACING_NONE, -1, NULL, true);
 				if (LinkedTo != NULL && LinkedTo->RTTI == RTTI_AIRCRAFT && !cellptr->Is_Clear_To_Move(SPEED_WHEEL, true, true, -1, MZONE_NORMAL, -1, true)) {
 					move = MOVE_NO;
 				}

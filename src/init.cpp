@@ -189,7 +189,7 @@ void __fastcall Show_Title_Movie(HWND dialog)
 		int x = (VideoModeWidth <= 800) ? 0 : (VideoModeWidth - 800) / 2;
 		int y = (VideoModeHeight <= 600) ? 0 : (VideoModeHeight - 600) / 2;
 		SetWindowPos(control, NULL, x, y, -1, -1, SWP_NOSIZE | SWP_NOZORDER | SWP_NOREDRAW);
-		SendMessage(control, OD_LOOPMOVIE, 1, 0);
+		SendMessage(control, OD_LOOPMOVIE, TRUE, 0);
 		if (VideoModeWidth == 640) {
 			SendMessage(control, OD_PLAYMOVIE, 0, (LPARAM)"Ra2ts_s");
 		} else {
@@ -292,7 +292,7 @@ int Init_Game(int, char *[])
 		return -1;
 	}
 	DebugStringNoPrefix(" ...OK\n");
-	Play_Movie("EA_WWLOGO", THEME_NONE, 1, 1, 1, 0);
+	Play_Movie("EA_WWLOGO", THEME_NONE, true, true, true, false);
 	Draw_Loading_Screen();
 	DebugString("Init Campaigns\n");
 	Init_Campaigns();
@@ -408,7 +408,7 @@ int Init_Game(int, char *[])
 void Play_First_Run_Intro(void)
 {
 	if (Special.IsFromInstall) {
-		Play_Movie("A00_F00E", THEME_NONE, 1, 1, 1, 0);
+		Play_Movie("A00_F00E", THEME_NONE, true, true, true, false);
 	}
 	Darken_Surface(NULL, true);
 	Call_Back();
@@ -427,7 +427,7 @@ void Init_Campaigns(void)
 	HANDLE handle = FindFirstFile("BATTLEMD*.INI", &fd);
 
 	while (handle != INVALID_HANDLE_VALUE) {
-		if ((fd.dwFileAttributes & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_TEMPORARY)) == 0) {
+		if ((fd.dwFileAttributes & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_TEMPORARY)) == false) {
 			const char * name = &fd.cAlternateFileName[0];
 			if (strlen(name) == 0) {
 				name = &fd.cFileName[0];
@@ -691,23 +691,23 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			switch (LOWORD(wparam)) {
 				case IDC_BACK:
 					*result = SEL_NONE;
-					return(0);
+					return(FALSE);
 
 				case IDC_SKIRMISH:
 					*result = SEL_SKIRMISH_GAME;
-					return(0);
+					return(FALSE);
 
 				case IDC_NEW_CAMPAIGN:
 					*result = SEL_CAMPAIGN_GAME;
-					return(0);
+					return(FALSE);
 
 				case IDC_LOAD_SAVED_GAME:
 					*result = SEL_LOAD_GAME;
-					return(0);
+					return(FALSE);
 
 				case 0x68A:
 					*result = SEL_SINGLE_PLAYER_AGAIN;
-					return(0);
+					return(FALSE);
 			}
 			break;
 
@@ -717,10 +717,10 @@ BOOL CALLBACK Single_Player_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 				bool present = LoadOptionsClass().Files_Present();
 				EnableWindow(item, present);
 			}
-			return(0);
+			return(FALSE);
 		}
 	}
-	return(0);
+	return(FALSE);
 }
 
 // FUNCTION: GAMEMD 0x0052D790
@@ -762,7 +762,7 @@ BOOL CALLBACK Extras_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 				break;
 		}
 	}
-	return(0);
+	return(FALSE);
 }
 
 extern int LastMovieSelection;
@@ -787,7 +787,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 				}
 			} else if (result) {
 				*result = -1;
-				return(0);
+				return(FALSE);
 			}
 			break;
 
@@ -822,7 +822,7 @@ BOOL CALLBACK Movie_List_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 			}
 		}
 	}
-	return(0);
+	return(FALSE);
 }
 
 struct CampaignPick {
@@ -920,7 +920,7 @@ static CampaignType Choose_Campaign(void)
 				PendingSideVoc = VOC_NONE;
 			}
 			if (SurfacesRestored) {
-				SurfacesRestored = 0;
+				SurfacesRestored = false;
 				Darken_Surface(NULL, true);
 				Update_Visible_Surface(false, HiddenSurface);
 			}
@@ -1094,7 +1094,7 @@ restart:
 
 				case SEL_SNEAK_PEEKS:
 					selection = SEL_EXTRAS;
-					Play_Movie("RENEGADE.BIK", THEME_NONE, 1, 1, 1, 0);
+					Play_Movie("RENEGADE.BIK", THEME_NONE, true, true, true, false);
 					Darken_Surface(NULL, true);
 					break;
 
@@ -1102,7 +1102,7 @@ restart:
 					MovieUnlockableInfo * movie = (MovieUnlockableInfo *)Dialog_Box(IDD_MOVIE_LIST, Movie_List_Dialog_Proc, true);
 					if (movie != (MovieUnlockableInfo *)-1 && movie != NULL) {
 						if (CD().Force_Available((DiskID)movie->DiskRequired)) {
-							Play_Movie(movie->Filename, THEME_NONE, 1, 1, 1, 0);
+							Play_Movie(movie->Filename, THEME_NONE, true, true, true, false);
 							Darken_Surface(NULL, true);
 						}
 					} else {
@@ -1497,7 +1497,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				const char * label = Difficulty_Labels[HIWORD(wparam)];
 				HWND item = GetDlgItem(window, IDC_DIFFICULTY_LABEL);
 				SendMessage(item, OD_SETTEXTW, 0, (LPARAM)StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Init.CPP", 0x4E5));
-				return(0);
+				return(FALSE);
 			}
 			break;
 
@@ -1508,7 +1508,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 					if (pick) {
 						pick->Choice = CAMPAIGN_NONE;
 						pick->Done = true;
-						return(0);
+						return(FALSE);
 					}
 					break;
 				}
@@ -1526,7 +1526,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 						HWND item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 						if (item) {
 							Options.Difficulty = SendMessage(item, TBM_GETPOS, 0, 0);
-							return(0);
+							return(FALSE);
 						}
 					}
 					break;
@@ -1673,8 +1673,8 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			HWND item = GetDlgItem(window, IDC_DIFFICULTY_SLIDER);
 			if (item) {
 				PostMessage(item, OD_TRACKNUMBERS, 0, 0);
-				PostMessage(item, TBM_SETRANGE, 1, MAKELONG(0, 2));
-				PostMessage(item, TBM_SETPOS, 1, Options.Difficulty);
+				PostMessage(item, TBM_SETRANGE, TRUE, MAKELONG(0, 2));
+				PostMessage(item, TBM_SETPOS, TRUE, Options.Difficulty);
 			}
 
 			SendDlgItemMessage(window, IDC_CAMPAIGN_ALLIED, OD_SETFRAME, 0, 0);
@@ -1691,7 +1691,7 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			item = GetDlgItem(window, IDC_CAMPAIGN_SOVIET);
 			if (item) {
 				PostMessage(item, OD_SETFRAMENOTIFY, 0, (LPARAM)window);
-				return(0);
+				return(FALSE);
 			}
 			break;
 		}
@@ -1699,11 +1699,11 @@ BOOL CALLBACK Campaign_Choice_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 		case OD_FRAMENOTIFY:
 			if (wparam == 0) {
 				SendDlgItemMessage(window, CampaignHoverID, OD_STOPANIM, 0, 0);
-				return(0);
+				return(FALSE);
 			}
 			break;
 	}
-	return(0);
+	return(FALSE);
 }
 
 extern CCINIClass ConfigINI;
@@ -2015,7 +2015,7 @@ void __fastcall Darken_Surface(Surface * surface, bool update)
 	int height = surface->Get_Height();
 	Rect rect(0, 0, width, height);
 	BSurface * image = new BSurface(width, height, 2);
-	Fill_Surface_Rect(image, &rect, 0);
+	Fill_Surface_Rect(image, &rect, false);
 	surface->Blit_From(*image, false, true);
 	delete image;
 	if (update) {
@@ -5761,11 +5761,11 @@ static bool Init_CDROM_Access(void)
 					return false;
 				}
 			case 2:
-				Set_Palette(GamePalette, 0, 0);
+				Set_Palette(GamePalette, 0, NULL);
 				if (WWMessageBox().Process(
-					StringTable::LoadString("TXT_CD_DIALOG_1", 0, "D:\\ra2mdpost\\Init.CPP", 0x10b4),
-					StringTable::LoadString("TXT_OK", 0, "D:\\ra2mdpost\\Init.CPP", 0x10b4),
-					StringTable::LoadString("TXT_CANCEL", 0, "D:\\ra2mdpost\\Init.CPP", 0x10b4), 0, false) == 1) {
+					StringTable::LoadString("TXT_CD_DIALOG_1", NULL, "D:\\ra2mdpost\\Init.CPP", 0x10b4),
+					StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Init.CPP", 0x10b4),
+					StringTable::LoadString("TXT_CANCEL", NULL, "D:\\ra2mdpost\\Init.CPP", 0x10b4), NULL, false) == 1) {
 					DebugString("Failed to find disk (user cancel)!\n");
 					return false;
 				}
@@ -5791,7 +5791,7 @@ static bool Bootstrap(void)
 	int index;
 
 	if (!HicolorFlag) {
-		Set_Palette(BlackPalette, 0, 0);
+		Set_Palette(BlackPalette, 0, NULL);
 	}
 
 	if (CD::Is_Override_Swap() == true) {
@@ -5852,8 +5852,8 @@ static bool Bootstrap(void)
 	UseVoxelCache = true;
 	Set_Voxel_Camera_Angle(DefaultCameraAngle);
 	Set_Voxel_Light_Angle(DefaultLightAngle);
-	VoxelDrawSystem::EnableLighting = 1;
-	VoxelDrawSystem::EnableZBuffer = 0;
+	VoxelDrawSystem::EnableLighting = TRUE;
+	VoxelDrawSystem::EnableZBuffer = FALSE;
 	Init_Voxel_Matrices();
 
 	TerrainDrawer = new ConvertClass(GamePalette, GamePalette, *VisibleSurface, DRAWER_INTENSITY_LEVELS, false);
@@ -5907,7 +5907,7 @@ static bool Bootstrap(void)
 				(unsigned char)((*(PaletteClass *)FileSystem::GRFXTXT_PAL)[index].Get_Blue() << 2));
 		}
 	}
-	if (FileSystem::GRFXTXT_PAL != 0) {
+	if (FileSystem::GRFXTXT_PAL != NULL) {
 		FileSystem::GRFXTXT_Convert = new ConvertClass(*(PaletteClass *)FileSystem::GRFXTXT_PAL,
 			GamePalette, *VisibleSurface, 1, false);
 	}

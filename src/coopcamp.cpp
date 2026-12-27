@@ -151,7 +151,7 @@ CoopCampaignClass * CoopCampaignClass::Init_Empty(void)
 	House2 = LOBBY_RANDOM;
 	Color1 = LOBBY_RANDOM;
 	Color2 = LOBBY_RANDOM;
-	Items = 0;
+	Items = NULL;
 	CampaignType = -1;
 	IsActive = false;
 	ItemCount = 0;
@@ -176,7 +176,7 @@ CoopCampaignClass * CoopCampaignClass::Init_For_Players(wchar_t const * name, wc
 	House2 = LOBBY_RANDOM;
 	Color1 = LOBBY_RANDOM;
 	Color2 = LOBBY_RANDOM;
-	Items = 0;
+	Items = NULL;
 	CampaignType = -1;
 	CurrentMap = -1;
 	IsActive = false;
@@ -647,7 +647,7 @@ bool CoopCampaignClass::Set_Campaign_Info(int index, DynamicVectorClass<int> pic
 bool CoopCampaignClass::Get_Map(void ** out, int index)
 {
 	bool result = false;
-	*out = 0;
+	*out = NULL;
 	if (index == -1) {
 		index = CurrentMap;
 	}
@@ -799,14 +799,14 @@ void CoopCampListClass::Load_Campaign_List(void)
 	CCFileClass file("CoopCampMD.ini");
 	if (!Ini.Load(file, false, false)) {
 		EntryCount = 0;
-		Entries = 0;
+		Entries = NULL;
 		Loaded = false;
 		return;
 	}
 	EntryCount = Ini.Entry_Count("Campaigns");
 	if (EntryCount <= 0) {
 		EntryCount = 0;
-		Entries = 0;
+		Entries = NULL;
 	} else {
 		Entries = new CoopCampEntry[EntryCount];
 		if (Entries) {
@@ -906,7 +906,7 @@ bool CoopCampListClass::Get_Campaign(int index, CoopCampEntry ** out)
 		*out = &Entries[index];
 		return true;
 	}
-	*out = 0;
+	*out = NULL;
 	return false;
 }
 
@@ -967,7 +967,7 @@ CoopCampListClass::~CoopCampListClass(void)
 			Entries[i].Players.Clear();
 		}
 		delete[] Entries;
-		Entries = 0;
+		Entries = NULL;
 		Loaded = false;
 	}
 }
@@ -979,7 +979,7 @@ bool CoopCampListClass::Copy_Description_Names(DynamicVectorClass<wchar_t *> * l
 		Load_Campaign_List();
 	}
 	if (Loaded) {
-		list->Resize(EntryCount, 0);
+		list->Resize(EntryCount, NULL);
 		for (int i = 0; i < EntryCount; i++) {
 			(*list)[i] = new wchar_t[COOP_TITLE_SIZE];
 			if ((*list)[i]) {

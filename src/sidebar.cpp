@@ -459,58 +459,58 @@ void SidebarClass::Init_IO(void)
 	Recalc_Layout(false);
 
 	if (!Debug_Map) {
-		Repair.IsSticky = 1;
+		Repair.IsSticky = true;
 		Repair.ID = BUTTON_REPAIR;
 		Repair.X = SidebarRepairX;
 		Repair.Y = SidebarRepairY;
 		Repair.DrawOffset.X = -480;
 		Repair.DrawOffset.Y = 0;
-		Repair.DrawOnSidebar = 1;
+		Repair.DrawOnSidebar = true;
 		Repair.ShapeDrawer = SidebarDrawer;
 		Repair.IsOn = false;
 		Repair.IsToggleType = TOGGLE_ON_OFF;
-		Repair.ReflectButtonState = 1;
+		Repair.ReflectButtonState = true;
 		Repair.StopFlashing();
 
 		Power.X = SidebarPowerOffsetX + Repair.X;
-		Power.IsSticky = 1;
+		Power.IsSticky = true;
 		Power.ID = BUTTON_POWER;
 		Power.Y = Repair.Y;
 		Power.DrawOffset.X = -480;
 		Power.DrawOffset.Y = 0;
-		Power.DrawOnSidebar = 1;
+		Power.DrawOnSidebar = true;
 		Power.ShapeDrawer = SidebarDrawer;
 		Power.IsOn = false;
 		Power.IsToggleType = TOGGLE_ON_OFF;
-		Power.ReflectButtonState = 1;
+		Power.ReflectButtonState = true;
 		Power.StopFlashing();
 
 		for (int index = 0; index < STRIPS; index++) {
-			TabButtons[index].IsSticky = 1;
+			TabButtons[index].IsSticky = true;
 			TabButtons[index].ID = BUTTON_TAB + index;
 			TabButtons[index].X = SidebarFirstTabX + SidebarTabSpacing * index;
 			TabButtons[index].Y = SidebarTabY;
 			TabButtons[index].DrawOffset.X = -480;
 			TabButtons[index].DrawOffset.Y = 0;
-			TabButtons[index].DrawOnSidebar = 1;
+			TabButtons[index].DrawOnSidebar = true;
 			TabButtons[index].ShapeDrawer = SidebarDrawer;
 			TabButtons[index].IsOn = false;
 			TabButtons[index].IsToggleType = TOGGLE_ON_ONLY;
-			TabButtons[index].ReflectButtonState = 1;
+			TabButtons[index].ReflectButtonState = true;
 			TabButtons[index].Disable();
 			TabButtons[index].StopFlashing();
 		}
 
-		Upgrade.IsSticky = 1;
+		Upgrade.IsSticky = true;
 		Upgrade.ID = BUTTON_UPGRADE;
-		Upgrade.DrawOnSidebar = 1;
+		Upgrade.DrawOnSidebar = true;
 		Upgrade.ShapeDrawer = SidebarDrawer;
 		Upgrade.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE);
 		Upgrade.StopFlashing();
 
-		Waypoint.IsSticky = 1;
+		Waypoint.IsSticky = true;
 		Waypoint.ID = BUTTON_WAYPOINT;
-		Waypoint.DrawOnSidebar = 1;
+		Waypoint.DrawOnSidebar = true;
 		Waypoint.ShapeDrawer = SidebarDrawer;
 		Waypoint.Set_Flags(GadgetClass::LEFTPRESS | GadgetClass::LEFTRELEASE | GadgetClass::RIGHTPRESS | GadgetClass::RIGHTRELEASE);
 		Waypoint.StopFlashing();
@@ -1324,7 +1324,7 @@ SidebarClass::StripClass::StripClass(InitClass const &) :
 	for (int index = 0; index < MAX_BUILDABLES; index++) {
 		Buildables[index].BuildableID = 0;
 		Buildables[index].BuildableType = RTTI_NONE;
-		Buildables[index].IsAlt = 0;
+		Buildables[index].IsAlt = FALSE;
 		Buildables[index].Factory = NULL;
 	}
 }
@@ -1358,7 +1358,7 @@ void SidebarClass::StripClass::Init_Clear(void)
 	for (int index = 0; index < MAX_BUILDABLES; index++) {
 		Buildables[index].BuildableID = 0;
 		Buildables[index].BuildableType = RTTI_NONE;
-		Buildables[index].IsAlt = 0;
+		Buildables[index].IsAlt = FALSE;
 		Buildables[index].Factory = NULL;
 		Buildables[index].ProductionState = PRODUCTION_IDLE;
 		Buildables[index].Progress.Set_Rate(0);
@@ -2261,7 +2261,7 @@ bool SidebarClass::StripClass::Recalc(void)
 			Buildables[last].Factory = NULL;
 			Buildables[last].BuildableID = 0;
 			Buildables[last].BuildableType = RTTI_NONE;
-			Buildables[last].IsAlt = 0;
+			Buildables[last].IsAlt = FALSE;
 			Buildables[last].ProductionState = PRODUCTION_IDLE;
 			Buildables[last].Progress.Set_Stage(0);
 			Buildables[last].Progress.Set_Rate(0);
@@ -2330,11 +2330,11 @@ void SidebarClass::StripClass::SelectClass::Set_Owner(StripClass & strip, int in
 int SidebarClass::StripClass::SelectClass::Action(
 	unsigned flags, KeyNumType &key, int modifier)
 {
-	if (Strip == 0) {
+	if (Strip == NULL) {
 		return 1;
 	}
 
-	TechnoTypeClass const *choice = 0;
+	TechnoTypeClass const *choice = NULL;
 	int spc = SUPER_NONE;
 
 	int index = Strip->TopIndex * 2 + Index;
@@ -2374,8 +2374,8 @@ int SidebarClass::StripClass::SelectClass::Action(
 							PlayerPtr->HeapID, EventClass::SPECIAL_PLACE,
 							PlayerPtr->SuperWeapon[spc]->Class->HeapID, cell));
 					} else {
-						Map.PendingObjectPtr = 0;
-						Map.PendingObject = 0;
+						Map.PendingObjectPtr = NULL;
+						Map.PendingObject = NULL;
 						Map.PendingHouse = HOUSE_NONE;
 						Map.Set_Cursor_Shape(NULL);
 						Map.Repair_Mode_Control(0);
@@ -2392,17 +2392,17 @@ int SidebarClass::StripClass::SelectClass::Action(
 				}
 			}
 		}
-	} else if (choice != 0) {
+	} else if (choice != NULL) {
 		if (flags & LEFTUP) {
 			flags &= ~LEFTUP;
 		}
 
 		if (flags & RIGHTPRESS) {
-			if (factory != 0) {
+			if (factory != NULL) {
 				if (Map.PendingObjectPtr
 					&& Dynamic_Cast<TechnoClass *>(Map.PendingObjectPtr)) {
-					Map.PendingObjectPtr = 0;
-					Map.PendingObject = 0;
+					Map.PendingObjectPtr = NULL;
+					Map.PendingObject = NULL;
 					Map.PendingHouse = HOUSE_NONE;
 					Map.Set_Cursor_Shape(NULL);
 				}
@@ -2441,7 +2441,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 				}
 				FactoryClass *fptr =
 					PlayerPtr->Fetch_Factory(kind, choice->Naval, arg);
-				if (fptr != 0 && fptr->Is_Queued(choice)) {
+				if (fptr != NULL && fptr->Is_Queued(choice)) {
 					VocClass::PlayGlobal(
 						Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					if (multiple) {
@@ -2458,7 +2458,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 		}
 
 		if (flags & LEFTPRESS) {
-			if (factory != 0 && (!factory->Is_Building())) {
+			if (factory != NULL && (!factory->Is_Building())) {
 				if (factory->Has_Completed()) {
 					TechnoClass *pending =
 						factory->Get_Object();
@@ -2520,7 +2520,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 				bool limited = PlayerPtr->Is_Build_Limited(type);
 				bool busy;
 				bool produce = false;
-				if (factory != 0
+				if (factory != NULL
 					&& (factory->Is_Building()
 						|| factory->Has_Production_Target())) {
 					busy = true;
@@ -2550,7 +2550,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					if (!limited) {
 						VocClass::PlayGlobal(
 							Rule->GUIBuildSound, 1.0f, AUDIO_PAN_CENTER, NULL);
-						if (factory == 0 && !queued) {
+						if (factory == NULL && !queued) {
 							PlayerPtr->Set_Production_Pending(kind, choice->Naval, arg);
 							started = true;
 						}

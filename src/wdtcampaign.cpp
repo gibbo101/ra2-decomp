@@ -79,7 +79,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 	  Conflicts(4), PlayerFaction(0), Name(name)
 {
 	memset(PreviousTicks, 0, sizeof(PreviousTicks));
-	if (properties->State.Get() != 0) {
+	if (properties->State.Get() != NULL) {
 		rc_ptr<State> state = CycleHistory->Get_State(properties->Get_Current_Tick());
 		unsigned index = properties->State->NumTerritories;
 		while (index--) {
@@ -87,7 +87,7 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 				DynamicVectorClass<rc_ptr<WDTTerritory> > &territories = properties->State->Territories;
 				rc_ptr<WDTTerritory> territory = index < (unsigned)territories.Count()
 					? territories[index] : rc_ptr<WDTTerritory>();
-				if (territory.Get() != 0) {
+				if (territory.Get() != NULL) {
 					rc_ptr<Conflict> conflict = WDT_New_Conflict(territory);
 					Conflicts.Add(conflict);
 				}

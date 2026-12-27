@@ -861,15 +861,15 @@ void __fastcall Combatant_Select_Command(bool clear)
 
 	TechnoList * list;
 	if (SelectAcrossMap) {
-		list = Collect_Technos(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, NULL);
 	} else {
 		list = Collect_Owned_Visible();
-		if (!Any_Of(list, Combatant_Selection_Test, 0)) {
+		if (!Any_Of(list, Combatant_Selection_Test, NULL)) {
 			SelectAcrossMap = true;
 		}
 		if (SelectAcrossMap) {
 			delete list;
-			list = Collect_Technos(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, NULL);
 		}
 	}
 	if (clear) {
@@ -1007,7 +1007,7 @@ void __fastcall Type_Select_Command(void)
 	NameList * names = Collect_Selected_Type_Names();
 	TechnoList * list;
 	if (SelectAcrossMap) {
-		list = Collect_Technos(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, NULL);
 	} else {
 		list = Collect_Owned_Visible();
 		if (!Any_Of(list, Named_Selection_Test, (int)names)) {
@@ -1015,7 +1015,7 @@ void __fastcall Type_Select_Command(void)
 		}
 		if (SelectAcrossMap) {
 			delete list;
-			list = Collect_Technos(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, NULL);
 		}
 	}
 	int count = list->Count();
@@ -1164,7 +1164,7 @@ void Refresh_Type_Select_List(void)
 			delete list;
 		}
 		TypeSelectList = NULL;
-		list = Collect_Visible(Is_Own_Active_Unit, 0);
+		list = Collect_Visible(Is_Own_Active_Unit, NULL);
 		TypeSelectList = list;
 	}
 }
@@ -1515,7 +1515,7 @@ BuildingClass * Get_Defense_Tab_Object(void)
 unsigned char __fastcall Is_Techno(ObjectClass * object)
 {
 	if (!object) {
-		return 0;
+		return false;
 	}
 	unsigned char flag = object->AbstractFlags & ABSTRACT_TECHNO;
 	return flag;

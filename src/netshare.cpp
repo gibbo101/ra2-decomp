@@ -378,12 +378,12 @@ void _SetMessageString(HWND window, const wchar_t * message, int length, int col
 // FUNCTION: GAMEMD 0x005E2AC0
 void Add_Chat_Dot(void)
 {
-	if (WS_Top_Window() != 0) {
+	if (WS_Top_Window() != NULL) {
 		HWND top = WS_Top_Window();
 		HWND msg = GetDlgItem(top, IDC_PMESSAGES);
-		while (msg == 0) {
+		while (msg == NULL) {
 			top = WS_Next_Lower_Dialog(top);
-			if (top == 0) {
+			if (top == NULL) {
 				return;
 			}
 			msg = GetDlgItem(top, IDC_PMESSAGES);
@@ -483,7 +483,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 		HWND label = GetDlgItem(dialog, IDC_MSGBOX_TEXT);
 		SendMessage(label, OD_SETTEXTW, 0, (LPARAM)text);
 		ShowWindow(dialog, SW_NORMAL);
-		return(WS_Wait_Dialog(dialog, callback, 0, 1, 1));
+		return(WS_Wait_Dialog(dialog, callback, false, true, true));
 	}
 	return(0);
 }
@@ -1102,14 +1102,14 @@ bool DecodePubGameopt(char * options, char * name)
 						Session.Slots[LobbyObserverSlot] = node;
 						int id = Player_Side_Combo_ID(LobbyObserverSlot);
 						Fill_Observer_Combo(dialog, id);
-						SendMessage(GetDlgItem(dialog, Slot_Control_Id(LobbyObserverSlot)), OD_DRAWDISABLED, 0, 1);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(LobbyObserverSlot)), OD_DRAWDISABLED, 0, TRUE);
 						int combo = Player_Color_Combo_ID(LobbyObserverSlot);
 						Fill_Random_Color_Combo(dialog, combo);
 						Select_Color_Combo(dialog, combo, LOBBY_COLOR_OBSERVER);
 					} else {
 						int id = Player_Side_Combo_ID(LobbyObserverSlot);
 						Fill_Side_Combo(dialog, id);
-						SendMessage(GetDlgItem(dialog, Slot_Control_Id(LobbyObserverSlot)), OD_DRAWDISABLED, 0, 0);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(LobbyObserverSlot)), OD_DRAWDISABLED, 0, FALSE);
 						int combo = Player_Color_Combo_ID(LobbyObserverSlot);
 						Fill_Color_Combo(dialog, combo);
 						Select_Color_Combo(dialog, combo, LOBBY_RANDOM);
@@ -1217,7 +1217,7 @@ bool DecodePubGameopt(char * options, char * name)
 					int id = Player_Side_Combo_ID(slot);
 					if (Session.Slots[slot]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER) {
 						Fill_Observer_Combo(dialog, id);
-						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, 1);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, TRUE);
 						int combo = Player_Color_Combo_ID(slot);
 						Fill_Random_Color_Combo(dialog, combo);
 						Select_Color_Combo(dialog, combo, LOBBY_COLOR_OBSERVER);
@@ -1228,7 +1228,7 @@ bool DecodePubGameopt(char * options, char * name)
 						if (Session.MPGameMode != NULL && !Session.MPGameMode->IsCooperative()) {
 							Fill_Side_Combo(dialog, id);
 						}
-						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, 0);
+						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, FALSE);
 						int combo = Player_Color_Combo_ID(slot);
 						Fill_Color_Combo(dialog, combo);
 						Select_Color_Combo(dialog, combo, LOBBY_RANDOM);
@@ -1900,9 +1900,9 @@ int Scenario_Dialog(HWND top)
 	Load_Customize_Battle_Art();
 	ScenarioPick = WS_Create_Dialog(ProgramInstance, IDD_CHOOSE_MAP, top, Scenario_DlgProc, FALSE);
 	OwnerDraw::Show_Dialog(ScenarioPick, IDD_CHOOSE_MAP);
-	SendMessage(ScenarioPick, OD_SETTOP, 0, 1);
+	SendMessage(ScenarioPick, OD_SETTOP, 0, TRUE);
 	ShowWindow(ScenarioPick, SW_NORMAL);
-	int result = WS_Wait_Dialog(ScenarioPick, Scenario_Select_Callback, 0, 1, 1);
+	int result = WS_Wait_Dialog(ScenarioPick, Scenario_Select_Callback, false, true, true);
 	Free_Customize_Battle_Art();
 	return(result);
 }
@@ -3035,7 +3035,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 				} else {
 					id = -1;
 				}
-				SendMessage(GetDlgItem(dialog, id), OD_DRAWDISABLED, 0, 1);
+				SendMessage(GetDlgItem(dialog, id), OD_DRAWDISABLED, 0, TRUE);
 				int combo = Player_Color_Combo_ID(i);
 				Fill_Random_Color_Combo(dialog, combo);
 				Select_Color_Combo(dialog, combo, LOBBY_COLOR_OBSERVER);
@@ -3075,7 +3075,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 					} else {
 						id = -1;
 					}
-					SendMessage(GetDlgItem(dialog, id), OD_DRAWDISABLED, 0, 0);
+					SendMessage(GetDlgItem(dialog, id), OD_DRAWDISABLED, 0, FALSE);
 					combo = Player_Color_Combo_ID(i);
 					Fill_Color_Combo(dialog, combo);
 					Select_Color_Combo(dialog, combo, LOBBY_RANDOM);
@@ -3585,15 +3585,15 @@ void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enable)
 		Select_Start_Combo(dialog, start, LOBBY_RANDOM);
 		Select_Team_Combo(dialog, team, LOBBY_RANDOM);
 		HWND item = GetDlgItem(dialog, country);
-		EnableWindow(item, 0);
+		EnableWindow(item, FALSE);
 		item = GetDlgItem(dialog, color);
-		EnableWindow(item, 0);
+		EnableWindow(item, FALSE);
 		ShowWindow(item, SW_HIDE);
 		item = GetDlgItem(dialog, start);
-		EnableWindow(item, 0);
+		EnableWindow(item, FALSE);
 		ShowWindow(item, SW_HIDE);
 		item = GetDlgItem(dialog, team);
-		EnableWindow(item, 0);
+		EnableWindow(item, FALSE);
 		ShowWindow(item, SW_HIDE);
 		return;
 	}
@@ -3611,7 +3611,7 @@ void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enable)
 	EnableWindow(startItem, enable);
 	HWND teamItem = GetDlgItem(dialog, team);
 	if (enable && Session.MPGameMode && !Session.MPGameMode->AlliesAllowed) {
-		EnableWindow(teamItem, 0);
+		EnableWindow(teamItem, FALSE);
 	} else {
 		EnableWindow(teamItem, enable);
 	}
@@ -3639,7 +3639,7 @@ void __fastcall Unlock_Slots(HWND dialog, int slot)
 {
 	for (int i = 0; i < MAX_PLAYERS; i++) {
 		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
-		EnableWindow(item, 1);
+		EnableWindow(item, TRUE);
 		Update_Slot_Controls(dialog, i, false);
 	}
 	Update_Slot_Controls(dialog, slot, true);
@@ -3650,11 +3650,11 @@ void __fastcall Lock_Slots(HWND dialog, int slot)
 {
 	for (int i = 0; i < MAX_PLAYERS; i++) {
 		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
-		EnableWindow(item, 0);
+		EnableWindow(item, FALSE);
 		Update_Slot_Controls(dialog, i, false);
 	}
 	HWND last = GetDlgItem(dialog, Slot_Control_Id(slot));
-	EnableWindow(last, 1);
+	EnableWindow(last, TRUE);
 	Update_Slot_Controls(dialog, slot, true);
 }
 
@@ -4426,7 +4426,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 		int id = Player_Side_Combo_ID(0);
 		Fill_Observer_Combo(dialog, id);
 		Select_Side_Combo(dialog, id, LOBBY_OBSERVER);
-		SendMessage(GetDlgItem(dialog, IDC_PLAYER1), OD_DRAWDISABLED, 0, 1);
+		SendMessage(GetDlgItem(dialog, IDC_PLAYER1), OD_DRAWDISABLED, 0, TRUE);
 		id = Player_Color_Combo_ID(0);
 		Fill_Random_Color_Combo(dialog, id);
 		Select_Color_Combo(dialog, id, LOBBY_COLOR_OBSERVER);
@@ -4580,7 +4580,7 @@ void __fastcall Set_Slot_Node(HWND dialog, int id, NodeNameType * node, int mode
 	if (is_observer) {
 		int country = Player_Side_Combo_ID(slot);
 		Fill_Observer_Combo(dialog, country);
-		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, 1);
+		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, TRUE);
 		int color = Player_Color_Combo_ID(slot);
 		Fill_Random_Color_Combo(dialog, color);
 		Select_Color_Combo(dialog, color, LOBBY_COLOR_OBSERVER);
@@ -4595,7 +4595,7 @@ void __fastcall Set_Slot_Node(HWND dialog, int id, NodeNameType * node, int mode
 	} else if (was_observer) {
 		int country = Player_Side_Combo_ID(slot);
 		Fill_Side_Combo(dialog, country);
-		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, 0);
+		SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, FALSE);
 		int color = Player_Color_Combo_ID(slot);
 		Fill_Random_Color_Combo(dialog, color);
 		Select_Color_Combo(dialog, color, LOBBY_RANDOM);
@@ -4936,8 +4936,8 @@ void __fastcall Enable_Player_Combos(HWND dialog, bool enable)
 			id = Player_Team_Combo_ID(self);
 			control = GetDlgItem(dialog, id);
 			if (control) {
-				if (enable == 1 && Session.MPGameMode && !Session.MPGameMode->AlliesAllowed) {
-					EnableWindow(control, 0);
+				if (enable == true && Session.MPGameMode && !Session.MPGameMode->AlliesAllowed) {
+					EnableWindow(control, FALSE);
 				} else {
 					EnableWindow(control, enable);
 				}
@@ -5063,7 +5063,7 @@ void __fastcall Update_Observer_Controls(HWND dialog)
 				text = StringTable::LoadString("GUI:Join", NULL, __FILE__, __LINE__);
 			}
 			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
-			InvalidateRect(item, 0, 0);
+			InvalidateRect(item, NULL, FALSE);
 		}
 		item = GetDlgItem(dialog, IDC_JOINLEAVE);
 		if (item) {
@@ -5079,7 +5079,7 @@ void __fastcall Update_Observer_Controls(HWND dialog)
 				text = StringTable::LoadString("GUI:Join", NULL, __FILE__, __LINE__);
 			}
 			SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
-			InvalidateRect(item, 0, 0);
+			InvalidateRect(item, NULL, FALSE);
 		}
 	}
 }
@@ -5138,19 +5138,19 @@ void Update_Team_Controls(void)
 			if (item) {
 				if (slot && (slot == LobbyEasyAIEntry || slot == LobbyNormalAIEntry || slot == LobbyHardAIEntry) && Is_Host()) {
 					if (enabled) {
-						EnableWindow(item, 1);
+						EnableWindow(item, TRUE);
 					} else {
 						Session.Options.AISlots.Allies[i] = LOBBY_RANDOM;
-						EnableWindow(item, 0);
+						EnableWindow(item, FALSE);
 					}
 				} else if (slot == LobbyOpenEntry || slot == LobbyClosedEntry) {
-					EnableWindow(item, 0);
+					EnableWindow(item, FALSE);
 				} else {
 					if (i == Session.LocalSlot) {
 						if (enabled) {
-							EnableWindow(item, 1);
+							EnableWindow(item, TRUE);
 						} else {
-							EnableWindow(item, 0);
+							EnableWindow(item, FALSE);
 						}
 					}
 					if (!enabled) {

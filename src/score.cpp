@@ -372,21 +372,21 @@ void ScoreClass::Presentation()
 		}
 	}
 	ScoreObjs.Clear();
-	if (Drawer != 0) {
+	if (Drawer != NULL) {
 		delete Drawer;
-		Drawer = 0;
+		Drawer = NULL;
 	}
-	if (FullFont != 0) {
+	if (FullFont != NULL) {
 		delete FullFont;
-		FullFont = 0;
+		FullFont = NULL;
 	}
-	if (BigFont != 0) {
+	if (BigFont != NULL) {
 		delete BigFont;
-		BigFont = 0;
+		BigFont = NULL;
 	}
-	if (SurfacePtr != 0) {
+	if (SurfacePtr != NULL) {
 		delete SurfacePtr;
-		SurfacePtr = 0;
+		SurfacePtr = NULL;
 	}
 	delete drawer;
 	HiddenSurface->Fill(0);

@@ -115,7 +115,7 @@ fail:
 	if (idx) {
 		idx->Destroy();
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00401580
@@ -253,7 +253,7 @@ int __fastcall AudioIDXData::OpenSample(int index)
 		}
 		if (ExternalFile) {
 			delete ExternalFile;
-			ExternalFile = 0;
+			ExternalFile = NULL;
 		}
 	}
 	return ok;
@@ -281,10 +281,10 @@ int __fastcall AudioIDXData::ReadSample(void * buffer, int bytes)
 // FUNCTION: GAMEMD 0x00401910
 void AudioIDXData::ClearCurrentSample(void)
 {
-	CurrentSampleFile = 0;
+	CurrentSampleFile = NULL;
 	if (ExternalFile) {
 		delete ExternalFile;
-		ExternalFile = 0;
+		ExternalFile = NULL;
 	}
 }
 

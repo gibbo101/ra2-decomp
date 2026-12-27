@@ -144,7 +144,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 	wchar_t const * start = text;
 	int height = 0;
 	int savedwidth = 0;
-	wchar_t const * saved = 0;
+	wchar_t const * saved = NULL;
 	wchar_t prev = 0;
 	int count = 0;
 	int color = font->Color;
@@ -224,7 +224,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 							xpos = font->Blit(*start++, xpos, y, c);
 						}
 						if (text == saved) {
-							saved = 0;
+							saved = NULL;
 							start++;
 						}
 						width = 0;
@@ -320,11 +320,11 @@ void __stdcall Release_Font(BitFont * font)
 {
 	delete font;
 	if (font == BitFont::Instance) {
-		BitFont::Instance = 0;
+		BitFont::Instance = NULL;
 	}
 }
 
-BitFont * BitFont::Instance = 0;
+BitFont * BitFont::Instance = NULL;
 
 // SYNTHETIC: GAMEMD 0x00435560
 // ??_GBitText@@UAEPAXI@Z

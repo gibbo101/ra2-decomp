@@ -880,7 +880,7 @@ DialStatusType NullModemClass::Dial_Modem(char * string, DialMethodType method, 
 		DebugString("Waiting for dial result\n");
 		while (process == true) {
 
-			if (OwnerDraw::Dialog_Message_Handler() != 1 && !ModemDialogIsOpen) {
+			if (OwnerDraw::Dialog_Message_Handler() != true && !ModemDialogIsOpen) {
 				Title_Screen_Restore();
 				memset(buffer, 0, sizeof(buffer));
 				delay = SerialPort->Get_Modem_Result(delay, buffer, 81, TIMER_SECOND / 4);

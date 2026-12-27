@@ -240,9 +240,9 @@ bool SuperClass::Recharge(bool isPlayer)
 		Control.Start();
 		Control = GetRechargeTime();
 		if (Class->UseChargeDrain) ChargeDrainState = CHARGING;
-		return(1);
+		return(true);
 	}
-	return(0);
+	return(false);
 }
 
 // FUNCTION: GAMEMD 0x006CB920

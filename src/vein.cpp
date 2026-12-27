@@ -410,7 +410,7 @@ void VeinholeMonsterClass::Draw_It(void)
 		drawpoint.Y += -58 - height;
 		TacticalMap->Add_To_Selectables(this, Point2D(drawpoint.X, TacticalRect.Y + drawpoint.Y + 58));
 		ConvertClass * drawer = ColorSchemes[PlayerPtr->Scheme]->Converter;
-		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, TacticalRect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
+		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, TacticalRect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
 	}
 }
 

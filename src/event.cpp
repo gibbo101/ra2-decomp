@@ -328,7 +328,7 @@ EventClass::EventClass(int index, unsigned char type, RTTIType object, Cell cons
 		Type = type;
 		Data.Place.Type = object;
 		Data.Place.ID = -1;
-		Data.Place.IsNaval = 0;
+		Data.Place.IsNaval = FALSE;
 		Data.Place.Where = cell;
 		Frame = ::Frame;
 	} else {
@@ -347,7 +347,7 @@ EventClass::EventClass(int index, unsigned char type, RTTIType object, int id, C
 		Type = type;
 		Data.Place.Type = object;
 		Data.Place.ID = id;
-		Data.Place.IsNaval = 0;
+		Data.Place.IsNaval = FALSE;
 		Data.Place.Where = cell;
 		Frame = ::Frame;
 	} else {

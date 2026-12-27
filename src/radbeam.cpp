@@ -215,7 +215,7 @@ void RadBeam::Set_Continuous(bool value)
 // FUNCTION: GAMEMD 0x00659560
 void RadBeam::Hide(void)
 {
-	IsVisible = 0;
+	IsVisible = false;
 }
 
 // FUNCTION: GAMEMD 0x00659570
@@ -347,7 +347,7 @@ void RadBeam::Compute_Pulse_Step(void)
 bool RadBeam::Draw_Swing(void)
 {
 	if (!IsInitialized) {
-		IsInitialized = 1;
+		IsInitialized = true;
 		Setup_Swing();
 	}
 	if (IsVisible) {

@@ -96,7 +96,7 @@ bool PlayerReadyFlags[MAX_PLAYERS];
 // FUNCTION: GAMEMD 0x0046D400
 void __fastcall Campaign_Score_Reset_Ready(int count)
 {
-	memset(PlayerReadyFlags, 1, sizeof(PlayerReadyFlags));
+	memset(PlayerReadyFlags, true, sizeof(PlayerReadyFlags));
 	if (count > 0) {
 		memset(PlayerReadyFlags, 0, count);
 	}
@@ -196,7 +196,7 @@ bool Campaign_Score_Decode_Options(void)
 		if (dialog != NULL) {
 			HWND item = GetDlgItem(dialog, IDC_CAMPAIGN_DIFFICULTY);
 			if (item != NULL) {
-				PostMessage(item, TBM_SETPOS, 1, Options.CampDifficulty);
+				PostMessage(item, TBM_SETPOS, TRUE, Options.CampDifficulty);
 			}
 		}
 		for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
@@ -696,8 +696,8 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				item = GetDlgItem(window, IDC_CAMPAIGN_DIFFICULTY);
 				if (item != NULL) {
 					PostMessage(item, OD_TRACKNUMBERS, 0, 0);
-					PostMessage(item, TBM_SETRANGE, 1, MAKELONG(0, OptionsClass::MAX_DIFFICULTY_SETTING - 1));
-					PostMessage(item, TBM_SETPOS, 1, Options.CampDifficulty);
+					PostMessage(item, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_DIFFICULTY_SETTING - 1));
+					PostMessage(item, TBM_SETPOS, TRUE, Options.CampDifficulty);
 				}
 				Campaign_Score_Enable_Other_Players(window, false);
 				if (!Is_Host()) {
@@ -788,7 +788,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			}
 			LocalPlayerReady = false;
 			Set_Start_Entry_Count(Scen->NumCoopHumanStartSpots);
-			return(0);
+			return(FALSE);
 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
@@ -805,7 +805,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 						_Send_To_Players(NET_COOP_LEAVE);
 					}
-					return(1);
+					return(TRUE);
 
 				case IDC_SIDE2:
 				case IDC_SIDE1:
@@ -817,7 +817,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					}
 					Campaign_Score_Unready_Players();
 					_Refresh_Dialog(window);
-					return(0);
+					return(FALSE);
 
 				case IDC_COLOR2:
 				case IDC_COLOR1:
@@ -829,7 +829,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					}
 					Campaign_Score_Unready_Players();
 					_Refresh_Dialog(window);
-					return(0);
+					return(FALSE);
 
 				case IDC_START1:
 				case IDC_START2:
@@ -841,7 +841,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					}
 					Campaign_Score_Unready_Players();
 					_Refresh_Dialog(window);
-					return(0);
+					return(FALSE);
 
 				case IDC_CAMPAIGN_OK:
 					Campaign_Score_Enable_Local_Player(window, false);
@@ -861,7 +861,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 						*result = IDOK;
 						LocalPlayerReady = true;
 						InvalidateRect(window, NULL, FALSE);
-						return(0);
+						return(FALSE);
 					}
 					for (i = 0; i < Session.NumScores; i++) {
 						int id = CampaignControls[i][5];
@@ -876,7 +876,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					*result = IDOK;
 					LocalPlayerReady = false;
 					InvalidateRect(window, NULL, FALSE);
-					return(0);
+					return(FALSE);
 			}
 			break;
 
@@ -893,7 +893,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					_Refresh_Dialog(window);
 					SetTimer(window, OPTIONS_TIMER, 500, NULL);
 					DifficultyTimerPending = true;
-					return(0);
+					return(FALSE);
 				}
 				DifficultyUpdatePending = true;
 			}
@@ -907,11 +907,11 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 					Campaign_Score_Send_Options();
 					Campaign_Score_Unready_Players();
 					_Refresh_Dialog(window);
-					return(0);
+					return(FALSE);
 				}
 			} else if (wparam == PING_TIMER) {
 				_Send_To_Players(NET_PING);
-				return(0);
+				return(FALSE);
 			}
 			break;
 
@@ -919,7 +919,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			Draw_Preview_Start_Points(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
-			return(0);
+			return(FALSE);
 
 		case WM_DESTROY:
 			if (MultiplayerMapPreview) {
@@ -927,16 +927,16 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				MultiplayerMapPreview = NULL;
 			}
 			KillTimer(window, PING_TIMER);
-			return(0);
+			return(FALSE);
 
 		case OD_MOVEOUTDONE:
 			Darken_Surface(NULL, true);
-			OwnerDraw::SetUserData2(window, 1);
+			OwnerDraw::SetUserData2(window, TRUE);
 			ShowWindow(window, SW_HIDE);
-			return(0);
+			return(FALSE);
 
 	}
-	return(0);
+	return(FALSE);
 }
 
 // FUNCTION: GAMEMD 0x0046F5E0
@@ -1138,14 +1138,14 @@ void __fastcall Campaign_Score_Update_Buttons(HWND dialog)
 	HWND other = GetDlgItem(dialog, IDC_CANCEL);
 	if (item != NULL) {
 		if (Session.Players.Count() < Session.NumScores) {
-			EnableWindow(item, 0);
+			EnableWindow(item, FALSE);
 			if (other != NULL) {
-				EnableWindow(other, 1);
+				EnableWindow(other, TRUE);
 			}
 		} else if (PlayerReadyFlags[Session.LocalSlot]) {
-			EnableWindow(item, 0);
+			EnableWindow(item, FALSE);
 		} else {
-			EnableWindow(item, 1);
+			EnableWindow(item, TRUE);
 		}
 	}
 }
@@ -1558,7 +1558,7 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		case OD_MOVEOUTDONE:
 			Darken_Surface(NULL, true);
 			ShowWindow(window, SW_HIDE);
-			OwnerDraw::SetUserData2(window, 1);
+			OwnerDraw::SetUserData2(window, TRUE);
 			break;
 	}
 	return 0;
@@ -1599,7 +1599,7 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 	Load_Side_Score_Screen_Art(side);
 	Load_Multiplayer_Score_Screen_Art(side);
 	Darken_Surface(NULL, true);
-	Dialog_Box(IDD_CAMPAIGN_END_SCORE, Campaign_End_Score_Dialog_Proc, 0);
+	Dialog_Box(IDD_CAMPAIGN_END_SCORE, Campaign_End_Score_Dialog_Proc, false);
 	Free_Multiplayer_Score_Screen_Art();
 	Free_Side_Score_Screen_Art();
 }

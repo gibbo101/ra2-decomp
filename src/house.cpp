@@ -317,15 +317,15 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Primary_Unused2(NULL),
 	Primary_Unused3(NULL),
 	Primary_ForDefenses(NULL),
-	AircraftType_53D0(0),
-	InfantryType_53D1(0),
-	VehicleType_53D2(0),
-	ShipType_53D3(0),
-	BuildingType_53D4(0),
-	unknown_53D5(0),
-	unknown_53D6(0),
-	unknown_53D7(0),
-	DefenseType_53D8(0),
+	AircraftType_53D0(false),
+	InfantryType_53D1(false),
+	VehicleType_53D2(false),
+	ShipType_53D3(false),
+	BuildingType_53D4(false),
+	unknown_53D5(false),
+	unknown_53D6(false),
+	unknown_53D7(false),
+	DefenseType_53D8(false),
 	FlagLocation(NULL),
 	FlagHome(0, 0),
 	UnitsLost(0),
@@ -1123,7 +1123,7 @@ void HouseClass::AI()
 		RecalcRadar = true;
 	}
 	if (RecalcRadar) {
-		if (Session.MultiplayerObserver == 0)
+		if (Session.MultiplayerObserver == FALSE)
 			Recalc_Radar_Availability();
 		Recalc_Spy_Satellite();
 	}
@@ -1190,8 +1190,8 @@ void HouseClass::AI()
 		}
 	}
 	if (FlagHome != CELL_NONE && Frame % TICKS_PER_SECOND == 0) {
-		FootClass *foot = 0;
-		TechnoClass *occupant = Map[FlagHome].Cell_Techno(Point2D(0, 0), false, 0);
+		FootClass *foot = NULL;
+		TechnoClass *occupant = Map[FlagHome].Cell_Techno(Point2D(0, 0), false, NULL);
 		if (occupant) {
 			bool moving = false;
 			foot = As_Foot(occupant);
@@ -1205,7 +1205,7 @@ void HouseClass::AI()
 				int count = 0;
 				while (!occupant->IsInLimbo && count++ < 5) {
 					int damage = occupant->Strength;
-					occupant->Take_Damage(damage, 0, Rule->C4Warhead, 0, true, false, 0);
+					occupant->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
 				}
 			}
 		}
@@ -1242,7 +1242,7 @@ void HouseClass::AI()
 					if (!LowPowerAnnounced) {
 						VoxClass::Play("EVA_LowPower", -1, -1);
 						Session.Messages.Add_Message(
-						    0, 0, StringTable::LoadString("TXT_LOW_POWER", 0, "D:\\ra2mdpost\\House.CPP", 0x949), Scheme,
+						    NULL, 0, StringTable::LoadString("TXT_LOW_POWER", NULL, "D:\\ra2mdpost\\House.CPP", 0x949), Scheme,
 						    TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 						LowPowerAnnounced = 1;
 					}
@@ -1291,7 +1291,7 @@ void HouseClass::AI()
 	}
 	if (Frame % 8 == 0) {
 		for (int tag_index = HouseTags.Count() - 1; tag_index >= 0; --tag_index) {
-			HouseTags[tag_index]->Spring(TEVENT_ANY, 0, CELL_NONE, false, 0);
+			HouseTags[tag_index]->Spring(TEVENT_ANY, NULL, CELL_NONE, false, NULL);
 		}
 	}
 	if (AITimer.Value() == 0 && !Is_Human_Player() && !Class->IsMultiplayPassive) {
@@ -2199,9 +2199,9 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 							}
 							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, AUDIO_PAN_CENTER);
 							if (!Debug_Map) {
-								Map.Set_Copy_Cursor_Shape(0);
-								Map.CurrentBuildingCopy = 0;
-								Map.CurrentBuildingTypeCopy = 0;
+								Map.Set_Copy_Cursor_Shape(NULL);
+								Map.CurrentBuildingCopy = NULL;
+								Map.CurrentBuildingTypeCopy = NULL;
 							}
 							Map.Set_Cursor_Shape(0);
 							Map.PendingObjectPtr = 0;
@@ -2233,9 +2233,9 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								Map.Resolve_Point(client, hit, hitcoord, target, fog, shadow);
 								Map.Set_Cursor_Pos(hit);
 							}
-							Map.Set_Copy_Cursor_Shape(0);
-							Map.CurrentBuildingCopy = 0;
-							Map.CurrentBuildingTypeCopy = 0;
+							Map.Set_Copy_Cursor_Shape(NULL);
+							Map.CurrentBuildingCopy = NULL;
+							Map.CurrentBuildingTypeCopy = NULL;
 						}
 					}
 					builder->Transmit_Message(RADIO_OVER_OUT);
@@ -2361,7 +2361,7 @@ void HouseClass::Clobber_All(void)
 void HouseClass::Detach(AbstractClass const * pointer, bool removed)
 {
 	if (ToCapture == pointer)
-		ToCapture = 0;
+		ToCapture = NULL;
 
 	TagClass * tag = ((AbstractClass *)pointer)->As_TagClass();
 	if (tag) {
@@ -2386,26 +2386,26 @@ void HouseClass::Detach(AbstractClass const * pointer, bool removed)
 
 	for (int i = 0; i < PATH_COUNT; i++) {
 		if (Paths[i] == pointer)
-			Paths[i] = 0;
+			Paths[i] = NULL;
 	}
 	if (AircraftFactory == pointer)
-		AircraftFactory = 0;
+		AircraftFactory = NULL;
 	if (InfantryFactory == pointer)
-		InfantryFactory = 0;
+		InfantryFactory = NULL;
 	if (UnitFactory == pointer)
-		UnitFactory = 0;
+		UnitFactory = NULL;
 	if (Primary_ForShips == pointer)
-		Primary_ForShips = 0;
+		Primary_ForShips = NULL;
 	if (BuildingFactory == pointer)
-		BuildingFactory = 0;
+		BuildingFactory = NULL;
 	if (Primary_Unused1 == pointer)
-		Primary_Unused1 = 0;
+		Primary_Unused1 = NULL;
 	if (Primary_Unused2 == pointer)
-		Primary_Unused2 = 0;
+		Primary_Unused2 = NULL;
 	if (Primary_Unused3 == pointer)
-		Primary_Unused3 = 0;
+		Primary_Unused3 = NULL;
 	if (Primary_ForDefenses == pointer)
-		Primary_ForDefenses = 0;
+		Primary_ForDefenses = NULL;
 }
 
 // FUNCTION: GAMEMD 0x004FBD00
@@ -2576,7 +2576,7 @@ void HouseClass::MPlayer_Defeated(void)
 		}
 		Planning_End();
 		Map.Place_Beacon_Mode_Control(0);
-		Session.MultiplayerObserver = 1;
+		Session.MultiplayerObserver = TRUE;
 		Map.Reveal_The_Map(this);
 		Map.Toggle_Radar(true);
 		HiddenSurface->Fill(TBLACK);

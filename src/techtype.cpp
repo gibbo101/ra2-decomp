@@ -694,10 +694,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 			EliteWeapons[1].Weapon = TGet_Class(ini, IniName, "EliteSecondary", EliteWeapons[1].Weapon);
 		}
 		if (ClearAllWeapons) {
-			Weapons[0].Weapon = 0;
-			Weapons[1].Weapon = 0;
-			EliteWeapons[0].Weapon = 0;
-			EliteWeapons[1].Weapon = 0;
+			Weapons[0].Weapon = NULL;
+			Weapons[1].Weapon = NULL;
+			EliteWeapons[0].Weapon = NULL;
+			EliteWeapons[1].Weapon = NULL;
 		}
 
 		VoiceMove = ini.Get_VocType_List(ini, IniName, "VoiceMove", VoiceMove);

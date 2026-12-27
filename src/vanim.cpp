@@ -290,27 +290,27 @@ void VoxelAnimClass::AI(void)
 				new AnimClass(Rule->Wake, Coord(Position), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 				new AnimClass(Rule->SplashList[0], Coord(Position) + Coord(0, 0, 10), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 			}
-		} else if (Class->ExpireAnim != 0) {
+		} else if (Class->ExpireAnim != NULL) {
 			new AnimClass(Class->ExpireAnim,
 				Coord(MyCoord.X, MyCoord.Y, MyCoord.Z),
 				0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), -30);
 			Explosion_Damage(Get_Bounce_Coord(), Class->Damage, 0, Class->Warhead, 1);
-			Combat_Lighting(Get_Bounce_Coord(), Class->Damage, Class->Warhead, 0, 0);
+			Combat_Lighting(Get_Bounce_Coord(), Class->Damage, Class->Warhead, false, 0);
 		}
 		if (!water || bridge) {
 			Rect dirty(0, 0, 0, 0);
 			if (Class->IsMeteor) {
 				Coord center = Get_Bounce_Coord();
-				if (Class->Spawns != 0 && Class->SpawnCount > 0) {
+				if (Class->Spawns != NULL && Class->SpawnCount > 0) {
 					int count = Random_Pick(0, Class->SpawnCount) + Random_Pick(0, Class->SpawnCount);
 					for (int index = 0; index < count; index++) {
-						new VoxelAnimClass(Class->Spawns, center, 0);
+						new VoxelAnimClass(Class->Spawns, center, NULL);
 					}
 				}
 				if (Class->IsTiberium && !bridge) {
 					for (int facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
 						CellClass &cell = Map[Adjacent_Cell(Cell(center), (FacingType)facing)];
-						if (cell.Can_Tiberium_Germinate(0)) {
+						if (cell.Can_Tiberium_Germinate(NULL)) {
 							TiberiumClass *tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
 							if (cell.Ramp != RAMP_NONE) {
 								new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + cell.Ramp * 2 + tiberium->Variety + Random_Pick(0, 1) - 2], Cell(cell.CellID), HOUSE_NONE);
@@ -325,11 +325,11 @@ void VoxelAnimClass::AI(void)
 							Map.Radar_Background(cell.CellID);
 						}
 					}
-					TacticalMap->Register_Dirty_Area(dirty, 0);
+					TacticalMap->Register_Dirty_Area(dirty, false);
 				}
 			} else if (Class->IsTiberium && !bridge) {
 				CellClass &cell = Map[Get_Bounce_Coord()];
-				if (cell.Can_Tiberium_Germinate(0)) {
+				if (cell.Can_Tiberium_Germinate(NULL)) {
 					TiberiumClass *tiberium = Tiberiums[Which_Tiberium_Type(OVERLAY_TIBERIUM2_01)];
 					if (cell.Ramp != RAMP_NONE) {
 						new OverlayClass(OverlayTypes[tiberium->Overlay->HeapID + cell.Ramp * 2 + tiberium->Variety + Random_Pick(0, 1) - 2], Cell(cell.CellID), HOUSE_NONE);
@@ -346,7 +346,7 @@ void VoxelAnimClass::AI(void)
 		Delete_Me();
 		return;
 	}
-	if (Class->TrailerAnim != 0 && Frame % 2 == 0) {
+	if (Class->TrailerAnim != NULL && Frame % 2 == 0) {
 		new AnimClass(Class->TrailerAnim,
 			Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG / (ISO_TILE_PIXEL_W * 0.8660254037844) + 0.5)),
 			1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
@@ -360,14 +360,14 @@ void VoxelAnimClass::AI(void)
 			if (Map[Coord(Position)].Land_Type() == LAND_WATER) {
 				ECCounter = 0;
 			} else {
-				if (Class->BounceAnim != 0) {
+				if (Class->BounceAnim != NULL) {
 					new AnimClass(Class->BounceAnim, Coord(Position), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 				}
 				for (ObjectClass *object = Map[Get_Bounce_Coord()].Cell_Occupier(); object; object = object->Next) {
 					Coord delta = Get_Bounce_Coord() - Coord(object->Position);
 					int distance = abs(delta.Y) + abs(delta.X);
 					if (distance <= Class->DamageRadius) {
-						object->Take_Damage(Class->Damage, Tactical::Z_Lepton_To_Pixel(distance), Class->Warhead, 0, 0, 0);
+						object->Take_Damage(Class->Damage, Tactical::Z_Lepton_To_Pixel(distance), Class->Warhead, NULL, false, false);
 					}
 				}
 			}

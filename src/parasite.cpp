@@ -417,7 +417,7 @@ void ParasiteClass::Detach(AbstractClass const * target, bool all)
 			Owner->Enter_Idle_Mode(false, true);
 			Owner->UpdateSight(false, false, false, NULL, 0);
 			Coord pos = Owner->Position;
-			Map.RevealArea3(pos, Owner->LastSightRange - 3, Owner->LastSightRange + 3, 0);
+			Map.RevealArea3(pos, Owner->LastSightRange - 3, Owner->LastSightRange + 3, false);
 			Victim = NULL;
 		} else {
 			ScenarioInit--;
@@ -522,7 +522,7 @@ void ParasiteClass::TryInfect(FootClass * target)
 			return;
 		}
 		Owner->RemoveSight(false, false, false, NULL);
-		Map.RevealArea3(Coord(Owner->Position), Owner->LastSightRange - 3, Owner->LastSightRange + 2, 0);
+		Map.RevealArea3(Coord(Owner->Position), Owner->LastSightRange - 3, Owner->LastSightRange + 2, false);
 		if (!Owner->HaveMegaMission()) {
 			Owner->Assign_Target(NULL);
 			Owner->Assign_Destination(NULL, true);

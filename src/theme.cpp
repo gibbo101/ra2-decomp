@@ -283,7 +283,7 @@ int ThemeClass::Play_Song(ThemeType theme)
 				Score = theme;
 				int cd = CD::Is_Override_Swap() ? 0 : CD::Get_Current_Disk(0);
 				if (Stream && cd > DISK_ANY) {
-					AudioStreamerPlayWAV(Stream, Theme_File_Name(theme), 1);
+					AudioStreamerPlayWAV(Stream, Theme_File_Name(theme), true);
 					Current = theme;
 				} else {
 					Current = THEME_NONE;
@@ -374,9 +374,9 @@ bool ThemeClass::Still_Playing(void) const
 // FUNCTION: GAMEMD 0x00721010
 long ThemeClass::Save(IStream * stream)
 {
-	long hr = stream->Write(&Score, sizeof(Score), 0);
+	long hr = stream->Write(&Score, sizeof(Score), NULL);
 	if (SUCCEEDED(hr)) {
-		hr = stream->Write(&Pending, sizeof(Pending), 0);
+		hr = stream->Write(&Pending, sizeof(Pending), NULL);
 	}
 	return hr;
 }
@@ -386,9 +386,9 @@ long ThemeClass::Load(IStream * stream)
 {
 	int score;
 	int pending;
-	long hr = stream->Read(&score, sizeof(score), 0);
+	long hr = stream->Read(&score, sizeof(score), NULL);
 	if (SUCCEEDED(hr)) {
-		hr = stream->Read(&pending, sizeof(pending), 0);
+		hr = stream->Read(&pending, sizeof(pending), NULL);
 		if (SUCCEEDED(hr) && Options.InGameMusic) {
 			Theme.Play_Song((ThemeType)score);
 			Theme.Queue_Song((ThemeType)pending);

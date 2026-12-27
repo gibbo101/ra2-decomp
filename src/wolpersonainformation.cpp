@@ -96,7 +96,7 @@ rc_ptr<PlayerProfile> __fastcall Load_Default_Profile(void)
 			Update_Date_To_Wide(&text, &dateText);
 		}
 	}
-	PlayerProfile * profile = new PlayerProfile(server, locale, 0, 0, country, color, -1, -1, -1, -1, -1, 1, dateText, timeText);
+	PlayerProfile * profile = new PlayerProfile(server, locale, false, 0, country, color, -1, -1, -1, -1, -1, true, dateText, timeText);
 	return rc_ptr<PlayerProfile>(profile);
 }
 
@@ -149,51 +149,51 @@ void __fastcall Localize_Month(Wstring * from, WideWstring * to)
 {
 	to->set(Narrow_To_Wide(from->text()));
 	if (wcsstr(to->get(), L"Jan")) {
-		to->replace(L"Jan", StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 127));
+		to->replace(L"Jan", StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 127));
 		return;
 	}
 	if (wcsstr(to->get(), L"Feb")) {
-		to->replace(L"Feb", StringTable::LoadString("TXT_FEBRUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 132));
+		to->replace(L"Feb", StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 132));
 		return;
 	}
 	if (wcsstr(to->get(), L"Mar")) {
-		to->replace(L"Mar", StringTable::LoadString("TXT_MARCH", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 137));
+		to->replace(L"Mar", StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 137));
 		return;
 	}
 	if (wcsstr(to->get(), L"Apr")) {
-		to->replace(L"Apr", StringTable::LoadString("TXT_APRIL", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 142));
+		to->replace(L"Apr", StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 142));
 		return;
 	}
 	if (wcsstr(to->get(), L"May")) {
-		to->replace(L"May", StringTable::LoadString("TXT_MAY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 147));
+		to->replace(L"May", StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 147));
 		return;
 	}
 	if (wcsstr(to->get(), L"Jun")) {
-		to->replace(L"Jun", StringTable::LoadString("TXT_JUNE", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 152));
+		to->replace(L"Jun", StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 152));
 		return;
 	}
 	if (wcsstr(to->get(), L"Jul")) {
-		to->replace(L"Jul", StringTable::LoadString("TXT_JULY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 157));
+		to->replace(L"Jul", StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 157));
 		return;
 	}
 	if (wcsstr(to->get(), L"Aug")) {
-		to->replace(L"Aug", StringTable::LoadString("TXT_AUGUST", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 162));
+		to->replace(L"Aug", StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 162));
 		return;
 	}
 	if (wcsstr(to->get(), L"Sep")) {
-		to->replace(L"Sep", StringTable::LoadString("TXT_SEPTEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 167));
+		to->replace(L"Sep", StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 167));
 		return;
 	}
 	if (wcsstr(to->get(), L"Oct")) {
-		to->replace(L"Oct", StringTable::LoadString("TXT_OCTOBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 172));
+		to->replace(L"Oct", StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 172));
 		return;
 	}
 	if (wcsstr(to->get(), L"Nov")) {
-		to->replace(L"Nov", StringTable::LoadString("TXT_NOVEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 177));
+		to->replace(L"Nov", StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 177));
 		return;
 	}
 	if (wcsstr(to->get(), L"Dec")) {
-		to->replace(L"Dec", StringTable::LoadString("TXT_DECEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 182));
+		to->replace(L"Dec", StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 182));
 		return;
 	}
 }
@@ -203,41 +203,41 @@ void __fastcall Delocalize_Month(WideWstring const * from, Wstring * to)
 {
 	WideWstring text;
 	text.set(from->text());
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 191))) {
-		text.replace(StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 192), L"Jan");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 191))) {
+		text.replace(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 192), L"Jan");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_FEBRUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 194))) {
-		text.replace(StringTable::LoadString("TXT_FEBRUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 195), L"Feb");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 194))) {
+		text.replace(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 195), L"Feb");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_MARCH", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 197))) {
-		text.replace(StringTable::LoadString("TXT_MARCH", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 198), L"Mar");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 197))) {
+		text.replace(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 198), L"Mar");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_APRIL", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 200))) {
-		text.replace(StringTable::LoadString("TXT_APRIL", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 201), L"Apr");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 200))) {
+		text.replace(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 201), L"Apr");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_MAY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 203))) {
-		text.replace(StringTable::LoadString("TXT_MAY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 204), L"May");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 203))) {
+		text.replace(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 204), L"May");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_JUNE", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 206))) {
-		text.replace(StringTable::LoadString("TXT_JUNE", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 207), L"Jun");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 206))) {
+		text.replace(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 207), L"Jun");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_JULY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 209))) {
-		text.replace(StringTable::LoadString("TXT_JULY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 210), L"Jul");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 209))) {
+		text.replace(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 210), L"Jul");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_AUGUST", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 212))) {
-		text.replace(StringTable::LoadString("TXT_AUGUST", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 213), L"Aug");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 212))) {
+		text.replace(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 213), L"Aug");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_SEPTEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 215))) {
-		text.replace(StringTable::LoadString("TXT_SEPTEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 216), L"Sep");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 215))) {
+		text.replace(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 216), L"Sep");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_OCTOBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 218))) {
-		text.replace(StringTable::LoadString("TXT_OCTOBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 219), L"Oct");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 218))) {
+		text.replace(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 219), L"Oct");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_NOVEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 221))) {
-		text.replace(StringTable::LoadString("TXT_NOVEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 222), L"Nov");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 221))) {
+		text.replace(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 222), L"Nov");
 	}
-	if (wcsstr(text.get(), StringTable::LoadString("TXT_DECEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 224))) {
-		text.replace(StringTable::LoadString("TXT_DECEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 225), L"Dec");
+	if (wcsstr(text.get(), StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 224))) {
+		text.replace(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 225), L"Dec");
 	}
 	to->set(Wide_To_Narrow(text.get()));
 }
@@ -256,7 +256,7 @@ char __fastcall Update_Date_To_Narrow(WideWstring const * from, Wstring * to)
 
 // FUNCTION: GAMEMD 0x00779690
 PlayerProfile::PlayerProfile(Wstring const & name, int locale, bool verified, int status, int country, int color, int rung, int points, int wins, int losses, int disconnects, bool matchbyres, WideWstring const & date, WideWstring const & time) :
-	IsChanged(0),
+	IsChanged(false),
 	Name(name),
 	Locale(locale),
 	IsLocaleVerified(verified),
@@ -339,7 +339,7 @@ Wstring __fastcall WOL_Auto_Login_Persona(void)
 {
 	CDFileClass file("wolinfoMD.ini");
 	if (!file.Is_Available()) {
-		return Wstring((char const *)0);
+		return Wstring((char const *)NULL);
 	}
 	INIClass ini;
 	ini.Load(file, false);
@@ -379,7 +379,7 @@ Wstring __fastcall WOL_Last_Valid_Persona(void)
 {
 	CDFileClass file("wolinfoMD.ini");
 	if (!file.Is_Available()) {
-		return Wstring((char const *)0);
+		return Wstring((char const *)NULL);
 	}
 	INIClass ini;
 	ini.Load(file, false);
@@ -474,14 +474,14 @@ void PlayerProfile::SetName(Wstring const * name)
 {
 	if (!(*name == Name)) {
 		Name = *name;
-		IsChanged = 1;
+		IsChanged = true;
 	}
 }
 
 // FUNCTION: GAMEMD 0x0077A4D0
 void PlayerProfile::SetUpdateStamp(void)
 {
-	time_t now = time(0);
+	time_t now = time(NULL);
 	struct tm * local = localtime(&now);
 	UpdateDate.clear();
 	char buf[16];
@@ -489,31 +489,31 @@ void PlayerProfile::SetUpdateStamp(void)
 	int month = atoi(buf);
 	strftime(buf, sizeof(buf), "%d", local);
 	if (month == 1) {
-		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x261));
+		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x261));
 	} else if (month == 2) {
-		UpdateDate.set(StringTable::LoadString("TXT_FEBRUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x263));
+		UpdateDate.set(StringTable::LoadString("TXT_FEBRUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x263));
 	} else if (month == 3) {
-		UpdateDate.set(StringTable::LoadString("TXT_MARCH", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x265));
+		UpdateDate.set(StringTable::LoadString("TXT_MARCH", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x265));
 	} else if (month == 4) {
-		UpdateDate.set(StringTable::LoadString("TXT_APRIL", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x267));
+		UpdateDate.set(StringTable::LoadString("TXT_APRIL", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x267));
 	} else if (month == 5) {
-		UpdateDate.set(StringTable::LoadString("TXT_MAY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x269));
+		UpdateDate.set(StringTable::LoadString("TXT_MAY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x269));
 	} else if (month == 6) {
-		UpdateDate.set(StringTable::LoadString("TXT_JUNE", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26B));
+		UpdateDate.set(StringTable::LoadString("TXT_JUNE", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26B));
 	} else if (month == 7) {
-		UpdateDate.set(StringTable::LoadString("TXT_JULY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26D));
+		UpdateDate.set(StringTable::LoadString("TXT_JULY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26D));
 	} else if (month == 8) {
-		UpdateDate.set(StringTable::LoadString("TXT_AUGUST", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26F));
+		UpdateDate.set(StringTable::LoadString("TXT_AUGUST", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x26F));
 	} else if (month == 9) {
-		UpdateDate.set(StringTable::LoadString("TXT_SEPTEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x271));
+		UpdateDate.set(StringTable::LoadString("TXT_SEPTEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x271));
 	} else if (month == 10) {
-		UpdateDate.set(StringTable::LoadString("TXT_OCTOBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x273));
+		UpdateDate.set(StringTable::LoadString("TXT_OCTOBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x273));
 	} else if (month == 11) {
-		UpdateDate.set(StringTable::LoadString("TXT_NOVEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x275));
+		UpdateDate.set(StringTable::LoadString("TXT_NOVEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x275));
 	} else if (month == 12) {
-		UpdateDate.set(StringTable::LoadString("TXT_DECEMBER", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x277));
+		UpdateDate.set(StringTable::LoadString("TXT_DECEMBER", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x277));
 	} else {
-		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", 0, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x279));
+		UpdateDate.set(StringTable::LoadString("TXT_JANUARY", NULL, "D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x279));
 	}
 	UpdateDate.cat(L" ");
 	UpdateDate.cat(Narrow_To_Wide(buf));
@@ -532,8 +532,8 @@ void PlayerProfile::SetLocale(int locale, int state)
 {
 	if (locale == Locale) {
 		if (state == LOCALE_FROM_SERVER && !IsLocaleVerified) {
-			IsLocaleVerified = 1;
-			IsChanged = 1;
+			IsLocaleVerified = true;
+			IsChanged = true;
 		}
 		return;
 	}
@@ -547,11 +547,11 @@ void PlayerProfile::SetLocale(int locale, int state)
 		return;
 	}
 	if (state == LOCALE_FROM_PLAYER) {
-		IsLocaleVerified = 0;
+		IsLocaleVerified = false;
 	}
 	Locale = locale;
 	LocaleStatus = state;
-	IsChanged = 1;
+	IsChanged = true;
 }
 
 // FUNCTION: GAMEMD 0x0077A760
@@ -568,7 +568,7 @@ void PlayerProfile::SetCountry(int country)
 {
 	if (country != Country) {
 		Country = country;
-		IsChanged = 1;
+		IsChanged = true;
 	}
 }
 
@@ -577,7 +577,7 @@ void PlayerProfile::SetColor(int value)
 {
 	if (value != Color) {
 		Color = value;
-		IsChanged = 1;
+		IsChanged = true;
 	}
 }
 
@@ -664,7 +664,7 @@ void __fastcall Clear_Profile_Dialog(HWND dialog, bool clearBadge)
 	if (clearBadge) {
 		HWND badge = GetDlgItem(dialog, IDC_NICKNAME);
 		SendMessageA(badge, OD_SETTEXT, 0, (LPARAM)"");
-		InvalidateRect(badge, NULL, 0);
+		InvalidateRect(badge, NULL, FALSE);
 	}
 	item = GetDlgItem(dialog, IDC_PERSONA_LABEL);
 	SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)L"");

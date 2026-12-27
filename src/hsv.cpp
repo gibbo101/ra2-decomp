@@ -125,7 +125,7 @@ bool WOLOptionsClass::Load(void)
 	HKEY key;
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, path, 0, KEY_ALL_ACCESS, &key) == ERROR_SUCCESS) {
 		DWORD value = 0;
-		if (RegQueryValueEx(key, "Options", 0, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS) {
+		if (RegQueryValueEx(key, "Options", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS) {
 			if (type == REG_DWORD) {
 				IsValid = true;
 				Options = value;
@@ -171,7 +171,7 @@ bool WOLOptionsClass::Save(unsigned long value)
 	HKEY key;
 	DWORD disposition;
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, path, 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS) {
-		if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, path, 0, 0, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, 0, &key, &disposition) != ERROR_SUCCESS) {
+		if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, path, 0, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &key, &disposition) != ERROR_SUCCESS) {
 			return false;
 		}
 	}

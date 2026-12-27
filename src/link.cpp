@@ -96,7 +96,7 @@ LinkClass & LinkClass::Add_Head(LinkClass & list)
 	LinkClass * ptr = &list.Head_Of_List();
 	ptr->Prev = this;
 	Next = ptr;
-	Prev = 0;
+	Prev = NULL;
 	return(*this);
 }
 
@@ -107,7 +107,7 @@ LinkClass & LinkClass::Add_Tail(LinkClass & list)
 	LinkClass * ptr = &list.Tail_Of_List();
 	ptr->Next = this;
 	Prev = ptr;
-	Next = 0;
+	Next = NULL;
 	return(Head_Of_List());
 }
 

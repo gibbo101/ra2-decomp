@@ -67,7 +67,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 
 	s = socket( AF_IPX, SOCK_DGRAM, NSPROTO_IPX );
 	if ( s == SOCKET_ERROR ) {
-		return(0);
+		return(false);
 	}
 
 	memset( &Addr, 0, sizeof( Addr ));
@@ -75,7 +75,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	int err = bind( s, (SOCKADDR*) &Addr, cbAddr);
 	if ( err == SOCKET_ERROR ) {
 		closesocket (s);
-		return(0);
+		return(false);
 	}
 
 	int adapter_count = 1;
@@ -84,7 +84,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	if (!WinVersion.Is_Win95()) {
 		if (getsockopt(s, NSPROTO_IPX, IPX_MAX_ADAPTER_NUM, (char*) &adapter_count, &adapter_count_len) == 0) {
 			if ( card_number >= adapter_count) {
-				return(0);
+				return(false);
 			}
 		} else {
 			DebugString("getsockopt with IPX_MAX_ADAPTER_NUM failed with error code %d\n", LAST_ERROR);
@@ -101,7 +101,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	if ( err == SOCKET_ERROR ) {
 		DebugString("Failed to get address of net card %d - error code %d.\n", card_number, LAST_ERROR);
 		closesocket (s);
-		return(0);
+		return(false);
 	}
 
 	memcpy (addr->sa_netnum, IpxData.netnum, sizeof (addr->sa_netnum));
@@ -109,7 +109,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	memcpy (addr->sa_nodenum, IpxData.nodenum, sizeof (addr->sa_nodenum));
 
 	closesocket (s);
-	return(1);
+	return(true);
 }
 
 // FUNCTION: GAMEMD 0x007B0F50

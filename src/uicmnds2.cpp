@@ -427,8 +427,8 @@ int __fastcall Wide_Message_Box(HWND window, wchar_t const * text, wchar_t const
 {
 	char text_buffer[0x1400];
 	char caption_buffer[0x800];
-	WideCharToMultiByte(CP_ACP, 0, text, -1, text_buffer, sizeof(text_buffer), 0, 0);
-	WideCharToMultiByte(CP_ACP, 0, caption, -1, caption_buffer, sizeof(caption_buffer), 0, 0);
+	WideCharToMultiByte(CP_ACP, 0, text, -1, text_buffer, sizeof(text_buffer), NULL, NULL);
+	WideCharToMultiByte(CP_ACP, 0, caption, -1, caption_buffer, sizeof(caption_buffer), NULL, NULL);
 	return MessageBoxA(window, text_buffer, caption_buffer, type);
 }
 

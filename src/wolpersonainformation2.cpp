@@ -174,7 +174,7 @@ int __fastcall Wonline_Main(bool first_time)
 			}
 			break;
 		case WOL_CHOICE_CUSTOM_MATCH:
-			result = Join_WOL_Lobby(0, first_time);
+			result = Join_WOL_Lobby(NULL, first_time);
 			first_time = false;
 			if (result == WONLINE_BACK) {
 				if (Session.WOLWelcomeChoice == WOL_CHOICE_CUSTOM_MATCH) {

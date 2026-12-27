@@ -461,7 +461,7 @@ void TabClass::Draw_It(bool complete)
 	if (!redraw) {
 		for (int slot = 0; slot < BUTTON_COUNT; slot++) {
 			ShapeButtonClass *button = Get_Button(slot);
-			if (button != 0 && button->IsDrawn) {
+			if (button != NULL && button->IsDrawn) {
 				redraw = true;
 				break;
 			}
@@ -523,8 +523,8 @@ drawn:
 				}
 				for (int slot = 0; slot < BUTTON_COUNT; slot++) {
 					ShapeButtonClass *button = Get_Button(slot);
-					if (button != 0 && button->Get_Shape_Data() != 0) {
-						button->Draw_Me(1);
+					if (button != NULL && button->Get_Shape_Data() != NULL) {
+						button->Draw_Me(true);
 						button->IsDrawn = false;
 					}
 				}
@@ -532,9 +532,9 @@ drawn:
 			where.X = CommandBarRightCapRect->X;
 			Draw_Shape(*surface, *SidebarDrawer, (ShapeSet const *)CommandBarRightCapShape, 0, where, view);
 			if (ThumbActive)
-				CommandBarStatics::ButtonA.Draw_Me(1);
+				CommandBarStatics::ButtonA.Draw_Me(true);
 			else
-				CommandBarStatics::ButtonB.Draw_Me(1);
+				CommandBarStatics::ButtonB.Draw_Me(true);
 			IsCommandBarDrawn = true;
 			IsToRedraw = false;
 			if (drawn_count < sizeof(drawn_on) / sizeof(drawn_on[0]))

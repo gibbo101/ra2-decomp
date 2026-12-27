@@ -250,7 +250,7 @@ void __fastcall Fill_Side_Combo(HWND dialog, int id)
 			SendMessage(item, CB_SETITEMDATA, index, type->House);
 		}
 	}
-	SendMessage(item, OD_DRAWDISABLED, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, FALSE);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
@@ -267,7 +267,7 @@ void __fastcall Fill_Observer_Combo(HWND dialog, int id)
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:Observer", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x135));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_OBSERVER);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, TRUE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -430,7 +430,7 @@ void __fastcall Fill_Color_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x20a));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_RANDOM);
@@ -449,7 +449,7 @@ void __fastcall Fill_Color_Combo(HWND dialog, int id)
 		}
 	}
 	SendMessage(item, CB_SETCURSEL, selected, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, FALSE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -462,13 +462,13 @@ void __fastcall Fill_Random_Color_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x237));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_RANDOM);
 	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, TRUE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -669,7 +669,7 @@ void __fastcall Fill_Start_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x341));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_RANDOM);
@@ -685,7 +685,7 @@ void __fastcall Fill_Start_Combo(HWND dialog, int id)
 		}
 	}
 	SendMessage(item, CB_SETCURSEL, selected, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, FALSE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -697,13 +697,13 @@ void __fastcall Fill_Random_Start_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString("GUI:RandomAsSymbols", NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x36c));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_RANDOM);
 	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, TRUE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}
@@ -859,7 +859,7 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 		if (Session.MPGameMode && Session.MPGameMode->DefaultTeam() < 0) {
@@ -875,7 +875,7 @@ void __fastcall Fill_Team_Combo(HWND dialog, int id)
 		Add_Item(item, (char const *)GameDialogTeamEntries[i].Text, i);
 	}
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 0);
+	SendMessage(item, OD_DRAWDISABLED, 0, FALSE);
 	if (Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8()) {
 		ShowWindow(item, SW_HIDE);
 		HWND other = GetDlgItem(dialog, IDC_TEAM_LABEL);
@@ -893,13 +893,13 @@ void __fastcall Fill_Observer_Team_Combo(HWND dialog, int id)
 	HWND item = GetDlgItem(dialog, id);
 	bool was_hidden = !ShowWindow(item, SW_HIDE);
 	SendMessage(item, CB_RESETCONTENT, 0, 0);
-	SendMessage(item, OD_FILLITEMCOLORS, 0, 1);
+	SendMessage(item, OD_FILLITEMCOLORS, 0, TRUE);
 	SendMessage(item, OD_SETMAXDROPITEMS, 0, 9);
 	int index = SendMessage(item, OD_COMBOADDSTRINGW, 0, (LPARAM)StringTable::LoadString(NoneAsSymbolsLabel, NULL, "D:\\ra2mdpost\\GDlgSupp.cpp", 0x48d));
 	SendMessage(item, CB_SETITEMDATA, index, LOBBY_RANDOM);
 	SendMessage(item, OD_SETCOLOR, index, -1);
 	SendMessage(item, CB_SETCURSEL, 0, 0);
-	SendMessage(item, OD_DRAWDISABLED, 0, 1);
+	SendMessage(item, OD_DRAWDISABLED, 0, TRUE);
 	if (!was_hidden) {
 		ShowWindow(item, SW_SHOW);
 	}

@@ -93,20 +93,20 @@ void LoadProgressMgr::Destroy(void)
 // FUNCTION: GAMEMD 0x00552AD0
 LoadProgressMgr::LoadProgressMgr(void)
 {
-	LoadMix = 0;
-	LoadMDMix = 0;
-	LoadMessage = 0;
-	LoadBriefing = 0;
-	TitleBarShape = 0;
-	PictureShape = 0;
-	TextBarShape = 0;
+	LoadMix = NULL;
+	LoadMDMix = NULL;
+	LoadMessage = NULL;
+	LoadBriefing = NULL;
+	TitleBarShape = NULL;
+	PictureShape = NULL;
+	TextBarShape = NULL;
 	TitleBarShapeLoaded = false;
 	PictureShapeLoaded = false;
 	TextBarShapeLoaded = false;
 	Field54 = 0;
 	Field58 = 0;
 	Field5C = 0;
-	ProgressSurface = 0;
+	ProgressSurface = NULL;
 }
 
 

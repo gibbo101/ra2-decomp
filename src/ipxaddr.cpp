@@ -106,22 +106,22 @@ bool IPXAddressClass::operator == (IPXAddressClass & addr)
 {
 	if (IPXProtocol == PROTOCOL_UDP) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
-			return 1;
+			return true;
 		}
-		return 0;
+		return false;
 	}
 	if ((NetworkNumber[0] == 0 && NetworkNumber[1] == 0 && NetworkNumber[2] == 0 && NetworkNumber[3] == 0) ||
 		(addr.NetworkNumber[0] == 0 && addr.NetworkNumber[1] == 0 && addr.NetworkNumber[2] == 0 && addr.NetworkNumber[3] == 0)) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0) {
-			return 1;
+			return true;
 		} else {
-			return 0;
+			return false;
 		}
 	}
 	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, sizeof(NetworkNumber)) == 0) {
-		return 1;
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x0053EF30
@@ -135,22 +135,22 @@ bool IPXAddressClass::operator != (IPXAddressClass & addr)
 {
 	if (IPXProtocol == PROTOCOL_UDP) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
-			return 0;
+			return false;
 		}
-		return 1;
+		return true;
 	}
 	if ((NetworkNumber[0] == 0 && NetworkNumber[1] == 0 && NetworkNumber[2] == 0 && NetworkNumber[3] == 0) ||
 		(addr.NetworkNumber[0] == 0 && addr.NetworkNumber[1] == 0 && addr.NetworkNumber[2] == 0 && addr.NetworkNumber[3] == 0)) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0) {
-			return 0;
+			return false;
 		} else {
-			return 1;
+			return true;
 		}
 	}
 	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, sizeof(NetworkNumber)) == 0) {
-		return 0;
+		return false;
 	}
-	return 1;
+	return true;
 }
 
 // FUNCTION: GAMEMD 0x0053F020

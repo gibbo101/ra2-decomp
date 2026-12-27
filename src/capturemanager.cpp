@@ -98,7 +98,7 @@ CaptureManagerClass::CaptureManagerClass(void) :
 	AbstractClass(),
 	ControlNodes()
 {
-	Owner = 0;
+	Owner = NULL;
 	MaxControlNodes = 1;
 	InfiniteMindControl = false;
 	OverloadDeathSoundPlayed = false;

@@ -505,7 +505,7 @@ void __fastcall Net2SetAccept(char * who, int status)
 		who = Session.Handle;
 		if (status == 0) {
 			HWND dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
-			Enable_Player_Combos(dialog, 1);
+			Enable_Player_Combos(dialog, true);
 		}
 	}
 
@@ -595,7 +595,7 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 			Fill_Random_Start_Combo(dialog, Player_Start_Combo_ID(offset));
 			Fill_Observer_Team_Combo(dialog, Player_Team_Combo_ID(offset));
 			int box = Slot_Control_Id(offset);
-			SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, 1);
+			SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, TRUE);
 			id = Player_Color_Combo_ID(offset);
 			Fill_Random_Color_Combo(dialog, id);
 			Select_Color_Combo(dialog, id, LOBBY_COLOR_OBSERVER);
@@ -605,7 +605,7 @@ int __fastcall Net2SetHouseAndColor(char * who, int house, int color, int start,
 		Fill_Start_Combo(dialog, Player_Start_Combo_ID(offset));
 		Fill_Team_Combo(dialog, Player_Team_Combo_ID(offset));
 		int box = Slot_Control_Id(offset);
-		SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, 0);
+		SendMessage(GetDlgItem(dialog, box), OD_DRAWDISABLED, 0, FALSE);
 		id = Player_Color_Combo_ID(offset);
 		Fill_Color_Combo(dialog, id);
 		Select_Color_Combo(dialog, id, LOBBY_RANDOM);
@@ -766,7 +766,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			if (WS_Top_Window()) {
-				Send_Join_Queries(0, 0, 0, 0);
+				Send_Join_Queries(false, false, false, false);
 				Get_Join_Responses();
 				if (WS_Top_Window_ID() == IDD_MPLAYER_HOST) {
 					PumpGameopts(false, false);
@@ -777,7 +777,7 @@ bool Net2Remote_Connect(void)
 					DebugString("Timing out LAN join request!\n");
 					Unjoin_Game(CurGame);
 					JoinState = JOIN_NOTHING;
-					Send_Join_Queries(0, 0, 1, 0);
+					Send_Join_Queries(false, false, true, false);
 					PMessagePrintf(ColorSystem, StringTable::LoadString("TXT_REQUEST_DENIED", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x57e));
 					VocClass::PlayGlobal(Rule->SystemError, 1.0f, AUDIO_PAN_CENTER);
 					HWND top = WS_Top_Window();
@@ -819,7 +819,7 @@ bool Net2Remote_Connect(void)
 				game_list_dialog = WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_GAME_LIST, MainWindow, MPlayer_Game_List_Dialog_Proc, 0);
 				OwnerDraw::Show_Dialog(game_list_dialog, IDD_MPLAYER_GAME_LIST);
 				ShowWindow(game_list_dialog, SW_SHOWNORMAL);
-				Send_Join_Queries(0, 0, 1, 0);
+				Send_Join_Queries(false, false, true, false);
 			} else if (WS_Top_Window_ID() == IDD_MPLAYER_GUEST) {
 				if (JoinState == JOIN_CONFIRMED) {
 					Unjoin_Game(CurGame);
@@ -1364,7 +1364,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 
 		SendDlgItemMessage(window, IDC_YOURNAME, EM_SETLIMITTEXT, 16, 0);
 		SendDlgItemMessage(window, IDC_YOURNAME, OD_SETREJECTCHARS, 0, (LPARAM)L",");
-		SendDlgItemMessage(window, IDC_YOURNAME, OD_SETASCIIONLY, 1, 0);
+		SendDlgItemMessage(window, IDC_YOURNAME, OD_SETASCIIONLY, TRUE, 0);
 		wchar_t * handle = Narrow_To_Wide(Session.Handle);
 		HWND edit = GetDlgItem(window, IDC_YOURNAME);
 		SendMessage(edit, OD_SETTEXTW, 0, (LPARAM)handle);
@@ -1393,7 +1393,7 @@ BOOL CALLBACK MPlayer_Game_List_Dialog_Proc(HWND window, UINT message, WPARAM wp
 		game->Game.LastTime = 0;
 		Session.Games.Add(game);
 
-		Send_Join_Queries(1, 0, 1, 1);
+		Send_Join_Queries(true, false, true, true);
 		Net2DisplayGameList();
 		_Net2DisplayUsers(false);
 		OwnerDraw::Draw_Dialog_Back(window);
@@ -1702,7 +1702,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 
 	case WM_DRAWITEM:
 		OwnerDraw::Draw_Item((LPDRAWITEMSTRUCT)lparam);
-		return(1);
+		return(TRUE);
 
 	case WM_PAINT:
 		OwnerDraw::Draw_Dialog_Back(window);
@@ -1953,7 +1953,7 @@ BOOL CALLBACK MPlayer_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	}
 
 	case WM_ERASEBKGND:
-		return(1);
+		return(TRUE);
 	}
 
 	return(0);
@@ -2032,7 +2032,7 @@ BOOL CALLBACK Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPAR
 		}
 	}
 
-	return(0);
+	return(FALSE);
 }
 
 // FUNCTION: GAMEMD 0x005DF410
@@ -2233,7 +2233,7 @@ bool Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass * address)
 		return true;
 	} else if (packet->Command == NET_QUERY_PLAYER &&
 		!stricmp(packet->Name, Wide_To_Narrow(Session.GameName)) &&
-		wcslen(Session.GameName) > 0 && Session.NetStealth == 0 && JoinState >= JOIN_CONFIRMED) {
+		wcslen(Session.GameName) > 0 && Session.NetStealth == false && JoinState >= JOIN_CONFIRMED) {
 		memset(&mypacket, 0, sizeof(GlobalPacketType));
 
 		mypacket.Command = NET_ANSWER_PLAYER;
@@ -2423,7 +2423,7 @@ static void Get_Join_Responses(void)
 
 				Clear_Accept_States();
 				dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
-				Enable_Player_Combos(dialog, 1);
+				Enable_Player_Combos(dialog, true);
 				DebugString("New Player");
 				display_users = true;
 
@@ -2703,7 +2703,7 @@ static void Get_Join_Responses(void)
 			if (player_removed) {
 				Clear_Accept_States();
 				dialog = WS_Find_Dialog(IDD_MPLAYER_GUEST);
-				Enable_Player_Combos(dialog, 1);
+				Enable_Player_Combos(dialog, true);
 				if (WS_Top_Window_ID() == IDD_CHOOSE_MAP) {
 					HWND top = WS_Top_Window();
 					int sel = SendDlgItemMessage(top, IDC_GAME_MODE_LIST, LB_GETCURSEL, 0, 0);
@@ -3109,11 +3109,11 @@ BOOL CALLBACK MPlayer_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			Session.Players[0]->Slot.Status = 1;
 			sprintf(buffer, "A1");
 			SendPublicGameopts(buffer);
-			Enable_Player_Combos(window, 0);
+			Enable_Player_Combos(window, false);
 			HWND accept = GetDlgItem(window, IDC_ACCEPT);
 			EnableWindow(accept, FALSE);
 			InvalidateRect(accept, NULL, FALSE);
-			SendMessage(accept, OD_FLASHBUTTON, 0, 0);
+			SendMessage(accept, OD_FLASHBUTTON, 0, FALSE);
 			_Net2DisplayUsers(false);
 			return(0);
 		}
@@ -3172,7 +3172,7 @@ void Net2_Show_Joiner_Status(void)
 	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, IDC_ACCEPT);
 	if (Net2GetAccept(NULL) != 1) {
-		SendMessage(item, OD_FLASHBUTTON, 0, 1);
+		SendMessage(item, OD_FLASHBUTTON, 0, TRUE);
 		PMessagePrintf(-1, StringTable::LoadString("GUI:HostGameStartJoiner", NULL, "D:\\ra2mdpost\\netdlg2.cpp", 0x14b4));
 	}
 }
@@ -3182,7 +3182,7 @@ void Net2_Reset_Ready(void)
 {
 	HWND top = WS_Top_Window();
 	HWND item = GetDlgItem(top, IDC_ACCEPT);
-	SendMessage(item, OD_FLASHBUTTON, 0, 0);
+	SendMessage(item, OD_FLASHBUTTON, 0, FALSE);
 }
 
 // TEMPLATE: GAMEMD 0x005E23D0

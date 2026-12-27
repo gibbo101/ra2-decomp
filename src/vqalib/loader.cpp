@@ -1781,9 +1781,9 @@ static VQABool VQA_MFCISpansLoop(VQAHandleP *vqap, unsigned long chunkid, unsign
 			}
 		}
 		if (distance_from_start > 0 &&
-				distance_from_start + distance_to_end + 1 < interval) return(1);
+				distance_from_start + distance_to_end + 1 < interval) return(true);
 	}
-	return(0);
+	return(false);
 }
 
 static long VQA_MFCICalcCount(VQAHandleP *vqap, unsigned long chunkid, long count, unsigned long interval)
@@ -1806,13 +1806,13 @@ static long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index)
 		data2[index].Count = slots;
 		data2[index].WriteIndex = 0;
 		unsigned long size = sizeof(VQAMFCInfo::DATA2::DATA) * slots;
-		VQAMFCInfo::DATA2::DATA *records = (VQAMFCInfo::DATA2::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
+		VQAMFCInfo::DATA2::DATA *records = (VQAMFCInfo::DATA2::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, NULL, size);
 		if (!records) return(VQAERR_NOMEM);
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, records, size);
 		vqap->MemUsed += size;
 		data2[index].Data = records;
 		size = slots * PADSIZE(entry_size);
-		char *buffer = (char *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
+		char *buffer = (char *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, NULL, size);
 		if (!buffer) return(VQAERR_NOMEM);
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, buffer, size);
 		vqap->MemUsed += size;
@@ -1903,13 +1903,13 @@ static long VQA_MSCIPrepare(VQAHandleP *vqap, unsigned long index)
 		data2[index].Count = slots;
 		data2[index].WriteIndex = 0;
 		unsigned long size = sizeof(VQAMSCInfo::DATA2::DATA) * slots;
-		VQAMSCInfo::DATA2::DATA *records = (VQAMSCInfo::DATA2::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
+		VQAMSCInfo::DATA2::DATA *records = (VQAMSCInfo::DATA2::DATA *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, NULL, size);
 		if (!records) return(VQAERR_NOMEM);
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, records, size);
 		vqap->MemUsed += size;
 		data2[index].Data = records;
 		size = PADSIZE(entry_size) * slots;
-		char *buffer = (char *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, 0, size);
+		char *buffer = (char *)config->MemoryHandler((VQAHandle *)vqap, VQAMEM_ALLOC, NULL, size);
 		if (!buffer) return(VQAERR_NOMEM);
 		config->MemoryHandler((VQAHandle *)vqap, VQAMEM_LOCK, buffer, size);
 		vqap->MemUsed += size;

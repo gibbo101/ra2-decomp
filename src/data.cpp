@@ -227,16 +227,16 @@ HRESULT Texture3DCache::Flush(LPDIRECTDRAWSURFACE target)
 
 	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREHANDLE, handle);
 	if (result != D3D_OK) return(result);
-	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, 1);
+	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
 	if (result != D3D_OK) return(result);
-	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, 0);
+	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
 	if (result != D3D_OK) return(result);
 
 	result = Direct3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_LINEAR);
 	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_ONE);
 	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
-	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_SPECULARENABLE, 0);
-	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, 1);
+	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_SPECULARENABLE, FALSE);
+	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
 	result |= Direct3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 	if (result != D3D_OK) return(result);
 

@@ -192,7 +192,7 @@ GameType Select_Serial_Dialog(void)
 							case (1):
 								Session.ModemType = MODEM_NULL_HOST;
 								Session.Type = GAME_NULL_MODEM;
-								if (ModemHost().Dialog() == 1) {
+								if (ModemHost().Dialog() == true) {
 									retval = GAME_NULL_MODEM;
 									break;
 								} else {
@@ -203,7 +203,7 @@ GameType Select_Serial_Dialog(void)
 							case (2):
 								Session.ModemType = MODEM_NULL_JOIN;
 								Session.Type = GAME_NULL_MODEM;
-								if (ModemGuest().Dialog() == 1) {
+								if (ModemGuest().Dialog() == true) {
 									retval = GAME_NULL_MODEM;
 									break;
 								} else {
@@ -433,7 +433,7 @@ static int Test_Null_Modem(void)
 
 				while (true) {
 
-					if (OwnerDraw::Dialog_Message_Handler() == 1 || ModemDialogIsOpen) {
+					if (OwnerDraw::Dialog_Message_Handler() == true || ModemDialogIsOpen) {
 						retval = 0;
 						break;
 					}

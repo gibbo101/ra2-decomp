@@ -425,9 +425,9 @@ void InfantryTypeClass::Compute_CRC(CRCEngine & crc) const
 // FUNCTION: GAMEMD 0x00524960
 HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 {
-	if (DoControls != 0) {
+	if (DoControls != NULL) {
 		delete[] DoControls;
-		DoControls = 0;
+		DoControls = NULL;
 	}
 	HRESULT result = TechnoTypeClass::Load(stream);
 	if (SUCCEEDED(result)) {
@@ -445,7 +445,7 @@ HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 			Swizzle_Pointer(&DeathAnims[index]);
 		}
 		DoControls = new DoInfoStruct[SEQUENCE_COUNT];
-		stream->Read((void *)DoControls, SEQUENCE_COUNT * sizeof(DoInfoStruct), 0);
+		stream->Read((void *)DoControls, SEQUENCE_COUNT * sizeof(DoInfoStruct), NULL);
 		Swizzle_Pointer(&OccupyWeapon.Weapon);
 		Swizzle_Pointer(&EliteOccupyWeapon.Weapon);
 	}

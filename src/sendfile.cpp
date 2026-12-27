@@ -247,7 +247,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 
 	if (show_progress) {
 		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x163), false, true);
 		Darken_Surface(NULL, true);
 		Progress.Display_Progress();
@@ -477,7 +477,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 
 	if (show_progress) {
 		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x292), false, true);
 		Darken_Surface(NULL, true);
 		Progress.Display_Progress();

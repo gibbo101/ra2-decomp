@@ -319,7 +319,7 @@ bool Save_Game(char const * file_name, wchar_t const * descr, bool bargraph)
 	}
 
 	IStreamPtr stream(link);
-	bool result = Put_All(stream, 0);
+	bool result = Put_All(stream, false);
 
 	error = link->Unlink_Stream(NULL);
 	if (SUCCEEDED(error) == false) {
@@ -706,7 +706,7 @@ bool Load_Game(const char * file_name)
 	link->Link_Stream(content);
 	IStreamPtr stream(link);
 
-	Progress.Initialize(100.0, 0, 0);
+	Progress.Initialize(100.0, 0, NULL);
 	Get_All(stream, false);
 
 	link->Unlink_Stream(NULL);

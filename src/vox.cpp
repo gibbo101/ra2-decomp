@@ -354,7 +354,7 @@ void Speak_AI(void)
 		char name[256];
 		strcpy(name, vox->GetFilename());
 		strcat(name, ".WAV");
-		if (AudioStreamerPlayWAV(EVAStream, name, 1)) {
+		if (AudioStreamerPlayWAV(EVAStream, name, true)) {
 			SpeechInterval = 500;
 			CurrentSpeech = vox;
 			LastSpeechType = type;
@@ -496,7 +496,7 @@ int __fastcall Play_Taunt(char taunt)
 			default:
 				return 0;
 			}
-			return AudioStreamerPlayWAV(TauntAudioStream, buffer, 0);
+			return AudioStreamerPlayWAV(TauntAudioStream, buffer, false);
 		}
 	}
 	return 0;

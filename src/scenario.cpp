@@ -744,7 +744,7 @@ bool Read_Scenario(char const * fname)
 		if (Session.Type == GAME_NORMAL) {
 			Progress.Set_Graphic_Data("SPLDBR.SHP", NULL, Get_Load_Bar_Converter());
 		} else {
-			Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+			Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		}
 
 		bool single = (Session.Type == GAME_NORMAL);
@@ -3364,7 +3364,7 @@ void ScenarioClass::Read_Waypoints(CCINIClass const & ini)
 		}
 
 		if (Is_Valid_Waypoint(i)) {
-			Map[Waypoint[i]].IsWaypoint = 1;
+			Map[Waypoint[i]].IsWaypoint = true;
 		}
 	}
 }

@@ -531,14 +531,14 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 		return true;
 	}
 
-	if (what != 0) {
+	if (what != NULL) {
 		if (what->IsLaserFence) {
-			if (Cell_Building() != 0 || Cell_Terrain() != 0) {
+			if (Cell_Building() != NULL || Cell_Terrain() != NULL) {
 				return false;
 			}
 		} else if (what->IsLaserFencePost || what->IsGate) {
 			ObjectClass *obj = Cell_Object(Point2D(0, 0), false);
-			if (obj != 0) {
+			if (obj != NULL) {
 				if (obj->RTTI != RTTI_BUILDING) {
 					return false;
 				}
@@ -550,8 +550,8 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 				return false;
 			}
 		} else {
-			if (what->ToTile == 0) {
-				if (Cell_Object(Point2D(0, 0), false) != 0) {
+			if (what->ToTile == NULL) {
+				if (Cell_Object(Point2D(0, 0), false) != NULL) {
 					return false;
 				}
 				if ((Flag.Composite & 0x3F) != 0) {
@@ -561,7 +561,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 				if (ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count() && !IsometricTileTypes[ITType]->IsMorphable) {
 					return false;
 				}
-				if (Cell_Building() != 0) {
+				if (Cell_Building() != NULL) {
 					return false;
 				}
 			}
@@ -579,14 +579,14 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 	}
 
 	if (Overlay != OVERLAY_NONE) {
-		HouseClass *owner = 0;
+		HouseClass *owner = NULL;
 		if (Owner >= HOUSE_FIRST) {
 			owner = Houses[Owner];
 		}
 
 		if (Overlay == OVERLAY_BRICK_WALL || Overlay == OVERLAY_SANDBAG_WALL) {
-			if (what != 0) {
-				if (what->ToOverlay != 0 && what->ToOverlay->HeapID == Overlay && OverlayData >= 0x10 || what == Rule->WallTower || what == Rule->GDIGateOne || what == Rule->GDIGateTwo) {
+			if (what != NULL) {
+				if (what->ToOverlay != NULL && what->ToOverlay->HeapID == Overlay && OverlayData >= 0x10 || what == Rule->WallTower || what == Rule->GDIGateOne || what == Rule->GDIGateTwo) {
 					if (owner == who) {
 						return true;
 					}
@@ -595,8 +595,8 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 		}
 
 		if (Overlay == OVERLAY_NOD_WALL) {
-			if (what != 0) {
-				if ((what->ToOverlay != 0 && what->ToOverlay->HeapID == OVERLAY_NOD_WALL && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
+			if (what != NULL) {
+				if ((what->ToOverlay != NULL && what->ToOverlay->HeapID == OVERLAY_NOD_WALL && OverlayData >= 0x10) || what == Rule->NodGateOne || what == Rule->NodGateTwo) {
 					if (owner == who) {
 						return true;
 					}
@@ -604,7 +604,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType speed, BuildingTypeClass *what, Hous
 			}
 		}
 
-		if (what != 0 && what->IsLaserFence && (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != TIBERIUM_NONE)) {
+		if (what != NULL && what->IsLaserFence && (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != TIBERIUM_NONE)) {
 			if (Is_Bridge_Here() || WasUnderBridge || Ramp != RAMP_NONE) {
 				return false;
 			}
@@ -1376,13 +1376,13 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 
 		if (IsFoundationCopyHere) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
-				1, point + xpoint, cliprect, flags, 0, height_offset);
+				1, point + xpoint, cliprect, flags, NULL, height_offset);
 		} else if (ok) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
 				0, point + xpoint, cliprect, flags, 0, height_offset);
 		} else {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
-				Ramp + 2, point + xpoint, cliprect, flags, 0, height_offset);
+				Ramp + 2, point + xpoint, cliprect, flags, NULL, height_offset);
 		}
 	}
 
@@ -1535,7 +1535,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 				shapenum += _bridge_variation[(CellID.X & 3) | (4 * (CellID.Y & 3))];
 			}
 
-			Draw_Shape(*LogicalSurface, *Drawer, shape, shapenum, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, AltBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, shapenum, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_GROUND, AltBrightness);
 			LastBridgeDrawFrame = Frame;
 			LastBridgeDrawRect = TacticalRect;
 			LastBridgeDrawRedraws = Map.Redraws;
@@ -1561,17 +1561,17 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 		ShapeSet const * tibshape = (ShapeSet const *)overlaytodisplay->Get_Image_Data();
 
 		if (Ramp != RAMP_NONE) {
-			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT, 0, SlopeZShapes[Ramp - 1]);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT, 0, SlopeZShapes[Ramp - 1]);
 		} else {
-			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT);
 		}
 	} else if (otype->IsWall) {
-		Draw_Shape(*LogicalSurface, *ColorSchemes[PlayerPtr->Scheme]->Converter, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
+		Draw_Shape(*LogicalSurface, *ColorSchemes[PlayerPtr->Scheme]->Converter, shape, OverlayData, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_90DEG, Brightness);
 	} else if (otype->HeapID == OVERLAY_VEINS) {
 		if (Ramp != RAMP_NONE) {
-			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(ISO_TILE_PIXEL_W / 2, -2));
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_GROUND, TileBrightness, 0, SlopeZShapes[Ramp - 1], 0, Point2D(ISO_TILE_PIXEL_W / 2, -2));
 		} else {
-			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, 0, -2 - yoffset, ZGRAD_GROUND, TileBrightness);
+			Draw_Shape(*LogicalSurface, *TerrainDrawer, shape, OverlayData, point, cliprect, flags, NULL, -2 - yoffset, ZGRAD_GROUND, TileBrightness);
 		}
 	} else {
 		bool flat = otype->IsDrawFlat;
@@ -1580,14 +1580,14 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 			offsetY = 0;
 		}
 		if (otype->IsCrate) {
-			Draw_Shape(*LogicalSurface, *Drawer, shape, 0, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, 0, point, cliprect, flags, NULL, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		} else if (otype->IsRubble) {
 			ShapeSet const * rubble_shape;
 			int frame;
 			if (!Rubble || !Rubble->Get_Rubble_Shape(&rubble_shape, &frame)) return;
-			Draw_Shape(*LogicalSurface, *Drawer, rubble_shape, frame, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, rubble_shape, frame, point, cliprect, flags, NULL, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		} else {
-			Draw_Shape(*LogicalSurface, *Drawer, shape, OverlayData, point, cliprect, flags, 0, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
+			Draw_Shape(*LogicalSurface, *Drawer, shape, OverlayData, point, cliprect, flags, NULL, offsetY - yoffset - 2, flat ? ZGRAD_GROUND : ZGRAD_90DEG, TileBrightness);
 		}
 	}
 }

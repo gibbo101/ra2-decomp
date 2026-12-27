@@ -119,11 +119,11 @@ int __fastcall Audio_File_Init(int count, int size)
 			AudioServiceSetInterval(&AudioFileThread.Timer, AudioFileThread.Period);
 			AudioServiceSetMustServiceInterval(&AudioFileThread.Timer, AudioFileThread.Period * 4);
 			AudioServiceSetResetInterval(&AudioFileThread.Timer, AudioFileThread.Period * 4);
-			AudioFileThreadHandle = CreateThread(0, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &AudioFileThread, 0, &AudioFileThreadId);
+			AudioFileThreadHandle = CreateThread(NULL, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &AudioFileThread, 0, &AudioFileThreadId);
 			if (AudioFileThreadHandle) {
 				AudioFileThreadRunning = 1;
 				if (!SetThreadPriority(AudioFileThreadHandle, THREAD_PRIORITY_HIGHEST)) {
-					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, ARRAY_SIZE(message), 0);
+					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(), 0, message, ARRAY_SIZE(message), NULL);
 					DebugString("Unable to change the priority of the Streamer Thread - %s\n", message);
 				} else {
 					AudioFileRing = STM_StreamCreate();
@@ -168,7 +168,7 @@ DWORD WINAPI Audio_File_Thread(StreamerThreadData * data)
 				}
 			} else if (AudioFileMode == AUDIO_FILE_RECORD && STM_StreamTotalBytesTillFull(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
 				if (AudioFileFlushQueue) {
-					STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, (unsigned int)STM_StreamTotalBytes(stream) / 2, 0);
+					STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, (unsigned int)STM_StreamTotalBytes(stream) / 2, NULL);
 					fflush(AudioFileStream);
 				}
 			}
@@ -190,7 +190,7 @@ void __fastcall Audio_File_Shutdown(void)
 	}
 	if (AudioFileWindows) {
 		delete AudioFileWindows;
-		AudioFileWindows = 0;
+		AudioFileWindows = NULL;
 	}
 	AudioFileWindowCount = 0;
 	if (AudioFileThreadRunning) {
@@ -202,15 +202,15 @@ void __fastcall Audio_File_Shutdown(void)
 	}
 	if (AudioFileReadQueue) {
 		STM_AccessRelease(AudioFileReadQueue);
-		AudioFileReadQueue = 0;
+		AudioFileReadQueue = NULL;
 	}
 	if (AudioFileFlushQueue) {
 		STM_AccessRelease(AudioFileFlushQueue);
-		AudioFileFlushQueue = 0;
+		AudioFileFlushQueue = NULL;
 	}
 	if (AudioFileRing) {
 		STM_StreamDestroy(AudioFileRing);
-		AudioFileRing = 0;
+		AudioFileRing = NULL;
 	}
 	if (AudioFileLocksReady) {
 		DeleteCriticalSection(&AudioFileLock);
@@ -225,7 +225,7 @@ void __fastcall Add_Audio_File_Window(HWND window)
 {
 	if (AudioFileReady && window) {
 		int * slot = AudioFileWindows;
-		int * empty = 0;
+		int * empty = NULL;
 		for (int i = 1; i < AudioFileWindowSlots; i++, slot++) {
 			if (!*slot) {
 				if (!empty) empty = slot;
@@ -248,7 +248,7 @@ void __fastcall Remove_Audio_File_Window(HWND window)
 		int * slot = AudioFileWindows;
 		for (int i = 1; i < count; i++, slot++) {
 			if (*slot == (int)window) {
-				*slot = 0;
+				*slot = NULL;
 				AudioFileWindowCount--;
 				return;
 			}
@@ -279,7 +279,7 @@ int __fastcall Audio_File_Find(int value)
 int __fastcall Audio_File_Window(int index)
 {
 	if (AudioFileReady && index >= 0 && index < AudioFileWindowSlots) return AudioFileWindows[index];
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x0053E4F0
@@ -290,7 +290,7 @@ int __fastcall Audio_File_Record(char const * name)
 		AudioFileStream = fopen(name, "wb");
 		if (AudioFileStream) AudioFileMode = AUDIO_FILE_RECORD;
 		LeaveCriticalSection(&AudioFileLock);
-		return AudioFileStream != 0;
+		return AudioFileStream != NULL;
 	}
 	return 0;
 }
@@ -304,14 +304,14 @@ int __fastcall Audio_File_Open_Stream(char const * name)
 		AudioFileFillFailed = 0;
 		if (AudioFileStream) {
 			AudioFileMode = AUDIO_FILE_PLAYBACK;
-			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), 0) != STM_OK) {
+			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), NULL) != STM_OK) {
 				AudioFileFillFailed = 1;
 			}
 		}
 		LeaveCriticalSection(&AudioFileLock);
-		return AudioFileStream != 0;
+		return AudioFileStream != NULL;
 	}
-	return 0;
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x0053E5F0
@@ -323,7 +323,7 @@ void __fastcall Audio_File_Close_Stream(void)
 		AudioFileMode = AUDIO_FILE_CLOSED;
 		if (AudioFileStream) {
 			fclose(AudioFileStream);
-			AudioFileStream = 0;
+			AudioFileStream = NULL;
 		}
 		LeaveCriticalSection(&AudioFileLock);
 	}
@@ -335,7 +335,7 @@ void __fastcall StreamerThreadFlush(void)
 	if (AudioFileReady) {
 		EnterCriticalSection(&AudioFileLock);
 		if (AudioFileStream && AudioFileRing && AudioFileMode == AUDIO_FILE_RECORD && AudioFileFlushQueue) {
-			STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileFlushQueue), 0);
+			STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileFlushQueue), NULL);
 			fflush(AudioFileStream);
 		}
 		LeaveCriticalSection(&AudioFileLock);

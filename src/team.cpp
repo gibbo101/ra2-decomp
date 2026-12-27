@@ -1619,7 +1619,7 @@ void TeamClass::TMission_ENTER_GRINDER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterGrinder() != 0;
+		bool entered = unit->EnterGrinder() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1634,7 +1634,7 @@ void TeamClass::TMission_ENTER_TANK_BUNKER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterTankBunker() != 0;
+		bool entered = unit->EnterTankBunker() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1649,7 +1649,7 @@ void TeamClass::TMission_ENTER_BIO_REACTOR(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterBioReactor() != 0;
+		bool entered = unit->EnterBioReactor() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1664,7 +1664,7 @@ void TeamClass::TMission_ENTER_BATTLE_BUNKER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterBattleBunker() != 0;
+		bool entered = unit->EnterBattleBunker() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1679,7 +1679,7 @@ void TeamClass::TMission_GARRISON_STRUCTURE(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->GarrisonStructure() != 0;
+		bool entered = unit->GarrisonStructure() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);

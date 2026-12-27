@@ -14,7 +14,7 @@
 
 static inline void Reset_Defaults(BitFont * font)
 {
-	font->InternalPTR = 0;
+	font->InternalPTR = NULL;
 	font->Color = 0x7FFF;
 	font->ShadowColor = 0x3555;
 	font->TabWidth = 0x40;
@@ -23,8 +23,8 @@ static inline void Reset_Defaults(BitFont * font)
 	font->Stride = 1;
 	font->LineHeight = 1;
 	font->TabOrigin = 0;
-	font->pGraphBuffer = 0;
-	font->MissingChar = 0;
+	font->pGraphBuffer = NULL;
+	font->MissingChar = NULL;
 	SetRect((RECT *)&font->Bounds, 0, 0, 0, 0);
 	font->Spacing = 1;
 }
@@ -85,17 +85,17 @@ struct FontFileHeaderType {
 // FUNCTION: GAMEMD 0x00433990
 BitFont::InternalData * BitFont::LoadInternalData(char const * filename)
 {
-	InternalData * data = 0;
+	InternalData * data = NULL;
 	FontShortHeaderType header;
 	CCFileClass * file = new CCFileClass(filename);
-	if (file != 0) {
+	if (file != NULL) {
 		if (file->Is_Available() && file->Open(FileClass::READ)) {
 			data = new InternalData;
 			if (data != 0) {
 				memset(data, 0, sizeof(InternalData));
 				data->SymbolTable =
 					(unsigned short *)operator new(0x10000 * sizeof(unsigned short));
-				if (data->SymbolTable != 0) {
+				if (data->SymbolTable != NULL) {
 					memset(data->SymbolTable, 0, 0x10000 * sizeof(unsigned short));
 					if (file->Read(&header, sizeof(header)) == sizeof(header)) {
 						if (header.Magic == 0x546E6F66) {
@@ -263,7 +263,7 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 	int line_height = LineHeight;
 	int total_height = line_height;
 	int count = 0;
-	wchar_t const * break_text = 0;
+	wchar_t const * break_text = NULL;
 	unsigned short previous = 0;
 	unsigned short ch = *text++;
 	while (ch) {
@@ -305,7 +305,7 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 					}
 					line_width = 0;
 					count = 0;
-					break_text = 0;
+					break_text = NULL;
 					total_height += line_height;
 				} else if (line_width > max_line_width) max_line_width = line_width;
 			}
@@ -323,7 +323,7 @@ bool BitFont::GetTextDimension(wchar_t const * text, int * width, int * height, 
 // FUNCTION: GAMEMD 0x00433ED0
 int BitFont::String_Pixel_Width(wchar_t const * text, int maxwidth)
 {
-	GetTextDimension(text, &maxwidth, 0, maxwidth);
+	GetTextDimension(text, &maxwidth, NULL, maxwidth);
 	return maxwidth;
 }
 
@@ -332,10 +332,10 @@ int BitFont::Bold_String_Pixel_Width(wchar_t const * text, int maxwidth)
 {
 	if (IsBold) {
 		Spacing = 2;
-		GetTextDimension(text, &maxwidth, 0, maxwidth);
+		GetTextDimension(text, &maxwidth, NULL, maxwidth);
 		Spacing = 1;
 	} else {
-		GetTextDimension(text, &maxwidth, 0, maxwidth);
+		GetTextDimension(text, &maxwidth, NULL, maxwidth);
 	}
 	return maxwidth;
 }
@@ -526,7 +526,7 @@ int BitFont::Draw_String(wchar_t const * text, int x, int y, int length, int rev
 				if (count >= reveal) {
 					Color = saved;
 					int width;
-					GetTextDimension(text, &width, 0, 0);
+					GetTextDimension(text, &width, NULL, 0);
 					return x + width;
 				}
 				if (t < 8) {
@@ -557,7 +557,7 @@ int BitFont::Draw_String(wchar_t const * text, int x, int y, int length, int rev
 // FUNCTION: GAMEMD 0x004346C0
 unsigned char * BitFont::GetCharacterBitmap(wchar_t ch)
 {
-	unsigned char * result = 0;
+	unsigned char * result = NULL;
 	InternalData * data = InternalPTR;
 	if (data) {
 		int index = data->SymbolTable[ch];
@@ -598,7 +598,7 @@ void BitFont::Widen_Space(void)
 {
 	if (InternalPTR) {
 		LineHeight++;
-		unsigned char * p = 0;
+		unsigned char * p = NULL;
 		int index = InternalPTR->SymbolTable[' '];
 		if (index) p = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
 		(*p)++;
@@ -610,10 +610,10 @@ void BitFont::Set_Wide_Space(void)
 {
 	if (InternalPTR) {
 		LineHeight++;
-		unsigned char * space = 0;
+		unsigned char * space = NULL;
 		int index = InternalPTR->SymbolTable[' '];
 		if (index) space = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
-		unsigned char * dest = 0;
+		unsigned char * dest = NULL;
 		index = InternalPTR->SymbolTable[0x3000];
 		if (index) dest = (unsigned char *)(InternalPTR->SymbolDataSize * (index - 1) + InternalPTR->Bitmaps);
 		if (dest) {
@@ -665,7 +665,7 @@ void BitFont::Lock(Surface * surface)
 void BitFont::UnLock(Surface * surface)
 {
 	surface->Unlock();
-	pGraphBuffer = 0;
+	pGraphBuffer = NULL;
 	PitchDiv2 = 0;
 }
 
@@ -686,10 +686,10 @@ int BitFont::Char_Pixel_Width(wchar_t ch)
 // FUNCTION: GAMEMD 0x004349F0
 void BitFont::Init(void)
 {
-	InternalPTR = 0;
+	InternalPTR = NULL;
 	TabOrigin = 0;
-	pGraphBuffer = 0;
-	MissingChar = 0;
+	pGraphBuffer = NULL;
+	MissingChar = NULL;
 	Color = 0x7FFF;
 	ShadowColor = 0x3555;
 	TabWidth = 0x40;

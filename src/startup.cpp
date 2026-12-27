@@ -394,7 +394,7 @@ int __fastcall Audio_File_Open_Stream(char const *);
 void Free_Game_Modes(void);
 void __cdecl Prog_End(void);
 void Emergency_Exit(void);
-#define START_TEXT(label, line) StringTable::LoadString(label, 0, "D:\\ra2mdpost\\Startup.CPP", line)
+#define START_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Startup.CPP", line)
 const struct RegStruct {
 	const GUID *clsid;
 	const char *name;
@@ -580,7 +580,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	char netbuf[INIClass::MAX_LINE_LENGTH];
 	memset(netbuf, 0, sizeof(netbuf));
 	char *netptr = netbuf;
-	bool found = ConfigINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
+	bool found = ConfigINI.Get_String("Network", "DestNet", NULL, netbuf, sizeof(netbuf)) != 0;
 	if (found && netptr != NULL && strlen(netbuf)) {
 		NetNumType net;
 		NetNodeType node;

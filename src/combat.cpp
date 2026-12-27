@@ -124,7 +124,7 @@ int __fastcall Explosion_Damage(
 	DynamicVectorClass<DamageGroup *> groups;
 	int i;
 
-	if (!strength || Scen->Special.IsInert || warhead == 0) {
+	if (!strength || Scen->Special.IsInert || warhead == NULL) {
 		return EXPLOSION_MISSED;
 	}
 
@@ -153,7 +153,7 @@ int __fastcall Explosion_Damage(
 			cptr, (int)warhead->SpreadFactor);
 
 		TechnoClass *techno;
-		while ((techno = AircraftTracker.Get()) != 0) {
+		while ((techno = AircraftTracker.Get()) != NULL) {
 			if (techno->IsActive &&
 				techno->IsDown &&
 				techno->Strength > 0) {
@@ -354,7 +354,7 @@ int __fastcall Explosion_Damage(
 		int ittype =
 			cptr->ITType - IsometricTileTypeClass::BridgeSet + 1;
 
-		CellClass *bcptr = 0;
+		CellClass *bcptr = NULL;
 		if (cptr->IsUnderBridge) {
 			if (cptr->IsBridgeDeck) {
 				bcptr = &Map[cptr->Fetch_CellID()];
@@ -481,21 +481,21 @@ int __fastcall Explosion_Damage(
 
 		for (i = 0; i < Rule->BarrelDebris.Count(); i++) {
 			if (Percent_Chance(15)) {
-				new VoxelAnimClass(Rule->BarrelDebris[i], coord, 0);
+				new VoxelAnimClass(Rule->BarrelDebris[i], coord, NULL);
 				break;
 			}
 		}
 
 		if (Percent_Chance(25)) {
 			(new ParticleSystemClass(
-				Rule->BarrelParticle, coord, 0, 0, COORD_NONE))
+				Rule->BarrelParticle, coord, NULL, NULL, COORD_NONE))
 				->Spawn_Held_Particle(coord, coord);
 		}
 	}
 
-	if (warhead->Particle != 0) {
+	if (warhead->Particle != NULL) {
 		ParticleSystemClass *psys = new ParticleSystemClass(
-			warhead->Particle, coord, 0, 0, COORD_NONE, house);
+			warhead->Particle, coord, NULL, NULL, COORD_NONE, house);
 		psys->Spawn_Held_Particle(coord, coord);
 	}
 

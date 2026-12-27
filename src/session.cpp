@@ -218,7 +218,7 @@ SessionOptionsClass::SessionOptionsClass(void)
 
 // FUNCTION: GAMEMD 0x006970A0
 SessionClass::SessionClass(void) :
-	MPGameMode(0)
+	MPGameMode(NULL)
 {
 	Type = GAME_NORMAL;
 	CommProtocol = DEFAULT_COMM_PROTOCOL;
@@ -273,7 +273,7 @@ SessionClass::SessionClass(void) :
 	memset(ManglerServerNames, 0, sizeof(ManglerServerNames));
 	memset(ManglerServerPorts, 0, sizeof(ManglerServerPorts));
 
-	MultiplayerObserver = 0;
+	MultiplayerObserver = FALSE;
 	Unknown_304 = 0;
 	LastNicknameSlot = -1;
 	WOLLimitResolution = false;
@@ -597,7 +597,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 	wchar_t handle[MPLAYER_NAME_MAX];
 	ConfigINI.Get_UnicodeString(
 		"MultiPlayer", "Handle",
-		StringTable::LoadString("TXT_NONAME", 0, "D:\\ra2mdpost\\Session.CPP", 0x4ee), handle, ARRAY_SIZE(handle));
+		StringTable::LoadString("TXT_NONAME", NULL, "D:\\ra2mdpost\\Session.CPP", 0x4ee), handle, ARRAY_SIZE(handle));
 	::WideToCharString(Handle, handle, -1);
 
 	Color = ConfigINI.Get_Int("MultiPlayer", "Color", Color);
@@ -660,7 +660,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 		entry = new char[INITSTRBUF_MAX];
 		if (entry) {
 			entry[0] = 0;
-			ConfigINI.Get_String("InitStrings", ConfigINI.Get_Entry("InitStrings", index), 0, entry,
+			ConfigINI.Get_String("InitStrings", ConfigINI.Get_Entry("InitStrings", index), NULL, entry,
 									INITSTRBUF_MAX);
 			_strupr(entry);
 			InitStrings.Add(entry);
@@ -671,7 +671,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 	int phonecount = ConfigINI.Entry_Count("PhoneBook");
 	for (index = 0; index < phonecount; index++) {
 		phone = new PhoneEntryClass;
-		ConfigINI.Get_String("PhoneBook", ConfigINI.Get_Entry("PhoneBook", index), 0, buf, sizeof(buf));
+		ConfigINI.Get_String("PhoneBook", ConfigINI.Get_Entry("PhoneBook", index), NULL, buf, sizeof(buf));
 
 		tokenptr = strtok(buf, "|");
 		if (tokenptr) {
@@ -681,7 +681,7 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 			phone->Name[0] = 0;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			strcpy(phone->Number, tokenptr);
 			_strupr(phone->Number);
@@ -689,42 +689,42 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 			phone->Number[0] = 0;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			sscanf(tokenptr, "%x", &phone->Settings.Port);
 		} else {
 			phone->Settings.Port = 0;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.IRQ = atoi(tokenptr);
 		} else {
 			phone->Settings.IRQ = -1;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.Baud = atoi(tokenptr);
 		} else {
 			phone->Settings.Baud = -1;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.Compression = atoi(tokenptr);
 		} else {
 			phone->Settings.Compression = -1;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.ErrorCorrection = atoi(tokenptr);
 		} else {
 			phone->Settings.ErrorCorrection = 0;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			strcpy(buf, tokenptr);
 			for (i = 0; i < DIAL_METHODS; i++) {
@@ -740,21 +740,21 @@ void SessionClass::Read_MultiPlayer_Settings(void)
 			phone->Settings.DialMethod = DIAL_TOUCH_TONE;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.InitStringIndex = atoi(tokenptr);
 		} else {
 			phone->Settings.InitStringIndex = -1;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			phone->Settings.CallWaitStringIndex = atoi(tokenptr);
 		} else {
 			phone->Settings.CallWaitStringIndex = CALL_WAIT_CUSTOM;
 		}
 
-		tokenptr = strtok(0, "|");
+		tokenptr = strtok(NULL, "|");
 		if (tokenptr) {
 			strcpy(phone->Settings.CallWaitString, tokenptr);
 		} else {
@@ -1002,7 +1002,7 @@ void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char
 
 	int percent = 0;
 	int size;
-	char *head = 0;
+	char *head = NULL;
 	char *end;
 	do {
 		percent += 5;
@@ -1033,7 +1033,7 @@ void __fastcall Read_Map_Header(char const *filename, wchar_t *description, char
 	DebugString("Read first %d%% of file looking for [Basic] section\n", percent);
 
 	percent = 0;
-	char *tail = 0;
+	char *tail = NULL;
 	int length;
 	do {
 		percent++;

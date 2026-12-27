@@ -225,16 +225,16 @@ struct QueueRecord {
 // FUNCTION: GAMEMD 0x00646C90
 QueueRecord::QueueRecord(void)
 {
-	Objects = 0;
+	Objects = NULL;
 	Total = 0;
 	for (int i = 0; i < ARRAY_SIZE(LayerObjects); i++) {
-		LayerObjects[i] = 0;
+		LayerObjects[i] = NULL;
 		LayerCount[i] = 0;
 	}
-	LogicObjects = 0;
+	LogicObjects = NULL;
 	LogicCount = 0;
 	BufferSize = 0x20000;
-	Buffer = 0;
+	Buffer = NULL;
 }
 
 // FUNCTION: GAMEMD 0x00646CE0
@@ -457,8 +457,8 @@ extern unsigned short SentCommandCount;
 void __fastcall Clean_DoList(ConnManClass *net);
 static inline void Stop_Game(bool is_cancelled)
 {
-	Session.LoadGame = 0;
-	Session.EmergencySave = 0;
+	Session.LoadGame = false;
+	Session.EmergencySave = false;
 	GameActive = false;
 	if (IsMono) {
 		Mono_Window_Hide();
@@ -1160,12 +1160,12 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 		TacticalActive = false;
 		ReconnectResult = -1;
 		ReconnectDialog = (HWND)WS_Create_Dialog(ProgramInstance, IDD_MPLAYER_DISCONNECT, MainWindow,
-			Reconnect_Dialog_Proc, 0);
+			Reconnect_Dialog_Proc, FALSE);
 		if (ReconnectDialog) {
 			SetWindowLongA(ReconnectDialog, DWL_USER, (long)&ReconnectResult);
 			OwnerDraw::Show_Dialog(ReconnectDialog, IDD_MPLAYER_DISCONNECT);
 			ShowWindow(ReconnectDialog, SW_SHOWNORMAL);
-			SendMessageA(ReconnectDialog, OD_SETTOP, 0, 1);
+			SendMessageA(ReconnectDialog, OD_SETTOP, 0, TRUE);
 			WasMouseCaptured = MouseCursor->Is_Captured();
 			if (WasMouseCaptured) {
 				MouseCursor->Release_Mouse();
@@ -1256,11 +1256,11 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 			if (i == 0) {
 				DebugString("Outvoted player is me!\n");
 				for (i = 1; i < Session.Players.Count(); i++) {
-					Kick_Player_Now(net, net->Connection_Index(Session.Players[i]->Player.ID), their, 0);
+					Kick_Player_Now(net, net->Connection_Index(Session.Players[i]->Player.ID), their, false);
 				}
 				break;
 			}
-			Kick_Player_Now(net, net->Connection_Index(Session.Players[i]->Player.ID), their, 1);
+			Kick_Player_Now(net, net->Connection_Index(Session.Players[i]->Player.ID), their, true);
 		}
 	}
 	return 0;
@@ -2100,15 +2100,15 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 				ReconnectPingTicks++;
 				if (WestwoodOnline_Tournament) {
 					if (!PingMissCounted5 && ReconnectPingTicks > 5 && !g_PingsReceived) {
-						PingMissCounted5 = 1;
+						PingMissCounted5 = true;
 						PingMissCount5++;
 					}
 					else if (!PingMissCounted10 && ReconnectPingTicks > 10 && !g_PingsReceived) {
-						PingMissCounted10 = 1;
+						PingMissCounted10 = true;
 						PingMissCount10++;
 					}
 					if (PingMissCount5 > 5 || PingMissCount10 > 2) {
-						TournamentPingTimeout = 1;
+						TournamentPingTimeout = true;
 						*rc = IDCANCEL;
 						return(FALSE);
 					}
@@ -2322,7 +2322,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 	EventClass prevevent;
 	int datasize;
 	int storedsize;
-	unsigned char * unitsptr = 0;
+	unsigned char * unitsptr = NULL;
 	unsigned char numunits = 0;
 	bool missiondup = false;
 	bool cached = false;
@@ -2331,8 +2331,8 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 	char * whom;
 
 	memset(&prevevent, 0, sizeof(EventClass));
-	units = 0;
-	whom = 0;
+	units = NULL;
+	whom = NULL;
 
 	if (Debug_Print_Events) {
 		DebugString("\nFrame %d: Building Send Packet\n", ::Frame);
@@ -2385,7 +2385,7 @@ int __fastcall Add_Compressed_Events(void * buf, int bufsize, int frame_delay, i
 				Compress_Megamission_List(&numunits, &size, (EventClass::EventData::MegaMissionData *)whom,
 							 (xTargetClass *)units, true);
 				*unitsptr = numunits;
-				unitsptr = 0;
+				unitsptr = NULL;
 				numunits = 0;
 				missiondup = false;
 			}
@@ -3155,7 +3155,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 	int cpu_type = PROC_PENTIUM_PRO;
 	bool mmx = false;
-	Get_CPU_Type(cpu_type, mmx, 0, 0);
+	Get_CPU_Type(cpu_type, mmx, NULL, 0);
 	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);
@@ -4226,7 +4226,7 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 
 	int cpu_type = PROC_PENTIUM_PRO;
 	bool mmx = false;
-	Get_CPU_Type(cpu_type, mmx, 0, 0);
+	Get_CPU_Type(cpu_type, mmx, NULL, 0);
 	fprintf(fp, "CPU %s, MMX %s, Vendor: %s\r\n", Get_CPU_Type_Name(), mmx ? "Yes" : "No", &VendorID);
 
 	fprintf(fp, "Frames: %d\n", Frame);

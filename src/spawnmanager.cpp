@@ -78,9 +78,9 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass cons
 		control->Unit = (AircraftClass *)SpawnType->Create_One_Of(Owner->Owner_HouseClass());
 		if (control->Unit) {
 			if (SpawnType == Rule->V3Rocket.Type || SpawnType == Rule->DMisl.Type || SpawnType == Rule->CMisl.Type) {
-				control->IsSpawnMissile = 1;
+				control->IsSpawnMissile = TRUE;
 			} else {
-				control->IsSpawnMissile = 0;
+				control->IsSpawnMissile = FALSE;
 			}
 			control->Unit->Limbo();
 			control->Unit->SpawnOwner = Owner;
@@ -90,8 +90,8 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass cons
 		}
 	}
 	UpdateTimer = 20;
-	Target = 0;
-	NewTarget = 0;
+	Target = NULL;
+	NewTarget = NULL;
 	Status = SPAWNMGR_IDLE;
 	SpawnTimer = 0;
 	SpawnManagerList.Add(this);
@@ -103,12 +103,12 @@ SpawnManagerClass::SpawnManagerClass(void) :
 	UpdateTimer(),
 	SpawnTimer()
 {
-	Owner = 0;
-	SpawnType = 0;
+	Owner = NULL;
+	SpawnType = NULL;
 	SpawnCount = 0;
 	UpdateTimer = 0;
-	Target = 0;
-	NewTarget = 0;
+	Target = NULL;
+	NewTarget = NULL;
 	Status = SPAWNMGR_IDLE;
 	SpawnTimer = 0;
 	SpawnManagerList.Add(this);
@@ -147,18 +147,18 @@ void SpawnManagerClass::KillNodes(void)
 		if (SpawnedNodes[index]->Status == SPAWN_IDLE || SpawnedNodes[index]->Status == SPAWN_RELOADING) {
 			SpawnedNodes[index]->Status = SPAWN_DEAD;
 			SpawnedNodes[index]->Unit->Delete_Me();
-			SpawnedNodes[index]->Unit = 0;
+			SpawnedNodes[index]->Unit = NULL;
 			SpawnedNodes[index]->SpawnTimer = delay;
 		} else if (SpawnedNodes[index]->Status == SPAWN_TAKEOFF) {
 			KamikazeTargetManager.Remove(SpawnedNodes[index]->Unit);
 			SpawnedNodes[index]->Status = SPAWN_DEAD;
 			SpawnedNodes[index]->Unit->Delete_Me();
-			SpawnedNodes[index]->Unit = 0;
+			SpawnedNodes[index]->Unit = NULL;
 			SpawnedNodes[index]->SpawnTimer = delay;
 		} else {
 			SpawnedNodes[index]->Status = SPAWN_DEAD;
 			KamikazeTargetManager.Add(SpawnedNodes[index]->Unit, Target);
-			SpawnedNodes[index]->Unit = 0;
+			SpawnedNodes[index]->Unit = NULL;
 			SpawnedNodes[index]->SpawnTimer = delay;
 		}
 	}
@@ -181,11 +181,11 @@ void SpawnManagerClass::AI()
 		AircraftClass *unit = SpawnedNodes[i]->Unit;
 		switch (SpawnedNodes[i]->Status) {
 		case SPAWN_IDLE:
-			if (Target == 0 || SpawnTimer.Value() || Status == SPAWNMGR_COOLDOWN ||
+			if (Target == NULL || SpawnTimer.Value() || Status == SPAWNMGR_COOLDOWN ||
 				Owner->House->IonSensitivesShouldBeOffline()) {
 				break;
 			}
-			if (SpawnedNodes[i]->IsSpawnMissile == 1) {
+			if (SpawnedNodes[i]->IsSpawnMissile == TRUE) {
 				if (((FootClass *)Owner)->Locomotion.operator->()->Is_Moving()) {
 					break;
 				}
@@ -202,10 +202,10 @@ void SpawnManagerClass::AI()
 			} else {
 				SpawnTimer = 20;
 			}
-			if (SpawnedNodes[i]->IsSpawnMissile == 1) {
+			if (SpawnedNodes[i]->IsSpawnMissile == TRUE) {
 				WeaponTypeClass *weapon =
 					Owner->Get_Class_Weapon_Data(0)->Weapon;
-				if (weapon != 0 && weapon->Burst > 1) {
+				if (weapon != NULL && weapon->Burst > 1) {
 					burst = true;
 					Owner->BurstIndex = i & 1;
 				}
@@ -240,15 +240,15 @@ void SpawnManagerClass::AI()
 			if (burst) {
 				Owner->BurstIndex = 0;
 			}
-			if (SpawnedNodes[i]->IsSpawnMissile == 1) {
-				if (NewTarget != 0) {
+			if (SpawnedNodes[i]->IsSpawnMissile == TRUE) {
+				if (NewTarget != NULL) {
 					Target = NewTarget;
-					NewTarget = 0;
+					NewTarget = NULL;
 				}
-				unit->Assign_Destination(Target, 1);
+				unit->Assign_Destination(Target, true);
 			} else {
 				CellClass &cell = Map[Owner->Get_Cell()];
-				unit->Assign_Destination(&cell.Adjacent_Cell(FACING_N), 1);
+				unit->Assign_Destination(&cell.Adjacent_Cell(FACING_N), true);
 			}
 			unit->QueueMission(MISSION_MOVE, false);
 			break;
@@ -260,33 +260,33 @@ void SpawnManagerClass::AI()
 			break;
 
 		case SPAWN_PREPARING:
-			if (SpawnedNodes[i]->IsSpawnMissile == 1) {
+			if (SpawnedNodes[i]->IsSpawnMissile == TRUE) {
 				break;
 			}
-			if (NewTarget != 0) {
+			if (NewTarget != NULL) {
 				Target = NewTarget;
-				NewTarget = 0;
+				NewTarget = NULL;
 			}
-			if (Target == 0) {
-				unit->Assign_Destination(Owner, 1);
-				unit->Assign_Target(0);
+			if (Target == NULL) {
+				unit->Assign_Destination(Owner, true);
+				unit->Assign_Target(NULL);
 				unit->QueueMission(MISSION_MOVE, false);
 				SpawnedNodes[i]->Status = SPAWN_RETURNING;
 			} else {
 				CellClass &cell = Map[Owner->Get_Cell()];
-				unit->Assign_Destination(&cell.Adjacent_Cell(FACING_S), 1);
+				unit->Assign_Destination(&cell.Adjacent_Cell(FACING_S), true);
 				unit->QueueMission(MISSION_MOVE, false);
 			}
 			break;
 
 		case SPAWN_ATTACKING:
-			if (NewTarget != 0) {
+			if (NewTarget != NULL) {
 				Target = NewTarget;
-				NewTarget = 0;
+				NewTarget = NULL;
 			}
-			if (unit->Ammo == 0 || Target == 0) {
-				unit->Assign_Destination(Owner, 1);
-				unit->Assign_Target(0);
+			if (unit->Ammo == 0 || Target == NULL) {
+				unit->Assign_Destination(Owner, true);
+				unit->Assign_Target(NULL);
 				unit->QueueMission(MISSION_MOVE, false);
 				SpawnedNodes[i]->Status = SPAWN_RETURNING;
 			} else {
@@ -296,11 +296,11 @@ void SpawnManagerClass::AI()
 			break;
 
 		case SPAWN_RETURNING:
-			if (NewTarget != 0) {
+			if (NewTarget != NULL) {
 				Target = NewTarget;
-				NewTarget = 0;
+				NewTarget = NULL;
 			}
-			if (unit->Ammo > 0 && Target != 0) {
+			if (unit->Ammo > 0 && Target != NULL) {
 				SpawnedNodes[i]->Status = SPAWN_ATTACKING;
 				SpawnedNodes[i]->Unit->Assign_Target(Target);
 				SpawnedNodes[i]->Unit->QueueMission(MISSION_ATTACK, false);
@@ -310,8 +310,8 @@ void SpawnManagerClass::AI()
 				SpawnedNodes[i]->Status = SPAWN_RELOADING;
 				SpawnedNodes[i]->SpawnTimer = ReloadRate;
 			} else {
-				unit->Assign_Destination(Owner, 1);
-				unit->Assign_Target(0);
+				unit->Assign_Destination(Owner, true);
+				unit->Assign_Target(NULL);
 				unit->QueueMission(MISSION_MOVE, false);
 			}
 			break;
@@ -332,9 +332,9 @@ void SpawnManagerClass::AI()
 				if (SpawnType == Rule->V3Rocket.Type ||
 					SpawnType == Rule->DMisl.Type ||
 					SpawnType == Rule->CMisl.Type) {
-					SpawnedNodes[i]->IsSpawnMissile = 1;
+					SpawnedNodes[i]->IsSpawnMissile = TRUE;
 				} else {
-					SpawnedNodes[i]->IsSpawnMissile = 0;
+					SpawnedNodes[i]->IsSpawnMissile = FALSE;
 				}
 				SpawnedNodes[i]->Unit->Limbo();
 				SpawnedNodes[i]->Unit->SpawnOwner = Owner;
@@ -347,11 +347,11 @@ void SpawnManagerClass::AI()
 	bool flag = false;
 	switch (Status) {
 	case SPAWNMGR_IDLE:
-		if (NewTarget != 0) {
+		if (NewTarget != NULL) {
 			Target = NewTarget;
-			NewTarget = 0;
+			NewTarget = NULL;
 		}
-		if (Target != 0) {
+		if (Target != NULL) {
 			if (!Owner->IsCloseEnoughToAttack(Target)) {
 				ResetTarget();
 				return;
@@ -361,7 +361,7 @@ void SpawnManagerClass::AI()
 		break;
 
 	case SPAWNMGR_LAUNCHING: {
-		if (Target == 0) {
+		if (Target == NULL) {
 			ResetTarget();
 			return;
 		}
@@ -378,7 +378,7 @@ void SpawnManagerClass::AI()
 					flag = true;
 					KamikazeTargetManager.Add(SpawnedNodes[index]->Unit, Target);
 					KamikazeTargetManager.UpdateTimer = 2;
-					if (SpawnedNodes[index]->IsSpawnMissile == 1) {
+					if (SpawnedNodes[index]->IsSpawnMissile == TRUE) {
 						SpawnedNodes[index]->Status = SPAWN_TAKEOFF;
 						if (SpawnType == Rule->V3Rocket.Type) {
 							SpawnedNodes[index]->SpawnTimer =
@@ -443,8 +443,8 @@ void SpawnManagerClass::ResetTarget(void)
 		}
 	}
 	Status = SPAWNMGR_IDLE;
-	NewTarget = 0;
-	Target = 0;
+	NewTarget = NULL;
+	Target = NULL;
 }
 
 // FUNCTION: GAMEMD 0x006B7C40
@@ -452,7 +452,7 @@ bool SpawnManagerClass::UpdateTarget(void)
 {
 	if (NewTarget) {
 		Target = NewTarget;
-		NewTarget = 0;
+		NewTarget = NULL;
 		return true;
 	}
 	return false;
@@ -462,23 +462,23 @@ bool SpawnManagerClass::UpdateTarget(void)
 void SpawnManagerClass::UnlinkPointer(AbstractClass * ptr)
 {
 	if (ptr == Target) {
-		Target = 0;
+		Target = NULL;
 		if (!NewTarget) {
 			ResetTarget();
 		}
 		return;
 	}
 	if (ptr == NewTarget) {
-		NewTarget = 0;
+		NewTarget = NULL;
 		return;
 	}
 	for (int index = SpawnedNodes.Count() - 1; index >= 0; index--) {
 		if (ptr == SpawnedNodes[index]->Unit) {
 			SpawnControl * node = SpawnedNodes[index];
-			if (node->Unit->Strength > 0 && !node->Unit->IsKamikaze && node->IsSpawnMissile != 1) {
+			if (node->Unit->Strength > 0 && !node->Unit->IsKamikaze && node->IsSpawnMissile != TRUE) {
 				return;
 			}
-			node->Unit = 0;
+			node->Unit = NULL;
 			SpawnedNodes[index]->Status = SPAWN_DEAD;
 			SpawnedNodes[index]->SpawnTimer = RegenRate;
 			return;

@@ -26,7 +26,7 @@ AudioCache * __fastcall AudioCacheCreate(AudioIDXData * bag, int cacheSize, int 
 
 	if (!cache->framePool || !cache->itemPool) {
 		AudioCacheDestroy(cache);
-		cache = 0;
+		cache = NULL;
 	}
 	return cache;
 }
@@ -60,7 +60,7 @@ AudioCacheItem * __fastcall AudioCacheGetItem(AudioCache * cache, int id)
 			return item;
 		}
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00401BE0
@@ -94,7 +94,7 @@ AudioCacheItem * __fastcall AudioCacheLoadItem(AudioCache * cache, int id)
 			item = (AudioCacheItem *)MemoryPoolGetItem(cache->itemPool);
 			if (!item) {
 				cache->bag->ClearCurrentSample();
-				return 0;
+				return NULL;
 			}
 		}
 
@@ -152,7 +152,7 @@ AudioCacheItem * __fastcall AudioCacheLoadItem(AudioCache * cache, int id)
 		}
 		AudioCacheItemFree(item);
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00401EF0

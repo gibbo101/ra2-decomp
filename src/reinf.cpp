@@ -384,7 +384,7 @@ bool Create_Reinforcement(TeamTypeClass const * teamtype, FootClass * object, Ce
 				object->Locomotion->Move_To(newcell.As_Coord());
 				object->UpdateSight(false, false, false, NULL, 0);
 				Coord c = object->Position;
-				Map.RevealArea3(c, 0, object->LastSightRange + 3, 0);
+				Map.RevealArea3(c, 0, object->LastSightRange + 3, false);
 				placed = true;
 			} else if (burrow) {
 				Coord coord = Map[newcell].Cell_Coord() - Coord(0, 0, 400);

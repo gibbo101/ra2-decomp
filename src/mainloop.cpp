@@ -572,12 +572,12 @@ bool Main_Loop(void)
 		strcpy(name, Scen->ScenarioName);
 		name[sizeof(name) - 1] = '\0';
 		char *dot = strrchr(name, '.');
-		if (dot != 0) {
+		if (dot != NULL) {
 			*dot = '\0';
 		}
 		strcat(name, ".sav");
 		swprintf(description, L"[%s]", Scen->UINameLoaded);
-		Save_Game(name, description, 0);
+		Save_Game(name, description, false);
 	}
 
 	Logic.AI();
@@ -798,11 +798,11 @@ void Message_Input(KeyNumType &input)
 		int ascii = (unsigned char)Keyboard->To_ASCII(input);
 		if (ascii == '\r' || ascii == '\\' || ascii == '\b') {
 			txt[0] = 0;
-			bool beacon = BeaconManager.FindSelected(PlayerPtr->HeapID) != 0;
+			bool beacon = BeaconManager.FindSelected(PlayerPtr->HeapID) != NULL;
 			if (beacon) {
-				swprintf(txt, StringTable::LoadString("TXT_BEACON_MESSAGE", 0, "D:\\ra2mdpost\\MainLoop.CPP", 1863));
+				swprintf(txt, StringTable::LoadString("TXT_BEACON_MESSAGE", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 1863));
 			} else {
-				swprintf(txt, StringTable::LoadString("TXT_FROM", 0, "D:\\ra2mdpost\\MainLoop.CPP", 1865), PlayerPtr->UIName);
+				swprintf(txt, StringTable::LoadString("TXT_FROM", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 1865), PlayerPtr->UIName);
 				if (ascii == '\r') {
 					ChatTarget = CHAT_TO_ENABLED;
 				} else if (ascii == '\\') {
@@ -845,7 +845,7 @@ void Message_Input(KeyNumType &input)
 
 	if ((BeaconManager.FindSelected(PlayerPtr->HeapID) && copy_input && rc == 1) || rc == 2 || rc == 4 || OwnerDraw::IMEComposing) {
 		if (copy_input == KN_ESC) {
-			BeaconManager.EditBeaconMessage(0, HOUSE_NONE, -1, true);
+			BeaconManager.EditBeaconMessage(NULL, HOUSE_NONE, -1, true);
 		} else {
 			wcsncpy(edit, Session.Messages.Get_Edit_Buf(), ARRAY_SIZE(edit));
 			edit[ARRAY_SIZE(edit) - 1] = 0;
@@ -889,7 +889,7 @@ void Message_Input(KeyNumType &input)
 					if (page) {
 						if (page == PAGE_COMMAND_DONE) {
 							int n = 0;
-							wcscpy(command, StringTable::LoadString("TXT_PAGE_COMMAND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2051));
+							wcscpy(command, StringTable::LoadString("TXT_PAGE_COMMAND", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2051));
 							wchar_t *p = &message[wcslen(command)];
 							while (*p != 0 && wcsncmp(p, L" ", 1) == 0) {
 								p++;
@@ -902,12 +902,12 @@ void Message_Input(KeyNumType &input)
 								p++;
 							}
 							if (wcslen(name) == 0) {
-								Session.Messages.Add_Message(0, -1,
-									StringTable::LoadString("TXT_NO_NAME_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2067),
+								Session.Messages.Add_Message(NULL, -1,
+									StringTable::LoadString("TXT_NO_NAME_SPECIFIED", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2067),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 							} else if (wcslen(p) == 0) {
-								Session.Messages.Add_Message(0, -1,
-									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2072),
+								Session.Messages.Add_Message(NULL, -1,
+									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2072),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 							} else {
 								swprintf(command2, L"%s > %s", Session.Players[0]->Name, name);
@@ -917,7 +917,7 @@ void Message_Input(KeyNumType &input)
 							if (rc == 4) {
 								wchar_t *buf = Session.Messages.Get_Edit_Buf();
 								if (buf) {
-									swprintf(prefix, StringTable::LoadString("TXT_FROM", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2091), PlayerPtr->UIName);
+									swprintf(prefix, StringTable::LoadString("TXT_FROM", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2091), PlayerPtr->UIName);
 									swprintf(rest, L"%s%s %s", command, name, buf);
 									Session.Messages.Remove_Edit();
 									Session.Messages.Add_Edit(Session.PrefColor, TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), prefix, 0, -1);
@@ -939,8 +939,8 @@ void Message_Input(KeyNumType &input)
 					if (reply) {
 						if (reply == PAGE_COMMAND_DONE) {
 							bool shortform = false;
-							wcscpy(command, StringTable::LoadString("TXT_REPLY_COMMAND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2121));
-							wcscpy(command2, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2122));
+							wcscpy(command, StringTable::LoadString("TXT_REPLY_COMMAND", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2121));
+							wcscpy(command2, StringTable::LoadString("TXT_REPLY_COMMAND_SHORT", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2122));
 							wchar_t *p;
 							if (wcsncmp(message, command, wcslen(command)) == 0) {
 								p = &message[wcslen(command)];
@@ -953,21 +953,21 @@ void Message_Input(KeyNumType &input)
 							}
 							swprintf(prefix, L"%s > %s", Session.Players[0]->Name, Narrow_To_Wide(g_LastPagerName));
 							if (wcslen(Narrow_To_Wide(g_LastPagerName)) == 0) {
-								Session.Messages.Add_Message(0, Session.PrefColor,
-									StringTable::LoadString("TXT_NAME_NOT_SPECIFIED", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2136),
+								Session.Messages.Add_Message(NULL, Session.PrefColor,
+									StringTable::LoadString("TXT_NAME_NOT_SPECIFIED", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2136),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 							} else if (wcslen(p) > 0) {
 								Session.Messages.Add_Message(prefix, Session.PrefColor, p,
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 							} else {
-								Session.Messages.Add_Message(0, Session.PrefColor,
-									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2149),
+								Session.Messages.Add_Message(NULL, Session.PrefColor,
+									StringTable::LoadString("TXT_CANT_SEND_BLANK_PAGE", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2149),
 									Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 							}
 							if (rc == 4) {
 								wchar_t *buf = Session.Messages.Get_Edit_Buf();
 								if (buf) {
-									swprintf(edit, StringTable::LoadString("TXT_FROM", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2161), PlayerPtr->UIName);
+									swprintf(edit, StringTable::LoadString("TXT_FROM", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2161), PlayerPtr->UIName);
 									if (shortform) {
 										swprintf(rest, L"%s %s", command2, buf);
 									} else {
@@ -1009,8 +1009,8 @@ void Message_Input(KeyNumType &input)
 							&& ((!Session.PlayerChatEnabled[i] && ChatTarget == CHAT_TO_ENABLED)
 								|| (!Houses[Session.Players[0]->Player.ID]->Is_Ally(house) && ChatTarget == CHAT_TO_ALLIES))) {
 							int scheme = GadgetClass::Get_Color_Scheme();
-							Session.Messages.Add_Message(0, 0,
-								StringTable::LoadString("TXT_OBSERVER_CANT_SEND", 0, "D:\\ra2mdpost\\MainLoop.CPP", 2234),
+							Session.Messages.Add_Message(NULL, 0,
+								StringTable::LoadString("TXT_OBSERVER_CANT_SEND", NULL, "D:\\ra2mdpost\\MainLoop.CPP", 2234),
 								scheme, TPF_TEXT, (int)(Rule->MessageDelay * TICKS_PER_MINUTE), true);
 							ChatTarget = CHAT_TO_NOBODY;
 							break;

@@ -385,7 +385,7 @@ bool AircraftClass::Is_Mission_Allowed(MissionType mission) const
 		case MISSION_PARADROP_OVERFLY:
 		case MISSION_SPYPLANE_APPROACH:
 		case MISSION_SPYPLANE_OVERFLY:
-			return(Airstrike != 0) ? true : false;
+			return(Airstrike != NULL) ? true : false;
 
 		default:
 			return(true);
@@ -655,8 +655,8 @@ int AircraftClass::Do_MISSION_SPYPLANE_APPROACH(void)
 	} else if (NavCom == NULL) {
 		Assign_Destination(TarCom, true);
 	} else if (dist <= Get_Class_Weapon_Data(0)->Weapon->Range) {
-		RemoveSight(0, 0, 0, 0);
-		UpdateSight(0, 0, 0, 0, Get_Class_Weapon_Data(0)->Weapon->Attack);
+		RemoveSight(false, false, false, NULL);
+		UpdateSight(false, false, false, NULL, Get_Class_Weapon_Data(0)->Weapon->Attack);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
 		VocClass::PlayAt(Rule->SpyPlaneCamera, PositionCoord);
 	}
@@ -678,8 +678,8 @@ int AircraftClass::Do_MISSION_SPYPLANE_OVERFLY(void)
 {
 	int dist = Planar_Distance(TarCom);
 	if (dist <= Get_Primary_Weapon()->Range) {
-		RemoveSight(0, 0, 0, 0);
-		UpdateSight(0, 0, 0, 0, Get_Class_Weapon_Data(0)->Weapon->Attack);
+		RemoveSight(false, false, false, NULL);
+		UpdateSight(false, false, false, NULL, Get_Class_Weapon_Data(0)->Weapon->Attack);
 		Coord coord = PositionCoord;
 		Map.RevealArea3(coord, 0, LastSightRange + 3, false);
 	}
@@ -838,7 +838,7 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 {
 	if (Cargo.Is_Something_Attached()) {
 		Paradrop_Cargo();
-		return 0;
+		return NULL;
 	}
 	BulletClass * bullet = BASECLASS::Fire_At(target, which);
 	if (bullet) {
@@ -1028,8 +1028,8 @@ void AircraftClass::Drop_Off_Cargo(void)
 		Cargo.Attach(unit);
 	} else {
 		unit->IsInTransport = false;
-		unit->RemoveSight(0, 0, 0, 0);
-		unit->UpdateSight(0, 0, 0, 0, 0);
+		unit->RemoveSight(false, false, false, NULL);
+		unit->UpdateSight(false, false, false, NULL, 0);
 		Map.RevealArea3(PositionCoord, unit->LastSightRange - 3, unit->LastSightRange + 3, false);
 		Cell nearby = Nearby_Location();
 		if (Radio_Link(0) == unit) {
@@ -2974,7 +2974,7 @@ LONG STDMETHODCALLTYPE AircraftClass::Is_Strafe(void)
 // FUNCTION: GAMEMD 0x0041B840
 LONG STDMETHODCALLTYPE AircraftClass::Is_Fighter(void)
 {
-	return(Class->IsFighter != 0);
+	return(Class->IsFighter != false);
 }
 
 // FUNCTION: GAMEMD 0x0041B860
@@ -3048,7 +3048,7 @@ void AircraftClass::Set_Mission(MissionType mission)
 		case MISSION_PARADROP_OVERFLY:
 		case MISSION_SPYPLANE_APPROACH:
 		case MISSION_SPYPLANE_OVERFLY:
-			if (Airstrike == 0) {
+			if (Airstrike == NULL) {
 				switch (mission) {
 					case MISSION_RETREAT:
 					case MISSION_PARADROP_APPROACH:
@@ -3075,7 +3075,7 @@ void AircraftClass::QueueMission(MissionType mission, bool start)
 		case MISSION_PARADROP_OVERFLY:
 		case MISSION_SPYPLANE_APPROACH:
 		case MISSION_SPYPLANE_OVERFLY:
-			if (Airstrike == 0) {
+			if (Airstrike == NULL) {
 				switch (mission) {
 					case MISSION_RETREAT:
 					case MISSION_PARADROP_APPROACH:
@@ -3102,7 +3102,7 @@ void AircraftClass::Override_Mission(MissionType mission, AbstractClass * tarcom
 		case MISSION_PARADROP_OVERFLY:
 		case MISSION_SPYPLANE_APPROACH:
 		case MISSION_SPYPLANE_OVERFLY:
-			if (Airstrike == 0) {
+			if (Airstrike == NULL) {
 				switch (mission) {
 					case MISSION_RETREAT:
 					case MISSION_PARADROP_APPROACH:

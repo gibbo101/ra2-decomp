@@ -49,7 +49,7 @@
 
 // FUNCTION: GAMEMD 0x0072A440
 TextLabelClass::TextLabelClass(wchar_t * txt, int x, int y, int color, TextPrintType style) :
-	GadgetClass(x, y, 1, 1, 0, 0),
+	GadgetClass(x, y, 1, 1, 0, false),
 	Text(txt),
 	UserData1(0),
 	UserData2(0),
@@ -79,7 +79,7 @@ int TextLabelClass::Draw_Me(int forced)
 				index = 0;
 			}
 			ColorScheme *scheme = ColorSchemes[index];
-			if (scheme != 0) {
+			if (scheme != NULL) {
 				BitFont *font = Font_From_TPF(Style);
 				Rect rect;
 				rect.X = X;
@@ -108,7 +108,7 @@ int TextLabelClass::Draw_Me(int forced)
 						AnimTiming = now;
 					}
 					if (AnimPos <= length) {
-						VocClass::PlayGlobal(Rule->MessageCharTyped, 1.0f, AUDIO_PAN_CENTER, 0);
+						VocClass::PlayGlobal(Rule->MessageCharTyped, 1.0f, AUDIO_PAN_CENTER, NULL);
 					}
 				}
 				Draw_Edit_Text(LogicalSurface, &rect, Text, length, font, color, &ScrollPosition, Has_Focus(), 0, 1,

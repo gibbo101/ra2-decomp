@@ -117,7 +117,7 @@ void SpotLightClass::One_Time(void)
 	static bool _one_time;
 	if (!_one_time) {
 		for (i = 0; i < SPOTLIGHT_SURFACE_COUNT; i++) {
-			if (SpotLightSurfaces[i] == 0) SpotLightSurfaces[i] = new BSurface(256,128,1);
+			if (SpotLightSurfaces[i] == NULL) SpotLightSurfaces[i] = new BSurface(256,128,1);
 			SpotLightSurfaces[i]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
@@ -133,7 +133,7 @@ void SpotLightClass::One_Time(void)
 				SpotLightSurfaces[i]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
 		}
 		for (i = 0; i < SPOTLIGHT_EXTRA_SURFACE_COUNT; i++) {
-			if (SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] == 0) SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] = new BSurface(256,128,1);
+			if (SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] == NULL) SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] = new BSurface(256,128,1);
 			SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
@@ -150,7 +150,7 @@ void SpotLightClass::One_Time(void)
 	int cpu_type = PROC_PENTIUM_PRO;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx);
-	if (mmx && SpotLightMMXBuffer == 0) {
+	if (mmx && SpotLightMMXBuffer == NULL) {
 		SpotLightMMXBuffer = new int[65536];
 		for (int color = 0; color < 65536; color++) {
 			RGBClass rgb = DSurface::Deconstruct_Hicolor_Pixel((unsigned short)color);

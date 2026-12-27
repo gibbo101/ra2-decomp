@@ -143,7 +143,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 	case OD_SUBCLASSED:
 	{
 		SinglePlayerScoreScreenSound.Init();
-		SinglePlayerScoreScreenSoundReady = 1;
+		SinglePlayerScoreScreenSoundReady = true;
 		int par = 0;
 		if (Scen->Difficulty == DIFF_EASY) {
 			par = Scen->ParTimeEasy;

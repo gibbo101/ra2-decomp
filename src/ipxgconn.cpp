@@ -448,7 +448,7 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 	}
 
 	if (PacketTransport) {
-		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, IsRouted == 0, dest_port);
+		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, IsRouted == false, dest_port);
 	}
 	return(1);
 }

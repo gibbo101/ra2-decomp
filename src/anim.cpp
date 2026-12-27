@@ -257,8 +257,8 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	}
 
 	if (Type == Rule->FlareAnim) {
-		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, 0, 0, 0, 1, 0);
-		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, 0, 0, 0, 1, 1);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, false, false, false, true, false);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, false, false, false, true, true);
 	}
 
 	loop = MAX(loop, 1);
@@ -511,7 +511,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			} else if (IsAttachedToCell) {
 				CellClass * cellptr = &Map[Render_Coord().As_Cell()];
 				if (cellptr->Drawer == NULL) {
-					cellptr->Init_Drawer(0, 0x10000, 0, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT);
+					cellptr->Init_Drawer(NULL, 0x10000, 0, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT);
 				}
 				convert = cellptr->Drawer;
 				if (!Type->UseNormalLight) {
@@ -533,7 +533,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			}
 
 			if (IsBouncing) {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), NULL, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 			}
 
 			WORD tint = 0;
@@ -577,7 +577,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 				bool done = false;
 				int height_offset = ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 50;
 				while (!done) {
-					Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Type->YDrawOffset), TacticalRect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, height_offset, ZGRAD_90DEG, brightness, tint, 0, 0, Point2D(0, 0));
+					Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Type->YDrawOffset), TacticalRect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, height_offset, ZGRAD_90DEG, brightness, tint, NULL, 0, Point2D(0, 0));
 					if (drawpoint.Y < 0) {
 						done = true;
 					}
@@ -585,11 +585,11 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 					height_offset -= frameheight + frameheight / 2;
 				}
 			} else if (Type->Flat) {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 3, ZGRAD_GROUND, brightness, tint, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 3, ZGRAD_GROUND, brightness, tint, NULL, 0, Point2D(0, 0));
 			} else {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness, tint, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness, tint, NULL, 0, Point2D(0, 0));
 				if (Type->Shadow) {
-					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
+					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), NULL, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 				}
 			}
 		}

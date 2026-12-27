@@ -76,7 +76,7 @@ void ColorListClass::Draw_Entry(int index, int x, int y, int width, int selected
 		return;
 	}
 
-	if (SelectColor == 0) {
+	if (SelectColor == NULL) {
 		color = int(index);
 	} else {
 		color = SelectColor;

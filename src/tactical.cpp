@@ -1274,7 +1274,7 @@ void Tactical::Draw_Fence_Placement(bool drawtrans, Cell cell)
 				int py = cursor_offset.Y + tile_origin.Y;
 				Point2D point(px, py);
 				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)DisplayClass::PlacementShapes, 0, point,
-					TacticalRect, (ShapeFlags_Type)flags, 0, zoff);
+					TacticalRect, (ShapeFlags_Type)flags, NULL, zoff);
 			}
 		}
 	}
@@ -1320,7 +1320,7 @@ void Tactical::Draw_Firestorm_Wall_Placement(bool drawtrans, Cell cell)
 				int py = cursor_offset.Y + tile_origin.Y;
 				Point2D point(px, py);
 				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)DisplayClass::PlacementShapes, 0, point,
-					TacticalRect, (ShapeFlags_Type)flags, 0, zoff);
+					TacticalRect, (ShapeFlags_Type)flags, NULL, zoff);
 			}
 		}
 	}
@@ -1330,7 +1330,7 @@ void Tactical::Draw_Firestorm_Wall_Placement(bool drawtrans, Cell cell)
 void Tactical::Draw_Wall_Placement(bool drawtrans, Cell cell)
 {
 	OverlayTypeClass const * to_overlay = ((BuildingClass *)Map.PendingObjectPtr)->Class->ToOverlay;
-	if (to_overlay == 0) {
+	if (to_overlay == NULL) {
 		return;
 	}
 
@@ -1374,7 +1374,7 @@ void Tactical::Draw_Wall_Placement(bool drawtrans, Cell cell)
 				point.X = tile_origin.X + cursor_offset.X;
 				point.Y = tile_origin.Y + cursor_offset.Y;
 				Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)DisplayClass::PlacementShapes, 0, point,
-					TacticalRect, (ShapeFlags_Type)flags, 0, zoff);
+					TacticalRect, (ShapeFlags_Type)flags, NULL, zoff);
 			}
 		}
 	}
@@ -2738,7 +2738,7 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 	if (target == Map.CurrentBuildingCopy) {
 		Map.Set_Copy_Cursor_Shape(NULL);
 		Map.CurrentBuildingCopy = NULL;
-		Map.CurrentBuildingTypeCopy = 0;
+		Map.CurrentBuildingTypeCopy = NULL;
 		Map.CurrentBuildingOwnerArrayIndexCopy = HOUSE_NONE;
 	}
 }

@@ -146,9 +146,9 @@ DisplayClass::DisplayClass(void) :
 	ShroudCheck(false),
 	CurrentFoundationCopy_CenterCell(CELL_NONE),
 	CurrentFoundationCopy_TopLeftOffset(0,0),
-	CurrentFoundationCopy_Data(0),
-	CurrentBuildingCopy(0),
-	CurrentBuildingTypeCopy(0),
+	CurrentFoundationCopy_Data(NULL),
+	CurrentBuildingCopy(NULL),
+	CurrentBuildingTypeCopy(NULL),
 	CurrentBuildingOwnerArrayIndexCopy(HOUSE_NONE),
 	FollowingObject(false),
 	FollowingObjectPtr(NULL),
@@ -329,7 +329,7 @@ void DisplayClass::Set_Copy_Cursor_Shape(Cell const * list)
 		CurrentFoundationCopy_TopLeftOffset = -dim / 2;
 		Mark_Foundation_Copy(CurrentFoundationCopy_CenterCell+CurrentFoundationCopy_TopLeftOffset, true);
 	} else {
-		CurrentFoundationCopy_Data = 0;
+		CurrentFoundationCopy_Data = NULL;
 	}
 }
 
@@ -2583,7 +2583,7 @@ void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 				if (tech->IsDiscoveredByPlayer) {
 					tech->UpdateSight(false, false, false, NULL, 0);
 					Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 					if (tech->Techno_Type_Class()->GapGenerator) {
 						tech->CreateGap();
 					}
@@ -2591,11 +2591,11 @@ void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
 				tech->UpdateSight(false, is_fog, false, NULL, 0);
 				Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && tech->Techno_Type_Class()->RevealToAll && !tech->House->Is_Player_Control()) {
 				tech->UpdateSight(false, false, true, PlayerPtr, 0);
 				Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 			} else if (tech->Techno_Type_Class()->GapGenerator) {
 				tech->CreateGap();
 			}

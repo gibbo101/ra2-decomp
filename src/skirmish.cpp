@@ -799,7 +799,7 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	if (handle) {
 		SendMessage(handle, EM_LIMITTEXT, MPLAYER_NAME_MAX - 1, 0);
 		SendMessage(handle, OD_SETTEXTW, 0, (LPARAM)Narrow_To_Wide(Session.Handle));
-		SendMessage(handle, OD_SETASCIIONLY, 1, 0);
+		SendMessage(handle, OD_SETASCIIONLY, TRUE, 0);
 	}
 
 	for (int slot = 0; slot < MAX_PLAYERS - 1; slot++) {
@@ -927,21 +927,21 @@ int __fastcall Skirmish_On_WM_INITDIALOG(HWND window, WPARAM wparam, LPARAM lpar
 	handle = GetDlgItem(window, IDC_GAME_SPEED_SLIDER);
 	if (handle) {
 		int speed = (OptionsClass::MAX_SPEED_SETTING - 1) - Session.Options.GameSpeed;
-		SendMessage(handle, TBM_SETRANGE, 1, MAKELONG(0, OptionsClass::MAX_SPEED_SETTING - 1));
-		SendMessage(handle, TBM_SETPOS, 1, speed);
+		SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(0, OptionsClass::MAX_SPEED_SETTING - 1));
+		SendMessage(handle, TBM_SETPOS, TRUE, speed);
 	}
 
 	handle = GetDlgItem(window, IDC_SKIRMISH_CREDITS);
 	if (handle) {
-		SendMessage(handle, TBM_SETRANGE, 1, MAKELONG(Rule->MinMoney, Rule->MPMaxMoney));
-		SendMessage(handle, TBM_SETPOS, 1, Session.Options.Credits);
+		SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(Rule->MinMoney, Rule->MPMaxMoney));
+		SendMessage(handle, TBM_SETPOS, TRUE, Session.Options.Credits);
 		SendMessage(handle, OD_SETTRACKSTEP, 0, Rule->MoneyIncrement);
 	}
 
 	handle = GetDlgItem(window, IDC_SKIRMISH_UNITCOUNT);
 	if (handle) {
-		SendMessage(handle, TBM_SETRANGE, 1, MAKELONG(Rule->MinUnitCount, Rule->MaxUnitCount));
-		SendMessage(handle, TBM_SETPOS, 1, Session.Options.UnitCount);
+		SendMessage(handle, TBM_SETRANGE, TRUE, MAKELONG(Rule->MinUnitCount, Rule->MaxUnitCount));
+		SendMessage(handle, TBM_SETPOS, TRUE, Session.Options.UnitCount);
 	}
 
 	Session.Options.ShortGame = Session.Skirmish.ShortGame;

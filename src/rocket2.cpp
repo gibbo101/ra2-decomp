@@ -247,7 +247,7 @@ bool OwnerTalkClass::Start_Router(unsigned char * ip)
 				sprintf(command, "mphmd.exe %d.%d.%d.%d", node[0], node[1], node[2], node[3]);
 				Session.PacketRouterAddressTranslate = *player;
 				Session.PacketRouterPort = 0;
-				DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(0));
+				DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(NULL));
 			}
 		}
 	} else {
@@ -265,7 +265,7 @@ bool OwnerTalkClass::Start_Router(unsigned char * ip)
 			Session.PacketRouterAddressTranslate.Set_Port(Session.Players[0]->Address.Get_Port());
 			Session.PacketRouterPort = Session.Players[0]->Address.Get_Port();
 			Session.PacketRouterAddress = Session.Players[0]->Address;
-			DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(0));
+			DebugString("Session.PacketRouterAddressTranslate = %s\n", Session.PacketRouterAddressTranslate.As_String(NULL));
 		}
 	}
 	int result = CreateProcess(PacketRouterProgram, command, NULL, NULL, FALSE, CREATE_NEW_PROCESS_GROUP, NULL, NULL, &startup, &process);
@@ -276,18 +276,18 @@ bool OwnerTalkClass::Start_Router(unsigned char * ip)
 		DebugString("hRouterProcess = %d\n", process.hProcess);
 		SetFocus(MainWindow);
 		timer = 30 * TIMER_SECOND;
-		result = 0;
+		result = FALSE;
 		while (timer) {
 			Call_Back();
 			if (Ipx.Get_Lobby_Message(buffer, &length, &address, &product_id) && buffer[0] == TALK_HELLO) {
-				result = 1;
+				result = TRUE;
 				DebugString("Received TALK_HELLO from router\n");
 				IsRouterRunning = true;
 				break;
 			}
 		}
 	}
-	return(result != 0);
+	return(result != FALSE);
 }
 
 // FUNCTION: GAMEMD 0x006640E0

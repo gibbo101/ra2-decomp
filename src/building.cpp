@@ -443,10 +443,10 @@ BuildingClass::~BuildingClass(void)
 	DynamicVectorClass<InfantryClass *> & overpowerers = Overpowerers;
 	int max = overpowerers.Length();
 	overpowerers.Clear();
-	overpowerers.Resize(max, 0);
+	overpowerers.Resize(max, NULL);
 	max = Occupants.Length();
 	Occupants.Clear();
-	Occupants.Resize(max, 0);
+	Occupants.Resize(max, NULL);
 }
 
 // FUNCTION: GAMEMD 0x0043C0D0
@@ -478,7 +478,7 @@ void BuildingClass::Remove_Damage_Fires(void)
 	for (int i = 0; i < ARRAY_SIZE(DamageFireAnims); i++) {
 		if (DamageFireAnims[i]) {
 			DamageFireAnims[i]->Delete_Me();
-			DamageFireAnims[i] = 0;
+			DamageFireAnims[i] = NULL;
 		}
 	}
 }
@@ -770,7 +770,7 @@ void BuildingClass::Editor_Draw_It(Point2D const & xdrawpoint, Rect const & xcli
 		}
 
 		if (cliprect.Height > 0) {
-			Techno_Draw_Object(shapefile, Shape_Number(), drawpoint, cliprect, DIR_N, 256, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_90DEG, false, Map[cell].Brightness, 0, 0, 0, Point2D(0, 0), SHAPE_NORMAL);
+			Techno_Draw_Object(shapefile, Shape_Number(), drawpoint, cliprect, DIR_N, 256, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_90DEG, false, Map[cell].Brightness, 0, NULL, 0, Point2D(0, 0), SHAPE_NORMAL);
 		}
 
 		cliprect = xcliprect;
@@ -788,7 +788,7 @@ void BuildingClass::Editor_Draw_It(Point2D const & xdrawpoint, Rect const & xcli
 		}
 
 		if (cliprect.Height > 0) {
-			Techno_Draw_Object(shapefile, Shape_Number(), xy, cliprect, DIR_N, 256, -TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, false, Map[cell].Brightness, 0, 0, 0, Point2D(0, 0), SHAPE_NORMAL);
+			Techno_Draw_Object(shapefile, Shape_Number(), xy, cliprect, DIR_N, 256, -TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, false, Map[cell].Brightness, 0, NULL, 0, Point2D(0, 0), SHAPE_NORMAL);
 		}
 	}
 }
@@ -2022,7 +2022,7 @@ void BuildingClass::Do_Destruction(TechnoClass * last_contact, TechnoClass * sou
 	}
 
 	if (Class->RevealToAll && !House->Is_Player_Control()) {
-		RemoveSight(0, 0, 1, PlayerPtr);
+		RemoveSight(false, false, true, PlayerPtr);
 	}
 
 	if (Techno_Type_Class()->DieSound.Count() == 0) {
@@ -8538,7 +8538,7 @@ void __fastcall DrawRadialIndicator(Coord center, RGBClass color, float radius_i
 					end = point + Point2D(xoffset, ydist);
 				}
 
-				LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, point - TacticalRect.TopLeft, end - TacticalRect.TopLeft, color, -500, -500, 0, 1, 1, 1, (float)intensities[i]);
+				LogicalSurface->Draw_Depth_Antialiased_Line(TacticalRect, point - TacticalRect.TopLeft, end - TacticalRect.TopLeft, color, -500, -500, false, true, true, true, (float)intensities[i]);
 			}
 		}
 	}
@@ -9060,7 +9060,7 @@ void BuildingClass::KillOccupants(TechnoClass *killer)
 	}
 	int capacity = Occupants.Length();
 	Occupants.Clear();
-	Occupants.Resize(capacity, 0);
+	Occupants.Resize(capacity, NULL);
 	UpdateThreatInCell(Get_Cell_Ptr());
 }
 

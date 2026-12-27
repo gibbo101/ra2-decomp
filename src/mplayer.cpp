@@ -60,7 +60,7 @@ BOOL CALLBACK Surrender_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		if (message == WM_COMMAND) {
 			*(int *)GetWindowLong(window, DWL_USER) = LOWORD(wparam);
 		}
-		return 0;
+		return FALSE;
 	}
 	return rc;
 }

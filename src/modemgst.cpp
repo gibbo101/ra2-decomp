@@ -233,14 +233,14 @@ void ModemGuest::InitDialog(void)
 	control = GetDlgItem(_Dialog, IDC_MODEM_YOURCOLOR);
 	if (control) {
 		ComboBox_ResetContent(control);
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GOLD", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x118));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_RED", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x119));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_BLUE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11A));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GREEN", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11B));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_ORANGE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11C));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_SKY_BLUE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11D));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PURPLE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11E));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PINK", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11F));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GOLD", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x118));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_RED", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x119));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_BLUE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11A));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GREEN", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11B));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_ORANGE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11C));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_SKY_BLUE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11D));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11E));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11F));
 		for (int index = 0; index < MAX_PLAYERS; index++) {
 			SendMessage(control, OD_SETCOLOR, index, PlayerColorTable[index]);
 		}
@@ -350,7 +350,7 @@ void ModemGuest::InitDialog(void)
 	VerNum.Init_Clipping();
 	if (MultiplayerMapPreview) {
 		delete MultiplayerMapPreview;
-		MultiplayerMapPreview = 0;
+		MultiplayerMapPreview = NULL;
 	}
 	if (strlen(ModemRXString) > 78) {
 		ModemRXString[79] = 0;

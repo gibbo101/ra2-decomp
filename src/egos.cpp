@@ -100,7 +100,7 @@ void EgoClass::Render(bool fresh)
 		}
 
 		if (GameInFocus) {
-			OwnerDraw::PrintTextFixedLength(0x80ffff, 0, textrect, Text, wcslen(Text), alignment, TEXT_ALIGN_START, CreditsBackgroundSurface, 0);
+			OwnerDraw::PrintTextFixedLength(0x80ffff, NULL, textrect, Text, wcslen(Text), alignment, TEXT_ALIGN_START, CreditsBackgroundSurface, 0);
 		}
 	}
 }

@@ -144,7 +144,7 @@ void SchemeNode::Release(void)
 			delete (*Schemes)[index];
 		}
 		delete Schemes;
-		Schemes = 0;
+		Schemes = NULL;
 	}
 }
 
@@ -173,7 +173,7 @@ SchemeLibrary * TheSchemeLibrary;
 
 inline SchemeLibrary * Library(void)
 {
-	if (TheSchemeLibrary == 0) {
+	if (TheSchemeLibrary == NULL) {
 		TheSchemeLibrary = new SchemeLibrary;
 	}
 	return(TheSchemeLibrary);
@@ -192,7 +192,7 @@ V * HashTableClass<K, V>::Find(const K & key)
 			return(&object->Value);
 		}
 	}
-	return(0);
+	return(NULL);
 }
 
 template<typename K, typename V>
@@ -213,7 +213,7 @@ K * HashTableClass<K, V>::Next(HashIterator * it)
 		}
 		it->OutOfBuckets = true;
 	}
-	return(0);
+	return(NULL);
 }
 
 template<typename V>
@@ -260,12 +260,12 @@ int SchemeHash(char const * str)
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it)
 {
 	HashString * key = TheSchemeLibrary->Table->Next(it);
-	if (key == 0) {
-		return(0);
+	if (key == NULL) {
+		return(NULL);
 	}
 	SchemeNode ** node = TheSchemeLibrary->Table->Find(*key);
-	if (node == 0) {
-		return(0);
+	if (node == NULL) {
+		return(NULL);
 	}
 	SchemeNode * entry = *node;
 	return(entry->Schemes);
@@ -322,12 +322,12 @@ class PaletteSchemeIterator
 	DynamicVectorClass<ColorScheme *> *Next()
 	{
 		HashString *key = TheSchemeLibrary->Table->Next(&Position);
-		if (key == 0)
-			return 0;
+		if (key == NULL)
+			return NULL;
 
 		SchemeNode **node = TheSchemeLibrary->Table->Find(*key);
-		if (node == 0)
-			return 0;
+		if (node == NULL)
+			return NULL;
 
 		SchemeNode *entry = *node;
 		return entry->Schemes;
@@ -344,7 +344,7 @@ int __fastcall Palette_Scheme_Count(void)
 	int count = 0;
 	DynamicVectorClass<ColorScheme *> *schemes = it.Next();
 
-	while (schemes != 0) {
+	while (schemes != NULL) {
 		count++;
 		schemes = it.Next();
 	}
@@ -355,9 +355,9 @@ int __fastcall Palette_Scheme_Count(void)
 // FUNCTION: GAMEMD 0x00626FF0
 void SchemeLibrary_Destroy(void)
 {
-	if (TheSchemeLibrary != 0) {
+	if (TheSchemeLibrary != NULL) {
 		delete TheSchemeLibrary;
-		TheSchemeLibrary = 0;
+		TheSchemeLibrary = NULL;
 	}
 }
 
@@ -379,14 +379,14 @@ SchemeLibrary::SchemeLibrary(void) :
 // FUNCTION: GAMEMD 0x006272A0
 SchemeLibrary::~SchemeLibrary(void)
 {
-	if (Table != 0) {
+	if (Table != NULL) {
 		SchemeLibrary_Free();
 		delete Names;
 		delete Colors;
 
 		PaletteSchemeIterator it;
 		HashString * key = Table->Next(&it.Position);
-		while (key != 0) {
+		while (key != NULL) {
 			SchemeNode ** node = Table->Find(*key);
 			delete *node;
 			key = Table->Next(&it.Position);
@@ -401,8 +401,8 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Lookup(char const * name)
 {
 	HashString key(name);
 	SchemeNode ** node = Table->Find(key);
-	if (node == 0) {
-		return(0);
+	if (node == NULL) {
+		return(NULL);
 	}
 	return((*node)->Schemes);
 }
@@ -411,7 +411,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Lookup(char const * name)
 DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 {
 	if (Mode == -1) {
-		return(0);
+		return(NULL);
 	}
 
 	char path[256];
@@ -423,8 +423,8 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 
 	PaletteClass pal;
 	void const * file = FileSystem::LoadFile(path, false);
-	if (file == 0) {
-		return(0);
+	if (file == NULL) {
+		return(NULL);
 	}
 	memcpy(&pal, file, sizeof(pal));
 
@@ -474,7 +474,7 @@ void SchemeLibrary::Set_Mode(int mode)
 	Mode = mode;
 	PaletteSchemeIterator it;
 	HashString * key = Table->Next(&it.Position);
-	while (key != 0) {
+	while (key != NULL) {
 		Replace(key->Str);
 		key = Table->Next(&it.Position);
 	}

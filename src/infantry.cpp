@@ -670,17 +670,17 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					building->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
 				}
 				if (Techno_Type_Class()->VoiceDie.Count() > 0 && House->Is_Player_Control()) {
-					VocClass::PlayAt(Techno_Type_Class()->VoiceDie.Pick(NonCriticalRandomNumber()), PositionCoord, 0);
+					VocClass::PlayAt(Techno_Type_Class()->VoiceDie.Pick(NonCriticalRandomNumber()), PositionCoord, NULL);
 				}
 				if (Techno_Type_Class()->DieSound.Count() > 0) {
-					VocClass::PlayAt(Techno_Type_Class()->DieSound.Pick(NonCriticalRandomNumber()), PositionCoord, 0);
+					VocClass::PlayAt(Techno_Type_Class()->DieSound.Pick(NonCriticalRandomNumber()), PositionCoord, NULL);
 				}
 				building->House->Refund_Money(Refund_Amount());
 				if (Tag) {
 					Tag->Spring(TEVENT_DESTROYED_ANY, this);
 				}
 				if (building->Class->Grinding) {
-					VocClass::PlayAt(Rule->EnterGrinderSound, Center_Coord(), 0);
+					VocClass::PlayAt(Rule->EnterGrinderSound, Center_Coord(), NULL);
 					if (building->Anim_Active(BANIM_ACTIVE_ONE)) {
 						building->End_Anim(BANIM_ACTIVE_ONE);
 						building->Begin_Anim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
@@ -734,7 +734,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 							VoxClass::Play("EVA_BridgeRepaired");
 						}
 						if (Rule->RepairBridgeSound != VOC_NONE) {
-							VocClass::PlayAt(Rule->RepairBridgeSound, tech->PositionCoord, 0);
+							VocClass::PlayAt(Rule->RepairBridgeSound, tech->PositionCoord, NULL);
 						}
 
 						bool train = false;
@@ -861,7 +861,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						MindControlledBy->CaptureManager->FreeUnit(this);
 					}
 					if (((BuildingClass *)techno)->Class->InfantryAbsorb) {
-						VocClass::PlayAt(Rule->EnterBioReactorSound, Center_Coord(), 0);
+						VocClass::PlayAt(Rule->EnterBioReactorSound, Center_Coord(), NULL);
 						Absorbed = true;
 					}
 					Limbo();
@@ -955,7 +955,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 			Transmit_Message(RADIO_UNLOADED);
 
 			if (Class->VoiceComment.Count() > 1) {
-				VocClass::PlayAt(Class->VoiceComment[1], PositionCoord, 0);
+				VocClass::PlayAt(Class->VoiceComment[1], PositionCoord, NULL);
 			}
 
 			if (IsOnBridge) {
@@ -976,7 +976,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 
 		RemoveSight(false, false, false, NULL);
 		UpdateSight(false, false, false, NULL, 0);
-		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
+		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, false);
 
 		cellptr = &Map[Get_Coord()];
 		LandType land = cellptr->Land_Type();
@@ -3869,7 +3869,7 @@ void InfantryClass::Enter_Occupiable(BuildingClass * building)
 			building->Mark(MARK_CHANGE);
 			if (House->Is_Player_Control()) {
 				VoxClass::Play("EVA_StructureGarrisoned");
-				VocClass::PlayAt(Rule->BuildingGarrisonedSound, Center_Coord(), 0);
+				VocClass::PlayAt(Rule->BuildingGarrisonedSound, Center_Coord(), NULL);
 			}
 		}
 		if (House->IsHuman) {

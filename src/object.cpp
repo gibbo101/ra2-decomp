@@ -1464,7 +1464,7 @@ bool ObjectClass::In_Air(void) const
 // FUNCTION: GAMEMD 0x005F6BC0
 TechnoTypeClass const * ObjectClass::Techno_Type_Class(void) const
 {
-	return(0);
+	return(NULL);
 }
 
 // FUNCTION: GAMEMD 0x005F6BD0
@@ -1527,7 +1527,7 @@ bool ObjectClass::IsCrushable(TechnoClass * crusher) const
 void ObjectClass::AnimPointerExpired(AnimClass * anim)
 {
 	if (anim == Parachute) {
-		Parachute = 0;
+		Parachute = NULL;
 	}
 }
 

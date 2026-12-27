@@ -317,9 +317,9 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	Absorbed(false),
 	IsOnWaypointPatrol(false),
 	RadialFireSegment(0),
-	CurrentTargetThreatValues(0, 0),
-	CurrentTargets(0, 0),
-	AttackedTargets(0, 0),
+	CurrentTargetThreatValues(0, NULL),
+	CurrentTargets(0, NULL),
+	AttackedTargets(0, NULL),
 	IsTurretRotateSoundPlaying(1),
 	TurretIsRotating(0),
 	IsGattlingSoundPlaying(false),
@@ -776,9 +776,9 @@ TechnoClass::TechnoClass(NoInitClass const & x) :
 	PrimaryFacing(x),
 	SecondaryFacing(x),
 	TargetingLaserTimer(x),
-	CurrentTargetThreatValues(0, 0),
-	CurrentTargets(0, 0),
-	AttackedTargets(0, 0)
+	CurrentTargetThreatValues(0, NULL),
+	CurrentTargets(0, NULL),
+	AttackedTargets(0, NULL)
 {
 	bool found = false;
 	for (int i = 0; i < Technos.Count(); i++) {
@@ -818,7 +818,7 @@ TechnoClass::~TechnoClass(void)
 	}
 
 	if (SlaveManager != NULL) {
-		SlaveManager->Killed(NULL, 0);
+		SlaveManager->Killed(NULL, NULL);
 		delete SlaveManager;
 		SlaveManager = NULL;
 	}
@@ -1397,9 +1397,9 @@ bool TechnoClass::Limbo(void)
 {
 	if (!IsInLimbo && TClass != NULL) {
 		if (TClass->RevealToAll) {
-			RemoveSight(0, 0, 1, PlayerPtr);
+			RemoveSight(false, false, true, PlayerPtr);
 		} else {
-			RemoveSight(0, 0, 0, 0);
+			RemoveSight(false, false, false, NULL);
 		}
 		Map.RevealArea3(Coord(Position), LastSightRange - 3, LastSightRange + 3, false);
 		if (TClass->GapGenerator) {
@@ -1457,7 +1457,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (!IsActive) {
 			return(true);
 		}
-		UpdateSight(0, 0, 0, 0, 0);
+		UpdateSight(false, false, false, NULL, 0);
 		Map.RevealArea3(Coord(Position), 0, LastSightRange + 3, false);
 		if (TClass->BombSight != 0) {
 			BombListInstance.AddDetector(this);
@@ -3265,8 +3265,8 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 			return FIRE_ILLEGAL;
 		}
 		if (target->Fetch_RTTI() == RTTI_CELL
-			&& ((CellClass*)(target->Fetch_RTTI() == RTTI_CELL ? target : 0))->Land_Type() != LAND_WATER
-			&& ((CellClass*)(target->Fetch_RTTI() == RTTI_CELL ? target : 0))->Land_Type() != LAND_BEACH) {
+			&& ((CellClass*)(target->Fetch_RTTI() == RTTI_CELL ? target : NULL))->Land_Type() != LAND_WATER
+			&& ((CellClass*)(target->Fetch_RTTI() == RTTI_CELL ? target : NULL))->Land_Type() != LAND_BEACH) {
 			if (Techno_Type_Class()->LandTargeting == LAND_TARGETING_NOT_OK) {
 				return FIRE_ILLEGAL;
 			}
@@ -3315,7 +3315,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int weaponIndex, boo
 		return FIRE_RANGE;
 	}
 	if (weapon->WarheadPtr->Parasite && (this && (AbstractFlags & ABSTRACT_FOOT))) {
-		FootClass* victim = (target->AbstractFlags & ABSTRACT_FOOT) ? (FootClass*)target : 0;
+		FootClass* victim = (target->AbstractFlags & ABSTRACT_FOOT) ? (FootClass*)target : NULL;
 		if (!((FootClass const *)this)->ParasiteImUsing->CanInfect(victim)) {
 			return FIRE_ILLEGAL;
 		}
@@ -3792,7 +3792,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 				if (owner != NULL && owner->Is_Player_Control() && weapon->RevealOnFire) {
 					Map.RevealArea1(&Center_Coord(), 3, owner, false, false, false, true, false);
 				}
-				Map.RevealArea3(Center_Coord(), 0, 4, 0);
+				Map.RevealArea3(Center_Coord(), 0, 4, false);
 				return(NULL);
 			}
 		}
@@ -4131,7 +4131,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 						HouseClass * tgt_owner = obj->Owner_HouseClass();
 						if (tgt_owner != NULL && tgt_owner->Is_Player_Control() && weapon->RevealOnFire) {
 							Map.RevealArea1(&Center_Coord(), 3, tgt_owner, false, false, false, true, false);
-							Map.RevealArea3(Center_Coord(), 0, 4, 0);
+							Map.RevealArea3(Center_Coord(), 0, 4, false);
 						}
 					}
 				}
@@ -4545,13 +4545,13 @@ overlay_done:
 			}
 
 			if (Can_Player_Move()) {
-				if (check_fog || Can_Enter_Cell(&Map[cell], FACING_NONE, -1, 0, true) <= MOVE_CLOAK) {
+				if (check_fog || Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, true) <= MOVE_CLOAK) {
 					return(ACTION_MOVE);
 				}
 				if (this != NULL && RTTI == RTTI_BUILDING && Techno_Type_Class()->UndeploysInto != NULL && Techno_Type_Class()->UndeploysInto->ResourceGatherer) {
 					return(ACTION_MOVE);
 				}
-				if (Techno_Type_Class()->IsSubterranean && Can_Enter_Cell(&Map[cell], FACING_NONE, -1, 0, false) <= MOVE_CLOAK) {
+				if (Techno_Type_Class()->IsSubterranean && Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, false) <= MOVE_CLOAK) {
 					return(ACTION_MOVE);
 				}
 			}
@@ -4843,7 +4843,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 				cell->Adjust_Threat(Owner(), -ThreatPosed);
 				ThreatPosed = 0;
 			}
-			RemoveSight(0, 0, 0, 0);
+			RemoveSight(false, false, false, NULL);
 		}
 		House = newowner;
 		IsOwnedByPlayer = (House == PlayerPtr && PlayerPtr != NULL);
@@ -4870,7 +4870,7 @@ bool TechnoClass::Captured(HouseClass * newowner, bool announce)
 				Radar_Untrack();
 				Radar_Track();
 			}
-			UpdateSight(0, 0, 0, 0, 0);
+			UpdateSight(false, false, false, NULL, 0);
 		}
 		return(true);
 	}
@@ -5599,7 +5599,7 @@ int TechnoClass::Get_Z_Adjust(void) const
 		}
 		if (unit->Class->Harvester) {
 			BuildingClass *building = Get_Cell_Ptr()->Cell_Building();
-			if (building != 0 && building->Class->IsRefinery) {
+			if (building != NULL && building->Class->IsRefinery) {
 				return zadjust2 + RefineryZAdjust;
 			}
 		}
@@ -5608,7 +5608,7 @@ int TechnoClass::Get_Z_Adjust(void) const
 		CellClass *cell_s = &Map[Adjacent_Cell(cell, FACING_S)];
 		CellClass *cell_e = &Map[Adjacent_Cell(cell, FACING_E)];
 		CellClass *cell_se = &Map[Adjacent_Cell(cell, FACING_SE)];
-		if (cell_s != 0 && cell_e != 0 && cell_se != 0) {
+		if (cell_s != NULL && cell_e != NULL && cell_se != NULL) {
 			bool rock = false;
 			if (cell_s->Overlay != OVERLAY_NONE) {
 				if (Overlay_Is_Rock(cell_s->Overlay)) {
@@ -5635,9 +5635,9 @@ int TechnoClass::Get_Z_Adjust(void) const
 	CellClass *behind_right = &Map[Adjacent_Cell(cell, Facing_Add(PrimaryFacing.Current().As_Dir8(), FACING_135))];
 	CellClass *behind_left = &Map[Adjacent_Cell(cell, Facing_Sub(PrimaryFacing.Current().As_Dir8(), FACING_135))];
 	bool ramp = false;
-	if (ahead_right != 0 && ahead_left != 0 && ahead != 0) {
+	if (ahead_right != NULL && ahead_left != NULL && ahead != NULL) {
 		if (ahead_right->Ramp == 0 && ahead_left->Ramp == 0 && ahead->Ramp == 0) {
-			if (behind != 0 && behind_right != 0 && behind_left != 0) {
+			if (behind != NULL && behind_right != NULL && behind_left != NULL) {
 				if (behind->Ramp == 0 && behind_right->Ramp == 0 && behind_left->Ramp == 0) {
 					if (cptr->Ramp) {
 						return zadjust + _techno_zadj_ramp1;
@@ -6310,7 +6310,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 	Matrix3D mtx2 = matrix;
 
 	if (Techno_Type_Class()->UseBuffer) {
-		VoxelDrawSystem::EnableZBuffer = 1;
+		VoxelDrawSystem::EnableZBuffer = TRUE;
 	}
 
 	VoxelLibrary * voxlib = voxeldata.VoxLib;
@@ -6367,7 +6367,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 	Blit_Block(*LogicalSurface, *converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + point, cliprect, NULL, converter->Blitter_From_Flags(flags), Get_Z_Adjust(), Get_Z_Gradient(), brightness, tint, predoffset);
 
 	if (Techno_Type_Class()->UseBuffer) {
-		VoxelDrawSystem::EnableZBuffer = 0;
+		VoxelDrawSystem::EnableZBuffer = FALSE;
 	}
 
 	return(region);
@@ -6380,7 +6380,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Shadow(VoxelDataStruct const & vo
 	Matrix3D mtx2 = matrix * Matrix3D(voxeldata.MotLib->Get_Layer_Matrix(layer_index, 0));
 
 	if (Techno_Type_Class()->UseBuffer) {
-		VoxelDrawSystem::EnableZBuffer = 1;
+		VoxelDrawSystem::EnableZBuffer = TRUE;
 	}
 
 	mtx3.Make_Identity();
@@ -6398,7 +6398,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Shadow(VoxelDataStruct const & vo
 	}
 
 	if (Techno_Type_Class()->UseBuffer) {
-		VoxelDrawSystem::EnableZBuffer = 1;
+		VoxelDrawSystem::EnableZBuffer = TRUE;
 	}
 
 	return(region);

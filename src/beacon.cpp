@@ -72,8 +72,8 @@ BeaconManagerClass BeaconManager;
 BeaconClass::BeaconClass(void)
 {
 	BeaconCoord = COORD_NONE;
-	IsActive = 0;
-	IsFlashing = 0;
+	IsActive = false;
+	IsFlashing = false;
 	memset(Text, 0, sizeof(Text));
 }
 
@@ -87,7 +87,7 @@ void BeaconClass::Draw(Surface * surface, Rect bounds)
 	}
 
 	int half = BeaconManager.BeaconFrameCount / 2;
-	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
+	Draw_Shape(*surface, *(ConvertClass *)scheme->Converter, BeaconArt, ::Frame % half + (IsFlashing ? half : 0), pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), NULL, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 
 	if (wcslen(Text) == 0) {
 		return;
@@ -145,7 +145,7 @@ void BeaconClass::SetCoordAndHouse(Coord coord, int house)
 	}
 	if (house < MAX_PLAYERS) {
 		HouseID = house;
-		IsActive = 1;
+		IsActive = true;
 	}
 }
 
@@ -163,7 +163,7 @@ void FUN_00430600(void)
 // FUNCTION: GAMEMD 0x00430610
 void BeaconClass::ClearActive(void)
 {
-	IsActive = 0;
+	IsActive = false;
 }
 
 // FUNCTION: GAMEMD 0x00430620
@@ -185,13 +185,13 @@ void BeaconClass::DrawRadar(Surface * surface, Rect bounds, bool toclear)
 
 	Point2D pt = Map.Coord_To_Radar_Pixel(BeaconCoord, true);
 	if (frame < BeaconManager.RadarBeaconFrameCount && !toclear) {
-		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, 0, 0, Point2D(0, 0));
+		Draw_Shape(*surface, *(ConvertClass *)ColorSchemes[Houses[HouseID]->Scheme]->Converter, RadarBeaconArt, frame, pt, bounds, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), NULL, 0, ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 	}
 
 	int w = BeaconManager.RadarBeaconSize.X;
 	int h = BeaconManager.RadarBeaconSize.Y;
 	Rect box(pt.X - w / 2, pt.Y - h / 2, w, h);
-	Map.LastDrawRect = Intersect<int>(Union(Map.LastDrawRect, box.Bias_To(Map.RadarRect)), Map.RadarRect, 0, 0);
+	Map.LastDrawRect = Intersect<int>(Union(Map.LastDrawRect, box.Bias_To(Map.RadarRect)), Map.RadarRect, NULL, NULL);
 
 	for (int y = box.Y; y < box.Y + h; y++) {
 		for (int x = box.X; x < box.X + w; x++) {
@@ -233,7 +233,7 @@ void BeaconManagerClass::Reset(void)
 			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				if (Beacons[i][j]) {
 					delete Beacons[i][j];
-					Beacons[i][j] = 0;
+					Beacons[i][j] = NULL;
 				}
 			}
 		}
@@ -418,7 +418,7 @@ void BeaconManagerClass::ClearSelection(void)
 		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
 			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
 				if (Beacons[i][j]) {
-					Beacons[i][j]->IsFlashing = 0;
+					Beacons[i][j]->IsFlashing = false;
 				}
 			}
 		}
@@ -437,7 +437,7 @@ BeaconClass * BeaconManagerClass::FindBeaconAt(Coord coord)
 			}
 		}
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00431170
@@ -455,7 +455,7 @@ BeaconClass * BeaconManagerClass::FindSelected(int house)
 			}
 		}
 	}
-	return 0;
+	return NULL;
 }
 
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
@@ -481,8 +481,8 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 	}
 	beaconhouse = beacon->HouseID;
 	if (beaconhouse != PlayerPtr->HeapID && selected) {
-		beacon->IsActive = 0;
-		beacon->IsFlashing = 0;
+		beacon->IsActive = false;
+		beacon->IsFlashing = false;
 		return;
 	}
 	if (beacon->IsActive && PlayerPtr->Is_Ally((HousesType)beaconhouse) && Houses[beacon->HouseID]->Is_Ally(PlayerPtr) && !Houses[beacon->HouseID]->IsDefeated) {
@@ -491,7 +491,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 	delete beacon;
 	for (k = 0; k < BEACONS_PER_HOUSE; k++) {
 		if (beacon == Beacons[beaconhouse][k]) {
-			Beacons[beaconhouse][k] = 0;
+			Beacons[beaconhouse][k] = NULL;
 			AllocatedCount--;
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 				goto end;

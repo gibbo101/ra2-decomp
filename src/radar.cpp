@@ -549,7 +549,7 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 
 	if (IngameVQ.Count() > 0 && RadarMode != RMODE_MOVIE && RadarMode != RMODE_4) {
 		SuspendedRadarMode = RadarMode;
-		Radar_Activate(RMODE_4, 0);
+		Radar_Activate(RMODE_4, false);
 		TransmissionState = TRANSMISSION_ANNOUNCE;
 	}
 
@@ -1346,7 +1346,7 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 	}
 	if (RadarMode == RMODE_MOVIE) {
 		RadarState = RSTATE_MOVIE_DONE;
-		Radar_Activate(SuspendedRadarMode, 0);
+		Radar_Activate(SuspendedRadarMode, false);
 		Set_Frame_Rate_Limit(Rule->DetailMinFrameRateNormal);
 	}
 }
@@ -2161,16 +2161,16 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 						SendMessage(chatControl, BM_SETCHECK, Session.PlayerChatEnabled[houseIndex], 0);
 					} else {
 						SendMessage(chatControl, BM_SETCHECK, BST_CHECKED, 0);
-						EnableWindow(chatControl, 0);
+						EnableWindow(chatControl, FALSE);
 					}
 					hasChatControls = true;
 				}
 			} else {
 				Hide_Diplomacy_Control(dialog, Player_Control_ID(slot));
 				Hide_Diplomacy_Control(dialog, DiplomacyNameIDs[slot]);
-				EnableWindow(allianceControl, 0);
+				EnableWindow(allianceControl, FALSE);
 				ShowWindow(allianceControl, SW_HIDE);
-				EnableWindow(chatControl, 0);
+				EnableWindow(chatControl, FALSE);
 				ShowWindow(chatControl, SW_HIDE);
 				Hide_Diplomacy_Control(dialog, DiplomacyKillsIDs[slot]);
 			}
@@ -2255,7 +2255,7 @@ BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LP
 		break;
 	}
 	}
-	return 0;
+	return FALSE;
 }
 
 Surface * Country_Flag(int index);

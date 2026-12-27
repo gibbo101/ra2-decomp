@@ -135,7 +135,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 	}
 
 	Keyboard->Clear();
-	VQHandle * vqa = Movie_Create(buffer, AlternateSurface, Rect(0,0,0,0), Rect(0,0,0,0), int(Options.VoiceVolume * 255.0), 1);
+	VQHandle * vqa = Movie_Create(buffer, AlternateSurface, Rect(0,0,0,0), Rect(0,0,0,0), int(Options.VoiceVolume * 255.0), true);
 	if (vqa != NULL) {
 		if (vqa->VQA->Get_VQA_Width() < 320 && vqa->VQA->Get_VQA_Height() < 200) {
 			Movie_Destroy(vqa);

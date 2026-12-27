@@ -104,8 +104,8 @@ IPXManagerClass::IPXManagerClass (int glb_maxlen, int pvt_maxlen,
 		Connection[i] = 0;
 	}
 	GlobalChannel = 0;
-	LobbyChannel = 0;
-	MulticastChannel = 0;
+	LobbyChannel = NULL;
+	MulticastChannel = NULL;
 
 	SendOverflows = 0;
 	ReceiveOverflows = 0;
@@ -132,11 +132,11 @@ IPXManagerClass::~IPXManagerClass(void)
 	}
 	if (LobbyChannel) {
 		delete LobbyChannel;
-		LobbyChannel = 0;
+		LobbyChannel = NULL;
 	}
 	if (MulticastChannel) {
 		delete MulticastChannel;
-		MulticastChannel = 0;
+		MulticastChannel = NULL;
 	}
 	for (i = 0; i < NumConnections; i++) {
 		delete Connection[i];
@@ -174,11 +174,11 @@ int IPXManagerClass::Init(void)
 	}
 	if (LobbyChannel) {
 		delete LobbyChannel;
-		LobbyChannel = 0;
+		LobbyChannel = NULL;
 	}
 	if (MulticastChannel) {
 		delete MulticastChannel;
-		MulticastChannel = 0;
+		MulticastChannel = NULL;
 	}
 	for (i = 0; i < NumConnections; i++) {
 		delete Connection[i];
@@ -666,7 +666,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 		if (packet->ForwardPort == PacketRouterLocalPort) {
 			packet->ForwardPort = port;
 			memcpy(&packet->ForwardAddress, from + 4, sizeof(packet->ForwardAddress));
-			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(0), port);
+			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(NULL), port);
 			PacketTransport->WriteTo(buf, buflen, loopback, 12, false, true, PacketRouterLocalPort);
 			return true;
 		}
@@ -686,7 +686,7 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 				address.Set_Port(oldport);
 				packet->ForwardPort = 0;
 				memset(&packet->ForwardAddress, 0, sizeof(packet->ForwardAddress));
-				DebugString("Forwarding packet from router to %s\n", address.As_String(0));
+				DebugString("Forwarding packet from router to %s\n", address.As_String(NULL));
 				PacketTransport->WriteTo(buf, buflen, &address, 12, false, true, oldport);
 				return true;
 			}
@@ -775,14 +775,14 @@ int IPXManagerClass::Service(void)
 												if (stricmp(Wide_To_Narrow(conn_name), name) == 0) {
 													Connection[j]->Address = address;
 													Connection[j]->Address.Set_Port(port);
-													DebugString("Set address for connection %d to %s\n", j, Connection[j]->Address.As_String(0));
+													DebugString("Set address for connection %d to %s\n", j, Connection[j]->Address.As_String(NULL));
 													break;
 												}
 											}
 
 											if (!Session.NetOpen && NumConnections) {
 												if (Houses.Count() > Session.Players[i]->Player.ID && Session.Am_I_Master(Houses[Session.Players[i]->Player.ID])) {
-													DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(0), address.As_String(0));
+													DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(NULL), address.As_String(NULL));
 													MulticastChannel->Address = address;
 													MulticastChannel->Address.Set_Port(port);
 													Session.HostAddress = address;
@@ -821,16 +821,16 @@ int IPXManagerClass::Service(void)
 						} else if (NumConnections > 0) {
 							switch (packet->Code) {
 								case ConnectionClass::PACKET_DATA_ACK:
-									DebugString("Adding DATA_ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding DATA_ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								case ConnectionClass::PACKET_DATA_NOACK:
-									DebugString("Adding DATA_NOACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding DATA_NOACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								case ConnectionClass::PACKET_ACK:
-									DebugString("Adding ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								default:
-									DebugString("Adding ??? packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding ??? packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 							}
 							if (!Connection[0]->Receive_Packet(packet, packetlen)) {
@@ -860,7 +860,7 @@ int IPXManagerClass::Service(void)
 						for (i = 1; i < Session.Players.Count(); i++) {
 							if (Session.Players[i]->Address.Is_Same_Node(MulticastChannel->Address) &&
 								Session.Am_I_Master(Houses[Session.Players[i]->Player.ID])) {
-								DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(0), address.As_String(0));
+								DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(NULL), address.As_String(NULL));
 								Session.Players[i]->Address = address;
 								MulticastChannel->Address = address;
 								Session.HostAddress = address;

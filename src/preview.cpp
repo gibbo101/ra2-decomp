@@ -266,7 +266,7 @@ void MapPreviewClass::Create_Preview(void)
 	int maxy = 0;
 
 	cptr = Map.Iterate();
-	while (cptr != 0) {
+	while (cptr != NULL) {
 		if (Map.In_Local_Radar(cptr->CellID, false)) {
 			Point2D pixel = Cell_To_Preview_Pixel(cptr->CellID);
 			if (pixel.X < minx) {
@@ -288,7 +288,7 @@ void MapPreviewClass::Create_Preview(void)
 	int width = 2 * (maxx - minx);
 	int height = maxy - miny;
 
-	if (SurfacePtr != 0) {
+	if (SurfacePtr != NULL) {
 		delete SurfacePtr;
 	}
 
@@ -300,7 +300,7 @@ void MapPreviewClass::Create_Preview(void)
 	cptr = Map.Iterate();
 
 	SurfacePtr->Lock();
-	while (cptr != 0) {
+	while (cptr != NULL) {
 		Cell cell = cptr->Fetch_CellID();
 		if (Map.In_Local_Radar(cell, false)) {
 			unsigned char unknown = 0;
@@ -355,7 +355,7 @@ void MapPreviewClass::Create_Preview(void)
 				}
 			} else {
 				TerrainClass *optr = (TerrainClass *)cptr->Cell_Occupier();
-				if (optr != 0 && optr->What_Am_I() == RTTI_TERRAIN) {
+				if (optr != NULL && optr->What_Am_I() == RTTI_TERRAIN) {
 					hasradarcolor = true;
 					level = 75;
 					radarcolor = DSurface::Build_Hicolor_Pixel(

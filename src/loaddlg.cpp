@@ -306,7 +306,7 @@ bool LoadOptionsClass::Dialog(void)
 {
 	HWND dialog = 0;
 	HWND list = 0;
-	HWND button = 0;
+	HWND button = NULL;
 
 	wchar_t buffer[256];
 
@@ -418,10 +418,10 @@ bool LoadOptionsClass::Dialog(void)
 
 						case SAVE: {
 							HWND savelist = GetDlgItem(dialog, IDC_MISSION_SAVE_LIST);
-							HWND frame = 0;
-							if (savelist != 0) {
+							HWND frame = NULL;
+							if (savelist != NULL) {
 								frame = (HWND)SendMessage(savelist, OD_GETATTACHED, 0, 0);
-								if (frame != 0) {
+								if (frame != NULL) {
 									Set_Skip_Draw(frame, true);
 								}
 							}
@@ -480,7 +480,7 @@ bool LoadOptionsClass::Dialog(void)
 								}
 							}
 
-							if (frame != 0) {
+							if (frame != NULL) {
 								Set_Skip_Draw(frame, false);
 							}
 							break;
@@ -490,10 +490,10 @@ bool LoadOptionsClass::Dialog(void)
 							swprintf(buffer, L"%s\n\n%s", StringTable::LoadString("TXT_DELETE_FILE_QUERY", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x27B), entry->Descr);
 
 							HWND deletelist = GetDlgItem(dialog, IDC_MISSION_DELETE_LIST);
-							HWND frame = 0;
-							if (deletelist != 0) {
+							HWND frame = NULL;
+							if (deletelist != NULL) {
 								frame = (HWND)SendMessage(deletelist, OD_GETATTACHED, 0, 0);
-								if (frame != 0) {
+								if (frame != NULL) {
 									Set_Skip_Draw(frame, true);
 								}
 							}
@@ -509,7 +509,7 @@ bool LoadOptionsClass::Dialog(void)
 								State = STATE_PENDING;
 							}
 
-							if (frame != 0) {
+							if (frame != NULL) {
 								Set_Skip_Draw(frame, false);
 							}
 							break;

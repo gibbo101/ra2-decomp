@@ -154,7 +154,7 @@ void IonStormClass::Init(void)
 	TimeWarpTicksLeft = 0;
 	TimeWarpSnapshot = NULL;
 	TimeWarpPhase = TIME_WARP_NONE;
-	RecalcLighting(-1, -1, -1, 0);
+	RecalcLighting(-1, -1, -1, false);
 }
 
 // FUNCTION: GAMEMD 0x00539890
@@ -610,7 +610,7 @@ void NukeFlash::FadeIn(void)
 	NukeFlash::StartTime = Frame;
 	Scen->AmbientChangeTimer = 1;
 	Scen->DesiredAmbientLight = Scen->NukeAmbient;
-	RecalcLighting(NORMAL_LIGHT * Scen->NukeLighting.RedTint / 100, NORMAL_LIGHT * Scen->NukeLighting.GreenTint / 100, NORMAL_LIGHT * Scen->NukeLighting.BlueTint / 100, 1);
+	RecalcLighting(NORMAL_LIGHT * Scen->NukeLighting.RedTint / 100, NORMAL_LIGHT * Scen->NukeLighting.GreenTint / 100, NORMAL_LIGHT * Scen->NukeLighting.BlueTint / 100, true);
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 }
 
@@ -741,7 +741,7 @@ done:;
 void PsyDom::Fire(void)
 {
 	IonBlastClass * blast = new IonBlastClass(Map[PsyDom::Coords].Center_Coord());
-	blast->DisableIonBeam = 1;
+	blast->DisableIonBeam = TRUE;
 	AnimTypeClass const * type = Rule->DominatorSecondAnim;
 	Coord coord = Map[PsyDom::Coords].Center_Coord();
 	PsyDom::Anim = new AnimClass(type, coord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);

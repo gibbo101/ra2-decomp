@@ -450,7 +450,7 @@ Cell * MultiplayerGameMode::AssignStartingPositionsToHouse(Cell * result, int ho
 		ObserverStartShared = false;
 		if (Is_Observer(Houses[house])) {
 			i = Scen->RandomNumber(0, coords->Count() - 1);
-			satisfied[i] = 1;
+			satisfied[i] = true;
 			Scen->HouseIndices[i] = house;
 			ObserverStartAssigned = true;
 			DebugString("Observer observing random cell: %d (%d,%d)\n", i, (*coords)[i].X, (*coords)[i].Y);

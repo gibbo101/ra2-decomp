@@ -597,7 +597,7 @@ int OwnerDraw::GetIMEResult(void)
 void IME_Close(void)
 {
 	if (Game::hIMC) {
-		ImmSetOpenStatus(Game::hIMC, 0);
+		ImmSetOpenStatus(Game::hIMC, FALSE);
 	}
 }
 
@@ -605,7 +605,7 @@ void IME_Close(void)
 void IME_Close_Alt(void)
 {
 	if (Game::hIMC) {
-		ImmSetOpenStatus(Game::hIMC, 1);
+		ImmSetOpenStatus(Game::hIMC, TRUE);
 	}
 }
 
