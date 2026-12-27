@@ -286,16 +286,11 @@ FootClass * _Create_Group(TeamTypeClass const * teamtype)
 				}
 
 				if (tclass->Max_Passengers() > 0 && teamtype->IsFull) {
-					if (has_air_transport) {
-						if (temp->RTTI == RTTI_AIRCRAFT) goto transporter;
-					} else {
-						if (temp->RTTI == RTTI_UNIT) {
-transporter:
-							if (tclass->Naval || !anynaval) {
-								temp->Next = transport;
-								transport = temp;
-								continue;
-							}
+					if ((has_air_transport && temp->RTTI == RTTI_AIRCRAFT) || (!has_air_transport && temp->RTTI == RTTI_UNIT)) {
+						if (tclass->Naval || !anynaval) {
+							temp->Next = transport;
+							transport = temp;
+							continue;
 						}
 					}
 				}

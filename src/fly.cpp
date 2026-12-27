@@ -410,12 +410,12 @@ void FlyLocomotionClass::Movement_AI(void)
 				int voc;
 				if (Map[cell].Land_Type() != LAND_WATER) {
 					voc = LinkedTo->TClass->ImpactLandSound;
-					if (voc == -1) voc = Rule->ImpactLandSound;
+					if (voc == VOC_NONE) voc = Rule->ImpactLandSound;
 				} else {
 					voc = LinkedTo->TClass->ImpactWaterSound;
-					if (voc == -1) voc = Rule->ImpactWaterSound;
+					if (voc == VOC_NONE) voc = Rule->ImpactWaterSound;
 				}
-				if (voc != -1) {
+				if (voc != VOC_NONE) {
 					VocClass::PlayAt(voc, LinkedTo->PositionCoord, NULL);
 				}
 				LinkedTo->Delete_Me();
@@ -424,7 +424,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				LinkedTo->Take_Damage(LinkedTo->Strength, 0, Rule->C4Warhead, NULL, true, true, false);
 				anim_cell = newcoord.As_Cell();
 
-				new AnimClass(Combat_Anim(damage, Rule->C4Warhead, Map[anim_cell].Land_Type(), coord), newcoord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(newcoord));
+				new AnimClass(Combat_Anim(damage, Rule->C4Warhead, Map[anim_cell].Land_Type(), coord), newcoord, 0, 1, ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ZGRAD), Get_Explosion_Z(newcoord));
 				Combat_Lighting(newcoord, damage, Rule->C4Warhead, false);
 				Explosion_Damage(newcoord, damage, NULL, Rule->C4Warhead, true);
 			}
@@ -447,6 +447,7 @@ void FlyLocomotionClass::Movement_AI(void)
 		Coord coord = LinkedTo->PositionCoord;
 		Physics(coord, LinkedTo->PrimaryFacing.Current());
 
+		bool inside = true;
 		if (!Map.In_Radar(coord.As_Cell())) {
 			if (LinkedTo->Should_Delete_Off_Map() && !(LinkedTo != NULL && LinkedTo->Fetch_RTTI() == RTTI_AIRCRAFT && As_Aircraft(LinkedTo)->Class->IsFlyBy)) {
 				Cell here = coord.As_Cell();
@@ -459,12 +460,13 @@ void FlyLocomotionClass::Movement_AI(void)
 
 				if (!Map.In_Radar(coord.As_Cell())) {
 					coord = Coord_Scatter(coord, CELL_LEPTON / 4, false);
-					if (!Map.In_Radar(coord.As_Cell())) goto skip_set;
+					inside = Map.In_Radar(coord.As_Cell());
 				}
 			}
 		}
-		LinkedTo->Set_Coord(coord);
-	skip_set:
+		if (inside) {
+			LinkedTo->Set_Coord(coord);
+		}
 
 		int bridge_height = 0;
 		int current_height = LinkedTo->HeightAGL;

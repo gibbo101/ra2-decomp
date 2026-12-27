@@ -609,6 +609,7 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key, int mod
 		bool genetic_converter = Map.IsTargettingMode == SUPER_GENETIC_CONVERTER;
 		bool psychic_reveal = Map.IsTargettingMode == SUPER_PSYCHIC_REVEAL;
 		bool right = (flags & (RIGHTPRESS | RIGHTRELEASE)) != 0;
+		bool handled = false;
 		if (!right && (CurrentObject.Count() || multi_missile || iron_curtain || lightning_storm ||
 	               para_drop || psychic_dominator || spy_plane || genetic_converter ||
 	               psychic_reveal || amer_para_drop)) {
@@ -665,53 +666,54 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key, int mod
 				if (flags & LEFTRELEASE && !drag_select_aborted) {
 					Map.Mouse_Left_Release(Coord(cell), cell, object, action, true);
 				}
-				goto finish_input;
+				handled = true;
 			}
 		}
-		if (!right) {
-			Map.Set_Default_Mouse(MOUSE_NORMAL, true);
-		}
-		if ((flags & LEFTPRESS) || (flags & RIGHTPRESS)) {
-			if (cell != Cell(0, 0)) {
-				const int tactical_tile_width = 60;
-				const int tactical_tile_height = 30;
-				int side_edge = Map.PlayRect.Width - (TacticalRect.Width / tactical_tile_width + 2) / 2 - 1;
-				int half_view_height = TacticalRect.Height / (2 * tactical_tile_height);
-				int top_edge = half_view_height + Map.PlayRect.Width + 1;
-				int bottom_edge = 2 * Map.PlayRect.Height - half_view_height + Map.PlayRect.Width - 1;
-				int adjust;
+		if (!handled) {
+			if (!right) {
+				Map.Set_Default_Mouse(MOUSE_NORMAL, true);
+			}
+			if ((flags & LEFTPRESS) || (flags & RIGHTPRESS)) {
+				if (cell != Cell(0, 0)) {
+					const int tactical_tile_width = ISO_TILE_PIXEL_W;
+					const int tactical_tile_height = ISO_TILE_PIXEL_H;
+					int side_edge = Map.PlayRect.Width - (TacticalRect.Width / tactical_tile_width + 2) / 2 - 1;
+					int half_view_height = TacticalRect.Height / (2 * tactical_tile_height);
+					int top_edge = half_view_height + Map.PlayRect.Width + 1;
+					int bottom_edge = 2 * Map.PlayRect.Height - half_view_height + Map.PlayRect.Width - 1;
+					int adjust;
 
-				if ((cell.Y - cell.X) > side_edge) {
-					adjust = (cell.Y - cell.X) - side_edge;
-					cell.Y -= adjust;
-					cell.X += adjust;
-				}
-				if ((cell.X - cell.Y) > side_edge - 1) {
-					adjust = (cell.X - cell.Y) - side_edge + 1;
-					cell.Y += adjust;
-					cell.X -= adjust;
-				}
-				if (cell.X + cell.Y < top_edge) {
-					adjust = top_edge - cell.Y - cell.X;
-					cell.X += adjust;
-					cell.Y += adjust;
-				}
-				if ((cell.X + cell.Y) > bottom_edge) {
-					adjust = (cell.X + cell.Y) - bottom_edge;
-					cell.X -= adjust;
-					cell.Y -= adjust;
-				}
-				Coord coord = Map[cell].Cell_Coord();
-				TacticalMap->Set_Tactical_Position(coord);
-				Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-				if (DepthBuffer) {
-					DepthBuffer->Set_Scroll(ZBUFFER_MAX);
+					if ((cell.Y - cell.X) > side_edge) {
+						adjust = (cell.Y - cell.X) - side_edge;
+						cell.Y -= adjust;
+						cell.X += adjust;
+					}
+					if ((cell.X - cell.Y) > side_edge - 1) {
+						adjust = (cell.X - cell.Y) - side_edge + 1;
+						cell.Y += adjust;
+						cell.X -= adjust;
+					}
+					if (cell.X + cell.Y < top_edge) {
+						adjust = top_edge - cell.Y - cell.X;
+						cell.X += adjust;
+						cell.Y += adjust;
+					}
+					if ((cell.X + cell.Y) > bottom_edge) {
+						adjust = (cell.X + cell.Y) - bottom_edge;
+						cell.X -= adjust;
+						cell.Y -= adjust;
+					}
+					Coord coord = Map[cell].Cell_Coord();
+					TacticalMap->Set_Tactical_Position(coord);
+					Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+					if (DepthBuffer) {
+						DepthBuffer->Set_Scroll(ZBUFFER_MAX);
+					}
 				}
 			}
 		}
 	}
 
-finish_input:
 	GadgetClass::Action(0, key, 0);
 	return(true);
 }

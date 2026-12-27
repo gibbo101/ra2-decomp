@@ -449,51 +449,50 @@ void ParasiteClass::ExitUnit(void)
 	CellClass * cellptr;
 	if (naval) {
 		cell = Adjacent_Cell(Victim->Get_Cell(), dir.As_Dir8());
-		goto placed;
-	}
-	if (SuppressionTimer == 0) {
+	} else if (SuppressionTimer == 0) {
 		cell = Victim->Get_Cell();
-placed:
-		cellptr = &Map[cell];
-		if (!cellptr->Is_Clear_To_Move(Owner->Techno_Type_Class()->Speed, false, false, Map.Get_Cell_Zone(&cell, Owner->Techno_Type_Class()->MZone, false), Owner->Techno_Type_Class()->MZone, -1, true)) {
-			cell = Victim->Nearby_Location(NULL);
-		}
-		coord = COORD_NONE;
-		if (!(cell == CELL_NONE)) {
-			coord = Map[cell].Center_Coord();
-		}
-		if (cell == CELL_NONE || coord == COORD_NONE || !CanExistOnVictimCell() || !Owner->Unlimbo(coord, dir.As_Dir256())) {
-			Owner->Strength = 0;
-			Owner->Delete_Me();
-		} else {
-			if (Owner->ShouldBeReselectOnUnlimbo && Owner->House->Is_Player_Control()) {
-				Owner->ShouldBeReselectOnUnlimbo = false;
-				Owner->Select();
-			}
-			if (Owner->OldTeam != NULL) {
-				Owner->OldTeam->Add(Owner, false);
-			}
-			if (!Owner->HaveMegaMission()) {
-				Owner->Assign_Archive_Target(NULL);
-				Owner->Assign_Target(NULL);
-				Owner->Assign_Destination(NULL, true);
-			}
-			Owner->Enter_Idle_Mode(false, true);
-			Owner->UpdateSight(false, false, false, NULL, 0);
-			Owner->ParalysisTimer = Owner->Get_Class_Weapon_Data(0)->Weapon->ROF * 3;
-			Clear_Grapple();
-		}
-		Victim->AngleRotatedSideways = 0;
-		Victim->ParalysisTimer = 0;
-		Victim->ParasiteEatingMe = NULL;
-		Victim = NULL;
 	} else {
 		Owner->Strength = 0;
 		Victim->ParalysisTimer = 0;
 		Victim->ParasiteEatingMe = NULL;
 		Owner->Delete_Me();
 		Victim = NULL;
+		return;
 	}
+
+	cellptr = &Map[cell];
+	if (!cellptr->Is_Clear_To_Move(Owner->Techno_Type_Class()->Speed, false, false, Map.Get_Cell_Zone(&cell, Owner->Techno_Type_Class()->MZone, false), Owner->Techno_Type_Class()->MZone, -1, true)) {
+		cell = Victim->Nearby_Location(NULL);
+	}
+	coord = COORD_NONE;
+	if (!(cell == CELL_NONE)) {
+		coord = Map[cell].Center_Coord();
+	}
+	if (cell == CELL_NONE || coord == COORD_NONE || !CanExistOnVictimCell() || !Owner->Unlimbo(coord, dir.As_Dir256())) {
+		Owner->Strength = 0;
+		Owner->Delete_Me();
+	} else {
+		if (Owner->ShouldBeReselectOnUnlimbo && Owner->House->Is_Player_Control()) {
+			Owner->ShouldBeReselectOnUnlimbo = false;
+			Owner->Select();
+		}
+		if (Owner->OldTeam != NULL) {
+			Owner->OldTeam->Add(Owner, false);
+		}
+		if (!Owner->HaveMegaMission()) {
+			Owner->Assign_Archive_Target(NULL);
+			Owner->Assign_Target(NULL);
+			Owner->Assign_Destination(NULL, true);
+		}
+		Owner->Enter_Idle_Mode(false, true);
+		Owner->UpdateSight(false, false, false, NULL, 0);
+		Owner->ParalysisTimer = Owner->Get_Class_Weapon_Data(0)->Weapon->ROF * 3;
+		Clear_Grapple();
+	}
+	Victim->AngleRotatedSideways = 0;
+	Victim->ParalysisTimer = 0;
+	Victim->ParasiteEatingMe = NULL;
+	Victim = NULL;
 }
 
 // FUNCTION: GAMEMD 0x0062A8E0

@@ -4313,6 +4313,7 @@ BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
 			return TRUE;
 		}
 		bool animated = false;
+		bool known = true;
 		if (Is_Special_Control(parent, window)) {
 			data->StaticDrawMode = STATIC_DRAW_PCX;
 		} else if (Is_Unused_Control(parent, window)) {
@@ -4321,29 +4322,30 @@ BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
 			animated = true;
 			data->StaticDrawMode = STATIC_DRAW_ANIMATED;
 		} else {
-			goto done;
+			known = false;
 		}
 
-		if (!animated) {
-			if (data->image == NULL) {
-				data->image = (Surface *)Control_Image(parent, window);
+		if (known) {
+			if (!animated) {
+				if (data->image == NULL) {
+					data->image = (Surface *)Control_Image(parent, window);
+				}
+			} else {
+				if (data->StaticShape == NULL) {
+					bool allocated = false;
+					ConvertClass *drawer = Get_Static_Drawer(parent, window);
+					SHPStruct *shape = Control_Animation_Shape(parent, window, allocated);
+					data->StaticShapeDrawer = drawer;
+					data->StaticShape = shape;
+					data->StaticOwnsShape = allocated;
+				}
 			}
-		} else {
-			if (data->StaticShape == NULL) {
-				bool allocated = false;
-				ConvertClass *drawer = Get_Static_Drawer(parent, window);
-				SHPStruct *shape = Control_Animation_Shape(parent, window, allocated);
-				data->StaticShapeDrawer = drawer;
-				data->StaticShape = shape;
-				data->StaticOwnsShape = allocated;
-			}
+
+			data->StaticCurrentFrame = 0;
+			data->StaticLastFrameTick = GetTickCount();
+			data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
 		}
 
-		data->StaticCurrentFrame = 0;
-		data->StaticLastFrameTick = GetTickCount();
-		data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
-
-done:
 		if (data->StaticFrameDelayMs > 0) {
 			SetTimer(window, 0, data->StaticFrameDelayMs, NULL);
 			if (animated) {

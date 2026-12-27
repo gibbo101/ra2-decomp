@@ -506,10 +506,10 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				}
 				if (((TechnoClass *)from)->CaptureManager != NULL && ((TechnoClass *)from)->CaptureManager->IsControllingSomething()) return(RADIO_NEGATIVE);
 				if (Cargo.How_Many() + 1 <= Class->MaxPassengers && ((TechnoClass *)from)->Techno_Type_Class()->Size <= Class->SizeLimit) {
-					goto roger;
+					return(RADIO_ROGER);
 				}
 			}
-			if (Class->Grinding) goto roger;
+			if (Class->Grinding) return(RADIO_ROGER);
 			if (Class->Bunker) {
 				if (((TechnoClass *)from)->Is_Bunkerable()) {
 					if (Transmit_Message(RADIO_ON_DEPOT, from) != RADIO_ROGER) {
@@ -538,10 +538,10 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				return(from->What_Am_I() == RTTI_AIRCRAFT ? RADIO_ROGER : RADIO_NEGATIVE);
 			}
 			if (Class->IsDockUnload && from->Fetch_RTTI() == RTTI_UNIT && ((UnitClass *)from)->Class->Harvester && (ScenarioInit || !Cargo.Is_Something_Attached())) {
-				goto roger;
+				return(RADIO_ROGER);
 			}
 			if (Class->IsWeeder && from->Fetch_RTTI() == RTTI_UNIT && ((UnitClass *)from)->Class->Weeder) {
-				if (ScenarioInit) goto roger;
+				if (ScenarioInit) return(RADIO_ROGER);
 				if (!Cargo.Is_Something_Attached()) return(RADIO_ROGER);
 			}
 			return(RADIO_STATIC);
@@ -551,7 +551,7 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				return(RADIO_NEGATIVE);
 			}
 			if (IsAbsorbAllowed()) {
-				goto roger;
+				return(RADIO_ROGER);
 			}
 			if (Class->IsCanUnitRepair || Class->IsCanUnitReload || Class->IsHospital || Class->IsArmory) {
 				IsReadyToCommence = true;
@@ -672,7 +672,6 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 					Begin_Anim(BANIM_PRODUCTION, HealthRatio <= Rule->ConditionYellow, false, 0);
 				}
 			}
-		base:
 			BASECLASS::Receive_Message(from, message, param);
 		roger:
 			return(RADIO_ROGER);
@@ -2553,9 +2552,8 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell, bool play_eva)
 // FUNCTION: GAMEMD 0x00443B90
 void BuildingClass::Assign_Target(AbstractClass * target)
 {
-	if (CurrentMission == MISSION_DECONSTRUCTION) goto none;
-	if (!IsPowerOnline()) {
-none:
+	bool offline = CurrentMission == MISSION_DECONSTRUCTION || !IsPowerOnline();
+	if (offline) {
 		target = NULL;
 	} else if (target != NULL && PrimaryWeapon != NULL && !PrimaryWeapon->Bullet->IsAntiAircraft && !IsCloseEnoughToAttack(target)) {
 		BASECLASS::Assign_Target(NULL);
@@ -3583,18 +3581,20 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 		return(action);
 	}
 
+	bool denied = false;
 	if (action == ACTION_SELF) {
 		if (Class->GapGenerator && PlayerPtr == House) {
 			if (!GapSuperCharged && House->Power_Output() - House->Power_Drain() <= Class->ExtraDrain) {
-				goto none;
+				denied = true;
+			} else {
+				action = ACTION_SELF;
 			}
-			action = ACTION_SELF;
 		} else if ((IsAbsorbAllowed() && Cargo.How_Many() > 0) || GetOccupantCount() > 0) {
 			action = ACTION_SELF;
 		} else if (Class->ToBuild == RTTI_NONE) {
 			action = ACTION_NONE;
 		}
-		if (action == ACTION_SELF && Class->ToBuild != RTTI_NONE && IsLeader) {
+		if (!denied && action == ACTION_SELF && Class->ToBuild != RTTI_NONE && IsLeader) {
 			action = ACTION_NONE;
 		}
 	} else if (action == ACTION_ATTACK) {
@@ -3603,10 +3603,12 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 				action = ACTION_NONE;
 			}
 			if (CurrentMission == MISSION_DECONSTRUCTION) {
-none:
-				action = ACTION_NONE;
+				denied = true;
 			}
 		}
+	}
+	if (denied) {
+		action = ACTION_NONE;
 	}
 
 	if (action == ACTION_MOVE || action == ACTION_NOMOVE) {
@@ -3838,6 +3840,7 @@ bool BuildingClass::Become_Primary(bool demote)
 	bool was = IsLeader;
 	int count = House->Buildings.Count();
 	BuildingClass * building;
+	bool found = false;
 	for (int index = 0; index < count; index++) {
 		building = House->Buildings[index];
 		if (!building->IsInLimbo && building->IsLeader) {
@@ -3847,13 +3850,15 @@ bool BuildingClass::Become_Primary(bool demote)
 						building->IsLeader = false;
 						IsLeader = true;
 					}
-					goto done;
+					found = true;
+					break;
 				}
 			}
 		}
 	}
-	IsLeader = true;
-done:
+	if (!found) {
+		IsLeader = true;
+	}
 	if (Class->ToBuild == RTTI_BUILDINGTYPE) {
 		House->Update_Edge(this);
 	}
@@ -8115,19 +8120,17 @@ void BuildingClass::Cloaking_AI(bool fast)
 // FUNCTION: GAMEMD 0x004555D0
 bool BuildingClass::IsPowerOnline(void) const
 {
-	if (!IsOn && Overpowerers.Count() < 2) goto off;
-	if ((int)StunDuration > 0) goto off;
-	if (Strength == 0) goto off;
-	if (Class->IsPowered && Class->Drain > 0 && House->Power_Fraction() < 1.0 && Overpowerers.Count() < 2) goto off;
-	if (Class->PoweredSpecial) {
-		HouseClass * house = House;
-		if ((int)house->PowerBlackoutTimer != 0 || house->IsBeingDrained) goto off;
+	if ((!IsOn && Overpowerers.Count() < 2) ||
+		(int)StunDuration > 0 ||
+		Strength == 0 ||
+		(Class->IsPowered && Class->Drain > 0 && House->Power_Fraction() < 1.0 && Overpowerers.Count() < 2) ||
+		(Class->PoweredSpecial && ((int)House->PowerBlackoutTimer != 0 || House->IsBeingDrained)) ||
+		(Class->NeedsEngineer && !HasEngineer) ||
+		Get_Mission() == MISSION_CONSTRUCTION ||
+		Get_Mission() == MISSION_DECONSTRUCTION) {
+		return false;
 	}
-	if (Class->NeedsEngineer && !HasEngineer) goto off;
-	if (Get_Mission() == MISSION_CONSTRUCTION) goto off;
-	if (Get_Mission() != MISSION_DECONSTRUCTION) return true;
-off:
-	return false;
+	return true;
 }
 
 // FUNCTION: GAMEMD 0x004556D0

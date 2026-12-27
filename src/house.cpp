@@ -2000,7 +2000,8 @@ ProdFailType HouseClass::Abandon_Production(RTTIType type, int id, bool naval, b
 		return(PROD_CANT);
 	}
 
-	if (fptr->QueuedObjects.Count() > 0 && id >= 0 && buildcat == 0) {
+	bool abandon = false;
+	if (fptr->QueuedObjects.Count() > 0 && id >= 0 && buildcat == BUILDCAT_DONT_CARE) {
 		TechnoTypeClass const * tech = Fetch_Techno_Type(type, id);
 		bool removed = fptr->Remove_From_Queue(tech);
 		if (all && removed) {
@@ -2013,18 +2014,17 @@ ProdFailType HouseClass::Abandon_Production(RTTIType type, int id, bool naval, b
 				goto done;
 			}
 		}
-	} else if (buildcat != 0 && fptr->Object == NULL) {
-		goto abandon;
+	} else if (buildcat != BUILDCAT_DONT_CARE && fptr->Object == NULL) {
+		abandon = true;
 	}
 
-	if (id != -1) {
+	if (!abandon && id != -1) {
 		TechnoClass * obj = fptr->Object;
 		if (obj == NULL || id != obj->Class_Of()->Fetch_Heap_ID()) {
 			return(PROD_OK);
 		}
 	}
 
-abandon:
 	if (PlayerPtr == this) {
 		Map.Abandon_Production(type, id, fptr);
 
@@ -6448,23 +6448,24 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 	int range;
 	int range2;
 	int range3;
-	int total;
+	int total = 0;
 
-	if (Enemy == HOUSE_NONE) goto fallback;
+	if (Enemy != HOUSE_NONE) {
+		enemy = Houses[Enemy];
+		air = enemy->TotalOwnedAircraftCost + 3000;
+		armor = enemy->TotalOwnedVehicleCost + 3000;
+		infantry = enemy->TotalOwnedInfantryCost + 3000;
 
-	enemy = Houses[Enemy];
-	air = enemy->TotalOwnedAircraftCost + 3000;
-	armor = enemy->TotalOwnedVehicleCost + 3000;
-	infantry = enemy->TotalOwnedInfantryCost + 3000;
+		range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
+		air += Scen->RandomNumber(-range, range);
+		range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
+		armor += Scen->RandomNumber(-range2, range2);
+		range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
+		infantry += Scen->RandomNumber(-range3, range3);
+		total = air + armor + infantry;
+	}
 
-	range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
-	air += Scen->RandomNumber(-range, range);
-	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
-	armor += Scen->RandomNumber(-range2, range2);
-	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
-	infantry += Scen->RandomNumber(-range3, range3);
-	if ((total = air + armor + infantry) <= 0) {
-fallback:
+	if (total <= 0) {
 		EnemyInfantryForcePrediction = 0.33f;
 		EnemyAirForcePrediction = 0.33f;
 		EnemyArmorForcePrediction = 0.33f;

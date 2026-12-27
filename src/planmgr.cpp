@@ -49,9 +49,8 @@ extern ConvertClass * MouseDrawer;
 
 static inline void Shrink_Rect(Rect & r)
 {
-	if (r.Width <= -2) goto none;
-	if (r.Height <= -2) {
-none:
+	bool empty = r.Width <= -2 || r.Height <= -2;
+	if (empty) {
 		r.Set(0, 0, 0, 0);
 	} else {
 		r.X += 1;
@@ -1013,7 +1012,7 @@ int PlanningNodeClass::Node_Color(void)
 		int count = PlanningBranches.Count();
 		for (int i = 0; i < count; i++) {
 			if (PlanningBranches[i]->Get_Color() == result)
-				goto result;
+				return result;
 		}
 		if (count == 0) {
 			PlanningTokenClass * token = owner->Get_Planning_Token();
@@ -1026,7 +1025,6 @@ int PlanningNodeClass::Node_Color(void)
 		}
 		result = Color;
 	}
-result:
 	return result;
 }
 
@@ -1982,9 +1980,8 @@ bool __fastcall Planning_Cell_Mission(int mission, xTargetClass target)
 static inline bool Mission_Fits(int mission, xTargetClass target)
 {
 	if (mission == MISSION_ATTACK || mission == MISSION_GUARD_AREA) {
-		if ((RTTIType)target == RTTI_CELL) goto fits;
-		if (mission == MISSION_GUARD_AREA && (RTTIType)target == RTTI_NONE) {
-fits:
+		bool fits = (RTTIType)target == RTTI_CELL || (mission == MISSION_GUARD_AREA && (RTTIType)target == RTTI_NONE);
+		if (fits) {
 			return true;
 		}
 	}
@@ -2127,16 +2124,20 @@ bool __fastcall Is_Planning_Selection_Valid(void)
 			PlanningTokenClass * first = ((TechnoClass *)object)->Get_Planning_Token();
 			for (i = 0; i < count; i++) {
 				ObjectClass * other = CurrentObject[i];
-				if (!other->Is_Techno()) goto fail;
-				PlanningTokenClass * t = ((TechnoClass *)other)->Get_Planning_Token();
-				if (!Planning_Same_Last_Node(first, t)) goto fail;
+				PlanningTokenClass * t = NULL;
+				bool same = false;
+				if (other->Is_Techno()) {
+					t = ((TechnoClass *)other)->Get_Planning_Token();
+					same = Planning_Same_Last_Node(first, t);
+				}
+				if (!same) {
+					Planning_Refuse("MSG:PlanningModeHeteroSel");
+					return false;
+				}
 			}
 			return true;
 		}
 	}
-	return false;
-fail:
-	Planning_Refuse("MSG:PlanningModeHeteroSel");
 	return false;
 }
 

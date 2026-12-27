@@ -941,12 +941,10 @@ void __fastcall Load_Multiplayer_Load_Screen_Palette(int country)
 	}
 	if (MultiplayerLoadScreenPaletteKind == LOAD_PALETTE_OBSERVER && !Game::ObserverMode) {
 		Free_Multiplayer_Load_Screen_Palettes();
-		goto zero;
 	}
 	if (!MultiplayerLoadScreenConverter) {
-zero:
-		MultiplayerLoadScreenPaletteKind = 0;
-	} else if (MultiplayerLoadScreenPaletteKind != 0) {
+		MultiplayerLoadScreenPaletteKind = LOAD_PALETTE_NONE;
+	} else if (MultiplayerLoadScreenPaletteKind != LOAD_PALETTE_NONE) {
 		return;
 	}
 	if (Game::ObserverMode) {

@@ -704,7 +704,7 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 		if (name->length() != 0 && !wide) {
 			int selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACT, -1, (LPARAM)name->text());
 			SendMessageA(item, CB_SETCURSEL, selected, 0);
-			if (selected == -1) {
+			if (selected == CB_ERR) {
 				SendMessageA(item, OD_SETTEXT, 0, (LPARAM)name->text());
 			}
 		} else {
@@ -713,14 +713,14 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 			if (name->length() > 0) {
 				selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACTW, -1, (LPARAM)nickname.text());
 			}
-			if (selected == -1) {
+			if (selected == CB_ERR) {
 				nickname = StringTable::LoadString(
 					"GUI:Default", NULL,
 					"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x399);
 				selected = SendMessageA(item, OD_COMBOFINDSTRINGEXACTW, -1, (LPARAM)nickname.text());
 			}
 			SendMessageA(item, CB_SETCURSEL, selected, 0);
-			if (selected == -1) {
+			if (selected == CB_ERR) {
 				SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)nickname.text());
 			}
 		}
@@ -811,10 +811,7 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 			UpdateDate.str, UpdateTime.str);
 		item = GetDlgItem(dialog, IDC_PERSONA_UPDATED);
 		SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)text);
-		goto update_done;
-	}
-
-	{
+	} else {
 		wchar_t const * blank = StringTable::LoadString(
 			"GUI:Blank", NULL,
 			"D:\\ra2mdpost\\WOLPersonaInformation.cpp", 0x3F2);
@@ -822,7 +819,6 @@ void PlayerProfile::PopulateDialog(HWND dialog, Wstring const * name, bool updat
 		SendMessageA(item, OD_SETTEXTW, 0, (LPARAM)blank);
 	}
 
-update_done:
 	if (text) {
 		delete [] text;
 	}

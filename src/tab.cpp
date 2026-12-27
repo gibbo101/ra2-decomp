@@ -485,15 +485,17 @@ void TabClass::Draw_It(bool complete)
 		if (redraw) {
 			drawn_count = 0;
 		} else {
-			int index;
-			for (index = 0; index < drawn_count; index++) {
-				if (drawn_on[index] == LogicalSurface)
-					goto drawn;
+			bool drawn = false;
+			for (int index = 0; index < drawn_count; index++) {
+				if (drawn_on[index] == LogicalSurface) {
+					drawn = true;
+					break;
+				}
 			}
-			redraw = true;
+			if (!drawn)
+				redraw = true;
 		}
 	}
-drawn:
 	if (!Debug_Map) {
 		Draw_Credits_Tab();
 		Credits.Graphic_Logic(true);

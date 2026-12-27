@@ -1070,18 +1070,19 @@ void SuperClass::Reset(void)
 // FUNCTION: GAMEMD 0x006CE1A0
 bool SuperClass::ShouldFlashTab(void) const
 {
-	if (IsSuspended) goto done;
-	if (Class->UseChargeDrain) {
-		if (ChargeDrainState == CHARGING) goto done;
-	} else {
-		if (!IsReady) goto done;
+	bool ready = false;
+	if (!IsSuspended) {
+		if (Class->UseChargeDrain) {
+			if (ChargeDrainState != CHARGING) ready = true;
+		} else {
+			if (IsReady) ready = true;
+		}
 	}
-	{
+	if (ready) {
 		int duration = Class->FlashSidebarTabFrames;
 		if (duration == -1) return(true);
 		if (duration != 0 && ReadyFrame + duration > Frame) return(true);
 	}
-done:
 	return(false);
 }
 

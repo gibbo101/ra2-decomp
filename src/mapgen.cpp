@@ -3550,18 +3550,17 @@ void MapSeedClass::Get_Settings(HWND dialog)
 	NumPlayers = SendMessageA(handle, WM_USER, 0, 0);
 	if (old_players != NumPlayers) {
 		RandomMapGen.PreviewStale = true;
-	} else if (!RandomMapGen.PreviewStale) {
-		goto done;
 	}
 
-	Randomize(MapType);
-	if (RandomMapGen.MapPreview != NULL) {
-		delete RandomMapGen.MapPreview;
+	if (RandomMapGen.PreviewStale) {
+		Randomize(MapType);
+		if (RandomMapGen.MapPreview != NULL) {
+			delete RandomMapGen.MapPreview;
+		}
+		RandomMapGen.MapPreview = NULL;
+		RandomMapGen.PreviewStale = false;
 	}
-	RandomMapGen.MapPreview = NULL;
-	RandomMapGen.PreviewStale = false;
 
-done:
 	Fixup_Settings();
 }
 

@@ -433,13 +433,8 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	if (secondary->WarheadPtr->Airstrike) {
 		if (target->RTTI == RTTI_BUILDING) {
-			if (As_Building(target)->Class->CanC4) {
-				if (!As_Building(target)->TClass->ResourceDestination) {
-					goto success;
-				}
-				if (!As_Building(target)->TClass->ResourceGatherer) {
-					return(1);
-				}
+			if (As_Building(target)->Class->CanC4 && (!As_Building(target)->TClass->ResourceDestination || !As_Building(target)->TClass->ResourceGatherer)) {
+				return(1);
 			}
 		}
 		return(0);
@@ -501,13 +496,9 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		if (!techno->In_Air() && TClass->LandTargeting == LAND_TARGETING_SECONDARY) {
 			return(1);
 		}
-		if (secondary->Bullet->IsAntiAircraft) {
-			if (techno->In_Air()) {
-success:
-				return(1);
-			}
+		if (secondary->Bullet->IsAntiAircraft && techno->In_Air()) {
+			return(1);
 		}
-		return(0);
 	}
 	return(0);
 }
@@ -515,12 +506,10 @@ success:
 // FUNCTION: GAMEMD 0x006F3820
 int TechnoClass::SelectNavalTargeting(AbstractClass * target) const
 {
-	if (target == NULL) goto none;
-	if (!(target->AbstractFlags & 1)) {
-none:
+	TechnoClass * techno = As_Techno(target);
+	if (techno == NULL) {
 		return(-1);
 	}
-	TechnoClass * techno = (TechnoClass *)target;
 	unsigned char underwater = techno->TClass->Underwater;
 	bool organic = techno->TClass->Organic;
 	bool hover = techno->TClass->Speed == SPEED_HOVER;
@@ -3622,9 +3611,7 @@ RadBeam * TechnoClass::CreateRadBeam(ObjectClass * target, int type)
 	}
 
 	Coord dest;
-	if (target == NULL) goto none;
-	if (!(target->AbstractFlags & 2)) {
-none:
+	if (As_Object(target) == NULL) {
 		dest = target->As_Coord();
 	} else {
 		dest = target->Target_Coord();
@@ -4477,17 +4464,13 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
 					}
 				}
 			}
-
-			if (overlay != OVERLAY_NONE) {
-				optr = OverlayTypes[overlay];
-				goto overlay_done;
-			}
 		}
 	}
-	if (cellptr->Overlay != OVERLAY_NONE) {
+	if (overlay != OVERLAY_NONE) {
+		optr = OverlayTypes[overlay];
+	} else if (cellptr->Overlay != OVERLAY_NONE) {
 		optr = OverlayTypes[cellptr->Overlay];
 	}
-overlay_done:
 
 	bool renovator = Is_Renovator();
 	if (House->Is_Player_Control() && ((ctrldown && altdown) || IsOnWaypointPatrol) && Can_Player_Move() && (Can_Player_Fire() || renovator)) {
@@ -7206,13 +7189,16 @@ void TechnoClass::Response_Attack(AbstractClass *target)
 		}
 	}
 
+	bool specific = true;
 	if (Techno_Type_Class()->VoiceAttack.Count() == 0) {
-		if (voice != -1) {
-		queue:
-			QueueVoice(voice);
+		if (voice == -1) {
+			return;
 		}
-	} else if (voice != -1) {
-		goto queue;
+	} else if (voice == -1) {
+		specific = false;
+	}
+	if (specific) {
+		QueueVoice(voice);
 	} else {
 		QueueVoice(Techno_Type_Class()->VoiceAttack.Pick(NonCriticalRandomNumber()));
 	}

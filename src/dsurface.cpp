@@ -1958,7 +1958,7 @@ unsigned short DSurface::Blend_Pixel(unsigned short src_color, unsigned short ds
 {
 	switch (level) {
 		case 100:
-			goto done;
+			return(src_color);
 		case 75:
 			return(((src_color / 4) & DSurface::QuarterbrightMask) * 4);
 		case 50:
@@ -1970,7 +1970,6 @@ unsigned short DSurface::Blend_Pixel(unsigned short src_color, unsigned short ds
 		default:
 			break;
 	}
-done:
 	return(src_color);
 }
 
@@ -3020,20 +3019,20 @@ int Init_Direct3D(void)
 	int value;
 
 	result = Direct3D2Object->CreateDevice(IID_IDirect3DHALDevice, surface, &Direct3DDevice);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	if (Check_Direct3D_Caps() != 0) return(-1);
 
 	result = Direct3D2Object->CreateViewport(&Direct3DViewport, NULL);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	result = Direct3DDevice->AddViewport(Direct3DViewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	{
 		SurfaceDesc desc;
 		result = surface->GetSurfaceDesc(&desc);
-		if (result != DD_OK) goto done;
+		if (result != DD_OK) return(result);
 
 		memset(&viewport, 0, sizeof(viewport));
 		viewport.dwSize = sizeof(viewport);
@@ -3044,14 +3043,14 @@ int Init_Direct3D(void)
 		viewport.dvMaxZ = 1.0f;
 	}
 	result = Direct3DViewport->SetViewport2(&viewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	result = Direct3DDevice->SetCurrentViewport(Direct3DViewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	RadialTexture = new Texture3D(256, 256, TEXTURE3D_PIXELS);
 	if (RadialTexture != NULL) {
-		pixels = (unsigned short *)malloc(0x20000);
+		pixels = (unsigned short *)malloc(256 * 256 * sizeof(unsigned short));
 		if (pixels != NULL) {
 			out = pixels;
 			for (j = 0; j < 256; j++) {
@@ -3079,13 +3078,11 @@ int Init_Direct3D(void)
 				if (Direct3DZBuffer == NULL || TextureCache == NULL) return(-1);
 				return(0);
 			}
-			goto done;
+			return(result);
 		}
 		return(2);
 	}
 	return(1);
-done:
-	return(result);
 }
 
 // FUNCTION: GAMEMD 0x004C19B0

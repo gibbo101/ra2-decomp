@@ -253,7 +253,7 @@ void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int c
 			}
 			int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
 			int computers = 0;
-			for (i = 0; i < 7; i++) {
+			for (i = 0; i < MAX_PLAYERS - 1; i++) {
 				int combo = AI_Combo_ID(i);
 				int sel = SendDlgItemMessage(window, combo, CB_GETCURSEL, 0, 0);
 				int data = SendDlgItemMessage(window, combo, CB_GETITEMDATA, sel, 0);
@@ -277,25 +277,28 @@ void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int c
 					EnableWindow(GetDlgItem(window, IDC_START_GAME), TRUE);
 					return;
 				}
-				if (Team_Combo_Data(window, 0x76d, -1) >= 0) {
-					for (i = 0; i < 7; i++) {
+				if (Team_Combo_Data(window, IDC_TEAM1, -1) >= 0) {
+					bool allied = false;
+					for (i = 0; i < MAX_PLAYERS - 1; i++) {
 						int combo = AI_Combo_ID(i);
 						int sel = SendDlgItemMessage(window, combo, CB_GETCURSEL, 0, 0);
 						int data = SendDlgItemMessage(window, combo, CB_GETITEMDATA, sel, 0);
 						if (data == SKIRMISH_AI_HARD || data == SKIRMISH_AI_NORMAL || data == SKIRMISH_AI_EASY) {
 							int team = Team_Combo_Data(window, Player_Team_Combo_ID(i + 1), -1);
-							if (Team_Combo_Data(window, 0x76d, -1) != team) {
-								goto allied;
+							if (Team_Combo_Data(window, IDC_TEAM1, -1) != team) {
+								allied = true;
+								break;
 							}
 						}
 					}
-					swprintf(buffer, StringTable::LoadString("TXT_CANNOT_ALLY", NULL, "D:\\ra2mdpost\\Skirmish.cpp", 0x457), waypoints);
-					WWMessageBox().Process(buffer, StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Skirmish.cpp", 0x458), NULL, NULL);
-					EnableWindow(GetDlgItem(window, IDC_START_GAME), TRUE);
-					return;
+					if (!allied) {
+						swprintf(buffer, StringTable::LoadString("TXT_CANNOT_ALLY", NULL, "D:\\ra2mdpost\\Skirmish.cpp", 0x457), waypoints);
+						WWMessageBox().Process(buffer, StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Skirmish.cpp", 0x458), NULL, NULL);
+						EnableWindow(GetDlgItem(window, IDC_START_GAME), TRUE);
+						return;
+					}
 				}
 			}
-allied:
 			MultiplayerGameMode * mode = Session.MPGameMode;
 			WideWstring message;
 			if (!mode->CheckStartConditions(&message)) {
@@ -314,12 +317,12 @@ allied:
 			}
 
 			handle = GetDlgItem(window, IDC_PLAYER_NAME);
-			SendMessage(handle, OD_GETTEXTW, 20, (LPARAM)name);
+			SendMessage(handle, OD_GETTEXTW, ARRAY_SIZE(name), (LPARAM)name);
 			::WideToCharString(Session.Handle, name, -1);
 			int side = Side_Combo_Data(window, IDC_SIDE1, -1);
 			Session.Set_Side(side, true);
 
-			for (i = 0; i < 7; i++) {
+			for (i = 0; i < MAX_PLAYERS - 1; i++) {
 				int slot = i + 1;
 				int combo = AI_Combo_ID(i);
 				int country = Player_Side_Combo_ID(slot);
@@ -347,14 +350,14 @@ allied:
 				int side = Side_Combo_Data(window, country, -1);
 				int colour = Color_Combo_Data(window, color, -1);
 				int type;
-				if (data == -1) {
-					type = 1;
-				} else if (data == 0) {
-					type = 4;
-				} else if (data == 1) {
-					type = 5;
-				} else if (data == 2) {
-					type = 6;
+				if (data == SKIRMISH_AI_NONE) {
+					type = SKIRMISH_SLOT_EMPTY;
+				} else if (data == SKIRMISH_AI_HARD) {
+					type = SKIRMISH_SLOT_HARD_AI;
+				} else if (data == SKIRMISH_AI_NORMAL) {
+					type = SKIRMISH_SLOT_NORMAL_AI;
+				} else if (data == SKIRMISH_AI_EASY) {
+					type = SKIRMISH_SLOT_EASY_AI;
 				} else {
 					type = 0;
 				}

@@ -393,22 +393,23 @@ bool DisplayClass::Passes_Shroud_Check(ObjectTypeClass const * object, HousesTyp
 
 	BuildingTypeClass const * building = static_cast<BuildingTypeClass const *>(object);
 	Rect footprint(trycell.X, trycell.Y, building->Width(), building->Height());
-	int x = footprint.X;
-	if (x < footprint.X + footprint.Width) {
-		do {
-			for (int y = footprint.Y; y < footprint.Y + footprint.Height; ++y) {
-				Coord coord = Cell(x, y).As_Coord();
-				coord.Z = Map.Get_Height_GL(coord);
-				if (Map.Is_Shrouded(coord)) {
-					if (building->ToTile == NULL) {
-						return(false);
-					}
-					goto done;
+	bool shrouded = false;
+	for (int x = footprint.X; x < footprint.X + footprint.Width; ++x) {
+		for (int y = footprint.Y; y < footprint.Y + footprint.Height; ++y) {
+			Coord coord = Cell(x, y).As_Coord();
+			coord.Z = Map.Get_Height_GL(coord);
+			if (Map.Is_Shrouded(coord)) {
+				if (building->ToTile == NULL) {
+					return(false);
 				}
+				shrouded = true;
+				break;
 			}
-		} while (++x < footprint.X + footprint.Width);
+		}
+		if (shrouded) {
+			break;
+		}
 	}
-done:
 	return(true);
 }
 
@@ -1752,7 +1753,9 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			bool valid = Is_Planning_Selection_Valid();
 			bool available = Planning_Can_Add();
 			if (!valid || !available) {
-				goto done;
+				IsTentative = false;
+				Attack_Move_Cancel();
+				return;
 			}
 		}
 		Active_Click(object, cell, action);
@@ -1790,7 +1793,6 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, stype->HeapID, cell));
 		}
 	}
-done:
 	IsTentative = false;
 	Attack_Move_Cancel();
 }

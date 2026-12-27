@@ -2187,10 +2187,8 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	if (!IsSinking) {
 		Point2D shadow_drawpoint = xdrawpoint;
-		if (Class->BalloonHover) goto plain;
-		if (Class->Speed == SPEED_TRACK) goto plain;
-		if (Class->Speed == SPEED_WHEEL) {
-plain:
+		bool level = Class->BalloonHover || Class->Speed == SPEED_TRACK || Class->Speed == SPEED_WHEEL;
+		if (level) {
 			key = shadowbits;
 		} else {
 			key = shadowbits << 5;
@@ -2216,7 +2214,7 @@ plain:
 			if (!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) {
 				if (cellptr->IsUnderBridge && (cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_N).IsUnderBridge ||
 					!cellptr->IsBridgeEastWest && cellptr->Adjacent_Cell(FACING_W).IsUnderBridge)) {
-					shadow_drawpoint.Y -= 60;
+					shadow_drawpoint.Y -= 4 * (ISO_TILE_PIXEL_H / 2);
 				}
 			}
 		}
@@ -5327,11 +5325,10 @@ void UnitClass::UpdateDisguise(void)
 		}
 	}
 
+	bool clear = false;
 	if (Locomotion->Is_Moving()) {
-		goto clear;
-	}
-
-	if (Frame % 8 != 0) {
+		clear = true;
+	} else if (Frame % 8 != 0) {
 		Cell cell = Get_Cell();
 		bool bridge = Get_Cell_Ptr()->Is_Tile_Bridge();
 		for (int face = FACING_FIRST; face < FACING_COUNT; face++) {
@@ -5339,12 +5336,15 @@ void UnitClass::UpdateDisguise(void)
 			InfantryClass * infantry = adjacent->Cell_Infantry(bridge);
 			if (infantry != NULL && !House->Is_Ally(infantry)) {
 				InfantryBlinkTimer = Rule->InfantryBlinkDisguiseTime;
-				goto clear;
+				clear = true;
+				break;
 			}
 		}
 	}
 
-	if (still) {
+	if (clear) {
+		ClearDisguise();
+	} else if (still) {
 		if (InfantryBlinkTimer.Value() == 0) {
 			int index = Random_Pick(0, Rule->DefaultMirageDisguises.Count() - 1);
 			index = MIN(index, Rule->DefaultMirageDisguises.Count() - 1);
@@ -5352,15 +5352,9 @@ void UnitClass::UpdateDisguise(void)
 		}
 	}
 
-update:
 	if (MindControlRingAnim != NULL) {
 		MindControlRingAnim->Invisible = IsDisguised() && !House->Is_Player_Control();
 	}
-	return;
-
-clear:
-	ClearDisguise();
-	goto update;
 }
 
 // FUNCTION: GAMEMD 0x00746B20

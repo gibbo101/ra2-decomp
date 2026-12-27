@@ -78,26 +78,26 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 		zpoint += z_rect.Top_Left();
 		Rect zr(-zpoint.X, -zpoint.Y, z_rect.Width, z_rect.Height);
 		rect = Intersect(rect, zr);
-		if (rect.Width <= 0 || rect.Height <= 0) goto done;
 	}
 
-	if (remap != NULL) {
-		flags = ShapeFlags_Type(flags | SHAPE_REMAP);
-	}
-
-	if (shp->Is_RLE_Compressed(shapenum)) {
-		RLEBlitter const * blitter = convert.RLEBlitter_From_Flags(flags);
-		if (blitter != NULL) {
-			RLE_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, rect, rect, *blitter, height_offset, zgrad, intensity, 0, z_shape, zpoint, tint_color);
+	if (zshp == NULL || (rect.Width > 0 && rect.Height > 0)) {
+		if (remap != NULL) {
+			flags = ShapeFlags_Type(flags | SHAPE_REMAP);
 		}
-	} else {
-		Blitter const * blitter = convert.Blitter_From_Flags(flags);
-		if (blitter != NULL) {
-			Bit_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, shape.Get_Rect(), rect, *blitter, height_offset, zgrad, intensity, tint_color, 0);
+
+		if (shp->Is_RLE_Compressed(shapenum)) {
+			RLEBlitter const * blitter = convert.RLEBlitter_From_Flags(flags);
+			if (blitter != NULL) {
+				RLE_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, rect, rect, *blitter, height_offset, zgrad, intensity, 0, z_shape, zpoint, tint_color);
+			}
+		} else {
+			Blitter const * blitter = convert.Blitter_From_Flags(flags);
+			if (blitter != NULL) {
+				Bit_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, shape.Get_Rect(), rect, *blitter, height_offset, zgrad, intensity, tint_color, 0);
+			}
 		}
 	}
 
-done:
 	if (z_shape != NULL) {
 		delete z_shape;
 	}

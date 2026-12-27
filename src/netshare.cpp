@@ -2124,7 +2124,7 @@ bool Accept_Map_Selection(HWND dialog)
 {
 	int index = -1;
 	int selected = SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
-	if (selected != -1) {
+	if (selected != LB_ERR) {
 		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETITEMDATA, selected, 0);
 		index = Find_Map_Index(data);
 	}
@@ -2136,7 +2136,7 @@ bool Accept_Map_Selection(HWND dialog)
 	MultiplayerGameMode * previous = Session.MPGameMode;
 	MultiplayerGameMode * mode = NULL;
 	int modeindex = SendDlgItemMessage(ScenarioPick, IDC_GAME_MODE_LIST, LB_GETCURSEL, 0, 0);
-	if (modeindex != -1) {
+	if (modeindex != LB_ERR) {
 		mode = (MultiplayerGameMode *)SendDlgItemMessage(list, IDC_GAME_MODE_LIST, LB_GETITEMDATA, modeindex, 0);
 	}
 	Session.MPGameMode = mode;
@@ -2172,7 +2172,8 @@ bool Accept_Map_Selection(HWND dialog)
 			ai = true;
 			break;
 		default:
-			goto apply;
+			eject = false;
+			break;
 	}
 	if (eject) {
 #line 2963 "D:\\ra2mdpost\\netshare.cpp"
@@ -2183,7 +2184,6 @@ bool Accept_Map_Selection(HWND dialog)
 			return(false);
 		}
 	}
-apply:
 	if (mode != Session.MPGameMode) {
 		if (Session.MPGameMode != NULL) {
 			Session.MPGameMode->DeactivateMode();
@@ -2492,9 +2492,42 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 		}
 
 		if (Session.Type == GAME_INTERNET) {
-			if (FirewallHelper.Detected != 0
-				&& !(FirewallHelper.Detected & 1)) {
-			no_preview:
+			bool no_preview = false;
+			if (FirewallHelper.Detected != FIREWALL_TYPE_UNKNOWN
+				&& !(FirewallHelper.Detected & FIREWALL_TYPE_SIMPLE)) {
+				no_preview = true;
+			}
+
+			if (!no_preview) {
+				for (int peer = 1; peer < Session.Players.Count(); peer++) {
+					int slot = Session.Player_To_Slot(peer);
+					if (slot >= 0 && slot < MAX_PLAYERS) {
+						int flags = Session.PlayerFirewall[slot];
+						if (flags == FIREWALL_TYPE_UNKNOWN || (flags & FIREWALL_TYPE_SIMPLE)) {
+							if (!Session.PlayerLocalAddress[slot].
+								Is_Same_Node(
+									Session.Players[peer]->Address)) {
+								DebugString(
+									"Player %s has different local and external IPs - no preview download possible\n",
+									Wide_To_Narrow(
+										Session.Players[peer]->Name));
+								no_preview = true;
+							}
+						} else {
+							DebugString(
+								"Player %s has a NAT - no preview download possible\n",
+								Wide_To_Narrow(
+									Session.Players[peer]->Name));
+							no_preview = true;
+						}
+					}
+					if (no_preview) {
+						break;
+					}
+				}
+			}
+
+			if (no_preview) {
 				options[0] = 'Z';
 				options[1] = '3';
 				options[2] = 0;
@@ -2503,36 +2536,6 @@ void __fastcall Send_Preview_To_Guests(MapPreviewClass * preview)
 					options);
 				g_pChat->RequestPublicGameOptions(options);
 				return;
-			}
-
-			int peer = 1;
-			if (peer < Session.Players.Count()) {
-				do {
-					int slot = Session.Player_To_Slot(peer);
-					if (slot >= 0 && slot < MAX_PLAYERS) {
-						int flags = Session.PlayerFirewall[slot];
-						if (flags == 0 || (flags & 1)) {
-							if (Session.PlayerLocalAddress[slot].
-								Is_Same_Node(
-									Session.Players[peer]->Address)) {
-								goto next_peer;
-							}
-							DebugString(
-								"Player %s has different local and external IPs - no preview download possible\n",
-								Wide_To_Narrow(
-									Session.Players[peer]->Name));
-						} else {
-							DebugString(
-								"Player %s has a NAT - no preview download possible\n",
-								Wide_To_Narrow(
-									Session.Players[peer]->Name));
-						}
-						goto no_preview;
-					}
-
-				next_peer:
-					peer++;
-				} while (peer < Session.Players.Count());
 			}
 		}
 
@@ -4019,17 +4022,10 @@ void __fastcall Refill_Slot_Combos(HWND dialog)
 				AddEntry(combo, text, node);
 			}
 			if (wcscmp(text, Narrow_To_Wide(Session.Handle)) != 0) {
-				if (i < limit) {
-					if (capped && i == LobbyObserverSlot) {
-						int count = Scenario_Slot_Limit(Session.Options.ScenarioIndex);
-						if (i >= count) {
-							goto openDone;
-						}
-					}
+				if (i < limit && (!capped || i != LobbyObserverSlot || i < Scenario_Slot_Limit(Session.Options.ScenarioIndex))) {
 #line 5479 "D:\\ra2mdpost\\netshare.cpp"
 					AddEntry(combo, StringTable::LoadString("GUI:Open", NULL, __FILE__, __LINE__), LobbyOpenEntry);
 				}
-openDone:
 				if (i == LobbyObserverSlot) {
 #line 5489 "D:\\ra2mdpost\\netshare.cpp"
 					AddEntry(combo, StringTable::LoadString("GUI:OpenObserver", NULL, __FILE__, __LINE__), LobbyObserverEntry);

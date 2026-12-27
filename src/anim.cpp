@@ -1147,16 +1147,19 @@ HRESULT STDMETHODCALLTYPE AnimClass::Load(IStream * stream)
 // FUNCTION: GAMEMD 0x004253B0
 HRESULT STDMETHODCALLTYPE AnimClass::Save(IStream * stream, BOOL cleardirty)
 {
+	bool found = false;
 	if (AlternativeDrawer != NULL) {
 		for (int index = ColorSchemes.Count() - 1; index >= 0; index--) {
 			if (AlternativeDrawer == ColorSchemes[index]->Converter) {
 				LightConvertIndex = index;
-				goto done;
+				found = true;
+				break;
 			}
 		}
 	}
-	LightConvertIndex = -1;
-done:
+	if (!found) {
+		LightConvertIndex = -1;
+	}
 	return(BASECLASS::Save(stream, cleardirty));
 }
 

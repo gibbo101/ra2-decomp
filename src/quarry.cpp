@@ -46,7 +46,7 @@ ThreatType __fastcall Quarry_To_Threat(QuarryType quarry)
 	switch (quarry) {
 		case QUARRY_ANYTHING:
 		case QUARRY_THREAT:
-			goto none;
+			return(THREAT_NORMAL);
 		case QUARRY_BUILDINGS:
 			return(THREAT_BUILDINGS);
 		case QUARRY_HARVESTERS:
@@ -62,10 +62,10 @@ ThreatType __fastcall Quarry_To_Threat(QuarryType quarry)
 		case QUARRY_POWER:
 			return(THREAT_POWER);
 		case QUARRY_OCCUPIABLE_BUILDINGS:
-			return(ThreatType(0x8000));
+			return(THREAT_OCCUPIABLE_BUILDINGS);
 		case QUARRY_TECH_BUILDINGS:
-			return(ThreatType(0x10000));
+			return(THREAT_TECH_BUILDINGS);
+		default:
+			return(THREAT_NORMAL);
 	}
-none:
-	return(THREAT_NORMAL);
 }

@@ -1436,7 +1436,10 @@ bool SidebarClass::StripClass::SortsBefore(RTTIType type, int id, RTTIType other
 		}
 		leftName = a->UIName;
 		rightName = b->UIName;
-		goto compare_names;
+		if (wcscmp(leftName, rightName) > 0) {
+			return false;
+		}
+		return true;
 	}
 
 	if (!leftSpecial && !rightSpecial) {
@@ -1507,7 +1510,6 @@ bool SidebarClass::StripClass::SortsBefore(RTTIType type, int id, RTTIType other
 	}
 	leftName = left->UIName;
 	rightName = right->UIName;
-compare_names:
 	if (wcscmp(leftName, rightName) > 0) {
 		return false;
 	}
@@ -2957,28 +2959,40 @@ HRESULT SidebarClass::Save(IStream * stream)
 void SidebarClass::Flash_Cameo(TechnoTypeClass const * type, int frames)
 {
 	int id;
+	bool found = false;
 	for (id = 0; id < InfantryTypes.Count(); id++) {
 		if ((void const *)InfantryTypes[id] == (void const *)type) {
-			goto found;
+			found = true;
+			break;
 		}
 	}
-	for (id = 0; id < UnitTypes.Count(); id++) {
-		if ((void const *)type == (void const *)UnitTypes[id]) {
-			goto found;
+	if (!found) {
+		for (id = 0; id < UnitTypes.Count(); id++) {
+			if ((void const *)type == (void const *)UnitTypes[id]) {
+				found = true;
+				break;
+			}
 		}
 	}
-	for (id = 0; id < AircraftTypes.Count(); id++) {
-		if ((void const *)type == (void const *)AircraftTypes[id]) {
-			goto found;
+	if (!found) {
+		for (id = 0; id < AircraftTypes.Count(); id++) {
+			if ((void const *)type == (void const *)AircraftTypes[id]) {
+				found = true;
+				break;
+			}
 		}
 	}
-	for (id = 0; id < BuildingTypes.Count(); id++) {
-		if ((void const *)type == (void const *)BuildingTypes[id]) {
-			goto found;
+	if (!found) {
+		for (id = 0; id < BuildingTypes.Count(); id++) {
+			if ((void const *)type == (void const *)BuildingTypes[id]) {
+				found = true;
+				break;
+			}
 		}
 	}
-	return;
-found:
+	if (!found) {
+		return;
+	}
 	RTTIType rtti = type->Fetch_RTTI();
 	int tab;
 	if (rtti == RTTI_INFANTRY || rtti == RTTI_INFANTRYTYPE) {

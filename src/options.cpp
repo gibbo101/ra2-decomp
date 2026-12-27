@@ -736,25 +736,31 @@ int OptionsClass::Get_Scroll_Method(void) const
 void OptionsClass::Unlock_Movie(char const * name)
 {
 	int index = 0;
+	bool found = false;
 	for (MovieUnlockableInfo * info = MovieUnlockableInfo::Soviet; info->Filename; info++, index++) {
 		if (stricmp(name, info->Filename) == 0) {
-			goto sov_done;
+			found = true;
+			break;
 		}
 	}
-	index = -1;
-sov_done:
+	if (!found) {
+		index = -1;
+	}
 	if (index > LastUnlockedSovMovie) {
 		LastUnlockedSovMovie = index;
 	}
 
 	index = 0;
+	found = false;
 	for (MovieUnlockableInfo * ainfo = MovieUnlockableInfo::Allied; ainfo->Filename; ainfo++, index++) {
 		if (stricmp(name, ainfo->Filename) == 0) {
-			goto all_done;
+			found = true;
+			break;
 		}
 	}
-	index = -1;
-all_done:
+	if (!found) {
+		index = -1;
+	}
 	if (index > LastUnlockedAllMovie) {
 		LastUnlockedAllMovie = index;
 	}

@@ -1316,33 +1316,8 @@ bool AircraftClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 			if (Airstrike == NULL) {
 				return(false);
 			}
-			goto proceed;
-		case MISSION_GUARD:
-		case MISSION_STICKY:
-		case MISSION_ENTER:
-		case MISSION_CAPTURE:
-		case MISSION_EATEN:
-		case MISSION_HARVEST:
-		case MISSION_GUARD_AREA:
-		case MISSION_RETURN:
-		case MISSION_STOP:
-		case MISSION_AMBUSH:
-		case MISSION_HUNT:
-		case MISSION_UNLOAD:
-		case MISSION_SABOTAGE:
-		case MISSION_CONSTRUCTION:
-		case MISSION_DECONSTRUCTION:
-		case MISSION_REPAIR:
-		case MISSION_RESCUE:
-		case MISSION_MISSILE:
-		case MISSION_HARMLESS:
-		case MISSION_OPEN:
-		case MISSION_PATROL:
-		case MISSION_WAIT:
-		case MISSION_ATTACK_MOVE:
-			goto proceed;
+			break;
 	}
-proceed:
 
 	if (MissionQueue == MISSION_PARADROP_APPROACH || MissionQueue == MISSION_SPYPLANE_APPROACH) {
 		Commence();
@@ -2006,33 +1981,8 @@ RadioMessageType AircraftClass::Receive_Message(RadioClass * from, RadioMessageT
 			if (Airstrike == NULL) {
 				return(RADIO_STATIC);
 			}
-			goto proceed;
-		case MISSION_GUARD:
-		case MISSION_STICKY:
-		case MISSION_ENTER:
-		case MISSION_CAPTURE:
-		case MISSION_EATEN:
-		case MISSION_HARVEST:
-		case MISSION_GUARD_AREA:
-		case MISSION_RETURN:
-		case MISSION_STOP:
-		case MISSION_AMBUSH:
-		case MISSION_HUNT:
-		case MISSION_UNLOAD:
-		case MISSION_SABOTAGE:
-		case MISSION_CONSTRUCTION:
-		case MISSION_DECONSTRUCTION:
-		case MISSION_REPAIR:
-		case MISSION_RESCUE:
-		case MISSION_MISSILE:
-		case MISSION_HARMLESS:
-		case MISSION_OPEN:
-		case MISSION_PATROL:
-		case MISSION_WAIT:
-		case MISSION_ATTACK_MOVE:
-			goto proceed;
+			break;
 	}
-proceed:
 
 	switch (message) {
 		case RADIO_RELOAD:

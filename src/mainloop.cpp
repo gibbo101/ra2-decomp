@@ -261,6 +261,7 @@ bool __fastcall Main_Loop_End(void)
 	if (PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
 		++Session.Suspended;
 		Lock_Scenario_Input();
+		bool done = false;
 		if (PlayerWins || PlayerLoses) {
 			if (ToolTips != NULL) {
 				ToolTips->Activate(false);
@@ -285,7 +286,7 @@ bool __fastcall Main_Loop_End(void)
 					if (ToolTips != NULL) {
 						ToolTips->Activate(Options.ToolTips);
 					}
-					goto done;
+					done = true;
 				} else if (PlayerLoses) {
 					Report_End_Game_Statistics();
 					PlayerWins = false;
@@ -300,33 +301,34 @@ bool __fastcall Main_Loop_End(void)
 					if (ToolTips != NULL) {
 						ToolTips->Activate(Options.ToolTips);
 					}
-					goto done;
+					done = true;
 				}
 			}
 		}
 
-		if (PlayerRestarts) {
-			PlayerWins = false;
-			PlayerLoses = false;
-			PlayerRestarts = false;
-			PlayerAborts = false;
-			Session.Pause();
-			Do_Restart();
-			Session.Resume();
-			InMainLoop = false;
-		} else if (PlayerAborts) {
-			PlayerWins = false;
-			PlayerLoses = false;
-			PlayerRestarts = false;
-			PlayerAborts = false;
-			Reload_Art_Set();
-			Session.Pause();
-			Do_Abort();
-			Session.Resume();
-			InMainLoop = false;
-			Disconnect_Gracefully();
+		if (!done) {
+			if (PlayerRestarts) {
+				PlayerWins = false;
+				PlayerLoses = false;
+				PlayerRestarts = false;
+				PlayerAborts = false;
+				Session.Pause();
+				Do_Restart();
+				Session.Resume();
+				InMainLoop = false;
+			} else if (PlayerAborts) {
+				PlayerWins = false;
+				PlayerLoses = false;
+				PlayerRestarts = false;
+				PlayerAborts = false;
+				Reload_Art_Set();
+				Session.Pause();
+				Do_Abort();
+				Session.Resume();
+				InMainLoop = false;
+				Disconnect_Gracefully();
+			}
 		}
-	done:
 		--Session.Suspended;
 	}
 	return(!GameActive);

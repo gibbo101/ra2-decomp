@@ -369,9 +369,9 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 	IsometricTileTypeClass * itype = (ITType != ISOTILE_NONE) ? IsometricTileTypes[ITType] : IsometricTileTypes[TILE_CLEAR];
 
 	OverlayType overlay = Overlay;
-	if (overlay == OVERLAY_NONE) goto tile;
-	if ((overlay == OVERLAY_LOWBRIDGE_27 || overlay == OVERLAY_LOWBRIDGE_28) && (Overlay == OVERLAY_NONE || Overlay == OVERLAY_LOWBRIDGE2_27 || Overlay == OVERLAY_LOWBRIDGE2_28)) goto tile;
-	if (overlay != (OverlayType)0xEF) {
+	if (overlay != OVERLAY_NONE &&
+		((overlay != OVERLAY_LOWBRIDGE_27 && overlay != OVERLAY_LOWBRIDGE_28) || (Overlay != OVERLAY_NONE && Overlay != OVERLAY_LOWBRIDGE2_27 && Overlay != OVERLAY_LOWBRIDGE2_28)) &&
+		overlay != OVERLAY_RUBBLE) {
 		OverlayTypeClass * otype = OverlayTypes[overlay];
 
 		if (!otype->IsTiberium) {
@@ -397,7 +397,6 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 		}
 	}
 
-	tile:
 	int tile = 0;
 	if (ITType != ISOTILE_NONE) {
 		if (itype->NumTileTypesInSet > 1) {
@@ -4297,11 +4296,8 @@ void CellClass::ReduceShroudCounter(void)
 		ShroudCounter = 0;
 	}
 	ShroudCounter--;
-	if (!IsMapped) {
-		goto reveal;
-	}
-	if (!IsVisible) {
-reveal:
+	bool shrouded = !IsMapped || !IsVisible;
+	if (shrouded) {
 		if (ShroudCounter <= 0) {
 			IsMapped = true;
 			IsVisible = true;

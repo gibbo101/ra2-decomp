@@ -650,12 +650,12 @@ int ParticleClass::Shape_Number(void) const
 	Point2D fire_end;
 	FacingType face;
 
-	int behavior = Class->BehavesLike;
-	if (behavior >= BEHAVIOR_GAS) {
-		if (behavior <= BEHAVIOR_SMOKE) {
-			goto state;
-		}
-		if (behavior == BEHAVIOR_FIRE) {
+	switch (Class->BehavesLike) {
+		case BEHAVIOR_GAS:
+		case BEHAVIOR_SMOKE:
+			return(StateAI);
+
+		case BEHAVIOR_FIRE:
 			TacticalMap->Coord_To_Pixel(FireOrigin, fire_start);
 			TacticalMap->Coord_To_Pixel(FireTarget, fire_end);
 			face = Facing_Between_Points(fire_start, fire_end);
@@ -663,7 +663,7 @@ int ParticleClass::Shape_Number(void) const
 				return(StateAI + 2 * Class->EndStateAI);
 			}
 			if (face == FACING_S || face == FACING_N) {
-				goto state;
+				return(StateAI);
 			}
 			if (face == FACING_NE || face == FACING_SW) {
 				return(StateAI + Class->EndStateAI);
@@ -671,12 +671,10 @@ int ParticleClass::Shape_Number(void) const
 			if (face == FACING_SE || face == FACING_NW) {
 				return(StateAI + 3 * Class->EndStateAI);
 			}
-		}
+			break;
 	}
 
 	return(0);
-state:
-	return(StateAI);
 }
 
 // FUNCTION: GAMEMD 0x0062D930

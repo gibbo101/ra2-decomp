@@ -263,17 +263,20 @@ BuildingClass * ObjectTypeClass::Who_Can_Build_Me(bool intheory, bool needsnopow
 					freebuilding = building;
 				}
 			} else {
+				bool usable = false;
 				if (RTTI == RTTI_UNITTYPE && ((TechnoTypeClass const *)this)->Naval) {
 					if (building->Class->Naval) {
 						if (building->IsLeader) return(building);
-						goto leader;
+						usable = true;
 					}
 				} else {
 					if (!building->Class->Naval) {
-						leader:
-						if (building->IsLeader) return(building);
-						freebuilding = building;
+						usable = true;
 					}
+				}
+				if (usable) {
+					if (building->IsLeader) return(building);
+					freebuilding = building;
 				}
 			}
 		}

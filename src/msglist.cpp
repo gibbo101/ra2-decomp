@@ -561,6 +561,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 
 			default:
 				EditLabel->Set_Focus();
+				bool overflowed = false;
 				if (ascii > 0x1f && ascii < 0x10000) {
 					while (EditBuf[EditCurPos] != 0 && (EditCurPos - EditInitPos) < (MaxChars - 1)) {
 						EditCurPos++;
@@ -572,25 +573,28 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 						retcode = 1;
 						font = Font_From_TPF(EditLabel->Style);
 						width = font->String_Pixel_Width(EditBuf, 0);
-						if (width < Width - 10) {
-							goto key_done;
+						if (width >= Width - 10) {
+							overflowed = true;
+							EditCurPos--;
+							EditBuf[EditCurPos] = 0;
 						}
-						EditCurPos--;
-						EditBuf[EditCurPos] = 0;
-					}
-					if (EnableOverflow) {
-						numchars = Trim_Message(OverflowBuf, EditBuf + EditInitPos,
-							OverflowStart, OverflowEnd, 1);
-						EditCurPos -= numchars;
-						EditBuf[EditCurPos] = (wchar_t)ascii;
-						EditCurPos++;
-						EditBuf[EditCurPos] = 0;
-						retcode = 4;
 					} else {
-						retcode = 0;
+						overflowed = true;
+					}
+					if (overflowed) {
+						if (EnableOverflow) {
+							numchars = Trim_Message(OverflowBuf, EditBuf + EditInitPos,
+								OverflowStart, OverflowEnd, 1);
+							EditCurPos -= numchars;
+							EditBuf[EditCurPos] = (wchar_t)ascii;
+							EditCurPos++;
+							EditBuf[EditCurPos] = 0;
+							retcode = 4;
+						} else {
+							retcode = 0;
+						}
 					}
 				}
-key_done:
 				input = KN_NONE;
 				break;
 		}

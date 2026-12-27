@@ -690,8 +690,8 @@ void PsyDom::Update(void)
 	AnimClass * anim;
 	AnimTypeClass * type;
 	switch (PsyDom::Status) {
-		case 0:
-			goto done;
+		case PSYDOM_INACTIVE:
+			return;
 
 		case PSYDOM_FIRST_ANIM:
 			PsyDom::Status = PSYDOM_FIRE;
@@ -733,7 +733,6 @@ void PsyDom::Update(void)
 			}
 			break;
 	}
-done:;
 }
 
 
@@ -841,9 +840,9 @@ void ChronoScreenEffect::Start(int duration)
 void ChronoScreenEffect::Update(void)
 {
 	switch (TimeWarpPhase) {
-	case 0:
-		goto done;
-	case 1:
+	case TIME_WARP_NONE:
+		return;
+	case TIME_WARP_OUT:
 		Draw_Time_Warp(false);
 		if (--TimeWarpTicksLeft == 0) {
 			TimeWarpPhase = TIME_WARP_WHITE;
@@ -893,7 +892,6 @@ void ChronoScreenEffect::Update(void)
 		}
 		break;
 	}
-done:;
 }
 
 extern const int TabBarHeight;

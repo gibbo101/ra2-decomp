@@ -825,8 +825,8 @@ AbstractClass * FootClass::Approach_Target(bool force)
 		int primary = What_Weapon_Should_I_Use(TarCom);
 
 		int maxrange = Weapon_Range(primary);
-		if (maxrange >= 0x200) {
-			maxrange -= 0x80;
+		if (maxrange >= 2 * CELL_LEPTON_W) {
+			maxrange -= CELL_LEPTON_W / 2;
 		}
 		bool inrange = In_Range(TarCom, primary);
 
@@ -958,8 +958,8 @@ AbstractClass * FootClass::Approach_Target(bool force)
 				}
 			}
 
-			if (RTTI == RTTI_INFANTRY && Techno_Type_Class()->CloseRange && (double)maxrange < 332.8) {
-				maxrange = 332;
+			if (RTTI == RTTI_INFANTRY && Techno_Type_Class()->CloseRange && (double)maxrange < 1.3 * CELL_LEPTON_W) {
+				maxrange = (int)(1.3 * CELL_LEPTON_W);
 			}
 
 			if (Techno_Type_Class()->CloseRange) {
@@ -1046,6 +1046,7 @@ AbstractClass * FootClass::Approach_Target(bool force)
 
 								Coord savecoord = trycoord;
 								Cell savecell = trycell;
+								bool found_cell = false;
 								for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
 									trycell = ::Adjacent_Cell(trycell, face);
 									trycoord = Coord(trycell);
@@ -1059,15 +1060,18 @@ AbstractClass * FootClass::Approach_Target(bool force)
 										} else {
 											clear = Map[trycell].Is_Clear_To_Move(Techno_Type_Class()->Speed, false, false, Map.Get_Cell_Zone(&Destination_Coord().As_Cell(), mzone, IsOnBridge), mzone);
 										}
-										if (clear) goto passable;
+										if (clear) {
+											found_cell = true;
+											break;
+										}
 									}
 								}
-								trycoord = savecoord;
-								trycell = savecell;
-								continue;
+								if (!found_cell) {
+									trycoord = savecoord;
+									trycell = savecell;
+									continue;
+								}
 							}
-
-passable:
 
 							int maxdist = MAX(abs(trycell.X - tcell.X), abs(trycell.Y - tcell.Y));
 							CellClass * cellptr = &Map[trycell];
@@ -2515,21 +2519,14 @@ void FootClass::AI(void)
 				return;
 			}
 			UnitClass * unit = (this == NULL) ? NULL : (RTTI == RTTI_UNIT) ? (UnitClass *)this : NULL;
-			if ((Locomotion->Is_Moving_Now() && !IsWarpingIn()) || (TarCom != NULL && Techno_Type_Class()->HoverAttack && unit != NULL && !unit->Is_Deployed())) {
-				if (Frame % Techno_Type_Class()->WalkRate == 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
-					TotalFramesWalked++;
-					goto walked;
-				}
-			}
-			if (Techno_Type_Class()->IdleRate != 0 && !Locomotion->Is_Moving_Now() && Frame % Techno_Type_Class()->IdleRate == 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
+			if (((Locomotion->Is_Moving_Now() && !IsWarpingIn()) || (TarCom != NULL && Techno_Type_Class()->HoverAttack && unit != NULL && !unit->Is_Deployed())) && Frame % Techno_Type_Class()->WalkRate == 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
 				TotalFramesWalked++;
-				goto walked;
-			}
-			if (Techno_Type_Class()->DeployToLand && Get_Height_AGL() > 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
+			} else if (Techno_Type_Class()->IdleRate != 0 && !Locomotion->Is_Moving_Now() && Frame % Techno_Type_Class()->IdleRate == 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
+				TotalFramesWalked++;
+			} else if (Techno_Type_Class()->DeployToLand && Get_Height_AGL() > 0 && !IsBeingWarpedOut() && !IsWarpingIn() && !IsAttackedByLocomotor) {
 				TotalFramesWalked++;
 			}
 		}
-walked:
 
 		if (oldwalked == TotalFramesWalked && !Locomotion->Is_Moving_Now() || IsFalling || IsRocking || (DirectRockerLinkedUnit != NULL && Techno_Type_Class()->Pushy)) {
 			if (IsMoveSoundPlaying) {
@@ -2569,9 +2566,9 @@ walked:
 				if (Techno_Type_Class()->VoiceSinking != -1) {
 					VocClass::PlayAt(Techno_Type_Class()->VoiceSinking, PositionCoord, NULL);
 				}
-				if (Techno_Type_Class()->SinkingSound != -1) {
+				if (Techno_Type_Class()->SinkingSound != VOC_NONE) {
 					VocClass::PlayAt(Techno_Type_Class()->SinkingSound, PositionCoord, &MoveSoundAudioController);
-				} else if (Rule->SinkingSound != -1) {
+				} else if (Rule->SinkingSound != VOC_NONE) {
 					VocClass::PlayAt(Rule->SinkingSound, PositionCoord, &MoveSoundAudioController);
 				}
 			} else if (!IsMoveSoundPlaying) {
@@ -2586,7 +2583,7 @@ walked:
 				if (Techno_Type_Class()->VoiceCrashing != -1 && House->Is_Player_Control()) {
 					VocClass::PlayAt(Techno_Type_Class()->VoiceCrashing, PositionCoord, NULL);
 				}
-				if (Techno_Type_Class()->CrashingSound != -1) {
+				if (Techno_Type_Class()->CrashingSound != VOC_NONE) {
 					VocClass::PlayAt(Techno_Type_Class()->CrashingSound, PositionCoord, &MoveSoundAudioController);
 				}
 			} else if (!IsMoveSoundPlaying) {
@@ -4178,7 +4175,8 @@ bool FootClass::ForceCreate(Coord & coord, unsigned facing)
 						object->Delete_Me();
 					}
 				}
-				goto fail;
+				objs.Clear();
+				return(false);
 			}
 			objs.Add((TechnoClass *)occupier);
 			occupier->Limbo();
@@ -4196,7 +4194,6 @@ bool FootClass::ForceCreate(Coord & coord, unsigned facing)
 				object->Delete_Me();
 			}
 		}
-fail:
 		objs.Clear();
 		return(false);
 	}

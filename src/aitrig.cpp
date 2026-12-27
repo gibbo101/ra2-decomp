@@ -162,13 +162,7 @@ void AITriggerTypeClass::Compute_CRC(CRCEngine & crc) const
 			crc(Params.Number);
 			crc(Params.Condition);
 			break;
-		case AIT_POWER_YELLOW:
-		case AIT_POWER_RED:
-		case AIT_IRON_CURTAIN_CHARGED:
-		case AIT_CHRONOSPHERE_CHARGED:
-			goto common;
 	}
-common:
 
 	crc(CurWeight);
 	crc(MinWeight);

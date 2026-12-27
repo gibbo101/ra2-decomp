@@ -389,26 +389,22 @@ static inline int Coord_Dist3(Coord a, Coord b)
 // FUNCTION: GAMEMD 0x00430F70
 bool BeaconManagerClass::SelectBeacon(Coord coord)
 {
-	int i;
-	int j;
 	if (AllocatedCount) {
-		for (i = 0; i < ARRAY_SIZE(Beacons); i++) {
-			for (j = 0; j < 3; j++) {
-				if (Beacons[i][j] && Coord_Dist3(coord, Beacons[i][j]->BeaconCoord) < 128) {
-					goto found;
+		for (int i = 0; i < ARRAY_SIZE(Beacons); i++) {
+			for (int j = 0; j < BEACONS_PER_HOUSE; j++) {
+				if (Beacons[i][j] && Coord_Dist3(coord, Beacons[i][j]->BeaconCoord) < CELL_LEPTON_W / 2) {
+					BeaconClass * beacon = Beacons[i][j];
+					if (!beacon) {
+						return false;
+					}
+					Unselect_All();
+					beacon->IsFlashing = true;
+					return true;
 				}
 			}
 		}
 	}
 	return false;
-found:
-	BeaconClass * beacon = Beacons[i][j];
-	if (!beacon) {
-		return false;
-	}
-	Unselect_All();
-	beacon->IsFlashing = 1;
-	return true;
 }
 
 // FUNCTION: GAMEMD 0x00431060
@@ -463,16 +459,16 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text);
 void BeaconManagerClass::DeleteBeacon(int house, int id)
 {
 	if (!AllocatedCount) {
-		goto end;
+		return;
 	}
 	bool selected;
 	BeaconClass * beacon;
 	GlobalPacketType packet;
 	int beaconhouse;
 	int k;
-	selected = house == -1 && id == -1;
+	selected = house == HOUSE_NONE && id == -1;
 	if (selected) {
-		beacon = FindSelected(-1);
+		beacon = FindSelected(HOUSE_NONE);
 	} else {
 		beacon = Beacons[house][id];
 	}
@@ -494,7 +490,7 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 			Beacons[beaconhouse][k] = NULL;
 			AllocatedCount--;
 			if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-				goto end;
+				return;
 			}
 			if (beaconhouse == PlayerPtr->HeapID && selected) {
 				packet.Command = NET_DELETE_BEACON;
@@ -506,10 +502,9 @@ void BeaconManagerClass::DeleteBeacon(int house, int id)
 					Ipx.Send_Global_Message(&packet, offsetof(GlobalPacketType, Beacon) + sizeof(packet.Beacon), 1, &Session.Players[p]->Address, 0, 0);
 				}
 			}
-			goto end;
+			return;
 		}
 	}
-end:
 	return;
 }
 
