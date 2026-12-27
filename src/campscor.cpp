@@ -552,8 +552,8 @@ bool DifficultyTimerPending;
 bool DifficultyUpdatePending;
 bool DifficultyControlInitialized;
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
@@ -581,7 +581,7 @@ void __fastcall Set_Top_Panel_Animation_Flag(HWND dialog);
 void __fastcall Set_Skirmish_Dialog_Text(HWND dialog);
 void __fastcall Load_Random_Map_Preview(HWND dialog);
 void __fastcall Clear_Top_Panel_Animation_Flag(HWND dialog);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 
 inline void _Set_Text(HWND dialog, int id, wchar_t const * text)
 {
@@ -658,7 +658,7 @@ BOOL CALLBACK Campaign_Score_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	wchar_t text[32];
 	HWND item;
 	int i;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc != 0) {
 		return rc;
 	}
@@ -1061,10 +1061,10 @@ int __fastcall Campaign_Score_Slot_Start(int index)
 }
 
 #include "srfcache.h"
-void __fastcall Select_Color_Combo(HWND dialog, int combo, int value);
+void __fastcall Select_Color_Combo(HWND dialog, int combo, int wanted);
 void __fastcall Select_Start_Combo(HWND dialog, int combo, int value);
 void __fastcall Set_Control_Image(HWND item, Surface * surface);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 void Call_Back(void);
 
@@ -1172,19 +1172,19 @@ bool __fastcall Process_Global_Packet(GlobalPacketType * packet, IPXAddressClass
 unsigned int __fastcall Compute_Name_CRC_W(wchar_t * name);
 void __cdecl PMessagePrintf(int color, wchar_t const * text, ...);
 
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
 }
 
 // FUNCTION: GAMEMD 0x0046FC00
-void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, bool a7, int a8, wchar_t const * name)
+void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int time, bool has_next, int side, wchar_t const * name)
 {
 	CampaignScoreCount = list.Count();
-	HasNextMission = a7;
+	HasNextMission = has_next;
 	CampaignReadyCount = 0;
-	CampaignScoreTime = a6;
-	CampaignScoreDifficulty = a8;
+	CampaignScoreTime = time;
+	CampaignScoreDifficulty = side;
 	bool requested = false;
 	wcscpy(CampaignTitle, name);
 	Campaign_Score_Reset_Ready(8);
@@ -1199,7 +1199,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 		Ipx.Clear_Global_Routed();
 	}
 
-	HWND dialog = UI::BeginDialog(IDD_CAMPAIGN_SCORE, Campaign_Score_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_CAMPAIGN_SCORE, Campaign_Score_Dialog_Proc, 0);
 	int result = 0;
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
@@ -1210,7 +1210,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				if (LocalPlayerReady) {
 					Set_Flag(Session.LocalSlot, true);
 					if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-						if (Is_Host() && a7) {
+						if (Is_Host() && has_next) {
 							Campaign_Score_Send_Options();
 						}
 						_Send_To_Players(NET_COOP_READY);
@@ -1223,7 +1223,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 				}
 				if (Is_Host() && Campaign_Score_All_Ready()) {
-					if (!a7) {
+					if (!has_next) {
 						AdvanceToNextMission = false;
 						break;
 					}
@@ -1233,7 +1233,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					CampaignReadyCount++;
 					Campaign_Score_Send_Options();
 				}
-				if (!a7) {
+				if (!has_next) {
 					AdvanceToNextMission = false;
 					break;
 				}
@@ -1267,7 +1267,7 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 					}
 				}
 				_Refresh_Dialog();
-				if (Is_Host() && Campaign_Score_All_Ready() && a7) {
+				if (Is_Host() && Campaign_Score_All_Ready() && has_next) {
 					_Send_To_Players(NET_COOP_REQUEST_CONFIRM);
 					Session.MPGameMode->AddAIPlayers();
 					Session.Assign_Random_Choices();
@@ -1360,14 +1360,14 @@ void CampaignScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a
 				continue;
 			}
 
-			if (Is_Host() && Campaign_Score_All_Ready() && a7) {
+			if (Is_Host() && Campaign_Score_All_Ready() && has_next) {
 				AdvanceToNextMission = true;
 				_Send_To_Players(NET_COOP_NEXT_MISSION);
 				break;
 			}
 		}
 		Darken_Surface(NULL, true);
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 		Darken_Surface(NULL, true);
 	}
 	if (Session.Type == GAME_INTERNET) {
@@ -1386,7 +1386,7 @@ class CampaignEndScoreClass
 	public:
 		CampaignEndScoreClass(void);
 		virtual ~CampaignEndScoreClass(void);
-		virtual void Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, int a7, int a8, wchar_t const * name);
+		virtual void Show(DynamicVectorClass<MPlayerScoreType *> list, int total_time, int difficulty, int campaign_number, wchar_t const * name);
 };
 
 // FUNCTION: GAMEMD 0x00470C00
@@ -1428,11 +1428,11 @@ void __fastcall Campaign_End_Score_Format_Time(wchar_t * buffer, int seconds)
 
 #include "scheme.h"
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 namespace OwnerDraw {
-	void __fastcall Paint(HWND window);
+	void __fastcall Draw_Dialog_Back(HWND window);
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
 void __fastcall Slide_Pending_Dialog(HWND window);
@@ -1445,7 +1445,7 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 	wchar_t text[32];
 	HWND item;
 	int i;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc != 0) {
 		return rc;
 	}
@@ -1531,7 +1531,7 @@ int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			break;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			break;
 
@@ -1577,7 +1577,7 @@ extern int CampaignScoreNumber;
 int CALLBACK Campaign_End_Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x00471420
-void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int a6, int a7, int a8, wchar_t const * name)
+void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, int total_time, int difficulty, int campaign_number, wchar_t const * name)
 {
 	CampaignFinalScoreCount = list.Count();
 	wcscpy(CampaignFinalTitle, name);
@@ -1587,9 +1587,9 @@ void CampaignEndScoreClass::Show(DynamicVectorClass<MPlayerScoreType *> list, in
 	if (CampaignFinalScoreCount > 1) {
 		qsort(CampaignFinalScores, CampaignFinalScoreCount, 4, Score_Compare);
 	}
-	CampaignScoreNumber = a8;
-	CampaignDifficulty = a7;
-	CampaignTotalTime = a6;
+	CampaignScoreNumber = campaign_number;
+	CampaignDifficulty = difficulty;
+	CampaignTotalTime = total_time;
 	int side = Scen->PlayerSideIndex;
 	Load_Side_Score_Screen_Art(side);
 	Load_Multiplayer_Score_Screen_Art(side);

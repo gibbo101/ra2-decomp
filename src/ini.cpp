@@ -1223,7 +1223,7 @@ PKey INIClass::Get_PKey(bool fast) const
 }
 
 // FUNCTION: GAMEMD 0x0052A760
-int INIClass::ReadTime(char const * section, char const * entry, int defvalue) const
+int INIClass::Get_Time(char const * section, char const * entry, int defvalue) const
 {
 	if (section == NULL || entry == NULL) return(defvalue);
 	INIEntry * entptr = Find_Entry(section, entry);
@@ -1238,7 +1238,7 @@ int INIClass::ReadTime(char const * section, char const * entry, int defvalue) c
 }
 
 // FUNCTION: GAMEMD 0x0052A940
-bool INIClass::WriteTime(char const * section, char const * entry, int value)
+bool INIClass::Put_Time(char const * section, char const * entry, int value)
 {
 	char buffer[32];
 	int seconds = value / 60;

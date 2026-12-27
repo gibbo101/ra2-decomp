@@ -46,7 +46,7 @@
 
 extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl Get_Packet_Loss_Percent(void);
-bool DAT_00B7801C;
+bool IPXMalformedPacketReceived;
 
 // FUNCTION: GAMEMD 0x007B0D90
 IPXInterfaceClass::IPXInterfaceClass (void) : BASECLASS()
@@ -305,8 +305,8 @@ int IPXInterfaceClass::Message_Handler(HWND , UINT message, UINT , LONG lParam)
 
 				if (!Passes_CRC_Check(packet)) {
 					DebugString("Throwing away malformed packet\n");
-					if (!DAT_00B7801C) {
-						DAT_00B7801C = true;
+					if (!IPXMalformedPacketReceived) {
+						IPXMalformedPacketReceived = true;
 					}
 					if (packet->IsAllocated) {
 						delete packet;

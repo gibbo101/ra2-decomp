@@ -76,7 +76,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	Harvester(false),
 	Weeder(false),
 	IsFireAnim(false),
-	HasTurret(false),
+	IsLockTurret(false),
 	DeployToFire(false),
 	IsSimpleDeployer(false),
 	IsTilter(true),
@@ -227,7 +227,7 @@ bool UnitTypeClass::Read_INI(CCINIClass & ini)
 
 		IsTilter = ini.Get_Bool(Name(), "IsTilter", IsTilter);
 		CarriesCrate = ini.Get_Bool(Name(), "CarriesCrate", CarriesCrate);
-		HasTurret = !IsTurretEquipped;
+		IsLockTurret = !IsTurretEquipped;
 		TooBigToFitUnderBridge = ini.Get_Bool(Name(), "TooBigToFitUnderBridge", TooBigToFitUnderBridge);
 
 		HalfDamageSmokeLocation = ini.Get_Point(Name(), "HalfDamageSmokeLocation", HalfDamageSmokeLocation);
@@ -383,7 +383,7 @@ void UnitTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(Harvester);
 	crc(Weeder);
 	crc(IsFireAnim);
-	crc(HasTurret);
+	crc(IsLockTurret);
 	crc(IsTilter);
 	crc(IsSimpleDeployer);
 	crc(UseTurretShadow);

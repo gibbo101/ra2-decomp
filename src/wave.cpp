@@ -73,7 +73,7 @@ enum {
 
 unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
 extern short SineTable[_SINE_TABLE_SIZE];
-short SineTable2[496];
+short MagneticBeamSineTable[496];
 extern int IntensityTable[_INTENSITY_TABLE_SIZE];
 bool _tables_calculated;
 
@@ -128,7 +128,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 		WaveShape.Vertices[PolygonShapeStruct::END_RIGHT] = WaveEndRight;
 	}
 
-	Update_Wave();
+	Wave_Shape_AI();
 }
 
 // FUNCTION: GAMEMD 0x0075EBE0
@@ -204,8 +204,8 @@ void WaveClass::Init_Statics(void)
 		SineTable[i] = (short)(fastmath::sin(i * 0.125) * 12 + 0.49);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(SineTable2); i++) {
-		SineTable2[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
+	for (i = 0; i < ARRAY_SIZE(MagneticBeamSineTable); i++) {
+		MagneticBeamSineTable[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
 	}
 
 	for (i = 0; i < _INTENSITY_TABLE_SIZE; i++) {
@@ -684,7 +684,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 void WaveClass::Set_Magnetic_Pixel(int x, int xoff, int y, unsigned short * buffer) const
 {
 	int radius = RadiusTable[y][abs(x - WaveStartMiddle.X - xoff)];
-	int amplitude = abs(SineTable2[WaveEC + radius]);
+	int amplitude = abs(MagneticBeamSineTable[WaveEC + radius]);
 	if (amplitude >= 9) amplitude = 9;
 	unsigned short color = buffer[WaveIntensityTable[amplitude]];
 	int mult = IntensityTable[amplitude];
@@ -988,7 +988,7 @@ void WaveClass::AI(void)
 	int i;
 	switch (Type) {
 		case 3:
-			Update_Wave();
+			Wave_Shape_AI();
 			WaveEC -= 1;
 			if (WaveEC < 0) {
 				Delete_Me();
@@ -997,7 +997,7 @@ void WaveClass::AI(void)
 			BASECLASS::AI();
 			return;
 		case WAVE_SONIC:
-			Update_Wave();
+			Wave_Shape_AI();
 			for (i = 0; i < AffectedCells.Count(); i++) {
 				Sonic_Damage(AffectedCells[i]->Cell_Coord());
 			}
@@ -1021,7 +1021,7 @@ void WaveClass::AI(void)
 // FUNCTION: GAMEMD 0x00761030
 void WaveClass::Sonic_AI(void)
 {
-	Update_Wave();
+	Wave_Shape_AI();
 	for (int i = 0; i < AffectedCells.Count(); i++) {
 		Sonic_Damage(AffectedCells[i]->Cell_Coord());
 	}
@@ -1036,7 +1036,7 @@ void WaveClass::Sonic_AI(void)
 // FUNCTION: GAMEMD 0x007610A0
 void WaveClass::Magnetic_AI(void)
 {
-	Update_Wave();
+	Wave_Shape_AI();
 	WaveEC -= 1;
 	if (WaveEC < 0) {
 		Delete_Me();
@@ -1339,7 +1339,7 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 // SYNTHETIC: GAMEMD 0x00762AE0 SYMBOL
 // _$E133
 // FUNCTION: GAMEMD 0x00762AF0
-void WaveClass::Update_Wave(void)
+void WaveClass::Wave_Shape_AI(void)
 {
 	if (WaveProgress - FadeProgress > 0.1 && Type == 0) {
 		ShouldEnd = true;

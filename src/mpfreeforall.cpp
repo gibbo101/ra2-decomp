@@ -70,8 +70,8 @@ bool FreeForAll::CheckStartConditions(WideWstring * message)
 	NodeNameType * node;
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		node = Session.Players[i];
-		if (node->Slot.SpectatorFlag != -1) {
-			Session.Players[i]->Slot.SpectatorFlag = i;
+		if (node->Slot.ModeTeamIndex != -1) {
+			Session.Players[i]->Slot.ModeTeamIndex = i;
 		}
 	}
 	return(true);
@@ -84,8 +84,8 @@ bool FreeForAll::ApplyMapSelection(void)
 		return(false);
 	}
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (Session.Players[i]->Slot.SpectatorFlag != -1) {
-			Session.Players[i]->Slot.SpectatorFlag = i;
+		if (Session.Players[i]->Slot.ModeTeamIndex != -1) {
+			Session.Players[i]->Slot.ModeTeamIndex = i;
 		}
 	}
 	return(true);

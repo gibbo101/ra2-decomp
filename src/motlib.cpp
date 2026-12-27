@@ -53,8 +53,6 @@ struct DebugPoint {
 	DebugPoint * Cell_Origin(int col, int row);
 };
 
-extern int DAT_00ABF1D8;
-extern int DAT_00ABF1E0;
 DebugPage * MonoPages[8];
 
 extern HINSTANCE MonoInstance;
@@ -260,7 +258,7 @@ struct AudioDevice;
 extern AudioDevice * AudioGetDevice(void);
 extern AudioStreamer * __fastcall AudioStreamerCreate(AudioDevice * dev, unsigned __int64 buffering);
 extern void __fastcall AudioStreamerDestroy(AudioStreamer * as);
-extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag);
+extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int mix_only);
 extern void __fastcall AudioStreamerStop(AudioStreamer * as);
 extern void Audio_Stop_All(void);
 AudioStreamer * DebugStreams[5];
@@ -360,11 +358,11 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 				DebugAudioControl->End();
 				return FALSE;
 			}
-			VocClass::PlayGlobal(VocClass::FindIndex("TestEnvelopeFShift"), 1.0f, 0x2000, DebugAudioControl);
+			VocClass::PlayGlobal(VocClass::From_Name("TestEnvelopeFShift"), 1.0f, 0x2000, DebugAudioControl);
 			return FALSE;
 		case 'T':
 		case 't':
-			VocClass::PlayGlobal(VocClass::FindIndex("TestEffect"), 1.0f, 0x2000, NULL);
+			VocClass::PlayGlobal(VocClass::From_Name("TestEffect"), 1.0f, 0x2000, NULL);
 			return FALSE;
 		case '[':
 			Start_Debug_Stream();

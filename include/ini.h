@@ -92,8 +92,8 @@ class INIClass {
 		bool Put_Point(Wstring const & section, Wstring const & entry, TPoint2D<int> const & value);
 		bool Put_Point(Wstring const & section, Wstring const & entry, TPoint3D<int> const & value);
 		bool Put_Point(Wstring const & section, Wstring const & entry, TPoint3D<float> const & value);
-		int ReadTime(char const * section, char const * entry, int defvalue) const;
-		bool WriteTime(char const * section, char const * entry, int value);
+		int Get_Time(char const * section, char const * entry, int defvalue) const;
+		bool Put_Time(char const * section, char const * entry, int value);
 		bool Put_CLSID(char const * section, char const * entry, CLSID const & value);
 		bool Put_UnicodeString(char const * section, char const * entry, wchar_t const * string);
 		bool Put_UnicodeString(Wstring const & section, Wstring const & entry, WideWstring const & string);

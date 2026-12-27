@@ -63,7 +63,7 @@ for a, (b, blk, note) in best.items():
     d += f"; banked: {', '.join(banks[a])}" if banks.get(a) else "; no banked attempt"
     if b >= 100: d += "; it reached 100% without landing: settle why (label, twin or overlay) with evidence"
     desc[a] = d + ")"
-HEAP = {"wonline": "0x00788180 and 0x007A3100", "ownrdraw": "TrackBarHandler 0x0061D950",
+HEAP = {"wonline": "0x00788180 and 0x007A3100", "ownrdraw": "TrackBarCtrlProc 0x0061D950",
         "multiplayerteam2": "Analyse_Ports 0x005D9DB0", "queue": "Print_CRCs 0x0064DEA0", "preview": "DrawMap 0x00640A40"}
 def heap(mods):
     hit = [f"{m} {HEAP[m.lower()]}" for m in mods if m.lower() in HEAP]

@@ -7,9 +7,9 @@ class WOLOptionsClass
 	public:
 		WOLOptionsClass(void) : Options(0), IsValid(false) { Load(); }
 		bool Load(void);
-		bool Is_Bit0_Clear(void);
-		bool Is_Bit1_Clear(void);
-		bool Is_Bit2_Clear(void);
+		bool IsAutoLoginAllowed(void);
+		bool IsStoreLoginAllowed(void);
+		bool IsRunRegAppAllowed(void);
 		bool Save(unsigned long value);
 
 		unsigned long Options;

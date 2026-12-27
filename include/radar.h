@@ -88,7 +88,7 @@ class RadarClass: public DisplayClass
 		virtual void Set_Tactical_Position(Coord const & coord);
 		virtual void Init_For_House(void);
 
-		void Radar_Activate(int control, bool flag);
+		void Radar_Activate(int control, bool sound);
 		void Radar_Background(Cell const & cell);
 		Point2D Coord_To_Radar_Pixel(Coord const & coord, bool clip);
 		bool Cell_On_Radar(Cell const & cell);

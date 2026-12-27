@@ -57,6 +57,7 @@
 #include "mainloop.h"
 #include "msgbox.h"
 #include "msgloop.h"
+#include "netdlg.h"
 #include "netshare.h"
 #include "nulldlg.h"
 #include "nullmgr.h"
@@ -130,12 +131,12 @@
 // _$E49
 void Add_CRC(unsigned int *crc, unsigned int val);
 extern int WestwoodOnline_Tournament;
-namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
+namespace OwnerDraw { void __fastcall Show_Dialog(HWND window, int id); }
 #include "mission.h"
 
 bool WasMouseCaptured = false;
-unsigned int LatestFramesCRC[256] = {0};
-int ShowQueueTiming = 0;
+unsigned int CRC[256] = {0};
+int IsMono = 0;
 unsigned char TournamentPingTimeout = 0;
 int SentFrameSyncCount = 0;
 namespace Game { unsigned char EnableMPSyncDebug = 0; }
@@ -247,8 +248,8 @@ struct FrameSyncStruct {
 	int frame;
 	unsigned int sent;
 	unsigned int recv;
-	unsigned int unknown1;
-	unsigned int unknown2;
+	unsigned int lasttime;
+	unsigned int response;
 	unsigned int timing;
 
 	FrameSyncStruct(void);
@@ -260,8 +261,8 @@ FrameSyncStruct::FrameSyncStruct(void)
 	frame = -1;
 	sent = 0;
 	recv = 0;
-	unknown1 = 0;
-	unknown2 = 0;
+	lasttime = 0;
+	response = 0;
 	timing = 0;
 }
 
@@ -383,7 +384,7 @@ bool Queue_Exit(void)
 	}
 }
 
-unsigned int CurrentFrameCRC;
+unsigned int GameCRC;
 
 int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClass *net, CDTimerClass<FrameTimerClass> *skip_crc, FrameSyncStruct *their);
 void __fastcall Clean_DoList(ConnManClass *net);
@@ -440,7 +441,7 @@ void __fastcall Send_FrameSync(ConnManClass *net, int cmd_count);
 DebugPage * __fastcall Debug_Window_Get_Page(int index);
 void __cdecl Debug_Page_Printf(DebugPage * page, char const * format, ...);
 extern bool ConnectionLost;
-void __fastcall Send_Statistics_Packet(bool arg);
+void __fastcall Send_Statistics_Packet(bool wdt);
 void __fastcall Load_Interface_Art(void);
 void Mono_Window_Hide(void);
 void Mono_Window_Show(void);
@@ -458,7 +459,7 @@ static inline void Stop_Game(bool is_cancelled)
 	Session.LoadGame = 0;
 	Session.EmergencySave = 0;
 	GameActive = false;
-	if (ShowQueueTiming) {
+	if (IsMono) {
 		Mono_Window_Hide();
 	}
 	if (Session.Type == GAME_INTERNET) {
@@ -522,8 +523,8 @@ static void Generate_Real_Timing_Event(ConnManClass *net, int my_sent)
 			resp_time = ((IPXManagerClass *)net)->Multicast_Response_Time();
 			unsigned int worst = 0;
 			for (i = 0; i < net->Num_Connections(); i++) {
-				if (worst <= TheirFrameSync[i].unknown2) {
-					worst = TheirFrameSync[i].unknown2;
+				if (worst <= TheirFrameSync[i].response) {
+					worst = TheirFrameSync[i].response;
 				}
 			}
 			resp_time += worst;
@@ -627,7 +628,7 @@ static void Generate_Process_Time_Event(ConnManClass *net)
 	}
 	net->Set_Timing(resp_time + 10, -1, MAX(120, (resp_time * 8) + 15), false);
 
-	if (ShowQueueTiming) {
+	if (IsMono) {
 		Mono_Window_Show();
 		DebugPage * page = Debug_Window_Get_Page(4);
 		page->Set_Cursor(0, 23);
@@ -655,7 +656,7 @@ static int Process_Send_Period(ConnManClass *net)
 {
 	if (Frame != (int)(((Frame + (Session.FrameSendRate - 1)) / Session.FrameSendRate) * Session.FrameSendRate)) {
 		net->Service();
-		if (ShowQueueTiming) {
+		if (IsMono) {
 			Mono_Window_Hide();
 		}
 		return(0);
@@ -710,21 +711,21 @@ static void __fastcall Queue_AI_Multiplayer(void)
 	}
 
 	Compute_Game_CRC();
-	LatestFramesCRC[Frame & 255] = CurrentFrameCRC;
+	CRC[Frame & 255] = GameCRC;
 
 	if (Frame == 0 || Session.LoadGame) {
 		for (i = 0; i < MAX_PLAYERS - 1; i++) {
 			TheirFrameSync[i].frame = -1;
 			TheirFrameSync[i].sent = 0;
 			TheirFrameSync[i].recv = 0;
-			TheirFrameSync[i].unknown1 = 0;
+			TheirFrameSync[i].lasttime = 0;
 			TheirFrameSync[i].timing = 0;
-			TheirFrameSync[i].unknown2 = 20;
+			TheirFrameSync[i].response = 20;
 		}
 		SentCommandCount = 0;
 		skip_crc = Frame + 256;
-		for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++)
-			LatestFramesCRC[i] = 0;
+		for (i = 0; i < ARRAY_SIZE(CRC); i++)
+			CRC[i] = 0;
 		Reset_Ping_Counters();
 		for (i = 0; i < ARRAY_SIZE(MegamissionCounts); i++) {
 			MegamissionCounts[i] = 0;
@@ -738,7 +739,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 			if (Session.EmergencySave)
 				ScenarioCRC = 0;
 			else
-				ScenarioCRC = CurrentFrameCRC;
+				ScenarioCRC = GameCRC;
 		}
 
 		SentFrameSyncCount = 0;
@@ -804,7 +805,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 	if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP) {
 		if (!Process_Send_Period(net)) {
-			if (ShowQueueTiming) {
+			if (IsMono) {
 				Mono_Window_Hide();
 			}
 			return;
@@ -818,7 +819,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 	}
 
 	if (Frame == 0) {
-		if (ShowQueueTiming) {
+		if (IsMono) {
 			Mono_Window_Hide();
 		}
 		return;
@@ -877,7 +878,7 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 	Clean_DoList(net);
 
-	if (ShowQueueTiming) {
+	if (IsMono) {
 		Mono_Window_Hide();
 	}
 }
@@ -1085,7 +1086,7 @@ static int Build_Send_Packet(void *buf, int bufsize, int frame_delay, int num_cm
 		finfo->Frame = Frame + frame_delay;
 	}
 	finfo->ID = PlayerPtr->HeapID;
-	finfo->Data.FrameInfo.CRC = CurrentFrameCRC;
+	finfo->Data.FrameInfo.CRC = GameCRC;
 	finfo->Data.FrameInfo.CommandCount = num_cmds;
 	finfo->Data.FrameInfo.Delay = frame_delay;
 
@@ -1161,7 +1162,7 @@ static inline int Process_Reconnect_Dialog(ConnManClass *net, CDTimerClass<Syste
 			Reconnect_Dialog_Proc, 0);
 		if (ReconnectDialog) {
 			SetWindowLongA(ReconnectDialog, DWL_USER, (long)&ReconnectResult);
-			UI::RegisterWindow(ReconnectDialog, IDD_MPLAYER_DISCONNECT);
+			OwnerDraw::Show_Dialog(ReconnectDialog, IDD_MPLAYER_DISCONNECT);
 			ShowWindow(ReconnectDialog, SW_SHOWNORMAL);
 			SendMessageA(ReconnectDialog, OD_SETTOP, 0, 1);
 			WasMouseCaptured = MouseCursor->Is_Captured();
@@ -1723,7 +1724,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 						}
 					}
 					if (!(mega->Flags & 1)) {
-						their[player].unknown1 = *timer;
+						their[player].lasttime = *timer;
 					}
 				} else {
 					if (timing->ID == PlayerPtr->HeapID) {
@@ -1737,7 +1738,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 						continue;
 					}
 					unsigned long response = timing->ResponseTime;
-					their[player].unknown2 = response;
+					their[player].response = response;
 					RouterResponseTimes[player] = response;
 					if (most <= response) {
 						most = response;
@@ -1783,7 +1784,7 @@ int __fastcall Process_Receive_Packet(ConnManClass * net, char * multi_packet_bu
 			if (event->Data.FrameInfo.CRC != ScenarioCRC) {
 				return RC_SCENARIO_MISMATCH;
 			}
-			t->unknown1 = *timer;
+			t->lasttime = *timer;
 		}
 	}
 	return retcode;
@@ -1890,7 +1891,7 @@ void __fastcall Draw_Sync_Bars(HWND window)
 		if (i == 0) {
 			progress = 0;
 		} else {
-			progress = ReconnectElapsed - SyncBarFrameSync[playerid].unknown1;
+			progress = ReconnectElapsed - SyncBarFrameSync[playerid].lasttime;
 		}
 		unsigned short color = DSurface::Build_Hicolor_Pixel(0, 200, 0);
 		if (progress > 240) {
@@ -2020,8 +2021,7 @@ void Reset_Ping_Counters(void)
 	TournamentPingTimeout = 0;
 }
 
-extern unsigned char DAT_00A8F900;
-void __fastcall Destroy_Connection(int id, int error);
+extern bool GameStatisticsPacketSent;
 extern char g_GameServerHost[];
 
 // FUNCTION: GAMEMD 0x0064AE50
@@ -2042,7 +2042,7 @@ BOOL CALLBACK Reconnect_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 			return(TRUE);
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Draw_Sync_Bars(window);
 			ValidateRect(window, NULL);
 			break;
@@ -2186,7 +2186,7 @@ void __fastcall Kick_Player_Now(ConnManClass *net, int kickee, FrameSyncStruct *
 
 	Houses[id]->LostConnection = true;
 
-	if (CountAliveTeams(Houses[id]) == 1 && Session.Type == GAME_INTERNET && !DAT_00A8F900) {
+	if (CountAliveTeams(Houses[id]) == 1 && Session.Type == GAME_INTERNET && !GameStatisticsPacketSent) {
 		Register_Game_End_Time();
 		ConnectionLost = true;
 		if (!spamkick) {
@@ -2741,12 +2741,12 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 
 						if (CountAliveTeams(quithptr) == 1 &&
 							Session.Type == GAME_INTERNET &&
-							!DAT_00A8F900) {
+							!GameStatisticsPacketSent) {
 							Session.SawGameCompletion = true;
 							Register_Game_End_Time();
 							Send_Statistics_Packet(false);
 						}
-						if (Session.Type == GAME_INTERNET && !DAT_00A8F900 && PlayerPtr != NULL && PlayerPtr == quithptr) {
+						if (Session.Type == GAME_INTERNET && !GameStatisticsPacketSent && PlayerPtr != NULL && PlayerPtr == quithptr) {
 							DebugString("Sending game results because I quit, but didn't see completion");
 							Send_Statistics_Packet(false);
 						}
@@ -2808,7 +2808,7 @@ int __fastcall Execute_DoList(int max_houses, HousesType base_house, ConnManClas
 						&& DoList[j].Frame == Frame
 						&& DoList[j].Data.FrameInfo.Delay < 256) {
 						index = ((DoList[j].Frame - DoList[j].Data.FrameInfo.Delay) & 256 - 1);
-						if (LatestFramesCRC[index] != DoList[j].Data.FrameInfo.CRC) {
+						if (CRC[index] != DoList[j].Data.FrameInfo.CRC) {
 							if (Game::EnableMPSyncDebug) {
 								k = 0;
 								for (int n = 256; n; n--) {
@@ -3040,7 +3040,7 @@ void __fastcall Queue_Record(void)
 	}
 }
 
-extern unsigned int CurrentFrameCRC;
+extern unsigned int GameCRC;
 void __fastcall Fill_Sync_State(int frame);
 
 // FUNCTION: GAMEMD 0x0064DAB0
@@ -3049,25 +3049,25 @@ void Compute_Game_CRC(void)
 	int i, j;
 	ObjectClass *objp;
 
-	CurrentFrameCRC = 0;
+	GameCRC = 0;
 	for (i = 0; i < Infantry.Count(); i++) {
 		InfantryClass *infp = Infantry[i];
-		Add_CRC(&CurrentFrameCRC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
+		Add_CRC(&GameCRC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
 	}
 
 	for (i = 0; i < Units.Count(); i++) {
 		UnitClass *unitp = Units[i];
-		Add_CRC(&CurrentFrameCRC, (int)unitp->PositionCoord.As_Int() + (int)unitp->PrimaryFacing.Current().As_Dir256() +
+		Add_CRC(&GameCRC, (int)unitp->PositionCoord.As_Int() + (int)unitp->PrimaryFacing.Current().As_Dir256() +
 			(int)unitp->SecondaryFacing.Current().As_Dir256());
 	}
 
 	for (i = 0; i < Buildings.Count(); i++) {
 		BuildingClass *bldgp = Buildings[i];
-		Add_CRC(&CurrentFrameCRC, (int)bldgp->PositionCoord.As_Int() + (int)bldgp->PrimaryFacing.Current().As_Dir256());
+		Add_CRC(&GameCRC, (int)bldgp->PositionCoord.As_Int() + (int)bldgp->PrimaryFacing.Current().As_Dir256());
 	}
 
 	for (i = 0; i < Houses.Count(); i++) {
-		Add_CRC(&CurrentFrameCRC, Houses[i]->MapIsClear);
+		Add_CRC(&GameCRC, Houses[i]->MapIsClear);
 	}
 
 	for (i = 0; i < LAYER_COUNT; i++) {
@@ -3076,7 +3076,7 @@ void Compute_Game_CRC(void)
 			if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 				continue;
 			}
-			Add_CRC(&CurrentFrameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
+			Add_CRC(&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 		}
 	}
 
@@ -3085,10 +3085,10 @@ void Compute_Game_CRC(void)
 		if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 			continue;
 		}
-		Add_CRC(&CurrentFrameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
+		Add_CRC(&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 	}
 
-	Add_CRC(&CurrentFrameCRC, Scen->RandomNumber());
+	Add_CRC(&GameCRC, Scen->RandomNumber());
 	Fill_Sync_State(Frame % 256);
 }
 
@@ -3190,8 +3190,8 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++) {
-		fprintf(fp, "CRC[%d]=%x\n", i, LatestFramesCRC[i]);
+	for (i = 0; i < ARRAY_SIZE(CRC); i++) {
+		fprintf(fp, "CRC[%d]=%x\n", i, CRC[i]);
 	}
 
 	fprintf(fp, "\n---Player Details---\n");
@@ -3199,7 +3199,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 	static char _NO_NAME[] = "None";
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
-		CurrentFrameCRC = 0;
+		GameCRC = 0;
 		HouseClass *housep = Houses[house];
 		HousesType type = housep->Class->HeapID;
 		int scheme = housep->Scheme;
@@ -3215,17 +3215,17 @@ void __fastcall Print_CRCs(EventClass *ev)
 			housep->StartingPoint,
 			housep->IsVisionary,
 			housep->MapIsClear);
-		Debug_Page_Printf(mono, "House %s:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "House %s:%x\n", housep->Class->Name(), GameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		HouseClass *housep = Houses[house];
-		CurrentFrameCRC = 0;
+		GameCRC = 0;
 		fprintf(fp, "-------------------- %s (%d) Infantry -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Infantry.Count(); i++) {
 			infp = Infantry[i];
 			if (infp->House == housep) {
-				Add_CRC(&CurrentFrameCRC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
+				Add_CRC(&GameCRC, (int)infp->PositionCoord.As_Int() + (int)infp->PrimaryFacing.Current().As_Dir256());
 
 				AbstractClass *tarcom = infp->TarCom;
 				int tarcom_x = 0;
@@ -3252,17 +3252,17 @@ void __fastcall Print_CRCs(EventClass *ev)
 					infp->Class->HeapID, infp->Class->Name(), tarcom_name, tarcom_x, tarcom_y, int(infp->Speed * (MPH_LIGHT_SPEED + 1.0)), navcom_name, navcom_x, navcom_y);
 			}
 		}
-		Debug_Page_Printf(mono, "%s Infantry:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Infantry:%x\n", housep->Class->Name(), GameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		HouseClass *housep = Houses[house];
-		CurrentFrameCRC = 0;
+		GameCRC = 0;
 		fprintf(fp, "-------------------- %s (%d) Units -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Units.Count(); i++) {
 			UnitClass *unitp = Units[i];
 			if (unitp->House == housep) {
-				Add_CRC(&CurrentFrameCRC, (int)unitp->PositionCoord.As_Int() + (int)unitp->PrimaryFacing.Current().As_Dir256() +
+				Add_CRC(&GameCRC, (int)unitp->PositionCoord.As_Int() + (int)unitp->PrimaryFacing.Current().As_Dir256() +
 					(int)unitp->SecondaryFacing.Current().As_Dir256());
 
 				AbstractClass *tarcom = unitp->TarCom;
@@ -3291,17 +3291,17 @@ void __fastcall Print_CRCs(EventClass *ev)
 					unitp->Locomotion->Get_Track_Number(), unitp->Locomotion->Get_Track_Index(), unitp->Locomotion->Get_Speed_Accum());
 			}
 		}
-		Debug_Page_Printf(mono, "%s Units:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Units:%x\n", housep->Class->Name(), GameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		HouseClass *housep = Houses[house];
-		CurrentFrameCRC = 0;
+		GameCRC = 0;
 		fprintf(fp, "-------------------- %s (%d) Buildings -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Buildings.Count(); i++) {
 			BuildingClass *bldgp = Buildings[i];
 			if (bldgp->House == housep) {
-				Add_CRC(&CurrentFrameCRC, (int)bldgp->PositionCoord.As_Int() + (int)bldgp->PrimaryFacing.Current().As_Dir256());
+				Add_CRC(&GameCRC, (int)bldgp->PositionCoord.As_Int() + (int)bldgp->PrimaryFacing.Current().As_Dir256());
 
 				AbstractClass *tarcom = bldgp->TarCom;
 				int tarcom_x = 0;
@@ -3318,17 +3318,17 @@ void __fastcall Print_CRCs(EventClass *ev)
 					bldgp->Class->HeapID, bldgp->Class->Name(), tarcom_name, tarcom_x, tarcom_y);
 			}
 		}
-		Debug_Page_Printf(mono, "%s Buildings:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Buildings:%x\n", housep->Class->Name(), GameCRC);
 	}
 
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		HouseClass *housep = Houses[house];
-		CurrentFrameCRC = 0;
+		GameCRC = 0;
 		fprintf(fp, "-------------------- %s (%d) Aircraft -------------------\n", housep->Class->Name(), housep->HeapID);
 		for (i = 0; i < Aircraft.Count(); i++) {
 			AircraftClass *airp = (AircraftClass *)Aircraft[i];
 			if (airp->House == housep) {
-				Add_CRC(&CurrentFrameCRC, (int)airp->PositionCoord.As_Int() + (int)airp->PrimaryFacing.Current().As_Dir256());
+				Add_CRC(&GameCRC, (int)airp->PositionCoord.As_Int() + (int)airp->PrimaryFacing.Current().As_Dir256());
 
 				AbstractClass *tarcom = airp->TarCom;
 				int tarcom_x = 0;
@@ -3345,10 +3345,10 @@ void __fastcall Print_CRCs(EventClass *ev)
 					airp->Class->HeapID, airp->Class->Name(), tarcom_name, tarcom_x, tarcom_y);
 			}
 		}
-		Debug_Page_Printf(mono, "%s Aircraft:%x\n", housep->Class->Name(), CurrentFrameCRC);
+		Debug_Page_Printf(mono, "%s Aircraft:%x\n", housep->Class->Name(), GameCRC);
 	}
 
-	CurrentFrameCRC = 0;
+	GameCRC = 0;
 	for (i = 0; i < LAYER_COUNT; i++) {
 		fprintf(fp, ">>>> MAP LAYER %d <<<<\n", i);
 		for (j = 0; j < Map.Layer[i].Count(); j++) {
@@ -3356,7 +3356,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 			if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 				continue;
 			}
-			Add_CRC(&CurrentFrameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
+			Add_CRC(&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 			fprintf(fp, "Object %d: %x ", j, objp->PositionCoord.As_Int());
 			if (objp->RTTI != RTTI_WAVE && objp->RTTI != RTTI_LIGHT) {
 				fprintf(fp, "%s\t(Type:%d(%s)) ",
@@ -3377,16 +3377,16 @@ void __fastcall Print_CRCs(EventClass *ev)
 
 		}
 	}
-	Debug_Page_Printf(mono, "Map Layers:%x  \n", CurrentFrameCRC);
+	Debug_Page_Printf(mono, "Map Layers:%x  \n", GameCRC);
 
-	CurrentFrameCRC = 0;
+	GameCRC = 0;
 	fprintf(fp, ">>>> LOGIC LAYER <<<<\n");
 	for (i = 0; i < Logic.Count(); i++) {
 		objp = (ObjectClass *)Logic[i];
 		if (objp->RTTI == RTTI_ANIM && objp->Fetch_ID() == -2) {
 			continue;
 		}
-		Add_CRC(&CurrentFrameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
+		Add_CRC(&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 		fprintf(fp, "Object %d: %x ", i, objp->PositionCoord.As_Int());
 
 		if (objp->RTTI == RTTI_AIRCRAFT)
@@ -3434,7 +3434,7 @@ void __fastcall Print_CRCs(EventClass *ev)
 		}
 
 	}
-	Debug_Page_Printf(mono, "Logic:%x  \n", CurrentFrameCRC);
+	Debug_Page_Printf(mono, "Logic:%x  \n", GameCRC);
 
 	int rnd = Scen->RandomNumber();
 	Debug_Page_Printf(mono, "Random Number:%x  \n", rnd);
@@ -3824,7 +3824,7 @@ static void Queue_Playback(void)
 	my = Get_Mouse_Y();
 
 	Compute_Game_CRC();
-	LatestFramesCRC[Frame & 0xff] = CurrentFrameCRC;
+	CRC[Frame & 0xff] = GameCRC;
 
 	if (Frame >= Session.TrapPrintCRC) {
 		if (Game::EnableMPSyncDebug) {
@@ -3901,7 +3901,7 @@ void __fastcall Fill_Sync_State(int index)
 	}
 
 	QueueRecord *state = &QueueRecords[index];
-	state->CRC = CurrentFrameCRC;
+	state->CRC = GameCRC;
 	state->Random = Scen->RandomNumber();
 	state->Frame = ::Frame;
 
@@ -4263,11 +4263,11 @@ void __fastcall Write_Sync_File(int slot, EventClass *ev)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(LatestFramesCRC); i++) {
+	for (i = 0; i < ARRAY_SIZE(CRC); i++) {
 		if (i == slot) {
-			fprintf(fp, "CRC[%d]=%x  *****\n", i, LatestFramesCRC[i]);
+			fprintf(fp, "CRC[%d]=%x  *****\n", i, CRC[i]);
 		} else {
-			fprintf(fp, "CRC[%d]=%x\n", i, LatestFramesCRC[i]);
+			fprintf(fp, "CRC[%d]=%x\n", i, CRC[i]);
 		}
 	}
 
@@ -4428,7 +4428,7 @@ void __fastcall Calc_Frames_Behind(FrameSyncStruct *their, int index)
 	frame = their[index].frame;
 	if (Session.ViaPacketRouter) {
 		half_latency = Session.RouterResponseTime / 2;
-		half_response = their[index].unknown2 / 2;
+		half_response = their[index].response / 2;
 		double ratio = (double)Session.DesiredFrameRate / Session.FrameSendRate;
 		float rate = (float)ratio;
 		int frames = (int)(-60.0f / rate);

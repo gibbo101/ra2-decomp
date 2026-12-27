@@ -334,7 +334,7 @@ void __fastcall Dropship_Screen(void)
 	drop_shape_file.Read(drop_shape_buf, drop_shape_file.Size());
 	SHPStruct *drop_shape = drop_shape_buf;
 
-	BSurface *background_surface = new BSurface(drop_shape->Get_Width(), drop_shape->Get_Height(), 1, drop_shape->GetPixels(0));
+	BSurface *background_surface = new BSurface(drop_shape->Get_Width(), drop_shape->Get_Height(), 1, drop_shape->Get_Data(0));
 
 	int drop_height = drop_shape->Get_Height();
 	int drop_width = drop_shape->Get_Width();
@@ -534,7 +534,7 @@ void __fastcall Dropship_Screen(void)
 
 						SHPStruct const *cameo_shape = (SHPStruct const *)techtype->Get_Cameo_Data();
 						ShapeButtonClass *slot_button = buttons[_slot_index + selected_count];
-						BSurface *cameo_surface = new BSurface(cameo_shape->Get_Width(), cameo_shape->Get_Height(), 1, cameo_shape->GetPixels(0));
+						BSurface *cameo_surface = new BSurface(cameo_shape->Get_Width(), cameo_shape->Get_Height(), 1, cameo_shape->Get_Data(0));
 
 						CrossDissolveEffect *dissolve_effect =
 							new CrossDissolveEffect(Rect(slot_button->X - screen_origin.X, slot_button->Y - screen_origin.Y, slot_button->Width, slot_button->Height),
@@ -640,7 +640,7 @@ void __fastcall Dropship_Screen(void)
 						BSurface *old_surface;
 						if (old_storage) {
 							int old_height = old_shape->Get_Height();
-							old_surface = new (old_storage) BSurface(old_shape->Get_Width(), old_height, 1, old_shape->GetPixels(0));
+							old_surface = new (old_storage) BSurface(old_shape->Get_Width(), old_height, 1, old_shape->Get_Data(0));
 						} else {
 							old_surface = 0;
 						}
@@ -648,7 +648,7 @@ void __fastcall Dropship_Screen(void)
 						dest_slot->Set_Shape(buttons[input + i]->Get_Shape_Data(), 0, 0);
 
 						SHPStruct const *new_shape = (SHPStruct const *)dest_slot->Get_Shape_Data();
-						BSurface *new_surface = new BSurface(new_shape->Get_Width(), new_shape->Get_Height(), 1, new_shape->GetPixels(0));
+						BSurface *new_surface = new BSurface(new_shape->Get_Width(), new_shape->Get_Height(), 1, new_shape->Get_Data(0));
 
 						CrossDissolveEffect *dissolve_effect =
 							new CrossDissolveEffect(Rect(0, 0, dest_slot->Width, dest_slot->Height),
@@ -663,7 +663,7 @@ void __fastcall Dropship_Screen(void)
 
 					ShapeButtonClass *last_slot = buttons[selected_count + 9];
 					SHPStruct const *last_shape = (SHPStruct const *)last_slot->Get_Shape_Data();
-					BSurface *last_surface = new BSurface(last_shape->Get_Width(), last_shape->Get_Height(), 1, last_shape->GetPixels(0));
+					BSurface *last_surface = new BSurface(last_shape->Get_Width(), last_shape->Get_Height(), 1, last_shape->Get_Data(0));
 
 					CrossDissolveEffect *dissolve_effect =
 						new CrossDissolveEffect(Rect(0, 0, last_shape->Get_Width(), last_shape->Get_Height()),
@@ -1030,8 +1030,8 @@ void Draw_Unit_Info(Surface * surface, ConvertClass * drawer, TechnoTypeClass * 
 			swprintf(cost, L"Cost: N/A");
 		}
 
-		if (techtype->GetWeapon(0)->Weapon != NULL) {
-			swprintf(armament, L"Armament: %s", (char *)techtype->GetWeapon(0)->Weapon->GivenName);
+		if (techtype->Get_Weapon(0)->Weapon != NULL) {
+			swprintf(armament, L"Armament: %s", (char *)techtype->Get_Weapon(0)->Weapon->GivenName);
 		} else {
 			swprintf(armament, L"Armament: NONE");
 		}

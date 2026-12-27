@@ -65,20 +65,20 @@ extern char *YellowPingPCX;
 extern char *RedPingPCX;
 
 void __fastcall Set_Control_Image(HWND dialog, Surface * surface);
-int __fastcall Player_Side_Combo_ID(int side);
+int __fastcall Player_Side_Combo_ID(int slot);
 void __fastcall Select_Side_Combo(HWND dialog, int combo, int wanted);
 
 // FUNCTION: GAMEMD 0x004E3320
-int __fastcall Player_Control_ID(int side)
+int __fastcall Player_Control_ID(int slot)
 {
-	if (side == 0) return IDC_FLAG1;
-	if (side == 1) return IDC_FLAG2;
-	if (side == 2) return IDC_FLAG3;
-	if (side == 3) return IDC_FLAG4;
-	if (side == 4) return IDC_FLAG5;
-	if (side == 5) return IDC_FLAG6;
-	if (side == 6) return IDC_FLAG7;
-	if (side == 7) return IDC_FLAG8;
+	if (slot == 0) return IDC_FLAG1;
+	if (slot == 1) return IDC_FLAG2;
+	if (slot == 2) return IDC_FLAG3;
+	if (slot == 3) return IDC_FLAG4;
+	if (slot == 4) return IDC_FLAG5;
+	if (slot == 5) return IDC_FLAG6;
+	if (slot == 6) return IDC_FLAG7;
+	if (slot == 7) return IDC_FLAG8;
 	return -1;
 }
 
@@ -111,24 +111,24 @@ Surface * __fastcall Ping_Image(int index)
 }
 
 // FUNCTION: GAMEMD 0x004E3440
-int __fastcall Player_Ping_Control_ID(int side)
+int __fastcall Player_Ping_Control_ID(int slot)
 {
-	if (side == 0) return IDC_PING1;
-	if (side == 1) return IDC_PING2;
-	if (side == 2) return IDC_PING3;
-	if (side == 3) return IDC_PING4;
-	if (side == 4) return IDC_PING5;
-	if (side == 5) return IDC_PING6;
-	if (side == 6) return IDC_PING7;
-	if (side == 7) return IDC_PING8;
+	if (slot == 0) return IDC_PING1;
+	if (slot == 1) return IDC_PING2;
+	if (slot == 2) return IDC_PING3;
+	if (slot == 3) return IDC_PING4;
+	if (slot == 4) return IDC_PING5;
+	if (slot == 5) return IDC_PING6;
+	if (slot == 6) return IDC_PING7;
+	if (slot == 7) return IDC_PING8;
 	return -1;
 }
 
 // FUNCTION: GAMEMD 0x004E34A0
-void __fastcall Set_Player_Ping(HWND dialog, int side, int flag)
+void __fastcall Set_Player_Ping(HWND dialog, int slot, int ping)
 {
-	HWND item = GetDlgItem(dialog, Player_Ping_Control_ID(side));
-	Surface * surface = Ping_Image(flag);
+	HWND item = GetDlgItem(dialog, Player_Ping_Control_ID(slot));
+	Surface * surface = Ping_Image(ping);
 	if (item != (HWND)-1) {
 		Set_Control_Image(item, surface);
 	}
@@ -167,10 +167,10 @@ Surface * __fastcall Country_Flag(int index)
 }
 
 // FUNCTION: GAMEMD 0x004E3690
-void __fastcall Show_Player_Flag(HWND dialog, int side)
+void __fastcall Show_Player_Flag(HWND dialog, int slot)
 {
-	HWND item = GetDlgItem(dialog, Player_Control_ID(side));
-	int combo = Player_Side_Combo_ID(side);
+	HWND item = GetDlgItem(dialog, Player_Control_ID(slot));
+	int combo = Player_Side_Combo_ID(slot);
 	int selection = SendDlgItemMessage(dialog, combo, CB_GETCURSEL, 0, 0);
 	selection = SendDlgItemMessage(dialog, combo, CB_GETITEMDATA, selection, 0);
 	if (selection < -3 || selection > 9) {
@@ -184,16 +184,16 @@ void __fastcall Show_Player_Flag(HWND dialog, int side)
 }
 
 // FUNCTION: GAMEMD 0x004E37D0
-int __fastcall Player_Side_Combo_ID(int side)
+int __fastcall Player_Side_Combo_ID(int slot)
 {
-	if (side == 0) return IDC_SIDE1;
-	if (side == 1) return IDC_SIDE2;
-	if (side == 2) return IDC_SIDE3;
-	if (side == 3) return IDC_SIDE4;
-	if (side == 4) return IDC_SIDE5;
-	if (side == 5) return IDC_SIDE6;
-	if (side == 6) return IDC_SIDE7;
-	if (side == 7) return IDC_SIDE8;
+	if (slot == 0) return IDC_SIDE1;
+	if (slot == 1) return IDC_SIDE2;
+	if (slot == 2) return IDC_SIDE3;
+	if (slot == 3) return IDC_SIDE4;
+	if (slot == 4) return IDC_SIDE5;
+	if (slot == 5) return IDC_SIDE6;
+	if (slot == 6) return IDC_SIDE7;
+	if (slot == 7) return IDC_SIDE8;
 	return -1;
 }
 
@@ -270,7 +270,7 @@ void __fastcall Fill_Observer_Combo(HWND dialog, int id)
 }
 
 extern NodeNameType * LobbyObserverEntry;
-NodeNameType * __fastcall Combo_Selected_Data(HWND dialog, int slot, int arg);
+NodeNameType * __fastcall Combo_Selected_Data(HWND dialog, int slot, int index);
 
 // FUNCTION: GAMEMD 0x004E3B90
 void __fastcall Fill_Side_Combos(HWND dialog)
@@ -339,16 +339,16 @@ int __fastcall Side_Combo_Data(HWND dialog, int combo, int selection)
 }
 
 // FUNCTION: GAMEMD 0x004E41D0
-int __fastcall Player_Color_Combo_ID(int side)
+int __fastcall Player_Color_Combo_ID(int slot)
 {
-	if (side == 0) return IDC_COLOR1;
-	if (side == 1) return IDC_COLOR2;
-	if (side == 2) return IDC_COLOR3;
-	if (side == 3) return IDC_COLOR4;
-	if (side == 4) return IDC_COLOR5;
-	if (side == 5) return IDC_COLOR6;
-	if (side == 6) return IDC_COLOR7;
-	if (side == 7) return IDC_COLOR8;
+	if (slot == 0) return IDC_COLOR1;
+	if (slot == 1) return IDC_COLOR2;
+	if (slot == 2) return IDC_COLOR3;
+	if (slot == 3) return IDC_COLOR4;
+	if (slot == 4) return IDC_COLOR5;
+	if (slot == 5) return IDC_COLOR6;
+	if (slot == 6) return IDC_COLOR7;
+	if (slot == 7) return IDC_COLOR8;
 	return -1;
 }
 
@@ -475,7 +475,7 @@ void __fastcall Fill_Color_Combos(HWND dialog)
 {
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Color_Combo_ID(i);
-		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
+		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.ModeTeamIndex == -1)) {
 			Fill_Random_Color_Combo(dialog, id);
 		} else {
 			Fill_Color_Combo(dialog, id);
@@ -494,7 +494,7 @@ void __fastcall Select_Player_Color(HWND dialog, int side)
 	}
 	int id = Player_Color_Combo_ID(side);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Slots[side] == LobbyObserverEntry && Session.Slots[side]->Slot.SpectatorFlag == -1) {
+		if (Session.Slots[side] == LobbyObserverEntry && Session.Slots[side]->Slot.ModeTeamIndex == -1) {
 			wanted = 8;
 		}
 	}
@@ -707,7 +707,7 @@ void __fastcall Fill_Start_Combos(HWND dialog)
 {
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Start_Combo_ID(i);
-		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
+		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.ModeTeamIndex == -1)) {
 			Fill_Random_Start_Combo(dialog, id);
 		} else {
 			Fill_Start_Combo(dialog, id);
@@ -723,7 +723,7 @@ void __fastcall Select_Player_Start(HWND dialog, int slot)
 	int wanted = -2;
 	int id = Player_Start_Combo_ID(slot);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Slots[slot] == LobbyObserverEntry && Session.Slots[slot]->Slot.SpectatorFlag == -1) {
+		if (Session.Slots[slot] == LobbyObserverEntry && Session.Slots[slot]->Slot.ModeTeamIndex == -1) {
 			wanted = 8;
 		}
 	}
@@ -900,7 +900,7 @@ void __fastcall Fill_Team_Combos(HWND dialog)
 {
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		int id = Player_Team_Combo_ID(i);
-		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.SpectatorFlag == -1)) {
+		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && (Session.Slots[i] == LobbyObserverEntry || Session.Slots[i]->Slot.ModeTeamIndex == -1)) {
 			Fill_Observer_Team_Combo(dialog, id);
 		} else {
 			Fill_Team_Combo(dialog, id);
@@ -916,7 +916,7 @@ void __fastcall Select_Player_Team(HWND dialog, int slot)
 	int wanted = -1;
 	int id = Player_Team_Combo_ID(slot);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Slots[slot] == LobbyObserverEntry && Session.Slots[slot]->Slot.SpectatorFlag == -1) {
+		if (Session.Slots[slot] == LobbyObserverEntry && Session.Slots[slot]->Slot.ModeTeamIndex == -1) {
 			wanted = 4;
 		}
 	}

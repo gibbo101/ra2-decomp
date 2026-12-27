@@ -29,11 +29,11 @@
 
 
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
 bool On_WM_MOVING(HWND window, WPARAM wparam, LPARAM lparam);
 void Slide_Pending_Dialog(HWND dialog);
@@ -209,7 +209,7 @@ void LoadOptionsClass::Delete_Dialog_On_WM_COMMAND(HWND window, WPARAM wparam, L
 // FUNCTION: GAMEMD 0x00558A30
 LRESULT CALLBACK LoadOptionsClass::Load_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 
@@ -239,7 +239,7 @@ LRESULT CALLBACK LoadOptionsClass::Load_Dialog_Proc(HWND window, UINT message, W
 // FUNCTION: GAMEMD 0x00558B90
 LRESULT CALLBACK LoadOptionsClass::Save_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 
@@ -274,7 +274,7 @@ LRESULT CALLBACK LoadOptionsClass::Save_Dialog_Proc(HWND window, UINT message, W
 // FUNCTION: GAMEMD 0x00558CB0
 LRESULT CALLBACK LoadOptionsClass::Delete_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 
@@ -312,7 +312,7 @@ bool LoadOptionsClass::Dialog(void)
 
 	switch (Style) {
 		case LOAD: {
-				dialog = UI::BeginDialog(IDD_MISSION_LOAD, (DLGPROC)Load_Dialog_Proc, 0);
+				dialog = OwnerDraw::Begin_Dialog(IDD_MISSION_LOAD, (DLGPROC)Load_Dialog_Proc, 0);
 				list = GetDlgItem(dialog, IDC_MISSION_LOAD_LIST);
 				button = GetDlgItem(dialog, IDC_MISSION_LOAD);
 				HWND title = GetDlgItem(dialog, IDC_DIALOG_TITLE);
@@ -329,7 +329,7 @@ bool LoadOptionsClass::Dialog(void)
 					WWMessageBox().Process(StringTable::LoadString("TXT_DISKFULL", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x1B0), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\LoadDlg.CPP", 0x1B0), NULL, NULL);
 					return(false);
 				}
-				dialog = UI::BeginDialog(IDD_MISSION_SAVE, (DLGPROC)Save_Dialog_Proc, 0);
+				dialog = OwnerDraw::Begin_Dialog(IDD_MISSION_SAVE, (DLGPROC)Save_Dialog_Proc, 0);
 				list = GetDlgItem(dialog, IDC_MISSION_SAVE_LIST);
 				wchar_t * text = Description;
 				HWND edit = GetDlgItem(dialog, IDC_MISSION_SAVE_DESC);
@@ -345,7 +345,7 @@ bool LoadOptionsClass::Dialog(void)
 			break;
 
 		case WWDELETE: {
-				dialog = UI::BeginDialog(IDD_MISSION_DELETE, (DLGPROC)Delete_Dialog_Proc, 0);
+				dialog = OwnerDraw::Begin_Dialog(IDD_MISSION_DELETE, (DLGPROC)Delete_Dialog_Proc, 0);
 				list = GetDlgItem(dialog, IDC_MISSION_DELETE_LIST);
 				button = GetDlgItem(dialog, IDC_MISSION_DELETE);
 				HWND title = GetDlgItem(dialog, IDC_DIALOG_TITLE);
@@ -373,7 +373,7 @@ bool LoadOptionsClass::Dialog(void)
 
 		do {
 			while (State == STATE_PENDING) {
-				if (UI::Updated() == true) {
+				if (OwnerDraw::Dialog_Message_Handler() == true) {
 					State = STATE_CLOSE;
 				}
 
@@ -523,7 +523,7 @@ bool LoadOptionsClass::Dialog(void)
 
 		Clear_List();
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	return(State == (LoadDialogState)IDC_MISSION_LOAD ? true : false);
@@ -742,7 +742,7 @@ bool LoadOptionsClass::Load_File(const char * file_name)
 		Hide_Mouse();
 	}
 	if (dialog != 0) {
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return(loaded);
 }
@@ -758,7 +758,7 @@ bool LoadOptionsClass::Save_File(const char * file_name, const wchar_t * descr)
 	bool saved = Save_Game(file_name, descr);
 	Show_Mouse();
 	if (dialog != 0) {
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return(saved);
 }

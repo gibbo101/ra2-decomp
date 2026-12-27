@@ -154,6 +154,11 @@ DoStruct const InfantryClass::MasterDoControls[] = {
 
 extern int const DAT_007EB024 = 16;
 
+static inline bool Is_Deploy_Doing(int doing)
+{
+	return(doing == DO_DEPLOY || doing == DO_DEPLOYED || doing == DO_DEPLOYED_FIRE || doing == DO_DEPLOYED_IDLE);
+}
+
 // FUNCTION: GAMEMD 0x00517A50
 InfantryClass::InfantryClass(InfantryTypeClass const * type, HouseClass * house) :
 	BASECLASS(house),
@@ -404,10 +409,10 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						AnimClass * anim = new AnimClass(Rule->InfantryMutate, PositionCoord);
 						if (source != NULL) {
 							anim->Set_Owner_House(source->House);
-							anim->LightConvert = ColorSchemes[source->House->Scheme]->Converter;
+							anim->AlternativeDrawer = ColorSchemes[source->House->Scheme]->Converter;
 						} else if (house != NULL) {
 							anim->Set_Owner_House(house);
-							anim->LightConvert = ColorSchemes[house->Scheme]->Converter;
+							anim->AlternativeDrawer = ColorSchemes[house->Scheme]->Converter;
 						}
 						anim->Set_Occupy_Bit(anim->PositionCoord);
 						delthis = true;
@@ -486,7 +491,7 @@ int InfantryClass::Shape_Number(void) const
 
 	if (Is_JumpJet() && TarCom != NULL && !Class->JumpJetTurn) {
 		if (type->DoControls[doit].Jump > 0) {
-			shapenum += HumanShape[GetTargetDirection(TarCom).As_Dir32()] * type->DoControls[doit].Jump;
+			shapenum += HumanShape[Direction(TarCom).As_Dir32()] * type->DoControls[doit].Jump;
 		}
 	} else {
 		if (type->DoControls[doit].Jump > 0) {
@@ -670,7 +675,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 					VocClass::PlayAt(Rule->EnterGrinderSound, Center_Coord(), 0);
 					if (building->Anim_Active(BANIM_ACTIVE_ONE)) {
 						building->End_Anim(BANIM_ACTIVE_ONE);
-						building->PlayNthAnim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+						building->Begin_Anim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 					}
 				}
 				Delete_Me();
@@ -679,7 +684,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 		}
 
 		if (Mission == MISSION_CAPTURE || Mission == MISSION_GUARD_AREA || Mission == MISSION_PATROL) {
-			if (NavCom != NULL && NavCom->Is_Techno() && ((TechnoClass *)NavCom)->IsStrange()) {
+			if (NavCom != NULL && NavCom->Is_Techno() && ((TechnoClass *)NavCom)->Considered_Vehicle()) {
 				TechnoClass * tech = (TechnoClass *)NavCom;
 				if (tech != NULL && tech->Fetch_RTTI() == RTTI_BUILDING) {
 					if (PositionCell == tech->PositionCell) {
@@ -689,7 +694,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						tech->Detach_All(false);
 						tech->Captured(House, true);
 						tech->EnteredByInfType = Class->HeapID;
-						tech->GotHijacked();
+						tech->Scatter_Incoming_Infantry();
 						if (Tag && Tag->Is_To_Inherit()) {
 							tech->Attach_Tag(Tag);
 						}
@@ -742,7 +747,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 						for (int i = Infantry.Count() - 1; i >= 0; i--) {
 							Infantry[i]->Detach(tech, false);
 						}
-						tech->GotHijacked();
+						tech->Scatter_Incoming_Infantry();
 
 					} else if (House->Is_Ally(tech) || (tech->House->Class->IsMultiplayPassive && tech->Class->CanBeOccupied)) {
 						TechnoTypeClass const * ttype = tech->Techno_Type_Class();
@@ -782,7 +787,7 @@ void InfantryClass::Per_Cell_Process(PCPType why)
 							}
 							tech->Captured(House, true);
 							tech->EnteredByInfType = Class->HeapID;
-							tech->GotHijacked();
+							tech->Scatter_Incoming_Infantry();
 						}
 					}
 				} else if (Class->IsAgent) {
@@ -1329,7 +1334,7 @@ void InfantryClass::AI(void)
 		return;
 	}
 
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE) {
 			Enter_Idle_Mode();
 		}
@@ -1405,7 +1410,7 @@ deploy_fire:
 		return;
 	}
 
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		if (Get_Mission() == MISSION_NONE && MissionQueue == MISSION_NONE) {
 			Enter_Idle_Mode();
 		}
@@ -1558,7 +1563,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 				return(MOVE_NO);
 			}
 
-			if (Class->IsVehicleThief && obj->IsStrange() && NavCom == obj && !obj->Techno_Type_Class()->IsTrain) {
+			if (Class->IsVehicleThief && obj->Considered_Vehicle() && NavCom == obj && !obj->Techno_Type_Class()->IsTrain) {
 				return(MOVE_OK);
 			}
 
@@ -2188,7 +2193,7 @@ AbstractClass * InfantryClass::Greatest_Threat(ThreatType threat, Coord const & 
 	}
 
 	if (Class->IsVehicleThief) {
-		if (NavCom != NULL && NavCom->Is_Techno() && ((TechnoClass *)NavCom)->IsStrange() && !((TechnoClass *)NavCom)->Techno_Type_Class()->IsTrain && Distance(NavCom) < 15 * CELL_LEPTON) {
+		if (NavCom != NULL && NavCom->Is_Techno() && ((TechnoClass *)NavCom)->Considered_Vehicle() && !((TechnoClass *)NavCom)->Techno_Type_Class()->IsTrain && Distance(NavCom) < 15 * CELL_LEPTON) {
 			return(NavCom);
 		}
 	}
@@ -2246,7 +2251,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_DISARM_BOMB);
 	}
 
-	if (Class->IsEngineer && object->Fetch_RTTI() == RTTI_BUILDING && House->Is_Player_Control() && !object->IsStrange() && ((BuildingClass const *)object)->Class->IsRepairable) {
+	if (Class->IsEngineer && object->Fetch_RTTI() == RTTI_BUILDING && House->Is_Player_Control() && !object->Considered_Vehicle() && ((BuildingClass const *)object)->Class->IsRepairable) {
 		BuildingClass const * bldg = (BuildingClass const *)object;
 		if (bldg->Class->IsBridgeRepairHut) {
 			return(Map.Can_Repair_Bridge(bldg->Center_Coord().As_Cell()) ? ACTION_GREPAIR : ACTION_NO_GREPAIR);
@@ -2305,7 +2310,7 @@ not_engineer_building:
 		}
 	}
 
-	if (House->Is_Player_Control() && Class->IsVehicleThief && object->IsStrange()) {
+	if (House->Is_Player_Control() && Class->IsVehicleThief && object->Considered_Vehicle()) {
 		if (object->Techno_Type_Class()->IsTrain) {
 			return(ACTION_SELECT);
 		}
@@ -2353,7 +2358,7 @@ not_engineer_building:
 		}
 	}
 
-	if (House->Is_Player_Control() && (Class->IsBomber || Has_Ability(ABILITY_C4)) && action == ACTION_ATTACK && object->Fetch_RTTI() == RTTI_BUILDING && !object->IsStrange()) {
+	if (House->Is_Player_Control() && (Class->IsBomber || Has_Ability(ABILITY_C4)) && action == ACTION_ATTACK && object->Fetch_RTTI() == RTTI_BUILDING && !object->Considered_Vehicle()) {
 		if (object != NULL && object->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass const *)object)->Class->CanC4 && !((BuildingClass const *)object)->Class->IsInvisibleInGame) {
 			return(ACTION_SABOTAGE);
 		}
@@ -2487,7 +2492,7 @@ not_engineer_building:
 		}
 	}
 
-	if (action == ACTION_SELECT && object->Fetch_RTTI() == RTTI_BUILDING && House->Is_Player_Control() && !object->IsStrange() && ((BuildingClass const *)object)->Class->Grinding) {
+	if (action == ACTION_SELECT && object->Fetch_RTTI() == RTTI_BUILDING && House->Is_Player_Control() && !object->Considered_Vehicle() && ((BuildingClass const *)object)->Class->Grinding) {
 		return((object->Owner_HouseClass() == PlayerPtr) ? ACTION_EATEN : ACTION_NO_ENTER);
 	}
 
@@ -2581,7 +2586,7 @@ wchar_t const * InfantryClass::Full_Name(void) const
 }
 
 // FUNCTION: GAMEMD 0x0051F330
-void InfantryClass::Rocking_AI(void)
+void InfantryClass::Reacquire_Target(void)
 {
 	int weapon = What_Weapon_Should_I_Use(NULL);
 	if (TarCom != NULL && In_Range(TarCom, weapon)) {
@@ -2616,12 +2621,8 @@ int InfantryClass::Do_MISSION_ATTACK(void)
 	}
 
 	if (House->Is_Human_Player()) {
-		if (Doing == 0x1b) goto deploy_fire;
-		if (Doing == 0x1c) goto deploy_fire;
-		if (Doing == 0x1d) goto deploy_fire;
-		if (Doing == 0x1e) {
-deploy_fire:
-			Rocking_AI();
+		if (Is_Deploy_Doing(Doing)) {
+			Reacquire_Target();
 			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 		}
 	}
@@ -3081,7 +3082,7 @@ deployed:
 					}
 
 					IsFiring = true;
-					PrimaryFacing.Set(GetTargetDirection(TarCom));
+					PrimaryFacing.Set(Direction(TarCom));
 
 					if (TarCom == NavCom) {
 						AbortMotion();
@@ -3320,7 +3321,7 @@ deployed:
 				}
 				return(Current_Mission_Control().Normal_Delay() + Random_Pick(10, 20));
 			}
-			Rocking_AI();
+			Reacquire_Target();
 			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 		}
 		return(-1);
@@ -3488,7 +3489,7 @@ void InfantryClass::On_Movement_Stopped(void)
 }
 
 // FUNCTION: GAMEMD 0x00521B60
-bool InfantryClass::Ready_To_Next_Mission(void) const
+bool InfantryClass::Ready_To_Commence(void) const
 {
 	if (CurrentMission != MISSION_STICKY && CurrentMission != MISSION_RESCUE) {
 		if (!IsFiring && !IsFalling) {
@@ -3664,11 +3665,6 @@ bool InfantryClass::Should_JumpJet_Fly(Cell const & from, Cell const & to)
 	return(true);
 }
 
-static inline bool Is_Deploy_Doing(int doing)
-{
-	return(doing == 0x1b || doing == 0x1c || doing == 0x1d || doing == 0x1e);
-}
-
 // FUNCTION: GAMEMD 0x00522340
 AbstractClass * InfantryClass::Approach_Target(bool force)
 {
@@ -3752,9 +3748,9 @@ int InfantryClass::IronCurtain(int duration, HouseClass * source, bool force_shi
 }
 
 // FUNCTION: GAMEMD 0x00522640
-ObjectTypeClass * InfantryClass::GetDisguise(bool against_allies) const
+ObjectTypeClass * InfantryClass::GetDisguise(bool to_allies) const
 {
-	if (House->Is_Ally(PlayerPtr) && !against_allies) {
+	if (House->Is_Ally(PlayerPtr) && !to_allies) {
 		return(Class);
 	}
 	if (Disguise == NULL) {
@@ -3772,9 +3768,9 @@ ObjectTypeClass * InfantryClass::GetDisguise(bool against_allies) const
 }
 
 // FUNCTION: GAMEMD 0x005226C0
-HouseClass * InfantryClass::GetDisguiseHouse(bool against_allies) const
+HouseClass * InfantryClass::GetDisguiseHouse(bool to_allies) const
 {
-	if (House->Is_Ally(PlayerPtr) && !against_allies) {
+	if (House->Is_Ally(PlayerPtr) && !to_allies) {
 		return(House);
 	}
 	if (DisguisedAsHouse == NULL) {
@@ -3885,9 +3881,9 @@ void InfantryClass::FUN_00522A50(int)
 }
 
 // FUNCTION: GAMEMD 0x00522A60
-bool InfantryClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
+bool InfantryClass::Handle_Notification(DWORD message, DWORD extra)
 {
-	if ((Class->BalloonHover || Class->JumpJet) && unknown == 0x117b && HasAnyLink()) {
+	if ((Class->BalloonHover || Class->JumpJet) && message == 0x117b && HasAnyLink()) {
 		Transmit_Message(RADIO_UNLOADED);
 		if (ArchiveTarget != NULL && ArchiveTarget != NavCom) {
 			Assign_Destination(ArchiveTarget, true);
@@ -3897,7 +3893,7 @@ bool InfantryClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		Scatter(COORD_NONE, true, false);
 		return(true);
 	}
-	if (Class->Crashable && unknown == 0x117c) {
+	if (Class->Crashable && message == 0x117c) {
 		Cell cell(Center_Coord().As_Cell());
 		if (Map[cell].IsUnderBridge) {
 			Set_Height_AGL(BRIDGE_LEPTON_HEIGHT);

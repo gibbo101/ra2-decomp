@@ -151,9 +151,9 @@ int Texture3D::Update_Surface(unsigned short * pixels)
 }
 
 // FUNCTION: GAMEMD 0x004A35A0
-void Triangle3D::Set_Color(int a, int b, int c)
+void Triangle3D::Set_Color(int red, int green, int blue)
 {
-	DWORD color = (((((0xFFFFFF00 | a) << 8) | (b & 0xFF)) << 8) | (c & 0xFF));
+	DWORD color = (((((0xFFFFFF00 | red) << 8) | (green & 0xFF)) << 8) | (blue & 0xFF));
 	Vertex[2].color = color;
 	Vertex[1].color = color;
 	Vertex[0].color = color;

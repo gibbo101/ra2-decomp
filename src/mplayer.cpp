@@ -20,7 +20,7 @@
 #include "stringtable.h"
 #include "geometry.h"
 
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x005C5E70 SYMBOL
 // _$E9
@@ -54,7 +54,7 @@ namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM 
 // FUNCTION: GAMEMD 0x005C6080
 BOOL CALLBACK Surrender_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		if (message == WM_COMMAND) {

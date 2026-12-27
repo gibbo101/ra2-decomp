@@ -98,8 +98,8 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 
 #include "filesystem.h"
 
-char const * DAT_0083645C = "SNO";
-char const * DAT_00836460 = "TEM";
+char const * SnowExtension = "SNO";
+char const * TemperateExtension = "TEM";
 char const * PaletteExtension = "PAL";
 
 class SchemeNode
@@ -168,14 +168,14 @@ class SchemeLibrary
 		HashTableClass<HashString, SchemeNode *> * Table;
 };
 
-SchemeLibrary * DAT_00AC48F0;
+SchemeLibrary * TheSchemeLibrary;
 
 inline SchemeLibrary * Library(void)
 {
-	if (DAT_00AC48F0 == 0) {
-		DAT_00AC48F0 = new SchemeLibrary;
+	if (TheSchemeLibrary == 0) {
+		TheSchemeLibrary = new SchemeLibrary;
 	}
-	return(DAT_00AC48F0);
+	return(TheSchemeLibrary);
 }
 
 typedef HashTableClass<HashString, SchemeNode *> SchemeTable;
@@ -241,8 +241,8 @@ ColorScheme::GeneratePalette(char const *name)
 	if (schemes != NULL) {
 		return schemes;
 	}
-	DAT_00AC48F0->Add(name);
-	return DAT_00AC48F0->Lookup(name);
+	TheSchemeLibrary->Add(name);
+	return TheSchemeLibrary->Lookup(name);
 }
 
 // FUNCTION: GAMEMD 0x00626660
@@ -258,11 +258,11 @@ int SchemeHash(char const * str)
 // FUNCTION: GAMEMD 0x00626690
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it)
 {
-	HashString * key = DAT_00AC48F0->Table->Next(it);
+	HashString * key = TheSchemeLibrary->Table->Next(it);
 	if (key == 0) {
 		return(0);
 	}
-	SchemeNode ** node = DAT_00AC48F0->Table->Find(*key);
+	SchemeNode ** node = TheSchemeLibrary->Table->Find(*key);
 	if (node == 0) {
 		return(0);
 	}
@@ -274,8 +274,8 @@ DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(Has
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater)
 {
 	Library();
-	if (DAT_00AC48F0->Mode != theater) {
-		DAT_00AC48F0->Set_Mode(theater);
+	if (TheSchemeLibrary->Mode != theater) {
+		TheSchemeLibrary->Set_Mode(theater);
 	}
 }
 
@@ -285,10 +285,10 @@ void SchemeLibrary_Free(void)
 	SchemeLibrary * library = Library();
 	int count = library->Names->Count();
 	for (int index = 0; index < count; index++) {
-		delete (*DAT_00AC48F0->Names)[index];
+		delete (*TheSchemeLibrary->Names)[index];
 	}
-	DAT_00AC48F0->Names->Clear();
-	DAT_00AC48F0->Colors->Clear();
+	TheSchemeLibrary->Names->Clear();
+	TheSchemeLibrary->Colors->Clear();
 }
 
 // FUNCTION: GAMEMD 0x00626AB0
@@ -297,8 +297,8 @@ void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & color)
 	Library();
 	char * copy = new char[256];
 	strcpy(copy, name);
-	DAT_00AC48F0->Names->Add(copy);
-	DAT_00AC48F0->Colors->Add(color);
+	TheSchemeLibrary->Names->Add(copy);
+	TheSchemeLibrary->Colors->Add(color);
 }
 
 
@@ -320,11 +320,11 @@ class PaletteSchemeIterator
 
 	DynamicVectorClass<ColorScheme *> *Next()
 	{
-		HashString *key = DAT_00AC48F0->Table->Next(&Position);
+		HashString *key = TheSchemeLibrary->Table->Next(&Position);
 		if (key == 0)
 			return 0;
 
-		SchemeNode **node = DAT_00AC48F0->Table->Find(*key);
+		SchemeNode **node = TheSchemeLibrary->Table->Find(*key);
 		if (node == 0)
 			return 0;
 
@@ -354,9 +354,9 @@ int __fastcall Palette_Scheme_Count(void)
 // FUNCTION: GAMEMD 0x00626FF0
 void SchemeLibrary_Destroy(void)
 {
-	if (DAT_00AC48F0 != 0) {
-		delete DAT_00AC48F0;
-		DAT_00AC48F0 = 0;
+	if (TheSchemeLibrary != 0) {
+		delete TheSchemeLibrary;
+		TheSchemeLibrary = 0;
 	}
 }
 

@@ -243,12 +243,12 @@ bool FootClass::Mark(MarkType mark)
 
 			switch (mark) {
 				case MARK_UP:
-					Map.RemoveContentAt(&cell, this);
+					Map.Pick_Up(&cell, this);
 					break;
 
 				case MARK_DOWN:
 				case MARK_DOWN_FORCED:
-					Map.AddContentAt(&cell, this);
+					Map.Place_Down(&cell, this);
 					break;
 			}
 		}
@@ -734,20 +734,20 @@ int FootClass::Do_MISSION_HUNT(void)
 		if (infantry != NULL && infantry->Class->IsEngineer && !infantry->Class->IsBomber && !infantry->Has_Ability(ABILITY_C4)) {
 			Assign_Destination(TarCom);
 			QueueMission(MISSION_CAPTURE, false);
-			if (Ready_To_Next_Mission()) {
+			if (Ready_To_Commence()) {
 				Commence();
 			}
 		} else {
 			if (infantry != NULL && (infantry->Class->IsBomber || infantry->Has_Ability(ABILITY_C4)) && TarCom != NULL && TarCom->RTTI == RTTI_BUILDING) {
 				Assign_Destination(TarCom);
 				QueueMission(MISSION_SABOTAGE, false);
-				if (Ready_To_Next_Mission()) {
+				if (Ready_To_Commence()) {
 					Commence();
 				}
 			} else if (infantry != NULL && infantry->Class->IsVehicleThief) {
 				Assign_Destination(TarCom);
 				QueueMission(MISSION_CAPTURE, false);
-				if (Ready_To_Next_Mission()) {
+				if (Ready_To_Commence()) {
 					Commence();
 				}
 			} else if (infantry != NULL) {
@@ -1867,7 +1867,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass * from, RadioMessageType 
 			}
 			if (Get_Mission() == MISSION_SLEEP) {
 				QueueMission(MISSION_GUARD, false);
-				if (Ready_To_Next_Mission()) {
+				if (Ready_To_Commence()) {
 					Commence();
 				}
 			}
@@ -1895,7 +1895,7 @@ RadioMessageType FootClass::Receive_Message(RadioClass * from, RadioMessageType 
 					if (Mission == MISSION_GUARD && MissionQueue == MISSION_NONE) {
 						QueueMission(MISSION_MOVE, false);
 					}
-					if (MissionQueue == MISSION_ENTER && Ready_To_Next_Mission()) {
+					if (MissionQueue == MISSION_ENTER && Ready_To_Commence()) {
 						Commence();
 					}
 					Assign_Destination((ObjectClass *)param);
@@ -2529,9 +2529,9 @@ void FootClass::AI(void)
 		}
 walked:
 
-		if (oldwalked == TotalFramesWalked && !Locomotion->Is_Moving_Now() || IsFalling || IsCrashing || (DirectRockerLinkedUnit != NULL && Techno_Type_Class()->Pushy)) {
+		if (oldwalked == TotalFramesWalked && !Locomotion->Is_Moving_Now() || IsFalling || IsRocking || (DirectRockerLinkedUnit != NULL && Techno_Type_Class()->Pushy)) {
 			if (IsMoveSoundPlaying) {
-				if (MoveSoundDelay != 0 && !IsFalling && !IsCrashing) {
+				if (MoveSoundDelay != 0 && !IsFalling && !IsRocking) {
 					MoveSoundDelay--;
 				} else {
 					MoveSoundAudioController.EndLooping();
@@ -2578,8 +2578,8 @@ walked:
 			WasSinkingAlready = IsSinking;
 		}
 
-		if (IsCrashing != WasCrashingAlready) {
-			if (IsCrashing) {
+		if (IsRocking != WasCrashingAlready) {
+			if (IsRocking) {
 				MoveSoundAudioController.EndLooping();
 				if (Techno_Type_Class()->VoiceCrashing != -1 && House->Is_Player_Control()) {
 					VocClass::PlayAt(Techno_Type_Class()->VoiceCrashing, PositionCoord, NULL);
@@ -2590,7 +2590,7 @@ walked:
 			} else if (!IsMoveSoundPlaying) {
 				MoveSoundAudioController.EndLooping();
 			}
-			WasCrashingAlready = IsCrashing;
+			WasCrashingAlready = IsRocking;
 		}
 
 		Voc_Update_At(PositionCoord, &MoveSoundAudioController);
@@ -2619,7 +2619,7 @@ walked:
 }
 
 // FUNCTION: GAMEMD 0x004DAF10
-void FootClass::Draw_A_VXL(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type flags, int unknown) const
+void FootClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type flags, int tint) const
 {
 	Matrix3D mtx = matrix;
 	Point2D pt = point;
@@ -2628,7 +2628,7 @@ void FootClass::Draw_A_VXL(VoxelDataStruct const & voxeldata, int frame, int key
 		pt = Point2D(Locomotion->Draw_Point()) + point;
 	}
 
-	TechnoClass::Draw_Voxel(voxeldata, frame, key, cache, cliprect, pt, mtx, brightness, unknown, flags);
+	TechnoClass::Draw_Voxel(voxeldata, frame, key, cache, cliprect, pt, mtx, brightness, tint, flags);
 }
 
 // FUNCTION: GAMEMD 0x004DAFC0
@@ -3017,7 +3017,7 @@ void FootClass::On_Movement_Blocked(void)
 }
 
 // FUNCTION: GAMEMD 0x004DC060
-void FootClass::Draw_Action_Line(bool force, int unknown) const
+void FootClass::Draw_Action_Line(bool force, int dashed) const
 {
 	if (!TarCom && !NavCom) {
 		return;
@@ -3043,7 +3043,7 @@ void FootClass::Draw_Action_Line(bool force, int unknown) const
 				end_coord.Z = BRIDGE_LEPTON_HEIGHT + Map.Get_Height_GL(end_coord);
 			}
 			RGBClass color = DSurface::Deconstruct_Hicolor_Pixel(NormalDrawer->Convert_Pixel(GREEN));
-			Draw_Action_Line_Between(start_coord, end_coord, color, unknown, 0);
+			Draw_Action_Line_Between(start_coord, end_coord, color, dashed, 0);
 		}
 	}
 }
@@ -3308,7 +3308,7 @@ bool FootClass::Tiberium_Check(Cell & center)
 bool FootClass::Goto_Tiberium(int rad, bool allow_weighted)
 {
 	if (NavCom == NULL) {
-		Cell newcell = ScanForTiberium(rad, allow_weighted);
+		Cell newcell = Search_For_Tiberium(rad, allow_weighted);
 		if (newcell != CELL_NONE) {
 			if (newcell == Center_Coord().As_Cell()) {
 				return(true);
@@ -3320,7 +3320,7 @@ bool FootClass::Goto_Tiberium(int rad, bool allow_weighted)
 }
 
 // FUNCTION: GAMEMD 0x004DD0A0
-Cell FootClass::ScanForTiberium(int rad, bool allow_weighted)
+Cell FootClass::Search_For_Tiberium(int rad, bool allow_weighted)
 {
 	Cell bestcell = CELL_NONE;
 
@@ -3815,7 +3815,7 @@ void FootClass::AddSensorsAt(Cell cell)
 				for (ObjectClass * obj = cptr->Cell_Occupier(); obj; obj = obj->Next) {
 					RTTIType rtti = obj->RTTI;
 					if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT) {
-						((TechnoClass *)obj)->Sensed();
+						((TechnoClass *)obj)->Try_To_Cloak();
 					}
 				}
 				BuildingClass * building = cptr->Cell_Building();
@@ -3851,7 +3851,7 @@ void FootClass::RemoveSensorsAt(Cell cell)
 					for (ObjectClass * obj = cptr->Cell_Occupier(); obj; obj = obj->Next) {
 						RTTIType rtti = obj->RTTI;
 						if (rtti == RTTI_UNIT || rtti == RTTI_INFANTRY || rtti == RTTI_AIRCRAFT) {
-							((TechnoClass *)obj)->Sensed();
+							((TechnoClass *)obj)->Try_To_Cloak();
 						}
 					}
 					BuildingClass * building = cptr->Cell_Building();
@@ -3895,7 +3895,7 @@ bool FootClass::Crash(ObjectClass * killer)
 			if (!IsActive) {
 				return(true);
 			}
-			RegisterDestruction((TechnoClass *)killer);
+			Record_The_Kill((TechnoClass *)killer);
 			if (!IsActive) {
 				return(true);
 			}
@@ -3904,7 +3904,7 @@ bool FootClass::Crash(ObjectClass * killer)
 			}
 		}
 
-		IsCrashing = true;
+		IsRocking = true;
 		Transmit_Message(RADIO_OVER_OUT);
 		Stun();
 		Kill_Cargo((TechnoClass *)killer);
@@ -3939,14 +3939,14 @@ void const * FootClass::Get_Image_Data(void) const
 }
 
 // FUNCTION: GAMEMD 0x004DEE50
-BuildingClass * FootClass::FindNearestDockBuilding(BuildingTypeClass * type, unsigned unk2, unsigned unk3) const
+BuildingClass * FootClass::FindNearestDockBuilding(BuildingTypeClass * type, unsigned unused, unsigned allowbusy) const
 {
 	int distance = -1;
-	return(FindCloserDockBuilding(type, unk2, unk3, &distance));
+	return(FindCloserDockBuilding(type, unused, allowbusy, &distance));
 }
 
 // FUNCTION: GAMEMD 0x004DEE80
-BuildingClass * FootClass::FindCloserDockBuilding(BuildingTypeClass * type, unsigned unk2, unsigned unk3, int * distance) const
+BuildingClass * FootClass::FindCloserDockBuilding(BuildingTypeClass * type, unsigned unused, unsigned allowbusy, int * distance) const
 {
 	BuildingClass * result = NULL;
 
@@ -3955,7 +3955,7 @@ BuildingClass * FootClass::FindCloserDockBuilding(BuildingTypeClass * type, unsi
 		for (int index = 0; index < count; index++) {
 			BuildingClass * building = House->Buildings[index];
 			if (building && !building->IsInLimbo && building->Class == type) {
-				if (unk3 == 1 || building->HasFreeLink(this)) {
+				if (allowbusy == 1 || building->HasFreeLink(this)) {
 					if (RTTI != RTTI_AIRCRAFT) {
 						Cell cell1 = building->Center_Coord().As_Cell();
 						Cell cell2 = Destination_Coord().As_Cell();
@@ -3978,13 +3978,13 @@ BuildingClass * FootClass::FindCloserDockBuilding(BuildingTypeClass * type, unsi
 }
 
 // FUNCTION: GAMEMD 0x004DF040
-BuildingClass * FootClass::TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unk2, unsigned unk3) const
+BuildingClass * FootClass::TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unused, unsigned allowbusy) const
 {
 	BuildingClass * result = NULL;
 	int best = -1;
 	for (int index = 0; index < list->Count(); index++) {
 		int distance = -1;
-		BuildingClass * building = FindCloserDockBuilding((*list)[index], unk2, unk3, &distance);
+		BuildingClass * building = FindCloserDockBuilding((*list)[index], unused, allowbusy, &distance);
 		if (building) {
 			if (!result || distance < best || best == -1 || building->IsLeader) {
 				result = building;
@@ -4158,7 +4158,7 @@ bool FootClass::RefreshMegaMission(void)
 
 
 // FUNCTION: GAMEMD 0x004DF510
-bool FootClass::ForceCreate(Coord & coord, unsigned unk)
+bool FootClass::ForceCreate(Coord & coord, unsigned facing)
 {
 	Cell where = coord.As_Cell();
 	CellClass & cell = Map[where];
@@ -4185,7 +4185,7 @@ bool FootClass::ForceCreate(Coord & coord, unsigned unk)
 			}
 		}
 	}
-	if (!Unlimbo(coord, (Dir256)unk)) {
+	if (!Unlimbo(coord, (Dir256)facing)) {
 		Delete_Me();
 		for (index = objs.Count() - 1; index >= 0; index--) {
 			TechnoClass * object = objs[index];
@@ -4392,7 +4392,7 @@ void FootClass::Jumpjet_OccupyCell(Cell cell)
 // ObjectClass::Class_Of
 
 // FUNCTION: GAMEMD 0x004E0140
-// MissionClass::Ready_To_Next_Mission
+// MissionClass::Ready_To_Commence
 
 // FUNCTION: GAMEMD 0x004E0150
 // TechnoClass::Turret_Facing

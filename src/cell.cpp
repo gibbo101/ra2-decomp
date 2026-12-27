@@ -381,7 +381,7 @@ void CellClass::Cell_Color(RGBClass & lowcolor, RGBClass & highcolor) const
 
 		if (otype->CellAnim != NULL) {
 			SHPStruct * shape = (SHPStruct *)otype->CellAnim->Get_Image_Data();
-			highcolor = lowcolor = shape->GetColor(OverlayData);
+			highcolor = lowcolor = shape->Get_Color(OverlayData);
 			return;
 		}
 
@@ -992,8 +992,8 @@ void CellClass::Recalc_Attributes(int cell_height)
 			Coord anim_coord = Coord(CellID, LEVEL_LEPTON_H * Height) + TacticalMap->Pixel_To_Coord_Absolute(itype->Offset);
 			AnimClass * anim = new AnimClass(AnimTypes[itype->Anim], anim_coord, 0, -1, ShapeFlags_Type(SHAPE_ZREAD | SHAPE_WIN_REL | SHAPE_CENTER), 0);
 			anim->ZAdjust = itype->ZAdjust;
-			anim->UseCellLightConvert = true;
-			anim->DeleteOnMapCleanup = true;
+			anim->IsAttachedToCell = true;
+			anim->IsToDeleteOnOverpass = true;
 			IsAnimAttached = true;
 		}
 
@@ -1402,7 +1402,7 @@ void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect,
 		shapes = (SHPStruct const *)FileSystem::LoadFile("FOG.SHP", false);
 	}
 
-	Rect shaperect = shapes->GetFrameBounds(shapenum);
+	Rect shaperect = shapes->Get_Rect(shapenum);
 
 	if (drawpoint.Y + shaperect.Y + shaperect.Height < cliprect.Y + 1) return;
 	if (drawpoint.Y >= cliprect.Height + cliprect.Y) return;
@@ -1420,7 +1420,7 @@ void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect,
 	int shape_skip = drawpoint.X - inter_right + shaperect.X + shaperect.Width + src_x;
 	int alpha_skip = inter_left - inter_right + AlphaBuffer->Get_Buffer_Width();
 
-	unsigned char * shapeptr = shapes->GetPixels(shapenum);
+	unsigned char * shapeptr = shapes->Get_Data(shapenum);
 	unsigned short * alphaptr = (unsigned short *)AlphaBuffer->Get_Buffer_Offset(Point2D(inter_left, inter_top - TacticalRect.Y));
 
 	shapeptr += src_x + src_y * shaperect.Width;
@@ -1635,7 +1635,7 @@ Rect CellClass::Overlay_Render_Rect(void) const
 	}
 
 	SHPStruct const * shp = (SHPStruct const *)image;
-	return(shp->GetFrameBounds(frame) + (point - Point2D(shp->Width / 2, shp->Height / 2)));
+	return(shp->Get_Rect(frame) + (point - Point2D(shp->Width / 2, shp->Height / 2)));
 }
 
 // FUNCTION: GAMEMD 0x0047FDE0
@@ -1673,7 +1673,7 @@ Rect CellClass::Overlay_Shadow_Render_Rect(void) const
 
 	Point2D canvas_size(image->Width, image->Height);
 	Point2D canvas_center = canvas_size / 2;
-	return(image->GetFrameBounds(shadowframe) + (point - canvas_center));
+	return(image->Get_Rect(shadowframe) + (point - canvas_center));
 }
 
 // FUNCTION: GAMEMD 0x0047FF80
@@ -2648,7 +2648,7 @@ crate_money:
 						break;
 					}
 				}
-				if (sindex != -1 && object->House->SuperWeapon[super->HeapID]->Grant(true, false, false) &&
+				if (sindex != -1 && object->House->SuperWeapon[super->HeapID]->Enable(true, false, false) &&
 						object->IsOwnedByPlayer) {
 					Map.Add(RTTI_SPECIAL, super->HeapID);
 				}
@@ -4076,7 +4076,7 @@ void CellClass::Fog_Cell(void)
 							building->Get_Cell();
 							if (building->Should_Fog()) {
 								bool fade;
-								if (building->IsStrange() || building->TranslucencyLevel == 15) {
+								if (building->Considered_Vehicle() || building->TranslucencyLevel == 15) {
 									fade = false;
 								} else {
 									fade = true;

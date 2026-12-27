@@ -289,7 +289,7 @@ void InfantryTypeClass::Read_Sequence_INI(void)
 					int frame = atoi(token);
 					token = strtok(NULL, " ,\t");
 					if (token == NULL) break;
-					int voc = VocClass::FindIndex(token);
+					int voc = VocClass::From_Name(token);
 					token = strtok(NULL, " ,\t");
 					if (voc != -1 && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
 						control[i].Sounds[control[i].SoundCount].StartFrame = frame;

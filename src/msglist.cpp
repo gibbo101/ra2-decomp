@@ -496,7 +496,7 @@ int MessageListClass::Input(KeyNumType &input, wchar_t definput)
 
 	if (IsEdit) {
 		if (definput == 0) {
-			ascii = Keyboard->FUN_0054F530(input) & 0x00ff;
+			ascii = Keyboard->To_Edit_ASCII(input) & 0x00ff;
 
 			if ((input & WWKEY_VK_BIT) && ascii >= '0' && ascii <= '9') {
 				input = (KeyNumType)(input & ~WWKEY_VK_BIT);

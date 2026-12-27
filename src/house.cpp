@@ -131,9 +131,9 @@ ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
 extern int const DAT_007EA778 = 100;
-extern int const DAT_007EA77C = 3000;
-extern int const DAT_007EA780 = 25;
-extern int const DAT_007EA784 = 30;
+extern int const MinNavalWaterZoneSize = 3000;
+extern int const NavalYardSearchRadius = 25;
+extern int const NavalYardMaxCells = 30;
 extern int const DAT_007EA788 = 3;
 extern int const DAT_007EA78C = 6;
 
@@ -214,8 +214,8 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	IsPlayerControl(false),
 	IsStarted(false),
 	IsAlerted(false),
-	NodeLogic_1F0(true),
-	ShipYardConst_1F1(false),
+	CanBuildNaval(true),
+	MCVDeploysByWater(false),
 	IsAITriggersOn(false),
 	IsBaseBuilding(false),
 	IsDiscovered(false),
@@ -708,8 +708,8 @@ LONG STDMETHODCALLTYPE HouseClass::Apparent_Category_Power(CategoryType category
 CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 {
 	Cell cell;
-	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
-	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
+	cell.X = Center_Of_Base().X / CELL_LEPTON_W;
+	cell.Y = Center_Of_Base().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -717,8 +717,8 @@ CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 CellStruct STDMETHODCALLTYPE HouseClass::Apparent_Base_Center(void)
 {
 	Cell cell;
-	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
-	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
+	cell.X = Center_Of_Base().X / CELL_LEPTON_W;
+	cell.Y = Center_Of_Base().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -1334,12 +1334,12 @@ void HouseClass::AI()
 			Map.Recalc();
 
 			Update_Present_Super_Weapons();
-			AISupers();
+			Enable_Available_Super_Weapons();
 		}
 	} else if (IsRecalcNeeded) {
 		IsRecalcNeeded = false;
 		Update_Present_Super_Weapons();
-		AISupers();
+		Enable_Available_Super_Weapons();
 	}
 	if (DidRepair && RepairTimer.Value() == 0)
 		DidRepair = false;
@@ -1366,7 +1366,7 @@ void HouseClass::Super_Weapon_Handler(void)
 // FUNCTION: GAMEMD 0x004F93E0
 void HouseClass::Attacked(BuildingClass * source)
 {
-	if (source != NULL && source->IsStrange()) return;
+	if (source != NULL && source->Considered_Vehicle()) return;
 
 	bool mine = Is_Player_Control();
 	bool ally = PlayerPtr && PlayerPtr != this && Is_Ally(PlayerPtr) && (Session.Type == GAME_NORMAL || !source->House->Class->IsMultiplayPassive);
@@ -1553,7 +1553,7 @@ bool HouseClass::Is_Ally(ObjectClass const * object) const
 }
 
 // FUNCTION: GAMEMD 0x004F9AF0
-bool HouseClass::CanOverpower(AbstractClass const * target) const
+bool HouseClass::Is_Ally(AbstractClass const * target) const
 {
 	if (target && (target->AbstractFlags & 2)) {
 		return(Is_Ally(target->Owner_HouseClass()));
@@ -2082,7 +2082,7 @@ bool HouseClass::Place_Special_Blast(SuperWeaponType id, Cell const & cell)
 
 	if (super->Class->PostClick && linked) {
 		linked->SetReadiness(false);
-		linked->StopPreclickAnim(this == PlayerPtr);
+		linked->Recharge(this == PlayerPtr);
 	}
 
 	for (int index = Houses.Count() - 1; index >= 0; index--) {
@@ -2100,7 +2100,7 @@ void HouseClass::Defend_Against_Super(SuperClass * super, Cell const * cell)
 {
 	if (!Class->IsMultiplayPassive && !IsHuman && super != NULL && super->Class->AIDefendAgainst) {
 		CellClass * target = &Map[*cell];
-		if (FUN_0050DF30().Distance_To(target->Center_Coord()) > Rule->AISuperDefenseDistance) return;
+		if (Center_Of_Base().Distance_To(target->Center_Coord()) > Rule->AISuperDefenseDistance) return;
 		int probability = Rule->AISuperDefenseProbability[Difficulty];
 		if (Random_Pick(0, 99) > probability) return;
 
@@ -2173,7 +2173,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 					if (tech->Unlimbo(Coord(pos), DIR_N)) {
 						if (tech->Fetch_RTTI() == RTTI_BUILDING) {
 							if (((BuildingClass *)tech)->SlaveManager) {
-								((BuildingClass *)tech)->SlaveManager->Deploy2();
+								((BuildingClass *)tech)->SlaveManager->Building_Placed();
 							}
 							BuildingTypeClass * btype = ((BuildingClass *)tech)->Class;
 							if (btype->IsFirestormWall) {
@@ -2888,7 +2888,7 @@ void HouseClass::Sell_Wall(Cell const & cell, bool quiet)
 						Map[cell].Recalc_Attributes();
 						Map[cell].Wall_Update();
 						Map.Radar_Background(cell);
-						Map[cell].BecomeUntargetable();
+						Map[cell].Remove_Target();
 						Map.Update_Cell_Zone(cell);
 						Map.Update_Cell_Subzones(cell);
 					}
@@ -2971,7 +2971,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < bcount; index++) {
 				BuildingClass const * b = Buildings[index];
 				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
-					radius += FUN_0050DF30().Distance_To(b->Center_Coord());
+					radius += Center_Of_Base().Distance_To(b->Center_Coord());
 				}
 			}
 			Radius = MAX(radius / count, 2 * CELL_LEPTON_W);
@@ -2998,7 +2998,7 @@ int HouseClass::Expert_AI(void)
 {
 	if (PickEnemyTimer == 0) {
 		if (Enemy == HOUSE_NONE && Session.Type != GAME_NORMAL && !Class->IsMultiplayPassive) {
-			Coord center = FUN_0050DF30();
+			Coord center = Center_Of_Base();
 			if (center != COORD_NONE) {
 				int close = INT_MAX;
 				HouseClass * enemy = NULL;
@@ -3006,7 +3006,7 @@ int HouseClass::Expert_AI(void)
 				for (HousesType house = HOUSE_FIRST; house < Houses.Count(); house++) {
 					HouseClass * h = Houses[house];
 					if (h != this && !h->Class->IsMultiplayPassive && !h->IsDefeated) {
-						int value = (FUN_0050DF30() - center).Length();
+						int value = (Center_Of_Base() - center).Length();
 						if (value < close) {
 							enemy = h;
 							close = value;
@@ -3324,7 +3324,7 @@ int HouseClass::AI_Building(void)
 
 	BaseNodeClass * node = Base.Next_Buildable();
 	if (node == NULL) return(TICKS_PER_SECOND);
-	if (node->Type >= 0 && BuildingTypes[node->Type]->Naval && !NodeLogic_1F0) {
+	if (node->Type >= 0 && BuildingTypes[node->Type]->Naval && !CanBuildNaval) {
 		Base.Nodes.Delete_Index(Base.Nodes.ID(node));
 		node = Base.Next_Buildable();
 	}
@@ -3665,7 +3665,7 @@ void HouseClass::Tracking_Remove(TechnoClass const * techno)
 
 	switch ((RTTIType)techno->Fetch_RTTI()) {
 		case RTTI_BUILDING:
-			if (techno->IsStrange() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
+			if (techno->Considered_Vehicle() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
 				CurUnits--;
 			} else {
 				CurBuildings--;
@@ -3708,7 +3708,7 @@ void HouseClass::Tracking_Add(TechnoClass const * techno)
 
 	switch ((RTTIType)techno->Fetch_RTTI()) {
 		case RTTI_BUILDING:
-			if (techno->IsStrange() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
+			if (techno->Considered_Vehicle() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
 				CurUnits++;
 			} else {
 				CurBuildings++;
@@ -3816,11 +3816,11 @@ ZoneType HouseClass::Which_Zone(Coord const & coord) const
 {
 	if (coord == COORD_NONE) return(ZONE_NONE);
 
-	int distance = Distance(FUN_0050DF30(), coord);
+	int distance = Distance(Center_Of_Base(), coord);
 	if (distance <= Radius) return(ZONE_CORE);
 	if (distance > Radius*4) return(ZONE_NONE);
 
-	Dir256 facing = Direction(FUN_0050DF30(), coord).As_Dir256();
+	Dir256 facing = Direction(Center_Of_Base(), coord).As_Dir256();
 	if (facing > DIR_NE && facing < DIR_NW) return(ZONE_NORTH);
 	if (facing > DIR_SW && facing < DIR_SE) return(ZONE_SOUTH);
 	if (facing > DIR_NE || facing >= DIR_SE) return(ZONE_WEST);
@@ -3848,16 +3848,16 @@ Cell HouseClass::Zone_Cell(ZoneType zone) const
 			return(Get_Base_Center());
 
 		case ZONE_NORTH:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_N, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_N, Radius * 3)).As_Cell());
 
 		case ZONE_EAST:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_E, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_E, Radius * 3)).As_Cell());
 
 		case ZONE_WEST:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_W, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_W, Radius * 3)).As_Cell());
 
 		case ZONE_SOUTH:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_S, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_S, Radius * 3)).As_Cell());
 
 		default:
 			break;
@@ -3950,34 +3950,34 @@ unsigned char HouseClass::Is_Production_Pending(RTTIType rtti, bool naval, int b
 }
 
 // FUNCTION: GAMEMD 0x005007A0
-void HouseClass::Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool flag)
+void HouseClass::Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool pending)
 {
 	switch (type) {
 		case RTTI_INFANTRY:
 		case RTTI_INFANTRYTYPE:
-			InfantryType_53D1 = flag;
+			InfantryType_53D1 = pending;
 
 		case RTTI_UNIT:
 		case RTTI_UNITTYPE:
 			if (naval) {
-				ShipType_53D3 = flag;
+				ShipType_53D3 = pending;
 			} else {
-				VehicleType_53D2 = flag;
+				VehicleType_53D2 = pending;
 			}
 			break;
 
 		case RTTI_BUILDING:
 		case RTTI_BUILDINGTYPE:
 			if (buildcat == 5) {
-				DefenseType_53D8 = flag;
+				DefenseType_53D8 = pending;
 			} else {
-				BuildingType_53D4 = flag;
+				BuildingType_53D4 = pending;
 			}
 			break;
 
 		case RTTI_AIRCRAFT:
 		case RTTI_AIRCRAFTTYPE:
-			AircraftType_53D0 = flag;
+			AircraftType_53D0 = pending;
 			break;
 	}
 }
@@ -3989,7 +3989,7 @@ void HouseClass::Set_Factory(FactoryClass * factory, RTTIType rtti, bool naval, 
 }
 
 // FUNCTION: GAMEMD 0x00500910
-int HouseClass::FUN_00500910(RTTIType rtti, bool naval) const
+int HouseClass::Count_Factories(RTTIType rtti, bool naval) const
 {
 	int const * ptr;
 
@@ -4114,7 +4114,7 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	Control.Edge = ini.Get_SourceType(name, "Edge", SOURCE_NONE);
 	Scheme = ini.Get_Scheme_Index(name, "Color", Scheme);
 
-	FUN_0050B840();
+	Initialize_Radar_Color();
 	Update_Laser_Color();
 
 	AIGeneral = NULL;
@@ -4454,34 +4454,34 @@ Cell HouseClass::Random_Cell_In_Zone(ZoneType zone) const
 
 	switch (zone) {
 		case ZONE_CORE:
-			coord = Coord_Scatter(FUN_0050DF30(), Random_Pick(0, radius), true);
+			coord = Coord_Scatter(Center_Of_Base(), Random_Pick(0, radius), true);
 			break;
 
 		case ZONE_NORTH: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_W << 8, 0), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_W << 8, 0), distance);
 			break;
 		}
 
 		case ZONE_EAST: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_S << 8, DIR_E << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_S << 8, DIR_E << 8), distance);
 			break;
 		}
 
 		case ZONE_SOUTH: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_E << 8, DIR_S << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_E << 8, DIR_S << 8), distance);
 			break;
 		}
 
 		case ZONE_WEST: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, 0, DIR_W << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, 0, DIR_W << 8), distance);
 			break;
 		}
 	}
@@ -4775,7 +4775,7 @@ void HouseClass::Tracking_Active_Add(TechnoClass * techno, bool ownerchange)
 }
 
 // FUNCTION: GAMEMD 0x00502D30
-HouseClass * HouseClass::FindByCountryIndex(int index)
+HouseClass * HouseClass::House_From_HousesType(int index)
 {
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * housep = Houses[i];
@@ -5539,7 +5539,7 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	int waterzone = -1;
 	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
@@ -5557,7 +5557,7 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
@@ -5597,7 +5597,7 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	delete unit;
 	if (!found) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
@@ -5955,7 +5955,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		if (!buildingtype->IsCloakGenerator) {
 			score = func(*this, cell, i, context);
 		} else {
-			score = i + 1000 * (FUN_0050DF30() - Coord(cell)).Length();
+			score = i + 1000 * (Center_Of_Base() - Coord(cell)).Length();
 		}
 		ranking.Add_Index(score, cell);
 	}
@@ -6033,7 +6033,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 					if (Map.Is_Area_Available(rect, HeapID)) {
 						if (buildingtype->Legal_Placement(pos, this)) {
-							if (abs(base_height - Map[pos].Height) < 3 && FUN_0050B760(buildingtype, pos)) {
+							if (abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
 								return(pos);
 							}
 						}
@@ -6636,7 +6636,7 @@ void HouseClass::Recalc_Radar_Availability(void)
 					if (b && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown) {
 						if (Is_Player_Control() && !b->IsDiscoveredByPlayer && Session.Type == GAME_NORMAL) continue;
 						if (b->CurrentMission != MISSION_DECONSTRUCTION && b->MissionQueue != MISSION_DECONSTRUCTION) {
-							if (b->EMPLockRemaining == 0 && !b->IsBeingWarpedOut()) {
+							if (b->StunDuration == 0 && !b->IsBeingWarpedOut()) {
 								radar_on = true;
 							}
 							break;
@@ -7190,7 +7190,7 @@ void HouseClass::AI_Strike_Best_Building(SuperClass * super)
 		for (int i = ::Buildings.Count() - 1; i >= 0; i--) {
 			BuildingClass * building = ::Buildings[i];
 			if (building->House == enemy) {
-				int threat = Map.GetThreatPosed(building->Center_Coord().As_Cell(), this);
+				int threat = Map.Cell_Threat(building->Center_Coord().As_Cell(), this);
 				if (building->TranslucencyLevel == 15) {
 					threat = Random_Pick(0, 100);
 				}
@@ -7425,8 +7425,8 @@ void HouseClass::Update_Present_Super_Weapons(void)
 								}
 							}
 
-							if (b->FirstActiveSWIdx() == s ||
-								b->SecondActiveSWIdx() == s) {
+							if (b->Fetch_Super_Weapon() == s ||
+								b->Fetch_Super_Weapon2() == s) {
 								present = true;
 
 								if (enabled) {
@@ -7461,7 +7461,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 						present = false;
 					}
 					if (present && !enabled && SuperWeapon[s]->Is_Powered() &&
-						SuperWeapon[s]->SetOnHold(true)) {
+						SuperWeapon[s]->Suspend(true)) {
 						if (player) {
 							if (Map.IsTargettingMode == s) {
 								Map.IsTargettingMode = SUPER_NONE;
@@ -7469,7 +7469,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 							Map.RepaintSidebar(tab);
 						}
 						Production_Status_Changed();
-					} else if (present && enabled && SuperWeapon[s]->SetOnHold(false)) {
+					} else if (present && enabled && SuperWeapon[s]->Suspend(false)) {
 						if (player) {
 							if (Map.IsTargettingMode == s) {
 								Map.IsTargettingMode = SUPER_NONE;
@@ -7479,7 +7479,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 						Production_Status_Changed();
 					}
 				}
-				if (!present && SuperWeapon[s]->Lose() && PlayerPtr != NULL) {
+				if (!present && SuperWeapon[s]->Remove() && PlayerPtr != NULL) {
 					if (player) {
 						if (Map.IsTargettingMode == s) {
 							Map.IsTargettingMode = SUPER_NONE;
@@ -7494,7 +7494,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 }
 
 // FUNCTION: GAMEMD 0x0050B1D0
-void HouseClass::AISupers(void)
+void HouseClass::Enable_Available_Super_Weapons(void)
 {
 	if (!IsDefeated) {
 		for (int s = 0; s < SuperWeapon.Count(); s++) {
@@ -7510,7 +7510,7 @@ void HouseClass::AISupers(void)
 								break;
 							}
 						}
-						if (b->FirstActiveSWIdx() == s || b->SecondActiveSWIdx() == s) {
+						if (b->Fetch_Super_Weapon() == s || b->Fetch_Super_Weapon2() == s) {
 							found = true;
 						}
 						if (found) break;
@@ -7518,7 +7518,7 @@ void HouseClass::AISupers(void)
 				}
 				if (SuperWeapon[s]->Class->DisableableFromShell && !Session.Options.SWAllowed) continue;
 				if (found) {
-					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
+					SuperWeapon[s]->Enable(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {
 						Map.Add(RTTI_SPECIAL, s);
 						int id = SuperWeapon[s]->Class->Fetch_Heap_ID();
@@ -7531,7 +7531,7 @@ void HouseClass::AISupers(void)
 }
 
 // FUNCTION: GAMEMD 0x0050B370
-bool HouseClass::FUN_0050B370(TechnoTypeClass const * type)
+bool HouseClass::Is_Build_Limited(TechnoTypeClass const * type)
 {
 	if (type == NULL) {
 		return(true);
@@ -7648,7 +7648,7 @@ bool HouseClass::Is_Human_Player(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050B760
-bool HouseClass::FUN_0050B760(BuildingTypeClass const * type, Cell const & cell)
+bool HouseClass::Can_Build_Here(BuildingTypeClass * type, Cell const & cell)
 {
 	if (Session.Type == GAME_NORMAL) {
 		return(true);
@@ -7670,7 +7670,7 @@ bool HouseClass::FUN_0050B760(BuildingTypeClass const * type, Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0050B840
-void HouseClass::FUN_0050B840(void)
+void HouseClass::Initialize_Radar_Color(void)
 {
 	if (Scheme < 0) {
 		Scheme = 5;
@@ -8036,7 +8036,7 @@ bool HouseClass::Can_Rebuild_Node(BaseNodeClass * node)
 	if (btype == NULL) {
 		return false;
 	}
-	if (btype->GetWeapon(0)->Weapon != NULL) {
+	if (btype->Get_Weapon(0)->Weapon != NULL) {
 		return true;
 	}
 	if (btype->IsWall) {
@@ -8470,14 +8470,14 @@ SourceType HouseClass::Update_Edge(BuildingClass * building)
 	{
 		CellClass & target = Map[center];
 		Point2D cellpt(target.CellID.X, target.CellID.Y);
-		Point2D p1 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, 1));
-		int north = (cellpt - p1).Length();
-		Point2D p2 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width, Map.LocalRect.Height));
-		int east = (cellpt - p2).Length();
-		Point2D p3 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, Map.LocalRect.Height * 2));
-		int south = (cellpt - p3).Length();
-		Point2D p4 = Map.LocalRect_To_Cell_Point(Point2D(0, Map.LocalRect.Height));
-		int west = (cellpt - p4).Length();
+		Point2D north_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, 1));
+		int north = (cellpt - north_edge).Length();
+		Point2D east_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width, Map.LocalRect.Height));
+		int east = (cellpt - east_edge).Length();
+		Point2D south_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, Map.LocalRect.Height * 2));
+		int south = (cellpt - south_edge).Length();
+		Point2D west_edge = Map.LocalRect_To_Cell_Point(Point2D(0, Map.LocalRect.Height));
+		int west = (cellpt - west_edge).Length();
 		if (north <= east && north <= south && north <= west) {
 			Edge = SOURCE_NORTH;
 		} else if (east <= south && east <= west) {
@@ -8502,7 +8502,7 @@ Cell HouseClass::Get_Base_Center(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050DF30
-Coord HouseClass::FUN_0050DF30(void) const
+Coord HouseClass::Center_Of_Base(void) const
 {
 	Cell base;
 	base = Get_Base_Center();

@@ -65,13 +65,13 @@ int __fastcall StoreLogin(char const * login, char const * password, bool plain,
 void __fastcall Set_Skip_Draw(HWND dialog, bool value);
 extern Wstring g_NickName;
 extern Wstring g_LoginPassword;
-WebBrowser *DAT_00B72D0C;
+WebBrowser *OpenWebBrowser;
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
 namespace OwnerDraw { void __fastcall UpdateControlPosition(HWND dialog, LPARAM lparam); }
 
@@ -385,7 +385,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 	rc_ptr<PlayerProfile> profile = Load_Profile(name);
 
 	WOLOptionsClass options;
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		int nicknum = StoreLogin(nickName, password, true, profile.Get()->Locale);
 		Session.Write_MultiPlayer_Settings();
 	}
@@ -397,7 +397,7 @@ HRESULT STDMETHODCALLTYPE WebBrowser::OnRegisterLogin(const wchar_t *nick, const
 // FUNCTION: GAMEMD 0x00773E30
 BOOL CALLBACK Web_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -417,7 +417,7 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 	}
 
 	DebugString("Creating WebBrowser Dialog for %s.\n", page);
-	HWND dialog = UI::BeginDialog(IDD_WEB_PAGE, (DLGPROC)Web_Page_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_WEB_PAGE, (DLGPROC)Web_Page_Dialog_Proc, 0);
 	if (dialog == NULL) {
 		return;
 	}
@@ -446,22 +446,22 @@ void __fastcall Do_Web_Page_Dialog(const char *page)
 			browser->Browser->AllowPageCertification(TRUE);
 		}
 	}
-	DAT_00B72D0C = browser;
+	OpenWebBrowser = browser;
 	if (browser) {
 		if (browser->Show_Page((char *)page)) {
-			while (!quit && !UI::Updated()) {
+			while (!quit && !OwnerDraw::Dialog_Message_Handler()) {
 			}
 		}
-		DAT_00B72D0C->Release();
-		DAT_00B72D0C = NULL;
+		OpenWebBrowser->Release();
+		OpenWebBrowser = NULL;
 	}
-	UI::EndDialog(dialog);
+	OwnerDraw::End_Dialog(dialog);
 }
 
 // FUNCTION: GAMEMD 0x00774070
 bool __fastcall Is_Web_Browser_Visible(void)
 {
-	WebBrowser *browser = DAT_00B72D0C;
+	WebBrowser *browser = OpenWebBrowser;
 	return browser && browser->Browser && browser->Visible;
 }
 

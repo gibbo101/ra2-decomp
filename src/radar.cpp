@@ -1723,7 +1723,7 @@ bool RadarClass::Is_Radar_Active(void)
 }
 
 // FUNCTION: GAMEMD 0x00656CB0
-void RadarClass::Radar_Activate(int control, bool flag)
+void RadarClass::Radar_Activate(int control, bool sound)
 {
 	if (Session.Type != GAME_NORMAL && PlayerPtr->IsDefeated && Session.MultiplayerObserver) {
 		control = RMODE_TACTICAL;
@@ -1746,7 +1746,7 @@ void RadarClass::Radar_Activate(int control, bool flag)
 				Queue_Next_Movie();
 				break;
 			}
-			Set_Radar_State(Is_Radar_Existing(), flag);
+			Set_Radar_State(Is_Radar_Existing(), sound);
 			break;
 		case 4:
 			break;
@@ -2058,11 +2058,11 @@ void RadarClass::Complete_Radar_Refresh(void)
 }
 
 extern HouseClass * ObserverHouse;
-int Player_Control_ID(int side);
+int Player_Control_ID(int slot);
 LRESULT Set_Check_Box_Variant(HWND window, bool allied);
-namespace UI
+namespace OwnerDraw
 {
-int StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+int Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 void Request_Alliance(int);
 LRESULT Set_Check_Box_Skinned(HWND window, bool enabled);
@@ -2103,7 +2103,7 @@ static bool Is_Diplomacy_Control(int const (&controls)[8], int id)
 // FUNCTION: GAMEMD 0x00657DA0
 BOOL CALLBACK Diplomacy_Dialog_Proc(HWND dialog, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int handled = UI::StandardWndProc(dialog, message, wparam, lparam);
+	int handled = OwnerDraw::Default_Dialog_Proc(dialog, message, wparam, lparam);
 	if (handled) {
 		return handled;
 	}
@@ -2346,27 +2346,27 @@ void RadarClass::Update_Diplomacy_Rows(HWND dialog)
 }
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 
 // FUNCTION: GAMEMD 0x006586D0
 void RadarClass::Diplomacy_Dialog(void)
 {
 	int result;
 
-	HWND dialog = UI::BeginDialog(0x73, Diplomacy_Dialog_Proc, 0);
-	UserInputLocked = true;
+	HWND dialog = OwnerDraw::Begin_Dialog(0x73, Diplomacy_Dialog_Proc, 0);
+	IgnoreInput = true;
 	Keyboard->Clear();
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
 		OwnerDraw::Display_Dialog(dialog);
 		result = 0;
 		while (true) {
-			if (UI::Updated()) {
+			if (OwnerDraw::Dialog_Message_Handler()) {
 				result = 0x423;
 				break;
 			}
@@ -2374,10 +2374,10 @@ void RadarClass::Diplomacy_Dialog(void)
 				break;
 			}
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	Keyboard->Clear();
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 

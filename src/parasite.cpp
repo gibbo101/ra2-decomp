@@ -314,7 +314,7 @@ void ParasiteClass::UpdateSquid(void)
 		CellClass * vcell = Victim->Get_Cell_Ptr();
 		if (Victim != grapple->OwnerObject) {
 			grapple->Attach_To(Victim);
-			grapple->LightConvert = Owner->GetRemapColour();
+			grapple->AlternativeDrawer = Owner->GetRemapColour();
 			if (vcell != NULL) {
 				grapple->TintColor = vcell->Brightness;
 			}
@@ -373,7 +373,7 @@ void ParasiteClass::AI(void)
 		int side = Scen->RandomNumber(0, 1) ? -2 : 2;
 		double rad = dir.As_Radian();
 		Coord pushed((int)(fastmath::cos(rad) * side + coord.X), (int)(coord.Y - fastmath::sin(rad) * side), coord.Z);
-		Victim->vt_entry_3D8(pushed, 1.5f, false);
+		Victim->Rock(pushed, 1.5f, false);
 		damage = weapon->Attack;
 		Victim->Take_Damage(damage, 0, warhead, Owner, false, true, NULL);
 	}
@@ -406,7 +406,7 @@ void ParasiteClass::Detach(AbstractClass const * target, bool all)
 				Owner->Select();
 			}
 			if (Owner->OldTeam != NULL) {
-				Owner->OldTeam->AddMember(Owner, false);
+				Owner->OldTeam->Add(Owner, false);
 			}
 			if (!Owner->HaveMegaMission()) {
 				Owner->Assign_Archive_Target(NULL);
@@ -470,7 +470,7 @@ placed:
 				Owner->Select();
 			}
 			if (Owner->OldTeam != NULL) {
-				Owner->OldTeam->AddMember(Owner, false);
+				Owner->OldTeam->Add(Owner, false);
 			}
 			if (!Owner->HaveMegaMission()) {
 				Owner->Assign_Archive_Target(NULL);

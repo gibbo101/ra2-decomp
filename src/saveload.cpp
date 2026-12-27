@@ -225,7 +225,7 @@ CRCEngine Object_CRCs(void)
 #include "kamikaze.h"
 #include "theme.h"
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 extern const int SidebarWidth;
 extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 bool __fastcall Prep_For_Side(int side);
@@ -737,7 +737,7 @@ bool Get_All(IStream * stream, bool save_net)
 
 	Clear_Scenario();
 	Scen->Load(stream);
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 
 	if (!Prep_For_Side(Scen->PlayerSideIndex)) {
 		return(false);

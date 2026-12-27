@@ -174,7 +174,7 @@ void AircraftClass::Init(void)
 		PrimaryFacing.Set_ROT(Class->ROT);
 		SecondaryFacing.Set_ROT(Class->ROT);
 		SecondaryFacing.Set(PrimaryFacing.Current());
-		Set_Height_AGL(Class->GetFlightLevel());
+		Set_Height_AGL(Class->Flight_Level());
 		Ammo = (Class->InitialAmmo == -1) ? Class->MaxAmmo : Class->InitialAmmo;
 		EstimatedHealth = Strength = Class->MaxStrength;
 	}
@@ -245,7 +245,7 @@ bool AircraftClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (!IsALoaner && Map.In_Local_Radar(coord)) {
 			ucoord.Z = Map.Get_Height_GL(coord);
 		} else {
-			ucoord.Z = Map.Get_Height_GL(coord) + Class->GetFlightLevel();
+			ucoord.Z = Map.Get_Height_GL(coord) + Class->Flight_Level();
 		}
 	}
 
@@ -265,7 +265,7 @@ bool AircraftClass::Unlimbo(Coord const & coord, Dir256 dir)
 		Set_Rate(1);
 		Set_Stage(0);
 
-		if (HeightAGL == Class->GetFlightLevel()) {
+		if (HeightAGL == Class->Flight_Level()) {
 			Set_Speed(1);
 		} else {
 			Set_Speed(0);
@@ -362,7 +362,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 
 		key = frame & 0x1f;
 		matrix = Locomotion->Draw_Matrix(&key);
-		Draw_A_VXL(Class->Voxel, frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL, 0);
+		Draw_Voxel(Class->Voxel, frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL, 0);
 	}
 
 	BASECLASS::Draw_It(xpoint, cliprect);
@@ -376,7 +376,7 @@ void AircraftClass::Draw_Rotors(Point2D const & xy, Rect const & cliprect) const
 }
 
 // FUNCTION: GAMEMD 0x00414A20
-bool AircraftClass::FUN_00414A20(MissionType mission) const
+bool AircraftClass::Is_Mission_Allowed(MissionType mission) const
 {
 	switch (mission) {
 		case MISSION_RETREAT:
@@ -461,7 +461,7 @@ void AircraftClass::AI(void)
 	if (TarCom != NULL) {
 		if (TarCom->In_Air()) {
 			Assign_Target(NULL);
-		} else if (TarCom->Is_Techno() && !House->CanOverpower(TarCom) && ((TechnoClass *)TarCom)->Cloak == CLOAKED && !((TechnoClass *)TarCom)->Is_Sensed_By_House(House)) {
+		} else if (TarCom->Is_Techno() && !House->Is_Ally(TarCom) && ((TechnoClass *)TarCom)->Cloak == CLOAKED && !((TechnoClass *)TarCom)->Is_Sensed_By_House(House)) {
 			Assign_Target(NULL);
 		}
 	}
@@ -475,7 +475,7 @@ void AircraftClass::AI(void)
 		Coord coord = PositionCoord;
 		Set_Coord(Coord(coord.X, coord.Y, coord.Z - 5));
 		if (HeightAGL < -400) {
-			RegisterDestruction(NULL);
+			Record_The_Kill(NULL);
 			Delete_Me();
 			return;
 		}
@@ -516,7 +516,7 @@ void AircraftClass::AI(void)
 		Enter_Idle_Mode();
 	}
 
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		Commence();
 	}
 
@@ -576,7 +576,7 @@ int AircraftClass::Do_MISSION_UNLOAD(void)
 						}
 					}
 				} else {
-					if (HeightAGL != Class->GetFlightLevel()) {
+					if (HeightAGL != Class->Flight_Level()) {
 						Status = TAKE_OFF;
 					} else {
 						Status = FLY_TO_LZ;
@@ -610,17 +610,17 @@ int AircraftClass::Do_MISSION_UNLOAD(void)
 					} else {
 						FootClass * unit = (FootClass *)Cargo.Detach_Object();
 
-						Map.RemoveContentAt(&PositionCell, this);
+						Map.Pick_Up(&PositionCell, this);
 
 						if (Exit_Object(unit, CELL_NONE)) {
 							unit->IsInTransport = false;
 						}
 
-						Map.AddContentAt(&PositionCell, this);
+						Map.Place_Down(&PositionCell, this);
 
 						if (!unit->IsInTransport) {
 							if (unit->Team != NULL) {
-								Team->AddMember(unit, false);
+								Team->Add(unit, false);
 							}
 						}
 
@@ -829,7 +829,7 @@ static inline Point3D Aircraft_Coord_Offset(Coord coord, Point3D const & offset)
 
 static inline void Reveal_Aircraft_Coord(Coord coord, int range, HouseClass *house, bool overbridge)
 {
-	Map.RevealArea2(&coord, range, house, false, false, false, true, overbridge);
+	Map.Sight_From(&coord, range, house, false, false, false, true, overbridge);
 }
 
 // FUNCTION: GAMEMD 0x00415EE0
@@ -1455,7 +1455,7 @@ proceed:
 	}
 
 	QueueMission(mission, false);
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		Commence();
 	}
 
@@ -1666,7 +1666,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 				int distance = Planar_Distance(NavCom);
 				if (distance < 2 * CELL_LEPTON_W) {
-					SecondaryFacing.Set_Desired(GetTargetDirection(TarCom));
+					SecondaryFacing.Set_Desired(Direction(TarCom));
 					if (distance < 0x0010) {
 						Status = FIRE_AT_TARGET;
 						Assign_Destination(NULL, true);
@@ -1687,8 +1687,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			}
 
 			if (!Is_Strafe()) {
-				PrimaryFacing.Set_Desired(GetTargetDirection(TarCom));
-				SecondaryFacing.Set_Desired(GetTargetDirection(TarCom));
+				PrimaryFacing.Set_Desired(Direction(TarCom));
+				SecondaryFacing.Set_Desired(Direction(TarCom));
 			}
 
 			switch (Can_Fire(TarCom, What_Weapon_Should_I_Use(TarCom), true)) {
@@ -1755,8 +1755,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				return(1);
 			}
 
-			PrimaryFacing.Set_Desired(GetTargetDirection(TarCom));
-			SecondaryFacing.Set_Desired(GetTargetDirection(TarCom));
+			PrimaryFacing.Set_Desired(Direction(TarCom));
+			SecondaryFacing.Set_Desired(Direction(TarCom));
 
 			switch (Can_Fire(TarCom, What_Weapon_Should_I_Use(TarCom), true)) {
 				case FIRE_CLOAKED:
@@ -2482,7 +2482,7 @@ bool GuardRearmBelowHalfAmmo;
 // FUNCTION: GAMEMD 0x0041A5C0
 int AircraftClass::Do_MISSION_GUARD(void)
 {
-	if (Get_Height_AGL() == Class->GetFlightLevel()) {
+	if (Get_Height_AGL() == Class->Flight_Level()) {
 		if (Team) {
 			if (NavCom != NULL) {
 				IsCarryallNotLanding = true;
@@ -2560,7 +2560,7 @@ int AircraftClass::Do_MISSION_GUARD(void)
 // FUNCTION: GAMEMD 0x0041A940
 int AircraftClass::Do_MISSION_GUARD_AREA(void)
 {
-	if (Get_Height_AGL() == Class->GetFlightLevel()) {
+	if (Get_Height_AGL() == Class->Flight_Level()) {
 		if (Team == NULL) Enter_Idle_Mode();
 		return(1);
 	}
@@ -2588,7 +2588,7 @@ FireErrorType AircraftClass::Can_Fire(AbstractClass * target, int which, bool ch
 
 	DirType dir = SecondaryFacing.Current();
 	if (!((AircraftClass *)this)->Is_Fighter()) {
-		dir -= GetTargetDirection(target);
+		dir -= Direction(target);
 		if (DIR_STEP_32 < dir) {
 			return(FIRE_FACING);
 		}
@@ -2624,7 +2624,7 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 								dest = Good_LZ();
 							}
 							QueueMission(mission, false);
-							if (Ready_To_Next_Mission()) {
+							if (Ready_To_Commence()) {
 								Commence();
 							}
 						}
@@ -2713,16 +2713,16 @@ void AircraftClass::Look(bool incremental, bool dont_map)
 
 	if (sight_range) {
 		coord = PositionCoord;
-		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, false);
+		Map.Sight_From(&coord, sight_range, House, incremental, dont_map, false, true, false);
 		coord = PositionCoord;
-		Map.RevealArea2(&coord, sight_range, House, incremental, dont_map, false, true, true);
+		Map.Sight_From(&coord, sight_range, House, incremental, dont_map, false, true, true);
 	} else {
 		if (Scen->Special.IsFogOfWar) {
 			sight_range = Rule->AircraftFogReveal;
 			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), false);
+			Map.Sight_From(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), false);
 			coord = PositionCoord;
-			Map.RevealArea2(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), true);
+			Map.Sight_From(&coord, sight_range, House, false, false, true, Get_Height_AGL() < (Rule->FlightLevel / 2), true);
 		}
 	}
 }
@@ -2876,7 +2876,7 @@ HRESULT STDMETHODCALLTYPE AircraftClass::Save(IStream * stream, int cleardirty)
 }
 
 // FUNCTION: GAMEMD 0x0041B5E0
-bool AircraftClass::Ready_To_Next_Mission(void) const
+bool AircraftClass::Ready_To_Commence(void) const
 {
 	if (CurrentMission != MISSION_STICKY && CurrentMission != MISSION_RESCUE && (!IsLockedStraight || CurrentMission == MISSION_SPYPLANE_APPROACH)) {
 		if (IsCarryallNotLanding) {
@@ -3009,7 +3009,7 @@ void AircraftClass::Reduce_Ammunition(void)
 }
 
 // FUNCTION: GAMEMD 0x0041B910
-bool AircraftClass::IsStrange(void) const
+bool AircraftClass::Considered_Vehicle(void) const
 {
 	return(On_Ground());
 }
@@ -3120,7 +3120,7 @@ void AircraftClass::Override_Mission(MissionType mission, AbstractClass * tarcom
 }
 
 // FUNCTION: GAMEMD 0x0041BBD0
-BuildingClass * AircraftClass::TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unk2, unsigned unk3) const
+BuildingClass * AircraftClass::TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unused, unsigned allowbusy) const
 {
 	if (Class->IsAirportBound && DockNowHeadingTo != NULL) {
 		if (((AircraftClass *)this)->Transmit_Message(RADIO_CAN_LOAD, DockNowHeadingTo) != RADIO_ROGER) {
@@ -3129,13 +3129,13 @@ BuildingClass * AircraftClass::TryNearestDockBuilding(TypeList<BuildingTypeClass
 			return(DockNowHeadingTo);
 		}
 	}
-	return(((AircraftClass *)this)->DockNowHeadingTo = BASECLASS::TryNearestDockBuilding(list, 0, unk3));
+	return(((AircraftClass *)this)->DockNowHeadingTo = BASECLASS::TryNearestDockBuilding(list, 0, allowbusy));
 }
 
 extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
 
 // FUNCTION: GAMEMD 0x0041BC30
-bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
+bool AircraftClass::Handle_Notification(DWORD message, DWORD extra)
 {
 	if (IsAttackedByLocomotor) {
 		int strength = Rule->CurrentStrengthDamage ? Strength : Class->MaxStrength;
@@ -3157,9 +3157,9 @@ bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		}
 
 		if (BeingManipulatedBy != NULL) {
-			RegisterDestruction(BeingManipulatedBy);
+			Record_The_Kill(BeingManipulatedBy);
 		} else if (ChronoWarpedByHouse != NULL) {
-			Record_The_Kill(ChronoWarpedByHouse);
+			Record_House_Kill(ChronoWarpedByHouse);
 		}
 
 		coord = Center_Coord();
@@ -3240,7 +3240,7 @@ bool AircraftClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 // TechnoClass::GetOccupantCount
 
 // FUNCTION: GAMEMD 0x0041BFE0
-// TechnoClass::Rocking_AI
+// TechnoClass::Reacquire_Target
 
 // FUNCTION: GAMEMD 0x0041BFF0
 // TechnoClass::vt_entry_434

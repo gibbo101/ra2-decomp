@@ -12,6 +12,7 @@
 #include "zone.hh"
 #include "astar.h"
 #include "hashtable.h"
+#include "ra2enums.h"
 #include "cell.h"
 #include "houstype.h"
 #include "map.h"
@@ -692,9 +693,9 @@ void MapClass::Set_Local_Dimensions(Rect const & size)
 }
 
 // FUNCTION: GAMEMD 0x00567370
-void MapClass::RevealArea0(int, int, Coord * coord, int sightrange, HouseClass * house, bool a, bool b, bool c, bool d)
+void MapClass::RevealArea0(int, int, Coord * coord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight)
 {
-	RevealArea1(coord, sightrange, house, a, b, c, d, true);
+	RevealArea1(coord, sightrange, house, incremental, dont_map, unfog, byheight, true);
 }
 
 // FUNCTION: GAMEMD 0x005673A0
@@ -795,7 +796,7 @@ void MapClass::RevealArea1(Coord * xcoord, int sightrange, HouseClass * house, b
 }
 
 // FUNCTION: GAMEMD 0x005678E0
-void MapClass::RevealArea2(Coord * xcoord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight, bool increase)
+void MapClass::Sight_From(Coord * xcoord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight, bool increase)
 {
 	int cell_height = xcoord->Z / LEVEL_LEPTON_H;
 
@@ -986,7 +987,7 @@ bool MapClass::In_Radar(Coord const & coord) const
 }
 
 // FUNCTION: GAMEMD 0x005683C0
-void MapClass::AddContentAt(Cell const * coords, TechnoClass * content)
+void MapClass::Place_Down(Cell const * coords, TechnoClass * content)
 {
 	if (!content) return;
 	Cell const * list;
@@ -1067,7 +1068,7 @@ void MapClass::AddContentAt(Cell const * coords, TechnoClass * content)
 
 
 // FUNCTION: GAMEMD 0x005687F0
-void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
+void MapClass::Pick_Up(Cell const * coords, TechnoClass * content)
 {
 	if (!content) return;
 	Cell const * list;
@@ -1135,13 +1136,13 @@ void MapClass::RemoveContentAt(Cell const * coords, TechnoClass * content)
 }
 
 // FUNCTION: GAMEMD 0x00568BB0
-int MapClass::Overpass(bool flag)
+int MapClass::Overpass(bool adjust)
 {
 	int i;
 	int value = 0;
 
 	for (i = 0; i < Anims.Count(); i++) {
-		if (Anims[i]->DeleteOnMapCleanup) {
+		if (Anims[i]->IsToDeleteOnOverpass) {
 			delete Anims[i];
 			i--;
 		}
@@ -1176,7 +1177,7 @@ int MapClass::Overpass(bool flag)
 			}
 		}
 
-		if (flag) {
+		if (adjust) {
 			value += iter->Tiberium_Adjust(false);
 		} else {
 			value += iter->Tiberium_Value();
@@ -2026,7 +2027,7 @@ Cell MapClass::Region_To_Cell(int region) const
 }
 
 // FUNCTION: GAMEMD 0x0056BCD0
-int MapClass::GetThreatPosed(Cell const & cell, HouseClass * house) const
+int MapClass::Cell_Threat(Cell const & cell, HouseClass * house) const
 {
 	Cell c = Map[cell].Fetch_CellID();
 	return(house->Regions[Map.Cell_Region(c)].Threat_Value());
@@ -2104,7 +2105,7 @@ bool MapClass::Remove_Crate(Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0056C200
-int FUN_0056C200(void)
+int MapClass::Validate(void)
 {
 	return(1);
 }
@@ -3033,7 +3034,7 @@ bool MapClass::Base_Region(Cell const & cell, HousesType & house, ZoneType & zon
 		for (int index = HOUSE_FIRST; index < Houses.Count(); index++) {
 			HouseClass * h = Houses[index];
 
-			if (h && !h->IsDefeated && h->FUN_0050DF30() != COORD_NONE) {
+			if (h && !h->IsDefeated && h->Center_Of_Base() != COORD_NONE) {
 				zone = h->Which_Zone(cell);
 				if (zone != ZONE_NONE) {
 					house = h->Class->House;
@@ -8288,8 +8289,8 @@ void MapClass::Repair_Low_Bridge_EW(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			bool tmp0 = otype == OVERLAY_LOWBRIDGE_27;
-			if (tmp0) {
+			bool was_destroyed = otype == OVERLAY_LOWBRIDGE_27;
+			if (was_destroyed) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(0, 1));
 				Map.Radar_Background(cellnum - Cell(0, 1));
@@ -8372,8 +8373,8 @@ void MapClass::Repair_Low_Bridge_NS(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			bool tmp0 = otype == OVERLAY_LOWBRIDGE_28;
-			if (tmp0) {
+			bool was_destroyed = otype == OVERLAY_LOWBRIDGE_28;
+			if (was_destroyed) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(1, 0));
 				Map.Radar_Background(cellnum - Cell(1, 0));
@@ -8457,8 +8458,8 @@ void MapClass::Repair_Low_Bridge2_EW(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			bool tmp0 = otype == LB2(27);
-			if (tmp0) {
+			bool was_destroyed = otype == LB2(27);
+			if (was_destroyed) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(0, 1));
 				Map.Radar_Background(cellnum - Cell(0, 1));
@@ -8541,8 +8542,8 @@ void MapClass::Repair_Low_Bridge2_NS(Cell const & cell)
 			draw_rect = Union(draw_rect, Union(cellptr1->Overlay_Render_Rect(), cellptr1->Overlay_Shadow_Render_Rect())) - TacticalRect.TopLeft;
 			TacticalMap->Register_Dirty_Area(draw_rect, false);
 
-			bool tmp0 = otype == LB2(28);
-			if (tmp0) {
+			bool was_destroyed = otype == LB2(28);
+			if (was_destroyed) {
 				Map.Radar_Background(cellnum);
 				Map.Radar_Background(cellnum + Cell(1, 0));
 				Map.Radar_Background(cellnum - Cell(1, 0));
@@ -8747,7 +8748,7 @@ void MapClass::Collapse_Cliff(CellClass *cptr)
 				Cell cell = point + Cell(x, y);
 				if (image->Fetch_Record_Pointer_Unsafe(x + y * ittype->Width) != NULL) {
 					if (In_Local_Radar(cell, true)) {
-						Map[cell].BecomeUntargetable();
+						Map[cell].Remove_Target();
 						Map.Radar_Background(cell);
 					}
 				}
@@ -8840,7 +8841,7 @@ void MapClass::Collapse_Cliff(CellClass *cptr)
 				Cell cell = point + Cell(x, y);
 				if (image->Fetch_Record_Pointer_Unsafe(x + y * row_width) != NULL) {
 					if (In_Local_Radar(cell, true)) {
-						Map[cell].BecomeUntargetable();
+						Map[cell].Remove_Target();
 						Map.Radar_Background(cell);
 					}
 				}

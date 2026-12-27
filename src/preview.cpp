@@ -30,7 +30,6 @@
 #include "scheme.h"
 #include "draw.h"
 #include "scenario.h"
-#include "data.h"
 #include "shapeset.h"
 #include "color.hh"
 

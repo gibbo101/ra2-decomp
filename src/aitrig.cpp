@@ -182,7 +182,7 @@ common:
 }
 
 // FUNCTION: GAMEMD 0x0041E720
-bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool skip_base_defense) const
+bool AITriggerTypeClass::Process(HouseClass *house, HouseClass *enemy, bool skip_base_defense) const
 {
 	bool basedefense;
 	if ((TeamTypeOne != NULL && TeamTypeOne->IsBaseDefense) || (TeamTypeTwo != NULL && TeamTypeTwo->IsBaseDefense)) {
@@ -285,10 +285,10 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 				res = true;
 				break;
 			case AIT_ENEMY_OWNS_X_COND_N:
-				res = EnemyHouseOwns(house, enemy);
+				res = Check_Enemy_Owns(house, enemy);
 				break;
 			case AIT_HOUSE_OWNS_X_COND_N:
-				res = OwnerHouseOwns(house, enemy);
+				res = Check_House_Owns(house, enemy);
 				break;
 			case AIT_POWER_YELLOW:
 				res = Check_Enemy_Yellow_Power(house, enemy);
@@ -297,7 +297,7 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 				res = Check_Enemy_Red_Power(house, enemy);
 				break;
 			case AIT_ENEMY_MONEY_COND_N:
-				res = HouseCredits(house, enemy);
+				res = Check_Enemy_Money(house, enemy);
 				break;
 			case AIT_IRON_CURTAIN_CHARGED:
 				res = IronCurtainCharged(house, enemy);
@@ -311,7 +311,7 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 		}
 	} else {
 		if (Type == AIT_HOUSE_OWNS_X_COND_N) {
-			res = OwnerHouseOwns(house, enemy);
+			res = Check_House_Owns(house, enemy);
 		} else {
 			res = Type == AIT_NONE;
 		}
@@ -346,7 +346,7 @@ bool AITriggerTypeClass::ConditionMet(HouseClass *house, HouseClass *enemy, bool
 }
 
 // FUNCTION: GAMEMD 0x0041EAF0
-bool AITriggerTypeClass::EnemyHouseOwns(HouseClass *house, HouseClass *enemy) const
+bool AITriggerTypeClass::Check_Enemy_Owns(HouseClass *house, HouseClass *enemy) const
 {
 	bool res = false;
 
@@ -482,7 +482,7 @@ bool AITriggerTypeClass::CivilianHouseOwns(HouseClass *house, HouseClass *enemy)
 }
 
 // FUNCTION: GAMEMD 0x0041EE90
-bool AITriggerTypeClass::OwnerHouseOwns(HouseClass *house, HouseClass *enemy) const
+bool AITriggerTypeClass::Check_House_Owns(HouseClass *house, HouseClass *enemy) const
 {
 	bool res = false;
 
@@ -611,7 +611,7 @@ bool AITriggerTypeClass::ChronoSphereCharged(HouseClass *house, HouseClass *enem
 }
 
 // FUNCTION: GAMEMD 0x0041F230
-bool AITriggerTypeClass::HouseCredits(HouseClass *house, HouseClass *enemy) const
+bool AITriggerTypeClass::Check_Enemy_Money(HouseClass *house, HouseClass *enemy) const
 {
 	bool res = false;
 

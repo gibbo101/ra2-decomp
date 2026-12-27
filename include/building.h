@@ -109,8 +109,8 @@ class BuildingClass : public TechnoClass
 		bool IsCharging;
 		bool IsCharged;
 		bool IsCaptured;
-		bool ActuallyPlacedOnMap;
 		bool HasOpened;
+		bool UnusedBuildingBool1;
 		bool IsDamagedAnims;
 		bool IsFogged;
 		bool IsRepairing;
@@ -173,17 +173,17 @@ class BuildingClass : public TechnoClass
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual wchar_t const * Full_Name(void) const override;
 		virtual DirType Fire_Direction(void) const override;
-		virtual bool IsStrange(void) const override;
+		virtual bool Considered_Vehicle(void) const override;
 		virtual bool CanBeSelectedNow(void) const override;
 		virtual int IronCurtain(int duration, HouseClass * source, bool force_shield) override;
-		virtual bool Ready_To_Next_Mission(void) const override;
+		virtual bool Ready_To_Commence(void) const override;
 		virtual int Do_MISSION_CAPTURE(void) override;
 		virtual bool Is_Weapon_Equipped(void) const override;
 		virtual DirType Barrel_Pitch(AbstractClass * target) const override;
 		virtual int Anti_Air(void) const override;
 		virtual int Anti_Armor(void) const override;
 		virtual int Anti_Infantry(void) const override;
-		virtual void GotHijacked(void) override;
+		virtual void Scatter_Incoming_Infantry(void) override;
 		virtual bool IsPowerOnline(void) const override;
 		virtual int VoiceDeploy(void) override;
 		virtual bool CanOccupyFire(void) const override;
@@ -195,14 +195,12 @@ class BuildingClass : public TechnoClass
 		int Set_Turret_Frame(void);
 		void Set_Turret_Index(int index);
 		int Shape_Number(void) const;
-		void DrawInfoTipAndSpiedSelection(Point2D * location, Rect * rect) const;
+		void Draw_Overlays(Point2D * location, Rect * rect) const;
 		int Power_Output(void) const;
 		int Power_Drain(void) const;
 		Cell Check_Point(CheckPointType cp) const;
 		bool Is_Powered_On(void) const;
 		int Tinted_Brightness(int cellbrightness);
-		SuperWeaponType Fetch_Super_Weapon(void) const;
-		SuperWeaponType Fetch_Super_Weapon2(void) const;
 		bool Should_Fog(void) const;
 		Matrix3D Get_Barrel_Matrix(void) const;
 
@@ -235,8 +233,7 @@ class BuildingClass : public TechnoClass
 		virtual void Editor_Draw_It(Point2D const & point, Rect const & cliprect) const override;
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
 		virtual Rect Get_Render_Rect(void) override;
-		virtual void Draw_Radial_Indicator(DWORD) override;
-		void Draw_Overlays(Point2D const & point, Rect const & cliprect) const;
+		virtual void Draw_Radial_Indicator(DWORD which) override;
 		void Begin_Mode(BStateType bstate);
 		virtual void Update_Buildables(void);
 		virtual void Draw_Extras(Point2D &point, Rect &rect);
@@ -251,9 +248,9 @@ class BuildingClass : public TechnoClass
 		virtual void Clicked_As_Target(int = 7) override;
 
 		virtual void Death_Announcement(TechnoClass const * source=0) const override;
-		virtual FireErrorType Can_Fire(AbstractClass *, int which, bool check_range) const override;
+		virtual FireErrorType Can_Fire(AbstractClass * target, int which, bool check_range) const override;
 		virtual AbstractClass * Greatest_Threat(ThreatType threat, Coord const & coord, bool) const override;
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * house = 0) override;
 		virtual bool Captured(HouseClass * newowner, bool announce = true) override;
 		virtual WeaponDataStruct const * Get_Class_Weapon_Data(int which=0) const override;
 		virtual bool Is_Turret_Equipped() const override;
@@ -265,7 +262,7 @@ class BuildingClass : public TechnoClass
 		void Run_Delayed_Fire(void);
 		void Start_Delayed_Fire(int stage, CoordStruct const & coords);
 		void Update_Overpowerers(void);
-		void Eject_Occupants(bool, bool);
+		void Eject_Occupants(bool hunt, bool force);
 		void Update_Garrison_Owner(void);
 		void Refresh_State_Animations(void);
 		void Produce_Cash(void);
@@ -279,7 +276,7 @@ class BuildingClass : public TechnoClass
 		void EmptyBunker(void);
 		TechnoTypeClass const * Get_Secret_Production(void) const;
 		bool IsAbsorbAllowed(void) const;
-		bool FUN_004598D0(void) const;
+		bool Reserves_Base_Area(void) const;
 		bool Has_Free_Exit_Cell(void) const;
 		void Update_Radar_Spied(void);
 		void Spied_By(HouseClass * house);
@@ -334,7 +331,7 @@ class BuildingClass : public TechnoClass
 		void DisableStuff(void);
 		void Enable_Sensor_Array(void);
 
-		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) override;
+		virtual bool ForceCreate(Coord & coord, unsigned facing = 0) override;
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual int Do_MISSION_REPAIR(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
@@ -355,8 +352,8 @@ class BuildingClass : public TechnoClass
 		virtual void Plot_On_Radar(void) const override;
 
 		bool Clear_Weapons_Factory_Bib(void);
-		int FirstActiveSWIdx(void) const;
-		int SecondActiveSWIdx(void) const;
+		int Fetch_Super_Weapon(void) const;
+		int Fetch_Super_Weapon2(void) const;
 
 		void Init_Laser_Fence(void);
 		void Update_Laser_Fence_Connections(int explode);
@@ -373,11 +370,11 @@ class BuildingClass : public TechnoClass
 
 		void Begin_Anim(BAnimType anim, bool damaged, int delay = 0);
 		void Set_Anim_Coords(void);
-		void PlayAnim(char const * name, BAnimType anim, bool damaged, bool garrisoned, int delay);
-		void PlayNthAnim(BAnimType anim, bool damaged, bool garrisoned, int delay = 0);
+		void Create_Anim(char const * name, BAnimType anim, bool damaged, bool garrisoned, int delay);
+		void Begin_Anim(BAnimType anim, bool damaged, bool garrisoned, int delay = 0);
 		void Detach_Anim(AnimClass * anim);
 		void End_Anim(BAnimType anim);
-		void HideNthAnim(BAnimType anim);
+		void Hide_Anim(BAnimType anim);
 		void DisableTemporal(void);
 		void EnableTemporal(void);
 		void Set_Anim_Damage_State(bool damaged);

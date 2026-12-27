@@ -123,9 +123,9 @@ void STDMETHODCALLTYPE TeleportLocomotionClass::Stop_Moving(void)
 }
 
 // FUNCTION: GAMEMD 0x00718260
-bool TeleportLocomotionClass::Clear_Arrival(Coord to, bool flag)
+bool TeleportLocomotionClass::Clear_Arrival(Coord to, bool occupy)
 {
-	if (!flag) {
+	if (!occupy) {
 		ObjectClass * obj;
 		if (Map[to].IsUnderBridge) {
 			obj = Map[to].Cell_Bridge_Occupier();
@@ -236,9 +236,9 @@ void TeleportLocomotionClass::Check_Landing(Coord to)
 			LinkedTo->SlaveManager = NULL;
 		}
 		if (LinkedTo->BeingManipulatedBy != NULL) {
-			LinkedTo->RegisterDestruction(LinkedTo->BeingManipulatedBy);
+			LinkedTo->Record_The_Kill(LinkedTo->BeingManipulatedBy);
 		} else if (LinkedTo->ChronoWarpedByHouse != NULL) {
-			LinkedTo->Record_The_Kill(LinkedTo->ChronoWarpedByHouse);
+			LinkedTo->Record_House_Kill(LinkedTo->ChronoWarpedByHouse);
 		}
 		return;
 	}
@@ -275,7 +275,7 @@ bool TeleportLocomotionClass::Pick_Arrival(Coord const & coord)
 
 		if (LinkedTo->Fetch_RTTI() == RTTI_INFANTRY) {
 			bool any_spot = false;
-			if (LinkedTo->Ready_To_Next_Mission()) {
+			if (LinkedTo->Ready_To_Commence()) {
 				LinkedTo->Commence();
 			}
 			if (LinkedTo->Get_Mission() == MISSION_CAPTURE || LinkedTo->Get_Mission() == MISSION_EATEN || LinkedTo->Get_Mission() == MISSION_ENTER || LinkedTo->Get_Mission() == MISSION_PATROL) {
@@ -398,7 +398,7 @@ boolean STDMETHODCALLTYPE TeleportLocomotionClass::Process(void)
 					return(false);
 				}
 
-				LinkedTo->BecomeUntargetable();
+				LinkedTo->Remove_Target();
 				for (int index = Bullets.Count() - 1; index >= 0; index--) {
 					if (Bullets[index]->TarCom == LinkedTo) {
 						Bullets[index]->LoseTarget();

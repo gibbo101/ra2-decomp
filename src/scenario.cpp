@@ -150,18 +150,18 @@ extern int WestwoodOnline_Tournament;
 // SYNTHETIC: GAMEMD 0x00683260 SYMBOL
 // _$E44
 bool Read_Scenario(char const * fname);
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall IME_Detach_Context(void);
-void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
+void __fastcall Set_Chat_Auto_Reply(bool enabled, wchar_t const * text);
 
 #include "audattr.h"
 extern AudioAttribs * AudioGroupAttribs1;
 int VolumeBeforePause = 16384;
 bool InputLockedBeforeHold;
 extern int ScenarioInputUnlockFrame;
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 void __fastcall Audio_Pause_All(void);
 void __fastcall Audio_Resume_All(void);
 
@@ -560,7 +560,7 @@ void Lock_Scenario_Input(void)
 	}
 
 	Scen->IsInputLocked = true;
-	UserInputLocked = true;
+	IgnoreInput = true;
 	Keyboard->Clear();
 	ScenarioInputUnlockFrame = 0;
 }
@@ -575,7 +575,7 @@ void Unlock_Scenario_Input(void)
 	}
 
 	Scen->IsInputLocked = false;
-	UserInputLocked = false;
+	IgnoreInput = false;
 	Keyboard->Clear();
 	ScenarioInputUnlockFrame = 0;
 }
@@ -894,7 +894,7 @@ void Fill_In_Data(void)
 
 		if (tp->Attaches_To() & 8) {
 			TagClass * tt = Find_Or_Make(tp);
-			HouseClass * house = HouseClass::FindByCountryIndex(tt->Class->FirstTrigger->House->House);
+			HouseClass * house = HouseClass::House_From_HousesType(tt->Class->FirstTrigger->House->House);
 			if (house != NULL) {
 				house->HouseTags.Add(tt);
 			}
@@ -906,7 +906,7 @@ void Fill_In_Data(void)
 	for (index = 0; index < TagTypes.Count(); index++) {
 		TagTypeClass * tp = TagTypes[index];
 		if (tp->Is_Allow_Win()) {
-			HouseClass * owner = HouseClass::FindByCountryIndex(tp->FirstTrigger->House->HeapID);
+			HouseClass * owner = HouseClass::House_From_HousesType(tp->FirstTrigger->House->HeapID);
 			owner->Blockage++;
 		}
 	}
@@ -1103,11 +1103,11 @@ void Clear_Scenario(void)
 void __fastcall Load_Interface_Art(void);
 void __fastcall Stop_Ingame_Movie(void);
 void __fastcall Audio_Stop_Events(void);
-void __fastcall Speech_Stop(bool a);
+void __fastcall Speech_Stop(bool clear);
 void __fastcall Aux_Stream_Stop(void);
-void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * p);
-void __fastcall AudioLevelWaitFade(AudioLevel * p);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * level);
+void __fastcall AudioLevelWaitFade(AudioLevel * level);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 bool Net2Init_Network(void);
 namespace CopyProtection { bool CheckProtectedData(void); }
 void Disconnect_Gracefully(void);
@@ -1638,7 +1638,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 		int save_init = ScenarioInit;
 		ScenarioInit = 0;
 		if (Session.MPGameMode != NULL) {
-			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
+			Session.MPGameMode->Assign_Start_Positions(official);
 			Session.MPGameMode->Create_Starting_Objects();
 		} else {
 			Create_Units(official);
@@ -1659,7 +1659,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 
 	Map.Compute_Start_Pos();
 
-	HouseClass * special_hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Special"));
+	HouseClass * special_hptr = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Special"));
 
 	for (int i = 0; i < Houses.Count(); i++) {
 		Houses[i]->Base.House = Houses[i];
@@ -1856,7 +1856,7 @@ again:
 		if (Session.WOLWelcomeChoice == 2) {
 			Assign_Starting_Points(official);
 		} else {
-			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
+			Session.MPGameMode->Assign_Start_Positions(official);
 		}
 	}
 
@@ -2197,7 +2197,7 @@ void Assign_Houses(void)
 		housep->Init_Data(player->Player.Color, (HousesType)player->Player.House, Session.Options.Credits);
 
 		housep->Scheme = Session.Color_Index_To_Scheme(player->Player.Color);
-		housep->FUN_0050B840();
+		housep->Initialize_Radar_Color();
 		housep->Update_Laser_Color();
 		housep->StartingPoint = player->Get_Start();
 		housep->StartingAllies = player->Slot.Team;
@@ -2206,7 +2206,7 @@ void Assign_Houses(void)
 			PlayerPtr = housep;
 			PlayerPtr->IsPlayerControl = true;
 		}
-		if (player->Slot.SpectatorFlag == -1) {
+		if (player->Slot.ModeTeamIndex == -1) {
 			ObserverHouse = housep;
 		}
 
@@ -2230,7 +2230,7 @@ void Assign_Houses(void)
 			housep->IsHuman = false;
 			housep->Init_Data(color, (HousesType)country, Session.Options.Credits);
 			housep->Scheme = Session.Color_Index_To_Scheme(color);
-			housep->FUN_0050B840();
+			housep->Initialize_Radar_Color();
 			housep->Update_Laser_Color();
 			housep->StartingPoint = Session.Options.AISlots.Starts[slot];
 			housep->StartingAllies = Session.Options.AISlots.Allies[slot];
@@ -2254,11 +2254,11 @@ void Assign_Houses(void)
 
 	HouseClass * neutral_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Neutral")]);
 	neutral_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", 53);
-	neutral_house->FUN_0050B840();
+	neutral_house->Initialize_Radar_Color();
 
 	HouseClass * special_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Special")]);
 	special_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", 53);
-	special_house->FUN_0050B840();
+	special_house->Initialize_Radar_Color();
 }
 
 // FUNCTION: GAMEMD 0x00688380
@@ -2277,7 +2277,7 @@ DynamicVectorClass<Cell> Build_Start_Waypoint_List(char official)
 
 	int spectators = 0;
 	for (int s = 0; s < Session.Players.Count(); s++) {
-		if (Session.Players[s]->Slot.SpectatorFlag == -1) {
+		if (Session.Players[s]->Slot.ModeTeamIndex == -1) {
 			spectators++;
 		}
 	}
@@ -2993,9 +2993,9 @@ bool ScenarioClass::Read_INI(CCINIClass & ini)
 	Call_Back();
 
 	char const * const RANKING = "Ranking";
-	ParTimeEasy = ini.ReadTime(RANKING, "ParTimeEasy", ParTimeEasy);
-	ParTimeMedium = ini.ReadTime(RANKING, "ParTimeMedium", ParTimeMedium);
-	ParTimeDifficult = ini.ReadTime(RANKING, "ParTimeHard", ParTimeDifficult);
+	ParTimeEasy = ini.Get_Time(RANKING, "ParTimeEasy", ParTimeEasy);
+	ParTimeMedium = ini.Get_Time(RANKING, "ParTimeMedium", ParTimeMedium);
+	ParTimeDifficult = ini.Get_Time(RANKING, "ParTimeHard", ParTimeDifficult);
 	ini.Get_String(RANKING, "UnderParTitle", "GUI:NoUnderParTitle", UnderParTitle, sizeof(UnderParTitle));
 	ini.Get_String(RANKING, "UnderParMessage", "GUI:NoUnderParMessage", UnderParMessage, sizeof(UnderParMessage));
 	ini.Get_String(RANKING, "OverParTitle", "GUI:NoOverParTitle", OverParTitle, sizeof(OverParTitle));
@@ -3176,9 +3176,9 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	Write_Local_INI(ini);
 
 	char const * const RANKING = "Ranking";
-	ini.WriteTime(RANKING, "ParTimeEasy", ParTimeEasy);
-	ini.WriteTime(RANKING, "ParTimeMedium", ParTimeMedium);
-	ini.WriteTime(RANKING, "ParTimeHard", ParTimeDifficult);
+	ini.Put_Time(RANKING, "ParTimeEasy", ParTimeEasy);
+	ini.Put_Time(RANKING, "ParTimeMedium", ParTimeMedium);
+	ini.Put_Time(RANKING, "ParTimeHard", ParTimeDifficult);
 	ini.Put_String(RANKING, "UnderParTitle", UnderParTitle);
 	ini.Put_String(RANKING, "UnderParMessage", UnderParMessage);
 	ini.Put_String(RANKING, "OverParTitle", OverParTitle);

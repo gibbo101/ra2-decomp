@@ -162,7 +162,7 @@ extern int WestwoodOnline_StartTime;
 extern char WestwoodOnline_UserName[];
 extern char WestwoodOnline_LoginName[];
 extern Wstring g_NickName;
-extern unsigned char DAT_00A8F900;
+extern bool GameStatisticsPacketSent;
 extern char g_OnlineAltScoresHostName[];
 extern int g_OnlineAltScoresPortNumber;
 extern LPDIRECTDRAW DirectDrawObject;
@@ -580,7 +580,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 
 	delete [] packet;
 
-	DAT_00A8F900 = true;
+	GameStatisticsPacketSent = true;
 }
 
 #undef GET_UNIT_TOTALS

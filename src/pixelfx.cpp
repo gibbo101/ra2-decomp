@@ -8,7 +8,7 @@
 // FUNCTION: GAMEMD 0x00631D40
 void PixelFXClass::Init(int type)
 {
-	PixelFXTypeStruct * t = &DAT_008367C8[type];
+	PixelFXTypeStruct * t = &PixelFXTypes[type];
 	unsigned r = rand();
 	OffsetX = (r & 0x3F) - 0x1F;
 	OffsetY = ((r >> 5) & 0x1F) - 0xF;
@@ -87,7 +87,7 @@ PixelFXClass::~PixelFXClass(void)
 // SYNTHETIC: GAMEMD 0x00631F40
 // ??_GPixelFXClass@@UAEPAXI@Z
 
-PixelFXTypeStruct DAT_008367C8[2] = {
+PixelFXTypeStruct PixelFXTypes[2] = {
 	{{158, 158, 224}, {40, 40, 80}, 5, 4095, 12, 3},
 	{{255, 255, 240}, {176, 144, 0}, 0, 4095, 30, 15},
 };

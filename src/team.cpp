@@ -497,7 +497,7 @@ void TeamClass::Regroup(void)
 
 			if (b != NULL && !b->IsInLimbo && b->PrimaryWeapon == NULL) {
 				Cell cell = b->Center_Coord().As_Cell();
-				int dist = b->Distance(Zone->Center_Coord()) * (Map.GetThreatPosed(cell, House) + 1);
+				int dist = b->Distance(Zone->Center_Coord()) * (Map.Cell_Threat(cell, House) + 1);
 
 				if (b->Class->IsCanUnitRepair) {
 					dist /= 2;
@@ -581,22 +581,22 @@ bool TeamClass::Recalc_Strength(void)
 // FUNCTION: GAMEMD 0x006EA4F0
 bool TeamClass::Add(FootClass * obj)
 {
-	return(AddMember(obj, true));
+	return(Add(obj, true));
 }
 
 // FUNCTION: GAMEMD 0x006EA500
-bool TeamClass::AddMember(FootClass * obj, bool flag)
+bool TeamClass::Add(FootClass * obj, bool force)
 {
 	if (!obj) return(false);
 
 	int typeindex;
-	if (!Can_Add(obj, typeindex, flag)) return(false);
+	if (!Can_Add(obj, typeindex, force)) return(false);
 
 	if (obj->Team != NULL) {
 		obj->Team->Remove(obj);
 	}
 
-	if (!flag) {
+	if (!force) {
 		Quantity[typeindex]++;
 	}
 	obj->IsInitiated = (Member == NULL);
@@ -621,7 +621,7 @@ bool TeamClass::AddMember(FootClass * obj, bool flag)
 }
 
 // FUNCTION: GAMEMD 0x006EA610
-bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
+bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 {
 	if (this == obj->Team) {
 		return(false);
@@ -643,7 +643,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 		}
 	}
 
-	if (typeindex == Class->TaskForce->ClassCount && !flag) {
+	if (typeindex == Class->TaskForce->ClassCount && !force) {
 		return(false);
 	}
 
@@ -687,7 +687,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 		return(false);
 	}
 
-	if (Quantity[typeindex] >= Class->TaskForce->Members[typeindex].Quantity && !flag) {
+	if (Quantity[typeindex] >= Class->TaskForce->Members[typeindex].Quantity && !force) {
 		return(false);
 	}
 
@@ -701,7 +701,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 }
 
 // FUNCTION: GAMEMD 0x006EA870
-bool TeamClass::Remove(FootClass * obj, int typeindex, bool flag)
+bool TeamClass::Remove(FootClass * obj, int typeindex, bool keep_mission)
 {
 	obj->IsDroppedFromTeam = true;
 
@@ -769,7 +769,7 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool flag)
 		obj->Team = NULL;
 	}
 
-	if (!ScenarioInit && obj->IsActive && !obj->IsCrashing && !obj->IsInLimbo && !flag) {
+	if (!ScenarioInit && obj->IsActive && !obj->IsRocking && !obj->IsInLimbo && !keep_mission) {
 		obj->Enter_Idle_Mode();
 	}
 
@@ -821,7 +821,7 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 					}
 				}
@@ -851,7 +851,7 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 					}
 				}
@@ -885,12 +885,12 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 
 						FootClass * f = best->Cargo.Attached_Object();
 						while (f) {
-							AddMember(f, false);
+							Add(f, false);
 							f = (FootClass *)(ObjectClass *)f->Next;
 							if (f == NULL || !(f->AbstractFlags & 4)) break;
 						}
@@ -1240,7 +1240,7 @@ void TeamClass::Coordinate_Move(void)
 						}
 						if (unit->Mission != MISSION_MOVE) {
 							unit->QueueMission(MISSION_MOVE, false);
-							if (unit->Ready_To_Next_Mission()) {
+							if (unit->Ready_To_Commence()) {
 								unit->Commence();
 							}
 						}
@@ -1764,7 +1764,7 @@ void TeamClass::TMission_CHANGE_HOUSE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		FootClass * next = unit->Member;
-		unit->Captured(HouseClass::FindByCountryIndex(mission->Data.House));
+		unit->Captured(HouseClass::House_From_HousesType(mission->Data.House));
 		unit = next;
 	}
 	IsNextMission = true;
@@ -1778,7 +1778,7 @@ void TeamClass::TMission_TEAMCHANGE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		Remove(unit);
-		team->AddMember(unit, false);
+		team->Add(unit, false);
 		unit = Member;
 	}
 	delete this;
@@ -2466,11 +2466,11 @@ BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type,
 
 			switch (prop) {
 				case TPROPERTY_LEAST_THREAT:
-					dist = INT_MAX - Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = INT_MAX - Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_GREATEST_THREAT:
-					dist = Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_NEAREST:
@@ -2520,11 +2520,11 @@ BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * t
 
 			switch (prop) {
 				case TPROPERTY_LEAST_THREAT:
-					dist = INT_MAX - Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = INT_MAX - Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_GREATEST_THREAT:
-					dist = Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_NEAREST:
@@ -2594,7 +2594,7 @@ void TeamClass::TMission_UNLOAD(TeamMissionClass * mission, bool)
 					unit->Assign_Target(NULL);
 					unit->Assign_Destination(unit->ArchiveTarget);
 					unit->QueueMission(MISSION_MOVE, false);
-					if (unit->Ready_To_Next_Mission()) {
+					if (unit->Ready_To_Commence()) {
 						unit->Commence();
 					}
 					unit->ArchiveTarget = NULL;
@@ -2727,12 +2727,12 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 			IsNextMission = true;
 			return;
 		}
-		Coord there = enemy->FUN_0050DF30();
+		Coord there = enemy->Center_Of_Base();
 		if (there == COORD_NONE) {
 			IsNextMission = true;
 			return;
 		}
-		Coord center = leader->House->FUN_0050DF30();
+		Coord center = leader->House->Center_Of_Base();
 		if (center == COORD_NONE) {
 			center = leader->Center_Coord();
 		}
@@ -2760,12 +2760,12 @@ void TeamClass::TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool fir
 		if (leader != NULL && leader->House->Enemy != HOUSE_NONE) {
 			enemy = Houses[leader->House->Enemy];
 		}
-		Coord base = leader->House->FUN_0050DF30();
+		Coord base = leader->House->Center_Of_Base();
 		DirType dir;
 		if (enemy == NULL) {
 			dir = DirType((Dir256)Random_Pick(0, 255));
 		} else {
-			Coord target = enemy->FUN_0050DF30();
+			Coord target = enemy->Center_Of_Base();
 			target = target - base;
 			dir = DirType(fastmath::atan2((double)-target.Y, (double)target.X));
 		}

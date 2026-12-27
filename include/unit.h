@@ -46,16 +46,16 @@ class UnitClass : public FootClass
 		virtual RTTIType Fetch_RTTI(void) const override;
 		virtual int Fetch_Object_Size(void) const override;
 		virtual void Compute_CRC(CRCEngine &) const override;
-		virtual bool IsStrange(void) const override;
+		virtual bool Considered_Vehicle(void) const override;
 		virtual bool IsDisguisedAs(HouseClass * house) const override;
-		virtual ObjectTypeClass * GetDisguise(bool against_allies) const override;
-		virtual HouseClass * GetDisguiseHouse(bool against_allies) const override;
-		virtual void RegisterDestruction(TechnoClass * destroyer) override;
+		virtual ObjectTypeClass * GetDisguise(bool to_allies) const override;
+		virtual HouseClass * GetDisguiseHouse(bool to_allies) const override;
+		virtual void Record_The_Kill(TechnoClass * destroyer) override;
 		virtual void Destroy(void) override;
 
 		bool Goto_Clear_Spot(void);
 		bool Try_To_Deploy(void);
-		bool AStarAttempt(Cell const * from, Cell const * to);
+		bool Is_Route_Broken(Cell const * from, Cell const * to);
 		void Deploy(void);
 		void Undeploy(void);
 		virtual void Scatter(Coord const &, bool forced=false, bool nokidding=false) override;
@@ -83,7 +83,6 @@ class UnitClass : public FootClass
 		virtual bool CanAttackOnTheMove(void) const override;
 
 		bool IsDeactivated(void) const;
-		bool Is_Route_Broken(Cell const & from, Cell const & to) const;
 		AbstractClass * Plan_Route(AbstractClass * dest);
 
 		virtual bool Limbo(void) override;
@@ -100,9 +99,9 @@ class UnitClass : public FootClass
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
-		virtual bool Active_Click_With(ActionType , Cell const &, Cell const &, bool) override;
+		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint) override;
 
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * source_house = 0) override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0) override;
 		virtual bool Captured(HouseClass * newowner, bool announce = true) override;
 		void EMPulse_Blast(void);
@@ -113,7 +112,7 @@ class UnitClass : public FootClass
 		virtual RadioMessageType Receive_Message(RadioClass * from, RadioMessageType message, int & param) override;
 
 		virtual void AI(void) override;
-		virtual bool Ready_To_Next_Mission(void) const override;
+		virtual bool Ready_To_Commence(void) const override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		virtual int Do_MISSION_GUARD_AREA(void) override;
 		virtual int Do_MISSION_UNLOAD(void) override;
@@ -141,12 +140,12 @@ class UnitClass : public FootClass
 		void Disguise_As_Type(ObjectTypeClass * type);
 		void UpdateDisguise(void);
 		virtual void Overrun_Square(Cell const & cell, bool threaten=true) override;
-		virtual AbstractClass * Approach_Target(bool = false) override;
+		virtual AbstractClass * Approach_Target(bool force = false) override;
 		virtual void Assign_Destination(AbstractClass * target, bool = true) override;
 		virtual bool Enter_Idle_Mode(bool initial=false, bool=true) override;
 		virtual MoveType Can_Enter_Cell(CellClass const * cell, FacingType dir = FACING_NONE, int cell_height = -1, CellClass const * = 0, bool = true) const override;
 		virtual void Per_Cell_Process(PCPType why) override;
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) override;
 
 		static void Read_INI(CCINIClass & ini);
 		static void Write_INI(CCINIClass & ini);

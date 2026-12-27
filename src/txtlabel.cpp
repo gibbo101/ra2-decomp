@@ -66,7 +66,7 @@ TextLabelClass::TextLabelClass(wchar_t * txt, int x, int y, int color, TextPrint
 extern RulesClass *Rule;
 
 void __fastcall Draw_Edit_Text(Surface *surface, Rect *rect, wchar_t *text, int cursor, BitFont *font, unsigned color,
-                             int *scroll, int focused, int mask, int draw, int unknown);
+                             int *scroll, int focused, int mask, int draw, int reveal);
 
 // FUNCTION: GAMEMD 0x0072A4A0
 int TextLabelClass::Draw_Me(int forced)

@@ -73,7 +73,7 @@ class SlaveManagerClass : public AbstractClass
 		void Begin_Deploy(void);
 		void Relocate(void);
 		void Set_State(int state);
-		void Deploy2(void);
+		void Building_Placed(void);
 };
 
 extern DynamicVectorClass<SlaveManagerClass *> SlaveManagers;

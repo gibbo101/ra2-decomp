@@ -490,10 +490,10 @@ bool CaptureManagerClass::NeedsToDrawLinks(void) const
 }
 
 // FUNCTION: GAMEMD 0x004726C0
-bool CaptureManagerClass::IsOverloading(bool * flag)
+bool CaptureManagerClass::IsOverloading(bool * pip_on)
 {
 	if (InfiniteMindControl && ControlNodes.Count() > MaxControlNodes) {
-		*flag = OverloadPipState > 0;
+		*pip_on = OverloadPipState > 0;
 		return true;
 	}
 	return false;

@@ -50,7 +50,7 @@
 
 #include "dbgprint.h"
 
-int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int start);
 
 // FUNCTION: GAMEMD 0x005CA630
 MultiplayerSiege::MultiplayerSiege(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :
@@ -70,9 +70,9 @@ bool MultiplayerSiege::ApplyModeDefaults(void)
 		return(false);
 	}
 	if (Session.Players.Count() > 0) {
-		Session.Players[0]->Slot.SpectatorFlag = 1;
+		Session.Players[0]->Slot.ModeTeamIndex = 1;
 		for (int i = 1; i < Session.Players.Count(); i++) {
-			Session.Players[1]->Slot.SpectatorFlag = 2;
+			Session.Players[1]->Slot.ModeTeamIndex = 2;
 		}
 	}
 	return(true);
@@ -87,7 +87,7 @@ bool MultiplayerSiege::CheckStartConditions(WideWstring * message)
 	bool defender = false;
 	int attackers = 0;
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		switch (Session.Players[i]->Slot.SpectatorFlag) {
+		switch (Session.Players[i]->Slot.ModeTeamIndex) {
 			case 0:
 				break;
 			case 1:
@@ -135,14 +135,14 @@ bool MultiplayerSiege::UnfixAlliances(void)
 }
 
 // FUNCTION: GAMEMD 0x005CA800
-bool MultiplayerSiege::StartingPositionsToHouseBaseCells2(bool arg)
+bool MultiplayerSiege::Assign_Start_Positions(bool official)
 {
-	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(official);
 	unsigned char used[16];
 	memset(used, 0, sizeof(used));
 	int defender = 0;
 	while (defender < Session.Players.Count()) {
-		if (Session.Players[defender]->Slot.SpectatorFlag == 1) {
+		if (Session.Players[defender]->Slot.ModeTeamIndex == 1) {
 			break;
 		}
 		defender++;
@@ -196,14 +196,14 @@ bool MultiplayerSiege::SpawnBaseUnits(HouseClass * house, unsigned unused)
 		MultiplayerGameMode::SpawnBaseUnits(house, unused);
 		return(false);
 	}
-	if (Session.Players[i]->Slot.SpectatorFlag != 1) {
+	if (Session.Players[i]->Slot.ModeTeamIndex != 1) {
 		return(MultiplayerGameMode::SpawnBaseUnits(house, unused));
 	}
 	BuildingTypeClass const * type = (BuildingTypeClass const *)house->FirstBuildableFromArray(Rule->BuildConst);
 	if (type != NULL) {
 		BuildingClass * building = new BuildingClass(type, house);
 		if (building != NULL) {
-			if (building->Unlimbo(house->FUN_0050DF30()) || Scan_Place_Object(building, house->Get_Base_Center(), 1)) {
+			if (building->Unlimbo(house->Center_Of_Base()) || Scan_Place_Object(building, house->Get_Base_Center(), 1)) {
 				return(true);
 			}
 			delete building;

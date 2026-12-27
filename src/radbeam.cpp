@@ -142,8 +142,8 @@ RadBeam::RadBeam(int type) :
 	TargetLocation(0, 0, 0),
 	Period(0),
 	Amplitude(0),
-	unknown_48(0),
-	unknown_50(0),
+	DriftScale(0),
+	Drift(0),
 	FrameStep(1),
 	IsContinuous(false),
 	Frame(0),
@@ -188,15 +188,15 @@ void RadBeam::Set_Amplitude(double amplitude)
 }
 
 // FUNCTION: GAMEMD 0x00659510
-void RadBeam::FUN_00659510(double value)
+void RadBeam::Set_Drift_Scale(double scale)
 {
-	unknown_48 = value;
+	DriftScale = scale;
 }
 
 // FUNCTION: GAMEMD 0x00659530
-void RadBeam::FUN_00659530(int value)
+void RadBeam::Set_Drift(int drift)
 {
-	unknown_50 = value;
+	Drift = drift;
 }
 
 // FUNCTION: GAMEMD 0x00659540
@@ -233,10 +233,7 @@ void RadBeam::Set_Segment_Length(int value)
 #include "dsurface.h"
 #include "_rect.h"
 
-extern const double DAT_007F04C0;
-extern const double DAT_007E2800;
 extern double DegreesToRadians;
-extern const double DAT_007E1738;
 
 // FUNCTION: GAMEMD 0x00659590
 void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
@@ -308,7 +305,7 @@ void RadBeam::Start_Pass(void)
 	step /= SegmentCount;
 	double phase = Frame;
 	CurrentAmplitude = phase / Period * Amplitude;
-	AndAnotherLocation = step;
+	StepDelta = step;
 	PointA = SourceLocation;
 	Tint = Color;
 }
@@ -321,7 +318,7 @@ void RadBeam::Compute_Pulse_Step(void)
 	double fraction = i / SegmentCount;
 	double angle = fraction * span;
 	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	Point3D offset = AndAnotherLocation * (int)i;
+	Point3D offset = StepDelta * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
 	first_z += wave;
@@ -330,7 +327,7 @@ void RadBeam::Compute_Pulse_Step(void)
 	fraction = j / SegmentCount;
 	angle = fraction * span;
 	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	offset = AndAnotherLocation * (int)j;
+	offset = StepDelta * (int)j;
 	PointB = SourceLocation + offset;
 	double next_z = PointB.Z;
 	next_z += wave;
@@ -371,7 +368,7 @@ void RadBeam::Setup_Swing(void)
 	SegmentCount = (int)(Length / SegmentLength);
 	Point3D step(Delta.X, Delta.Y, Delta.Z);
 	step /= SegmentCount;
-	AnotherLocation = step;
+	SwingDelta = step;
 }
 
 // FUNCTION: GAMEMD 0x00659EE0
@@ -385,13 +382,13 @@ void RadBeam::Update_Swing(void)
 		phase = period - (Frame * 2) % period;
 	}
 	CurrentAmplitude = phase / (double)period * Amplitude;
-	Delta = Delta + AnotherLocation * (int)(unknown_50 * Frame * unknown_48);
+	Delta = Delta + SwingDelta * (int)(Drift * Frame * DriftScale);
 	int squared_length = Delta.X * Delta.X + Delta.Y * Delta.Y + Delta.Z * Delta.Z;
 	Length = fastmath::sqrt(squared_length);
 	SegmentCount = (int)(Length / SegmentLength);
 	Point3D step(Delta.X, Delta.Y, Delta.Z);
 	step /= SegmentCount;
-	AndAnotherLocation = step;
+	StepDelta = step;
 }
 
 // TEMPLATE: GAMEMD 0x0065A1B0
@@ -440,7 +437,7 @@ void RadBeam::Compute_Swing_Step(void)
 	double fraction = i / SegmentCount;
 	double angle = fraction * 180.0;
 	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	Coord offset = AndAnotherLocation * (int)i;
+	Coord offset = StepDelta * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
 	first_z += wave;
@@ -449,7 +446,7 @@ void RadBeam::Compute_Swing_Step(void)
 	fraction = j / SegmentCount;
 	angle = fraction * 180.0;
 	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	PointB = SourceLocation + AndAnotherLocation * (int)j;
+	PointB = SourceLocation + StepDelta * (int)j;
 	double next_z = PointB.Z;
 	next_z += wave;
 	PointB.Z = next_z;

@@ -66,7 +66,7 @@ void Theater_Name_Fixup(char * name, TheaterType theater);
 AnimTypeClass::AnimTypeClass(char const * ininame) :
 	BASECLASS(ininame),
 	HeapID(ANIM_NONE),
-	MiddleFrameIndex(0),
+	Biggest(0),
 	MiddleFrameWidth(0),
 	MiddleFrameHeight(0),
 	unknown_2A4(false),
@@ -117,7 +117,7 @@ AnimTypeClass::AnimTypeClass(char const * ininame) :
 	ShouldUseCellDrawer(true),
 	UseNormalLight(false),
 	DemandLoad(false),
-	FreeLoad(false),
+	IsFreeAfterPlaying(false),
 	IsAnimatedTiberium(false),
 	AltPalette(false),
 	Normalized(false),
@@ -257,7 +257,7 @@ void AnimTypeClass::Load_Image(TheaterType theater)
 		if (LoopEnd == 0) {
 			LoopEnd = End;
 		}
-		MiddleFrameIndex = shape->Get_Count() / 2;
+		Biggest = shape->Get_Count() / 2;
 		MiddleFrameWidth = -1;
 		MiddleFrameHeight = -1;
 	}
@@ -481,7 +481,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(PingPong);
 	crc(Reverse);
 	crc(Shadow);
-	crc(MiddleFrameIndex);
+	crc(Biggest);
 	crc(Damage);
 	crc(TiberiumChainReaction);
 	crc(Rate);
@@ -552,7 +552,7 @@ void const * AnimTypeClass::Get_Image_Data(void) const
 // FUNCTION: GAMEMD 0x00428DE0
 void AnimTypeClass::Free_Image(void)
 {
-	if (DemandLoad && ImageData != NULL && FreeLoad) {
+	if (DemandLoad && ImageData != NULL && IsFreeAfterPlaying) {
 		DebugString("Freeing loaded image for %s\n", Full_Name());
 		delete (char *)ImageData;
 		ImageData = NULL;

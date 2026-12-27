@@ -500,7 +500,7 @@ void Selection::Remove_Target_Anims2(void)
 	}
 }
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 
 // FUNCTION: GAMEMD 0x0076DFD0
 // WorldDominationTour::Selection::On_Map_Enter
@@ -777,7 +777,7 @@ void Selection::Set_Long_Description(void)
 }
 
 // FUNCTION: GAMEMD 0x0076ECD0
-void __fastcall FUN_0076ECD0(rc_ptr<Campaign> * campaign, int theater)
+void __fastcall WDT_Review_Campaign(rc_ptr<Campaign> * campaign, int theater)
 {
 	Keyboard->Clear();
 	Selection sel(*campaign, theater);
@@ -827,7 +827,7 @@ bool __fastcall WDT_Select_Campaign(rc_ptr<Campaign> * campaign, int theater)
 // WorldDominationTour::Selection::Start
 void Selection::Start(void)
 {
-	UserInputLocked = false;
+	IgnoreInput = false;
 	if (ThemeName != (char const *)NULL) {
 		Theme.Play_Song(Theme.From_Name(ThemeName.get()));
 		Theme.Set_Repeat(true);

@@ -13,7 +13,7 @@ class LightningStorm
 		static bool HasDeferment(void);
 		static void PrintMessage(void);
 		static void Stop(void);
-		static void Strike2(Coord coord);
+		static void Lightning_Strike(Coord coord);
 
 		static Cell Coords;
 		static DynamicVectorClass<AnimClass const *> CloudsManifesting;

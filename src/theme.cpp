@@ -434,7 +434,7 @@ ThemeType ThemeClass::From_Name(char const * name) const
 }
 
 // FUNCTION: GAMEMD 0x00721270
-char const * ThemeClass::GetID(ThemeType index) const
+char const * ThemeClass::INI_Name(ThemeType index) const
 {
 	if (index >= 0 && index < Themes.Count()) {
 		return Themes[index]->Name;

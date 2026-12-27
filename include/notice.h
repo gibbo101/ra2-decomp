@@ -8,7 +8,7 @@
 class INoticeSink
 {
 	public:
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) = 0;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) = 0;
 };
 
 class INoticeSource

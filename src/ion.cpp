@@ -436,7 +436,7 @@ void IonStormClass::Lightning_Bolt(Cell cell)
 }
 
 // FUNCTION: GAMEMD 0x0053A300
-void LightningStorm::Strike2(Coord coord)
+void LightningStorm::Lightning_Strike(Coord coord)
 {
 	CellClass &cellptr = Map[coord];
 	Coord center = Coord(cellptr.Cell_Coord());
@@ -517,7 +517,7 @@ void IonStormClass::AI(void)
 	for (i = LightningStorm::CloudsManifesting.Count() - 1; i >= 0; i--) {
 		AnimClass const * anim = LightningStorm::CloudsManifesting[i];
 		if (anim->Fetch_Stage() > ((SHPStruct const *)anim->Class_Of()->Get_Image_Data())->Count / 2) {
-			LightningStorm::Strike2(anim->Center_Coord());
+			LightningStorm::Lightning_Strike(anim->Center_Coord());
 			LightningStorm::CloudsManifesting.Delete_Index(i);
 		}
 	}

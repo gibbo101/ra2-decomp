@@ -237,7 +237,7 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 			for (i = 0; i < AITriggerTypes.Count(); i++) {
 				AITriggerTypeClass *trig = AITriggerTypes[i];
 				if (trig != NULL) {
-					if (trig->ConditionMet(house, enemy, skip_base_defense) == true) {
+					if (trig->Process(house, enemy, skip_base_defense) == true) {
 						int weight = (int)trig->Get_Current_Weight();
 						if (weight == 5000) {
 							if (!found_override) {
@@ -340,7 +340,7 @@ bool TeamTypeClass::Read_INI(CCINIClass & ini)
 			idxHouse = house;
 			House = NULL;
 		} else if (house != HOUSE_NONE) {
-			House = HouseClass::FindByCountryIndex(house);
+			House = HouseClass::House_From_HousesType(house);
 			idxHouse = -1;
 		}
 

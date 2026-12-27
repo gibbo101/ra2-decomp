@@ -36,7 +36,7 @@ using namespace WorldDominationTour;
 
 bool FrameAdvanceDraws = true;
 bool FrameRedrawDraws = true;
-void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool flag);
+void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool hide_button);
 
 class MSFrameAnim : public MSAnim
 {

@@ -94,12 +94,12 @@ LoadProgressMgr::LoadProgressMgr(void)
 	LoadMDMix = 0;
 	LoadMessage = 0;
 	LoadBriefing = 0;
-	TitleBarSHP = 0;
-	LoadScreenSHP = 0;
-	LoadBarSHP = 0;
-	TitleBarSHP_loaded = false;
-	LoadScreenSHP_loaded = false;
-	LoadBarSHP_loaded = false;
+	TitleBarShape = 0;
+	PictureShape = 0;
+	TextBarShape = 0;
+	TitleBarShapeLoaded = false;
+	PictureShapeLoaded = false;
+	TextBarShapeLoaded = false;
 	Field54 = 0;
 	Field58 = 0;
 	Field5C = 0;
@@ -117,20 +117,20 @@ void LoadProgressMgr::Compute_Rects(void)
 		int height = (low_res ? LowResHeight : StandardResHeight) - 80;
 		int x = (render_width - width) / 2;
 		int y = (VideoModeHeight - height - 80) / 2;
-		LoadScreenSHPRect.Width = LoadBarSHPRect.Width = TitleBarRect.Width = width;
-		LoadBarSHPRect.X = TitleBarRect.X = x;
+		TextBarRect.Width = PictureRect.Width = TitleBarRect.Width = width;
+		PictureRect.X = TitleBarRect.X = x;
 		TitleBarRect.Y = y;
 		TitleBarRect.Height = 40;
 		y += 40;
-		LoadBarSHPRect.Y = y;
-		LoadScreenSHPRect.X = x;
-		LoadBarSHPRect.Height = height;
+		PictureRect.Y = y;
+		TextBarRect.X = x;
+		PictureRect.Height = height;
 		y += height;
-		LoadScreenSHPRect.Y = y;
-		LoadScreenSHPRect.Height = 40;
+		TextBarRect.Y = y;
+		TextBarRect.Height = 40;
 	} else {
 		int height = low_res ? LowResHeight : StandardResHeight;
-		LoadBarSHPRect.Set((render_width - width) / 2, (VideoModeHeight - height) / 2, width, height);
+		PictureRect.Set((render_width - width) / 2, (VideoModeHeight - height) / 2, width, height);
 	}
 }
 
@@ -139,15 +139,15 @@ Point2D LoadProgressMgr::Text_Origin(void)
 {
 	Point2D p;
 	if (Session.Type == GAME_NORMAL) {
-		p.X = LoadScreenSHPRect.X;
+		p.X = TextBarRect.X;
 		if (VideoModeWidth == LowResWidth) {
 			p.X += 0x54;
 		} else {
 			p.X += 0xa4;
 		}
-		p.Y = LoadScreenSHPRect.Y + 7;
+		p.Y = TextBarRect.Y + 7;
 	} else {
-		p = Rect_Top_Left(&LoadBarSHPRect);
+		p = Rect_Top_Left(&PictureRect);
 		if (VideoModeWidth == LowResWidth) {
 			p.X += 0xc;
 			p.Y += 0x100;
@@ -279,7 +279,7 @@ static inline void __fastcall Shade_Text_Area(wchar_t const * text, Surface * su
 }
 
 namespace OwnerDraw {
-int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int a, int flags, int b, int c, int d);
+int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int unused1, int unused2, int reveal, int fade);
 }
 
 inline RGBClass Int_To_RGB(unsigned short color)
@@ -288,7 +288,7 @@ inline RGBClass Int_To_RGB(unsigned short color)
 }
 
 // FUNCTION: GAMEMD 0x00554280
-static inline void __fastcall Draw_Area_Text(wchar_t const * text, Surface * surface, Rect * rect, unsigned short color, int a)
+static inline void __fastcall Draw_Area_Text(wchar_t const * text, Surface * surface, Rect * rect, unsigned short color, int style)
 {
 	BitFont * font = BitFont::Instance;
 	LTRBStruct bounds;
@@ -297,12 +297,12 @@ static inline void __fastcall Draw_Area_Text(wchar_t const * text, Surface * sur
 	bounds.Right = rect->X + rect->Width;
 	bounds.Bottom = rect->Y + rect->Height;
 	RGBClass rgb = Int_To_RGB(color);
-	OwnerDraw::DrawWideText(surface, text, &bounds, font, (((rgb.Get_Blue() << 8) | rgb.Get_Green()) << 8) | rgb.Get_Red(), a, 0xc, 0, 0, 0);
+	OwnerDraw::DrawWideText(surface, text, &bounds, font, (((rgb.Get_Blue() << 8) | rgb.Get_Green()) << 8) | rgb.Get_Red(), style, 0xc, 0, 0, 0);
 }
 
 static inline bool Is_Observer(void)
 {
-	return (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.Players[0]->Slot.SpectatorFlag == -1;
+	return (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.Players[0]->Slot.ModeTeamIndex == -1;
 }
 
 static void Loading_Filename(char * name, int country, char const * suffix)
@@ -502,26 +502,26 @@ void LoadProgressMgr::Draw(void)
 		int side = Progress.Get_Side();
 		char const * titlebar = Get_Title_Bar_File(VideoModeWidth, VideoModeHeight, side);
 		char const * loadbar = Get_Load_Bar_File(VideoModeWidth, VideoModeHeight, side);
-		TitleBarSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(titlebar, TitleBarSHP_loaded);
-		LoadBarSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(loadbar, LoadBarSHP_loaded);
-		LoadScreenSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(background, LoadScreenSHP_loaded);
+		TitleBarShape = (SHPStruct *)FileSystem::LoadWholeFileEx(titlebar, TitleBarShapeLoaded);
+		TextBarShape = (SHPStruct *)FileSystem::LoadWholeFileEx(loadbar, TextBarShapeLoaded);
+		PictureShape = (SHPStruct *)FileSystem::LoadWholeFileEx(background, PictureShapeLoaded);
 		ConvertClass * titlebar_drawer = Get_Load_Screen_Converter();
 		ConvertClass * screen_drawer = Get_Side_Load_Screen_Converter();
 		ConvertClass * loadbar_drawer = Get_Load_Bar_Converter();
 
 		Point2D pt(TitleBarRect.X, TitleBarRect.Y);
-		if (TitleBarSHP != NULL) {
-			Draw_Shape(*ProgressSurface, *titlebar_drawer, (ShapeSet *)TitleBarSHP, 0, pt, rect, SHAPE_WIN_REL);
+		if (TitleBarShape != NULL) {
+			Draw_Shape(*ProgressSurface, *titlebar_drawer, (ShapeSet *)TitleBarShape, 0, pt, rect, SHAPE_WIN_REL);
 		} else {
 			ProgressSurface->Fill_Rect(rect, TitleBarRect, color);
 		}
-		pt.Y = LoadBarSHPRect.Y;
-		Draw_Shape(*ProgressSurface, *screen_drawer, (ShapeSet *)LoadScreenSHP, 0, pt, rect, SHAPE_WIN_REL);
-		pt.Y = LoadScreenSHPRect.Y;
-		if (LoadBarSHP != NULL) {
-			Draw_Shape(*ProgressSurface, *loadbar_drawer, (ShapeSet *)LoadBarSHP, 0, pt, rect, SHAPE_WIN_REL);
+		pt.Y = PictureRect.Y;
+		Draw_Shape(*ProgressSurface, *screen_drawer, (ShapeSet *)PictureShape, 0, pt, rect, SHAPE_WIN_REL);
+		pt.Y = TextBarRect.Y;
+		if (TextBarShape != NULL) {
+			Draw_Shape(*ProgressSurface, *loadbar_drawer, (ShapeSet *)TextBarShape, 0, pt, rect, SHAPE_WIN_REL);
 		} else {
-			ProgressSurface->Fill_Rect(rect, LoadScreenSHPRect, color);
+			ProgressSurface->Fill_Rect(rect, TextBarRect, color);
 		}
 
 		pt.X = TitleBarRect.X + 10;
@@ -532,11 +532,11 @@ void LoadProgressMgr::Draw(void)
 		}
 		if (LoadBriefing != NULL) {
 			if (low_res) {
-				pt.X = Scen->LS640BriefLocX + LoadBarSHPRect.X;
-				pt.Y = Scen->LS640BriefLocY + LoadBarSHPRect.Y;
+				pt.X = Scen->LS640BriefLocX + PictureRect.X;
+				pt.Y = Scen->LS640BriefLocY + PictureRect.Y;
 			} else {
-				pt.X = Scen->LS800BriefLocX + LoadBarSHPRect.X;
-				pt.Y = Scen->LS800BriefLocY + LoadBarSHPRect.Y;
+				pt.X = Scen->LS800BriefLocX + PictureRect.X;
+				pt.Y = Scen->LS800BriefLocY + PictureRect.Y;
 			}
 			wchar_t buffer[2048];
 			wcscpy(buffer, LoadBriefing);
@@ -559,10 +559,10 @@ void LoadProgressMgr::Draw(void)
 		if (Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 			CoopCampEntry * entry = NULL;
 			CoopCampaignList.Find_Campaign_By_Map(Session.ScenarioFileName, &entry);
-			if (entry->Text48.length() != 0 && entry->Text44.length() != 0) {
-				Load_Coop_Load_Screen_Palette(entry->Text48.get());
+			if (entry->LoadScreenPalette.length() != 0 && entry->LoadScreenName.length() != 0) {
+				Load_Coop_Load_Screen_Palette(entry->LoadScreenPalette.get());
 				drawer = Get_Coop_Load_Screen_Converter();
-				strcpy(name, entry->Text44.get());
+				strcpy(name, entry->LoadScreenName.get());
 				found = true;
 			}
 		}
@@ -580,7 +580,7 @@ void LoadProgressMgr::Draw(void)
 			}
 			drawer = Get_Multiplayer_Load_Screen_Converter();
 		}
-		LoadScreenSHP = (SHPStruct *)FileSystem::LoadWholeFileEx(name, LoadScreenSHP_loaded);
+		PictureShape = (SHPStruct *)FileSystem::LoadWholeFileEx(name, PictureShapeLoaded);
 		CCINIClass ini;
 		CCFileClass file(Session.ScenarioFileName);
 		ini.Load(file, true, false);
@@ -590,9 +590,9 @@ void LoadProgressMgr::Draw(void)
 		} else {
 			preview->Read_INI_Preview(Session.ScenarioFileName);
 		}
-		Point2D origin = Rect_Top_Left(&LoadBarSHPRect);
-		if (drawer != NULL && LoadScreenSHP != NULL) {
-			Draw_Shape(*ProgressSurface, *drawer, (ShapeSet *)LoadScreenSHP, 0, origin, rect, SHAPE_WIN_REL);
+		Point2D origin = Rect_Top_Left(&PictureRect);
+		if (drawer != NULL && PictureShape != NULL) {
+			Draw_Shape(*ProgressSurface, *drawer, (ShapeSet *)PictureShape, 0, origin, rect, SHAPE_WIN_REL);
 		}
 		ColorScheme * scheme = Progress.Loading_Scheme();
 		RGBClass rgb = scheme->HSV;
@@ -659,18 +659,18 @@ void LoadProgressMgr::Copy_Surface(Surface * target)
 // FUNCTION: GAMEMD 0x00554370
 void LoadProgressMgr::Release(void)
 {
-	if (TitleBarSHP_loaded && TitleBarSHP != NULL) {
-		operator delete(TitleBarSHP);
+	if (TitleBarShapeLoaded && TitleBarShape != NULL) {
+		operator delete(TitleBarShape);
 	}
-	TitleBarSHP = NULL;
-	if (LoadScreenSHP_loaded && LoadScreenSHP != NULL) {
-		operator delete(LoadScreenSHP);
+	TitleBarShape = NULL;
+	if (PictureShapeLoaded && PictureShape != NULL) {
+		operator delete(PictureShape);
 	}
-	LoadScreenSHP = NULL;
-	if (LoadBarSHP_loaded && LoadBarSHP != NULL) {
-		operator delete(LoadBarSHP);
+	PictureShape = NULL;
+	if (TextBarShapeLoaded && TextBarShape != NULL) {
+		operator delete(TextBarShape);
 	}
-	LoadBarSHP = NULL;
+	TextBarShape = NULL;
 	Free_Loading_Screen_Palettes();
 	Free_Multiplayer_Load_Screen_Palettes();
 	if (LoadMix != NULL) {
@@ -688,7 +688,7 @@ void LoadProgressMgr::Release(void)
 }
 
 // FUNCTION: GAMEMD 0x00554400
-bool LoadProgressMgr::INoticeSink_Unknown(DWORD message, DWORD extra)
+bool LoadProgressMgr::Handle_Notification(DWORD message, DWORD extra)
 {
 	if (message == 0x11ae) {
 		Copy_Surface(HiddenSurface);

@@ -71,11 +71,11 @@ class AbstractClass : public IPersistStream, public IRTTITypeInfo, public INotic
 		virtual int STDMETHODCALLTYPE What_Am_I(void) const override;
 		virtual int STDMETHODCALLTYPE Fetch_ID(void) const override;
 		virtual void STDMETHODCALLTYPE Create_ID(void) override;
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) override;
 		virtual void Set_Callback(INoticeSink * callback) override;
 
 		virtual void Init(void);
-		void BecomeUntargetable(void);
+		void Remove_Target(void);
 		virtual void Detach(AbstractClass const * target, bool all = true);
 
 		virtual RTTIType Fetch_RTTI(void) const = 0;
@@ -102,8 +102,6 @@ class AbstractClass : public IPersistStream, public IRTTITypeInfo, public INotic
 		virtual Coord As_Coord(void) const;
 
 		virtual void AI(void);
-
-		DirType GetTargetDirection(AbstractClass const * target) const;
 
 #ifdef _DEBUG
 		virtual void Debug_Dump(MonoClass *mono) const {};

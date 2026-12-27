@@ -179,146 +179,146 @@ char * YuriScoreBar07PCX = "mpyscrnlbar07.pcx";
 char * YuriScoreBar08PCX = "mpyscrnlbar08.pcx";
 char * YuriScoreBar09PCX = "mpyscrnlbar09.pcx";
 char * YuriScoreBar10PCX = "mpyscrnlbar10.pcx";
-char const * DAT_00844B9C = "DIALOGN.PAL";
-char const * DAT_00844BA0 = "DIALOGY.PAL";
-char const * DAT_00844BA4 = "DIALOG.PAL";
-char const * DAT_00844BA8 = "MAINBTTN.PAL";
-char const * DAT_00844BAC = "LDSCRN.PAL";
-char const * DAT_00844BB0 = "LDSCRNA.PAL";
-char const * DAT_00844BB4 = "LDSCRNS.PAL";
-char const * DAT_00844BB8 = "LDSCRNS.PAL";
-char const * DAT_00844BBC = "SPLDBR.PAL";
-char const * DAT_00844BC0 = "MPLS.PAL";
-char const * DAT_00844BC4 = "MPLSOBS.PAL";
-char const * DAT_00844BC8 = "ASCORE.PAL";
-char const * DAT_00844BCC = "SSCORE.PAL";
-char const * DAT_00844BD0 = "YSCORE.PAL";
-char const * DAT_00844BD4 = "MPASCRN.PAL";
-char const * DAT_00844BD8 = "MPSSCRN.PAL";
-char const * DAT_00844BDC = "MPYSCRN.PAL";
-char const * DAT_00844BE0 = "FSSCRN.PAL";
-char const * DAT_00844BE4 = "SHELL.PAL";
-char const * DAT_00844BE8 = "SHELL2.PAL";
-char const * DAT_00844BEC = "SDBTNANM.PAL";
-char const * DAT_00844BF0 = "SIDEBAR.PAL";
-char const * DAT_00844BF4 = "UIBKGD.PAL";
-char const * DAT_00844BF8 = "UIBKGDY.PAL";
-char const * DAT_00844BFC = "RADARYURI.PAL";
-char const * DAT_00844C00 = "SIDEBAR.PAL";
-char const * DAT_00844C04 = "OBSERVER.PAL";
-char const * DAT_00844C08 = "YRII.PAL";
-char const * DAT_00844C0C = "MPLSU.PAL";
-char const * DAT_00844C10 = "MPLSF.PAL";
-char const * DAT_00844C14 = "MPLSG.PAL";
-char const * DAT_00844C18 = "MPLSI.PAL";
-char const * DAT_00844C1C = "MPLSK.PAL";
-char const * DAT_00844C20 = "MPLSL.PAL";
-char const * DAT_00844C24 = "MPLSR.PAL";
-char const * DAT_00844C28 = "MPLSUK.PAL";
-char const * DAT_00844C2C = "MPLSC.PAL";
-char const * DAT_00844C30 = "MPYLS.PAL";
-char const * DAT_00844C34 = "TTLBR640.SHP";
-char const * DAT_00844C38 = "TTLBR800.SHP";
-char const * DAT_00844C3C = "SPLDBRS.SHP";
-char const * DAT_00844C40 = "SPLDBRL.SHP";
-char const * DAT_00844C44 = "PUDLGBGN.SHP";
-char const * DAT_00844C48 = "PUDLGBGA.SHP";
-char const * DAT_00844C4C = "PUDLGBGS.SHP";
-char const * DAT_00844C50 = "PUDLGBGY.SHP";
-char const * DAT_00844C54 = "MNBTTN.SHP";
-char const * DAT_00844C58 = "ASCRBKSM.SHP";
-char const * DAT_00844C5C = "ASCRBKMD.SHP";
-char const * DAT_00844C60 = "ASCRTSM.SHP";
-char const * DAT_00844C64 = "ASCRTMD.SHP";
-char const * DAT_00844C68 = "ASCRASM.SHP";
-char const * DAT_00844C6C = "ASCRAMD.SHP";
-char const * DAT_00844C70 = "SSCRBKSM.SHP";
-char const * DAT_00844C74 = "SSCRBKMD.SHP";
-char const * DAT_00844C78 = "SSCRTSM.SHP";
-char const * DAT_00844C7C = "SSCRTMD.SHP";
-char const * DAT_00844C80 = "SSCRASM.SHP";
-char const * DAT_00844C84 = "SSCRAMD.SHP";
-char const * DAT_00844C88 = "SSCRBKSM.SHP";
-char const * DAT_00844C8C = "SYCRBKMD.SHP";
-char const * DAT_00844C90 = "SSCRTSM.SHP";
-char const * DAT_00844C94 = "SYCRTMD.SHP";
-char const * DAT_00844C98 = "SSCRASM.SHP";
-char const * DAT_00844C9C = "SYCRAMD.SHP";
-char const * DAT_00844CA0 = "MPASCRNS.SHP";
-char const * DAT_00844CA4 = "MPASCRNL.SHP";
-char const * DAT_00844CA8 = "MPSSCRNS.SHP";
-char const * DAT_00844CAC = "MPSSCRNL.SHP";
-char const * DAT_00844CB0 = "MPSSCRNS.SHP";
-char const * DAT_00844CB4 = "MPYSCRNL.SHP";
-char const * DAT_00844CB8 = "FSASM.SHP";
-char const * DAT_00844CBC = "FSBCSM.SHP";
-char const * DAT_00844CC0 = "FSBCLG.SHP";
-char const * DAT_00844CC4 = "FSSSM.SHP";
-char const * DAT_00844CC8 = "FSSSM.SHP";
-char const * DAT_00844CCC = "FSSLG.SHP";
-char const * DAT_00844CD0 = "FSBKGDSM.SHP";
-char const * DAT_00844CD4 = "SDBTNANM.SHP";
-char const * DAT_00844CD8 = "SDMPBTN.SHP";
-char const * DAT_00844CDC = "SDWRNTMP.SHP";
-char const * DAT_00844CE0 = "MNSCRNS.SHP";
-char const * DAT_00844CE4 = "MNSCRNL.SHP";
-char const * DAT_00844CE8 = "SDTP.SHP";
-char const * DAT_00844CEC = "SDBTNBKGD.SHP";
-char const * DAT_00844CF0 = "SDBTM.SHP";
-char const * DAT_00844CF4 = "LWSCRNS.SHP";
-char const * DAT_00844CF8 = "LWSCRNL.SHP";
-char const * DAT_00844CFC = "SIDEBTTN.SHP";
-char const * DAT_00844D00 = "BKGDSM.SHP";
-char const * DAT_00844D04 = "BKGDMD.SHP";
-char const * DAT_00844D08 = "BKGDLG.SHP";
-char const * DAT_00844D0C = "CREDITS.SHP";
-char const * DAT_00844D10 = "TOP.SHP";
-char const * DAT_00844D14 = "RADAR.SHP";
-char const * DAT_00844D18 = "SIDE1.SHP";
-char const * DAT_00844D1C = "SIDE2.SHP";
-char const * DAT_00844D20 = "SIDE2B.SHP";
-char const * DAT_00844D24 = "SIDE3.SHP";
-char const * DAT_00844D28 = "ADDON.SHP";
-char const * DAT_00844D2C = "LSPACER.SHP";
-char const * DAT_00844D30 = "LENDCAP.SHP";
-char const * DAT_00844D34 = "BTTNBKGD.SHP";
-char const * DAT_00844D38 = "RENDCAP.SHP";
-char const * DAT_00844D3C = "BKGDMDY.SHP";
-char const * DAT_00844D40 = "BKGDSMY.SHP";
-char const * DAT_00844D44 = "BKGDLGY.SHP";
-char const * DAT_00844D48 = "RADARY.SHP";
-char const * DAT_00844D4C = "FSALG.SHP";
-char const * DAT_00844D50 = "FSALG.PAL";
-char const * DAT_00844D54 = "FSSLG.SHP";
-char const * DAT_00844D58 = "FSSLG.PAL";
-char const * DAT_00844D5C = "FSBKGDLG.SHP";
-char const * DAT_00844D60 = "FSBKGDLG.PAL";
-char const * DAT_00844D64 = "MnScrnLCustomizeBattle.shp";
-char const * DAT_00844D68 = "MnScrnLCustomizeBattle.PAL";
-char const * DAT_00844D6C = "MnScrnLCoopGameSetup.shp";
-char const * DAT_00844D70 = "MnScrnLCoopGameSetup.PAL";
-char const * DAT_00844D74 = "MnScrnLCustomMatchLobby.shp";
-char const * DAT_00844D78 = "MnScrnLCustomMatchLobby.pal";
-char const * DAT_00844D7C = "MnScrnLMyInformation.shp";
-char const * DAT_00844D80 = "MnScrnLMyInformation.PAL";
-char const * DAT_00844D84 = "MultiplaySelection.shp";
-char const * DAT_00844D88 = "MultiplaySelection.PAL";
-char const * DAT_00844D8C = "LoginScreen.shp";
-char const * DAT_00844D90 = "LoginScreen.PAL";
-char const * DAT_00844D94 = "RegistrationScreen.shp";
-char const * DAT_00844D98 = "RegistrationScreen.PAL";
-char const * DAT_00844D9C = "NewNick2.shp";
-char const * DAT_00844DA0 = "NewNick2.PAL";
-char const * DAT_00844DA4 = "BuddyList.shp";
-char const * DAT_00844DA8 = "BuddyList.PAL";
-char const * DAT_00844DAC = "quickmatch.shp";
-char const * DAT_00844DB0 = "quickmatch.PAL";
-char const * DAT_00844DB4 = "AutoLoginQuery.shp";
-char const * DAT_00844DB8 = "AutoLoginQuery.PAL";
-char const * DAT_00844DBC = "WOLOptions.shp";
-char const * DAT_00844DC0 = "WOLOptions.PAL";
-char const * DAT_00844DC4 = "WOLSoundOptions.shp";
-char const * DAT_00844DC8 = "WOLSoundOptions.PAL";
+char const * DialogNPAL = "DIALOGN.PAL";
+char const * DialogYPAL = "DIALOGY.PAL";
+char const * DialogPAL = "DIALOG.PAL";
+char const * MainButtonPAL = "MAINBTTN.PAL";
+char const * LoadScreenPAL = "LDSCRN.PAL";
+char const * AlliedSideLoadScreenPAL = "LDSCRNA.PAL";
+char const * SovietSideLoadScreenPAL = "LDSCRNS.PAL";
+char const * YuriSideLoadScreenPAL = "LDSCRNS.PAL";
+char const * LoadBarPAL = "SPLDBR.PAL";
+char const * MultiplayerLoadScreenPAL = "MPLS.PAL";
+char const * ObserverMultiplayerLoadScreenPAL = "MPLSOBS.PAL";
+char const * AlliedScoreScreenPAL = "ASCORE.PAL";
+char const * SovietScoreScreenPAL = "SSCORE.PAL";
+char const * YuriScoreScreenPAL = "YSCORE.PAL";
+char const * AlliedMultiplayerScoreScreenPAL = "MPASCRN.PAL";
+char const * SovietMultiplayerScoreScreenPAL = "MPSSCRN.PAL";
+char const * YuriMultiplayerScoreScreenPAL = "MPYSCRN.PAL";
+char const * FSScreenPAL = "FSSCRN.PAL";
+char const * ShellPAL = "SHELL.PAL";
+char const * Shell2PAL = "SHELL2.PAL";
+char const * SmallButtonAnimPAL = "SDBTNANM.PAL";
+char const * SidebarPAL = "SIDEBAR.PAL";
+char const * UIBackgroundPAL = "UIBKGD.PAL";
+char const * YuriUIBackgroundPAL = "UIBKGDY.PAL";
+char const * YuriRadarPAL = "RADARYURI.PAL";
+char const * RadarPAL = "SIDEBAR.PAL";
+char const * ObserverPAL = "OBSERVER.PAL";
+char const * YuriFlagPAL = "YRII.PAL";
+char const * AmericaMultiplayerLoadScreenPAL = "MPLSU.PAL";
+char const * FranceMultiplayerLoadScreenPAL = "MPLSF.PAL";
+char const * GermanyMultiplayerLoadScreenPAL = "MPLSG.PAL";
+char const * IraqMultiplayerLoadScreenPAL = "MPLSI.PAL";
+char const * KoreaMultiplayerLoadScreenPAL = "MPLSK.PAL";
+char const * LibyaMultiplayerLoadScreenPAL = "MPLSL.PAL";
+char const * RussiaMultiplayerLoadScreenPAL = "MPLSR.PAL";
+char const * BritainMultiplayerLoadScreenPAL = "MPLSUK.PAL";
+char const * CubaMultiplayerLoadScreenPAL = "MPLSC.PAL";
+char const * YuriMultiplayerLoadScreenPAL = "MPYLS.PAL";
+char const * LoadScreenTitleBar640SHP = "TTLBR640.SHP";
+char const * LoadScreenTitleBarSHP = "TTLBR800.SHP";
+char const * LoadScreenBar640SHP = "SPLDBRS.SHP";
+char const * LoadScreenBarSHP = "SPLDBRL.SHP";
+char const * PopupBackdropSHP = "PUDLGBGN.SHP";
+char const * AlliedPopupBackdropSHP = "PUDLGBGA.SHP";
+char const * SovietPopupBackdropSHP = "PUDLGBGS.SHP";
+char const * YuriPopupBackdropSHP = "PUDLGBGY.SHP";
+char const * CloseButtonSHP = "MNBTTN.SHP";
+char const * AlliedScoreScreenBackdrop640SHP = "ASCRBKSM.SHP";
+char const * AlliedScoreScreenBackdropSHP = "ASCRBKMD.SHP";
+char const * AlliedScoreScreenTransition640SHP = "ASCRTSM.SHP";
+char const * AlliedScoreScreenTransitionSHP = "ASCRTMD.SHP";
+char const * AlliedScoreScreenAnim640SHP = "ASCRASM.SHP";
+char const * AlliedScoreScreenAnimSHP = "ASCRAMD.SHP";
+char const * SovietScoreScreenBackdrop640SHP = "SSCRBKSM.SHP";
+char const * SovietScoreScreenBackdropSHP = "SSCRBKMD.SHP";
+char const * SovietScoreScreenTransition640SHP = "SSCRTSM.SHP";
+char const * SovietScoreScreenTransitionSHP = "SSCRTMD.SHP";
+char const * SovietScoreScreenAnim640SHP = "SSCRASM.SHP";
+char const * SovietScoreScreenAnimSHP = "SSCRAMD.SHP";
+char const * YuriScoreScreenBackdrop640SHP = "SSCRBKSM.SHP";
+char const * YuriScoreScreenBackdropSHP = "SYCRBKMD.SHP";
+char const * YuriScoreScreenTransition640SHP = "SSCRTSM.SHP";
+char const * YuriScoreScreenTransitionSHP = "SYCRTMD.SHP";
+char const * YuriScoreScreenAnim640SHP = "SSCRASM.SHP";
+char const * YuriScoreScreenAnimSHP = "SYCRAMD.SHP";
+char const * AlliedMultiplayerScoreScreen640SHP = "MPASCRNS.SHP";
+char const * AlliedMultiplayerScoreScreenSHP = "MPASCRNL.SHP";
+char const * SovietMultiplayerScoreScreen640SHP = "MPSSCRNS.SHP";
+char const * SovietMultiplayerScoreScreenSHP = "MPSSCRNL.SHP";
+char const * YuriMultiplayerScoreScreen640SHP = "MPSSCRNS.SHP";
+char const * YuriMultiplayerScoreScreenSHP = "MPYSCRNL.SHP";
+char const * FSAllied640SHP = "FSASM.SHP";
+char const * FSButtonCorner640SHP = "FSBCSM.SHP";
+char const * FSButtonCornerSHP = "FSBCLG.SHP";
+char const * FSSoviet640SHP = "FSSSM.SHP";
+char const * FSSoviet2_640SHP = "FSSSM.SHP";
+char const * FSSoviet2SHP = "FSSLG.SHP";
+char const * FSBackdrop640SHP = "FSBKGDSM.SHP";
+char const * SmallButtonAnimSHP = "SDBTNANM.SHP";
+char const * SidePanelButtonSHP = "SDMPBTN.SHP";
+char const * SidePanelTopTransitionSHP = "SDWRNTMP.SHP";
+char const * MainScreen640SHP = "MNSCRNS.SHP";
+char const * MainScreenSHP = "MNSCRNL.SHP";
+char const * SidePanelTopSHP = "SDTP.SHP";
+char const * SidePanelTileSHP = "SDBTNBKGD.SHP";
+char const * SidePanelBottomSHP = "SDBTM.SHP";
+char const * LowerScreen640SHP = "LWSCRNS.SHP";
+char const * LowerScreenSHP = "LWSCRNL.SHP";
+char const * SideButtonSHP = "SIDEBTTN.SHP";
+char const * UIBackground640SHP = "BKGDSM.SHP";
+char const * UIBackground800SHP = "BKGDMD.SHP";
+char const * UIBackground1024SHP = "BKGDLG.SHP";
+char const * CreditsTabSHP = "CREDITS.SHP";
+char const * RadarFrameSHP = "TOP.SHP";
+char const * RadarAnimSHP = "RADAR.SHP";
+char const * Side1SHP = "SIDE1.SHP";
+char const * Side2SHP = "SIDE2.SHP";
+char const * Side2BSHP = "SIDE2B.SHP";
+char const * Side3SHP = "SIDE3.SHP";
+char const * SideAddonSHP = "ADDON.SHP";
+char const * CommandBarSpacerSHP = "LSPACER.SHP";
+char const * CommandBarThumbSHP = "LENDCAP.SHP";
+char const * CommandBarTileSHP = "BTTNBKGD.SHP";
+char const * CommandBarRightCapSHP = "RENDCAP.SHP";
+char const * YuriUIBackground800SHP = "BKGDMDY.SHP";
+char const * YuriUIBackground640SHP = "BKGDSMY.SHP";
+char const * YuriUIBackground1024SHP = "BKGDLGY.SHP";
+char const * YuriRadarAnimSHP = "RADARY.SHP";
+char const * FSAlliedSHP = "FSALG.SHP";
+char const * FSAlliedPAL = "FSALG.PAL";
+char const * FSSovietSHP = "FSSLG.SHP";
+char const * FSSovietPAL = "FSSLG.PAL";
+char const * FSBackdropSHP = "FSBKGDLG.SHP";
+char const * FSBackdropPAL = "FSBKGDLG.PAL";
+char const * CustomizeBattleBackdropSHP = "MnScrnLCustomizeBattle.shp";
+char const * CustomizeBattlePAL = "MnScrnLCustomizeBattle.PAL";
+char const * CoopGameSetupBackdropSHP = "MnScrnLCoopGameSetup.shp";
+char const * CoopGameSetupPAL = "MnScrnLCoopGameSetup.PAL";
+char const * CustomMatchLobbyBackdropSHP = "MnScrnLCustomMatchLobby.shp";
+char const * CustomMatchLobbyPAL = "MnScrnLCustomMatchLobby.pal";
+char const * MyInformationBackdropSHP = "MnScrnLMyInformation.shp";
+char const * MyInformationPAL = "MnScrnLMyInformation.PAL";
+char const * MultiplaySelectionBackdropSHP = "MultiplaySelection.shp";
+char const * MultiplaySelectionPAL = "MultiplaySelection.PAL";
+char const * LoginScreenBackdropSHP = "LoginScreen.shp";
+char const * LoginScreenPAL = "LoginScreen.PAL";
+char const * RegistrationScreenBackdropSHP = "RegistrationScreen.shp";
+char const * RegistrationScreenPAL = "RegistrationScreen.PAL";
+char const * NewNickBackdropSHP = "NewNick2.shp";
+char const * NewNickPAL = "NewNick2.PAL";
+char const * BuddyListBackdropSHP = "BuddyList.shp";
+char const * BuddyListPAL = "BuddyList.PAL";
+char const * QuickMatchBackdropSHP = "quickmatch.shp";
+char const * QuickMatchPAL = "quickmatch.PAL";
+char const * AutoLoginQueryBackdropSHP = "AutoLoginQuery.shp";
+char const * AutoLoginQueryPAL = "AutoLoginQuery.PAL";
+char const * WOLOptionsBackdropSHP = "WOLOptions.shp";
+char const * WOLOptionsPAL = "WOLOptions.PAL";
+char const * WOLSoundOptionsBackdropSHP = "WOLSoundOptions.shp";
+char const * WOLSoundOptionsPAL = "WOLSoundOptions.PAL";
 
 // Palette and converter pairs for the dialog and button interface art.
 
@@ -457,7 +457,7 @@ PaletteClass * FSBackdropPalette = NULL;
 ConvertClass * FSBackdropConverter = NULL;
 
 bool FSSovietShapeAllocated = false;
-bool DAT_00B0FCCB = false;
+bool FSUnusedSovietShapeAllocated = false;
 bool FSBackdropShapeAllocated = false;
 bool CustomizeBattleShapeAllocated = false;
 bool CustomizeBattleArtLoaded = false;
@@ -683,20 +683,20 @@ ConvertClass * GetCloseButtonConvert(void)
 // FUNCTION: GAMEMD 0x0072B060
 void Load_Popup_Dialog_Shapes(void)
 {
-	PopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C44, PopupBackdropShapeAllocated);
-	AlliedPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C48, AlliedPopupBackdropShapeAllocated);
-	SovietPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C4C, SovietPopupBackdropShapeAllocated);
-	YuriPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C50, YuriPopupBackdropShapeAllocated);
-	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C54, CloseButtonShapeAllocated);
+	PopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(PopupBackdropSHP, PopupBackdropShapeAllocated);
+	AlliedPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedPopupBackdropSHP, AlliedPopupBackdropShapeAllocated);
+	SovietPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietPopupBackdropSHP, SovietPopupBackdropShapeAllocated);
+	YuriPopupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriPopupBackdropSHP, YuriPopupBackdropShapeAllocated);
+	OwnerDraw::CloseButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CloseButtonSHP, CloseButtonShapeAllocated);
 }
 
 // FUNCTION: GAMEMD 0x0072B0D0
 void Load_Dialog_Palettes(void)
 {
-	Load_Art_Palette(DAT_00844BA4, &DialogPalette, &DialogConverter);
-	Load_Art_Palette(DAT_00844BA0, &DialogYPalette, &DialogYConverter);
-	Load_Art_Palette(DAT_00844B9C, &DialogNPalette, &DialogNConverter);
-	Load_Art_Palette(DAT_00844BA8, &MainButtonPalette, &MainButtonConverter);
+	Load_Art_Palette(DialogPAL, &DialogPalette, &DialogConverter);
+	Load_Art_Palette(DialogYPAL, &DialogYPalette, &DialogYConverter);
+	Load_Art_Palette(DialogNPAL, &DialogNPalette, &DialogNConverter);
+	Load_Art_Palette(MainButtonPAL, &MainButtonPalette, &MainButtonConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072B130
@@ -779,9 +779,9 @@ void Free_Dialog_Palettes(void)
 // FUNCTION: GAMEMD 0x0072B2F0
 char const * __fastcall Get_Title_Bar_File(int width, int height, int side)
 {
-	char const * name = DAT_00844C34;
+	char const * name = LoadScreenTitleBar640SHP;
 	if (width != 640) {
-		name = DAT_00844C38;
+		name = LoadScreenTitleBarSHP;
 	}
 	return name;
 }
@@ -789,9 +789,9 @@ char const * __fastcall Get_Title_Bar_File(int width, int height, int side)
 // FUNCTION: GAMEMD 0x0072B310
 char const * __fastcall Get_Load_Bar_File(int width, int height, int side)
 {
-	char const * name = DAT_00844C3C;
+	char const * name = LoadScreenBar640SHP;
 	if (width != 640) {
-		name = DAT_00844C40;
+		name = LoadScreenBarSHP;
 	}
 	return name;
 }
@@ -850,19 +850,19 @@ void __fastcall Load_Side_Load_Screen_Palette(char const * name)
 void __fastcall Load_Loading_Screen_Palettes(int side)
 {
 	if (!LoadScreenConverter) {
-		Load_Art_Palette(DAT_00844BAC, &LoadScreenPalette, &LoadScreenConverter);
+		Load_Art_Palette(LoadScreenPAL, &LoadScreenPalette, &LoadScreenConverter);
 	}
 	if (!SideLoadScreenConverter) {
 		if (side == 0) {
-			Load_Art_Palette(DAT_00844BB0, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(AlliedSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else if (side == 1) {
-			Load_Art_Palette(DAT_00844BB4, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(SovietSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		} else {
-			Load_Art_Palette(DAT_00844BB8, &SideLoadScreenPalette, &SideLoadScreenConverter);
+			Load_Art_Palette(YuriSideLoadScreenPAL, &SideLoadScreenPalette, &SideLoadScreenConverter);
 		}
 	}
 	if (!LoadBarConverter) {
-		Load_Art_Palette(DAT_00844BBC, &LoadBarPalette, &LoadBarConverter);
+		Load_Art_Palette(LoadBarPAL, &LoadBarPalette, &LoadBarConverter);
 	}
 }
 
@@ -940,29 +940,29 @@ zero:
 		return;
 	}
 	if (Game::ObserverMode) {
-		Load_Art_Palette(DAT_00844BC4, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+		Load_Art_Palette(ObserverMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		MultiplayerLoadScreenPaletteKind = 2;
 	} else {
 		if (country == 0) {
-			Load_Art_Palette(DAT_00844C0C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(AmericaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 1) {
-			Load_Art_Palette(DAT_00844C1C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(KoreaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 2) {
-			Load_Art_Palette(DAT_00844C10, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(FranceMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 3) {
-			Load_Art_Palette(DAT_00844C14, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(GermanyMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 4) {
-			Load_Art_Palette(DAT_00844C28, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(BritainMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 5) {
-			Load_Art_Palette(DAT_00844C20, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(LibyaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 6) {
-			Load_Art_Palette(DAT_00844C18, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(IraqMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 7) {
-			Load_Art_Palette(DAT_00844C2C, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(CubaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 8) {
-			Load_Art_Palette(DAT_00844C24, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(RussiaMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		} else if (country == 9) {
-			Load_Art_Palette(DAT_00844C30, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
+			Load_Art_Palette(YuriMultiplayerLoadScreenPAL, &MultiplayerLoadScreenPalette, &MultiplayerLoadScreenConverter);
 		}
 		MultiplayerLoadScreenPaletteKind = 1;
 	}
@@ -1053,14 +1053,14 @@ ConvertClass * Get_WOL_Sound_Options_Converter(void)
 void Load_WOL_Sound_Options_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		WOLSoundOptionsBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DC4, WOLSoundOptionsShapeAllocated);
+		WOLSoundOptionsBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(WOLSoundOptionsBackdropSHP, WOLSoundOptionsShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072BA10
 void Load_WOL_Sound_Options_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DC8, &WOLSoundOptionsPalette, &WOLSoundOptionsConverter);
+	Load_Art_Palette(WOLSoundOptionsPAL, &WOLSoundOptionsPalette, &WOLSoundOptionsConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BA30
@@ -1138,14 +1138,14 @@ ConvertClass * Get_WOL_Options_Converter(void)
 void Load_WOL_Options_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		WOLOptionsBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DBC, WOLOptionsShapeAllocated);
+		WOLOptionsBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(WOLOptionsBackdropSHP, WOLOptionsShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072BBF0
 void Load_WOL_Options_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DC0, &WOLOptionsPalette, &WOLOptionsConverter);
+	Load_Art_Palette(WOLOptionsPAL, &WOLOptionsPalette, &WOLOptionsConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BC10
@@ -1223,14 +1223,14 @@ ConvertClass * Get_Auto_Login_Query_Converter(void)
 void Load_Auto_Login_Query_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		AutoLoginQueryBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DB4, AutoLoginQueryShapeAllocated);
+		AutoLoginQueryBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AutoLoginQueryBackdropSHP, AutoLoginQueryShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072BDD0
 void Load_Auto_Login_Query_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DB8, &AutoLoginQueryPalette, &AutoLoginQueryConverter);
+	Load_Art_Palette(AutoLoginQueryPAL, &AutoLoginQueryPalette, &AutoLoginQueryConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BDF0
@@ -1308,14 +1308,14 @@ ConvertClass * Get_Quick_Match_Converter(void)
 void Load_Quick_Match_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		QuickMatchBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DAC, QuickMatchShapeAllocated);
+		QuickMatchBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(QuickMatchBackdropSHP, QuickMatchShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072BFB0
 void Load_Quick_Match_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DB0, &QuickMatchPalette, &QuickMatchConverter);
+	Load_Art_Palette(QuickMatchPAL, &QuickMatchPalette, &QuickMatchConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072BFD0
@@ -1393,14 +1393,14 @@ ConvertClass * Get_Buddy_List_Converter(void)
 void Load_Buddy_List_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		BuddyListBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844DA4, BuddyListShapeAllocated);
+		BuddyListBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(BuddyListBackdropSHP, BuddyListShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072C190
 void Load_Buddy_List_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DA8, &BuddyListPalette, &BuddyListConverter);
+	Load_Art_Palette(BuddyListPAL, &BuddyListPalette, &BuddyListConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C1B0
@@ -1478,14 +1478,14 @@ ConvertClass * Get_New_Nick_Converter(void)
 void Load_New_Nick_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		NewNickBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D9C, NewNickShapeAllocated);
+		NewNickBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(NewNickBackdropSHP, NewNickShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072C370
 void Load_New_Nick_Palette(void)
 {
-	Load_Art_Palette(DAT_00844DA0, &NewNickPalette, &NewNickConverter);
+	Load_Art_Palette(NewNickPAL, &NewNickPalette, &NewNickConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C390
@@ -1563,14 +1563,14 @@ ConvertClass * Get_Registration_Screen_Converter(void)
 void Load_Registration_Screen_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		RegistrationScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D94, RegistrationScreenShapeAllocated);
+		RegistrationScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(RegistrationScreenBackdropSHP, RegistrationScreenShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072C550
 void Load_Registration_Screen_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D98, &RegistrationScreenPalette, &RegistrationScreenConverter);
+	Load_Art_Palette(RegistrationScreenPAL, &RegistrationScreenPalette, &RegistrationScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C570
@@ -1648,14 +1648,14 @@ ConvertClass * Get_Login_Screen_Converter(void)
 void Load_Login_Screen_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		LoginScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D8C, LoginScreenShapeAllocated);
+		LoginScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(LoginScreenBackdropSHP, LoginScreenShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072C730
 void Load_Login_Screen_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D90, &LoginScreenPalette, &LoginScreenConverter);
+	Load_Art_Palette(LoginScreenPAL, &LoginScreenPalette, &LoginScreenConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C750
@@ -1733,14 +1733,14 @@ ConvertClass * Get_Multiplay_Selection_Converter(void)
 void Load_Multiplay_Selection_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		MultiplaySelectionBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D84, MultiplaySelectionShapeAllocated);
+		MultiplaySelectionBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(MultiplaySelectionBackdropSHP, MultiplaySelectionShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072C910
 void Load_Multiplay_Selection_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D88, &MultiplaySelectionPalette, &MultiplaySelectionConverter);
+	Load_Art_Palette(MultiplaySelectionPAL, &MultiplaySelectionPalette, &MultiplaySelectionConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072C930
@@ -1818,14 +1818,14 @@ ConvertClass * Get_My_Information_Converter(void)
 void Load_My_Information_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		MyInformationBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D7C, MyInformationShapeAllocated);
+		MyInformationBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(MyInformationBackdropSHP, MyInformationShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072CAF0
 void Load_My_Information_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D80, &MyInformationPalette, &MyInformationConverter);
+	Load_Art_Palette(MyInformationPAL, &MyInformationPalette, &MyInformationConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072CB10
@@ -1984,14 +1984,14 @@ ConvertClass * Get_Custom_Match_Lobby_Converter(void)
 void Load_Custom_Match_Lobby_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		CustomMatchLobbyBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D74, CustomMatchLobbyShapeAllocated);
+		CustomMatchLobbyBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CustomMatchLobbyBackdropSHP, CustomMatchLobbyShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072CE90
 void Load_Custom_Match_Lobby_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D78, &CustomMatchLobbyPalette, &CustomMatchLobbyConverter);
+	Load_Art_Palette(CustomMatchLobbyPAL, &CustomMatchLobbyPalette, &CustomMatchLobbyConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072CEB0
@@ -2068,14 +2068,14 @@ ConvertClass * Get_Coop_Game_Setup_Converter(void)
 void Load_Coop_Game_Setup_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		CoopGameSetupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D6C, CoopGameSetupShapeAllocated);
+		CoopGameSetupBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CoopGameSetupBackdropSHP, CoopGameSetupShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072D070
 void Load_Coop_Game_Setup_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D70, &CoopGameSetupPalette, &CoopGameSetupConverter);
+	Load_Art_Palette(CoopGameSetupPAL, &CoopGameSetupPalette, &CoopGameSetupConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072D090
@@ -2152,14 +2152,14 @@ ConvertClass * Get_Customize_Battle_Converter(void)
 void Load_Customize_Battle_Shape(void)
 {
 	if (VideoModeWidth == 0x320) {
-		CustomizeBattleBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D64, CustomizeBattleShapeAllocated);
+		CustomizeBattleBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CustomizeBattleBackdropSHP, CustomizeBattleShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072D250
 void Load_Customize_Battle_Palette(void)
 {
-	Load_Art_Palette(DAT_00844D68, &CustomizeBattlePalette, &CustomizeBattleConverter);
+	Load_Art_Palette(CustomizeBattlePAL, &CustomizeBattlePalette, &CustomizeBattleConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072D270
@@ -2200,11 +2200,11 @@ void __fastcall Load_Side_Score_Screen_Art(int index)
 		Load_Side_Score_Screen_Shapes(index);
 		char const * name;
 		if (index == 0) {
-			name = DAT_00844BC8;
+			name = AlliedScoreScreenPAL;
 		} else {
-			name = DAT_00844BCC;
+			name = SovietScoreScreenPAL;
 			if (index != 1) {
-				name = DAT_00844BD0;
+				name = YuriScoreScreenPAL;
 			}
 		}
 		Load_Art_Palette(name, &SideScoreScreenPalette, &SideScoreScreenConverter);
@@ -2248,33 +2248,33 @@ void __fastcall Load_Side_Score_Screen_Shapes(int index)
 {
 	if (index == 0) {
 		if (VideoModeWidth == 0x280) {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C58, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C60, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C68, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenBackdrop640SHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenTransition640SHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenAnim640SHP, SideScoreScreenAnimShapeAllocated);
 		} else {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C5C, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C64, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C6C, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenBackdropSHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenTransitionSHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(AlliedScoreScreenAnimSHP, SideScoreScreenAnimShapeAllocated);
 		}
 	} else if (index == 1) {
 		if (VideoModeWidth == 0x280) {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C70, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C78, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C80, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenBackdrop640SHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenTransition640SHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenAnim640SHP, SideScoreScreenAnimShapeAllocated);
 		} else {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C74, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C7C, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C84, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenBackdropSHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenTransitionSHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SovietScoreScreenAnimSHP, SideScoreScreenAnimShapeAllocated);
 		}
 	} else {
 		if (VideoModeWidth == 0x280) {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C88, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C90, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C98, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenBackdrop640SHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenTransition640SHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenAnim640SHP, SideScoreScreenAnimShapeAllocated);
 		} else {
-			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C8C, SideScoreScreenBackdropShapeAllocated);
-			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C94, SideScoreScreenTransitionShapeAllocated);
-			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844C9C, SideScoreScreenAnimShapeAllocated);
+			SideScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenBackdropSHP, SideScoreScreenBackdropShapeAllocated);
+			SideScoreScreenTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenTransitionSHP, SideScoreScreenTransitionShapeAllocated);
+			SideScoreScreenAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriScoreScreenAnimSHP, SideScoreScreenAnimShapeAllocated);
 		}
 	}
 }
@@ -2283,9 +2283,9 @@ void __fastcall Load_Side_Score_Screen_Shapes(int index)
 void __fastcall Load_Side_Score_Screen_Palette(int index)
 {
 	if (index == 0) {
-		Load_Art_Palette(DAT_00844BC8, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		Load_Art_Palette(AlliedScoreScreenPAL, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	} else {
-		Load_Art_Palette((index == 1) ? DAT_00844BCC : DAT_00844BD0, &SideScoreScreenPalette, &SideScoreScreenConverter);
+		Load_Art_Palette((index == 1) ? SovietScoreScreenPAL : YuriScoreScreenPAL, &SideScoreScreenPalette, &SideScoreScreenConverter);
 	}
 }
 
@@ -2338,8 +2338,8 @@ void __fastcall Load_Multiplayer_Score_Screen_Art(int index)
 	if (!MultiplayerScoreScreenLoaded) {
 		Load_Multiplayer_Score_Screen_Shape(index);
 		Load_Art_Palette(
-			index == 0 ? DAT_00844BD4
-					   : index == 1 ? DAT_00844BD8 : DAT_00844BDC,
+			index == 0 ? AlliedMultiplayerScoreScreenPAL
+					   : index == 1 ? SovietMultiplayerScoreScreenPAL : YuriMultiplayerScoreScreenPAL,
 			&MultiplayerScoreScreenPalette,
 			&MultiplayerScoreScreenConverter);
 		MultiplayerScoreScreenLoaded = true;
@@ -2383,31 +2383,31 @@ void __fastcall Load_Multiplayer_Score_Screen_Shape(int index)
 	if (index == 0) {
 		if (VideoModeWidth == 0x280) {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CA0, MultiplayerScoreScreenBackdropShapeAllocated);
+				AlliedMultiplayerScoreScreen640SHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		} else {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CA4, MultiplayerScoreScreenBackdropShapeAllocated);
+				AlliedMultiplayerScoreScreenSHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		}
 	} else if (index == 1) {
 		if (VideoModeWidth == 0x280) {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CA8, MultiplayerScoreScreenBackdropShapeAllocated);
+				SovietMultiplayerScoreScreen640SHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		} else {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CAC, MultiplayerScoreScreenBackdropShapeAllocated);
+				SovietMultiplayerScoreScreenSHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		}
 	} else {
 		if (VideoModeWidth == 0x280) {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CB0, MultiplayerScoreScreenBackdropShapeAllocated);
+				YuriMultiplayerScoreScreen640SHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		} else {
 			MultiplayerScoreScreenBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(
-				DAT_00844CB4, MultiplayerScoreScreenBackdropShapeAllocated);
+				YuriMultiplayerScoreScreenSHP, MultiplayerScoreScreenBackdropShapeAllocated);
 			return;
 		}
 	}
@@ -2415,16 +2415,16 @@ void __fastcall Load_Multiplayer_Score_Screen_Shape(int index)
 
 bool FSAlliedShapeAllocated;
 SHPStruct * FSSovietShape;
-SHPStruct * DAT_00B0F9F8;
+SHPStruct * FSUnusedSovietShape;
 SHPStruct * FSBackdropShape;
 
 // FUNCTION: GAMEMD 0x0072D8D0
 void __fastcall Load_Multiplayer_Score_Screen_Palette(int index)
 {
 	if (index == 0) {
-		Load_Art_Palette(DAT_00844BD4, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
+		Load_Art_Palette(AlliedMultiplayerScoreScreenPAL, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	} else {
-		Load_Art_Palette((index == 1) ? DAT_00844BD8 : DAT_00844BDC, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
+		Load_Art_Palette((index == 1) ? SovietMultiplayerScoreScreenPAL : YuriMultiplayerScoreScreenPAL, &MultiplayerScoreScreenPalette, &MultiplayerScoreScreenConverter);
 	}
 }
 
@@ -2507,25 +2507,25 @@ ConvertClass * Get_FS_Screen_Converter(void)
 void Load_Side_Animation_Shapes(void)
 {
 	if (VideoModeWidth == 0x280) {
-		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CB8, FSAlliedShapeAllocated);
-		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC4, FSSovietShapeAllocated);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CC8, DAT_00B0FCCB);
-		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD0, FSBackdropShapeAllocated);
+		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSAllied640SHP, FSAlliedShapeAllocated);
+		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSSoviet640SHP, FSSovietShapeAllocated);
+		FSUnusedSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSSoviet2_640SHP, FSUnusedSovietShapeAllocated);
+		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSBackdrop640SHP, FSBackdropShapeAllocated);
 	} else {
-		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D4C, FSAlliedShapeAllocated);
-		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D54, FSSovietShapeAllocated);
-		DAT_00B0F9F8 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CCC, DAT_00B0FCCB);
-		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D5C, FSBackdropShapeAllocated);
+		FSAlliedShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSAlliedSHP, FSAlliedShapeAllocated);
+		FSSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSSovietSHP, FSSovietShapeAllocated);
+		FSUnusedSovietShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSSoviet2SHP, FSUnusedSovietShapeAllocated);
+		FSBackdropShape = (SHPStruct *)FileSystem::LoadWholeFileEx(FSBackdropSHP, FSBackdropShapeAllocated);
 	}
 }
 
 // FUNCTION: GAMEMD 0x0072DBC0
 void Load_Side_Animation_Palette(void)
 {
-	Load_Art_Palette(DAT_00844BE0, &FSScreenPalette, &FSScreenConverter);
-	Load_Art_Palette(DAT_00844D50, &FSAlliedPalette, &FSAlliedConverter);
-	Load_Art_Palette(DAT_00844D58, &FSSovietPalette, &FSSovietConverter);
-	Load_Art_Palette(DAT_00844D60, &FSBackdropPalette, &FSBackdropConverter);
+	Load_Art_Palette(FSScreenPAL, &FSScreenPalette, &FSScreenConverter);
+	Load_Art_Palette(FSAlliedPAL, &FSAlliedPalette, &FSAlliedConverter);
+	Load_Art_Palette(FSSovietPAL, &FSSovietPalette, &FSSovietConverter);
+	Load_Art_Palette(FSBackdropPAL, &FSBackdropPalette, &FSBackdropConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072DC20
@@ -2545,13 +2545,13 @@ void Free_Side_Animation_Shapes(void)
 		FSSovietShapeAllocated = false;
 	}
 	FSSovietShape = NULL;
-	if (DAT_00B0FCCB) {
-		if (DAT_00B0F9F8) {
-			delete DAT_00B0F9F8;
+	if (FSUnusedSovietShapeAllocated) {
+		if (FSUnusedSovietShape) {
+			delete FSUnusedSovietShape;
 		}
-		DAT_00B0FCCB = false;
+		FSUnusedSovietShapeAllocated = false;
 	}
-	DAT_00B0F9F8 = NULL;
+	FSUnusedSovietShape = NULL;
 	if (FSBackdropShapeAllocated) {
 		if (FSBackdropShape) {
 			delete FSBackdropShape;
@@ -2735,7 +2735,7 @@ void __fastcall Draw_Interface_Borders(Surface * surface, Rect const * area);
 #include "draw.h"
 
 // FUNCTION: GAMEMD 0x0072E450
-void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * area, bool flag)
+void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * area, bool hide_button)
 {
 	Load_Interface_Art();
 	Draw_Interface_Borders(surface, area);
@@ -2760,7 +2760,7 @@ void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * area, bool 
 			i++;
 		} while (i < SidePanelTileCount);
 	}
-	if (!flag) {
+	if (!hide_button) {
 		i = 0;
 		pt.X = SmallButtonAnimRect->X;
 		pt.Y = SmallButtonAnimRect->Y;
@@ -2804,12 +2804,12 @@ void __fastcall Draw_Dialog_Backdrop(Surface * surface, Rect const * area, Conve
 	}
 }
 
-void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * area, bool flag);
+void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * area, bool hide_button);
 
 // FUNCTION: GAMEMD 0x0072E820
-void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * area, bool flag)
+void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * area, bool hide_button)
 {
-	Draw_Interface_Frame(surface, area, flag);
+	Draw_Interface_Frame(surface, area, hide_button);
 	Draw_Dialog_Backdrop(surface, area, ShellConverter, MainScreenShape640, MainScreenShape);
 }
 
@@ -2882,24 +2882,24 @@ void __fastcall Draw_Multiplayer_Score_Screen(Surface * surface, Rect const * cl
 // FUNCTION: GAMEMD 0x0072EB50
 void Load_Interface_Shapes(void)
 {
-	OwnerDraw::SmallButtonAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD4, SmallButtonAnimShapeAllocated);
-	SidePanelButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CD8, SidePanelButtonShapeAllocated);
-	SidePanelTopTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CDC, SidePanelTopTransitionShapeAllocated);
-	MainScreenShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE0, MainScreenShape640Allocated);
-	MainScreenShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE4, MainScreenShapeAllocated);
-	SidePanelTopShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CE8, SidePanelTopShapeAllocated);
-	SidePanelTileShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CEC, SidePanelTileShapeAllocated);
-	SidePanelBottomShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF0, SidePanelBottomShapeAllocated);
-	LowerScreenShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF4, LowerScreenShape640Allocated);
-	LowerScreenShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CF8, LowerScreenShapeAllocated);
+	OwnerDraw::SmallButtonAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SmallButtonAnimSHP, SmallButtonAnimShapeAllocated);
+	SidePanelButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SidePanelButtonSHP, SidePanelButtonShapeAllocated);
+	SidePanelTopTransitionShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SidePanelTopTransitionSHP, SidePanelTopTransitionShapeAllocated);
+	MainScreenShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(MainScreen640SHP, MainScreenShape640Allocated);
+	MainScreenShape = (SHPStruct *)FileSystem::LoadWholeFileEx(MainScreenSHP, MainScreenShapeAllocated);
+	SidePanelTopShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SidePanelTopSHP, SidePanelTopShapeAllocated);
+	SidePanelTileShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SidePanelTileSHP, SidePanelTileShapeAllocated);
+	SidePanelBottomShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SidePanelBottomSHP, SidePanelBottomShapeAllocated);
+	LowerScreenShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(LowerScreen640SHP, LowerScreenShape640Allocated);
+	LowerScreenShape = (SHPStruct *)FileSystem::LoadWholeFileEx(LowerScreenSHP, LowerScreenShapeAllocated);
 }
 
 // FUNCTION: GAMEMD 0x0072EC30
 void Load_Interface_Palettes(void)
 {
-	Load_Art_Palette(DAT_00844BE4, &ShellPalette, &ShellConverter);
-	Load_Art_Palette(DAT_00844BE8, &Shell2Palette, &Shell2Converter);
-	Load_Art_Palette(DAT_00844BEC, &SmallButtonAnimPalette, &SmallButtonAnimConverter);
+	Load_Art_Palette(ShellPAL, &ShellPalette, &ShellConverter);
+	Load_Art_Palette(Shell2PAL, &Shell2Palette, &Shell2Converter);
+	Load_Art_Palette(SmallButtonAnimPAL, &SmallButtonAnimPalette, &SmallButtonAnimConverter);
 }
 
 // FUNCTION: GAMEMD 0x0072EC70
@@ -3224,7 +3224,7 @@ int Side2Count;
 int CommandBarTileCount;
 
 // FUNCTION: GAMEMD 0x0072F540
-void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * area, bool flag)
+void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * area, bool command_bar_open)
 {
 	if (!SidebarArtLoaded) {
 		Load_Sidebar_Art();
@@ -3270,7 +3270,7 @@ void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * area, bool flag
 	pt.X = CommandBarSpacerRect->X;
 	pt.Y = CommandBarSpacerRect->Y;
 	Draw_Shape(*surface, *OwnerDraw::GetSideButtonConvert(), (ShapeSet const *)CommandBarSpacerShape, 0, pt, clip, SHAPE_WIN_REL);
-	if (flag) {
+	if (command_bar_open) {
 		pt.X = CommandBarThumbOpenRect->X;
 		pt.Y = CommandBarThumbOpenRect->Y;
 		Draw_Shape(*surface, *OwnerDraw::GetSideButtonConvert(), (ShapeSet const *)CommandBarThumbShape, 2, pt, *area, SHAPE_WIN_REL);
@@ -3294,43 +3294,43 @@ void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * area, bool flag
 void Load_Sidebar_Shapes(void)
 {
 	if (Scen->PlayerSideIndex == 2) {
-		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D48, RadarAnimShapeAllocated);
-		UIBackgroundShape800 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D3C, UIBackgroundShape800Allocated);
-		UIBackgroundShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D40, UIBackgroundShape640Allocated);
-		UIBackgroundShape1024 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D44, UIBackgroundShape1024Allocated);
+		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriRadarAnimSHP, RadarAnimShapeAllocated);
+		UIBackgroundShape800 = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriUIBackground800SHP, UIBackgroundShape800Allocated);
+		UIBackgroundShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriUIBackground640SHP, UIBackgroundShape640Allocated);
+		UIBackgroundShape1024 = (SHPStruct *)FileSystem::LoadWholeFileEx(YuriUIBackground1024SHP, UIBackgroundShape1024Allocated);
 	} else {
-		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D14, RadarAnimShapeAllocated);
-		UIBackgroundShape800 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D04, UIBackgroundShape800Allocated);
-		UIBackgroundShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D00, UIBackgroundShape640Allocated);
-		UIBackgroundShape1024 = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D08, UIBackgroundShape1024Allocated);
+		RadarAnimShape = (SHPStruct *)FileSystem::LoadWholeFileEx(RadarAnimSHP, RadarAnimShapeAllocated);
+		UIBackgroundShape800 = (SHPStruct *)FileSystem::LoadWholeFileEx(UIBackground800SHP, UIBackgroundShape800Allocated);
+		UIBackgroundShape640 = (SHPStruct *)FileSystem::LoadWholeFileEx(UIBackground640SHP, UIBackgroundShape640Allocated);
+		UIBackgroundShape1024 = (SHPStruct *)FileSystem::LoadWholeFileEx(UIBackground1024SHP, UIBackgroundShape1024Allocated);
 	}
-	OwnerDraw::SideButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844CFC, SideButtonShapeAllocated);
-	CreditsTabShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D0C, CreditsTabShapeAllocated);
-	RadarFrameShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D10, RadarFrameShapeAllocated);
-	Side1Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D18, Side1ShapeAllocated);
-	Side2Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D1C, Side2ShapeAllocated);
-	Side2BShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D20, Side2BShapeAllocated);
-	Side3Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D24, Side3ShapeAllocated);
-	SideAddonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D28, SideAddonShapeAllocated);
-	CommandBarSpacerShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D2C, CommandBarSpacerShapeAllocated);
-	CommandBarThumbShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D30, CommandBarThumbShapeAllocated);
-	CommandBarTileShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D34, CommandBarTileShapeAllocated);
-	CommandBarRightCapShape = (SHPStruct *)FileSystem::LoadWholeFileEx(DAT_00844D38, CommandBarRightCapShapeAllocated);
+	OwnerDraw::SideButtonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SideButtonSHP, SideButtonShapeAllocated);
+	CreditsTabShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CreditsTabSHP, CreditsTabShapeAllocated);
+	RadarFrameShape = (SHPStruct *)FileSystem::LoadWholeFileEx(RadarFrameSHP, RadarFrameShapeAllocated);
+	Side1Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(Side1SHP, Side1ShapeAllocated);
+	Side2Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(Side2SHP, Side2ShapeAllocated);
+	Side2BShape = (SHPStruct *)FileSystem::LoadWholeFileEx(Side2BSHP, Side2BShapeAllocated);
+	Side3Shape = (SHPStruct *)FileSystem::LoadWholeFileEx(Side3SHP, Side3ShapeAllocated);
+	SideAddonShape = (SHPStruct *)FileSystem::LoadWholeFileEx(SideAddonSHP, SideAddonShapeAllocated);
+	CommandBarSpacerShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CommandBarSpacerSHP, CommandBarSpacerShapeAllocated);
+	CommandBarThumbShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CommandBarThumbSHP, CommandBarThumbShapeAllocated);
+	CommandBarTileShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CommandBarTileSHP, CommandBarTileShapeAllocated);
+	CommandBarRightCapShape = (SHPStruct *)FileSystem::LoadWholeFileEx(CommandBarRightCapSHP, CommandBarRightCapShapeAllocated);
 }
 
 // FUNCTION: GAMEMD 0x0072FBC0
 void Load_Sidebar_Palettes(void)
 {
 	if (Scen->PlayerSideIndex == 2) {
-		Load_Art_Palette(DAT_00844BF8, &UIBackgroundPalette, &UIBackgroundConverter);
-		Load_Art_Palette(DAT_00844BFC, &RadarPalette, &RadarConverter);
+		Load_Art_Palette(YuriUIBackgroundPAL, &UIBackgroundPalette, &UIBackgroundConverter);
+		Load_Art_Palette(YuriRadarPAL, &RadarPalette, &RadarConverter);
 	} else {
-		Load_Art_Palette(DAT_00844C00, &RadarPalette, &RadarConverter);
-		Load_Art_Palette(DAT_00844BF4, &UIBackgroundPalette, &UIBackgroundConverter);
+		Load_Art_Palette(RadarPAL, &RadarPalette, &RadarConverter);
+		Load_Art_Palette(UIBackgroundPAL, &UIBackgroundPalette, &UIBackgroundConverter);
 	}
-	Load_Art_Palette(DAT_00844BF0, &SidebarPalette, &SidebarConverter);
-	Load_Art_Palette(DAT_00844C04, &ObserverPalette, &ObserverConverter);
-	Load_Art_Palette(DAT_00844C08, &YuriFlagPalette, &YuriFlagConverter);
+	Load_Art_Palette(SidebarPAL, &SidebarPalette, &SidebarConverter);
+	Load_Art_Palette(ObserverPAL, &ObserverPalette, &ObserverConverter);
+	Load_Art_Palette(YuriFlagPAL, &YuriFlagPalette, &YuriFlagConverter);
 }
 
 extern int Side2Count;
@@ -3542,7 +3542,7 @@ void Free_Sidebar_Palettes(void)
 		delete YuriFlagPalette;
 		YuriFlagPalette = NULL;
 	}
-	Uncache_Shape(DAT_00844C08);
+	Uncache_Shape(YuriFlagPAL);
 	if (YuriFlagConverter) {
 		delete YuriFlagConverter;
 		YuriFlagConverter = NULL;
@@ -3551,7 +3551,7 @@ void Free_Sidebar_Palettes(void)
 		delete ObserverPalette;
 		ObserverPalette = NULL;
 	}
-	Uncache_Shape(DAT_00844C04);
+	Uncache_Shape(ObserverPAL);
 	if (ObserverConverter) {
 		delete ObserverConverter;
 		ObserverConverter = NULL;
@@ -3560,7 +3560,7 @@ void Free_Sidebar_Palettes(void)
 		delete RadarPalette;
 		RadarPalette = NULL;
 	}
-	Uncache_Shape(DAT_00844C00);
+	Uncache_Shape(RadarPAL);
 	if (RadarConverter) {
 		delete RadarConverter;
 		RadarConverter = NULL;
@@ -3569,7 +3569,7 @@ void Free_Sidebar_Palettes(void)
 		delete SidebarPalette;
 		SidebarPalette = NULL;
 	}
-	Uncache_Shape(DAT_00844BF0);
+	Uncache_Shape(SidebarPAL);
 	if (SidebarConverter) {
 		delete SidebarConverter;
 		SidebarConverter = NULL;
@@ -3578,7 +3578,7 @@ void Free_Sidebar_Palettes(void)
 		delete UIBackgroundPalette;
 		UIBackgroundPalette = NULL;
 	}
-	Uncache_Shape(DAT_00844BF4);
+	Uncache_Shape(UIBackgroundPAL);
 	if (UIBackgroundConverter) {
 		delete UIBackgroundConverter;
 		UIBackgroundConverter = NULL;

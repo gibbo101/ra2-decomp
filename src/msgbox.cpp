@@ -17,14 +17,14 @@
 // _$E2
 
 class Surface;
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 
 bool On_WM_MOVING(HWND window, WPARAM wparam, LPARAM lparam);
@@ -53,7 +53,7 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 		id = IDD_MSGBOX_2BUTTON;
 	}
 
-	HWND dialog = UI::BeginDialog(id, Message_Box_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(id, Message_Box_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&retval);
 
@@ -84,7 +84,7 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 				MouseCursor->Show_Mouse();
 			}
 			while (retval < 0) {
-				if (UI::Updated()) {
+				if (OwnerDraw::Dialog_Message_Handler()) {
 					break;
 				}
 				if (!GameActive) {
@@ -95,7 +95,7 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 			retval = 0;
 		}
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	while (mousestate < MouseCursor->Get_Mouse_State()) {
@@ -108,7 +108,7 @@ int WWMessageBox::Process(wchar_t const * msg, wchar_t const * b1txt, wchar_t co
 // FUNCTION: GAMEMD 0x005D36A0
 BOOL CALLBACK Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == FALSE) {
 		switch (message) {

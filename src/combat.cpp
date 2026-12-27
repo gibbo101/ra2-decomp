@@ -208,7 +208,7 @@ int __fastcall Explosion_Damage(
 			}
 
 			if (cptr->Overlay == -1) {
-				cptr->BecomeUntargetable();
+				cptr->Remove_Target();
 			}
 		}
 
@@ -331,10 +331,10 @@ int __fastcall Explosion_Damage(
 							dir = dir.Normalize() * 10.0f;
 							tcoord += Coord(dir.X, dir.Y, dir.Z);
 
-							techno->vt_entry_3D8(
+							techno->Rock(
 								tcoord, (float)force, false);
 						} else if (warhead->SpreadFactor > 0.0f) {
-							techno->vt_entry_3D8(
+							techno->Rock(
 								coord, (float)force, false);
 						}
 					}
@@ -386,7 +386,7 @@ int __fastcall Explosion_Damage(
 					}
 
 					if (damaged) {
-						cptr->BecomeUntargetable();
+						cptr->Remove_Target();
 					}
 
 					Point2D point;
@@ -427,7 +427,7 @@ int __fastcall Explosion_Damage(
 					}
 
 					if (damaged) {
-						cptr->BecomeUntargetable();
+						cptr->Remove_Target();
 					}
 
 					Point2D point;
@@ -443,7 +443,7 @@ int __fastcall Explosion_Damage(
 			if (warhead == Rule->IonCannonWarhead ||
 				Random_Pick(1, Rule->BridgeStrength) < strength) {
 				if (Map.Damage_Low_Bridge(cell)) {
-					cptr->BecomeUntargetable();
+					cptr->Remove_Target();
 				}
 			}
 		}
@@ -452,7 +452,7 @@ int __fastcall Explosion_Damage(
 			if (warhead == Rule->IonCannonWarhead ||
 				Random_Pick(1, Rule->BridgeStrength) < strength) {
 				if (Map.Damage_Low_Bridge2(cell)) {
-					cptr->BecomeUntargetable();
+					cptr->Remove_Target();
 				}
 			}
 		}
@@ -465,7 +465,7 @@ int __fastcall Explosion_Damage(
 		cptr->Recalc_Attributes(-1);
 		Map.Update_Cell_Zone(cptr->CellID);
 		Map.Update_Cell_Subzones(cptr->CellID);
-		cptr->BecomeUntargetable();
+		cptr->Remove_Target();
 
 		new AnimClass(
 			Rule->BarrelExplode, coord, 0, 1,

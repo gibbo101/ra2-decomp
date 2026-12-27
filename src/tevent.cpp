@@ -201,13 +201,13 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 	}
 
 	if (Event == TEVENT_PLAYER_ENTERED || Event == TEVENT_CROSS_HORIZONTAL || Event == TEVENT_CROSS_VERTICAL || Event == TEVENT_ENTERS_ZONE || Event == TEVENT_ENTERED_OR_OVERFLOWN) {
-		if (event != Event || (Data.House != HOUSE_NONE && HouseClass::FindByCountryIndex(Data.House) == NULL) || !object || (Data.House != HOUSE_NONE && object->Owner() != HouseClass::FindByCountryIndex(Data.House)->HeapID)) return(false);
+		if (event != Event || (Data.House != HOUSE_NONE && HouseClass::House_From_HousesType(Data.House) == NULL) || !object || (Data.House != HOUSE_NONE && object->Owner() != HouseClass::House_From_HousesType(Data.House)->HeapID)) return(false);
 		tripped = true;
 		EventHouse = object->Owner_HouseClass();
 		return(true);
 	}
 	else if (Event == TEVENT_SPY_AS_HOUSE) {
-		if (event != Event || object == NULL || Data.House == HOUSE_NONE || HouseClass::FindByCountryIndex(Data.House) == NULL || object->GetDisguiseHouse(true) == NULL || object->GetDisguiseHouse(true)->HeapID != HouseClass::FindByCountryIndex(Data.House)->HeapID) return(false);
+		if (event != Event || object == NULL || Data.House == HOUSE_NONE || HouseClass::House_From_HousesType(Data.House) == NULL || object->GetDisguiseHouse(true) == NULL || object->GetDisguiseHouse(true)->HeapID != HouseClass::House_From_HousesType(Data.House)->HeapID) return(false);
 		tripped = true;
 		return(true);
 	}
@@ -312,7 +312,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		}
 	}
 
-	house = HouseClass::FindByCountryIndex(Data.House);
+	house = HouseClass::House_From_HousesType(Data.House);
 	if (house != NULL) {
 		switch (Event) {
 			case TEVENT_LOW_POWER:

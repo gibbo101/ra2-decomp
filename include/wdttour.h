@@ -109,10 +109,7 @@ namespace WorldDominationTour
 
 	typedef DynamicVectorClass<unsigned int> VOICEINDEX_LIST;
 
-	Wstring const * __fastcall FUN_007AF2A0(int faction);
-
 	struct YRVoiceStream {
-		void FUN_00407A90(void);
 	};
 
 	class Voices {
@@ -183,7 +180,6 @@ namespace WorldDominationTour
 			virtual bool Advance(Surface * surface, Rect & rect);
 			virtual void Redraw(Surface * surface, Rect const * rect = NULL);
 			virtual Rect Get_Rect(void) const;
-			void FUN_005CD3C0(bool value);
 
 		public:
 			WideWstring Text;
@@ -228,7 +224,6 @@ namespace WorldDominationTour
 			bool Present_Ticks(int tick_from, int tick_to);
 			void Presentation(int index);
 			bool Present_History(int tick_from, int tick_to);
-			void FUN_0076EBE0(Wstring const & name);
 			void Start(void);
 
 		public:

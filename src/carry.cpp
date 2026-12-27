@@ -90,7 +90,7 @@ bool CarryoverClass::Create(void) const
 {
 	TechnoClass * techno = 0;
 
-	HouseClass * house = HouseClass::FindByCountryIndex(House);
+	HouseClass * house = HouseClass::House_From_HousesType(House);
 
 	switch (RTTI) {
 		case RTTI_UNIT:

@@ -394,7 +394,7 @@ void UnitClass::AI(void)
 		}
 	}
 
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		Commence();
 	}
 	BASECLASS::AI();
@@ -407,7 +407,7 @@ void UnitClass::AI(void)
 		Coord coord = PositionCoord;
 		Set_Coord(coord - Coord(0, 0, 5));
 		if (Get_Height_AGL() < -400) {
-			RegisterDestruction(NULL);
+			Record_The_Kill(NULL);
 			Delete_Me();
 			return;
 		}
@@ -446,7 +446,7 @@ void UnitClass::AI(void)
 		}
 	}
 
-	if (Ready_To_Next_Mission()) {
+	if (Ready_To_Commence()) {
 		Commence();
 	}
 
@@ -489,7 +489,7 @@ void UnitClass::AI(void)
 void UnitClass::Rotation_AI(void)
 {
 	if (TarCom != NULL && !IsRotating) {
-		DirType dir = GetTargetDirection(TarCom);
+		DirType dir = Direction(TarCom);
 
 		if (Class->IsTurretEquipped) {
 			WeaponDataStruct const * weapon = GetTurretWeapon();
@@ -529,7 +529,7 @@ void UnitClass::Rotation_AI(void)
 					bool locked = Is_Weapon_Valid(weapon) && ((YRWeaponDataStruct const *)weapon)->TurretLocked;
 					if (NavCom != NULL && !locked) {
 						if (!IsAttackedByLocomotor) {
-							SecondaryFacing.Set_Desired(GetTargetDirection(NavCom));
+							SecondaryFacing.Set_Desired(Direction(NavCom));
 						}
 					} else {
 						SecondaryFacing.Set_Desired(PrimaryFacing.Current());
@@ -628,7 +628,7 @@ void UnitClass::Firing_AI(void)
 				}
 
 				if (Class->LargeVisceroid || Class->SmallVisceroid) {
-					Set_Stage(Visceroid_Fire_List[GetTargetDirection(TarCom).As_Dir8()]);
+					Set_Stage(Visceroid_Fire_List[Direction(TarCom).As_Dir8()]);
 					Set_Rate(5);
 				}
 
@@ -636,11 +636,11 @@ void UnitClass::Firing_AI(void)
 				break;
 
 			case FIRE_FACING:
-				if (!Class->HasTurret && Class->IsTurretEquipped) {
-					SecondaryFacing.Set_Desired(GetTargetDirection(TarCom));
+				if (!Class->IsLockTurret && Class->IsTurretEquipped) {
+					SecondaryFacing.Set_Desired(Direction(TarCom));
 				} else {
 					if (NavCom == NULL && !Locomotion->Is_Moving()) {
-							PrimaryFacing.Set_Desired(GetTargetDirection(TarCom));
+							PrimaryFacing.Set_Desired(Direction(TarCom));
 						SecondaryFacing.Set_Desired(PrimaryFacing.Desired());
 					}
 				}
@@ -888,7 +888,7 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 					IsDumping = false;
 					Scatter(COORD_NONE, true);
 					QueueMission(MISSION_HARVEST, false);
-					if (Ready_To_Next_Mission()) {
+					if (Ready_To_Commence()) {
 						Commence();
 					}
 				}
@@ -1015,14 +1015,14 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 					object->Scatter(COORD_NONE, true);
 					if (!object->House->Is_Human_Player()) {
 						if (Team != NULL) {
-							Team->AddMember(object, false);
+							Team->Add(object, false);
 						} else {
 							object->QueueMission(MISSION_HUNT, false);
 						}
 					}
 					if (select) object->Select();
 				} else {
-					object->RegisterDestruction(source);
+					object->Record_The_Kill(source);
 					object->Delete_Me();
 				}
 				ScenarioInit--;
@@ -1298,7 +1298,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 
 	Mark(MARK_UP);
 
-	if (!(Rule->BuildConst.Is_In_List(Class->DeploysInto) && Owner_HouseClass()->ShipYardConst_1F1)) {
+	if (!(Rule->BuildConst.Is_In_List(Class->DeploysInto) && Owner_HouseClass()->MCVDeploysByWater)) {
 		if (NavCom == NULL && Class->DeploysInto->Legal_Placement(Adjacent_Cell(Center_Coord().As_Cell(), FACING_NW), NULL)) {
 			Mark(MARK_DOWN);
 			return(true);
@@ -1354,7 +1354,7 @@ bool UnitClass::Goto_Clear_Spot(void)
 			if (found != CELL_NONE) {
 				Assign_Destination(&Map[found]);
 			}
-			Owner_HouseClass()->ShipYardConst_1F1 = false;
+			Owner_HouseClass()->MCVDeploysByWater = false;
 		}
 	}
 	Mark(MARK_DOWN);
@@ -1536,7 +1536,7 @@ void UnitClass::Deploy(void)
 				if (DeployAnim == NULL) {
 					DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 					DeployAnim->Attach_To(this);
-					DeployAnim->LightConvert = GetRemapColour();
+					DeployAnim->AlternativeDrawer = GetRemapColour();
 				}
 				Set_Stage(DeployAnim->Type->Start);
 				Set_Rate(DeployAnim->Type->Rate);
@@ -1567,7 +1567,7 @@ void UnitClass::Undeploy(void)
 			if (DeployAnim == NULL) {
 				DeployAnim = new AnimClass(Class->DeployingAnim, PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, true);
 				DeployAnim->Attach_To(this);
-				DeployAnim->LightConvert = GetRemapColour();
+				DeployAnim->AlternativeDrawer = GetRemapColour();
 			}
 			Set_Stage(DeployAnim->Type->Start);
 			Set_Rate(DeployAnim->Type->Rate);
@@ -1657,7 +1657,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 				VocClass::PlayAt(Rule->EnterGrinderSound, Center_Coord(), NULL);
 				if (building->Anims[BANIM_ACTIVE_ONE] != NULL) {
 					building->End_Anim(BANIM_ACTIVE_ONE);
-					building->PlayNthAnim(BANIM_SPECIAL_ONE, building->Get_Health_Ratio() <= Rule->ConditionYellow, false);
+					building->Begin_Anim(BANIM_SPECIAL_ONE, building->Get_Health_Ratio() <= Rule->ConditionYellow, false);
 				}
 			}
 
@@ -1844,7 +1844,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 		UpdateSight(false, false, false, NULL, 0);
 		Map.RevealArea3(PositionCoord, 0, LastSightRange + 3, 0);
 
-		if (!IsDumping && Ready_To_Next_Mission()) {
+		if (!IsDumping && Ready_To_Commence()) {
 			Commence();
 		}
 
@@ -2042,9 +2042,9 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	if (Class->NoSpawnAlt && SpawnManager->CountDockedSpawns() == 0) {
 		key |= 0x10000;
-		Draw_A_VXL(drawclass->AuxVoxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+		Draw_Voxel(drawclass->AuxVoxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 	} else {
-		Draw_A_VXL(drawclass->Voxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+		Draw_Voxel(drawclass->Voxel, frame, key, &drawclass->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 	}
 
 	int tkey = key;
@@ -2061,7 +2061,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
 			main_matrix.Rotate_Y(-(BarrelPitch.Current().As_Radian32() - main_matrix.Get_Y_Rotation()));
 			main_matrix.Translate(Get_Class_Weapon_Data(0)->FireFLH.X * PIXELS_PER_LEPTON, 0, Get_Class_Weapon_Data(0)->FireFLH.Z * PIXELS_PER_LEPTON);
-			Draw_A_VXL(*voxl, frame, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, SHAPE_NORMAL, 0);
+			Draw_Voxel(*voxl, frame, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, SHAPE_NORMAL, 0);
 		}
 	} else {
 		int charger = 0;
@@ -2103,14 +2103,14 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			} else {
 				draw_barrel = false;
 				if (has_barrel) {
-					Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+					Draw_Voxel(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 
-			Draw_A_VXL(drawclass->ChargerTurrets[charger], frame, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(drawclass->ChargerTurrets[charger], frame, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 
 			if (draw_barrel && has_barrel) {
-				Draw_A_VXL(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+				Draw_Voxel(drawclass->ChargerBarrels[charger], 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 			}
 		} else {
 			bool draw_barrel;
@@ -2120,16 +2120,16 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 				draw_barrel = false;
 				voxl = &drawclass->AuxVoxel2;
 				if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
-					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+					Draw_Voxel(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 
-			Draw_A_VXL(drawclass->AuxVoxel, turretframe, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(drawclass->AuxVoxel, turretframe, tkey, &drawclass->AuxVoxelIndex, cliprect, drawpoint, turret_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 
 			if (draw_barrel) {
 				voxl = &drawclass->AuxVoxel2;
 				if (voxl->VoxLib != NULL && voxl->MotLib != NULL) {
-					Draw_A_VXL(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+					Draw_Voxel(*voxl, 0, tkey, &drawclass->AuxVoxel2Index, cliprect, drawpoint, barrel_matrix, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 				}
 			}
 		}
@@ -2337,7 +2337,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 		voxl = &Class->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL && !barrel_above_turret) {
-			Draw_A_VXL(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 		}
 
 		Dir32 d = SecondaryFacing.Current().As_Dir32();
@@ -2345,7 +2345,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 		voxl = &Class->AuxVoxel2;
 		if (voxl->VoxLib != NULL && voxl->MotLib != NULL && barrel_above_turret) {
-			Draw_A_VXL(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA), 0);
+			Draw_Voxel(Class->AuxVoxel2, 0, -1, 0, srect, pt, Get_Isometric_View_Matrix() * nmtx, brightness, ShapeFlags_Type(SHAPE_NOTRANS|SHAPE_ZGRAD|SHAPE_ALPHA), 0);
 		}
 
 		int apparent_brightness = Apparent_Brightness(brightness);
@@ -2576,7 +2576,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 							passenger->QueueMission(MISSION_MOVE, false);
 							if (prefer_far) passenger->Assign_Destination(&Map[far_cell], true);
 							else passenger->Assign_Destination(&Map[near_cell], true);
-							if (Team != NULL) Team->AddMember(passenger, false);
+							if (Team != NULL) Team->Add(passenger, false);
 						}
 						break;
 					}
@@ -2648,7 +2648,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 		Enter_Idle_Mode(false, true);
 		IsDumping = false;
 		if (Locomotion->Is_Moving()) Stop_Driver();
-		if (Ready_To_Next_Mission()) Commence();
+		if (Ready_To_Commence()) Commence();
 		return(1);
 	}
 	if (PrimaryFacing.Current().As_Dir256() != DIR_E) {
@@ -2661,7 +2661,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 		Set_Rate(1);
 		if (Class->Harvester) {
 			BuildingClass * building = Map[AdjacentCell[FACING_W] + PositionCell].Cell_Building();
-			if (building != NULL) building->PlayNthAnim(BANIM_PRE_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+			if (building != NULL) building->Begin_Anim(BANIM_PRE_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 		}
 		Status = 3;
 	} else {
@@ -2671,10 +2671,10 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 				IsDumping = false;
 				if (NavCom != NULL && MissionQueue != MISSION_NONE && MissionQueue != MISSION_HARVEST) {
 					if (Locomotion->Is_Moving()) Stop_Driver();
-					if (Ready_To_Next_Mission()) Commence();
+					if (Ready_To_Commence()) Commence();
 				} else {
 					QueueMission(MISSION_HARVEST, false);
-					if (Ready_To_Next_Mission()) {
+					if (Ready_To_Commence()) {
 						if (HasAnyLink()) Transmit_Message(RADIO_OVER_OUT);
 						Commence();
 					}
@@ -2687,10 +2687,10 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 				IsDumping = false;
 				if (NavCom != NULL && MissionQueue != MISSION_NONE && MissionQueue != MISSION_HARVEST) {
 					if (Locomotion->Is_Moving()) Stop_Driver();
-					if (Ready_To_Next_Mission()) Commence();
+					if (Ready_To_Commence()) Commence();
 				} else {
 					QueueMission(MISSION_HARVEST, false);
-					if (Ready_To_Next_Mission()) {
+					if (Ready_To_Commence()) {
 						if (HasAnyLink()) Transmit_Message(RADIO_OVER_OUT);
 						Commence();
 					}
@@ -2706,7 +2706,7 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 			} else {
 				if (Fetch_Stage() >= Rule->HarvesterDumpRate * TICKS_PER_MINUTE) {
 					building->UpdateRefinerySmokeSystems();
-					if (!building->Anim_Active(BANIM_SPECIAL_ONE)) building->PlayNthAnim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+					if (!building->Anim_Active(BANIM_SPECIAL_ONE)) building->Begin_Anim(BANIM_SPECIAL_ONE, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 					int slot = Storage.First_Used_Slot();
 					HouseClass * owner = building->Owner_HouseClass();
 					int purifiers = owner->NumOrePurifiers;
@@ -2724,13 +2724,13 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 							Set_Stage(0);
 						}
 					} else {
-						if (building->Class->IsRefinery) building->PlayNthAnim(BANIM_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+						if (building->Class->IsRefinery) building->Begin_Anim(BANIM_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 						Status = 4;
 						if (building->Anim_Active(BANIM_SPECIAL_ONE)) building->End_Anim(BANIM_SPECIAL_ONE);
 					}
 				}
 				if (NavCom != NULL && MissionQueue != MISSION_NONE && MissionQueue != MISSION_HARVEST) {
-					if (building->Class->IsRefinery) building->PlayNthAnim(BANIM_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
+					if (building->Class->IsRefinery) building->Begin_Anim(BANIM_PRODUCTION, building->HealthRatio <= Rule->ConditionYellow, false, 0);
 					Status = 4;
 					if (building->Anim_Active(BANIM_SPECIAL_ONE)) building->End_Anim(BANIM_SPECIAL_ONE);
 				}
@@ -2844,7 +2844,7 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					Status = FINDHOME;
 					Cell cell;
 					if (Class->Harvester) {
-						cell = ScanForTiberium(Rule->TiberiumShortScan / CELL_LEPTON_W, false);
+						cell = Search_For_Tiberium(Rule->TiberiumShortScan / CELL_LEPTON_W, false);
 					} else {
 						cell = Search_For_Weed(Rule->TiberiumShortScan / CELL_LEPTON_W);
 					}
@@ -3242,7 +3242,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 
 	if (Combat_Damage(-1) < 0 && House->Is_Player_Control() && action != ACTION_SELF) {
 		if (House->Is_Ally(object)) {
-			if (object->IsStrange() && object != this && object->Considered_Vehicle()) {
+			if (object->Considered_Vehicle() && object != this && object->Not_Underground()) {
 				if (object->Fetch_RTTI() != RTTI_AIRCRAFT ||
 					Map[object->Center_Coord()].Cell_Building() == NULL) {
 					if (object->HealthRatio < Rule->ConditionGreen) {
@@ -3745,7 +3745,7 @@ FireErrorType UnitClass::Can_Fire(AbstractClass * target, int which, bool check_
 
 		if (Combat_Damage() < 0) {
 			TechnoClass const * techno = Dynamic_Cast<TechnoClass const *>((AbstractClass const *)target);
-			if (techno == NULL || !techno->IsStrange() || techno->HealthRatio >= Rule->ConditionGreen) {
+			if (techno == NULL || !techno->Considered_Vehicle() || techno->HealthRatio >= Rule->ConditionGreen) {
 				return(FIRE_ILLEGAL);
 			}
 		}
@@ -3783,7 +3783,7 @@ FireErrorType UnitClass::Can_Fire(AbstractClass * target, int which, bool check_
 				turret = PrimaryFacing.Current();
 			}
 			DirType rot = (weapon->Bullet->ROT ? DIR_STEP_16 : DIR_STEP_32);
-			if (rot < (turret - GetTargetDirection(target))) {
+			if (rot < (turret - Direction(target))) {
 				return(FIRE_FACING);
 			}
 		}
@@ -3927,7 +3927,7 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 						}
 						VocClass::PlayAt(object->Class_Of()->CrushSound, PositionCoord, NULL);
 						object->Destroy();
-						object->RegisterDestruction(this);
+						object->Record_The_Kill(this);
 						object->Mark(MARK_UP);
 						object->Limbo();
 						object->Delete_Me();
@@ -3953,7 +3953,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 	if (Class->BalloonHover && target == NULL && NavCom != NULL && TarCom != NULL) {
 		if (NavCom == TarCom
 			|| (Is_Target_Cell(NavCom) && As_Cell(NavCom)->Cell_Occupier() == TarCom)
-			|| GetTargetDirection(TarCom).Is_Complete_Turn(PrimaryFacing.Current(), DirType(0x4000))) {
+			|| Direction(TarCom).Is_Complete_Turn(PrimaryFacing.Current(), DirType(0x4000))) {
 			if (Get_Mission() != MISSION_ATTACK) {
 				Set_Mission(MISSION_ATTACK);
 			}
@@ -4191,7 +4191,7 @@ void UnitClass::Assign_Destination(AbstractClass * target, bool immediate)
 					&& Map[Destination_Coord()].Can_Burrow_Here()
 					&& Map[target->Center_Coord()].Can_Burrow_Here();
 				if (canburrow) {
-					if (!AStarAttempt(&Get_Target_Cell(), &target->Center_Coord().As_Cell())) {
+					if (!Is_Route_Broken(&Get_Target_Cell(), &target->Center_Coord().As_Cell())) {
 						doswap = true;
 					}
 				} else {
@@ -4413,7 +4413,7 @@ void UnitClass::Read_INI(CCINIClass & ini)
 						if (unit->Strength == 0) unit->Strength = 1;
 						unit->EstimatedHealth = unit->Strength;
 						unit->QueueMission(mission, false);
-						if (unit->Ready_To_Next_Mission()) {
+						if (unit->Ready_To_Commence()) {
 							unit->Commence();
 						}
 					} else {
@@ -4652,7 +4652,7 @@ static inline bool Is_Cell_Below(Cell const & a, Cell const & b)
 }
 
 // FUNCTION: GAMEMD 0x00744270
-bool UnitClass::Ready_To_Next_Mission(void) const
+bool UnitClass::Ready_To_Commence(void) const
 {
 	if (CurrentMission == MISSION_STICKY || CurrentMission == MISSION_RESCUE) {
 		return(false);
@@ -4753,7 +4753,7 @@ void UnitClass::Detach(AbstractClass const * target, bool all)
 }
 
 // FUNCTION: GAMEMD 0x00744720
-void UnitClass::RegisterDestruction(TechnoClass * source)
+void UnitClass::Record_The_Kill(TechnoClass * source)
 {
 	if (Tag != NULL) {
 		if (EnteredByInfType == INFANTRY_NONE || !Tag->Is_To_Inherit()) {
@@ -4768,7 +4768,7 @@ void UnitClass::RegisterDestruction(TechnoClass * source)
 			}
 		}
 	}
-	BASECLASS::RegisterDestruction(source);
+	BASECLASS::Record_The_Kill(source);
 }
 
 // FUNCTION: GAMEMD 0x007447A0
@@ -4799,7 +4799,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 			Cell frombridge = Map.Get_Zone_Connection_Destination(from, to);
 			Cell tobridge = Map.Get_Zone_Connection_Destination(to, to);
 
-			if (AStarAttempt(&frombridge, &tobridge)) {
+			if (Is_Route_Broken(&frombridge, &tobridge)) {
 				Cell fromspot = Map.Nearby_Location(frombridge, SPEED_TRACK, Map.Get_Cell_Zone(&frombridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 				Cell tospot = Map.Nearby_Location(tobridge, SPEED_TRACK, Map.Get_Cell_Zone(&frombridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
@@ -4844,7 +4844,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 		} else if (canburrowto) {
 			Cell frombridge = Map.Get_Zone_Connection_Destination(from, to);
 
-			if (AStarAttempt(&frombridge, &to)) {
+			if (Is_Route_Broken(&frombridge, &to)) {
 				Cell fromspot = Map.Nearby_Location(frombridge, SPEED_TRACK, Map.Get_Cell_Zone(&frombridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
 				if (fromspot != CELL_NONE) {
@@ -4870,7 +4870,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 		} else {
 			Cell frombridge = Map.Get_Zone_Connection_Destination(from, to);
 
-			if (AStarAttempt(&frombridge, &to)) {
+			if (Is_Route_Broken(&frombridge, &to)) {
 				Cell fromspot = Map.Nearby_Location(frombridge, SPEED_TRACK, Map.Get_Cell_Zone(&frombridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 				Cell tospot = Map.Nearby_Location(to, SPEED_TRACK, Map.Get_Cell_Zone(&to), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
@@ -4913,7 +4913,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 		if (isunderbridgeto) {
 			Cell tobridge = Map.Get_Zone_Connection_Destination(to, to);
 
-			if (AStarAttempt(&from, &tobridge)) {
+			if (Is_Route_Broken(&from, &tobridge)) {
 				Cell tospot = Map.Nearby_Location(tobridge, SPEED_TRACK, Map.Get_Cell_Zone(&tobridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
 				if (tospot != CELL_NONE) {
@@ -4941,7 +4941,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 				RouteQueue.Add(&Map[tobridge]);
 			}
 
-		} else if (!canburrowto && AStarAttempt(&from, &to)) {
+		} else if (!canburrowto && Is_Route_Broken(&from, &to)) {
 			Cell tospot = Map.Nearby_Location(to, SPEED_TRACK, Map.Get_Cell_Zone(&to), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
 			if (tospot != CELL_NONE) {
@@ -4964,7 +4964,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 	} else if (isunderbridgeto) {
 		Cell tobridge = Map.Get_Zone_Connection_Destination(to, to);
 
-		if (AStarAttempt(&from, &tobridge)) {
+		if (Is_Route_Broken(&from, &tobridge)) {
 			Cell fromspot = Map.Nearby_Location(from, SPEED_TRACK, Map.Get_Cell_Zone(&from), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 			Cell tospot = Map.Nearby_Location(tobridge, SPEED_TRACK, Map.Get_Cell_Zone(&tobridge), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
@@ -5003,7 +5003,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 		}
 
 	} else if (canburrowto) {
-		if (AStarAttempt(&from, &to)) {
+		if (Is_Route_Broken(&from, &to)) {
 			Cell fromspot = Map.Nearby_Location(from, SPEED_TRACK, Map.Get_Cell_Zone(&from), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
 			if (fromspot != CELL_NONE) {
@@ -5019,7 +5019,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 		}
 
 	} else {
-		if (AStarAttempt(&from, &to)) {
+		if (Is_Route_Broken(&from, &to)) {
 			Cell fromspot = Map.Nearby_Location(from, SPEED_TRACK, Map.Get_Cell_Zone(&from), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 			Cell tospot = Map.Nearby_Location(to, SPEED_TRACK, Map.Get_Cell_Zone(&to), MZONE_NORMAL, false, Point2D(1, 1), false, true, true);
 
@@ -5058,7 +5058,7 @@ AbstractClass * UnitClass::Plan_Route(AbstractClass * dest)
 }
 
 // FUNCTION: GAMEMD 0x00746000
-bool UnitClass::AStarAttempt(Cell const * from, Cell const * to)
+bool UnitClass::Is_Route_Broken(Cell const * from, Cell const * to)
 {
 	if (Get_Height_AGL() >= 0 && Map.Is_Same_Cell_Zone(*from, *to, MZONE_NORMAL, false, false, false)) {
 		if (*from == *to) {
@@ -5078,9 +5078,9 @@ bool UnitClass::AStarAttempt(Cell const * from, Cell const * to)
 
 extern BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * payback, int strength, WarheadTypeClass const * warhead, int max_speed, bool bright);
 // FUNCTION: GAMEMD 0x00746100
-bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
+bool UnitClass::Handle_Notification(DWORD message, DWORD extra)
 {
-	if ((Class->BalloonHover || Class->JumpJet) && unknown == 0x117b && HasAnyLink()) {
+	if ((Class->BalloonHover || Class->JumpJet) && message == 0x117b && HasAnyLink()) {
 		Transmit_Message(RADIO_UNLOADED);
 		if (ArchiveTarget != NULL && ArchiveTarget != NavCom) {
 			Assign_Destination(ArchiveTarget, true);
@@ -5090,7 +5090,7 @@ bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		Scatter(COORD_NONE, true, false);
 		return(true);
 	}
-	if (Class->Crashable && unknown == 0x117c) {
+	if (Class->Crashable && message == 0x117c) {
 		Set_Height_AGL(0);
 		if (!Class->BalloonHover) {
 			Explode();
@@ -5120,9 +5120,9 @@ bool UnitClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
 		}
 
 		if (BeingManipulatedBy != NULL) {
-			RegisterDestruction(BeingManipulatedBy);
+			Record_The_Kill(BeingManipulatedBy);
 		} else if (ChronoWarpedByHouse != NULL) {
-			Record_The_Kill(ChronoWarpedByHouse);
+			Record_House_Kill(ChronoWarpedByHouse);
 		}
 
 		coord = Center_Coord();
@@ -5157,7 +5157,7 @@ bool UnitClass::Captured(HouseClass * newowner, bool announce)
 }
 
 // FUNCTION: GAMEMD 0x00746400
-bool UnitClass::IsStrange(void) const
+bool UnitClass::Considered_Vehicle(void) const
 {
 	return(!Class->NonVehicle);
 }
@@ -5209,18 +5209,18 @@ void UnitClass::RemoveGunner(FootClass * gunner)
 }
 
 // FUNCTION: GAMEMD 0x007465B0
-ObjectTypeClass * UnitClass::GetDisguise(bool against_allies) const
+ObjectTypeClass * UnitClass::GetDisguise(bool to_allies) const
 {
-	if (House->Is_Ally(PlayerPtr) && !against_allies) {
+	if (House->Is_Ally(PlayerPtr) && !to_allies) {
 		return(Class);
 	}
 	return(Disguise);
 }
 
 // FUNCTION: GAMEMD 0x007465F0
-HouseClass * UnitClass::GetDisguiseHouse(bool against_allies) const
+HouseClass * UnitClass::GetDisguiseHouse(bool to_allies) const
 {
-	if (House->Is_Ally(PlayerPtr) && !against_allies) {
+	if (House->Is_Ally(PlayerPtr) && !to_allies) {
 		return(House);
 	}
 	return(DisguisedAsHouse);

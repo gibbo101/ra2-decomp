@@ -18,7 +18,7 @@ class CampaignEndScoreClass
 	public:
 		CampaignEndScoreClass(void);
 		virtual ~CampaignEndScoreClass(void);
-		virtual void Show(DynamicVectorClass<MPlayerScoreType *> stats, int total, int duration, int campaign, wchar_t const * title);
+		virtual void Show(DynamicVectorClass<MPlayerScoreType *> stats, int total_time, int difficulty, int campaign_number, wchar_t const * title);
 };
 
 class MPCooperative : public MultiplayerGameMode
@@ -32,7 +32,7 @@ class MPCooperative : public MultiplayerGameMode
 		virtual bool ApplyModeDefaults(void) override;
 		virtual bool CheckStartConditions(WideWstring * message) override;
 		virtual bool ApplyMapSelection(void) override;
-		virtual bool IsCountryAllowed(unsigned a) override;
+		virtual bool IsCountryAllowed(unsigned country) override;
 		virtual void ActivateMode(void) override;
 		virtual void RequestPlayerRefresh(void) override;
 		virtual int DefaultCountry(void) override;
@@ -41,15 +41,15 @@ class MPCooperative : public MultiplayerGameMode
 		virtual void InitCampaignScoreDialog(HWND dialog) override;
 		virtual void DrawTeamDropdown(HWND hwnd, DynamicVectorClass<MultiMission const *> * maps, MultiMission const * map) override;
 		virtual void PopulateTeamDropdownForPlayer(HWND hwnd, int index) override;
-		virtual bool AddCampaignScore(unsigned a, unsigned b, unsigned c) override;
+		virtual bool AddCampaignScore(unsigned map_index, unsigned time, unsigned scores) override;
 		virtual bool SendCampaignOptions(void) override;
 		virtual bool SendCampaignAISettings(void) override;
-		virtual void DecodeCampaignOptions(unsigned a, unsigned b) override;
+		virtual void DecodeCampaignOptions(unsigned version, unsigned text) override;
 		virtual void RefreshDifficultySlider(HWND dialog) override;
 		virtual bool UnfixAlliances(void) override;
 		virtual bool AreRandomMapsAllowed(void) override;
 		virtual bool AddAIPlayers(void) override;
-		virtual bool StartingPositionsToHouseBaseCells2(bool arg) override;
+		virtual bool Assign_Start_Positions(bool official) override;
 		virtual bool AllyTeams(void) override;
 		virtual bool OnGameStart(void) override;
 		virtual void OnPlayerLeft(void) override;
@@ -57,7 +57,7 @@ class MPCooperative : public MultiplayerGameMode
 		virtual int PlayerLimit(void) override;
 		virtual void DeactivateMode(void) override;
 		virtual void OnGameEnd(bool playerWon) override;
-		virtual void ShowCampaignEndScore(unsigned a) override;
+		virtual void ShowCampaignEndScore(unsigned won) override;
 		virtual bool ShowCampaignScore(void) override;
 		virtual void SetupRematch(void) override;
 		virtual void RestorePlayers(void) override;
@@ -67,7 +67,7 @@ class MPCooperative : public MultiplayerGameMode
 		virtual Cell * AssignStartingPositionsToHouse(Cell * result, int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied) override;
 
 		void Refresh_Player_Sides(HWND dialog);
-		void Show_Campaign_Controls(HWND dialog, bool flag);
+		void Show_Campaign_Controls(HWND dialog, bool show);
 		bool New_Campaign(void);
 		int Pick_Start_Position(int house, DynamicVectorClass<Cell> * coords, unsigned char * satisfied);
 		virtual int RandomHumanCountryIndex(void) override;
@@ -109,8 +109,8 @@ class MPCooperative : public MultiplayerGameMode
 		wchar_t MasterPlayerName[22];
 		int MasterPlayerID;
 		char PlayerPorts[16];
-		DynamicVectorClass<int> Lists[8];
-		DynamicVectorClass<int> Lists2[8];
+		DynamicVectorClass<int> HouseChoices[8];
+		DynamicVectorClass<int> ColorChoices[8];
 		DynamicVectorClass<CoopCampaignClass *> Campaigns;
 		int CampaignIndex;
 		bool PlayersChanged;

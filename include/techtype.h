@@ -501,8 +501,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		int Max_Passengers(void) const {return(MaxPassengers);}
 		virtual int Repair_Cost(void) const;
 		virtual int Repair_Step(void) const;
-		virtual int GetRefund(HouseClass * house, bool unknown) const;
-		virtual int GetFlightLevel(void) const;
+		virtual int GetRefund(HouseClass * house, bool full) const;
+		virtual int Flight_Level(void) const;
 		virtual void const * Get_Cameo_Data(void) const override;
 		virtual int Cost_Of(HouseClass * house = NULL) const override;
 		virtual int Time_To_Build(void) const override;
@@ -517,8 +517,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		static void Load_All_Palettes(void);
 		virtual bool Read_INI(CCINIClass & ini) override;
 
-		WeaponDataStruct const * Get_Weapon(int which) const;
-		YRWeaponDataStruct const * GetWeapon(int index) const;
+		YRWeaponDataStruct const * Get_Weapon(int index) const;
 		YRWeaponDataStruct * GetEliteWeapon(int index);
 		void Set_Weapon(WeaponDataStruct const & weapon, int which);
 

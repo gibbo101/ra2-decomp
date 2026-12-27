@@ -27,7 +27,7 @@ class AnimTypeClass : public ObjectTypeClass
 
 	public:
 		AnimType HeapID;
-		int MiddleFrameIndex;
+		int Biggest;
 		int MiddleFrameWidth;
 		int MiddleFrameHeight;
 		bool unknown_2A4;
@@ -79,7 +79,7 @@ class AnimTypeClass : public ObjectTypeClass
 		bool ShouldUseCellDrawer;
 		bool UseNormalLight;
 		bool DemandLoad;
-		bool FreeLoad;
+		bool IsFreeAfterPlaying;
 		bool IsAnimatedTiberium;
 		bool AltPalette;
 		bool Normalized;

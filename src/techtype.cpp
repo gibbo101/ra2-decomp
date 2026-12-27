@@ -524,10 +524,10 @@ int TechnoTypeClass::Cost_Of(HouseClass * house) const
 }
 
 // FUNCTION: GAMEMD 0x00711F60
-int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
+int TechnoTypeClass::GetRefund(HouseClass * house, bool full) const
 {
 	float refund = Rule->RefundPercent;
-	if (unknown) {
+	if (full) {
 		refund = 1.0f;
 	}
 	if (house != NULL) {
@@ -604,7 +604,7 @@ static inline int Read_Sound(CCINIClass const & ini, char const * section, char 
 {
 	char sound[128];
 	if (ini.Get_String(section, key, "", sound, sizeof(sound)) != 0) {
-		int index = VocClass::FindIndex(sound);
+		int index = VocClass::From_Name(sound);
 		if (index != -1)
 			return index;
 	}
@@ -1424,7 +1424,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 }
 
 // FUNCTION: GAMEMD 0x007177C0
-YRWeaponDataStruct const * TechnoTypeClass::GetWeapon(int index) const
+YRWeaponDataStruct const * TechnoTypeClass::Get_Weapon(int index) const
 {
 	return(&Weapons[index]);
 }
@@ -1436,7 +1436,7 @@ YRWeaponDataStruct * TechnoTypeClass::GetEliteWeapon(int index)
 }
 
 // FUNCTION: GAMEMD 0x00717800
-int TechnoTypeClass::GetFlightLevel(void) const
+int TechnoTypeClass::Flight_Level(void) const
 {
 	if (FlightLevel == -1) {
 		return(Rule->FlightLevel);

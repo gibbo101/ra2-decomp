@@ -74,7 +74,7 @@ int Send_Timeout_For_Type(int type)
 
 #include "dbgprint.h"
 User * Get_Channel_Host(void);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);

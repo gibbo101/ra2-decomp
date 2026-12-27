@@ -6,10 +6,10 @@
 #define INCLUDE_COM
 #include "always.h"
 #include "globals.h"
-#include "factory.h"
 #include "geometry.h"
 #include "_rules.h"
 #include "bound.h"
+#include "factory.h"
 #include "building.h"
 #include "crc.h"
 #include "dbgprint.h"
@@ -20,6 +20,7 @@
 #include "tracker.h"
 #include "voc.h"
 #include "super.hh"
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x004C96A0 SYMBOL
 // _$E2
@@ -130,7 +131,7 @@ bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool 
 		Abandon();
 	}
 	if (object.Fetch_RTTI() != RTTI_BUILDINGTYPE && (Is_Building() || QueuedObjects.Count() > 0 || Is_Suspended()) && !resume) {
-		if (QueuedObjects.Count() < Rule->MaximumQueuedObjects && !House->FUN_0050B370(&object)) {
+		if (QueuedObjects.Count() < Rule->MaximumQueuedObjects && !House->Is_Build_Limited(&object)) {
 			QueuedObjects.Add(&object);
 			return(true);
 		}

@@ -696,7 +696,7 @@ void ScoreClass::Input_Name(char str[], int xpos, int ypos)
 		Timing();
 
 		if (Keyboard->Check()) {
-			key = Keyboard->WWKeyboardClass::FUN_0054F530(Keyboard->WWKeyboardClass::Get()) & 0xFF;
+			key = Keyboard->WWKeyboardClass::To_Edit_ASCII(Keyboard->WWKeyboardClass::Get()) & 0xFF;
 			Call_Back();
 
 			if (x >= xpos + 90) {
@@ -1003,7 +1003,7 @@ int ScoreFontClass::Char_Width(wchar_t ch)
 
 	int frame = 3 * Score_Glyph_Index(out[0]);
 
-	return(((SHPStruct const *)ShapePtr)->GetFrameBounds(frame + 2).Width);
+	return(((SHPStruct const *)ShapePtr)->Get_Rect(frame + 2).Width);
 }
 
 // FUNCTION: GAMEMD 0x00690850
@@ -1015,7 +1015,7 @@ void ScoreFontClass::Print_Char(Surface *surf, wchar_t ch, int x, int y, int v, 
 	if (c != 32) {
 		int frame = 3 * Score_Glyph_Index(c);
 
-		Draw_Shape(*surf, *Drawer, ShapePtr, frame + v, Point2D(x - ((SHPStruct const *)ShapePtr)->GetFrameBounds(frame + 2).X, y), surf->Get_Rect(), SHAPE_WIN_REL);
+		Draw_Shape(*surf, *Drawer, ShapePtr, frame + v, Point2D(x - ((SHPStruct const *)ShapePtr)->Get_Rect(frame + 2).X, y), surf->Get_Rect(), SHAPE_WIN_REL);
 	}
 }
 
@@ -1042,7 +1042,7 @@ void ScoreFontClass::Print_String(
 				index * 3 + brightness_frame,
 				Point2D(
 					x - ((SHPStruct const *)ShapePtr)
-							->GetFrameBounds(index * 3 + 2).X,
+							->Get_Rect(index * 3 + 2).X,
 					y),
 				surf->Get_Rect(),
 				SHAPE_WIN_REL);

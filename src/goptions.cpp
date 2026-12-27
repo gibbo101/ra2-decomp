@@ -29,7 +29,7 @@
 extern BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern void __fastcall Restate_Mission(ScenarioClass * scen);
-namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+namespace OwnerDraw { HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param); }
 
 extern int WestwoodOnline_Tournament;
 
@@ -69,26 +69,26 @@ void Game_Options_Dialog(void)
 
 	HWND dialog;
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
-		dialog = UI::BeginDialog(IDD_OPT_CTRL_SP, Game_Options_Dialog_Proc, 0);
+		dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CTRL_SP, Game_Options_Dialog_Proc, 0);
 	} else if (Session.Type == GAME_INTERNET) {
 		if (Session.MultiplayerObserver) {
-			dialog = UI::BeginDialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
+			dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
 		} else {
-			dialog = UI::BeginDialog(IDD_OPT_CTRL_INTERNET, Game_Options_Dialog_Proc, 0);
+			dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CTRL_INTERNET, Game_Options_Dialog_Proc, 0);
 		}
 	} else {
-		dialog = UI::BeginDialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
+		dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CTRL_MP, Game_Options_Dialog_Proc, 0);
 	}
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				rc = IDOK;
 			}
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	if (rc == IDC_BRIEFING) {
@@ -100,8 +100,8 @@ void Game_Options_Dialog(void)
 
 void Game_Options_On_INITDIALOG(HWND window);
 
-extern char const * DAT_00822730[];
-char const * DAT_00823FD4[4] = {
+extern char const * Game_Speed_Labels[];
+char const * Connection_Labels[4] = {
 	"TXT_WORST_CONNECTION", "TXT_POOR_CONNECTION", "TXT_GOOD_CONNECTION", "TXT_BEST_CONNECTION"
 };
 namespace Game { namespace Network { extern int Tournament; } }
@@ -233,7 +233,7 @@ static BOOL Game_Options_On_COMMAND(HWND window, WPARAM wparam)
 // FUNCTION: GAMEMD 0x004F11B0
 BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	HWND handle;
 
@@ -256,10 +256,10 @@ BOOL CALLBACK Game_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				char const * textid;
 
 				if ((HWND)lparam == GetDlgItem(window, IDC_GAME_SPEED_SLIDER)) {
-					textid = DAT_00822730[pos];
+					textid = Game_Speed_Labels[pos];
 					handle = GetDlgItem(window, IDC_GAME_SPEED_LABEL);
 				} else if ((HWND)lparam == GetDlgItem(window, IDC_CTRLWOL_CONNECTION)) {
-					textid = DAT_00823FD4[pos];
+					textid = Connection_Labels[pos];
 					handle = GetDlgItem(window, IDC_SCROLL_SPEED_LABEL);
 				} else {
 					break;
@@ -321,17 +321,17 @@ int Abort_Dialog(void)
 {
 	int rc = 0;
 
-	HWND dialog = UI::BeginDialog(IDD_MISSION_ABORT, Abort_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_MISSION_ABORT, Abort_Dialog_Proc, 0);
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 		while (rc == 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				rc = IDOK;
 			}
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return rc;
 }
@@ -346,7 +346,7 @@ BOOL CALLBACK Abort_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	HWND leave;
 	HWND restart;
 
-	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}

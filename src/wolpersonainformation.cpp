@@ -254,22 +254,22 @@ char __fastcall Update_Date_To_Narrow(WideWstring const * from, Wstring * to)
 }
 
 // FUNCTION: GAMEMD 0x00779690
-PlayerProfile::PlayerProfile(Wstring const & name, int a, bool b, int c, int d, int e, int f, int g, int h, int i, int j, bool k, WideWstring const & l, WideWstring const & m) :
+PlayerProfile::PlayerProfile(Wstring const & name, int locale, bool verified, int status, int country, int color, int rung, int points, int wins, int losses, int disconnects, bool matchbyres, WideWstring const & date, WideWstring const & time) :
 	IsChanged(0),
 	Name(name),
-	Locale(a),
-	IsLocaleVerified(b),
-	LocaleStatus(c),
-	Country(d),
-	Color(e),
-	Rung(f),
-	Points(g),
-	Wins(h),
-	Losses(i),
-	Disconnects(j),
-	MatchByRes(k),
-	UpdateTime(m),
-	UpdateDate(l)
+	Locale(locale),
+	IsLocaleVerified(verified),
+	LocaleStatus(status),
+	Country(country),
+	Color(color),
+	Rung(rung),
+	Points(points),
+	Wins(wins),
+	Losses(losses),
+	Disconnects(disconnects),
+	MatchByRes(matchbyres),
+	UpdateTime(time),
+	UpdateDate(date)
 {
 }
 
@@ -428,7 +428,7 @@ void PlayerProfile::Save(Wstring const * name)
 			section = DefaultSection;
 		} else {
 			section.toLower();
-			if (!options.Is_Bit1_Clear()) {
+			if (!options.IsStoreLoginAllowed()) {
 				return;
 			}
 		}

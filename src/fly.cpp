@@ -70,9 +70,9 @@
 // SYNTHETIC: GAMEMD 0x004CC980 SYMBOL
 // _$E52
 
-extern int const DAT_007E89D8 = 16;
-extern int const DAT_007E89DC = 16;
-extern int const DAT_007E89E0 = 6;
+extern int const DropshipClimbRate = 16;
+extern int const DropshipDescentRate = 16;
+extern int const DropshipSlowDescentRate = 6;
 
 // FUNCTION: GAMEMD 0x004CC9A0
 FlyLocomotionClass::FlyLocomotionClass(void) :
@@ -141,10 +141,10 @@ CoordStruct STDMETHODCALLTYPE FlyLocomotionClass::Destination(void)
 boolean STDMETHODCALLTYPE FlyLocomotionClass::Process(void)
 {
 	if (!IsLanding && !IsTakingOff && TargetSpeed >= 1.0 && FlightLevel == 0) {
-		FlightLevel = LinkedTo->TClass->GetFlightLevel();
+		FlightLevel = LinkedTo->TClass->Flight_Level();
 	}
 
-	if (LinkedTo->Strength > 0 && !IsLanding && !IsTakingOff && LinkedTo->Ready_To_Next_Mission()) {
+	if (LinkedTo->Strength > 0 && !IsLanding && !IsTakingOff && LinkedTo->Ready_To_Commence()) {
 		LinkedTo->Commence();
 	}
 
@@ -195,7 +195,7 @@ void STDMETHODCALLTYPE FlyLocomotionClass::Move_To(CoordStruct to)
 				DestinationCoord = to;
 
 				if (LinkedTo->TarCom && LinkedTo->Ammo) {
-					DestinationCoord.Z = LinkedTo->TClass->GetFlightLevel() + Map.Get_Height_GL(to);
+					DestinationCoord.Z = LinkedTo->TClass->Flight_Level() + Map.Get_Height_GL(to);
 				}
 
 				IFlyControlPtr flyctrl(LinkedTo);
@@ -277,7 +277,7 @@ bool FlyLocomotionClass::Landing_Takeoff_AI(void)
 		IsElevating = true;
 		IsLanding = false;
 		IsTakingOff = false;
-		FlightLevel = LinkedTo->TClass->GetFlightLevel();
+		FlightLevel = LinkedTo->TClass->Flight_Level();
 		return(false);
 	}
 
@@ -507,7 +507,7 @@ void FlyLocomotionClass::Movement_AI(void)
 				if (IsLanding) {
 					int limit = descent / 20 + 10;
 					descent = MIN(MIN(limit, 48), descent);
-				} else if (FlightLevel == LinkedTo->TClass->GetFlightLevel()) {
+				} else if (FlightLevel == LinkedTo->TClass->Flight_Level()) {
 					if (current_height > 16) {
 						descent = 16;
 					} else {
@@ -880,7 +880,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, CoordStruct coord)
 			(flyctrl == NULL || !flyctrl->Is_Strafe())) {
 
 			if (flyctrl == NULL || !flyctrl->Is_Locked()) {
-				LinkedTo->SecondaryFacing.Set_Desired(LinkedTo->GetTargetDirection(LinkedTo->TarCom));
+				LinkedTo->SecondaryFacing.Set_Desired(LinkedTo->Direction(LinkedTo->TarCom));
 			}
 
 		} else {
@@ -906,12 +906,12 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, CoordStruct coord)
 			if (dist < LinkedTo->TClass->SlowdownDistance) {
 				float frac = (float)(dist / LinkedTo->TClass->SlowdownDistance);
 				TechnoTypeClass const * ttype = LinkedTo->TClass;
-				FlightLevel = (int)((1.0f - frac) * (LinkedTo->TClass->GetFlightLevel() / 3) + ttype->GetFlightLevel() * frac);
+				FlightLevel = (int)((1.0f - frac) * (LinkedTo->TClass->Flight_Level() / 3) + ttype->Flight_Level() * frac);
 			} else {
-				FlightLevel = LinkedTo->TClass->GetFlightLevel();
+				FlightLevel = LinkedTo->TClass->Flight_Level();
 			}
 		} else {
-			FlightLevel = LinkedTo->TClass->GetFlightLevel();
+			FlightLevel = LinkedTo->TClass->Flight_Level();
 		}
 	}
 
@@ -959,7 +959,7 @@ Matrix3DStruct STDMETHODCALLTYPE FlyLocomotionClass::Draw_Matrix(int * key)
 	mtx.Rotate_Z(LinkedTo->SecondaryFacing.Current().As_Radian32());
 
 	if (LinkedTo->HeightAGL > 0) {
-		if (LinkedTo->IsCrashing) {
+		if (LinkedTo->IsRocking) {
 			mtx.Rotate_X(LinkedTo->AngleRotatedSideways);
 
 			if (CurrentSpeed > LinkedTo->TClass->PitchSpeed) {
@@ -1035,7 +1035,7 @@ void FlyLocomotionClass::Take_Off(void)
 			AircraftTracker.Add(LinkedTo);
 		}
 
-		FlightLevel = LinkedTo->TClass->GetFlightLevel();
+		FlightLevel = LinkedTo->TClass->Flight_Level();
 
 		if (LinkedTo->HeightAGL == 0) {
 			LinkedTo->PrimaryFacing.Set(LinkedTo->SecondaryFacing.Desired());

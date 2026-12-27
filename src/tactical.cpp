@@ -1042,9 +1042,9 @@ void Tactical::Render(Surface * surface, bool fullredraw, int drawpass)
 // FUNCTION: GAMEMD 0x006D4B50
 void Tactical::DrawTimer(int index, ColorScheme * scheme, int time, wchar_t const * text, unsigned __int64 * flashtime, bool * flashstate)
 {
-	wchar_t buf1[256];
-	wchar_t buf2[256];
-	wchar_t buf3[256];
+	wchar_t full[256];
+	wchar_t label[256];
+	wchar_t clock[256];
 	BitFont * font = Font_From_TPF((TextPrintType)0x4618);
 
 	int total_minutes = time / 60;
@@ -1053,17 +1053,17 @@ void Tactical::DrawTimer(int index, ColorScheme * scheme, int time, wchar_t cons
 	int minutes = total_minutes % 60;
 
 	if (hours) {
-		swprintf(buf1, L"%s  %d:%02d:%02d", text, hours, minutes, seconds);
-		swprintf(buf2, L"%s  ", text);
-		swprintf(buf3, L"%d:%02d:%02d", hours, minutes, seconds);
+		swprintf(full, L"%s  %d:%02d:%02d", text, hours, minutes, seconds);
+		swprintf(label, L"%s  ", text);
+		swprintf(clock, L"%d:%02d:%02d", hours, minutes, seconds);
 	} else {
-		swprintf(buf1, L"%s  %02d:%02d", text, minutes, seconds);
-		swprintf(buf2, L"%s  ", text);
-		swprintf(buf3, L"%02d:%02d", minutes, seconds);
+		swprintf(full, L"%s  %02d:%02d", text, minutes, seconds);
+		swprintf(label, L"%s  ", text);
+		swprintf(clock, L"%02d:%02d", minutes, seconds);
 	}
 
 	int width = 0;
-	font->GetTextDimension(buf3, &width, NULL, TacticalRect.Width);
+	font->GetTextDimension(clock, &width, NULL, TacticalRect.Width);
 
 	ColorScheme * flash = scheme;
 	if (time == 0 && flashtime && flashstate) {
@@ -1077,10 +1077,10 @@ void Tactical::DrawTimer(int index, ColorScheme * scheme, int time, wchar_t cons
 	}
 
 	Point2D pt1(TacticalRect.Width - width - 3, TacticalRect.Height - (font->LineHeight + 2) * (index + 1));
-	Fancy_Text_Print_Wide(buf2, CompositeSurface, &CompositeSurface->Get_Rect(), &pt1, scheme, 0, TextPrintType(0x4618));
+	Fancy_Text_Print_Wide(label, CompositeSurface, &CompositeSurface->Get_Rect(), &pt1, scheme, 0, TextPrintType(0x4618));
 
 	Point2D pt2(TacticalRect.Width - 3, TacticalRect.Height - (font->LineHeight + 2) * (index + 1));
-	Fancy_Text_Print_Wide(buf3, CompositeSurface, &CompositeSurface->Get_Rect(), &pt2, flash, 0, TextPrintType(0x4618));
+	Fancy_Text_Print_Wide(clock, CompositeSurface, &CompositeSurface->Get_Rect(), &pt2, flash, 0, TextPrintType(0x4618));
 }
 
 // FUNCTION: GAMEMD 0x006D4DB0
@@ -2390,7 +2390,7 @@ void Tactical::Draw_Objects(bool forced)
 						Rect rect = TacticalRect;
 						if (rect.X > TacticalRect.X) pixel.X += TacticalRect.X - rect.X;
 						if (rect.Y > TacticalRect.Y) pixel.Y += TacticalRect.Y - rect.Y;
-						bptr->DrawInfoTipAndSpiedSelection(&pixel, &rect);
+						bptr->Draw_Overlays(&pixel, &rect);
 					}
 				}
 			}
@@ -2737,7 +2737,7 @@ void Tactical::Detach(AbstractClass const * target, bool all)
 }
 
 bool IsTypeSelecting(void);
-namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
+void __fastcall Select_Type(char const * name);
 
 // FUNCTION: GAMEMD 0x006DA5C0
 void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectClass * object))
@@ -2760,7 +2760,7 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
 			}
 
 			if (IsTypeSelecting()) {
-				Game::UICommands_TypeSelect_7327D0(obj->Class_Of()->IniName);
+				Select_Type(obj->Class_Of()->IniName);
 				continue;
 			}
 
@@ -2992,7 +2992,7 @@ void Tactical::Draw_Waypoints(bool inshroud)
 	memcpy(table + 1, saved_colors, sizeof(saved_colors));
 }
 
-extern int const DAT_007F4294 = 3;
+extern int const OccupierMarkerSize = 3;
 
 // FUNCTION: GAMEMD 0x006DB210
 void Tactical::Debug_Draw_Occupier_Links(void)

@@ -81,7 +81,7 @@ GameOptionsClass TempOptions;
 // FUNCTION: GAMEMD 0x0055F980
 BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {
@@ -109,9 +109,9 @@ BOOL CALLBACK Mode_Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 	return(rc);
 }
 
-namespace UI {
-	HWND __fastcall BeginDialog(int id, DLGPROC proc, int extra);
-	void __fastcall EndDialog(HWND window);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int id, DLGPROC proc, int extra);
+	void __fastcall End_Dialog(HWND window);
 }
 
 // FUNCTION: GAMEMD 0x0055FA30
@@ -119,18 +119,18 @@ bool Mode_Prompt_Dialog(void)
 {
 	int res = -1;
 
-	HWND dialog = UI::BeginDialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Mode_Prompt_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Mode_Prompt_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&res);
 		OwnerDraw::Display_Dialog(dialog);
 
 		while (res < 0) {
-			if (UI::Updated()) {
+			if (OwnerDraw::Dialog_Message_Handler()) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return(res == 1);
 }
@@ -210,38 +210,38 @@ void Main_Options_Dialog(void)
 		do {
 			TempOptions = Options;
 			rc = -1;
-			handle = UI::BeginDialog(IDD_OPT_MAIN, (DLGPROC)Main_Options_Dialog_Proc, 0);
+			handle = OwnerDraw::Begin_Dialog(IDD_OPT_MAIN, (DLGPROC)Main_Options_Dialog_Proc, 0);
 		} while (handle == NULL);
 		SetWindowLong(handle, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(handle);
 
 		while (rc < 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
 		Apply_Game_Settings(handle);
-		UI::EndDialog(handle);
+		OwnerDraw::End_Dialog(handle);
 
 		switch (rc) {
 			case IDC_OPTMAIN_NETWORK:
 				in_rc = -1;
 				Session.Read_MultiPlayer_Settings();
-				handle = UI::BeginDialog(IDD_OPT_IPX, (DLGPROC)IPX_Options_Proc, 0);
+				handle = OwnerDraw::Begin_Dialog(IDD_OPT_IPX, (DLGPROC)IPX_Options_Proc, 0);
 				if (handle) {
 					SetWindowLong(handle, DWL_USER, (LONG)&in_rc);
 					OwnerDraw::Display_Dialog(handle);
 
 					while (in_rc < 0) {
-						if (UI::Updated() == true) {
+						if (OwnerDraw::Dialog_Message_Handler() == true) {
 							break;
 						}
 						Title_Screen_Restore();
 					}
 
-					UI::EndDialog(handle);
+					OwnerDraw::End_Dialog(handle);
 				}
 				break;
 
@@ -257,18 +257,18 @@ void Main_Options_Dialog(void)
 	}
 }
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
-char const * DAT_0082A248[3] = {
+char const * Main_Options_Detail_Level_Labels[3] = {
 	"TXT_LOW", "TXT_MEDIUM", "TXT_HIGH"
 };
 
-char const * DAT_0082A254[3] = {
+char const * Main_Options_Difficulty_Labels[3] = {
 	"TXT_EASY", "TXT_NORMAL", "TXT_HARD"
 };
 
-char const * DAT_0082A260[7] = {
+char const * Main_Options_Scroll_Speed_Labels[7] = {
 	"TXT_SLOWEST", "TXT_SLOWER", "TXT_SLOW", "TXT_MEDIUM", "TXT_FAST", "TXT_FASTER", "TXT_FASTEST"
 };
 
@@ -280,7 +280,7 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	static int * _video_modes;
 	static int _current_mode = -1;
 	static bool _initialized = false;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {
@@ -331,13 +331,13 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					if ((HWND)lparam == GetDlgItem(window, IDC_DETAIL_LEVEL_SLIDER)) {
 						int detail = index;
 						if (index) detail = 2;
-						name = DAT_0082A248[detail];
+						name = Main_Options_Detail_Level_Labels[detail];
 						handle = GetDlgItem(window, IDC_DETAIL_LEVEL_LABEL);
 					} else if ((HWND)lparam == GetDlgItem(window, IDC_DIFFICULTY_SLIDER)) {
-						name = DAT_0082A254[index];
+						name = Main_Options_Difficulty_Labels[index];
 						handle = GetDlgItem(window, IDC_DIFFICULTY_LABEL);
 					} else if ((HWND)lparam == GetDlgItem(window, IDC_SCROLL_SPEED_SLIDER)) {
-						name = DAT_0082A260[index];
+						name = Main_Options_Scroll_Speed_Labels[index];
 						handle = GetDlgItem(window, IDC_SCROLL_SPEED_LABEL);
 					} else if ((HWND)lparam == GetDlgItem(window, IDC_MUSIC_VOLUME)) {
 						if (_initialized) Options.Set_Score_Volume(SendMessage((HWND)lparam, TBM_GETPOS, 0, 0) * 0.1, true);
@@ -444,7 +444,7 @@ BOOL CALLBACK Main_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 #include "firewall.h"
 
 extern WinsockInterfaceClass * PacketTransport;
-extern CCINIClass RA2MDINI;
+extern CCINIClass ConfigINI;
 
 bool __fastcall Focus_Next_Tab_Item(HWND window, bool previous);
 
@@ -460,7 +460,7 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 	char socket_string[16];
 	char addr_string[32];
 
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		result = (int *)GetWindowLong(window, DWL_USER);
@@ -609,9 +609,9 @@ BOOL CALLBACK IPX_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 						FirewallHelper.Clear();
 
 						RawFileClass file("RA2MD.INI");
-						RA2MDINI.Put_Bool("MultiPlayer", "SendDelay", Session.SendDelay);
-						RA2MDINI.Put_Int("MultiPlayer", "PortNumberOverride", Session.PortNumberOverride, 0);
-						RA2MDINI.Save(file, false);
+						ConfigINI.Put_Bool("MultiPlayer", "SendDelay", Session.SendDelay);
+						ConfigINI.Put_Int("MultiPlayer", "PortNumberOverride", Session.PortNumberOverride, 0);
+						ConfigINI.Save(file, false);
 						break;
 					}
 
@@ -800,7 +800,7 @@ bool Change_Display_Mode(int width, int height)
 }
 
 BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 
 // FUNCTION: GAMEMD 0x00561180
 bool Test_Display_Mode_Dialog(int width, int height)
@@ -821,14 +821,14 @@ bool Test_Display_Mode_Dialog(int width, int height)
 	Show_Mouse();
 	Darken_Surface(NULL, true);
 
-	HWND dialog = UI::BeginDialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Confirm_Mode_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_OPT_CONFIRM_MODE, (DLGPROC)Confirm_Mode_Dialog_Proc, 0);
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
 		OwnerDraw::Display_Dialog(dialog);
 
 		CDTimerClass<SystemTimerClass> timer = 10 * TIMER_SECOND;
 		while (rc < 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			Title_Screen_Restore();
@@ -838,7 +838,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 			}
 		}
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 		if (rc != 1) {
 			DebugString("Resetting display mode @ %dx%d\n", Options.ScreenWidth, Options.ScreenHeight);
 			Change_Display_Mode(Options.ScreenWidth, Options.ScreenHeight);
@@ -855,7 +855,7 @@ bool Test_Display_Mode_Dialog(int width, int height)
 // FUNCTION: GAMEMD 0x00561350
 BOOL CALLBACK Confirm_Mode_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		int * result = (int *)GetWindowLong(window, DWL_USER);
 		switch (message) {
@@ -901,7 +901,7 @@ BOOL CALLBACK Display_Options_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	static int _previous_mode = -1;
 	static bool _initialized = true;
 
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc != 0) {
 		return(rc);
 	}

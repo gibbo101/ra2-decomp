@@ -48,7 +48,7 @@ int Channel_Version(void);
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
-namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+namespace OwnerDraw { HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x005B75D0 SYMBOL
 // _$E2
@@ -102,7 +102,7 @@ bool ModemHost::Dialog(void)
 	DebugString("ModemHost.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = UI::BeginDialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
+	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_HOST, Modem_Host_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -131,7 +131,7 @@ bool ModemHost::Dialog(void)
 		while (true) {
 			RC = -1;
 			while (RC < 0) {
-				if (UI::Updated() == true) {
+				if (OwnerDraw::Dialog_Message_Handler() == true) {
 					break;
 				}
 				Send(false);
@@ -152,7 +152,7 @@ bool ModemHost::Dialog(void)
 			ShowWindow(_Dialog, SW_SHOW);
 		}
 
-		UI::EndDialog(_Dialog);
+		OwnerDraw::End_Dialog(_Dialog);
 		_ModemHost = NULL;
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
@@ -170,7 +170,7 @@ bool ModemHost::Dialog(void)
 // FUNCTION: GAMEMD 0x005B7970
 BOOL CALLBACK Modem_Host_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc != 0) {
 		return(rc);
@@ -1324,7 +1324,7 @@ void ModemHost::SignOff(void)
 	}
 	Shutdown_Modem();
 	if (dialog) {
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 }
 
@@ -1446,7 +1446,7 @@ bool ModemHost::StartGame(bool load_game)
 	} while (TickCount - starttime < 20 * TIMER_SECOND);
 
 	if (msgbox) {
-		UI::EndDialog(msgbox);
+		OwnerDraw::End_Dialog(msgbox);
 	}
 
 	NullModem.Init_Send_Queue();

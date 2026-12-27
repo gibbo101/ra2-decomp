@@ -1004,7 +1004,7 @@ int PlanningNodeClass::Node_Color(void)
 		int count = PlanningBranches.Count();
 		for (int i = 0; i < count; i++) {
 			if (PlanningBranches[i]->Get_Color() == result)
-				goto done;
+				goto result;
 		}
 		if (count == 0) {
 			PlanningTokenClass * token = owner->Get_Planning_Token();
@@ -1017,7 +1017,7 @@ int PlanningNodeClass::Node_Color(void)
 		}
 		result = Color;
 	}
-done:
+result:
 	return result;
 }
 
@@ -1426,9 +1426,9 @@ void PlanningTokenClass::Dec_Loop_Start(void)
 bool PlanningMouseIsDown;
 
 // FUNCTION: GAMEMD 0x00637060
-void __fastcall Planning_Set_Sink(INoticeSink * value)
+void __fastcall Planning_Set_Sink(INoticeSink * sink)
 {
-	PlanningNoticeListener = value;
+	PlanningNoticeListener = sink;
 }
 
 // FUNCTION: GAMEMD 0x00637070
@@ -1644,7 +1644,7 @@ void __fastcall Planning_Begin(void)
 		PlanningNodeClass::PlanningModeActive = true;
 		VocClass::PlayGlobal(Rule->StartPlanningModeSound, 1.0f, 0x2000);
 		if (PlanningNoticeListener) {
-			PlanningNoticeListener->INoticeSink_Unknown(0x11c7, 0);
+			PlanningNoticeListener->Handle_Notification(0x11c7, 0);
 		}
 	}
 }
@@ -1661,7 +1661,7 @@ void __fastcall Planning_End(void)
 		PlanningNodeClass::PlanningModeActive = false;
 		VocClass::PlayGlobal(Rule->EndPlanningModeSound, 1.0f, 0x2000);
 		if (PlanningNoticeListener) {
-			PlanningNoticeListener->INoticeSink_Unknown(0x11c8, 0);
+			PlanningNoticeListener->Handle_Notification(0x11c8, 0);
 		}
 	}
 }

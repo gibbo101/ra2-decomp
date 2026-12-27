@@ -57,6 +57,7 @@
 #include <cstring>
 
 #include "filesystem.h"
+#include "intensty.hh"
 
 template<> void VectorClass<ColorScheme *>::Clear(void);
 void SchemeLibrary_Free(void);
@@ -450,7 +451,7 @@ RulesClass::RulesClass(void) :
 	OnFire(),
 	TreeFire(),
 	Smoke1(NULL),
-	Smoke_(NULL),
+	Smoke2(NULL),
 	MoveFlash(NULL),
 	BombParachute(NULL),
 	Parachute(NULL),
@@ -1227,7 +1228,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		TreeFire = TGet_TypeList<AnimTypeClass>(ini, AUDIOVISUAL, "TreeFire", TreeFire);
 		OnFire = TGet_TypeList<AnimTypeClass>(ini, AUDIOVISUAL, "OnFire", OnFire);
 		Smoke1 = TGet_Class(ini, AUDIOVISUAL, "Smoke", Smoke1);
-		Smoke_ = TGet_Class(ini, AUDIOVISUAL, "Smoke", Smoke_);
+		Smoke2 = TGet_Class(ini, AUDIOVISUAL, "Smoke", Smoke2);
 		EliteFlashTimer = ini.Get_Int(AUDIOVISUAL, "EliteFlashTimer", EliteFlashTimer);
 		SmallFire = TGet_Class(ini, AUDIOVISUAL, "SmallFire", SmallFire);
 		LargeFire = TGet_Class(ini, AUDIOVISUAL, "LargeFire", LargeFire);
@@ -2824,7 +2825,7 @@ void RulesClass::Load(IStream * stream)
 	Swizzle_Pointer(&ControlledAnimationType);
 	Swizzle_Pointer(&PermaControlledAnimationType);
 	Swizzle_Pointer(&Smoke1);
-	Swizzle_Pointer(&Smoke_);
+	Swizzle_Pointer(&Smoke2);
 	Swizzle_Pointer(&MoveFlash);
 	Swizzle_Pointer(&BombParachute);
 	Swizzle_Pointer(&Parachute);
@@ -3035,7 +3036,7 @@ void RulesClass::Detach(AbstractClass const * target, bool all)
 	if (target == ControlledAnimationType) ControlledAnimationType = NULL;
 	if (target == PermaControlledAnimationType) PermaControlledAnimationType = NULL;
 	if (target == Smoke1) Smoke1 = NULL;
-	if (target == Smoke_) Smoke_ = NULL;
+	if (target == Smoke2) Smoke2 = NULL;
 	if (target == MoveFlash) MoveFlash = NULL;
 	if (target == BombParachute) BombParachute = NULL;
 	if (target == Parachute) Parachute = NULL;

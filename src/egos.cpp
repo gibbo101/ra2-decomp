@@ -37,7 +37,7 @@
 // _$E6
 
 namespace OwnerDraw {
-int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int unknown);
+int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int reveal);
 }
 
 Surface * CreditsBackgroundSurface;

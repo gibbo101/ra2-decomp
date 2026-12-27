@@ -35,7 +35,7 @@
 
 #include <math.h>
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 
 // SYNTHETIC: GAMEMD 0x00692030 SYMBOL
 // _$E2
@@ -206,7 +206,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 
 		if (Map.IsPowerMode) {
 			action = ACTION_NO_TOGGLE_POWER;
-			if (object != NULL && object->Owner_HouseClass() != NULL && object->Owner_HouseClass()->Is_Player_Control() && object->RTTI == RTTI_BUILDING && object->CanBeSelected() && !object->IsStrange()) {
+			if (object != NULL && object->Owner_HouseClass() != NULL && object->Owner_HouseClass()->Is_Player_Control() && object->RTTI == RTTI_BUILDING && object->CanBeSelected() && !object->Considered_Vehicle()) {
 				BuildingTypeClass * bclass = ((BuildingClass *)object)->Class;
 				if (bclass->IsCanTogglePower && (bclass->Drain > 0 || bclass->IsPowered)) {
 					action = ACTION_TOGGLE_POWER;
@@ -245,7 +245,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 		if (Map.IsSellMode) {
 			if (object != NULL && object->Owner_HouseClass() != NULL && object->Owner_HouseClass()->Is_Player_Control() && object->Can_Demolish()) {
 				if (object->RTTI == RTTI_BUILDING) {
-					if (object->IsStrange()) {
+					if (object->Considered_Vehicle()) {
 						action = ACTION_NO_SELL;
 					} else {
 						action = ACTION_SELL;
@@ -393,7 +393,7 @@ void ScrollClass::Scroll_Edge(Point2D const & point)
 // FUNCTION: GAMEMD 0x00692F30
 void ScrollClass::Scroll_AI(void)
 {
-	if (!UserInputLocked) {
+	if (!IgnoreInput) {
 		Point2D tacti = TacticalRect.Top_Left();
 		Point2D mouse = MouseCursor->Get_Mouse_Point();
 		Point2D point = mouse - tacti;
@@ -428,7 +428,7 @@ void ScrollClass::Scroll_AI(void)
 // FUNCTION: GAMEMD 0x00693060
 bool ScrollClass::Is_Scrolling(void) const
 {
-	if (IsMouseDown || UserInputLocked) {
+	if (IsMouseDown || IgnoreInput) {
 		return(true);
 	}
 	if (TacticalMap != NULL && TacticalMap->MoveSpeed != 0) {
@@ -460,7 +460,7 @@ void ScrollClass::Message_Handler(HWND hwnd, UINT & message, UINT & wParam, LONG
 		return;
 	}
 
-	if (UserInputLocked != false && message != WM_CAPTURECHANGED) {
+	if (IgnoreInput != false && message != WM_CAPTURECHANGED) {
 		return;
 	}
 
@@ -722,7 +722,7 @@ void ScrollClass::Mouse_Right_Release(Point2D const & point)
 // FUNCTION: GAMEMD 0x00693880
 void ScrollClass::Mouse_Right_Press(Point2D const & point)
 {
-	if (!UserInputLocked) {
+	if (!IgnoreInput) {
 		BASECLASS::Mouse_Right_Press(point);
 		RightPressPoint = point;
 		IsDragOperation = false;

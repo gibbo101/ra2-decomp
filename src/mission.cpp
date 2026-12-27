@@ -8,8 +8,8 @@
 #include "geometry.h"
 #include "ftimer.h"
 #include "rect.h"
-#include "mission.h"
 #include "_bench.h"
+#include "mission.h"
 #include "_mission.h"
 #include "bench.h"
 #include "ccini.h"
@@ -336,7 +336,7 @@ void MissionClass::QueueMission(MissionType mission, bool start)
 		MissionQueue = mission;
 		IsMissionUnloadStandby = false;
 	}
-	if (start && Ready_To_Next_Mission()) {
+	if (start && Ready_To_Commence()) {
 		Commence();
 	}
 }

@@ -23,7 +23,7 @@
 extern LPDIRECTDRAW DirectDrawObject;
 extern bool WindowedMode;
 extern bool GameInFocus;
-namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
+namespace DirectDrawWrap { extern bool UseDirect3D; extern LPDIRECTDRAW lpDD; }
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
 EXTERN_C const GUID IID_IDirect3D2;
@@ -58,7 +58,7 @@ Texture3D * Direct3DZBuffer = NULL;
 Texture3D * OverrideTexture = NULL;
 Texture3DCache * TextureCache = NULL;
 
-bool DirectDrawWrap::DoSmth = false;
+bool DirectDrawWrap::UseDirect3D = false;
 namespace Game { bool bDirect3DIsUseable = false; }
 
 // SYNTHETIC: GAMEMD 0x004BA3B0 SYMBOL
@@ -116,7 +116,7 @@ DSurface::DSurface(int width, int height, unsigned char system_memory, bool devi
 		if (system_memory == true) {
 			Description->ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY;
 		}
-		if (DirectDrawWrap::DoSmth && device_3d) {
+		if (DirectDrawWrap::UseDirect3D && device_3d) {
 			Description->ddsCaps.dwCaps = DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN;
 		}
 

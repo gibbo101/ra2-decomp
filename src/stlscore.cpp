@@ -62,7 +62,7 @@ void Free_Side_Score_Screen_Art(void);
 void __fastcall Draw_Side_Score_Screen(Surface * surface, Rect const * rect);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
 // _$E42
@@ -114,13 +114,11 @@ void __fastcall Set_Mission_Score_Number(HWND dialog, int id, int value)
 
 AudioController SinglePlayerScoreScreenSound;
 int SinglePlayerScoreScreenSoundReady;
-extern HouseClass ** DAT_00A8022C;
-extern int DAT_00A80238;
 
 // FUNCTION: GAMEMD 0x006C8FF0
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int handled = UI::StandardWndProc(window, message, wparam, lparam);
+	int handled = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (handled) {
 		return handled;
 	}

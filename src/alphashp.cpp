@@ -240,7 +240,7 @@ void AlphaShapeClass::Draw_In_Area(
 
 				Point2D origin = r1.Top_Left();
 				SHPStruct const *shape = AlphaShapes[i]->ImageData;
-				Rect shape_rect = shape->GetFrameBounds(0);
+				Rect shape_rect = shape->Get_Rect(0);
 
 				int top = MAX(r4.Y, shape_rect.Y + origin.Y);
 				int src_y = top - origin.Y - shape_rect.Y;
@@ -263,7 +263,7 @@ void AlphaShapeClass::Draw_In_Area(
 				const unsigned char *maskptr =
 					&tile_mask[ISO_TILE_PIXEL_W * offset.Y + offset.X];
 				unsigned char *shapeptr =
-					(unsigned char *)shape->GetPixels(0);
+					(unsigned char *)shape->Get_Data(0);
 
 				unsigned short *alphaptr =
 					(unsigned short *)AlphaBuffer->Get_Buffer_Offset(
@@ -336,7 +336,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 					AlphaShapes[i]->ImageData = (SHPStruct const *)AlphaShapes[i]->Owner->Class_Of()->AlphaImageData;
 					shape = AlphaShapes[i]->ImageData;
 				}
-				Rect shape_rect = shape->GetFrameBounds(0);
+				Rect shape_rect = shape->Get_Rect(0);
 
 				int top = MAX(r2.Y, origin.Y + shape_rect.Y);
 				int src_y = top - origin.Y - shape_rect.Y;
@@ -348,7 +348,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 				int shape_skip = origin.X - right + shape_rect.Width + src_x + shape_rect.X;
 				int alpha_skip = AlphaBuffer->Get_Buffer_Width() - right + left;
 
-				unsigned char * shapeptr = (unsigned char *)shape->GetPixels(0);
+				unsigned char * shapeptr = (unsigned char *)shape->Get_Data(0);
 
 				unsigned short * alphaptr = (unsigned short *)AlphaBuffer->Get_Buffer_Offset(Point2D(left, top) - TacticalRect.Top_Left());
 

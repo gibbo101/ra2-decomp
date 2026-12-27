@@ -6,6 +6,7 @@
 #include "always.h"
 #include "rect.h"
 #include "dsurface.h"
+#include "ccfile.h"
 #include "srfcache.h"
 #include "ccfile.h"
 #include "ownrdraw.h"

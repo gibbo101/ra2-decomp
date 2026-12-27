@@ -270,7 +270,7 @@ void AbstractClass::AI(void)
 }
 
 // FUNCTION: GAMEMD 0x00410580
-bool AbstractClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
+bool AbstractClass::Handle_Notification(DWORD message, DWORD extra)
 {
 	return(false);
 }

@@ -137,7 +137,7 @@ bool MSShapeAnim::Advance(Surface * surface, Rect & rect)
 
 		Timer = Rate;
 
-		Rect draw_rect = Shape->GetFrameBounds(CurFrame);
+		Rect draw_rect = Shape->Get_Rect(CurFrame);
 		draw_rect.X += XPos;
 		draw_rect.Y += YPos;
 		if (ShapeFlags & SHAPE_CENTER) {
@@ -157,7 +157,7 @@ bool MSShapeAnim::Advance(Surface * surface, Rect & rect)
 
 		Draw_Shape(*surface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), surface->Get_Rect(), ShapeFlags_Type(ShapeFlags | SHAPE_WIN_REL));
 
-		rect = Shape->GetFrameBounds(CurFrame);
+		rect = Shape->Get_Rect(CurFrame);
 		rect.X += XPos;
 		rect.Y += YPos;
 		if (ShapeFlags & SHAPE_CENTER) {
@@ -180,7 +180,7 @@ void MSShapeAnim::Redraw(Surface * surface, Rect const * rect)
 
 	if (rect != NULL) {
 
-		shape_rect = Shape->GetFrameBounds(CurFrame);
+		shape_rect = Shape->Get_Rect(CurFrame);
 		shape_rect.X += XPos;
 		shape_rect.Y += YPos;
 		if (ShapeFlags & SHAPE_CENTER) {
@@ -203,7 +203,7 @@ void MSShapeAnim::Redraw(Surface * surface, Rect const * rect)
 // FUNCTION: GAMEMD 0x005CBCB0
 Rect MSShapeAnim::Get_Rect(void) const
 {
-	Rect rect = Shape->GetFrameBounds(CurFrame);
+	Rect rect = Shape->Get_Rect(CurFrame);
 	rect.X += XPos;
 	rect.Y += YPos;
 	if (ShapeFlags & SHAPE_CENTER) {
@@ -235,7 +235,7 @@ bool MSFadeAnim::Advance(Surface * surface, Rect & rect)
 			flags = ShapeFlags_Type(ShapeFlags | FadeStages[3]);
 		}
 
-		Rect draw_rect = Shape->GetFrameBounds(CurFrame);
+		Rect draw_rect = Shape->Get_Rect(CurFrame);
 		draw_rect.X += XPos;
 		draw_rect.Y += YPos;
 		if (flags & SHAPE_CENTER) {
@@ -270,7 +270,7 @@ bool MSFadeAnim::Advance(Surface * surface, Rect & rect)
 
 		Draw_Shape(*surface, *Drawer, (ShapeSet *)Shape, CurFrame, Point2D(XPos, YPos), surface->Get_Rect(), flags);
 
-		rect = Shape->GetFrameBounds(CurFrame);
+		rect = Shape->Get_Rect(CurFrame);
 		rect.X += XPos;
 		rect.Y += YPos;
 		if (flags & SHAPE_CENTER) {
@@ -293,7 +293,7 @@ void MSFadeAnim::Redraw(Surface * surface, Rect const * rect)
 
 	if (rect != NULL) {
 
-		shape_rect = Shape->GetFrameBounds(CurFrame);
+		shape_rect = Shape->Get_Rect(CurFrame);
 		shape_rect.X += XPos;
 		shape_rect.Y += YPos;
 		if (ShapeFlags & SHAPE_CENTER) {
@@ -343,7 +343,7 @@ bool MSOverlayAnim::Advance(Surface * surface, Rect & rect)
 
 		if (FadeStage < 4) {
 
-			rect = Shape->GetFrameBounds(CurFrame);
+			rect = Shape->Get_Rect(CurFrame);
 			rect.X += XPos;
 			rect.Y += YPos;
 			if (ShapeFlags & SHAPE_CENTER) {
@@ -384,7 +384,7 @@ void MSOverlayAnim::Redraw(Surface * surface, Rect const * rect)
 
 	if (Active) {
 
-		shape_rect = Shape->GetFrameBounds(CurFrame);
+		shape_rect = Shape->Get_Rect(CurFrame);
 		shape_rect.X += XPos;
 		shape_rect.Y += YPos;
 		if (ShapeFlags & SHAPE_CENTER) {
@@ -665,12 +665,12 @@ bool MSVQAnim::Has_Finished(void) const
 }
 
 // FUNCTION: GAMEMD 0x005CD330
-MSBitPrintAnim::MSBitPrintAnim(WideWstring const & text, Rect const & rect, bool flag) :
+MSBitPrintAnim::MSBitPrintAnim(WideWstring const & text, Rect const & rect, bool center) :
 	MSAnim(rect.X, rect.Y, true),
 	Text(text),
 	Area(rect),
-	FlagA(false),
-	FlagB(flag)
+	IsFinished(false),
+	IsCentered(center)
 {
 }
 
@@ -682,7 +682,7 @@ MSBitPrintAnim::~MSBitPrintAnim(void)
 // FUNCTION: GAMEMD 0x005CD3C0
 void MSBitPrintAnim::Set_Flag(bool flag)
 {
-	FlagA = flag;
+	IsFinished = flag;
 }
 
 // FUNCTION: GAMEMD 0x005CD3D0
@@ -694,7 +694,7 @@ Rect MSBitPrintAnim::Get_Rect(void) const
 // FUNCTION: GAMEMD 0x005CD400
 bool MSBitPrintAnim::Has_Finished(void) const
 {
-	return(FlagA);
+	return(IsFinished);
 }
 
 #include "bitfont.h"
@@ -705,12 +705,12 @@ bool MSBitPrintAnim::Advance(Surface * surface, Rect & rect)
 	if (BitText::Instance != NULL && BitFont::Instance != NULL) {
 		LTRBStruct bounds = { Area.X, Area.Y, Area.X + Area.Width - 1, Area.Y + Area.Height - 1 };
 		BitFont::Instance->SetBounds(&bounds);
-		int alignment = FlagB ? 1 : 0;
+		int alignment = IsCentered ? 1 : 0;
 		BitText::Instance->DrawText(BitFont::Instance, surface, Text.get(), Area.X, Area.Y,
 			Area.Width, Area.Height, alignment, 0, 0);
 	}
 	rect = Area;
-	return !FlagA;
+	return !IsFinished;
 }
 
 // FUNCTION: GAMEMD 0x005CD4D0
@@ -720,7 +720,7 @@ void MSBitPrintAnim::Redraw(Surface * surface, Rect const * rect)
 		if (rect == NULL) rect = &Area;
 		LTRBStruct bounds = { rect->X, rect->Y, rect->X + rect->Width - 1, rect->Y + rect->Height - 1 };
 		BitFont::Instance->SetBounds(&bounds);
-		int alignment = FlagB ? 1 : 0;
+		int alignment = IsCentered ? 1 : 0;
 		BitText::Instance->DrawText(BitFont::Instance, surface, Text.get(), Area.X, Area.Y,
 			Area.Width, Area.Height, alignment, 0, 0);
 	}

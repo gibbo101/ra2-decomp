@@ -27,8 +27,8 @@ class AnimClass : public ObjectClass, public StageClass
 	public:
 		AnimTypeClass * Type;
 		ObjectClass * OwnerObject;
-		unsigned int unknown_D0;
-		LightConvertClass * LightConvert;
+		unsigned int OwnerHouse;
+		LightConvertClass * AlternativeDrawer;
 		int LightConvertIndex;
 		char PaletteName[32];
 		int TintColor;
@@ -49,20 +49,20 @@ class AnimClass : public ObjectClass, public StageClass
 		bool TimeToDie;
 		BulletClass * AttachedBullet;
 		HouseClass * Owner;
-		int LoopDelay;
+		int Delay;
 		double Accum;
-		ShapeFlags_Type AnimFlags;
-		bool HasExtras;
-		unsigned char RemainingIterations;
-		bool UseCellLightConvert;
-		bool DeleteOnMapCleanup;
+		ShapeFlags_Type ShapeFlags;
+		bool IsBouncing;
+		unsigned char Loops;
+		bool IsAttachedToCell;
+		bool IsToDeleteOnOverpass;
 		bool IsInert;
 		bool IsFogged;
-		bool FlamingGuyExpire;
-		bool UnableToContinue;
-		bool SkipProcessOnce;
+		bool IsFlamingGuyEnd;
+		bool IsToDelete;
+		bool IsBrandNew;
 		bool Invisible;
-		bool PowerOff;
+		bool IsDisabled;
 		unsigned char unused_19F;
 
 		AudioController StartSoundAudioController;

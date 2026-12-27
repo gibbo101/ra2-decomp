@@ -65,7 +65,7 @@ const char * RadarEventNames[RADAREVENT_COUNT] = {
 	"Ally Base Attacked Event",
 };
 
-extern int const DAT_007F0990 = 8;
+extern int const RadarEventCellCount = 8;
 
 const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 400, true},

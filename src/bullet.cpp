@@ -82,8 +82,8 @@ extern DynamicVectorClass<BulletClass *> Bullets;
 // _$E46
 DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 
-double DAT_0081AEF8 = 100.0;
-int DAT_0081AF00 = -65;
+double DirectRockingDivisor = 100.0;
+int FlatVoxelZAdjust = -65;
 extern ULONG COMRefCount;
 #include "airstrike.h"
 #include "bomb.h"
@@ -138,7 +138,7 @@ BulletClass::BulletClass(void) :
 }
 
 // FUNCTION: GAMEMD 0x004664C0
-void BulletClass::Construct(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright)
+void BulletClass::Set_Bullet_Data(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright)
 {
 	Class = (BulletTypeClass *)type;
 	Payback = payback;
@@ -243,7 +243,7 @@ static inline Coord Ballistic_Move(TVelocity3D<double> & position, TVelocity3D<d
 					if (building == payback || building->Class->IsLaserFence && building->LaserFenceFrame >= 8) {
 						hit_obstacle = false;
 					}
-					if (building->IsStrange()) {
+					if (building->Considered_Vehicle()) {
 						hit_obstacle = false;
 					}
 					if (payback != NULL && payback->House->Is_Ally(building)) {
@@ -626,7 +626,7 @@ int BulletClass::Shape_Number(void) const
 {
 	int shapenum = 0;
 
-	if (!Class->NoRotate) {
+	if (!Class->IsFaceless) {
 		shapenum = TechnoClass::BodyShape[DirType(fastmath::atan2(-Velocity.Y, Velocity.X)).As_Dir32()];
 	}
 
@@ -987,13 +987,13 @@ void BulletClass::Detonate(Coord const & coord)
 	} else if (Warhead->DirectRocker && TarCom != NULL && TarCom->Fetch_RTTI() == RTTI_UNIT) {
 		TechnoClass * techno = As_Techno(TarCom);
 		if (Payback != NULL && techno != NULL && !techno->IsIronCurtained()) {
-			double force = MIN(((DamageMultiplier * Strength) >> 8) * Rule->DirectRockingCoefficient / DAT_0081AEF8, 4.0);
+			double force = MIN(((DamageMultiplier * Strength) >> 8) * Rule->DirectRockingCoefficient / DirectRockingDivisor, 4.0);
 			Coord tcoord = techno->PositionCoord;
 			Coord pcoord = Payback->PositionCoord;
 			TPoint3D<float> dir((float)(pcoord.X - tcoord.X), (float)(pcoord.Y - tcoord.Y), (float)(pcoord.Z - tcoord.Z));
 			dir = dir.Normalize() * 10.0f;
 			tcoord += Coord(dir.X, dir.Y, dir.Z);
-			techno->vt_entry_3D8(tcoord, (float)force, true);
+			techno->Rock(tcoord, (float)force, true);
 			techno->DirectRockerLinkedUnit = (FootClass *)Payback;
 			Payback->DirectRockerLinkedUnit = (FootClass *)techno;
 		}
@@ -1167,7 +1167,7 @@ void BulletClass::Shrapnel(void)
 					Coord source;
 					source = PositionCoord;
 					if (weapon->IsLaser && Payback != NULL) {
-						Payback->CreateLaser(object, 0, weapon, source);
+						Payback->Laser_Zap(object, 0, weapon, source);
 					}
 					if (weapon->IsElectricBolt && Payback != NULL) {
 						Payback->CreateEBolt(object, weapon, source);
@@ -1197,7 +1197,7 @@ void BulletClass::Shrapnel(void)
 			Coord source;
 			source = PositionCoord;
 			if (weapon->IsLaser && Payback != NULL) {
-				Payback->CreateLaser(&Map[cell], 0, weapon, source);
+				Payback->Laser_Zap(&Map[cell], 0, weapon, source);
 			}
 			if (weapon->IsElectricBolt && Payback != NULL) {
 				Payback->CreateEBolt(&Map[cell], weapon, source);
@@ -1285,7 +1285,7 @@ BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractCla
 	}
 
 	BulletClass * bullet = (BulletClass *)unk;
-	bullet->Construct(type, target, payback, strength, warhead, max_speed, bright);
+	bullet->Set_Bullet_Data(type, target, payback, strength, warhead, max_speed, bright);
 	return(bullet);
 }
 
@@ -1311,7 +1311,7 @@ void BulletClass::Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const &
 	int extra = 0;
 	ShapeFlags_Type f = ShapeFlags_Type(flags & ~SHAPE_REMAP);
 	if (Class->Flat) {
-		extra = DAT_0081AF00;
+		extra = FlatVoxelZAdjust;
 		f = ShapeFlags_Type(f | 0x2000);
 	}
 

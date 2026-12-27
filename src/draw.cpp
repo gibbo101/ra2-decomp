@@ -41,8 +41,8 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 	convert.Set_Remap(remap);
 	int x = point.X;
 	int y = point.Y;
-	Rect rect = shp->GetFrameBounds(shapenum);
-	void const * buffer = shp->GetPixels(shapenum);
+	Rect rect = shp->Get_Rect(shapenum);
+	void const * buffer = shp->Get_Data(shapenum);
 	int width = shp->Get_Width();
 	int height = shp->Get_Height();
 	BSurface const shape(rect.Width, rect.Height, 1, (void *)buffer);
@@ -53,8 +53,8 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 	Rect z_rect;
 
 	if (zshp != NULL) {
-		z_rect = zshp->GetFrameBounds(z_shapenum);
-		z_shape = new BSurface(z_rect.Width, z_rect.Height, 1, zshp->GetPixels(z_shapenum));
+		z_rect = zshp->Get_Rect(z_shapenum);
+		z_shape = new BSurface(z_rect.Width, z_rect.Height, 1, zshp->Get_Data(z_shapenum));
 	} else {
 		z_shape = NULL;
 		z_rect = RECT_NONE;
@@ -85,7 +85,7 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 		flags = ShapeFlags_Type(flags | SHAPE_REMAP);
 	}
 
-	if (shp->HasCompression(shapenum)) {
+	if (shp->Is_RLE_Compressed(shapenum)) {
 		RLEBlitter const * blitter = convert.RLEBlitter_From_Flags(flags);
 		if (blitter != NULL) {
 			RLE_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, rect, rect, *blitter, height_offset, zgrad, intensity, 0, z_shape, zpoint, tint_color);

@@ -86,7 +86,7 @@ TemporalClass::TemporalClass(TechnoClass * owner) :
 	GameTemporalRegistry.Add(this);
 	WarpRemaining = 0;
 	WarpPerStep = 0;
-	unknown_pointer_38 = NULL;
+	Unused_38 = NULL;
 	SourceSW = NULL;
 }
 
@@ -119,7 +119,7 @@ HRESULT STDMETHODCALLTYPE TemporalClass::Load(IStream * stream)
 		Swizzle_Pointer(&Target);
 		Swizzle_Pointer(&NextTemporal);
 		Swizzle_Pointer(&PrevTemporal);
-		Swizzle_Pointer(&unknown_pointer_38);
+		Swizzle_Pointer(&Unused_38);
 		Swizzle_Pointer(&SourceSW);
 	}
 	return(result);
@@ -187,7 +187,7 @@ void TemporalClass::AI(void)
 				}
 			}
 			if (SourceSW != NULL) {
-				SourceSW->SetOnHold(false);
+				SourceSW->Suspend(false);
 				SourceSW = NULL;
 			}
 			if (Target->BunkerLinkedItem != NULL) {
@@ -197,7 +197,7 @@ void TemporalClass::AI(void)
 				Target->SlaveManager->Killed(Owner, NULL);
 			}
 			Target->Death_Announcement(Owner);
-			Target->RegisterDestruction(Owner);
+			Target->Record_The_Kill(Owner);
 			Target->Delete_Me();
 			building->House->Production_Status_Changed();
 		} else {
@@ -208,7 +208,7 @@ void TemporalClass::AI(void)
 				Target->SlaveManager->Killed(Owner, NULL);
 			}
 			Target->Death_Announcement(Owner);
-			Target->RegisterDestruction(Owner);
+			Target->Record_The_Kill(Owner);
 			Target->Delete_Me();
 		}
 		if (Owner != NULL) {
@@ -278,7 +278,7 @@ void TemporalClass::LetGo(void)
 	PrevTemporal = NULL;
 	NextTemporal = NULL;
 	SourceSW = NULL;
-	unknown_pointer_38 = NULL;
+	Unused_38 = NULL;
 }
 
 // FUNCTION: GAMEMD 0x0071ACB0
@@ -337,7 +337,7 @@ void TemporalClass::JustLetGo(void)
 	PrevTemporal = NULL;
 	NextTemporal = NULL;
 	SourceSW = NULL;
-	unknown_pointer_38 = NULL;
+	Unused_38 = NULL;
 }
 
 // FUNCTION: GAMEMD 0x0071ADB0
@@ -347,7 +347,7 @@ void TemporalClass::Clear_Links(void)
 	PrevTemporal = NULL;
 	NextTemporal = NULL;
 	SourceSW = NULL;
-	unknown_pointer_38 = NULL;
+	Unused_38 = NULL;
 	if (Owner != NULL) {
 		Owner->Enter_Idle_Mode(false, true);
 	}
@@ -374,7 +374,7 @@ void TemporalClass::Detach(void)
 	PrevTemporal = NULL;
 	NextTemporal = NULL;
 	SourceSW = NULL;
-	unknown_pointer_38 = NULL;
+	Unused_38 = NULL;
 	if (Owner != NULL) {
 		Owner->Enter_Idle_Mode(false, true);
 	}
@@ -431,7 +431,7 @@ void TemporalClass::Fire(TechnoClass * target)
 					}
 				}
 			}
-			if (Target->Fetch_RTTI() == RTTI_BUILDING && !Target->Techno_Type_Class()->IsInsignificant && !Target->IsStrange()) {
+			if (Target->Fetch_RTTI() == RTTI_BUILDING && !Target->Techno_Type_Class()->IsInsignificant && !Target->Considered_Vehicle()) {
 				Target->House->Attacked(As_Building(Target));
 			}
 		} else {

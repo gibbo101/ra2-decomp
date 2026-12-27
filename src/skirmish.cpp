@@ -63,7 +63,7 @@ int __fastcall Player_Color_Combo_ID(int index);
 int __fastcall Player_Start_Combo_ID(int index);
 int __fastcall Player_Team_Combo_ID(int index);
 void __fastcall Select_Side_Combo(HWND dialog, int id, int value);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int value);
+void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted);
 void __fastcall Select_Start_Combo(HWND dialog, int id, int value);
 void __fastcall Select_Team_Combo(HWND dialog, int id, int value);
 void __fastcall Skirmish_Show_Players(HWND dialog, int first, int count);
@@ -198,10 +198,10 @@ MultiplayerGameMode * First_Game_Mode(void);
 void __fastcall Skirmish_Update_Player(HWND dialog, int id);
 void __fastcall Skirmish_Update_Player_Count(HWND dialog, int from, int to);
 int __fastcall Side_Combo_Player(int id);
-void __fastcall Show_Player_Flag(HWND dialog, int side);
+void __fastcall Show_Player_Flag(HWND dialog, int slot);
 void __fastcall Color_Combo_Changed(HWND dialog, int id);
 void __fastcall Start_Combo_Changed(HWND dialog, int id);
-int __fastcall Side_Combo_Data(HWND dialog, int id, int index);
+int __fastcall Side_Combo_Data(HWND dialog, int id, int selection);
 int __fastcall Color_Combo_Data(HWND dialog, int id, int index);
 int __fastcall Start_Combo_Data(HWND dialog, int id, int index);
 int __fastcall Team_Combo_Data(HWND dialog, int id, int index);
@@ -559,23 +559,23 @@ void __fastcall Skirmish_Show_Players(HWND dialog, int first, int count)
 	int end = first + count;
 	for (int i = first; i < end; i++) {
 		int id = AI_Combo_ID(i - 1);
-		int country = Player_Control_ID(i);
+		int flag = Player_Control_ID(i);
 		int color = Player_Color_Combo_ID(i);
-		int start = Player_Side_Combo_ID(i);
-		int team = Player_Start_Combo_ID(i);
-		int flag = Player_Team_Combo_ID(i);
+		int side = Player_Side_Combo_ID(i);
+		int start = Player_Start_Combo_ID(i);
+		int team = Player_Team_Combo_ID(i);
 		HWND hId = GetDlgItem(dialog, id);
-		HWND hCountry = GetDlgItem(dialog, country);
+		HWND hFlag = GetDlgItem(dialog, flag);
 		HWND hColor = GetDlgItem(dialog, color);
+		HWND hSide = GetDlgItem(dialog, side);
 		HWND hStart = GetDlgItem(dialog, start);
 		HWND hTeam = GetDlgItem(dialog, team);
-		HWND hFlag = GetDlgItem(dialog, flag);
 		ShowWindow(hId, SW_SHOW);
-		ShowWindow(hCountry, SW_SHOW);
+		ShowWindow(hFlag, SW_SHOW);
 		ShowWindow(hColor, SW_SHOW);
+		ShowWindow(hSide, SW_SHOW);
 		ShowWindow(hStart, SW_SHOW);
 		ShowWindow(hTeam, SW_SHOW);
-		ShowWindow(hFlag, SW_SHOW);
 		Skirmish_Update_Player(dialog, id);
 	}
 }
@@ -597,23 +597,23 @@ void __fastcall Skirmish_Hide_Players(HWND dialog, int first)
 	}
 	for (i = first; i < 8; i++) {
 		int id = AI_Combo_ID(i - 1);
-		int a = Player_Control_ID(i);
-		int b = Player_Side_Combo_ID(i);
-		int c = Player_Color_Combo_ID(i);
-		int d = Player_Start_Combo_ID(i);
-		int e = Player_Team_Combo_ID(i);
+		int flag = Player_Control_ID(i);
+		int side = Player_Side_Combo_ID(i);
+		int color = Player_Color_Combo_ID(i);
+		int start = Player_Start_Combo_ID(i);
+		int team = Player_Team_Combo_ID(i);
 		HWND hId = GetDlgItem(dialog, id);
-		HWND hA = GetDlgItem(dialog, a);
-		HWND hB = GetDlgItem(dialog, b);
-		HWND hC = GetDlgItem(dialog, c);
-		HWND hD = GetDlgItem(dialog, d);
-		HWND hE = GetDlgItem(dialog, e);
+		HWND hFlag = GetDlgItem(dialog, flag);
+		HWND hSide = GetDlgItem(dialog, side);
+		HWND hColor = GetDlgItem(dialog, color);
+		HWND hStart = GetDlgItem(dialog, start);
+		HWND hTeam = GetDlgItem(dialog, team);
 		ShowWindow(hId, SW_HIDE);
-		ShowWindow(hA, SW_HIDE);
-		ShowWindow(hB, SW_HIDE);
-		ShowWindow(hC, SW_HIDE);
-		ShowWindow(hD, SW_HIDE);
-		ShowWindow(hE, SW_HIDE);
+		ShowWindow(hFlag, SW_HIDE);
+		ShowWindow(hSide, SW_HIDE);
+		ShowWindow(hColor, SW_HIDE);
+		ShowWindow(hStart, SW_HIDE);
+		ShowWindow(hTeam, SW_HIDE);
 	}
 }
 
@@ -622,13 +622,13 @@ class Surface;
 BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void Load_Coop_Game_Setup_Art(void);
 void Free_Coop_Game_Setup_Art(void);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
 
 // FUNCTION: GAMEMD 0x006AE2C0
@@ -644,18 +644,18 @@ bool Skirmish_Mode_Dialog(void)
 
 	Load_Coop_Game_Setup_Art();
 
-	HWND dialog = UI::BeginDialog(IDD_SKIRMISH_GAME, Skirmish_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_SKIRMISH_GAME, Skirmish_Dialog_Proc, 0);
 	if (dialog) {
 		SkirmishDialog = dialog;
 		SetWindowLong(dialog, DWL_USER, (LONG)&result);
 		OwnerDraw::Display_Dialog(dialog);
 		while (result != IDC_START_GAME && result != IDC_CANCEL) {
-			if (UI::Updated() == 1) {
+			if (OwnerDraw::Dialog_Message_Handler() == 1) {
 				break;
 			}
 			Title_Screen_Restore(false);
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 		SkirmishDialog = NULL;
 	}
 
@@ -675,8 +675,8 @@ bool Skirmish_Mode_Dialog(void)
 	return false;
 }
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 
 void __fastcall Skirmish_On_WM_COMMAND(HWND window, int id, LPARAM lparam, int code);
@@ -686,7 +686,7 @@ int __fastcall Side_Combo_Player(int id);
 int __fastcall Color_Combo_Player(int id);
 int __fastcall Start_Combo_Player(int id);
 int __fastcall Start_Combo_Data(HWND dialog, int id, int index);
-int __fastcall Side_Combo_Data(HWND dialog, int id, int index);
+int __fastcall Side_Combo_Data(HWND dialog, int id, int selection);
 int __fastcall Color_Combo_Data(HWND dialog, int id, int index);
 wchar_t const * __fastcall Start_Combo_Text(int slot);
 wchar_t const * __fastcall Side_Name(int side);
@@ -695,7 +695,7 @@ wchar_t const * __fastcall Color_Name(int color);
 // FUNCTION: GAMEMD 0x006AE3F0
 BOOL CALLBACK Skirmish_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL result = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL result = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (result) {
 		return result;
 	}

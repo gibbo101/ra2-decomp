@@ -90,7 +90,7 @@ bool __fastcall Planning_Can_Add(void);
 void __fastcall Attack_Move_Cancel(void);
 bool __fastcall IsTypeSelecting(void);
 void __fastcall Unselect_Units_Of_Type(char const * name);
-namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
+void __fastcall Select_Type(char const * name);
 
 // SYNTHETIC: GAMEMD 0x004A8420 SYMBOL
 // _$E2
@@ -128,7 +128,7 @@ LayerClass DisplayClass::Layer[LAYER_COUNT];
 
 void const * DisplayClass::ShadowShapes = NULL;
 void const * DisplayClass::PlacementShapes = NULL;
-void const * DAT_008A0418;
+void const * DisplayUnusedShapes;
 
 // SYNTHETIC: GAMEMD 0x004A86E0 SYMBOL
 // _$E240
@@ -171,7 +171,7 @@ DisplayClass::DisplayClass(void) :
 {
 	ShadowShapes = NULL;
 	PlacementShapes = NULL;
-	DAT_008A0418 = NULL;
+	DisplayUnusedShapes = NULL;
 }
 
 #include "filesystem.h"
@@ -1701,7 +1701,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			}
 		} else {
 			if (IsTypeSelecting()) {
-				Game::UICommands_TypeSelect_7327D0(object->Class_Of()->IniName);
+				Select_Type(object->Class_Of()->IniName);
 			} else {
 				object->Select();
 			}
@@ -1713,7 +1713,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 		if (building->RTTI != RTTI_BUILDING || building->House->Is_Player_Control() || building->TranslucencyLevel != 15 || building->Is_Sensed_By_Player()) {
 			Unselect_All();
 			if (IsTypeSelecting()) {
-				Game::UICommands_TypeSelect_7327D0(object->Class_Of()->IniName);
+				Select_Type(object->Class_Of()->IniName);
 			} else {
 				object->Select();
 			}
@@ -1866,8 +1866,8 @@ void DisplayClass::Compute_Start_Pos(void)
 	if (num != 0) {
 		coord /= num;
 	} else {
-		coord.X = PlayerPtr->FUN_0050DF30().X;
-		coord.Y = PlayerPtr->FUN_0050DF30().Y;
+		coord.X = PlayerPtr->Center_Of_Base().X;
+		coord.Y = PlayerPtr->Center_Of_Base().Y;
 	}
 
 	Scen->Views[0] = Scen->Views[1] = Scen->Views[2] = Scen->Views[3] = Cell(coord);

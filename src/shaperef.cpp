@@ -153,7 +153,7 @@ SHPStruct * SHPStruct::GetData(void)
 }
 
 // FUNCTION: GAMEMD 0x0069E740
-unsigned char * SHPStruct::GetPixels(int frame) const
+unsigned char * SHPStruct::Get_Data(int frame) const
 {
 	((SHPStruct *)this)->Load();
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
@@ -165,7 +165,7 @@ unsigned char * SHPStruct::GetPixels(int frame) const
 }
 
 // FUNCTION: GAMEMD 0x0069E7E0
-Rect SHPStruct::GetFrameBounds(int frame) const
+Rect SHPStruct::Get_Rect(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
@@ -176,7 +176,7 @@ Rect SHPStruct::GetFrameBounds(int frame) const
 }
 
 // FUNCTION: GAMEMD 0x0069E860
-RGBClass SHPStruct::GetColor(int frame) const
+RGBClass SHPStruct::Get_Color(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
@@ -198,7 +198,7 @@ bool SHPStruct::HasTransparency(int frame) const
 }
 
 // FUNCTION: GAMEMD 0x0069E900
-bool SHPStruct::HasCompression(int frame) const
+bool SHPStruct::Is_RLE_Compressed(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {

@@ -148,7 +148,7 @@ int ProgressScreenClass::Get_Side(void) const
 static inline bool Is_Spectator(int index)
 {
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Players[index]->Slot.SpectatorFlag == -1) {
+		if (Session.Players[index]->Slot.ModeTeamIndex == -1) {
 			return true;
 		}
 	}
@@ -184,7 +184,7 @@ ColorScheme * ProgressScreenClass::Player_Scheme(int index)
 {
 	ColorScheme * result = 0;
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Players[index]->Slot.SpectatorFlag == -1) {
+		if (Session.Players[index]->Slot.ModeTeamIndex == -1) {
 			int scheme = Session.Color_Index_To_Scheme(-2);
 			return ColorSchemes[scheme];
 		}
@@ -222,7 +222,7 @@ void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * ba
 
 // FUNCTION: GAMEMD 0x00642C80
 // ProgressScreenClass::Set_Layout
-void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool flag)
+void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool filled)
 {
 	if (pt.X == -1 && pt.Y == -1) {
 		int width, height;
@@ -235,7 +235,7 @@ void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool use
 	}
 	String = title;
 	ShowFlags = usedialog;
-	IsFilled = flag;
+	IsFilled = filled;
 }
 
 // FUNCTION: GAMEMD 0x00642DF0
@@ -249,7 +249,7 @@ void ProgressScreenClass::Set_Row_Width(int value)
 // ProgressScreenClass::Bar_Size
 void ProgressScreenClass::Bar_Size(int * width, int * height)
 {
-	Rect rect = ((SHPStruct *)Buffer)->GetFrameBounds(0);
+	Rect rect = ((SHPStruct *)Buffer)->Get_Rect(0);
 	*width = rect.Width + 6;
 	*height = rect.Height + 6;
 }
@@ -371,7 +371,7 @@ double ProgressScreenClass::Get_Current_Progress(void) const
 // ProgressScreenClass::Draw_Bar
 void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface, ColorScheme * scheme)
 {
-	Rect shape = ((SHPStruct *)Buffer)->GetFrameBounds(0);
+	Rect shape = ((SHPStruct *)Buffer)->Get_Rect(0);
 	shape.X = pos.X + 3;
 	shape.Y = pos.Y + 3;
 	Rect fill = shape;
@@ -541,7 +541,7 @@ void ProgressScreenClass::Set_Progress_Percent(int index, double value, Point2D 
 		int data[2];
 		Fill_Notice(data, before, Get_Current_Progress());
 		if (Callback != 0 && IsActive) {
-			Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+			Callback->Handle_Notification(0x11AE, (DWORD)data);
 		}
 		if (Dialog != 0) {
 			SendMessage((HWND)Dialog, WM_PAINT, 0, 0);
@@ -571,7 +571,7 @@ void ProgressScreenClass::Add_Progress_Percent(int index, double value, Point2D 
 	int data[2];
 	Fill_Notice(data, before, Get_Current_Progress());
 	if (Callback != 0) {
-		Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+		Callback->Handle_Notification(0x11AE, (DWORD)data);
 	}
 }
 

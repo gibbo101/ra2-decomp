@@ -129,7 +129,7 @@ boolean STDMETHODCALLTYPE JumpjetLocomotionClass::Process(void)
 		if (LinkedTo->House->IonSensitivesShouldBeOffline()) {
 			if (CurrentState != GROUNDED && CurrentState != CRASHING) LinkedTo->Crash(NULL);
 		}
-		if (LinkedTo->IsCrashing && CurrentState != CRASHING && CurrentState != UNKNOWN && LinkedTo->Get_Height_AGL() > 0) {
+		if (LinkedTo->IsRocking && CurrentState != CRASHING && CurrentState != UNKNOWN && LinkedTo->Get_Height_AGL() > 0) {
 			Coord position = LinkedTo->Center_Coord();
 			FootClass * moving = LinkedTo;
 			Coord center = Map[moving->Center_Coord().As_Cell()].Center_Coord();
@@ -193,7 +193,7 @@ void STDMETHODCALLTYPE JumpjetLocomotionClass::Move_To(CoordStruct to)
 				if (LinkedTo->Get_Mission() == MISSION_UNLOAD) {
 					LinkedTo->QueueMission(MISSION_GUARD, true);
 					LinkedTo->IsMissionUnloadStandby = true;
-					if (LinkedTo->Ready_To_Next_Mission()) {
+					if (LinkedTo->Ready_To_Commence()) {
 						LinkedTo->Commence();
 					}
 				}
@@ -379,7 +379,7 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 		if (contact != NULL && contact->Fetch_RTTI() == RTTI_BUILDING) {
 			BuildingTypeClass * btype = ((BuildingClass *)contact)->Class;
 			if (btype->IsWeaponsFactory || btype->IsGDIBarracks || btype->IsNODBarracks || btype->IsYuriBarracks) {
-				LinkedTo->INoticeSink_Unknown(0x117b, 0);
+				LinkedTo->Handle_Notification(0x117b, 0);
 			}
 		}
 
@@ -651,7 +651,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 			LinkedTo->Get_Cell_Ptr()->Goodie_Check(LinkedTo);
 			LinkedTo->IsLetGoByLocomotor = true;
 			LinkedTo->IsBeingManipulated = false;
-			LinkedTo->IsCrashing = false;
+			LinkedTo->IsRocking = false;
 			IsLanding = false;
 
 			if (LinkedTo != NULL && LinkedTo->Fetch_RTTI() == RTTI_UNIT) {
@@ -717,11 +717,11 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 							ObjectClass * next = obj->Next;
 							VocClass::PlayAt(obj->Class_Of()->CrushSound, LinkedTo->PositionCoord);
 							if (LinkedTo->BeingManipulatedBy != NULL) {
-								obj->RegisterDestruction(LinkedTo->BeingManipulatedBy);
+								obj->Record_The_Kill(LinkedTo->BeingManipulatedBy);
 							} else if (LinkedTo->ChronoWarpedByHouse != NULL) {
-								obj->Record_The_Kill(LinkedTo->ChronoWarpedByHouse);
+								obj->Record_House_Kill(LinkedTo->ChronoWarpedByHouse);
 							} else {
-								obj->RegisterDestruction(LinkedTo);
+								obj->Record_The_Kill(LinkedTo);
 							}
 							obj->Mark(MARK_UP);
 							obj->Limbo();
@@ -759,9 +759,9 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 							LinkedTo->SlaveManager = NULL;
 						}
 						if (LinkedTo->BeingManipulatedBy != NULL) {
-							LinkedTo->RegisterDestruction(LinkedTo->BeingManipulatedBy);
+							LinkedTo->Record_The_Kill(LinkedTo->BeingManipulatedBy);
 						} else if (LinkedTo->ChronoWarpedByHouse != NULL) {
-							LinkedTo->Record_The_Kill(LinkedTo->ChronoWarpedByHouse);
+							LinkedTo->Record_House_Kill(LinkedTo->ChronoWarpedByHouse);
 						}
 					} else {
 						destroyed = true;
@@ -795,7 +795,7 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 		AircraftTracker.Remove(LinkedTo);
 		CurrentState = UNKNOWN;
 		TargetSpeed = 0;
-		LinkedTo->INoticeSink_Unknown(0x117C, 0);
+		LinkedTo->Handle_Notification(0x117C, 0);
 		if (LinkedTo != NULL) {
 			LinkedTo->BeingManipulatedBy = NULL;
 			LinkedTo->ChronoWarpedByHouse = NULL;
@@ -886,7 +886,7 @@ void JumpjetLocomotionClass::Movement_AI(void)
 		if (LinkedTo != NULL && LinkedTo->Fetch_RTTI() == RTTI_INFANTRY
 			&& As_Infantry(LinkedTo)->Class->JumpJetTurn
 			&& CurrentState == HOVERING && LinkedTo->TarCom != NULL) {
-			Facing.Set(LinkedTo->GetTargetDirection(LinkedTo->TarCom));
+			Facing.Set(LinkedTo->Direction(LinkedTo->TarCom));
 		} else LinkedTo->PrimaryFacing.Set(Facing.Current());
 	}
 	if (need_to_mark) LinkedTo->Mark(MARK_DOWN);

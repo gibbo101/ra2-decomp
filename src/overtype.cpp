@@ -333,10 +333,10 @@ RGBClass OverlayTypeClass::Get_Radar_Color(int shape) const
 		if ((HeapID >= OVERLAY_TIBERIUM2_01 && HeapID <= OVERLAY_TIBERIUM2_12) ||
 			(HeapID >= OVERLAY_TIBERIUM3_01 && HeapID <= OVERLAY_TIBERIUM3_12)) {
 
-			RGBClass color = image->GetColor(shape);
+			RGBClass color = image->Get_Color(shape);
 			return(RGBClass (color.Get_Red(), color.Get_Blue(), color.Get_Green()));
 		}
-		return(image->GetColor(shape));
+		return(image->Get_Color(shape));
 	}
 
 	return(RGBClass(0, 0, 0));

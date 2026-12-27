@@ -226,7 +226,7 @@ struct NodeNameType {
 			int InitialStart;
 			int Team;
 			int InitialTeam;
-			int SpectatorFlag;
+			int ModeTeamIndex;
 			int HouseIndex;
 			int Time;
 			int Status;
@@ -781,11 +781,11 @@ class SessionClass
 		int LastPortProbeTime[8];
 		bool PortProbeDue;
 		unsigned char : 8;
-		unsigned short unknown_306E;
-		unsigned short unknown_3070;
+		unsigned short RouterProbePort;
+		unsigned short RouterProbePort2;
 		unsigned short : 16;
 		int MasterPlayerID;
-		bool unknown_3078;
+		bool IsExitQueued;
 		unsigned short PlayerPorts[MAX_PLAYERS];
 		unsigned char unknown_308A[2];
 		int SlowestResponse;

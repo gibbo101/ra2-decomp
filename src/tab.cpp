@@ -338,8 +338,8 @@ void Command_Beacon(void);
 void All_To_Cheer_Command(void);
 void Deploy_Command(void);
 void Guard_Command(void);
-void __fastcall Command_Planning_Mode_On(bool flag);
-void __fastcall Command_Planning_Mode_Off(bool flag);
+void __fastcall Command_Planning_Mode_On(bool button);
+void __fastcall Command_Planning_Mode_Off(bool button);
 void Stop_Command(void);
 int __fastcall Group_Count(int group);
 void __fastcall Group_Assign(int group);
@@ -735,16 +735,16 @@ void TabClass::Close_Thumb(void)
 
 
 // FUNCTION: GAMEMD 0x006D1770
-bool TabClass::INoticeSink_Unknown(DWORD unknown, DWORD unknown2)
+bool TabClass::Handle_Notification(DWORD message, DWORD extra)
 {
-	if (unknown == 0x11C7) {
+	if (message == 0x11C7) {
 		ShapeButtonClass * b = Get_Button(PlanningModeCommandIndex);
 		if (b && !b->IsOn) {
 			b->Turn_On();
 		}
 		return true;
 	}
-	if (unknown == 0x11C8) {
+	if (message == 0x11C8) {
 		ShapeButtonClass * b = Get_Button(PlanningModeCommandIndex);
 		if (b && b->IsOn) {
 			b->Turn_Off();

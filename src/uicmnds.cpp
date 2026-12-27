@@ -104,7 +104,7 @@ PlanningNodeClass * Planning_Get_Highlighted_Node(void);
 void __fastcall Planning_Send_Delete_Event(PlanningNodeClass * node);
 void Planning_Begin(void);
 void Planning_End(void);
-void __fastcall Planning_Intro(bool a, bool b);
+void __fastcall Planning_Intro(bool button, bool intro);
 #include "beacon.h"
 extern BeaconManagerClass BeaconManager;
 
@@ -483,7 +483,7 @@ void Center_On_Base(void)
 		}
 	}
 place:
-	Coord base = PlayerPtr->FUN_0050DF30();
+	Coord base = PlayerPtr->Center_Of_Base();
 	if (!(base == COORD_NONE) && !(base == CELL_CENTER_COORD)) {
 		other = base;
 	}
@@ -537,20 +537,20 @@ void Command_Beacon(void)
 }
 
 // FUNCTION: GAMEMD 0x00731A50
-void __fastcall Command_Planning_Mode_On(bool flag)
+void __fastcall Command_Planning_Mode_On(bool button)
 {
 	if (!Session.MultiplayerObserver) {
 		Planning_Begin();
-		Planning_Intro(flag, true);
+		Planning_Intro(button, true);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00731A70
-void __fastcall Command_Planning_Mode_Off(bool flag)
+void __fastcall Command_Planning_Mode_Off(bool button)
 {
 	Planning_End();
 	if (!Session.MultiplayerObserver) {
-		Planning_Intro(flag, false);
+		Planning_Intro(button, false);
 	}
 }
 
@@ -829,9 +829,9 @@ static bool __fastcall Combatant_Selection_Test(TechnoClass * techno, int unused
 	return selectable && !selected;
 }
 
-static void __fastcall Select_Combatant(TechnoClass * techno, int arg)
+static void __fastcall Select_Combatant(TechnoClass * techno, int unused)
 {
-	if (Is_Selectable_Combatant(techno, arg)) {
+	if (Is_Selectable_Combatant(techno, unused)) {
 		techno->Select();
 	}
 }
@@ -955,10 +955,9 @@ typedef DynamicVectorClass<char const *> NameList;
 NameList * Collect_Selected_Type_Names(void);
 bool __fastcall Is_Named_Selectable(TechnoClass * techno, NameList * names);
 
-namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
 
 // FUNCTION: GAMEMD 0x007327D0
-void __fastcall Game::UICommands_TypeSelect_7327D0(char const * name)
+void __fastcall Select_Type(char const * name)
 {
 	bool feedback = AllowVoice;
 	AllowVoice = false;

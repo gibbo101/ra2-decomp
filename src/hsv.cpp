@@ -137,21 +137,21 @@ bool WOLOptionsClass::Load(void)
 }
 
 // FUNCTION: GAMEMD 0x005176A0
-bool WOLOptionsClass::Is_Bit0_Clear(void)
+bool WOLOptionsClass::IsAutoLoginAllowed(void)
 {
 	if (Options & 1) return false;
 	return true;
 }
 
 // FUNCTION: GAMEMD 0x005176B0
-bool WOLOptionsClass::Is_Bit1_Clear(void)
+bool WOLOptionsClass::IsStoreLoginAllowed(void)
 {
 	if (Options & 2) return false;
 	return true;
 }
 
 // FUNCTION: GAMEMD 0x005176C0
-bool WOLOptionsClass::Is_Bit2_Clear(void)
+bool WOLOptionsClass::IsRunRegAppAllowed(void)
 {
 	if (Options & 4) return false;
 	return true;

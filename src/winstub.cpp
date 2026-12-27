@@ -576,7 +576,7 @@ int __fastcall OwnerDraw::ServiceIMEMessage(HWND hwnd, UINT message, WPARAM wPar
 }
 
 extern const int WideScreenThreshold;
-void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool flag);
+void __fastcall Fill_Surface_Rect(Surface * surface, Rect const * rect, bool hide_button);
 extern Rect __fastcall Get_Title_Screen_Area(void);
 
 namespace OwnerDraw {

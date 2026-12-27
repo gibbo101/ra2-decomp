@@ -167,7 +167,7 @@ void SlaveManagerClass::Update_Slaves(void)
 		}
 		switch (node->State) {
 			case 1: {
-				Cell cell = slave->ScanForTiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W, false);
+				Cell cell = slave->Search_For_Tiberium(Rule->SlaveMinerSlaveScan / CELL_LEPTON_W, false);
 				if (cell != CELL_NONE) {
 					slave->Assign_Destination(&Map[cell]);
 					slave->QueueMission(MISSION_MOVE, false);
@@ -346,14 +346,14 @@ void SlaveManagerClass::Update_Owner(void)
 // FUNCTION: GAMEMD 0x006B0260
 bool SlaveManagerClass::Is_Tiberium_Nearby(void)
 {
-	Cell cell = Owner->ScanForTiberium(Rule->SlaveMinerShortScan / 256, false);
+	Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / 256, false);
 	return cell != CELL_NONE;
 }
 
 // FUNCTION: GAMEMD 0x006B02C0
 Cell SlaveManagerClass::Find_Tiberium(void)
 {
-	return Owner->ScanForTiberium(Rule->SlaveMinerLongScan / 256, true);
+	return Owner->Search_For_Tiberium(Rule->SlaveMinerLongScan / 256, true);
 }
 
 // FUNCTION: GAMEMD 0x006B0300
@@ -520,7 +520,7 @@ void SlaveManagerClass::Killed(TechnoClass * killer, HouseClass * owner)
 			bool limbo = slave->IsInLimbo;
 			slave->SlaveOwner = NULL;
 			if (limbo) {
-				slave->RegisterDestruction(killer);
+				slave->Record_The_Kill(killer);
 				slave->Delete_Me();
 			} else {
 				HouseClass * house;
@@ -579,7 +579,7 @@ void SlaveManagerClass::Begin_Deploy(void)
 }
 
 // FUNCTION: GAMEMD 0x006B0D60
-void SlaveManagerClass::Deploy2(void)
+void SlaveManagerClass::Building_Placed(void)
 {
 	if (State == 0) {
 		State = 4;
@@ -630,7 +630,7 @@ bool SlaveManagerClass::ShouldWakeUpNow(void)
 			return true;
 		}
 		if (Rule->SlaveMinerKickFrameDelay + LastScanFrame < ::Frame) {
-			Cell cell = Owner->ScanForTiberium(Rule->SlaveMinerShortScan / 256, false);
+			Cell cell = Owner->Search_For_Tiberium(Rule->SlaveMinerShortScan / 256, false);
 			if (cell != CELL_NONE) {
 				return true;
 			}

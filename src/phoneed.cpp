@@ -32,8 +32,8 @@
 #define ListBox_AddStringW(h, s) ((int)SendMessage((h), OD_ADDSTRINGW, 0, (LPARAM)(s)))
 #define LS(name, line) StringTable::LoadString(name, NULL, "D:\\ra2mdpost\\PhoneEd.cpp", line)
 wchar_t * __fastcall wcstrim(wchar_t * buffer);
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 extern int __cdecl Phone_Compare(const void *p1, const void *p2);
 class PhoneEntryEdit
@@ -53,7 +53,7 @@ class PhoneEntryEdit
 };
 BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+namespace OwnerDraw { HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x00630980 SYMBOL
 // _$E9
@@ -87,7 +87,7 @@ namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param
 // FUNCTION: GAMEMD 0x00630B90
 bool PhoneEdit::Dialog(void)
 {
-	_Dialog = UI::BeginDialog(IDD_SERIAL_PHONE_LIST, (DLGPROC)Phone_Dialog_Proc, 0);
+	_Dialog = OwnerDraw::Begin_Dialog(IDD_SERIAL_PHONE_LIST, (DLGPROC)Phone_Dialog_Proc, 0);
 	if (_Dialog) {
 
 		Changed = false;
@@ -99,13 +99,13 @@ bool PhoneEdit::Dialog(void)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		UI::EndDialog(_Dialog);
+		OwnerDraw::End_Dialog(_Dialog);
 
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
@@ -122,7 +122,7 @@ BOOL CALLBACK Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 {
 	HWND handle;
 
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEdit * _this = (PhoneEdit *)GetWindowLong(window, DWL_USER);
@@ -452,7 +452,7 @@ bool PhoneEntryEdit::Dialog(PhoneEntryClass *phone)
 	if (phone == NULL) {
 		return(false);
 	}
-	_Dialog = UI::BeginDialog(IDD_SERIAL_PHONE_ENTRY, (DLGPROC)Edit_Phone_Dialog_Proc, 0);
+	_Dialog = OwnerDraw::Begin_Dialog(IDD_SERIAL_PHONE_ENTRY, (DLGPROC)Edit_Phone_Dialog_Proc, 0);
 	if (_Dialog) {
 
 		Phone = phone;
@@ -464,13 +464,13 @@ bool PhoneEntryEdit::Dialog(PhoneEntryClass *phone)
 		OwnerDraw::Display_Dialog(_Dialog);
 
 		while (RC < 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			Title_Screen_Restore();
 		}
 
-		UI::EndDialog(_Dialog);
+		OwnerDraw::End_Dialog(_Dialog);
 	}
 
 	const int result = RC;
@@ -484,7 +484,7 @@ BOOL CALLBACK Edit_Phone_Dialog_Proc(HWND window, UINT message, WPARAM wparam, L
 
 	int rc;
 
-	rc = UI::StandardWndProc(window, message, wparam, lparam);
+	rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		PhoneEntryEdit * _this = (PhoneEntryEdit *)GetWindowLong(window, DWL_USER);

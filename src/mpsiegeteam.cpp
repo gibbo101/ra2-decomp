@@ -58,7 +58,7 @@ MultiplayerSiegeDefenderTeam::~MultiplayerSiegeDefenderTeam(void)
 bool MultiplayerSiegeDefenderTeam::IsTeamIncluded(int index)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (index != i && Session.Players[i]->Slot.SpectatorFlag == 1) {
+		if (index != i && Session.Players[i]->Slot.ModeTeamIndex == 1) {
 			return(false);
 		}
 	}

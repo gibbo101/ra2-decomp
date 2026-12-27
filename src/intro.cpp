@@ -42,7 +42,7 @@
 // _$E41
 
 
-void Play_Movie(VQType vq, ThemeType theme, bool clrscrn, bool stretch, bool fullscreen);
+void Play_Movie(VQType vq, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 
 // FUNCTION: GAMEMD 0x00539320
 void Choose_Side(void)

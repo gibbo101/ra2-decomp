@@ -40,17 +40,17 @@ class AircraftClass : public FootClass, public IFlyControl
 		virtual void Init(void) override;
 		virtual bool On_Ground(void) const override;
 		virtual bool In_Air(void) const override;
-		virtual bool IsStrange(void) const override;
+		virtual bool Considered_Vehicle(void) const override;
 		virtual void QueueMission(MissionType mission, bool start) override;
 		virtual void Set_Mission(MissionType mission) override;
 		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
-		virtual bool Ready_To_Next_Mission(void) const override;
+		virtual bool Ready_To_Commence(void) const override;
 		virtual int Do_MISSION_PARADROP_APPROACH(void) override;
 		virtual int Do_MISSION_PARADROP_OVERFLY(void) override;
 		virtual int Do_MISSION_SPYPLANE_APPROACH(void) override;
 		virtual int Do_MISSION_SPYPLANE_OVERFLY(void) override;
 		virtual bool IsNotWarpingIn(void) const override;
-		virtual BuildingClass * TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unk2, unsigned unk3) const override;
+		virtual BuildingClass * TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unused, unsigned allowbusy) const override;
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 
 		virtual bool Commence(void) override;
@@ -85,7 +85,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		virtual DirType Fire_Direction(void) const override;
 		virtual FireErrorType Can_Fire(AbstractClass * target, int which, bool check_range) const override;
 		virtual bool Should_Delete_Off_Map(void) override;
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) override;
 
 		AbstractClass * New_LZ(AbstractClass * oldlz) const;
 
@@ -93,16 +93,16 @@ class AircraftClass : public FootClass, public IFlyControl
 
 		virtual void Look(bool incremental=false, bool=false) override;
 		void Draw_Rotors(Point2D const & xy, Rect const & cliprect) const;
-		bool FUN_00414A20(MissionType mission) const;
+		bool Is_Mission_Allowed(MissionType mission) const;
 		AbstractClass * FUN_0041A160(void);
 		virtual int Exit_Object(TechnoClass * techno, Cell cell) override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
 
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
-		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool) override;
+		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint) override;
 		virtual bool Player_Assign_Mission(MissionType mission, AbstractClass * target=NULL, AbstractClass * destination=NULL, AbstractClass * nearby=NULL) override;
 
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced=false, bool=false, HouseClass * = 0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced=false, bool no_crew=false, HouseClass * source_house = 0) override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which) override;
 		virtual void Reduce_Ammunition(void) override;
 

@@ -219,7 +219,7 @@ bool TerrainTypeClass::Read_INI(CCINIClass & ini)
 
 		SHPStruct const * image = (SHPStruct const *)Get_Image_Data();
 		if (image) {
-			RadarColor = image->GetColor(0);
+			RadarColor = image->Get_Color(0);
 		}
 
 		RadarColor = ini.Get_RGBClass(Name(), "RadarColor", RadarColor);

@@ -33,7 +33,7 @@ class BulletTypeClass : public ObjectTypeClass
 		bool IsInvisible;
 		bool IsProximityArmed;
 		bool IsFueled;
-		bool NoRotate;
+		bool IsFaceless;
 		bool IsInaccurate;
 		bool FlakScatter;
 		bool IsAntiAircraft;

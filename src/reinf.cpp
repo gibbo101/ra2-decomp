@@ -278,7 +278,7 @@ FootClass * _Create_Group(TeamTypeClass const * teamtype)
 
 				if (team != NULL) {
 					ScenarioInit++;
-					team->AddMember(temp, false);
+					team->Add(temp, false);
 					ScenarioInit--;
 					temp->IsInitiated = true;
 				}

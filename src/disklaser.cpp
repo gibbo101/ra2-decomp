@@ -146,7 +146,7 @@ void DiskLaserClass::AI(void)
 		Mark_For_Removal();
 		return;
 	}
-	if (Owner->IsCrashing) {
+	if (Owner->IsRocking) {
 		Mark_For_Removal();
 		return;
 	}

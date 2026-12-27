@@ -60,7 +60,7 @@ class MultiplayerGameMode
 		virtual bool ApplyModeDefaults(void);
 		virtual bool CheckStartConditions(WideWstring * message);
 		virtual bool ApplyMapSelection(void);
-		virtual bool IsCountryAllowed(unsigned a);
+		virtual bool IsCountryAllowed(unsigned country);
 		virtual void ActivateMode(void);
 		virtual void RequestPlayerRefresh(void);
 		virtual int DefaultCountry(void);
@@ -76,17 +76,17 @@ class MultiplayerGameMode
 		virtual void PopulateTeamDropdownForPlayer(HWND hwnd, int index);
 		virtual bool vt_entry_54(int index, DynamicVectorClass<int> picks);
 		virtual bool SetCampaignInfo(int index, DynamicVectorClass<int> picks, char const * map, char const * name);
-		virtual bool AddCampaignScore(unsigned a, unsigned b, unsigned c);
+		virtual bool AddCampaignScore(unsigned map_index, unsigned time, unsigned scores);
 		virtual bool SendCampaignOptions(void);
 		virtual bool SendCampaignAISettings(void);
 		virtual bool AddAIPlayers(void);
 		virtual int RandomHumanCountryIndex(void);
 		virtual int RandomAICountryIndex(void);
-		virtual void DecodeCampaignOptions(unsigned a, unsigned b);
+		virtual void DecodeCampaignOptions(unsigned version, unsigned text);
 		virtual void RefreshDifficultySlider(HWND dialog);
 		virtual bool UnfixAlliances(void);
 		virtual bool StartingPositionsToHouseBaseCells(char unused);
-		virtual bool StartingPositionsToHouseBaseCells2(bool arg);
+		virtual bool Assign_Start_Positions(bool official);
 		virtual bool AllyTeams(void);
 		virtual bool OnGameStart(void);
 		virtual void OnPlayerLeft(void);
@@ -94,7 +94,7 @@ class MultiplayerGameMode
 		virtual int PlayerLimit(void);
 		virtual void DeactivateMode(void);
 		virtual void OnGameEnd(bool playerWon);
-		virtual void ShowCampaignEndScore(unsigned a);
+		virtual void ShowCampaignEndScore(unsigned won);
 		virtual bool ShowCampaignScore(void);
 		virtual void SetupRematch(void);
 		virtual void RestorePlayers(void);
@@ -106,7 +106,7 @@ class MultiplayerGameMode
 		virtual bool SpawnBaseUnits(HouseClass * house, unsigned unused);
 		virtual bool GenerateStartingUnits(HouseClass * house, int & amount);
 
-		bool unknown_4;
+		bool LobbyOpen;
 		DynamicVectorClass<MultiplayerTeam *> MPTeams;
 		WideWstring UIName;
 		WideWstring CSFTooltip;

@@ -163,9 +163,9 @@ void SpawnManagerClass::KillNodes(void)
 	}
 }
 
-char const * DAT_00840098 = "V3TAKOFF";
-int DAT_0084009C = 40;
-int DAT_008400A0 = 40;
+char const * CMislTakeoffAnimName = "V3TAKOFF";
+int CMislLaunchOffsetX = 40;
+int CMislLaunchOffsetY = 40;
 
 // FUNCTION: GAMEMD 0x006B7230
 void SpawnManagerClass::AI()
@@ -224,14 +224,14 @@ void SpawnManagerClass::AI()
 				}
 				coord.Z += 10;
 				if (SpawnType == Rule->CMisl.Type) {
-					coord.X -= DAT_0084009C;
-					coord.Y -= DAT_008400A0;
+					coord.X -= CMislLaunchOffsetX;
+					coord.Y -= CMislLaunchOffsetY;
 				}
 				unit->Unlimbo(
 					coord, Owner->PrimaryFacing.Current().As_Dir256());
 				if (SpawnType == Rule->CMisl.Type) {
 					new AnimClass(
-						AnimTypes[AnimTypeClass::From_Name(DAT_00840098)],
+						AnimTypes[AnimTypeClass::From_Name(CMislTakeoffAnimName)],
 						unit->PositionCoord, 2, 1,
 						ShapeFlags_Type(0x600), -10, false);
 				}

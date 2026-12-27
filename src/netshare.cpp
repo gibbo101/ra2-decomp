@@ -106,7 +106,7 @@ const COLORREF ColorSystem = RGB(255, 255, 255) | 0xFF000000;
 int __fastcall Get_List_Item_Wide_Text(HWND listbox, int index, WideWstring * text);
 void Move_Bottom_Button(HWND button);
 void Slide_Pending_Dialog(HWND dialog);
-namespace UI { void RegisterWindow(HWND window, int id); }
+namespace OwnerDraw { void Show_Dialog(HWND window, int id); }
 
 
 MapPreviewClass * MultiplayerMapPreview;
@@ -455,7 +455,7 @@ int ODMessageBox(const wchar_t * text, int type, bool (*callback)(void), bool la
 			id = (type != 4) ? IDD_MSGBOX_LARGE : IDD_MSGBOX_YES_NO;
 		}
 		HWND dialog = WS_Create_Dialog(ProgramInstance, id, MainWindow, ODMessageBox_Proc, FALSE);
-		UI::RegisterWindow(dialog, id);
+		OwnerDraw::Show_Dialog(dialog, id);
 		if (type == 0) {
 			HWND ok = GetDlgItem(dialog, IDOK);
 			SetWindowLong(ok, GWL_STYLE, GetWindowLong(ok, GWL_STYLE) | WS_VISIBLE);
@@ -490,7 +490,7 @@ int CALLBACK ODMessageBox_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 			return(TRUE);
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return(TRUE);
@@ -916,15 +916,15 @@ void __fastcall Fill_Observer_Team_Combo(HWND dialog, int id);
 void __fastcall Fill_Random_Start_Combo(HWND dialog, int id);
 void __fastcall Fill_Start_Combo(HWND dialog, int id);
 void __fastcall Fill_Team_Combo(HWND dialog, int id);
-int __fastcall Player_Side_Combo_ID(int side);
-int __fastcall Player_Color_Combo_ID(int side);
+int __fastcall Player_Side_Combo_ID(int slot);
+int __fastcall Player_Color_Combo_ID(int slot);
 int __fastcall Player_Team_Combo_ID(int id);
 int __fastcall Player_Start_Combo_ID(int id);
 void __fastcall Fill_Side_Combo(HWND dialog, int id);
 void __fastcall Fill_Observer_Combo(HWND dialog, int id);
 void __fastcall Fill_Color_Combo(HWND dialog, int id);
 void __fastcall Fill_Random_Color_Combo(HWND dialog, int id);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int flag);
+void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted);
 NodeNameType * __fastcall Slot_Tag_Node(WideWstring * name);
 NodeNameType * __fastcall Find_Node(wchar_t const * name);
 void __fastcall Set_Slot_Names(wchar_t * list);
@@ -932,13 +932,13 @@ void __fastcall Show_Observer_Slot_Controls(HWND dialog);
 void __fastcall Change_Slot_Count(HWND dialog, int start, int end, MultiplayerGameMode * mode);
 void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enable);
 void Update_Team_Controls(void);
-void __fastcall Reset_Slot_Teams(int arg);
+void __fastcall Reset_Slot_Teams(int only_slot);
 void Display_Users(void);
 void Net2DisplayUsers(void);
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 WideWstring __fastcall Wide_From_7_Bit(Wstring const & text);
 int Find_First_Player_Slot(void);
-int __fastcall Slot_Control_Id(int kind);
+int __fastcall Slot_Control_Id(int slot);
 bool __fastcall Is_Real_Player(NodeNameType * slot);
 
 static inline void AI_Slot_String(char * buffer)
@@ -1091,7 +1091,7 @@ bool DecodePubGameopt(char * options, char * name)
 							return(false);
 						}
 					}
-					if (node == LobbyObserverEntry || (Is_Real_Player(node) && node->Slot.SpectatorFlag == -1)) {
+					if (node == LobbyObserverEntry || (Is_Real_Player(node) && node->Slot.ModeTeamIndex == -1)) {
 						Session.Slots[LobbyObserverSlot] = node;
 						int id = Player_Side_Combo_ID(LobbyObserverSlot);
 						Fill_Observer_Combo(dialog, id);
@@ -1208,7 +1208,7 @@ bool DecodePubGameopt(char * options, char * name)
 					Leave_Channel_With_Message(dialog);
 				} else if (slot != Session.LocalSlot) {
 					int id = Player_Side_Combo_ID(slot);
-					if (Session.Slots[slot]->Slot.SpectatorFlag == -1) {
+					if (Session.Slots[slot]->Slot.ModeTeamIndex == -1) {
 						Fill_Observer_Combo(dialog, id);
 						SendMessage(GetDlgItem(dialog, Slot_Control_Id(slot)), OD_DRAWDISABLED, 0, 1);
 						int combo = Player_Color_Combo_ID(slot);
@@ -1803,21 +1803,21 @@ int RandomMapWaypointCount(int index)
 	return(0);
 }
 
-HWND ScenarioDialogHandle;
-int LastPreviewedScenarioIndex;
-int SavedScenarioIndex;
+HWND ScenarioPick;
+int LastPreviewedScenario;
+int OriginalScenario;
 wchar_t SavedScenarioDescription[256];
 void Set_Scenario_Preview_Info(void);
 bool WOL_Wait_Callback(void);
 int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 void Load_Customize_Battle_Art(void);
 void Free_Customize_Battle_Art(void);
 
 // FUNCTION: GAMEMD 0x005E66D0
 int Get_Selected_Scenario_Row(void)
 {
-	return(SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0));
+	return(SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0));
 }
 
 bool Net2Callback(void);
@@ -1825,8 +1825,8 @@ bool ModemHostCallback(void);
 
 static inline void Save_Scenario_Name(void)
 {
-	HWND list = ScenarioDialogHandle;
-	int sel = SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
+	HWND list = ScenarioPick;
+	int sel = SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
 	if (sel != -1) {
 		MultiMission * title = (MultiMission *)SendDlgItemMessage(list, IDC_SELECTMAP_LIST, LB_GETITEMDATA, sel, 0);
 		if (title != NULL) {
@@ -1840,9 +1840,9 @@ static inline void Save_Scenario_Name(void)
 // FUNCTION: GAMEMD 0x005E66F0
 bool Scenario_Select_Callback(void)
 {
-	int index = SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
+	int index = SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
 	if (index != -1) {
-		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETITEMDATA, index, 0);
+		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETITEMDATA, index, 0);
 		int found = -1;
 		for (int i = 0; i < Session.Scenarios.Count(); i++) {
 			if (data == Session.Scenarios[i]) {
@@ -1850,23 +1850,23 @@ bool Scenario_Select_Callback(void)
 				break;
 			}
 		}
-		if (found != -1 && found != LastPreviewedScenarioIndex) {
+		if (found != -1 && found != LastPreviewedScenario) {
 			Set_Scenario_Info_From_Index(found);
 			if (Session.Scenarios[found]->Is_Random_Map()) {
 				delete MultiplayerMapPreview;
 				MultiplayerMapPreview = new MapPreviewClass;
 				MultiplayerMapPreview->Read_PCX_Preview("RandMap.img");
 				if (MultiplayerMapPreview->Get_Preview_Surface() == NULL) {
-					Update_Network_Dialog_Preview(ScenarioDialogHandle);
+					Update_Network_Dialog_Preview(ScenarioPick);
 				}
-				InvalidateRect(ScenarioDialogHandle, NULL, FALSE);
+				InvalidateRect(ScenarioPick, NULL, FALSE);
 				Set_Scenario_Preview_Info();
 			} else {
-				Update_Network_Dialog_Preview(ScenarioDialogHandle);
+				Update_Network_Dialog_Preview(ScenarioPick);
 			}
-			LastPreviewedScenarioIndex = found;
-			Session.Options.ScenarioIndex = SavedScenarioIndex;
-			Set_Scenario_Info_From_Index(SavedScenarioIndex);
+			LastPreviewedScenario = found;
+			Session.Options.ScenarioIndex = OriginalScenario;
+			Set_Scenario_Info_From_Index(OriginalScenario);
 		}
 	}
 	Save_Scenario_Name();
@@ -1888,11 +1888,11 @@ int Scenario_Dialog(HWND top)
 {
 	Darken_Surface(NULL, true);
 	Load_Customize_Battle_Art();
-	ScenarioDialogHandle = WS_Create_Dialog(ProgramInstance, IDD_CHOOSE_MAP, top, Scenario_DlgProc, FALSE);
-	UI::RegisterWindow(ScenarioDialogHandle, IDD_CHOOSE_MAP);
-	SendMessage(ScenarioDialogHandle, OD_SETTOP, 0, 1);
-	ShowWindow(ScenarioDialogHandle, SW_NORMAL);
-	int result = WS_Wait_Dialog(ScenarioDialogHandle, Scenario_Select_Callback, 0, 1, 1);
+	ScenarioPick = WS_Create_Dialog(ProgramInstance, IDD_CHOOSE_MAP, top, Scenario_DlgProc, FALSE);
+	OwnerDraw::Show_Dialog(ScenarioPick, IDD_CHOOSE_MAP);
+	SendMessage(ScenarioPick, OD_SETTOP, 0, 1);
+	ShowWindow(ScenarioPick, SW_NORMAL);
+	int result = WS_Wait_Dialog(ScenarioPick, Scenario_Select_Callback, 0, 1, 1);
 	Free_Customize_Battle_Art();
 	return(result);
 }
@@ -1901,7 +1901,7 @@ bool MapListBusy = false;
 bool ModeWarningShown = false;
 int LastGameModeRow = -1;
 bool Play_Dialog_Move_Out(HWND dialog);
-namespace OwnerDraw { void __fastcall Paint(HWND window); }
+namespace OwnerDraw { void __fastcall Draw_Dialog_Back(HWND window); }
 bool RunOpenAnimationIfNeeded(HWND dialog);
 void __fastcall Start_Text_Reveals(HWND dialog);
 void __fastcall Fill_Game_Mode_List(HWND list, int mode);
@@ -1968,7 +1968,7 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 		return(TRUE);
 
 	case WM_PAINT:
-		OwnerDraw::Paint(window);
+		OwnerDraw::Draw_Dialog_Back(window);
 		Draw_Preview_Start_Points(window);
 		Slide_Pending_Dialog(window);
 		ValidateRect(window, NULL);
@@ -1995,8 +1995,8 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 				Select_Scenario_Index(window, scenario);
 				Set_Scenario_Info_From_Index(scenario);
 				if (!MultiplayerMapPreview->Get_Preview_Surface()) Update_Network_Dialog_Preview(window);
-				Session.Options.ScenarioIndex = SavedScenarioIndex;
-				Set_Scenario_Info_From_Index(SavedScenarioIndex);
+				Session.Options.ScenarioIndex = OriginalScenario;
+				Set_Scenario_Info_From_Index(OriginalScenario);
 				bool accepted = Accept_Map_Selection(window);
 				Darken_Surface(NULL, true);
 				if (accepted) break;
@@ -2065,8 +2065,8 @@ int CALLBACK Scenario_DlgProc(HWND window, UINT message, WPARAM wparam, LPARAM l
 		if (Session.Options.ScenarioIndex != -1) {
 			Select_Scenario_Index(window, Session.Options.ScenarioIndex);
 		}
-		SavedScenarioIndex = Session.Options.ScenarioIndex;
-		LastPreviewedScenarioIndex = -1;
+		OriginalScenario = Session.Options.ScenarioIndex;
+		LastPreviewedScenario = -1;
 		MapListBusy = false;
 		break;
 	}
@@ -2095,8 +2095,8 @@ int Select_List_Item_By_Data(HWND dialog, MultiMission * map)
 bool MapGen_Call_Back(void);
 wchar_t * __fastcall Narrow_To_Wide(char const * narrow);
 
-bool __fastcall Net2_Slots_Need_Confirm(int count, bool full, bool ai);
-bool __fastcall Lobby_Slots_Need_Confirm(int count, bool full, bool ai);
+bool __fastcall Net2_Slots_Need_Confirm(int count, bool allow_ai, bool allow_observers);
+bool __fastcall Lobby_Slots_Need_Confirm(int count, bool allow_ai, bool allow_observers);
 bool __fastcall Skirmish_Has_Computer_After(int count);
 
 static inline int Find_Map_Index(MultiMission * data)
@@ -2113,19 +2113,19 @@ static inline int Find_Map_Index(MultiMission * data)
 bool Accept_Map_Selection(HWND dialog)
 {
 	int index = -1;
-	int selected = SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
+	int selected = SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETCURSEL, 0, 0);
 	if (selected != -1) {
-		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioDialogHandle, IDC_SELECTMAP_LIST, LB_GETITEMDATA, selected, 0);
+		MultiMission * data = (MultiMission *)SendDlgItemMessage(ScenarioPick, IDC_SELECTMAP_LIST, LB_GETITEMDATA, selected, 0);
 		index = Find_Map_Index(data);
 	}
 	if (index == -1) {
 		return(false);
 	}
 
-	HWND list = ScenarioDialogHandle;
+	HWND list = ScenarioPick;
 	MultiplayerGameMode * previous = Session.MPGameMode;
 	MultiplayerGameMode * mode = NULL;
-	int modeindex = SendDlgItemMessage(ScenarioDialogHandle, IDC_GAME_MODE_LIST, LB_GETCURSEL, 0, 0);
+	int modeindex = SendDlgItemMessage(ScenarioPick, IDC_GAME_MODE_LIST, LB_GETCURSEL, 0, 0);
 	if (modeindex != -1) {
 		mode = (MultiplayerGameMode *)SendDlgItemMessage(list, IDC_GAME_MODE_LIST, LB_GETITEMDATA, modeindex, 0);
 	}
@@ -2235,7 +2235,7 @@ void PregameSetup(void)
 	Special.Apply_To_Game();
 }
 
-bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool checkcd);
 void Set_Scenario_Preview_Info(void);
 
 static inline int Send_To_Host(void * packet, int size, int sent)
@@ -2342,7 +2342,7 @@ void Update_Network_Dialog_Preview(HWND win)
 	}
 }
 
-bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool show_progress);
 
 // FUNCTION: GAMEMD 0x005E7920
 void Receive_Random_Map_Preview(void)
@@ -2946,14 +2946,14 @@ void __fastcall Get_Slot_Names(wchar_t * buffer)
 	}
 }
 
-int __fastcall Player_Side_Combo_ID(int side);
-int __fastcall Player_Color_Combo_ID(int side);
-int __fastcall Side_Combo_Data(HWND dialog, int id, int flag);
+int __fastcall Player_Side_Combo_ID(int slot);
+int __fastcall Player_Color_Combo_ID(int slot);
+int __fastcall Side_Combo_Data(HWND dialog, int id, int selection);
 void __fastcall Fill_Side_Combo(HWND dialog, int id);
 void __fastcall Fill_Observer_Combo(HWND dialog, int id);
 void __fastcall Fill_Color_Combo(HWND dialog, int id);
 void __fastcall Fill_Random_Color_Combo(HWND dialog, int id);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int flag);
+void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted);
 NodeNameType * __fastcall Slot_Tag_Node(WideWstring * name);
 
 // FUNCTION: GAMEMD 0x005E8EA0
@@ -2973,7 +2973,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 	NodeNameType * closed = LobbyClosedEntry;
 	for (i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
-		observer[i] = (slot == obs || (slot != NULL && slot != open && slot != closed && slot != wait && slot->Slot.SpectatorFlag == -1));
+		observer[i] = (slot == obs || (slot != NULL && slot != open && slot != closed && slot != wait && slot->Slot.ModeTeamIndex == -1));
 	}
 	Fill_Slots();
 
@@ -2991,7 +2991,7 @@ void __fastcall Set_Slot_Names(wchar_t * list)
 				node = LobbyWaitingEntry;
 			}
 		}
-		if (node == LobbyObserverEntry || (node != NULL && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node != LobbyEasyAIEntry && node != LobbyNormalAIEntry && node != LobbyHardAIEntry && node->Slot.SpectatorFlag == -1)) {
+		if (node == LobbyObserverEntry || (node != NULL && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node != LobbyEasyAIEntry && node != LobbyNormalAIEntry && node != LobbyHardAIEntry && node->Slot.ModeTeamIndex == -1)) {
 			HWND dialog = WS_Find_Dialog(IDD_WOL_GAMEOPT);
 			if (dialog == NULL) {
 				dialog = WS_Find_Dialog(IDD_WOL_GUEST);
@@ -3083,7 +3083,7 @@ int __fastcall Assign_Slot(NodeNameType * node)
 {
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
-		if ((slot == LobbyOpenEntry && node->Slot.SpectatorFlag != -1) || (slot == LobbyObserverEntry && node->Slot.SpectatorFlag == -1)) {
+		if ((slot == LobbyOpenEntry && node->Slot.ModeTeamIndex != -1) || (slot == LobbyObserverEntry && node->Slot.ModeTeamIndex == -1)) {
 			Session.Slots[i] = node;
 			return(i);
 		}
@@ -3111,7 +3111,7 @@ void __fastcall Release_Slot_By_Address(IPXAddressClass * address)
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
 		if (slot->Address == *address) {
-			if (Session.Slots[i]->Slot.SpectatorFlag == -1) {
+			if (Session.Slots[i]->Slot.ModeTeamIndex == -1) {
 				Session.Slots[i] = LobbyObserverEntry;
 			} else {
 				NodeNameType * open = LobbyOpenEntry;
@@ -3144,7 +3144,7 @@ void __fastcall Release_Slot_By_Name(char const * name)
 	}
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		if (Session.Slots[i] && stricmp(name, Wide_To_Narrow(Session.Slots[i]->Name)) == 0) {
-			if (Session.Slots[i]->Slot.SpectatorFlag == -1) {
+			if (Session.Slots[i]->Slot.ModeTeamIndex == -1) {
 				Session.Slots[i] = LobbyObserverEntry;
 			} else {
 				NodeNameType * open = LobbyOpenEntry;
@@ -3243,7 +3243,7 @@ bool Seated_Observer(void)
 
 	for (int i = 0; i < ARRAY_SIZE(Session.Slots); i++) {
 		NodeNameType * slot = Session.Slots[i];
-		if (slot && slot != open && slot != closed && slot != LobbyObserverEntry && slot != LobbyWaitingEntry && i == index && slot->Slot.SpectatorFlag == -1) {
+		if (slot && slot != open && slot != closed && slot != LobbyObserverEntry && slot != LobbyWaitingEntry && i == index && slot->Slot.ModeTeamIndex == -1) {
 			return(true);
 		}
 	}
@@ -3352,16 +3352,16 @@ void Clear_Accept_States(void)
 }
 
 // FUNCTION: GAMEMD 0x005E98F0
-int __fastcall Slot_Control_Id(int kind)
+int __fastcall Slot_Control_Id(int slot)
 {
-	if (kind == 0) return(IDC_PLAYER1);
-	if (kind == 1) return(IDC_PLAYER2);
-	if (kind == 2) return(IDC_PLAYER3);
-	if (kind == 3) return(IDC_PLAYER4);
-	if (kind == 4) return(IDC_PLAYER5);
-	if (kind == 5) return(IDC_PLAYER6);
-	if (kind == 6) return(IDC_PLAYER7);
-	if (kind == 7) return(IDC_PLAYER8);
+	if (slot == 0) return(IDC_PLAYER1);
+	if (slot == 1) return(IDC_PLAYER2);
+	if (slot == 2) return(IDC_PLAYER3);
+	if (slot == 3) return(IDC_PLAYER4);
+	if (slot == 4) return(IDC_PLAYER5);
+	if (slot == 5) return(IDC_PLAYER6);
+	if (slot == 6) return(IDC_PLAYER7);
+	if (slot == 7) return(IDC_PLAYER8);
 	return(-1);
 }
 
@@ -3436,10 +3436,10 @@ NodeNameType * __fastcall Combo_Selected_Data(HWND dialog, int id, int index)
 }
 
 int __fastcall Side_Combo_Player(int id);
-int __fastcall Color_Combo_Data(HWND dialog, int id, int flag);
+int __fastcall Color_Combo_Data(HWND dialog, int id, int index);
 int __fastcall Color_Combo_Player(int id);
 void __fastcall Color_Combo_Changed(HWND dialog, int id);
-int __fastcall Start_Combo_Data(HWND dialog, int id, int flag);
+int __fastcall Start_Combo_Data(HWND dialog, int id, int index);
 int __fastcall Start_Combo_Player(int id);
 void __fastcall Start_Combo_Changed(HWND dialog, int id);
 
@@ -3520,7 +3520,7 @@ int __fastcall Slot_Country(int index);
 int __fastcall Slot_Color(int index);
 int __fastcall Slot_Start(int index);
 int __fastcall Slot_Team(int index);
-int __fastcall Team_Combo_Data(HWND dialog, int id, int flag);
+int __fastcall Team_Combo_Data(HWND dialog, int id, int index);
 int __fastcall Team_Combo_Player(int id);
 void __fastcall Select_Team_Combo(HWND dialog, int id, int value);
 int __fastcall Player_Team_Combo_ID(int id);
@@ -3569,7 +3569,7 @@ void __fastcall Update_Slot_Controls(HWND dialog, int slot, bool enable)
 	int start = Player_Start_Combo_ID(slot);
 	int team = Player_Team_Combo_ID(slot);
 
-	if (LobbyObserverSlot >= 0 && slot == LobbyObserverSlot && (Session.Slots[slot] == LobbyObserverEntry || slot == 0 || Session.Slots[slot]->Slot.SpectatorFlag == -1)) {
+	if (LobbyObserverSlot >= 0 && slot == LobbyObserverSlot && (Session.Slots[slot] == LobbyObserverEntry || slot == 0 || Session.Slots[slot]->Slot.ModeTeamIndex == -1)) {
 		Select_Side_Combo(dialog, country, -3);
 		Select_Color_Combo(dialog, color, -2);
 		Select_Start_Combo(dialog, start, -2);
@@ -3625,27 +3625,27 @@ static inline int Slot_Ctrl(int i)
 }
 
 // FUNCTION: GAMEMD 0x005EA0D0
-void __fastcall Unlock_Slots(HWND dialog, int arg)
+void __fastcall Unlock_Slots(HWND dialog, int slot)
 {
 	for (int i = 0; i < 8; i++) {
 		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
 		EnableWindow(item, 1);
 		Update_Slot_Controls(dialog, i, false);
 	}
-	Update_Slot_Controls(dialog, arg, true);
+	Update_Slot_Controls(dialog, slot, true);
 }
 
 // FUNCTION: GAMEMD 0x005EA180
-void __fastcall Lock_Slots(HWND dialog, int arg)
+void __fastcall Lock_Slots(HWND dialog, int slot)
 {
 	for (int i = 0; i < 8; i++) {
 		HWND item = GetDlgItem(dialog, Slot_Control_Id(i));
 		EnableWindow(item, 0);
 		Update_Slot_Controls(dialog, i, false);
 	}
-	HWND last = GetDlgItem(dialog, Slot_Control_Id(arg));
+	HWND last = GetDlgItem(dialog, Slot_Control_Id(slot));
 	EnableWindow(last, 1);
-	Update_Slot_Controls(dialog, arg, true);
+	Update_Slot_Controls(dialog, slot, true);
 }
 
 #include "srfcache.h"
@@ -4084,40 +4084,40 @@ void __fastcall Show_Slot_Controls(HWND dialog, int start, int count)
 	for (int i = start; i < end; i++) {
 		int labelId = Slot_Color_Control_Id(i);
 		int comboId = Slot_Control_Id(i);
-		int id1 = Player_Control_ID(i);
-		int id2 = Player_Color_Combo_ID(i);
-		int id3 = Player_Side_Combo_ID(i);
-		int id4 = Player_Start_Combo_ID(i);
-		int id5 = Player_Team_Combo_ID(i);
+		int flag_id = Player_Control_ID(i);
+		int color_id = Player_Color_Combo_ID(i);
+		int side_id = Player_Side_Combo_ID(i);
+		int start_id = Player_Start_Combo_ID(i);
+		int team_id = Player_Team_Combo_ID(i);
 		HWND label = GetDlgItem(dialog, labelId);
 		HWND combo = GetDlgItem(dialog, comboId);
-		HWND item1 = GetDlgItem(dialog, id1);
-		HWND item2 = GetDlgItem(dialog, id2);
-		HWND item3 = GetDlgItem(dialog, id3);
-		HWND item4 = GetDlgItem(dialog, id4);
-		HWND item5 = GetDlgItem(dialog, id5);
+		HWND flag_item = GetDlgItem(dialog, flag_id);
+		HWND color_item = GetDlgItem(dialog, color_id);
+		HWND side_item = GetDlgItem(dialog, side_id);
+		HWND start_item = GetDlgItem(dialog, start_id);
+		HWND team_item = GetDlgItem(dialog, team_id);
 		NodeNameType * node = Session.Slots[i];
-		bool closed;
-		if (node == LobbyObserverEntry || (node && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node->Slot.SpectatorFlag == -1)) {
-			closed = true;
+		bool observer;
+		if (node == LobbyObserverEntry || (node && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node->Slot.ModeTeamIndex == -1)) {
+			observer = true;
 		} else {
-			closed = false;
+			observer = false;
 		}
 		ShowWindow(label, SW_SHOW);
 		ShowWindow(combo, SW_SHOW);
-		ShowWindow(item1, SW_SHOW);
-		if (closed) {
-			ShowWindow(item2, SW_HIDE);
-			ShowWindow(item4, SW_HIDE);
-			ShowWindow(item5, SW_HIDE);
+		ShowWindow(flag_item, SW_SHOW);
+		if (observer) {
+			ShowWindow(color_item, SW_HIDE);
+			ShowWindow(start_item, SW_HIDE);
+			ShowWindow(team_item, SW_HIDE);
 		} else {
-			ShowWindow(item2, SW_SHOW);
-			ShowWindow(item4, SW_SHOW);
+			ShowWindow(color_item, SW_SHOW);
+			ShowWindow(start_item, SW_SHOW);
 			if (!(Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())) {
-				ShowWindow(item5, SW_SHOW);
+				ShowWindow(team_item, SW_SHOW);
 			}
 		}
-		ShowWindow(item3, SW_SHOW);
+		ShowWindow(side_item, SW_SHOW);
 	}
 }
 
@@ -4160,40 +4160,40 @@ void __fastcall Show_Observer_Slot_Controls(HWND dialog)
 				labelId = -1;
 				comboId = -1;
 			}
-			int id1 = Player_Control_ID(i);
-			int id2 = Player_Color_Combo_ID(i);
-			int id3 = Player_Side_Combo_ID(i);
-			int id4 = Player_Start_Combo_ID(i);
-			int id5 = Player_Team_Combo_ID(i);
+			int flag_id = Player_Control_ID(i);
+			int color_id = Player_Color_Combo_ID(i);
+			int side_id = Player_Side_Combo_ID(i);
+			int start_id = Player_Start_Combo_ID(i);
+			int team_id = Player_Team_Combo_ID(i);
 			NodeNameType * node = Session.Slots[i];
-			bool closed;
-			if (node == LobbyObserverEntry || (node && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node->Slot.SpectatorFlag == -1)) {
-				closed = true;
+			bool observer;
+			if (node == LobbyObserverEntry || (node && node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyWaitingEntry && node->Slot.ModeTeamIndex == -1)) {
+				observer = true;
 			} else {
-				closed = false;
+				observer = false;
 			}
 			HWND label = GetDlgItem(dialog, labelId);
 			HWND combo = GetDlgItem(dialog, comboId);
-			HWND item1 = GetDlgItem(dialog, id1);
-			HWND item2 = GetDlgItem(dialog, id2);
-			HWND item3 = GetDlgItem(dialog, id3);
-			HWND item4 = GetDlgItem(dialog, id4);
-			HWND item5 = GetDlgItem(dialog, id5);
+			HWND flag_item = GetDlgItem(dialog, flag_id);
+			HWND color_item = GetDlgItem(dialog, color_id);
+			HWND side_item = GetDlgItem(dialog, side_id);
+			HWND start_item = GetDlgItem(dialog, start_id);
+			HWND team_item = GetDlgItem(dialog, team_id);
 			ShowWindow(label, SW_SHOW);
 			ShowWindow(combo, SW_SHOW);
-			ShowWindow(item1, SW_SHOW);
-			if (!closed) {
-				ShowWindow(item2, SW_SHOW);
-				ShowWindow(item4, SW_SHOW);
+			ShowWindow(flag_item, SW_SHOW);
+			if (!observer) {
+				ShowWindow(color_item, SW_SHOW);
+				ShowWindow(start_item, SW_SHOW);
 				if (!(Session.Type == GAME_INTERNET && Is_Current_Channel_Flag_8())) {
-					ShowWindow(item5, SW_SHOW);
+					ShowWindow(team_item, SW_SHOW);
 				}
 			} else {
-				ShowWindow(item2, SW_HIDE);
-				ShowWindow(item4, SW_HIDE);
-				ShowWindow(item5, SW_HIDE);
+				ShowWindow(color_item, SW_HIDE);
+				ShowWindow(start_item, SW_HIDE);
+				ShowWindow(team_item, SW_HIDE);
 			}
-			ShowWindow(item3, SW_SHOW);
+			ShowWindow(side_item, SW_SHOW);
 		}
 	}
 }
@@ -4233,25 +4233,25 @@ void __fastcall Hide_Slot_Controls(HWND dialog, int start)
 				labelId = -1;
 				comboId = -1;
 			}
-			int id1 = Player_Control_ID(i);
-			int id2 = Player_Side_Combo_ID(i);
-			int id3 = Player_Color_Combo_ID(i);
-			int id4 = Player_Start_Combo_ID(i);
-			int id5 = Player_Team_Combo_ID(i);
+			int flag_id = Player_Control_ID(i);
+			int side_id = Player_Side_Combo_ID(i);
+			int color_id = Player_Color_Combo_ID(i);
+			int start_id = Player_Start_Combo_ID(i);
+			int team_id = Player_Team_Combo_ID(i);
 			HWND label = GetDlgItem(dialog, labelId);
 			HWND combo = GetDlgItem(dialog, comboId);
-			HWND item1 = GetDlgItem(dialog, id1);
-			HWND item2 = GetDlgItem(dialog, id2);
-			HWND item3 = GetDlgItem(dialog, id3);
-			HWND item4 = GetDlgItem(dialog, id4);
-			HWND item5 = GetDlgItem(dialog, id5);
+			HWND flag_item = GetDlgItem(dialog, flag_id);
+			HWND side_item = GetDlgItem(dialog, side_id);
+			HWND color_item = GetDlgItem(dialog, color_id);
+			HWND start_item = GetDlgItem(dialog, start_id);
+			HWND team_item = GetDlgItem(dialog, team_id);
 			ShowWindow(label, SW_HIDE);
 			ShowWindow(combo, SW_HIDE);
-			ShowWindow(item1, SW_HIDE);
-			ShowWindow(item2, SW_HIDE);
-			ShowWindow(item3, SW_HIDE);
-			ShowWindow(item4, SW_HIDE);
-			ShowWindow(item5, SW_HIDE);
+			ShowWindow(flag_item, SW_HIDE);
+			ShowWindow(side_item, SW_HIDE);
+			ShowWindow(color_item, SW_HIDE);
+			ShowWindow(start_item, SW_HIDE);
+			ShowWindow(team_item, SW_HIDE);
 		}
 	}
 }
@@ -4317,12 +4317,12 @@ void __fastcall Clear_Observer_Slots(HWND dialog)
 			int id = Slot_Control_Id(i);
 			NodeNameType * node = Session.Slots[i];
 			if (i < limit) {
-				if (node == LobbyObserverEntry || node->Slot.SpectatorFlag == -1) {
+				if (node == LobbyObserverEntry || node->Slot.ModeTeamIndex == -1) {
 					Set_Slot_Node(dialog, id, LobbyOpenEntry, true);
 					changed = true;
 				}
 			} else {
-				if (node == LobbyObserverEntry || node->Slot.SpectatorFlag == -1) {
+				if (node == LobbyObserverEntry || node->Slot.ModeTeamIndex == -1) {
 					Set_Slot_Node(dialog, id, LobbyClosedEntry, true);
 					changed = true;
 				}
@@ -4334,7 +4334,7 @@ void __fastcall Clear_Observer_Slots(HWND dialog)
 		if (LobbyObserverSlot > limit) {
 			bool replace = false;
 			if (node) {
-				if (node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyObserverEntry && node != LobbyWaitingEntry && node->Slot.SpectatorFlag != -1) {
+				if (node != LobbyOpenEntry && node != LobbyClosedEntry && node != LobbyObserverEntry && node != LobbyWaitingEntry && node->Slot.ModeTeamIndex != -1) {
 					replace = true;
 				} else if (node == LobbyEasyAIEntry || node == LobbyNormalAIEntry || node == LobbyHardAIEntry) {
 					replace = true;
@@ -4449,7 +4449,7 @@ void __fastcall Change_Scenario_Slots(HWND dialog, int sel, int scenario)
 }
 
 // FUNCTION: GAMEMD 0x005EC880
-bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
+bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool allow_ai, bool allow_observers)
 {
 	if (LobbyObserverSlot == 0) {
 		limit++;
@@ -4465,7 +4465,7 @@ bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
 			node = (NodeNameType *)data;
 		}
 		if (node && (node == LobbyEasyAIEntry || node == LobbyNormalAIEntry || node == LobbyHardAIEntry)) {
-			if (Session.MPGameMode && !arg1) {
+			if (Session.MPGameMode && !allow_ai) {
 				return(true);
 			}
 		}
@@ -4474,7 +4474,7 @@ bool __fastcall Slots_Need_Confirm(HWND dialog, int limit, bool arg1, bool arg2)
 			if (real && node->Get_Country() != -3) {
 				return(true);
 			}
-			if (Session.MPGameMode && !arg2 && real && node->Get_Country() == -3) {
+			if (Session.MPGameMode && !allow_observers && real && node->Get_Country() == -3) {
 				return(true);
 			}
 		}
@@ -4486,7 +4486,7 @@ namespace Game { int ObserverMode; }
 void __fastcall Fill_Random_Start_Combo(HWND dialog, int id);
 void __fastcall Fill_Start_Combo(HWND dialog, int id);
 void __fastcall Fill_Team_Combo(HWND dialog, int id);
-void __fastcall Reset_Slot_Teams(int arg);
+void __fastcall Reset_Slot_Teams(int only_slot);
 void Update_Channel_Player_Limit(void);
 void __fastcall Kick_Channel_User_Wide(wchar_t const * wide);
 void __fastcall Reject_Join(NodeNameType * node);
@@ -4516,7 +4516,7 @@ void __fastcall Set_Slot_Node(HWND dialog, int id, NodeNameType * node, int mode
 	NodeNameType * old = Session.Slots[slot];
 
 	if (Is_AI_Entry(wanted) && slot != LobbyObserverSlot) {
-		if (Game::ObserverMode || (LobbyObserverSlot > 0 && (Session.Slots[LobbyObserverSlot]->Slot.SpectatorFlag == -1 || Session.Slots[LobbyObserverSlot] == LobbyObserverEntry))) {
+		if (Game::ObserverMode || (LobbyObserverSlot > 0 && (Session.Slots[LobbyObserverSlot]->Slot.ModeTeamIndex == -1 || Session.Slots[LobbyObserverSlot] == LobbyObserverEntry))) {
 #line 6150 "D:\\ra2mdpost\\netshare.cpp"
 			PMessagePrintf(-1, StringTable::LoadString("TXT_NO_AI_WITH_OBSERVER", NULL, __FILE__, __LINE__));
 			swap(node, old);
@@ -4563,8 +4563,8 @@ void __fastcall Set_Slot_Node(HWND dialog, int id, NodeNameType * node, int mode
 
 	bool is_ai = Is_AI_Entry(wanted);
 	bool was_ai = Is_AI_Entry(old);
-	bool is_observer = (wanted == LobbyObserverEntry || (Is_Real_Player(wanted) && wanted->Slot.SpectatorFlag == -1));
-	bool was_observer = (old == LobbyObserverEntry || (Is_Real_Player(old) && old->Slot.SpectatorFlag == -1));
+	bool is_observer = (wanted == LobbyObserverEntry || (Is_Real_Player(wanted) && wanted->Slot.ModeTeamIndex == -1));
+	bool was_observer = (old == LobbyObserverEntry || (Is_Real_Player(old) && old->Slot.ModeTeamIndex == -1));
 
 	if (is_observer) {
 		int country = Player_Side_Combo_ID(slot);
@@ -5006,21 +5006,21 @@ bool __fastcall Is_Slot_Tag(Wstring const & name)
 	return name == OpenSlotTag || name == ClosedSlotTag || name == WaitingSlotTag || name == EasyAISlotTag || name == MediumAISlotTag || name == HardAISlotTag || name == ObserverSlotTag;
 }
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass ConfigINI;
 namespace Game { extern int ObserverMode; }
 
 // FUNCTION: GAMEMD 0x005EE190
 void Load_Observer_Mode(void)
 {
-	Game::ObserverMode = RA2MDINI.Get_Int("MultiPlayer", "ObserverMode", 0);
+	Game::ObserverMode = ConfigINI.Get_Int("MultiPlayer", "ObserverMode", 0);
 }
 
 // FUNCTION: GAMEMD 0x005EE1B0
 void Write_Observer_Mode(void)
 {
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
-	RA2MDINI.Save(file, false);
+	ConfigINI.Put_Int("MultiPlayer", "ObserverMode", Game::ObserverMode, 0);
+	ConfigINI.Save(file, false);
 }
 
 void __fastcall Set_Control_Image(HWND item, Surface * surface);
@@ -5154,7 +5154,7 @@ void Update_Team_Controls(void)
 }
 
 // FUNCTION: GAMEMD 0x005EE510
-void __fastcall Reset_Slot_Teams(int arg)
+void __fastcall Reset_Slot_Teams(int only_slot)
 {
 	HWND dialog = WS_Find_Dialog(IDD_WOL_GAMEOPT);
 	if (!dialog) {
@@ -5169,9 +5169,9 @@ void __fastcall Reset_Slot_Teams(int arg)
 	if (dialog && Session.MPGameMode) {
 		int first = 0;
 		int end = 8;
-		if (arg < 8 && arg >= 0) {
-			first = arg;
-			end = arg + 1;
+		if (only_slot < 8 && only_slot >= 0) {
+			first = only_slot;
+			end = only_slot + 1;
 		}
 		for (int i = first; i < end; i++) {
 			NodeNameType * slot = Session.Slots[i];
@@ -5299,9 +5299,9 @@ Cell * __fastcall Pick_Starting_Point(Cell * result, int house, DynamicVectorCla
 void __cdecl DebugString(char const * format, ...);
 
 // FUNCTION: GAMEMD 0x005EE9D0
-void __fastcall Assign_Starting_Points(bool arg)
+void __fastcall Assign_Starting_Points(bool official)
 {
-	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(arg);
+	DynamicVectorClass<Cell> cells = Build_Start_Waypoint_List(official);
 	unsigned char used[16];
 	for (int slot = 0; slot < ARRAY_SIZE(Scen->HouseIndices); slot++) {
 		if (Scen->HouseIndices[slot] == -1) {

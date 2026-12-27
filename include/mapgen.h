@@ -274,9 +274,9 @@ class MapGeneratorClass
 		void Cleanup(void);
 		void Update_Progress(int percent_progress);
 		void Seed_Land(void);
-		int Spread_Land(int size, Rect const & bounds, Point2D const & seed, bool flag, Cell const & center, double ratio, bool flag2);
+		int Spread_Land(int size, Rect const & bounds, Point2D const & seed, bool ellipse, Cell const & center, double ratio, bool directional);
 		float Direction_Weighted_Cell_Distance(Cell const & from, Cell const & to, Rect const & rect, Cell const & center, float weight_x, float weight_y);
-		bool Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool flag, double scale_x, double scale_y);
+		bool Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool ellipse, double scale_x, double scale_y);
 		void Partition_Rect(DynamicVectorClass<Rect> & rects, int count, Rect const & area);
 		static void Green_Shores(void);
 		bool Green_Region_Tiles(int region_id);
@@ -334,7 +334,7 @@ class MapGeneratorClass
 		void Generate_Crystals(const Cell & cell);
 
 		void Create_Tiberium(void);
-		void Create_Tiberium_Patch(Cell const &cell, int count, int patch_id, bool flag);
+		void Create_Tiberium_Patch(Cell const &cell, int count, int patch_id, bool use_gems);
 
 		void Generate_Urban_Areas(void);
 		DynamicVectorClass<Cell> * Create_Urban_Area(Cell const & cell, int size);

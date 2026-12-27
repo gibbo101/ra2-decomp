@@ -458,7 +458,7 @@ void ParticleSystemClass::Smoke_AI(void)
 	}
 }
 
-extern int const DAT_007EFB68 = 12;
+extern int const FireSwayAmplitude = 12;
 
 extern short SineTable[];
 

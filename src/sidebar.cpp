@@ -59,6 +59,19 @@
 #include "bench.hh"
 #include "color.hh"
 #include <cmath>
+#include "audattr.h"
+
+// Button numbers of the sidebar.
+enum ButtonNumberType {
+	BUTTON_REPAIR = 101,
+	BUTTON_POWER,
+	BUTTON_WAYPOINT = 200,
+	BUTTON_UPGRADE,
+	BUTTON_CAMEO,
+	BUTTON_TAB,
+	BUTTON_TAB_LAST = BUTTON_TAB + 3
+};
+
 
 int DAT_0083F8C0 = 2;
 
@@ -164,7 +177,7 @@ void SidebarClass::Toggle_Cameo_Text(bool state)
 
 
 struct FileSystem {
-	static void const * LoadFile(char const * name, bool flag);
+	static void const * LoadFile(char const * name, bool as_shape);
 	static void const * DARKEN_SHP;
 	static void * GCLOCK2_SHP;
 	static void * __fastcall LoadWholeFileEx(char const * name, bool & allocated);
@@ -672,7 +685,7 @@ void SidebarClass::OnTechnoDestroyed(TechnoClass * techno)
 			RTTIType rtti = techno->Fetch_RTTI();
 			int tab = GetObjectTabIdx(rtti, techno->Fetch_Heap_ID(), false);
 			if (tab == ActiveTabIndex) {
-				if (PlayerPtr->FUN_0050B370(type)) {
+				if (PlayerPtr->Is_Build_Limited(type)) {
 					Request_Redraw();
 				}
 			} else if (rtti == RTTI_BUILDING) {
@@ -711,7 +724,7 @@ bool SidebarClass::Factory_Link(FactoryClass * factory, RTTIType type, int id)
 }
 
 // FUNCTION: GAMEMD 0x006A6220
-bool SidebarClass::FUN_006A6220(int control)
+bool SidebarClass::Activate_Repair(int control)
 {
 	bool old = IsRepairActive;
 	if (control == -1) {
@@ -738,7 +751,7 @@ bool SidebarClass::FUN_006A6220(int control)
 }
 
 // FUNCTION: GAMEMD 0x006A6290
-bool SidebarClass::FUN_006A6290(int control)
+bool SidebarClass::Activate_Demolish(int control)
 {
 	bool old = IsDemolishActive;
 	if (control == -1) {
@@ -1112,7 +1125,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 				ShutterFrame = 0;
 			}
 		}
-		FUN_006A6290(PlayerPtr->CurBuildings > 0);
+		Activate_Demolish(PlayerPtr->CurBuildings > 0);
 		if (input == (102 | KN_BUTTON)) {
 			VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000, NULL);
 			Sell_Mode_Control(-1);
@@ -1645,34 +1658,35 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 	}
 	bool building_tab = ID == 0 || ID == 1;
 	if (building_tab) {
+		bool flash = false;
 		for (int index = 0; index < BuildableCount; index++) {
 			if (Buildables[index].BuildableType == RTTI_SPECIAL) {
 				SuperClass * super = PlayerPtr->SuperWeapon[Buildables[index].BuildableID];
 				if (super && super->ShouldFlashTab()) {
-					goto flash;
+					flash = true;
+					break;
 				}
 			} else {
 				FactoryClass * factory = Buildables[index].Factory;
 				if (factory && factory->Has_Completed()) {
 					TechnoClass * object = factory->Get_Object();
 					if (object && object->Fetch_RTTI() == RTTI_BUILDING) {
-						goto flash;
+						flash = true;
+						break;
 					}
 				}
 			}
 		}
-		TabButtons[ID].StopFlashing();
+		if (flash) {
+			int frame = Frame;
+			int length = 10 - frame % 10;
+			TabButtons[ID].StartFlashing(10, length, ((frame + length) / 10) % 2 == 0);
+			Map.IsForceCompleteRedraw = true;
+			Map.Flag_To_Redraw();
+		} else {
+			TabButtons[ID].StopFlashing();
+		}
 	}
-	goto building;
-flash:
-	{
-		int frame = Frame;
-		int length = 10 - frame % 10;
-		TabButtons[ID].StartFlashing(10, length, ((frame + length) / 10) % 2 == 0);
-		Map.IsForceCompleteRedraw = true;
-		Map.Flag_To_Redraw();
-	}
-building:
 	if (IsBuilding) {
 		for (int index = 0; index < BuildableCount; index++) {
 			FactoryClass * factory = Buildables[index].Factory;
@@ -1898,7 +1912,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 								} else {
 									TechnoTypeClass const * type = Fetch_Techno_Type(Buildables[index].BuildableType, Buildables[index].BuildableID);
 									production = PlayerPtr->Can_Build(type, false, false) == -1;
-									bool limited = PlayerPtr->FUN_0050B370(type);
+									bool limited = PlayerPtr->Is_Build_Limited(type);
 									if (production || limited) {
 										isbusy = true;
 									}
@@ -1956,8 +1970,8 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 							shapefile = Get_Special_Cameo(spc);
 
 							production = true;
-							completed = PlayerPtr->SuperWeapon[spc]->ShouldDrawProgress() == false;
-							state = PlayerPtr->SuperWeapon[spc]->NameReadiness();
+							completed = PlayerPtr->SuperWeapon[spc]->Is_Charging() == false;
+							state = PlayerPtr->SuperWeapon[spc]->State_String();
 							stage = PlayerPtr->SuperWeapon[spc]->Anim_Stage();
 							darken = false;
 							redraw = true;
@@ -2159,7 +2173,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 	}
 }
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 
 // FUNCTION: GAMEMD 0x006AA600
 bool SidebarClass::StripClass::Recalc(void)
@@ -2332,7 +2346,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 			if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
 				VocClass::PlayGlobal(Rule->GUIBuildSound, 1.0f, 0x2000, NULL);
 				SuperClass *super = PlayerPtr->SuperWeapon[spc];
-				if (super->CanFire()) {
+				if (super->Can_Place()) {
 					if (PlayerPtr->SuperWeapon[spc]->Class->Action == ACTION_NONE) {
 						Cell cell;
 						cell.X = 0;
@@ -2484,7 +2498,7 @@ int SidebarClass::StripClass::SelectClass::Action(
 					Strip->Buildables[index].BuildableType,
 					Strip->Buildables[index].BuildableID);
 				bool naval = type && type->Naval;
-				bool limited = PlayerPtr->FUN_0050B370(type);
+				bool limited = PlayerPtr->Is_Build_Limited(type);
 				bool busy;
 				bool produce = false;
 				if (factory != 0
@@ -2601,7 +2615,7 @@ void SidebarClass::StripClass::SelectClass::OnMouseLeave(void)
 // FUNCTION: GAMEMD 0x006ABA20
 bool SidebarClass::StripClass::SelectClass::Is_Hover_Live(void)
 {
-	return IsMouseOver && !UserInputLocked;
+	return IsMouseOver && !IgnoreInput;
 }
 
 // FUNCTION: GAMEMD 0x006ABA40

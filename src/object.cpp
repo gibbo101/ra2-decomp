@@ -158,9 +158,9 @@ void ObjectClass::Clear_Line_Trail(void)
 }
 
 // FUNCTION: GAMEMD 0x005F3DB0
-DirType AbstractClass::GetTargetDirection(AbstractClass const * target) const
+DirType ObjectClass::Direction(AbstractClass const * object) const
 {
-	return(Direction(Center_Coord(), target->Center_Coord()));
+	return(::Direction(Center_Coord(), object->Center_Coord()));
 }
 
 // FUNCTION: GAMEMD 0x005F3E30
@@ -197,7 +197,7 @@ void ObjectClass::AI(void)
 			Per_Cell_Process(PCP_END);
 
 			if (Parachute != NULL) {
-				Parachute->RemainingIterations = 0;
+				Parachute->Loops = 0;
 			}
 		}
 
@@ -223,7 +223,7 @@ void ObjectClass::AI(void)
 				if (Fetch_RTTI() == RTTI_ANIM) {
 					AnimClass * anim = (AnimClass *)this;
 					if (anim->Type->IsFlamingGuy) {
-						anim->FlamingGuyExpire = true;
+						anim->IsFlamingGuyEnd = true;
 						anim->Set_Rate(1);
 						anim->Set_Stage(FACING_COUNT * anim->Type->RunningFrames + 1);
 						if (Map[Get_Coord()].Land_Type() == LAND_WATER) {
@@ -315,12 +315,12 @@ bool ObjectClass::Can_Player_Move(void) const
 }
 
 // FUNCTION: GAMEMD 0x005F42F0
-void ObjectClass::RegisterDestruction(TechnoClass *)
+void ObjectClass::Record_The_Kill(TechnoClass *)
 {
 }
 
 // FUNCTION: GAMEMD 0x005F4300
-void ObjectClass::Record_The_Kill(HouseClass *)
+void ObjectClass::Record_House_Kill(HouseClass *)
 {
 }
 
@@ -485,7 +485,7 @@ Rect ObjectClass::Get_Visual_Rect(void) const
 		return(RECT_NONE);
 	}
 
-	Rect shape_rect = shape->GetFrameBounds(0);
+	Rect shape_rect = shape->Get_Rect(0);
 	Rect visual_rect(
 		point.X + shape_rect.X - shape->Width/2,
 		point.Y + shape_rect.Y - shape->Height/2,
@@ -515,8 +515,8 @@ Rect ObjectClass::Get_Render_Rect(void)
 		frame = 15;
 	}
 
-	Rect rect1 = sdata->GetFrameBounds(frame);
-	Rect rect2 = sdata->GetFrameBounds(frame + (sdata->Count / 2));
+	Rect rect1 = sdata->Get_Rect(frame);
+	Rect rect2 = sdata->Get_Rect(frame + (sdata->Count / 2));
 
 	int width = sdata->Width;
 	int height = sdata->Height;
@@ -524,7 +524,7 @@ Rect ObjectClass::Get_Render_Rect(void)
 	Rect a = Union(rect1, rect2);
 
 	if (RTTI == RTTI_BUILDING && bptr->Class->BibShape) {
-		Rect rect2 = ((SHPStruct const *)bptr->Class->BibShape)->GetFrameBounds(0);
+		Rect rect2 = ((SHPStruct const *)bptr->Class->BibShape)->Get_Rect(0);
 		a = Union(a, rect2);
 	}
 
@@ -877,9 +877,9 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 						source_house = source->House;
 					}
 					if (killer != NULL && (source == NULL || killer != source_house)) {
-						Record_The_Kill(killer);
+						Record_House_Kill(killer);
 					} else {
-						RegisterDestruction(source);
+						Record_The_Kill(source);
 					}
 					result = RESULT_DESTROYED;
 					Detach_All(true);
@@ -995,7 +995,7 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					if (anim != NULL) {
 						anim->Attach_To(this);
 						if (Fetch_RTTI() != RTTI_BULLET) {
-							anim->LightConvert = GetRemapColour();
+							anim->AlternativeDrawer = GetRemapColour();
 							anim->TintColor = Get_Cell_Ptr()->Brightness;
 						}
 					}
@@ -1472,7 +1472,7 @@ int ObjectClass::Sort_Y(void) const
 }
 
 // FUNCTION: GAMEMD 0x005F6C10
-bool ObjectClass::Considered_Vehicle(void) const
+bool ObjectClass::Not_Underground(void) const
 {
 	return(Get_Height_AGL() > -20);
 }

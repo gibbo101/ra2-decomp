@@ -532,7 +532,7 @@ void Sound_Resume_All(void)
 }
 
 // FUNCTION: GAMEMD 0x007510D0
-void Init_Voc_List(INIClass & ini)
+void Init_Vocs(INIClass & ini)
 {
 	char buffer[2048];
 	char name[32];
@@ -577,7 +577,7 @@ void Init_Voc_List(INIClass & ini)
 		int count = ini.Entry_Count("SoundList");
 		for (int i = 0; i < count; i++) {
 			if (ini.Get_String("SoundList", ini.Get_Entry("SoundList", i), "", name, sizeof(name))) {
-				int index = VocClass::FindIndex(name);
+				int index = VocClass::From_Name(name);
 				VocClass * entry;
 				if (index == -1) {
 					entry = new VocClass(name);
@@ -608,8 +608,8 @@ void Free_Vocs(void)
 }
 
 // FUNCTION: GAMEMD 0x007514D0
-// VocClass::FindIndex
-int __fastcall VocClass::FindIndex(char const * name)
+// VocClass::From_Name
+int __fastcall VocClass::From_Name(char const * name)
 {
 	if (name != NULL) {
 		for (int i = 0; i < VocArray.Count(); i++) {
@@ -686,7 +686,7 @@ HRESULT __fastcall Voc_Static_Save(IStream * stream)
 			entry.Index = index;
 			if (node->Controller.EventType) {
 				char const * name = node->Controller.EventType->Audio_Event_Type_Name();
-				if (name) index = VocClass::FindIndex(name);
+				if (name) index = VocClass::From_Name(name);
 				entry.Index = index;
 			}
 			entry.Position.X = node->Position.X;

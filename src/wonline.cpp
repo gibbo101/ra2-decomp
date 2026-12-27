@@ -7,7 +7,6 @@
 #include "always.h"
 #include "firewall.h"
 #include "ipxaddr.h"
-#include "netshare.h"
 #include <windows.h>
 #include <stddef.h>
 #pragma push_macro("LoadString")
@@ -18,6 +17,7 @@
 #include "wolapi/netutildefs.h"
 #include "wolapi/wolapi.h"
 #include "geometry.h"
+#include "netshare.h"
 
 namespace WOL {
 // The other seven control IDs precede Player0Check and read bytes before Checked.
@@ -170,6 +170,9 @@ public:
 #include <io.h>
 #include <math.h>
 #include "theme.h"
+#include "audpan.hh"
+#include "routmode.hh"
+#include "gamestrt.hh"
 
 // FUNCTION: GAMEMD 0x0077B8A0
 // FUNCTION: GAMEMD 0x0077B8C0
@@ -577,14 +580,14 @@ IPXAddressClass __fastcall User_To_IPX_Address(User * user)
 #include "_map.h"
 #include "_keyboar.h"
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 int __fastcall WS_Wait_Dialog(HWND window, bool (*callback)(void), bool, bool place_on_top, bool show);
 BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND win, UINT msg, WPARAM wparam, LPARAM lparam);
 bool Redraw_Game_Options(void);
 
-namespace UI {
-	HWND __fastcall BeginDialog(int id, DLGPROC proc, int extra);
-	bool Updated(void);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int id, DLGPROC proc, int extra);
+	bool Dialog_Message_Handler(void);
 }
 
 // FUNCTION: GAMEMD 0x0077D7A0
@@ -606,7 +609,7 @@ void Set_Lobby_Music(bool play)
 // FUNCTION: GAMEMD 0x0077D820
 bool Redraw_Game_Options(void)
 {
-	UI::Updated();
+	OwnerDraw::Dialog_Message_Handler();
 	HWND top = GameoptWindow();
 	if (top) {
 		InvalidateRect(top, NULL, TRUE);
@@ -617,17 +620,17 @@ bool Redraw_Game_Options(void)
 // FUNCTION: GAMEMD 0x0077D840
 void DoFindPage(void)
 {
-	HWND dialog = UI::BeginDialog(IDD_WOL_FINDPAGE, (DLGPROC)WOL_Find_Page_Dialog_Proc, 0);
-	UserInputLocked = true;
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_WOL_FINDPAGE, (DLGPROC)WOL_Find_Page_Dialog_Proc, 0);
+	IgnoreInput = true;
 	Keyboard->Clear();
 	ShowWindow(dialog, SW_SHOWNORMAL);
 	if (GameoptWindow()) {
 		WS_Wait_Dialog(dialog, Redraw_Game_Options, false, true, true);
 	} else {
-		WS_Wait_Dialog(dialog, UI::Updated, false, true, true);
+		WS_Wait_Dialog(dialog, OwnerDraw::Dialog_Message_Handler, false, true, true);
 	}
 	Keyboard->Clear();
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
@@ -854,7 +857,7 @@ void __fastcall ViewHTML(const char * name, int no_ask)
 	}
 }
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass ConfigINI;
 int g_AllowPage;
 int g_AllowFind;
 int g_LangFilter;
@@ -867,15 +870,15 @@ void __fastcall Update_Observer_Buttons(HWND dialog);
 // FUNCTION: GAMEMD 0x0077DED0
 void Read_WOL_Settings(void)
 {
-	g_AllowPage = RA2MDINI.Get_Int("WOnline", "AllowPage", 1);
-	g_AllowFind = RA2MDINI.Get_Int("WOnline", "AllowFind", 1);
-	g_LangFilter = RA2MDINI.Get_Int("WOnline", "LangFilter", 1);
-	g_LobbyMusic = RA2MDINI.Get_Int("WOnline", "LobMusic", 1);
-	g_ShowAllChannels = RA2MDINI.Get_Int("WOnline", "ShowAll", 1);
-	g_DisplayAsian = RA2MDINI.Get_Int("WOnline", "DisplayAsian", 1);
-	g_DisplayLatin = RA2MDINI.Get_Int("WOnline", "DisplayLatin", 1);
-	g_WOLDisplayBuddies = RA2MDINI.Get_Bool("WOnline", "DisplayBuddies", false);
-	g_WOLDisplaySquad = RA2MDINI.Get_Bool("WOnline", "DisplayClan", false);
+	g_AllowPage = ConfigINI.Get_Int("WOnline", "AllowPage", 1);
+	g_AllowFind = ConfigINI.Get_Int("WOnline", "AllowFind", 1);
+	g_LangFilter = ConfigINI.Get_Int("WOnline", "LangFilter", 1);
+	g_LobbyMusic = ConfigINI.Get_Int("WOnline", "LobMusic", 1);
+	g_ShowAllChannels = ConfigINI.Get_Int("WOnline", "ShowAll", 1);
+	g_DisplayAsian = ConfigINI.Get_Int("WOnline", "DisplayAsian", 1);
+	g_DisplayLatin = ConfigINI.Get_Int("WOnline", "DisplayLatin", 1);
+	g_WOLDisplayBuddies = ConfigINI.Get_Bool("WOnline", "DisplayBuddies", false);
+	g_WOLDisplaySquad = ConfigINI.Get_Bool("WOnline", "DisplayClan", false);
 	Load_Observer_Mode();
 }
 
@@ -883,16 +886,16 @@ void Read_WOL_Settings(void)
 void Write_WOL_Settings(void)
 {
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("WOnline", "AllowPage", g_AllowPage);
-	RA2MDINI.Put_Int("WOnline", "AllowFind", g_AllowFind);
-	RA2MDINI.Put_Int("WOnline", "LangFilter", g_LangFilter);
-	RA2MDINI.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
-	RA2MDINI.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
-	RA2MDINI.Put_Int("WOnline", "DisplayAsian", g_DisplayAsian);
-	RA2MDINI.Put_Int("WOnline", "DisplayLatin", g_DisplayLatin);
-	RA2MDINI.Put_Bool("WOnline", "DisplayBuddies", g_WOLDisplayBuddies);
-	RA2MDINI.Put_Bool("WOnline", "DisplayClan", g_WOLDisplaySquad);
-	RA2MDINI.Save(file, false);
+	ConfigINI.Put_Int("WOnline", "AllowPage", g_AllowPage);
+	ConfigINI.Put_Int("WOnline", "AllowFind", g_AllowFind);
+	ConfigINI.Put_Int("WOnline", "LangFilter", g_LangFilter);
+	ConfigINI.Put_Int("WOnline", "LobMusic", g_LobbyMusic);
+	ConfigINI.Put_Int("WOnline", "ShowAll", g_ShowAllChannels);
+	ConfigINI.Put_Int("WOnline", "DisplayAsian", g_DisplayAsian);
+	ConfigINI.Put_Int("WOnline", "DisplayLatin", g_DisplayLatin);
+	ConfigINI.Put_Bool("WOnline", "DisplayBuddies", g_WOLDisplayBuddies);
+	ConfigINI.Put_Bool("WOnline", "DisplayClan", g_WOLDisplaySquad);
+	ConfigINI.Save(file, false);
 	Write_Observer_Mode();
 }
 
@@ -1042,7 +1045,6 @@ int GetINIHash(void)
 	return g_RuleCRC ^ g_AICRC ^ g_ArtCRC;
 }
 
-extern int DAT_00B76B14;
 struct ChannelUserInfo {
 	char Name[20];
 	int Color;
@@ -1071,28 +1073,28 @@ void __fastcall Encode_Channel_ExInfo(char * out)
 			house1_count++;
 		}
 	}
-	if (house1_count < DAT_00B76B14 / 2) {
+	if (house1_count < g_CurrentChannel.maxUsers / 2) {
 		i = 2;
 	}
-	if (house0_count < DAT_00B76B14 / 2) {
+	if (house0_count < g_CurrentChannel.maxUsers / 2) {
 		i++;
 	}
 	sprintf(out, "%d,%d,%d,%d,%d,%s", Channel_Version(), GetINIHash(), Count_AI_Slots(), Seated_Observer(), !No_Observer_Slot(), Session.ScenarioFileName);
 }
 
 // FUNCTION: GAMEMD 0x0077E820
-void __fastcall Parse_Channel_Info(char * text, int * first, int * second, int * third, int * fourth, int * fifth, Wstring * rest)
+void __fastcall Parse_Channel_Info(char * text, int * buildnumber, int * rules_crc, int * ai_count, int * observer_count, int * observer_allowed, Wstring * rest)
 {
 	char * token = strtok(text, ",");
-	*first = token ? atol(token) : 0;
+	*buildnumber = token ? atol(token) : 0;
 	token = strtok(NULL, ",");
-	*second = token ? atol(token) : 0;
+	*rules_crc = token ? atol(token) : 0;
 	token = strtok(NULL, ",");
-	*third = token ? atol(token) : 0;
+	*ai_count = token ? atol(token) : 0;
 	token = strtok(NULL, ",");
-	*fourth = token ? atol(token) : 0;
+	*observer_count = token ? atol(token) : 0;
 	token = strtok(NULL, ",");
-	*fifth = token ? atol(token) : 0;
+	*observer_allowed = token ? atol(token) : 0;
 	*rest = strtok(NULL, ",");
 }
 
@@ -1103,7 +1105,7 @@ int g_CurrentMatchmakingState;
 extern int g_MatchStateTimeout;
 int g_MatchStateTimestamp;
 
-void __fastcall Draw_Player_List(int keep_selection, bool flag);
+void __fastcall Draw_Player_List(int keep_selection, bool refresh_all);
 
 WideWstring __fastcall Wstring_To_Wide(Wstring const & text);
 
@@ -1190,14 +1192,14 @@ int __fastcall GetPlayerAccepted(Wstring const & who)
 	return -1;
 }
 
-int __fastcall Player_Side_Combo_ID(int side);
-int __fastcall Player_Color_Combo_ID(int side);
-int __fastcall Side_Combo_Data(HWND dialog, int id, int flag);
+int __fastcall Player_Side_Combo_ID(int slot);
+int __fastcall Player_Color_Combo_ID(int slot);
+int __fastcall Side_Combo_Data(HWND dialog, int id, int selection);
 void __fastcall Fill_Side_Combo(HWND dialog, int id);
 void __fastcall Fill_Observer_Combo(HWND dialog, int id);
 void __fastcall Fill_Color_Combo(HWND dialog, int id);
 void __fastcall Fill_Random_Color_Combo(HWND dialog, int id);
-void __fastcall Select_Color_Combo(HWND dialog, int id, int flag);
+void __fastcall Select_Color_Combo(HWND dialog, int id, int wanted);
 int __fastcall Player_Start_Combo_ID(int slot);
 int __fastcall Player_Team_Combo_ID(int id);
 void __fastcall Fill_Random_Start_Combo(HWND dialog, int id);
@@ -1262,7 +1264,7 @@ int __fastcall Assign_House_And_Color(Wstring const & who, int country, int colo
 			Select_Color_Combo(dialog, combo, -2);
 		}
 		if (slot->Get_Country() == -3) {
-			slot->Slot.SpectatorFlag = -1;
+			slot->Slot.ModeTeamIndex = -1;
 		}
 	}
 	if (Session.Slots[index]->Get_Color() != color) {
@@ -1291,7 +1293,7 @@ bool __fastcall Request_Channel_List(unsigned int type, unsigned char ping)
 HANDLE g_WaitEventHandles[EV_COUNT];
 extern unsigned int g_ActiveWaitFlags;
 wchar_t g_LastErrorMessage[256];
-void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag);
+void __fastcall Show_Wait_Window(int id, WideWstring const & text, char wait);
 
 static inline void Focus_Chat_Input(void)
 {
@@ -1823,13 +1825,13 @@ WideWstring __fastcall Game_List_Row_Text(HWND list, int index)
 		}
 		char details[0x84];
 		strncpy(details, (char *)chan.exInfo, 0x80);
-		int first = 0;
-		int second = 0;
-		int third = 0;
-		int fourth = 0;
-		int fifth = 0;
+		int version = 0;
+		int rules_hash = 0;
+		int ai_players = 0;
+		int seated_observer = 0;
+		int observer_allowed = 0;
 		Wstring file;
-		Parse_Channel_Info(details, &first, &second, &third, &fourth, &fifth, &file);
+		Parse_Channel_Info(details, &version, &rules_hash, &ai_players, &seated_observer, &observer_allowed, &file);
 		if (file.length() > 0) {
 			WideWstring description = Get_Mission_Description(&file);
 			if (description.length() > 0) {
@@ -1861,7 +1863,7 @@ WideWstring __fastcall User_List_Row_Text(HWND list, int index)
 extern int g_GameChannelListSortMode;
 
 // FUNCTION: GAMEMD 0x00781130
-bool __fastcall Is_Game_In_Sort_Pass(Channel * chan, int mode, int a, int b)
+bool __fastcall Is_Game_In_Sort_Pass(Channel * chan, int mode, int observer_allowed, int has_observer)
 {
 	int filter = g_GameChannelListSortMode;
 	if ((filter == 2 && mode == 1) || (filter == 3 && mode == 0)) {
@@ -1875,12 +1877,12 @@ bool __fastcall Is_Game_In_Sort_Pass(Channel * chan, int mode, int a, int b)
 		}
 	}
 	if ((filter == 4 && mode == 1) || (filter == 5 && mode == 0)) {
-		if (a || b) {
+		if (observer_allowed || has_observer) {
 			return true;
 		}
 	}
 	if ((filter == 4 && mode == 0) || (filter == 5 && mode == 1)) {
-		if (!a && !b) {
+		if (!observer_allowed && !has_observer) {
 			return true;
 		}
 	}
@@ -2075,17 +2077,17 @@ void Refresh_Game_List(void)
 				}
 				char details[132];
 				strncpy(details, (char *)chan.exInfo, 0x80);
-				int first = 0;
-				int second = 0;
-				int third = 0;
-				int fourth = 0;
-				int fifth = 0;
+				int version = 0;
+				int rules_hash = 0;
+				int ai_players = 0;
+				int seated_observer = 0;
+				int observer_allowed = 0;
 				Wstring file;
-				Parse_Channel_Info(details, &first, &second, &third, &fourth, &fifth, &file);
-				int players = chan.currentUsers - fourth + third;
-				int maxplayers = chan.maxUsers - ((fourth != 0 || fifth != 0) ? 1 : 0);
+				Parse_Channel_Info(details, &version, &rules_hash, &ai_players, &seated_observer, &observer_allowed, &file);
+				int players = chan.currentUsers - seated_observer + ai_players;
+				int maxplayers = chan.maxUsers - ((seated_observer != 0 || observer_allowed != 0) ? 1 : 0);
 				if (Game::ObserverMode) {
-					if (fifth != 0 && fourth == 0) {
+					if (observer_allowed != 0 && seated_observer == 0) {
 						if (pass != 0) continue;
 					} else {
 						if (pass != 1) continue;
@@ -2097,7 +2099,7 @@ void Refresh_Game_List(void)
 						if (pass != 0) continue;
 					}
 				}
-				if (Is_Game_In_Sort_Pass(&chan, k, fifth, fourth)) {
+				if (Is_Game_In_Sort_Pass(&chan, k, observer_allowed, seated_observer)) {
 					continue;
 				}
 				wchar_t text[80];
@@ -2110,7 +2112,7 @@ void Refresh_Game_List(void)
 				cell.hint.set(L"");
 				cell.color = ColorSystem;
 				if (Game::ObserverMode) {
-					if (fifth == 0 || fourth != 0) {
+					if (observer_allowed == 0 || seated_observer != 0) {
 						cell.color = ColorNoJoin;
 					}
 				} else if (players == maxplayers) {
@@ -2149,14 +2151,14 @@ void Refresh_Game_List(void)
 				cell.string.set(L"");
 				cell.hint.set(L"");
 				if ((chan.reserved >> 9) & 3) {
-					if (fourth == 0 && fifth != 0) {
+					if (seated_observer == 0 && observer_allowed != 0) {
 						cell.type = OwnerDraw::CellData::SURFACE;
 						cell.surf = SurfaceCache.GetSurface("wolrslkob.pcx", NULL);
 					} else {
 						cell.type = OwnerDraw::CellData::SURFACE;
 						cell.surf = SurfaceCache.GetSurface("wolreslk.pcx", NULL);
 					}
-				} else if (fourth == 0 && fifth != 0) {
+				} else if (seated_observer == 0 && observer_allowed != 0) {
 					cell.type = OwnerDraw::CellData::SURFACE;
 					cell.surf = SurfaceCache.GetSurface("wolob.pcx", NULL);
 				}
@@ -2883,7 +2885,7 @@ Surface * __fastcall Rank_Image(RankedUser * user)
 
 #include "multiplayer.h"
 
-void __fastcall Refresh_Slot_Settings(HWND dialog, bool flag);
+void __fastcall Refresh_Slot_Settings(HWND dialog, bool full);
 void __fastcall Char_To_Wide(wchar_t * dest, char const * source, int limit);
 int g_Col_Username;
 int g_Col_Squad;
@@ -2911,7 +2913,7 @@ int g_DialogDisplaySquad;
 #include "coopcamp.h"
 
 // FUNCTION: GAMEMD 0x00783C80
-void __fastcall Draw_Player_List(int keep_selection, bool flag)
+void __fastcall Draw_Player_List(int keep_selection, bool refresh_all)
 {
 	int i;
 	int slot_index;
@@ -2923,7 +2925,7 @@ void __fastcall Draw_Player_List(int keep_selection, bool flag)
 	HWND win = NULL;
 	HWND game_options = GameoptWindow();
 	if (game_options) {
-		Refresh_Slot_Settings(game_options, flag);
+		Refresh_Slot_Settings(game_options, refresh_all);
 		return;
 	}
 	if (WS_Find_Dialog(IDD_MAPGEN_FS)) return;
@@ -3371,11 +3373,11 @@ int g_Col_Disconnects;
 namespace OwnerDraw {
 	BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 }
-int __fastcall Join_Lobby(bool flag);
+int __fastcall Join_Lobby(bool check_capacity);
 bool Is_Matchmaking_Session(void);
 void __fastcall Store_User_Ping(char const * name, int ping);
 
-void __fastcall Set_Player_Ping(HWND dialog, int side, int flag);
+void __fastcall Set_Player_Ping(HWND dialog, int slot, int ping);
 void Clear_Accept_States(void);
 void Free_Coop_Game_Setup_Art(void);
 void __fastcall Release_Slot_By_Name(char const * name);
@@ -3414,14 +3416,14 @@ Wstring __fastcall Buddy_Name_From_List(HWND list);
 int __fastcall Build_Player_Pairs(int (*pairs)[2]);
 void Clear_Slot_Lists(void);
 void __fastcall Clear_Vector(DynamicVectorClass<NodeNameType *> * vec);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 bool __fastcall Find_Channel(Wstring * name, ArrayList<Channel> * channels, Channel * result);
 bool __fastcall Find_Local_Address(IPXAddressClass * address);
-bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool flag);
+bool __fastcall Find_Local_Scenario(char * name, unsigned int length, char * digest, bool official, bool checkcd);
 MultiplayerGameMode * First_Game_Mode(void);
 NodeNameType * __fastcall Find_Node(wchar_t const * name);
 void Load_Coop_Game_Setup_Art(void);
-bool __fastcall Can_Join_Channel(Channel * chan, bool flag, bool extra);
+bool __fastcall Can_Join_Channel(Channel * chan, bool verbose, bool observer);
 BOOL CALLBACK WOL_Page_Reply_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 bool Request_Match(void);
 void Request_All_User_Pings(void);
@@ -3432,7 +3434,7 @@ bool Is_Channel_Owner(void);
 bool Is_Host(void);
 static inline bool Is_Internal_Session(void);
 void Poke_The_Host(void);
-namespace UI { void __fastcall RegisterWindow(HWND window, int id); }
+namespace OwnerDraw { void __fastcall Show_Dialog(HWND window, int id); }
 void Reset_Slots(void);
 void Service_Pending_Player_Pings(void);
 static inline void Set_Item_Text(HWND item, Wstring const & text);
@@ -3699,7 +3701,7 @@ public:
 			rc_ptr<PlayerProfile> profile = Load_Profile(nick);
 			int nicknum = 0;
 			WOLOptionsClass options;
-			if (options.Is_Bit1_Clear()) {
+			if (options.IsStoreLoginAllowed()) {
 				int locale = profile->Locale;
 				nicknum = StoreLogin(nick, pass, true, locale);
 				Session.Write_MultiPlayer_Settings();
@@ -4132,7 +4134,7 @@ public:
 			swprintf(status, StringTable::LoadString("TXT_DOWNLOADING_X_OF_Y", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x1596), i, count);
 			WideWstring text(status);
 			SimpleWonlineDialogControl control;
-			HWND dialog = UI::BeginDialog(IDD_WOL_DOWNLOAD, WOL_Download_Dialog_Proc, 0);
+			HWND dialog = OwnerDraw::Begin_Dialog(IDD_WOL_DOWNLOAD, WOL_Download_Dialog_Proc, 0);
 			HWND title = GetDlgItem(dialog, IDC_DOWNLOADTITLE);
 			SendMessage(title, OD_SETTEXTW, 0, (LPARAM)text.text());
 			if (WS_Wait_Dialog(dialog, (bool (*)(void))Wait_Callback_Thunk, 0, 1, 1) == IDCANCEL) {
@@ -4512,7 +4514,7 @@ public:
 				Set_Initial_Player_Options(node);
 				if (!Is_Internal_Session() && Game::ObserverMode) {
 					node->Set_Country(-3);
-					node->Slot.SpectatorFlag = -1;
+					node->Slot.ModeTeamIndex = -1;
 				}
 				Session.Players.Add(node);
 				Session.GameName[0] = 0;
@@ -4520,7 +4522,7 @@ public:
 					Darken_Surface(NULL, true);
 					Load_Coop_Game_Setup_Art();
 					HWND dlg = WS_Create_Dialog(ProgramInstance, IDD_WOL_GUEST, MainWindow, WOL_Guest_Dialog_Proc, FALSE);
-					UI::RegisterWindow(dlg, IDD_WOL_GUEST);
+					OwnerDraw::Show_Dialog(dlg, IDD_WOL_GUEST);
 					HWND main = WS_Find_Dialog(IDD_WOL_CUSTOM_MATCH);
 					if (main) {
 						ShowWindow(main, SW_HIDE);
@@ -4673,12 +4675,12 @@ public:
 					if (!Is_Internal_Session() && Slots_Filled()) {
 						node->Set_Country(-3);
 						node->Set_Color(-2);
-						node->Slot.SpectatorFlag = -1;
+						node->Slot.ModeTeamIndex = -1;
 					}
 					if ((user->flags & CHAT_USER_MYSELF) && !Is_Internal_Session() && Game::ObserverMode) {
 						node->Set_Country(-3);
 						node->Set_Color(-2);
-						node->Slot.SpectatorFlag = -1;
+						node->Slot.ModeTeamIndex = -1;
 					}
 					Session.Players.Add(node);
 					Assign_Slot(node);
@@ -4877,7 +4879,7 @@ public:
 
 					WOLOptionsClass options;
 					rc_ptr<PlayerProfile> profile;
-					if (options.Is_Bit1_Clear()) {
+					if (options.IsStoreLoginAllowed()) {
 						profile = Load_Profile(g_NickName);
 					} else {
 						profile = g_PlayerProfile;
@@ -5162,7 +5164,7 @@ public:
 							Draw_Player_List(0, false);
 						} else {
 							player->Set_Country(-2);
-							player->Slot.SpectatorFlag = 0;
+							player->Slot.ModeTeamIndex = 0;
 							Set_Slot_Node(window, Slot_Control_Id(LobbyObserverSlot), LobbyObserverEntry, 0);
 							index = Assign_Slot(player);
 							Set_Slot_Node(window, Slot_Control_Id(index), player, 0);
@@ -5181,7 +5183,7 @@ public:
 							Send_Player_List();
 						} else {
 							player->Set_Country(-3);
-							player->Slot.SpectatorFlag = -1;
+							player->Slot.ModeTeamIndex = -1;
 							Set_Slot_Node(window, Slot_Control_Id(index), LobbyOpenEntry, 0);
 							Set_Slot_Node(window, Slot_Control_Id(LobbyObserverSlot), player, 0);
 							Send_Player_List();
@@ -5429,7 +5431,7 @@ public:
 			if (!top) {
 				ReleaseCapture();
 				Darken_Surface(NULL, true);
-				top = UI::BeginDialog(IDD_WOL_PAGE_REPLY, (DLGPROC)WOL_Page_Reply_Dialog_Proc, 0);
+				top = OwnerDraw::Begin_Dialog(IDD_WOL_PAGE_REPLY, (DLGPROC)WOL_Page_Reply_Dialog_Proc, 0);
 				if (top) {
 					SetFocus(top);
 					PMessagePrintf(ColorPaged, L"(%hs) %s", user->name, wide.get());
@@ -5485,7 +5487,7 @@ public:
 			if (!top) {
 				ReleaseCapture();
 				Darken_Surface(NULL, true);
-				top = UI::BeginDialog(IDD_WOL_PAGE_REPLY, (DLGPROC)WOL_Page_Reply_Dialog_Proc, 0);
+				top = OwnerDraw::Begin_Dialog(IDD_WOL_PAGE_REPLY, (DLGPROC)WOL_Page_Reply_Dialog_Proc, 0);
 				SetFocus(top);
 				PMessagePrintf(ColorPaged, L"(%hs) %s", user->name, text);
 				ShowWindow(top, SW_SHOWNORMAL);
@@ -6104,13 +6106,13 @@ public:
 			if (stricmp((char *)users->name, g_NickName.get()) == 0) {
 				WOLOptionsClass options;
 				rc_ptr<PlayerProfile> profile;
-				if (options.Is_Bit1_Clear()) {
+				if (options.IsStoreLoginAllowed()) {
 					profile = Load_Profile(g_NickName);
 				} else {
 					profile = g_PlayerProfile;
 				}
 				profile->SetLocale(users->locale, 2);
-				if (options.Is_Bit1_Clear()) {
+				if (options.IsStoreLoginAllowed()) {
 					profile->Save(&g_NickName);
 				}
 				DebugString("OnUserLocale callback - Locale is %d\n", users->locale);
@@ -6753,7 +6755,7 @@ bool __fastcall Connect_To_Server(Server * server)
 	Session.Read_MultiPlayer_Settings();
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
@@ -6763,7 +6765,7 @@ bool __fastcall Connect_To_Server(Server * server)
 			Wstring name = Strip_Server_Prefix(server);
 			profile.Get()->SetName(&name);
 		}
-		if (options.Is_Bit1_Clear()) {
+		if (options.IsStoreLoginAllowed()) {
 			profile.Get()->Save(&g_NickName);
 		}
 	}
@@ -6921,7 +6923,7 @@ Wstring __fastcall WOL_Last_Valid_Persona(void);
 void __fastcall WOL_Set_Auto_Login_Persona(Wstring const & value);
 bool WOL_Get_Auto_Login(void);
 int __fastcall Request_And_Wait_Server_List(int sku);
-void Title_Screen_Restore(bool flag);
+void Title_Screen_Restore(bool force);
 void Load_Login_Screen_Art(void);
 void Free_Login_Screen_Art(void);
 void Load_Auto_Login_Query_Art(void);
@@ -6929,7 +6931,7 @@ void Free_Auto_Login_Query_Art(void);
 BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 extern bool g_RememberAccount;
-namespace UI { void __fastcall EndDialog(HWND window); }
+namespace OwnerDraw { void __fastcall End_Dialog(HWND window); }
 
 static inline bool Is_Internal_Session(void)
 {
@@ -6974,7 +6976,7 @@ int Login_WOL(void)
 	}
 	WOLOptionsClass options;
 	if (!failed) {
-		if (options.Is_Bit0_Clear()) {
+		if (options.IsAutoLoginAllowed()) {
 			Wstring persona = WOL_Auto_Login_Persona();
 			if (persona.length() > 0 && Recall_Stored_Login(persona)) {
 				int index = -1;
@@ -7005,7 +7007,7 @@ int Login_WOL(void)
 				}
 			}
 		}
-		if (g_NickName.length() == 0 && options.Is_Bit1_Clear()) {
+		if (g_NickName.length() == 0 && options.IsStoreLoginAllowed()) {
 			g_NickName = WOL_Last_Valid_Persona();
 		}
 		{
@@ -7017,20 +7019,20 @@ int Login_WOL(void)
 		}
 		DebugString("Creating login dlg\n");
 		SimpleWonlineDialogControl control;
-		int dialog_id = options.Is_Bit1_Clear() ? IDD_WOL_LOGIN_FULL : IDD_WOL_LOGIN_LIMITED;
+		int dialog_id = options.IsStoreLoginAllowed() ? IDD_WOL_LOGIN_FULL : IDD_WOL_LOGIN_LIMITED;
 		Load_Login_Screen_Art();
 		Darken_Surface(NULL, true);
-		HWND window = UI::BeginDialog(dialog_id, Wonline_Account_Dialog_Proc, (int)&control);
+		HWND window = OwnerDraw::Begin_Dialog(dialog_id, Wonline_Account_Dialog_Proc, (int)&control);
 		OwnerDraw::Display_Dialog(window);
 		if (g_NickName.length() > 0 && g_LoginPassword.length() == 0) {
 			Focus_Dialog_Item(window, IDC_WOL_PASSWORD);
 		} else {
 			Focus_Dialog_Item(window, IDC_NICKNAME);
 		}
-		while (!control.F2() && !WOL_Wait_Callback() && !UI::Updated()) {
+		while (!control.F2() && !WOL_Wait_Callback() && !OwnerDraw::Dialog_Message_Handler()) {
 			Title_Screen_Restore(false);
 		}
-		UI::EndDialog(window);
+		OwnerDraw::End_Dialog(window);
 		Free_Login_Screen_Art();
 		if (control.F3() == IDCANCEL) {
 			failed = true;
@@ -7039,7 +7041,7 @@ int Login_WOL(void)
 			g_IgnoreNetStatus = false;
 			WOLOptionsClass saved;
 			rc_ptr<PlayerProfile> profile;
-			if (saved.Is_Bit1_Clear()) {
+			if (saved.IsStoreLoginAllowed()) {
 				profile = Load_Profile(g_NickName);
 			} else {
 				profile = g_PlayerProfile;
@@ -7055,12 +7057,12 @@ int Login_WOL(void)
 				g_CurrentServerIndex = 1;
 			}
 			if (Connect_To_Selected_Server()) {
-				if (g_RememberAccount && saved.Is_Bit1_Clear()) {
+				if (g_RememberAccount && saved.IsStoreLoginAllowed()) {
 					int locale = profile->Locale;
 					StoreLogin(g_NickName.get(), g_LoginPassword.get(), g_PlaintextPassword, locale);
 					Session.Write_MultiPlayer_Settings();
 				}
-				if (!saved.Is_Bit0_Clear() || !WOL_Get_Auto_Login()) {
+				if (!saved.IsAutoLoginAllowed() || !WOL_Get_Auto_Login()) {
 					return 1;
 				}
 				Darken_Surface(NULL, true);
@@ -7099,7 +7101,7 @@ static inline bool Is_WDT_Session(void)
 }
 
 // FUNCTION: GAMEMD 0x00787770
-int __fastcall Join_WOL_Lobby(HWND win, bool flag)
+int __fastcall Join_WOL_Lobby(HWND win, bool first_time)
 {
 	int retval = 0;
 
@@ -7138,7 +7140,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 	if (win == 0) {
 		Darken_Surface(NULL, true);
 		Load_Custom_Match_Lobby_Art();
-		win = UI::BeginDialog(IDD_WOL_CUSTOM_MATCH, WOL_Main_Dialog_Proc, 0);
+		win = OwnerDraw::Begin_Dialog(IDD_WOL_CUSTOM_MATCH, WOL_Main_Dialog_Proc, 0);
 		if (g_MessageOfTheDay.length() > 0) {
 			char * motd = new char[g_MessageOfTheDay.length() + 1];
 			if (motd) {
@@ -7170,7 +7172,7 @@ int __fastcall Join_WOL_Lobby(HWND win, bool flag)
 	}
 	Set_Wait_Dialog_Text(StringTable::LoadString("TXT_JOINLOB", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x28AF));
 	{
-		int lobby = Join_Lobby(g_HasJoinedLobby && !flag);
+		int lobby = Join_Lobby(g_HasJoinedLobby && !first_time);
 		g_HasJoinedLobby = 1;
 		if (lobby == -1) {
 			goto cleanup;
@@ -7279,13 +7281,13 @@ started:
 
 wchar_t * _tername;
 rc_ptr<WDTState> * __cdecl WDT_Get_New_State(void);
-void __fastcall Set_Match_State(int a, int b, int c);
+void __fastcall Set_Match_State(int state, int timeout, int result);
 void __fastcall PregameSetup(void);
 char WestwoodOnline_Clan1_Players[132];
 char WestwoodOnline_Clan2_Players[132];
-extern int DAT_00841F34;
-extern int DAT_00841F38;
-extern int DAT_00841F3C;
+extern int AlternateSendPort;
+extern int AlternateListenPort;
+extern int PacketRouterLocalPort;
 
 extern long prev_stat;
 void __fastcall SendPublicGameopts(char const * text);
@@ -7296,7 +7298,7 @@ static inline void Set_Lobby_Number(Channel & chan)
 }
 
 // FUNCTION: GAMEMD 0x00788180
-int __fastcall Pick_Lobby(bool flag)
+int __fastcall Pick_Lobby(bool check_capacity)
 {
 	int count = g_UserChannels.length();
 	int user_cap = 25;
@@ -7339,7 +7341,7 @@ int __fastcall Pick_Lobby(bool flag)
 		g_UserChannels.get(chan, i);
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 			if (wcscmp(g_Lobbies[i], wide_name) == 0) {
-				if (!flag || (int)chan.currentUsers <= user_cap) {
+				if (!check_capacity || (int)chan.currentUsers <= user_cap) {
 					return i;
 				}
 			} else {
@@ -7348,7 +7350,7 @@ int __fastcall Pick_Lobby(bool flag)
 		}
 		Wstring other((char *)chan.name);
 		if (other == lobby) {
-			if (!flag || (int)chan.currentUsers <= user_cap) {
+			if (!check_capacity || (int)chan.currentUsers <= user_cap) {
 				return i;
 			}
 		}
@@ -7361,7 +7363,7 @@ int __fastcall Pick_Lobby(bool flag)
 		if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
 			size_t territory_prefix_length = wcslen(wide_name);
 			if (wcsncmp(g_Lobbies[i], wide_name, territory_prefix_length) == 0) {
-				if (!flag || (int)chan.currentUsers <= user_cap) {
+				if (!check_capacity || (int)chan.currentUsers <= user_cap) {
 					Set_Lobby_Number(chan);
 					return i;
 				}
@@ -7374,7 +7376,7 @@ int __fastcall Pick_Lobby(bool flag)
 			}
 		}
 		if (strncmp((char *)chan.name, g_LobbyPrefix, strlen(g_LobbyPrefix)) == 0) {
-			if (!flag || (int)chan.currentUsers <= user_cap) {
+			if (!check_capacity || (int)chan.currentUsers <= user_cap) {
 				Set_Lobby_Number(chan);
 				return i;
 			}
@@ -7402,12 +7404,12 @@ int g_WOLRegistrationShareInfo;
 extern int g_NewNickTabCount;
 
 // FUNCTION: GAMEMD 0x00788710
-bool __fastcall Leave_Channel(int id, int flag)
+bool __fastcall Leave_Channel(int id, int wait)
 {
 	if (g_ChannelCount) {
 		DebugString("Leave_Channel, channel %s type %d\n", g_CurrentChannel.name, g_CurrentChannel.type);
 		g_pChat->RequestChannelLeave();
-		Show_Wait_Window(id, StringTable::LoadString("WOL:LeavingChannel", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x29D0), flag);
+		Show_Wait_Window(id, StringTable::LoadString("WOL:LeavingChannel", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x29D0), wait);
 		int tries = 0;
 		while (g_ChannelCount && tries < 150) {
 			Sleep(100);
@@ -7436,9 +7438,9 @@ long __fastcall Request_Channel_Join(Channel * chan, Wstring & key, WideWstring 
 }
 
 // FUNCTION: GAMEMD 0x00788A30
-int __fastcall Join_Lobby(bool flag)
+int __fastcall Join_Lobby(bool check_capacity)
 {
-	int lobby = Pick_Lobby(flag);
+	int lobby = Pick_Lobby(check_capacity);
 	if (lobby != -1) {
 		Channel chan;
 		g_UserChannels.get(chan, lobby);
@@ -7540,7 +7542,7 @@ first_nick_retry:
 	Load_New_Nick_Art();
 	Darken_Surface(NULL, true);
 	dlg = WS_Create_Dialog(ProgramInstance, IDD_WOL_BEGINNICK, MainWindow, WOL_Begin_Nick_Dialog_Proc, FALSE);
-	UI::RegisterWindow(dlg, IDD_WOL_BEGINNICK);
+	OwnerDraw::Show_Dialog(dlg, IDD_WOL_BEGINNICK);
 	SendDlgItemMessage(dlg, IDC_BMONTH, CB_SETCURSEL, month - 1, 0);
 	if (day > 0) {
 		Wstring text = Wstring_FromInt(day);
@@ -7602,7 +7604,7 @@ pick_dialog:
 		dialog_id = (g_UserAge >= 18) + IDD_WOL_NEWNICK_CONSENT;
 	}
 	dlg = WS_Create_Dialog(ProgramInstance, dialog_id, MainWindow, WOL_New_Nick_Dialog_Proc, FALSE);
-	UI::RegisterWindow(dlg, dialog_id);
+	OwnerDraw::Show_Dialog(dlg, dialog_id);
 	if (g_WOLRegistrationNick.length() > 0) {
 		Set_Item_Text(dlg, IDC_NICKNAME, g_WOLRegistrationNick.get());
 	} else {
@@ -7775,7 +7777,7 @@ bool __fastcall Populate_Server_Choices(HWND win, bool combo)
 	Wstring preferred;
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
@@ -7885,13 +7887,13 @@ class CreateGameDialogControl : public WonlineStringDialogControl
 {
 	public:
 		CreateGameDialogControl(bool limit_resolution, bool observer)
-			: Flag10(false), Flag11(false), Flag12(limit_resolution), Flag13(observer) {}
+			: Tournament(false), BattleClan(false), LimitResolution(limit_resolution), Observer(observer) {}
 		virtual ~CreateGameDialogControl(void) {}
 
-		bool Flag10;
-		bool Flag11;
-		bool Flag12;
-		bool Flag13;
+		bool Tournament;
+		bool BattleClan;
+		bool LimitResolution;
+		bool Observer;
 };
 
 BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND, UINT, WPARAM, LPARAM);
@@ -7917,7 +7919,7 @@ static inline void Show_Game_Options(void)
 		}
 		Darken_Surface(NULL, true);
 		Load_Coop_Game_Setup_Art();
-		HWND dialog = UI::BeginDialog(IDD_WOL_GAMEOPT, WOL_Game_Options_Proc, 0);
+		HWND dialog = OwnerDraw::Begin_Dialog(IDD_WOL_GAMEOPT, WOL_Game_Options_Proc, 0);
 		Session.MPGameMode->DeactivateMode();
 		Session.MPGameMode->ActivateMode();
 		Session.MPGameMode->ApplyMapSelection();
@@ -7966,10 +7968,10 @@ bool __fastcall Host_Game(void)
 		else channel.tournament = 1;
 		channel.reserved |= 0x800;
 	} else {
-		channel.tournament = control.Flag10;
-		if (control.Flag11) channel.reserved |= 0x100;
-		Session.WOLLimitResolution = control.Flag12;
-		if (control.Flag12) channel.reserved |= Options.ScreenWidth == 800 ? 0x400 : 0x200;
+		channel.tournament = control.Tournament;
+		if (control.BattleClan) channel.reserved |= 0x100;
+		Session.WOLLimitResolution = control.LimitResolution;
+		if (control.LimitResolution) channel.reserved |= Options.ScreenWidth == 800 ? 0x400 : 0x200;
 	}
 	channel.reserved += g_CurrentLobby;
 	Leave_Channel(WOL_WAIT_CHANNEL_LEAVE | WOL_WAIT_IDLE, false);
@@ -7986,7 +7988,7 @@ bool __fastcall Host_Game(void)
 	wcscpy(who->Name, name.get());
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) profile = Load_Profile(g_NickName);
+	if (options.IsStoreLoginAllowed()) profile = Load_Profile(g_NickName);
 	else profile = g_PlayerProfile;
 	if (profile.Get()) {
 		Session.Set_Side(profile->Country, false);
@@ -7999,13 +8001,13 @@ bool __fastcall Host_Game(void)
 	who->Set_Start(-2);
 	who->Set_Team(-2);
 	who->Slot.Status = 1;
-	who->Slot.SpectatorFlag = 0;
+	who->Slot.ModeTeamIndex = 0;
 	LobbyObserverSlot = 7;
-	Game::ObserverMode = control.Flag13;
+	Game::ObserverMode = control.Observer;
 	Update_Observer_Buttons(0);
 	if (Game::ObserverMode) {
 		LobbyObserverSlot = 0;
-		who->Slot.SpectatorFlag = -1;
+		who->Slot.ModeTeamIndex = -1;
 		who->Set_Country(-3);
 	}
 	Session.Players.Add(who);
@@ -8226,17 +8228,17 @@ int __fastcall Reply_To_Last_Pager(wchar_t * input)
 }
 
 // FUNCTION: GAMEMD 0x0078ABF0
-void __fastcall Set_Chat_Auto_Reply(bool flag, wchar_t const * text)
+void __fastcall Set_Chat_Auto_Reply(bool enabled, wchar_t const * text)
 {
-	g_ChatAutoReplyEnabled = flag;
+	g_ChatAutoReplyEnabled = enabled;
 	g_ChatReplyMsg.set(text);
 }
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 namespace OwnerDraw {
-	void Paint(HWND window);
+	void Draw_Dialog_Back(HWND window);
 }
 void __fastcall Slide_Pending_Dialog(HWND window);
 
@@ -8258,7 +8260,7 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 // FUNCTION: GAMEMD 0x0078AC10
 BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -8306,7 +8308,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -8483,7 +8485,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 					OwnerDraw::DrawCampaignMenuTransition(window, false);
 					Darken_Surface(NULL, true);
 					Load_WOL_Options_Art();
-					HWND dialog = UI::BeginDialog(IDD_WOL_OPTIONS, (DLGPROC)WOL_Options_Dialog_Proc, 0);
+					HWND dialog = OwnerDraw::Begin_Dialog(IDD_WOL_OPTIONS, (DLGPROC)WOL_Options_Dialog_Proc, 0);
 					ShowWindow(dialog, SW_SHOWNORMAL);
 					int result = WS_Wait_Dialog(dialog, (bool (*)(void))Wait_Callback_Thunk, 0, 1, 1);
 					InvalidateRect(window, NULL, FALSE);
@@ -8880,7 +8882,7 @@ BOOL CALLBACK WOL_Main_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	User user;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -9030,7 +9032,7 @@ BOOL CALLBACK WOL_Find_Page_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9082,7 +9084,7 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -9120,7 +9122,7 @@ BOOL CALLBACK WOL_Download_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			break;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9137,7 +9139,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -9151,7 +9153,7 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9175,20 +9177,20 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				case IDC_NEWGAME_TOURNAMENT:
 					if (SendDlgItemMessage(window, IDC_NEWGAME_TOURNAMENT, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 						SendDlgItemMessage(window, IDC_NEWGAME_BATTLECLAN, BM_SETCHECK, BST_UNCHECKED, 0);
-						control->Flag11 = false;
-						control->Flag10 = true;
+						control->BattleClan = false;
+						control->Tournament = true;
 					} else {
-						control->Flag10 = false;
+						control->Tournament = false;
 					}
 					return FALSE;
 
 				case IDC_NEWGAME_BATTLECLAN:
 					if (SendDlgItemMessage(window, IDC_NEWGAME_BATTLECLAN, BM_GETCHECK, 0, 0) == BST_CHECKED) {
 						SendDlgItemMessage(window, IDC_NEWGAME_TOURNAMENT, BM_SETCHECK, BST_UNCHECKED, 0);
-						control->Flag11 = true;
-						control->Flag10 = false;
+						control->BattleClan = true;
+						control->Tournament = false;
 					} else {
-						control->Flag11 = false;
+						control->BattleClan = false;
 					}
 					return FALSE;
 
@@ -9216,11 +9218,11 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 					return FALSE;
 
 				case IDC_LIMITRES:
-					control->Flag12 = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
+					control->LimitResolution = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
 					return FALSE;
 
 				case IDC_OBSERVE:
-					control->Flag13 = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
+					control->Observer = SendMessage((HWND)lparam, BM_GETCHECK, 0, 0) == BST_CHECKED;
 					return FALSE;
 
 			}
@@ -9234,17 +9236,17 @@ BOOL CALLBACK WOL_New_Game_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 				SendMessage(edit, OD_SETTEXT, 0, (LPARAM)"");
 				SendDlgItemMessage(window, IDC_WOL_PASSWORD, EM_LIMITTEXT, 8, 0);
 				Focus_Dialog_Item(window, IDC_WOL_PASSWORD);
-				CheckDlgButton(window, IDC_NEWGAME_TOURNAMENT, control->Flag10 != 0);
-				CheckDlgButton(window, IDC_NEWGAME_BATTLECLAN, control->Flag11 != 0);
+				CheckDlgButton(window, IDC_NEWGAME_TOURNAMENT, control->Tournament != 0);
+				CheckDlgButton(window, IDC_NEWGAME_BATTLECLAN, control->BattleClan != 0);
 				if (!(Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) && g_OwnSquadID < 1) {
 					EnableWindow(GetDlgItem(window, IDC_NEWGAME_BATTLECLAN), FALSE);
 				}
 				HWND box = GetDlgItem(window, IDC_LIMITRES);
 				bool big = Options.ScreenWidth >= 0x400;
 				EnableWindow(box, !big);
-				SendMessage(box, BM_SETCHECK, (control->Flag12 && !big) ? 1 : 0, 0);
+				SendMessage(box, BM_SETCHECK, (control->LimitResolution && !big) ? 1 : 0, 0);
 				HWND box2 = GetDlgItem(window, IDC_OBSERVE);
-				SendMessage(box2, BM_SETCHECK, control->Flag13 != 0, 0);
+				SendMessage(box2, BM_SETCHECK, control->Observer != 0, 0);
 			}
 			break;
 
@@ -9261,7 +9263,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -9272,7 +9274,7 @@ BOOL CALLBACK WOL_Password_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9336,7 +9338,7 @@ BOOL CALLBACK WOL_Begin_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9455,7 +9457,7 @@ BOOL CALLBACK WOL_New_Nick_Dialog_Proc(HWND window, UINT message, WPARAM wparam,
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9537,7 +9539,7 @@ extern int g_DialogMusic;
 extern int g_DialogDisplayAsian;
 extern int g_DialogDisplayLatin;
 extern int g_DialogBuddyDisplayState;
-extern int * DAT_00B77E98;
+extern int * g_OptionsData;
 namespace OwnerDraw {
 	void __fastcall DrawCampaignMenuTransition(HWND window, bool reverse);
 }
@@ -9549,7 +9551,7 @@ void Free_WOL_Sound_Options_Art(void);
 BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	bool play;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -9559,7 +9561,7 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -9571,8 +9573,8 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 		case WM_COMMAND:
 			switch (LOWORD(wparam)) {
 				case IDCANCEL:
-					delete DAT_00B77E98;
-					DAT_00B77E98 = NULL;
+					delete g_OptionsData;
+					g_OptionsData = NULL;
 					WS_Destroy_Dialog(window, IDCANCEL);
 					return FALSE;
 
@@ -9623,8 +9625,8 @@ BOOL CALLBACK WOL_Options_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 						if (item) {
 							g_DialogDisplaySquad = SendMessage(item, BM_GETCHECK, 0, 0);
 						}
-						delete DAT_00B77E98;
-						DAT_00B77E98 = NULL;
+						delete g_OptionsData;
+						g_OptionsData = NULL;
 						WS_Destroy_Dialog(window, IDOK);
 					}
 					return FALSE;
@@ -9885,7 +9887,6 @@ namespace Game { extern int ObserverMode; }
 #include "progress.h"
 extern bool LocalPlayerHasMap;
 
-extern char DAT_0084ACE0[];
 wchar_t *__fastcall Player_Info_Tooltip(wchar_t const *name);
 int __fastcall Side_Combo_Player(int id);
 wchar_t const *__fastcall Side_Name(int side);
@@ -9914,7 +9915,7 @@ void __fastcall Set_Slot_Country(HWND dialog, int combo);
 void __fastcall Set_Slot_Color(HWND dialog, int combo);
 void __fastcall Set_Slot_Start(HWND dialog, int combo);
 void __fastcall Set_Slot_Team(HWND dialog, int combo);
-void __fastcall Reset_Slot_Teams(int arg);
+void __fastcall Reset_Slot_Teams(int only_slot);
 WideWstring Get_Control_Tip_Text(HWND window, HWND control);
 WideWstring Control_Tooltip(HWND window, HWND control);
 
@@ -9925,7 +9926,7 @@ WideWstring Control_Tooltip(HWND window, HWND control);
 bool __fastcall Is_Seated_Entry(NodeNameType *slot);
 void __fastcall Save_Lobby_Options(HWND dialog, SessionOptionsClass *options);
 void __fastcall Load_Lobby_Options(HWND dialog, SessionOptionsClass *options);
-void __fastcall Set_Slot_Node(HWND dialog, int control, NodeNameType *slot, int flag);
+void __fastcall Set_Slot_Node(HWND dialog, int control, NodeNameType *slot, int mode);
 void __fastcall Set_Slot_Teams(HWND dialog);
 void Broadcast_Start_Reminder(void);
 void __fastcall Clear_Observer_Slots(HWND dialog);
@@ -9944,7 +9945,7 @@ void __fastcall Refresh_Slot_Images(HWND dialog);
 BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int i;
-	int handled = UI::StandardWndProc(window, message, wparam, lparam);
+	int handled = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (handled)
 		return handled;
 	if (!g_GameStarted) {
@@ -10089,7 +10090,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 		Progress.Clear_Dialog();
 		return 0;
 	case WM_PAINT:
-		OwnerDraw::Paint(window);
+		OwnerDraw::Draw_Dialog_Back(window);
 		Slide_Pending_Dialog(window);
 		if (MultiplayerMapPreview)
 			MultiplayerMapPreview->Blit_Preview(window);
@@ -10270,7 +10271,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			Refresh_Slot_Settings(window, true);
 			int observers = 0;
 			for (i = 0; i < Session.Players.Count(); ++i)
-				if (Session.Players[i]->Slot.SpectatorFlag == -1)
+				if (Session.Players[i]->Slot.ModeTeamIndex == -1)
 					++observers;
 			if (g_UserList.length() - observers < 2) {
 				PMessagePrintf(-1,
@@ -10298,14 +10299,14 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			for (i = 0; i < ARRAY_SIZE(Session.Slots); ++i) {
 				NodeNameType *slot = Session.Slots[i];
 				if (Is_Seated_Entry(slot)) {
-					if (Is_Real_Player(slot) && slot->Slot.SpectatorFlag != -1) {
+					if (Is_Real_Player(slot) && slot->Slot.ModeTeamIndex != -1) {
 						if (i == 0)
 							team = slot->Slot.Team;
 						else if (team != slot->Slot.Team) {
 							all_allied = false;
 							break;
 						}
-					} else if (Is_AI_Entry(slot) && slot->Slot.SpectatorFlag != -1) {
+					} else if (Is_AI_Entry(slot) && slot->Slot.ModeTeamIndex != -1) {
 						if (team != Session.Options.AISlots.Allies[i]) {
 							all_allied = false;
 							break;
@@ -10374,7 +10375,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 				char observer[10] = "";
 				if (LobbyObserverSlot >= 0) {
 					NodeNameType *node = Session.Slots[LobbyObserverSlot];
-					if (Is_Seated_Entry(node) && node->Slot.SpectatorFlag == -1) {
+					if (Is_Seated_Entry(node) && node->Slot.ModeTeamIndex == -1) {
 						char *name = Wide_To_Narrow(node->Name);
 						strncpy(observer, name, 10);
 						observer[9] = 0;
@@ -10575,7 +10576,7 @@ BOOL CALLBACK WOL_Game_Options_Proc(HWND window, UINT message, WPARAM wparam, LP
 			LobbyObserverSlot = -1;
 			Game::ObserverMode = 0;
 			Update_Observer_Buttons(0);
-			Session.Players[0]->Slot.SpectatorFlag = 0;
+			Session.Players[0]->Slot.ModeTeamIndex = 0;
 			Session.Slots[0]->Set_Country(Session.MPGameMode->DefaultCountry());
 			Session.Slots[0]->Set_Color(-2);
 			Session.Slots[0]->Set_Start(-2);
@@ -10781,7 +10782,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 // FUNCTION: GAMEMD 0x00791B10
 BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int result = UI::StandardWndProc(window, message, wparam, lparam);
+	int result = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (result) return result;
 	switch (message) {
 	case WM_NCHITTEST: {
@@ -10810,7 +10811,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 		}
 		return FALSE;
 	case WM_PAINT:
-		OwnerDraw::Paint(window);
+		OwnerDraw::Draw_Dialog_Back(window);
 		Slide_Pending_Dialog(window);
 		Draw_Preview_Start_Points(window);
 		if (Progress.Has_Dialog()) Progress.Display_Progress();
@@ -11129,7 +11130,7 @@ BOOL CALLBACK WOL_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LP
 }
 
 // FUNCTION: GAMEMD 0x00792BE0
-void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
+void __fastcall Show_Wait_Window(int id, WideWstring const & text, char wait)
 {
 	HWND dialog = WS_Find_Dialog(IDD_WOL_WAITING);
 	if (dialog) {
@@ -11143,7 +11144,7 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
 		HWND input = GetDlgItem(top, IDC_INPUT);
 		Load_Wait_Cylo_Art();
 		dialog = WS_Create_Dialog(ProgramInstance, IDD_WOL_WAITING, MainWindow, WOL_Waiting_Dialog_Proc, FALSE);
-		UI::RegisterWindow(dialog, IDD_WOL_WAITING);
+		OwnerDraw::Show_Dialog(dialog, IDD_WOL_WAITING);
 		HWND list = GetDlgItem(dialog, IDC_TEXT);
 		SendMessage(list, OD_SETTEXTW, 0, (LPARAM)text.text());
 		g_ActiveWaitFlags = id;
@@ -11151,7 +11152,7 @@ void __fastcall Show_Wait_Window(int id, WideWstring const & text, char flag)
 			SetFocus(input);
 		}
 	}
-	if (flag && g_ActiveWaitFlags) {
+	if (wait && g_ActiveWaitFlags) {
 		WS_Wait_Dialog(dialog, (bool (*)(void))Wait_Callback_Thunk, 0, 1, 0);
 	}
 }
@@ -11177,7 +11178,7 @@ BOOL CALLBACK WOL_Waiting_Dialog_Proc(HWND window, UINT message, WPARAM wparam, 
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -11378,7 +11379,7 @@ void Open_Readiness_Dialog(void)
 {
 	HWND dialog = WS_Create_Dialog(ProgramInstance, IDD_WOL_CONNECTING, MainWindow, Player_Readiness_Dialog_Proc, FALSE);
 	if (dialog) {
-		UI::RegisterWindow(dialog, IDD_WOL_CONNECTING);
+		OwnerDraw::Show_Dialog(dialog, IDD_WOL_CONNECTING);
 	}
 }
 
@@ -11394,7 +11395,7 @@ BOOL CALLBACK Player_Readiness_Dialog_Proc(HWND window, UINT message, WPARAM wpa
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			ValidateRect(window, NULL);
 			return FALSE;
 
@@ -12181,9 +12182,9 @@ void Start_Game_Now(void)
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
 	UDPInterfaceClass::UDPListenPort = 1234;
 	Options.GameSpeed = Session.Options.GameSpeed;
-	DAT_00841F34 = 1235;
-	DAT_00841F38 = 1236;
-	DAT_00841F3C = 1237;
+	AlternateSendPort = 1235;
+	AlternateListenPort = 1236;
+	PacketRouterLocalPort = 1237;
 	Frame = 0;
 	if (Session.UsePacketRouter) {
 		OwnerTalk.Wait_For_Router_Shutdown(2000, true);
@@ -12464,7 +12465,7 @@ bool __fastcall Find_Local_Address(IPXAddressClass * address)
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
-bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool show_progress);
 bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bool show_progress);
 void Clear_Starting_Points(void);
 
@@ -12778,7 +12779,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 			SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 		}
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -12793,7 +12794,7 @@ BOOL CALLBACK Select_WDT_Location_Proc(HWND window, UINT message, WPARAM wparam,
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return FALSE;
@@ -13087,9 +13088,9 @@ void Start_Test_Game(void)
 	memset(Session.ConnectionStats, 0, sizeof(Session.ConnectionStats));
 	UDPInterfaceClass::UDPListenPort = 1234;
 	Options.GameSpeed = Session.Options.GameSpeed;
-	DAT_00841F34 = 1235;
-	DAT_00841F38 = 1236;
-	DAT_00841F3C = 1237;
+	AlternateSendPort = 1235;
+	AlternateListenPort = 1236;
+	PacketRouterLocalPort = 1237;
 	Frame = 0;
 	WestwoodOnline_Clan1_Players[0] = 0;
 	WestwoodOnline_Clan2_Players[0] = 0;
@@ -13414,7 +13415,7 @@ BOOL CALLBACK Wonline_Select_Limited_Dialog_Proc(HWND window, UINT message, WPAR
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -13424,7 +13425,7 @@ BOOL CALLBACK Wonline_Select_Limited_Dialog_Proc(HWND window, UINT message, WPAR
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -13565,7 +13566,7 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -13575,7 +13576,7 @@ BOOL CALLBACK Wonline_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -13729,7 +13730,7 @@ int Run_Wonline_Selection_Dialog(void)
 		g_pNetUtil->RequestHighscore(g_LadderServerHost, g_LadderServerPort, g_NickName.get(), g_GameSKU & 0xFFFF00);
 	}
 	Load_Multiplay_Selection_Art();
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		SimpleWonlineDialogControl dialog;
 		Run_Dialog_Control(IDD_WOL_WELCOME, Wonline_Select_Dialog_Proc, &dialog);
 		Free_Multiplay_Selection_Art();
@@ -13753,7 +13754,7 @@ void __fastcall Fill_Locale_Combo(HWND combo)
 	g_pChat->GetLocaleCount(&count);
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
@@ -13779,7 +13780,7 @@ void Load_My_Information_Art(void);
 void Free_My_Information_Art(void);
 BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
-void __fastcall Clear_Profile_Dialog(HWND dialog, bool flag);
+void __fastcall Clear_Profile_Dialog(HWND dialog, bool clearBadge);
 int __fastcall Get_Combo_Item_Wide_Text(HWND combo, int index, WideWstring * out);
 
 // FUNCTION: GAMEMD 0x00799080
@@ -13790,7 +13791,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 		}
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -13801,7 +13802,7 @@ BOOL CALLBACK My_Information_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -14123,7 +14124,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -14133,7 +14134,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -14391,7 +14392,7 @@ BOOL CALLBACK Wonline_Account_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 				EnableWindow(GetDlgItem(window, IDC_FORGETACCOUNT), g_NickName.length() > 0);
 				EnableWindow(GetDlgItem(window, IDC_LOGIN), ready);
 				WOLOptionsClass options;
-				if (!options.Is_Bit1_Clear()) {
+				if (!options.IsStoreLoginAllowed()) {
 					Fill_Locale_Combo(GetDlgItem(window, IDC_PERSONA_LOCALE));
 					Fill_Side_Combo(window, IDC_PERSONA_COUNTRY);
 					HWND country = GetDlgItem(window, IDC_PERSONA_COUNTRY);
@@ -14463,7 +14464,7 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -14473,7 +14474,7 @@ BOOL CALLBACK Wonline_Autologin_Dialog_Proc(HWND window, UINT message, WPARAM wp
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -14613,14 +14614,14 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 			if (found) {
 				char options[132];
 				strncpy(options, (char *)game.exInfo, 128);
-				int first = 0, second = 0, third = 0;
-				int fourth = 0, fifth = 0;
+				int version = 0, rules_hash = 0, ai_players = 0;
+				int seated_observer = 0, observer_allowed = 0;
 				Wstring rest;
 
-				Parse_Channel_Info(options, &first, &second, &third, &fourth, &fifth, &rest);
+				Parse_Channel_Info(options, &version, &rules_hash, &ai_players, &seated_observer, &observer_allowed, &rest);
 
-				unsigned int current = game.currentUsers - fourth + third;
-				int reserved = (fourth != 0 || fifth != 0);
+				unsigned int current = game.currentUsers - seated_observer + ai_players;
+				int reserved = (seated_observer != 0 || observer_allowed != 0);
 				unsigned int maximum = game.maxUsers - reserved;
 
 				wchar_t details[80];
@@ -14644,14 +14645,14 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 				}
 
 				if (game.reserved & 0x600) {
-					if (fourth == 0 && fifth != 0) {
+					if (seated_observer == 0 && observer_allowed != 0) {
 						gameType.type = OwnerDraw::CellData::SURFACE;
 						gameType.surf = SurfaceCache.GetSurface("wolrslkob.pcx", 0);
 					} else {
 						gameType.type = OwnerDraw::CellData::SURFACE;
 						gameType.surf = SurfaceCache.GetSurface("wolreslk.pcx", 0);
 					}
-				} else if (fourth == 0 && fifth != 0) {
+				} else if (seated_observer == 0 && observer_allowed != 0) {
 					gameType.type = OwnerDraw::CellData::SURFACE;
 					gameType.surf = SurfaceCache.GetSurface("wolob.pcx", 0);
 				}
@@ -14711,14 +14712,14 @@ void __fastcall Refresh_Buddy_List(HWND dialog)
 }
 
 // FUNCTION: GAMEMD 0x0079BA60
-bool __fastcall Can_Join_Channel(Channel * chan, bool flag, bool extra)
+bool __fastcall Can_Join_Channel(Channel * chan, bool verbose, bool observer)
 {
 	bool restricted = Is_Channel_Flag_11(chan) || Is_Channel_Flag_12(chan);
 	if (restricted != Is_Matchmaking_Session()) {
 		return false;
 	}
 	if (Is_Channel_Flag_8(chan) && g_OwnSquadID < 1) {
-		if (!flag) {
+		if (!verbose) {
 			return false;
 		}
 		PMessagePrintf(-1, StringTable::LoadString("TXT_NO_CLAN", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x686D));
@@ -14726,36 +14727,36 @@ bool __fastcall Can_Join_Channel(Channel * chan, bool flag, bool extra)
 	}
 	char text[0x84];
 	strcpy(text, (char *)chan->exInfo);
-	int first = 0;
-	int second = 0;
-	int third = 0;
-	int fourth = 0;
-	int fifth = 0;
+	int version = 0;
+	int rules_hash = 0;
+	int ai_players = 0;
+	int seated_observer = 0;
+	int observer_allowed = 0;
 	Wstring file;
-	Parse_Channel_Info(text, &first, &second, &third, &fourth, &fifth, &file);
+	Parse_Channel_Info(text, &version, &rules_hash, &ai_players, &seated_observer, &observer_allowed, &file);
 	int buildnum = Channel_Version();
 	int crc = GetINIHash();
-	if (buildnum == first && crc == second) {
-		if (!extra) {
-			int users = chan->currentUsers - fourth + third;
-			int reserved = (fourth != 0 || fifth != 0) ? 1 : 0;
+	if (buildnum == version && crc == rules_hash) {
+		if (!observer) {
+			int users = chan->currentUsers - seated_observer + ai_players;
+			int reserved = (seated_observer != 0 || observer_allowed != 0) ? 1 : 0;
 			if (users >= (int)chan->maxUsers - reserved) {
-				if (flag) {
+				if (verbose) {
 					PMessagePrintf(-1, StringTable::LoadString("WOL:GameFull", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x689C));
 				}
 			} else {
 				return true;
 			}
 		} else {
-			if (fifth == 0 || fourth != 0) {
-				if (flag) {
+			if (observer_allowed == 0 || seated_observer != 0) {
+				if (verbose) {
 					PMessagePrintf(-1, StringTable::LoadString("TXT_OBSERVER_FULL", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x68A4));
 				}
 			} else {
 				return true;
 			}
 		}
-	} else if (flag) {
+	} else if (verbose) {
 		PMessagePrintf(-1, StringTable::LoadString("TXT_MISMATCH", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6891));
 	}
 	return false;
@@ -14791,7 +14792,7 @@ bool Can_Join_Selected_Buddy(void)
 void Open_Buddy_Page_Dialog(void)
 {
 	HWND dialog = WS_Create_Dialog(ProgramInstance, IDD_WOL_PAGE_REPLY, MainWindow, WOL_Page_Reply_Dialog_Proc, FALSE);
-	UI::RegisterWindow(dialog, IDD_WOL_PAGE_REPLY);
+	OwnerDraw::Show_Dialog(dialog, IDD_WOL_PAGE_REPLY);
 	SendMessage(dialog, OD_SETTOP, 0, 1);
 	ShowWindow(dialog, SW_SHOWNORMAL);
 	WS_Wait_Dialog(dialog, WOL_Wait_Callback, 0, 1, 1);
@@ -14836,17 +14837,17 @@ void __fastcall Update_Buddy_Profile(HWND dialog)
 {
 	HWND name_label = GetDlgItem(dialog, IDC_PERSONA_LABEL);
 	HWND rank_label = GetDlgItem(dialog, IDC_PERSONA_RANK);
-	HWND field10_label = GetDlgItem(dialog, IDC_PERSONA_POINTS);
-	HWND field08_label = GetDlgItem(dialog, IDC_PERSONA_WINS);
-	HWND field0C_label = GetDlgItem(dialog, IDC_PERSONA_LOSSES);
-	HWND field20_label = GetDlgItem(dialog, IDC_PERSONA_DISCONNECTS);
+	HWND points_label = GetDlgItem(dialog, IDC_PERSONA_POINTS);
+	HWND wins_label = GetDlgItem(dialog, IDC_PERSONA_WINS);
+	HWND losses_label = GetDlgItem(dialog, IDC_PERSONA_LOSSES);
+	HWND disconnects_label = GetDlgItem(dialog, IDC_PERSONA_DISCONNECTS);
 	if (g_SelectedBuddy.length() == 0) {
 		Set_Text(name_label, L"");
 		Set_Text(rank_label, L"");
-		Set_Text(field10_label, L"");
-		Set_Text(field08_label, L"");
-		Set_Text(field0C_label, L"");
-		Set_Text(field20_label, L"");
+		Set_Text(points_label, L"");
+		Set_Text(wins_label, L"");
+		Set_Text(losses_label, L"");
+		Set_Text(disconnects_label, L"");
 		return;
 	}
 	WideWstring format(StringTable::LoadString("GUI:UserProfileLabel", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6902));
@@ -14860,17 +14861,17 @@ void __fastcall Update_Buddy_Profile(HWND dialog)
 	Wstring key = ((Wstring const &)g_SelectedBuddy).toLower();
 	if (g_GeneralLadderDict.getValue(key, ladder)) {
 		Set_Text(rank_label, WideWstring_FromInt(ladder.rung).text());
-		Set_Text(field10_label, WideWstring_FromInt(ladder.points).text());
-		Set_Text(field08_label, WideWstring_FromInt(ladder.wins).text());
-		Set_Text(field0C_label, WideWstring_FromInt(ladder.losses).text());
-		Set_Text(field20_label, WideWstring_FromInt(ladder.disconnects).text());
+		Set_Text(points_label, WideWstring_FromInt(ladder.points).text());
+		Set_Text(wins_label, WideWstring_FromInt(ladder.wins).text());
+		Set_Text(losses_label, WideWstring_FromInt(ladder.losses).text());
+		Set_Text(disconnects_label, WideWstring_FromInt(ladder.disconnects).text());
 	} else {
 		WideWstring unknown(StringTable::LoadString("GUI:UnknownStats", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6913));
 		Set_Text(rank_label, unknown.text());
-		Set_Text(field10_label, unknown.text());
-		Set_Text(field08_label, unknown.text());
-		Set_Text(field0C_label, unknown.text());
-		Set_Text(field20_label, unknown.text());
+		Set_Text(points_label, unknown.text());
+		Set_Text(wins_label, unknown.text());
+		Set_Text(losses_label, unknown.text());
+		Set_Text(disconnects_label, unknown.text());
 	}
 }
 
@@ -15044,7 +15045,7 @@ void Reset_Buddy_Lists(void)
 // FUNCTION: GAMEMD 0x0079D720
 BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -15118,7 +15119,7 @@ BOOL CALLBACK WOL_Page_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -15158,7 +15159,7 @@ static inline void Set_Item_Text(HWND item, Wstring const & text)
 // FUNCTION: GAMEMD 0x0079DB50
 BOOL CALLBACK WOL_Page_Reply_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -15256,7 +15257,7 @@ BOOL CALLBACK WOL_Page_Reply_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -15275,7 +15276,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -15330,7 +15331,7 @@ BOOL CALLBACK WOL_Add_Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 
@@ -15348,7 +15349,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -15358,7 +15359,7 @@ BOOL CALLBACK Buddy_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -15564,7 +15565,7 @@ int Buddy_List_Main(bool first_time)
 		Load_Buddy_List_Art();
 		SimpleWonlineDialogControl control;
 		Reset_Wait_Events();
-		HWND dialog = UI::BeginDialog(IDD_WOL_BUDDY_LIST, Buddy_Dialog_Proc, (int)&control);
+		HWND dialog = OwnerDraw::Begin_Dialog(IDD_WOL_BUDDY_LIST, Buddy_Dialog_Proc, (int)&control);
 		OwnerDraw::Display_Dialog(dialog);
 		while (!control.F2()) {
 			DWORD index;
@@ -15574,7 +15575,7 @@ int Buddy_List_Main(bool first_time)
 			ResetEvent(g_WaitEventHandles[index]);
 			if (index == EV_ABORT) {
 				Close_Wonline_Wait(WOL_WAIT_ALL);
-				UI::EndDialog(dialog);
+				OwnerDraw::End_Dialog(dialog);
 				Session.WOLReturnChoice = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C7B), 0, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
@@ -15582,7 +15583,7 @@ int Buddy_List_Main(bool first_time)
 			}
 			if (index == EV_ERROR) {
 				Close_Wonline_Wait(WOL_WAIT_ALL);
-				UI::EndDialog(dialog);
+				OwnerDraw::End_Dialog(dialog);
 				Session.WOLReturnChoice = 0;
 				ODMessageBox(StringTable::LoadString("TXT_YOURE_DISCON", NULL, "D:\\ra2mdpost\\wonline.cpp", 0x6C84), 0, Wait_Callback_Thunk, 0);
 				Free_Buddy_List_Art();
@@ -15590,7 +15591,7 @@ int Buddy_List_Main(bool first_time)
 			}
 			Title_Screen_Restore(false);
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 		Free_Buddy_List_Art();
 
 		switch (control.F3()) {
@@ -15752,11 +15753,11 @@ int Buddy_List_Main(bool first_time)
 }
 
 // FUNCTION: GAMEMD 0x0079FC10
-void __fastcall Set_Match_State(int a, int b, int c)
+void __fastcall Set_Match_State(int state, int timeout, int result)
 {
-	g_MatchFailureReason = c;
-	g_CurrentMatchmakingState = a;
-	g_MatchStateTimeout = b;
+	g_MatchFailureReason = result;
+	g_CurrentMatchmakingState = state;
+	g_MatchStateTimeout = timeout;
 	g_MatchStateTimestamp = time(NULL);
 }
 
@@ -15813,7 +15814,7 @@ int Start_Quick_Match(void)
 
 	Load_Quick_Match_Art();
 	HWND dialog = WS_Create_Dialog(ProgramInstance, IDD_WOL_MATCHING, MainWindow, WOL_Match_Wait_Dialog_Proc, FALSE);
-	UI::RegisterWindow(dialog, IDD_WOL_MATCHING);
+	OwnerDraw::Show_Dialog(dialog, IDD_WOL_MATCHING);
 	SendMessage(dialog, OD_SETTOP, 0, 1);
 	ShowWindow(dialog, SW_SHOWNORMAL);
 	Reset_Wait_Events();
@@ -15874,7 +15875,7 @@ cleanup:
 		}
 		if (index == EV_MATCH_START) {
 			if (Start_Match() && Session.WOLWelcomeChoice == 3) {
-				HWND match = UI::BeginDialog(IDD_WOL_MATCH_FOUND, WOL_Match_Found_Dialog_Proc, 0);
+				HWND match = OwnerDraw::Begin_Dialog(IDD_WOL_MATCH_FOUND, WOL_Match_Found_Dialog_Proc, 0);
 				Set_Match_State(MATCH_STATE_WDT_FOUND, 180, 0);
 				SendMessage(match, OD_SETTOP, 0, 1);
 				ShowWindow(match, SW_SHOWNORMAL);
@@ -15973,7 +15974,7 @@ bool Request_Match(void)
 
 	WOLOptionsClass options;
 	rc_ptr<PlayerProfile> profile;
-	if (options.Is_Bit1_Clear()) {
+	if (options.IsStoreLoginAllowed()) {
 		profile = Load_Profile(g_NickName);
 	} else {
 		profile = g_PlayerProfile;
@@ -16446,7 +16447,7 @@ bool Start_Match(void)
 	return false;
 }
 
-bool __fastcall Slots_Need_Confirm(HWND dialog, int count, bool full, bool ai);
+bool __fastcall Slots_Need_Confirm(HWND dialog, int count, bool allow_ai, bool allow_observers);
 void Add_Chat_Dot(void);
 bool WOL_Get_Add_Match_Buddies(void);
 
@@ -16459,7 +16460,7 @@ BOOL CALLBACK WOL_Match_Wait_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			return FALSE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -16592,7 +16593,7 @@ void __fastcall Apply_Endpoint_Map(char * options) {
 // FUNCTION: GAMEMD 0x007A2600
 BOOL CALLBACK WOL_Match_Found_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	BOOL rc = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -16613,7 +16614,7 @@ BOOL CALLBACK WOL_Match_Found_Dialog_Proc(HWND window, UINT message, WPARAM wpar
 
 		case WM_PAINT:
 			{
-				OwnerDraw::Paint(window);
+				OwnerDraw::Draw_Dialog_Back(window);
 				Slide_Pending_Dialog(window);
 				if (MultiplayerMapPreview != NULL) {
 					MultiplayerMapPreview->Blit_Preview(window);
@@ -16673,10 +16674,10 @@ void Wol_Reset_Ready(void)
 }
 
 // FUNCTION: GAMEMD 0x007A2800
-bool __fastcall Lobby_Slots_Need_Confirm(int count, bool full, bool ai)
+bool __fastcall Lobby_Slots_Need_Confirm(int count, bool allow_ai, bool allow_observers)
 {
 	HWND dialog = WS_Find_Dialog(IDD_WOL_GAMEOPT);
-	return Slots_Need_Confirm(dialog, count, full, ai);
+	return Slots_Need_Confirm(dialog, count, allow_ai, allow_observers);
 }
 
 // FUNCTION: GAMEMD 0x007A2830
@@ -16731,7 +16732,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	if (message == WM_INITDIALOG && lparam) {
 		SetWindowLong(window, DWL_USER, ((int *)lparam)[1]);
 	}
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc) {
 		return rc;
 	}
@@ -16742,7 +16743,7 @@ BOOL CALLBACK Buddy_Dialog(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			return TRUE;
 
 		case WM_PAINT:
-			OwnerDraw::Paint(window);
+			OwnerDraw::Draw_Dialog_Back(window);
 			Slide_Pending_Dialog(window);
 			ValidateRect(window, NULL);
 			return TRUE;
@@ -17119,7 +17120,7 @@ int g_FindPageLastControl = 0;
 int g_NewNickTabCount = 0;
 int WestwoodOnline_StartTime = 0;
 
-int * DAT_00B77E98 = NULL;
+int * g_OptionsData = NULL;
 int WestwoodOnline_GameID = 0;
 bool g_UpdatingLoginFields = false;
 

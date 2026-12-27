@@ -6,7 +6,6 @@
 #include "always.h"
 #include "geometry.h"
 #include "rect.h"
-#include "house.h"
 #include "_rules.h"
 #include "mapgen.h"
 #include "_keyboar.h"
@@ -134,10 +133,10 @@ class NormalDistribution
 NormalDistribution RMGGaussian(Random_Fraction);
 
 namespace OwnerDraw { void Display_Dialog(HWND window); }
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
 bool (*RMGCallback)() = MapGen_Call_Back;
 BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
@@ -349,21 +348,21 @@ bool Is_Mountain_Or_Inland_Map(int value)
 }
 
 // FUNCTION: GAMEMD 0x0058BD60
-bool FUN_0058BD60(int value)
+bool Is_Inland_Or_Mountain_Map_Alt(int value)
 {
 	return value == 3 || value == 4;
 }
 
 // FUNCTION: GAMEMD 0x0058BD80
-bool Use_Nearest_Resource_Start(int a, int b)
+bool Use_Nearest_Resource_Start(int map_type, int resources)
 {
-	switch (a) {
+	switch (map_type) {
 		case 0:
-			return b == 3;
+			return resources == 3;
 		case 1:
 		case 3:
 		case 4:
-			return b != 3;
+			return resources != 3;
 		case 2:
 			return true;
 	}
@@ -1663,7 +1662,7 @@ bool MapRegionClass::Place_Bridge_Hut(Rect const & rect) const
 		for (int x = rect.X; x < rect.X + rect.Width + 1; x++) {
 			CellClass *cptr = &Map[Cell(x,y)];
 			if (cptr->Overlay == OVERLAY_NONE && cptr->Is_Tile_Clear() && cptr->Cell_Occupier() == NULL) {
-				HouseClass *hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+				HouseClass *hptr = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 				StructType caba = BuildingTypeClass::From_Name("CABHUT");
 				BuildingClass *thehut = new BuildingClass(BuildingTypes[caba], hptr);
 				thehut->Unlimbo(cptr->CellID);
@@ -2868,7 +2867,7 @@ DynamicVectorClass<Cell> * MapRegionClass::Pick_Spread_Cells(DynamicVectorClass<
 // FUNCTION: GAMEMD 0x00595400
 void MapRegionClass::Place_Neutral_Building(void)
 {
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 	bool placed = false;
 	int tries = 0;
 
@@ -2986,7 +2985,7 @@ int Do_Random_Map_Dialog(bool (*callback)())
 
 	RandomMapGen.Load_Settings();
 
-	HWND dialog = UI::BeginDialog(IDD_RANDOM_MAP, Map_Seed_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_RANDOM_MAP, Map_Seed_Dialog_Proc, 0);
 	if (dialog) {
 		RMGCallback = callback;
 		RandomMapGen.SeedData.Callback = callback;
@@ -2994,7 +2993,7 @@ int Do_Random_Map_Dialog(bool (*callback)())
 		SendMessageA(dialog, OD_SETTOP, 0, 1);
 		OwnerDraw::Display_Dialog(dialog);
 		while (res == 0) {
-			if (UI::Updated() == 1) {
+			if (OwnerDraw::Dialog_Message_Handler() == 1) {
 				break;
 			}
 			if (callback != NULL) {
@@ -3002,7 +3001,7 @@ int Do_Random_Map_Dialog(bool (*callback)())
 			}
 			Title_Screen_Restore(false);
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	RMGCallback = MapGen_Call_Back;
@@ -3173,8 +3172,8 @@ void Do_Random_Map(HWND dialog, bool (*callback)())
 	}
 }
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 char Get_Skip_Draw(HWND dialog);
 
@@ -3183,7 +3182,7 @@ BOOL CALLBACK Map_Seed_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPA
 {
 	static int _unused = -1;
 
-	BOOL result = UI::StandardWndProc(window, message, wparam, lparam);
+	BOOL result = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (result) {
 		return(result);
 	}
@@ -4853,7 +4852,7 @@ void MapGeneratorClass::Seed_Land_Type1(void)
 	}
 }
 
-extern int const DAT_007ED738 = 100;
+extern int const RMGLandType2MaximumTries = 100;
 
 extern double const RMGLandType2MinimumFraction = 0.15;
 extern double const RMGLandType2MaximumFraction = 0.2;
@@ -5022,12 +5021,12 @@ float MapGeneratorClass::Direction_Weighted_Cell_Distance(Cell const & from, Cel
 }
 
 // FUNCTION: GAMEMD 0x0059BAB0
-bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool flag, double scale_x, double scale_y)
+bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const & rect, bool ellipse, double scale_x, double scale_y)
 {
 	if (rect == RECT_NONE) {
 		return true;
 	}
-	if (flag) {
+	if (ellipse) {
 		int a = cell.X - rect.X * 2 - cell.Y + Map.PlayRect.Width - 1;
 		int b = cell.X - rect.Y * 2 - Map.PlayRect.Width + cell.Y - 1;
 		double u = a * 0.5 - rect.Width * 0.5;
@@ -5039,7 +5038,7 @@ bool MapGeneratorClass::Cell_In_Generation_Shape(Cell const & cell, Rect const &
 
 // FUNCTION: GAMEMD 0x0059BBC0
 int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const & seed,
-	bool flag, Cell const & center, double ratio, bool flag2)
+	bool ellipse, Cell const & center, double ratio, bool directional)
 {
 	size = MAX(size, 400);
 	int capacity = MAX(size * 8 + 2, 100);
@@ -5096,10 +5095,10 @@ int MapGeneratorClass::Spread_Land(int size, Rect const & bounds, Point2D const 
 				MapRegionClass::CellData & data = MapRegionClass::Get_Cell_Data(adjacent);
 				if (data.RegionID == 0 && data.SpreadID != WorkingRegionID &&
 					Map[adjacent].Is_Tile_With_Water() && used < capacity &&
-					Cell_In_Generation_Shape(adjacent, bounds, flag, scale_x, scale_y)) {
+					Cell_In_Generation_Shape(adjacent, bounds, ellipse, scale_x, scale_y)) {
 					nodes[used].Element = adjacent;
 					Cell moving_seed = Cell((int)(current_x + 0.5), (int)(current_y + 0.5));
-					if (flag2) {
+					if (directional) {
 						nodes[used].Score = Direction_Weighted_Cell_Distance(moving_seed, adjacent, bounds, center, weight_x, weight_y);
 					} else {
 						nodes[used].Score = Get_Tile_Patch_Score(adjacent, moving_seed);
@@ -7660,7 +7659,7 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 		names.Add((char *&)MapGenUrbanBuildingNames[i]);
 	}
 
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 
 	if (count > 0) {
 		while (true) {
@@ -7721,7 +7720,7 @@ void MapGeneratorClass::Generate_Urban_Buildings(const DynamicVectorClass<Cell> 
 // FUNCTION: GAMEMD 0x005A6920
 void MapGeneratorClass::Generate_Urban_Units(const DynamicVectorClass<Cell> & cells)
 {
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(1, 5);
 
 	int tries = 0;
@@ -8259,7 +8258,7 @@ void MapGeneratorClass::Generate_Rural_Buildings(const Cell & cell)
 		names.Add((char *&)_names[i]);
 	}
 
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 
 	if (count > 0) {
 		while (placed < count) {
@@ -8324,7 +8323,7 @@ void MapGeneratorClass::Generate_Rural_Units(const Cell & cell)
 		"CAR"
 	};
 
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(1, 4);
 
 	int tries = 0;
@@ -8641,14 +8640,14 @@ bool MapGeneratorClass::Find_Dirt_Road_Tile(FacingType facing,Cell const &target
 	}
 }
 
-extern int const DAT_007ED840 = 8;
+extern int const RMGLightDistance = 8;
 
 // FUNCTION: GAMEMD 0x005A91E0
 void MapGeneratorClass::Generate_Lights(void)
 {
 	StructType glite = BuildingTypeClass::From_Name("GALITE");
 	if (glite != STRUCT_NONE) {
-		HouseClass * hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Special"));
+		HouseClass * hptr = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Special"));
 		if (hptr != NULL) {
 			bool old = Debug_Map;
 			Debug_Map = true;
@@ -8720,7 +8719,7 @@ void MapGeneratorClass::Generate_Neutral_Buildings(void)
 		return;
 	}
 
-	HouseClass * neutral = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Neutral"));
+	HouseClass * neutral = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
 	int count = Pick_Random_UInt(0, 4);
 
 	for (int i = 0; i < count; i++) {

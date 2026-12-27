@@ -180,18 +180,18 @@ char const * __fastcall Speech_Name(VoxType index)
 }
 
 // FUNCTION: GAMEMD 0x00752480
-void VoxClass::PlayIndex(int index, int a, int b)
+void VoxClass::PlayIndex(int index, int type, int priority)
 {
 	if (EVAStream && index >= 0 && index < VoxArray.Count() && !SpeechHolds) {
 		VoxClass * vox = VoxArray[index];
 		if (vox != CurrentSpeech) {
-			if (a == -1) {
-				a = vox->Type;
+			if (type == -1) {
+				type = vox->Type;
 			}
-			if (b == -1) {
-				b = vox->Priority;
+			if (priority == -1) {
+				priority = vox->Priority;
 			}
-			if (CurrentSpeech && a == 2) {
+			if (CurrentSpeech && type == 2) {
 				VoxNode * node;
 				while ((node = (VoxNode *)ListFirstItem(&ImmediateSpeechQueue)) != NULL) {
 					ListNodeRemove(node);
@@ -208,8 +208,8 @@ void VoxClass::PlayIndex(int index, int a, int b)
 				SpeechInterval = 0;
 			}
 			VoxNode * found = Speech_Find(vox);
-			if (!found || found->Type != a) {
-				Speech_Enqueue(vox, a, b);
+			if (!found || found->Type != type) {
+				Speech_Enqueue(vox, type, priority);
 			}
 			Speak_AI();
 		}
@@ -287,10 +287,10 @@ static int FindVox(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00752700
-void VoxClass::Play(char const * name, int a, int b)
+void VoxClass::Play(char const * name, int type, int priority)
 {
 	if (name) {
-		PlayIndex(FindVox(name), a, b);
+		PlayIndex(FindVox(name), type, priority);
 	}
 }
 

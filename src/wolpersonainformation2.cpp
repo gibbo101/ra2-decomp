@@ -100,7 +100,7 @@ int __fastcall Wonline_Main(bool first_time)
 		g_NickName = WOL_Auto_Login_Persona();
 		if (g_NickName.length() == 0) {
 			WOLOptionsClass options;
-			if (options.Is_Bit1_Clear()) {
+			if (options.IsStoreLoginAllowed()) {
 				g_NickName = WOL_Last_Valid_Persona();
 			}
 		}

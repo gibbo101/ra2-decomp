@@ -77,7 +77,7 @@ bool VisceroidsAsSnoBees = false;
 bool Just4Fun = false;
 int Seed = 0;
 int CustomSeed = 0;
-bool UserInputLocked = false;
+bool IgnoreInput = false;
 
 VQAConfig AnimControl;
 
@@ -520,7 +520,7 @@ RGBClass const BlackColor(0,0,0);
 
 // SYNTHETIC: GAMEMD 0x004E8140 SYMBOL
 // _$E411
-RGBClass DAT_00A83CD4(127,127,127);
+RGBClass Neutral_Gray_Color(127,127,127);
 
 // SYNTHETIC: GAMEMD 0x004E8160 SYMBOL
 // _$E414
@@ -544,7 +544,7 @@ RGBClass DAT_00A83DC0(0,255,255);
 
 // SYNTHETIC: GAMEMD 0x004E8200 SYMBOL
 // _$E429
-RGBClass DAT_008B40E0(255,0,255);
+RGBClass Magenta_Color(255,0,255);
 
 // SYNTHETIC: GAMEMD 0x004E8220 SYMBOL
 // _$E432

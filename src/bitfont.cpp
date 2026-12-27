@@ -16,7 +16,7 @@ static inline void Reset_Defaults(BitFont * font)
 {
 	font->InternalPTR = 0;
 	font->Color = 0x7FFF;
-	font->DefaultColor2 = 0x3555;
+	font->ShadowColor = 0x3555;
 	font->TabWidth = 0x40;
 	font->IsBold = true;
 	font->IsClipped = true;
@@ -213,7 +213,7 @@ unsigned short BitFont::SetColor(unsigned short color)
 // FUNCTION: GAMEMD 0x00433C80
 unsigned short BitFont::SetShadowColor(unsigned short color)
 {
-	DefaultColor2 = color;
+	ShadowColor = color;
 	return Color;
 }
 
@@ -421,14 +421,14 @@ void BitFont::Set_Tab_Origin(int x)
 	d++; w--;
 
 // FUNCTION: GAMEMD 0x00434120
-int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
+int BitFont::Blit(unsigned short ch, int x, int y, int override_color)
 {
 	if (ch == 9) {
 		x += TabWidth;
 		return x - (x - TabOrigin) % TabWidth;
 	}
 	unsigned short color = Color;
-	if (unknown != -1) color = unknown;
+	if (override_color != -1) color = override_color;
 	unsigned char * glyph = GetCharacterBitmap(ch);
 	if (!glyph) {
 		glyph = (unsigned char *)Missing_Char(&color);
@@ -513,17 +513,17 @@ int BitFont::Blit(unsigned short ch, int x, int y, int unknown)
 extern RGBClass WhiteColor;
 
 // FUNCTION: GAMEMD 0x00434500
-int BitFont::Draw_String(wchar_t const * text, int x, int y, int w, int h)
+int BitFont::Draw_String(wchar_t const * text, int x, int y, int length, int reveal)
 {
 	int count = 0;
 	unsigned short ch = *text++;
 	unsigned short saved = Color;
 	if (ch) {
-		int t = h - 1;
-		int ratio = (9 - h) * 31;
+		int t = reveal - 1;
+		int ratio = (9 - reveal) * 31;
 		while (ch) {
-			if (h) {
-				if (count >= h) {
+			if (reveal) {
+				if (count >= reveal) {
 					Color = saved;
 					int width;
 					GetTextDimension(text, &width, 0, 0);
@@ -546,7 +546,7 @@ int BitFont::Draw_String(wchar_t const * text, int x, int y, int w, int h)
 			if (ch != 13 && ch != 10) {
 				x = Blit(ch, x, y, -1);
 			}
-			if (w && --w == 0) break;
+			if (length && --length == 0) break;
 			ch = *text++;
 		}
 	}
@@ -691,7 +691,7 @@ void BitFont::Init(void)
 	pGraphBuffer = 0;
 	MissingChar = 0;
 	Color = 0x7FFF;
-	DefaultColor2 = 0x3555;
+	ShadowColor = 0x3555;
 	TabWidth = 0x40;
 	IsBold = true;
 	IsClipped = true;

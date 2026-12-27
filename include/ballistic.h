@@ -56,7 +56,7 @@ inline bool Ballistic_Move(Vector3 & position, Vector3 & velocity, double gravit
 				if (building != NULL && building->Class->IsLaserFence && building->LaserFenceFrame >= 8) {
 					hit_obstacle = false;
 				}
-				if (building != NULL && building->IsStrange()) {
+				if (building != NULL && building->Considered_Vehicle()) {
 					hit_obstacle = false;
 				}
 			}

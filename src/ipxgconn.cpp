@@ -21,7 +21,7 @@
 // SYNTHETIC: GAMEMD 0x0053F880 SYMBOL
 // _$E13
 void __cdecl DebugString(char const * format, ...);
-extern int DAT_00841F3C;
+extern int PacketRouterLocalPort;
 #include "ownertalk.h"
 // SYNTHETIC: GAMEMD 0x0053F8A0 SYMBOL
 // _$E23
@@ -106,7 +106,7 @@ int IPXGlobalConnClass::Send_Packet (void * buf, int buflen,
 	}
 
 	((GlobalHeaderType *)PacketBuf)->ProductID = ProductID;
-	((GlobalHeaderType *)PacketBuf)->Field3 = 0;
+	((GlobalHeaderType *)PacketBuf)->DestSet = 0;
 
 	if (address != NULL) {
 		dest_addr = (*address);
@@ -165,7 +165,7 @@ int IPXGlobalConnClass::Receive_Packet(void * buf, int buflen, IPXAddressClass *
 		ackpacket.Code = PACKET_ACK;
 		ackpacket.PacketID = packet->PacketID;
 		ackpacket.ProductID = ProductID;
-		ackpacket.Field3 = 0;
+		ackpacket.DestSet = 0;
 		DebugString("Sending global ack packet to port %d\n", port);
 		ConnectionClass * global_channel = Ipx.LobbyChannel;
 		if (!Send((char *)&ackpacket, sizeof(GlobalHeaderType), address, sizeof(IPXAddressClass),
@@ -410,7 +410,7 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 	}
 
 	if (Session.Type == GAME_INTERNET && !flag && Session.ViaPacketRouter && IsRouted) {
-		if (!((GlobalHeaderType *)buf)->Field3) {
+		if (!((GlobalHeaderType *)buf)->DestSet) {
 			IPXAddressClass target = dest;
 
 			target.Get_Address(net, node);
@@ -426,18 +426,18 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 			if (!result) {
 				result = 1;
 			}
-			((GlobalHeaderType *)buf)->Field3 = result;
+			((GlobalHeaderType *)buf)->DestSet = result;
 		}
 
 		dest = Session.PacketRouterAddress;
-		dest_port = DAT_00841F3C;
+		dest_port = PacketRouterLocalPort;
 		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.Is_Same_Node(Session.Players[0]->Address)) {
 			((GlobalHeaderType *)buf)->ForwardPort = 0;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}
 		else {
 			dest_port = Session.PacketRouterPort;
-			((GlobalHeaderType *)buf)->ForwardPort = DAT_00841F3C;
+			((GlobalHeaderType *)buf)->ForwardPort = PacketRouterLocalPort;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}
 	}

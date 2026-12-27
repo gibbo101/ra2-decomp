@@ -56,7 +56,7 @@ class WWMouseClass : public Mouse {
 		void Process_Mouse(void);
 
 		SHPStruct * Image;
-		int ImageFrameIndex;
+		int ShapeNumber;
 		int RefCount;
 		bool IsCaptured;
 		unsigned char field_11;
@@ -68,16 +68,16 @@ class WWMouseClass : public Mouse {
 		int CursorY;
 		DSurface * Surface;
 		HWND hWnd;
-		Rect Rect0;
+		Rect ConfiningRect;
 		int MouseXHot;
 		int MouseYHot;
 		BSurface * Background;
-		Rect Rect1;
+		Rect SavedRegion;
 		BSurface * Alternate;
-		Rect Rect2;
+		Rect AltRegion;
 		BSurface * SidebarAlternate;
-		Rect Rect3;
-		Rect Rect4;
+		Rect SidebarAltRegion;
+		Rect ConditionalRect;
 		unsigned long ConditionalState;
 		unsigned long TimerHandle;
 };

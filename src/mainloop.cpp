@@ -222,14 +222,13 @@ void Disconnect_Gracefully(void)
 	}
 }
 
-extern unsigned char DAT_00A8F900;
 void __fastcall Reload_Art_Set(void);
 void __fastcall Send_Statistics_Packet(bool);
 namespace CopyProtection { bool CheckProtectedData(void); }
 
 static inline void Report_End_Game_Statistics(void)
 {
-	if (Session.Type == GAME_INTERNET && !DAT_00A8F900) {
+	if (Session.Type == GAME_INTERNET && !GameStatisticsPacketSent) {
 		if (WestwoodOnline_Tournament) {
 			Session.SawGameCompletion = true;
 		}
@@ -319,7 +318,7 @@ bool __fastcall Main_Loop_End(void)
 	return(!GameActive);
 }
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 extern bool GameInFocus;
 unsigned ScrollKeys = 0;
 extern unsigned FramesThisSecond;
@@ -642,7 +641,7 @@ void Keyboard_Process(KeyNumType & input)
 		cmd = HotkeyCommands[key];
 	}
 
-	if (cmd != NULL && (!UserInputLocked || wcsicmp(cmd->Get_Category(), L"Debug") == 0)) {
+	if (cmd != NULL && (!IgnoreInput || wcsicmp(cmd->Get_Category(), L"Debug") == 0)) {
 		if (cmd->ExtraTriggerCondition(input)) {
 			cmd->Execute(input);
 		}

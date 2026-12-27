@@ -72,7 +72,7 @@ void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall RecalcLighting(int r, int g, int b, bool tint);
 void __fastcall Clear_Smudges(MapClass * map);
-int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
+int MeteorShowerCounts[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall Index_IsMP(int index);
 #include "chronoscreen.h"
@@ -83,13 +83,13 @@ DynamicVectorClass<TActionClass *> Actions;
 void __fastcall Load_Interface_Art(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall Toggle_Display_Mode(bool enable);
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 
 void __fastcall Sound_Stop_At(Coord const * coord, int mask);
 void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
 void __fastcall Lock_Scenario_Input(void);
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 void __fastcall Center_On_Base(void);
 
 VoxType __fastcall Vox_From_Name(char const * name);
@@ -189,20 +189,20 @@ void TActionClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x006DD300
 void TActionClass::Build_INI_Entry(char * ptr) const
 {
-	int mode = GetMode(Action);
+	int mode = Action_Needs(Action);
 	int val = Data.Value;
 	int type = 0;
 	char const * str = NULL;
-	int extra2 = 0;
-	int extra1 = 0;
+	int super = 0;
+	int amount = 0;
 
 	if (mode == NEED_BUILDING_AND_NUMBER) {
 		type = 9;
 		str = TechnoID;
 	} else if (mode == NEED_NUMBER_AND_SUPER) {
 		type = 0xb;
-		extra2 = val;
-		extra1 = Value2;
+		super = val;
+		amount = Value2;
 	} else if (mode == NEED_NUMBER_AND_TECHNO) {
 		type = 9;
 		str = TechnoID;
@@ -239,12 +239,12 @@ void TActionClass::Build_INI_Entry(char * ptr) const
 		str = Voc_Name(val);
 	} else if (mode == NEED_THEME) {
 		type = 8;
-		str = Theme.GetID((ThemeType)val);
+		str = Theme.INI_Name((ThemeType)val);
 	}
 
 	ptr += strlen(ptr);
 	if (type == 0xb) {
-		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%d", Action, type, extra2, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, extra1);
+		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%d", Action, type, super, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, amount);
 	} else if (type == 0xa) {
 		sprintf(ptr, "%d,%d,%s,%d,%d,%d,%d,%s", Action, type, str, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Waypoint_To_Name(EffectLocation));
 	} else if (type == 5 || type == 9) {
@@ -330,7 +330,7 @@ void TActionClass::Read_INI(void)
 			break;
 
 		case 7:
-			Data.Value = VocClass::FindIndex(text);
+			Data.Value = VocClass::From_Name(text);
 			break;
 
 		case 8:
@@ -434,8 +434,8 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		case TACTION_AUTOCREATE: success = TAction_AUTOCREATE(house, object, trig, cell); break;
 		case TACTION_CREATE_TEAM: success = TAction_CREATE_TEAM(house, object, trig, cell); break;
 		case TACTION_DESTROY_TEAM: success = TAction_DESTROY_TEAM(house, object, trig, cell); break;
-		case TACTION_REINFORCEMENTS: success = TAction_SPAWN_TEAM(house, object, trig, cell); break;
-		case TACTION_REINFORCEMENTS_SPECIAL: success = TAction_SPAWN_TEAM_AT_WP(house, object, trig, cell); break;
+		case TACTION_REINFORCEMENTS: success = TAction_REINFORCEMENTS(house, object, trig, cell); break;
+		case TACTION_REINFORCEMENTS_SPECIAL: success = TAction_REINFORCEMENTS_SPECIAL(house, object, trig, cell); break;
 		case TACTION_ALL_HUNT: success = TAction_ALL_HUNT(house, object, trig, cell); break;
 		case TACTION_DESTROY_OBJECT: success = TAction_DESTROY_OBJECT(house, object, trig, cell); break;
 		case TACTION_RESIZE_PLAYER_VIEW: success = TAction_RESIZE_PLAYER_VIEW(house, object, trig, cell); break;
@@ -966,11 +966,11 @@ bool TActionClass::TAction_REVEAL_SOME(HouseClass * , ObjectClass * , TriggerCla
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
 		{
 			Coord c1 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c1, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
+			Map.Sight_From(&c1, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
 		}
 		{
 			Coord c2 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c2, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
+			Map.Sight_From(&c2, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
 		}
 	}
 	return(true);
@@ -997,9 +997,9 @@ bool TActionClass::TAction_REVEAL_ZONE(HouseClass * , ObjectClass * , TriggerCla
 			if (Map.Get_Cell_Zone(&cellptr->CellID, MZONE_CRUSHER) == zone) {
 				int height = cellptr->Height/2;
 				Coord c1 = Coord(cellptr->CellID - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-				Map.RevealArea2(&c1, 2, PlayerPtr, false, false, false, true, false);
+				Map.Sight_From(&c1, 2, PlayerPtr, false, false, false, true, false);
 				Coord c2 = Coord(cellptr->CellID - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-				Map.RevealArea2(&c2, 2, PlayerPtr, false, false, false, true, true);
+				Map.Sight_From(&c2, 2, PlayerPtr, false, false, false, true, true);
 			}
 			cellptr = Map.Local_Iterate();
 		}
@@ -1222,7 +1222,7 @@ bool TActionClass::TAction_PLAY_SPEECH(HouseClass * , ObjectClass * , TriggerCla
 // FUNCTION: GAMEMD 0x006E1BD0
 bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
-	house->SuperWeapon[Data.Special]->Grant(true, false, false);
+	house->SuperWeapon[Data.Special]->Enable(true, false, false);
 
 	if (PlayerPtr == house) {
 		Map.Add(RTTI_SPECIAL, Data.Special);
@@ -1234,7 +1234,7 @@ bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E1C40
 bool TActionClass::TAction_FULL_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
-	house->SuperWeapon[Data.Special]->Grant(false, false, false);
+	house->SuperWeapon[Data.Special]->Enable(false, false, false);
 	house->SuperWeapon[Data.Special]->NeedsBuilding = false;
 
 	if (PlayerPtr == house) {
@@ -1329,7 +1329,7 @@ bool TActionClass::TAction_DESTROY_TEAM(HouseClass * , ObjectClass * , TriggerCl
 }
 
 // FUNCTION: GAMEMD 0x006E1FB0
-bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_REINFORCEMENTS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team != NULL) {
 		return(Do_Reinforcements(Team, -1));
@@ -1338,7 +1338,7 @@ bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClas
 }
 
 // FUNCTION: GAMEMD 0x006E1FD0
-bool TActionClass::TAction_SPAWN_TEAM_AT_WP(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_REINFORCEMENTS_SPECIAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team == NULL || EffectLocation == -1) return(false);
 	return(Do_Reinforcements(Team, EffectLocation));
@@ -1552,7 +1552,7 @@ bool TActionClass::TAction_CENTER_ON_BASE(HouseClass * , ObjectClass * , Trigger
 bool TActionClass::TAction_ZOOM_IN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	TacticalMap->ZoomFactor = Rule->ZoomInFactor;
-	UserInputLocked = true;
+	IgnoreInput = true;
 	Keyboard->Clear();
 
 	Hide_Mouse();
@@ -1569,7 +1569,7 @@ bool TActionClass::TAction_ZOOM_OUT(HouseClass * , ObjectClass * , TriggerClass 
 {
 	TacticalMap->ZoomFactor = 1;
 	Keyboard->Clear();
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 
 	Show_Mouse();
 	Map.Flag_To_Redraw();
@@ -1717,7 +1717,7 @@ bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerC
 	if ( Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge ) {
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
-	int count = DAT_00842AFC[Data.MeteorShower] + abs(Scen->RandomNumber) % 3;
+	int count = MeteorShowerCounts[Data.MeteorShower] + abs(Scen->RandomNumber) % 3;
 	AnimType met_large = Anim_From_Name("METLARGE");
 	AnimType met_small = Anim_From_Name("METSMALL");
 
@@ -2051,7 +2051,7 @@ bool TActionClass::TAction_RADAR_BLACKOUT(HouseClass * house, ObjectClass * , Tr
 }
 
 // FUNCTION: GAMEMD 0x006E3B60
-int TActionClass::GetMode(TActionType action)
+int TActionClass::Action_Needs(TActionType action)
 {
 	switch (action) {
 		case TACTION_TEXT_TRIGGER: case TACTION_SET_TIMER_TEXT:
@@ -2492,7 +2492,7 @@ HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) cons
 	if (trig == NULL) {
 		return(NULL);
 	}
-	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (Index_IsMP(index) ? FindByPlayerAt(index) : HouseClass::FindByCountryIndex(index))));
+	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (Index_IsMP(index) ? FindByPlayerAt(index) : HouseClass::House_From_HousesType(index))));
 }
 
 // FUNCTION: GAMEMD 0x006E4630

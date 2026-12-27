@@ -379,7 +379,7 @@ void __fastcall AudioStreamerSetFadeAttribs(AudioStreamer * as, AudioAttribs * a
 }
 
 // FUNCTION: GAMEMD 0x00407B60
-int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag)
+int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int mix_only)
 {
 	TimeStamp time;
 	TimeStamp buf;
@@ -392,7 +392,7 @@ int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, i
 		delete as->file;
 		as->file = NULL;
 	}
-	if (!flag) {
+	if (!mix_only) {
 		as->file = new RawFileClass(filename);
 		if (as->file && !as->file->Is_Available(0)) {
 			delete as->file;

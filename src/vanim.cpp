@@ -82,8 +82,8 @@ VoxelAnimClass::VoxelAnimClass(VoxelAnimTypeClass const * type, Coord const & co
 	ECCounter(0)
 {
 	Create_ID();
-	Audio3.Init();
-	Audio4.Init();
+	StartSoundAudioController.Init();
+	StopSoundAudioController.Init();
 	ECCounter = Class->Duration;
 	VoxelAnims.Add(this);
 
@@ -117,11 +117,11 @@ VoxelAnimClass::VoxelAnimClass(VoxelAnimTypeClass const * type, Coord const & co
 	}
 
 	if (Class->StartSound != -1) {
-		VocClass::PlayAt(Class->StartSound, coord, &Audio3);
+		VocClass::PlayAt(Class->StartSound, coord, &StartSoundAudioController);
 	} else {
-		Audio3.EndLooping();
+		StartSoundAudioController.EndLooping();
 	}
-	Audio4.End();
+	StopSoundAudioController.End();
 
 	if (Class->AttachedSystem) {
 		AttachedParticleSys = new ParticleSystemClass(Class->AttachedSystem, coord, &Map[coord], this);
@@ -140,8 +140,8 @@ VoxelAnimClass::VoxelAnimClass(void) :
 	ECCounter(0)
 {
 	Create_ID();
-	Audio3.Init();
-	Audio4.Init();
+	StartSoundAudioController.Init();
+	StopSoundAudioController.Init();
 	VoxelAnims.Add(this);
 }
 
@@ -157,10 +157,10 @@ VoxelAnimClass::~VoxelAnimClass(void)
 	if (GameActive) {
 		Limbo();
 	}
-	Audio3.EndLooping();
-	Audio4.EndLooping();
-	Audio3.ReleaseSound();
-	Audio4.ReleaseSound();
+	StartSoundAudioController.EndLooping();
+	StopSoundAudioController.EndLooping();
+	StartSoundAudioController.ReleaseSound();
+	StopSoundAudioController.ReleaseSound();
 	AbstractTypePtrTracker.Delete(this);
 	Class = NULL;
 }
@@ -270,7 +270,7 @@ AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * con
 void VoxelAnimClass::AI(void)
 {
 	if (Class->StartSound != -1) {
-		Voc_Update_At(Center_Coord(), &Audio3);
+		Voc_Update_At(Center_Coord(), &StartSoundAudioController);
 	}
 	if (IsToDie) {
 		Delete_Me();
@@ -390,8 +390,8 @@ HRESULT STDMETHODCALLTYPE VoxelAnimClass::Load(IStream * stream)
 	HRESULT result = BASECLASS::Load(stream);
 	if (SUCCEEDED(result)) {
 		new (this) VoxelAnimClass(NoInitClass());
-		Audio3.Init();
-		Audio4.Init();
+		StartSoundAudioController.Init();
+		StopSoundAudioController.Init();
 
 		Swizzle_Pointer(&Class);
 		Swizzle_Pointer(&AttachedParticleSys);

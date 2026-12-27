@@ -207,8 +207,8 @@ int __cdecl Sort_Scores(void const * a, void const * b)
 #include "theme.h"
 #include "scheme.h"
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 }
 #include "windlg.h"
 extern int WestwoodOnline_GameID;
@@ -239,7 +239,7 @@ int CALLBACK MPScore_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARA
 	RECT last;
 	HWND item;
 	int i;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc != 0) {
 		return rc;
 	}

@@ -29,7 +29,7 @@ FirewallHelperClass::FirewallHelperClass(void)
 #include "session.h"
 #include "wspudp.h"
 
-extern CCINIClass RA2MDINI;
+extern CCINIClass ConfigINI;
 extern WinsockInterfaceClass * PacketTransport;
 extern IPXManagerClass Ipx;
 #include "dbgprint.h"
@@ -116,7 +116,7 @@ unsigned short FirewallHelperClass::Next_Port(int step)
 }
 
 // FUNCTION: GAMEMD 0x005D90E0
-bool FirewallHelperClass::Send_Probe(IPXAddressClass * address, unsigned short port, int packet_id, unsigned char flag)
+bool FirewallHelperClass::Send_Probe(IPXAddressClass * address, unsigned short port, int packet_id, unsigned char blitz_me)
 {
 	GlobalPacketType packet;
 
@@ -124,7 +124,7 @@ bool FirewallHelperClass::Send_Probe(IPXAddressClass * address, unsigned short p
 	strcpy(packet.Name, "WW");
 	((UDPInterfaceClass *)PacketTransport)->Select_Port_Socket(port);
 	packet.ManglerData.OriginalPortNumber = port;
-	packet.ManglerData.BlitzMe = (flag == 1);
+	packet.ManglerData.BlitzMe = (blitz_me == 1);
 	int pending = Ipx.Global_Num_Send();
 	DebugString("Sending from port %d to %s\n", (unsigned short)port, address->As_String(NULL));
 	Ipx.Send_Global_Message(&packet, 0x38, 0, address, address->Get_Port(), packet_id);
@@ -180,16 +180,16 @@ unsigned short FirewallHelperClass::Find_Mangled_Port(int packet_id, int time)
 void FirewallHelperClass::Write_Settings(void)
 {
 	RawFileClass file("RA2MD.INI");
-	RA2MDINI.Put_Int("MultiPlayer", "FirewallSettings", Detected, 0);
-	RA2MDINI.Put_Int("MultiPlayer", "FirewallDelta", Delta, 0);
-	RA2MDINI.Save(file, false);
+	ConfigINI.Put_Int("MultiPlayer", "FirewallSettings", Detected, 0);
+	ConfigINI.Put_Int("MultiPlayer", "FirewallDelta", Delta, 0);
+	ConfigINI.Save(file, false);
 }
 
 // FUNCTION: GAMEMD 0x005D93D0
 void FirewallHelperClass::Read_Settings(void)
 {
-	Settings = RA2MDINI.Get_Int("MultiPlayer", "FirewallSettings", 0);
-	ReadDelta = RA2MDINI.Get_Int("MultiPlayer", "FirewallDelta", 1);
+	Settings = ConfigINI.Get_Int("MultiPlayer", "FirewallSettings", 0);
+	ReadDelta = ConfigINI.Get_Int("MultiPlayer", "FirewallDelta", 1);
 }
 
 // FUNCTION: GAMEMD 0x005D9410

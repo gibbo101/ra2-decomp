@@ -99,7 +99,7 @@ class SidebarClass : public PowerClass
 		void Stop_Tab_Flash(int tab);
 		static int Cameos_Width(int count);
 		static int Cameos_Height(int count);
-		void Recalc_Layout(bool flag);
+		void Recalc_Layout(bool full);
 		bool Factory_Link(FactoryClass * factory, RTTIType type, int id);
 
 		int Max_Visible(void);

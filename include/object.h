@@ -135,8 +135,8 @@ class ObjectClass : public AbstractClass
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const;
 		virtual LayerType In_Which_Layer(void) const;
-		virtual bool Considered_Vehicle(void) const;
-		virtual bool IsStrange(void) const {return(false);}
+		virtual bool Not_Underground(void) const;
+		virtual bool Considered_Vehicle(void) const {return(false);}
 		virtual TechnoTypeClass const * Techno_Type_Class(void) const;
 		__declspec( property( get=Techno_Type_Class) ) TechnoTypeClass const * TClass;
 		virtual ObjectTypeClass const * Class_Of(void) const {return(0);}
@@ -163,8 +163,8 @@ class ObjectClass : public AbstractClass
 		virtual bool Occupies_Cells(void) const {return(true);}
 		virtual bool IsDisguised(void) const {return(false);}
 		virtual bool IsDisguisedAs(HouseClass * house) const {return(false);}
-		virtual ObjectTypeClass * GetDisguise(bool against_allies) const {return(0);}
-		virtual HouseClass * GetDisguiseHouse(bool against_allies) const {return(0);}
+		virtual ObjectTypeClass * GetDisguise(bool to_allies) const {return(0);}
+		virtual HouseClass * GetDisguiseHouse(bool to_allies) const {return(0);}
 
 		int Distance(AbstractClass const * target) const;
 		bool IsCrushable(TechnoClass * crusher) const;
@@ -174,14 +174,15 @@ class ObjectClass : public AbstractClass
 		int Relative_Distance(AbstractClass const * target) const;
 		int Relative_Distance(Coord const & coord) const;
 
+		DirType Direction(AbstractClass const * object) const;
 		DirType Direction(Coord const & coord) const {return(DirType().Direction(Center_Coord(), coord));}
 
 		virtual bool Limbo(void);
 		virtual bool Unlimbo(Coord const & , Dir256 facing = DIR_N);
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 		virtual void Detach_All(bool all=true);
-		virtual void RegisterDestruction(TechnoClass * destroyer);
-		virtual void Record_The_Kill(HouseClass * );
+		virtual void Record_The_Kill(TechnoClass * destroyer);
+		virtual void Record_House_Kill(HouseClass * );
 		virtual bool Paradrop(Coord const & coord);
 		bool Attach_Tag(TagClass * tag);
 		virtual bool Is_Inactive(void) const override;
@@ -236,7 +237,7 @@ class ObjectClass : public AbstractClass
 
 		virtual bool In_Range(Coord const & coord, int which=0) const;
 		virtual int Weapon_Range(int =0) const;
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0);
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * killer = 0);
 		virtual void Destroy(void) {}
 		virtual void Scatter(Coord const &, bool forced=false, bool nokidding=false);
 		virtual bool Catch_Fire(void);

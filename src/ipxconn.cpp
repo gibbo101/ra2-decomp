@@ -14,9 +14,7 @@
 // SYNTHETIC: GAMEMD 0x0053F220 SYMBOL
 // _$E13
 
-extern int DAT_00AA05B8, DAT_00AA05BC, DAT_00AA05C0, DAT_00AA05C4;
-extern int DAT_00AA05B8, DAT_00AA05BC, DAT_00AA05C0, DAT_00AA05C4;
-extern int DAT_00841F3C;
+extern int PacketRouterLocalPort;
 #include "ownertalk.h"
 #include "geometry.h"
 
@@ -175,23 +173,23 @@ int IPXConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 
 	dest_port = 0;
 	if (!flag && Session.ViaPacketRouter) {
-		if (!((GlobalHeaderType *)buf)->Field3) {
+		if (!((GlobalHeaderType *)buf)->DestSet) {
 			unsigned char result = OwnerTalk.Mask_From_ID(ID);
 			if (!result) {
 				return 0;
 			}
-			((GlobalHeaderType *)buf)->Field3 = result;
+			((GlobalHeaderType *)buf)->DestSet = result;
 		}
 
 		dest = Session.PacketRouterAddress;
-		dest_port = DAT_00841F3C;
+		dest_port = PacketRouterLocalPort;
 		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.Is_Same_Node(Session.Players[0]->Address)) {
 			((GlobalHeaderType *)buf)->ForwardPort = 0;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}
 		else {
 			dest_port = Session.PacketRouterPort;
-			((GlobalHeaderType *)buf)->ForwardPort = DAT_00841F3C;
+			((GlobalHeaderType *)buf)->ForwardPort = PacketRouterLocalPort;
 			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
 		}
 	}

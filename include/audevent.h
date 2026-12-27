@@ -57,7 +57,6 @@ class AudioEvent
 {
 	public:
 		void Audio_Event_Set_Flag_8(void);
-		void FUN_004052F0(void);
 		void Audio_Event_Pause(void);
 		void Audio_Event_Resume(void);
 

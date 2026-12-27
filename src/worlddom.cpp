@@ -116,10 +116,10 @@ namespace WorldDominationTour {
 	public:
 		FactionSelectDialogControl(void);
 		virtual ~FactionSelectDialogControl(void);
-		int FieldC;
-		FactionImage * Image1;
-		FactionImage * Image2;
-		FactionImage * Image3;
+		int SelectedSide;
+		FactionImage * NormalImage;
+		FactionImage * AlliedImage;
+		FactionImage * SovietImage;
 		FactionImage * Current;
 		void Update_Hover(HWND window, POINT * point);
 		void Draw(int unused);
@@ -129,9 +129,9 @@ namespace WorldDominationTour {
 // FUNCTION: GAMEMD 0x007AF500
 WorldDominationTour::FactionSelectDialogControl::~FactionSelectDialogControl(void)
 {
-	delete Image1;
-	delete Image2;
-	delete Image3;
+	delete NormalImage;
+	delete AlliedImage;
+	delete SovietImage;
 }
 
 // FUNCTION: GAMEMD 0x007AF540
@@ -140,7 +140,7 @@ void WorldDominationTour::FactionSelectDialogControl::Update_Hover(HWND window, 
 	if (F2()) {
 		return;
 	}
-	Current = Image1;
+	Current = NormalImage;
 	int side = 0;
 	int x = point->x;
 	bool side_two = (x >= 16 && x < 364 && point->y >= 20 && point->y < 136) ||
@@ -150,14 +150,14 @@ void WorldDominationTour::FactionSelectDialogControl::Update_Hover(HWND window, 
 		if ((x >= 252 && x < 466 && point->y >= 180 && point->y < 382) ||
 			(x >= 212 && x < 496 && point->y >= 262 && point->y < 422)) {
 			side = 3;
-			Current = Image3;
+			Current = SovietImage;
 		}
 	} else {
 		side = 2;
-		Current = Image2;
+		Current = AlliedImage;
 	}
-	if (FieldC != side) {
-		FieldC = side;
+	if (SelectedSide != side) {
+		SelectedSide = side;
 		InvalidateRect(window, NULL, FALSE);
 	}
 }
@@ -172,7 +172,7 @@ void WorldDominationTour::FactionSelectDialogControl::Draw(int unused)
 	}
 }
 
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogControl * control);
 #include <stddef.h>
 #include "stringtable.h"
@@ -186,7 +186,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		SetWindowLong(window, DWL_USER, ((LONG *)lparam)[1]);
 	}
 
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		WorldDominationTour::FactionSelectDialogControl * control = (WorldDominationTour::FactionSelectDialogControl *)GetWindowLong(window, DWL_USER);
 
@@ -204,7 +204,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				return TRUE;
 
 			case WM_PAINT:
-				OwnerDraw::Paint(window);
+				OwnerDraw::Draw_Dialog_Back(window);
 				control->Draw(0);
 				Slide_Pending_Dialog(window);
 				ValidateRect(window, NULL);
@@ -226,7 +226,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				TooltipRequest * request = (TooltipRequest *)lparam;
 				if (request->Window == window) {
 					wchar_t const * text;
-					switch (control->FieldC) {
+					switch (control->SelectedSide) {
 						case 2:
 							text = StringTable::LoadString("WDT:FactionSelectAlliesToolTip", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0xb0);
 							break;
@@ -244,7 +244,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			}
 
 			case WM_LBUTTONUP:
-				if (control->FieldC != 0) {
+				if (control->SelectedSide != 0) {
 					control->F1(window, 1);
 				}
 				return FALSE;
@@ -266,7 +266,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 	Darken_Surface(NULL, true);
 	WorldDominationTour::FactionSelectDialogControl control;
 	Run_Dialog_Control(IDD_WDT_SELECT_FACTION, Faction_Select_Dialog_Proc, &control);
-	return control.FieldC;
+	return control.SelectedSide;
 }
 
 GraphicMenu * __fastcall Do_Graphic_Menu(Wstring const & ini, Wstring const & name);
@@ -376,7 +376,7 @@ int __fastcall WDT_Setup_Game(bool first_time)
 						if (campaign.Get()->Is_Different_Cycle()) {
 							rc_ptr<Campaign> rcampaign = *WDT_Get_Resumed_Campaign();
 							if (rcampaign.Get() != NULL && !rcampaign.Get()->Is_Different_Cycle()) {
-								FUN_0076ECD0(&rcampaign, WDTChosenTheater);
+								WDT_Review_Campaign(&rcampaign, WDTChosenTheater);
 							}
 						}
 						Session.House = WDTChosenSide == 3;
@@ -533,16 +533,16 @@ bool __cdecl WDT_Is_Allowed(void)
 
 // FUNCTION: GAMEMD 0x007B0490
 inline WorldDominationTour::FactionSelectDialogControl::FactionSelectDialogControl(void)
-	: FieldC(0), Image1(NULL), Image2(NULL), Image3(NULL)
+	: SelectedSide(0), NormalImage(NULL), AlliedImage(NULL), SovietImage(NULL)
 {
-	if (Image1 == NULL) {
-		Load_Image(Image1, "WDTFSBSm.pcx");
+	if (NormalImage == NULL) {
+		Load_Image(NormalImage, "WDTFSBSm.pcx");
 	}
-	if (Image2 == NULL) {
-		Load_Image(Image2, "WDTFSAsm.pcx");
+	if (AlliedImage == NULL) {
+		Load_Image(AlliedImage, "WDTFSAsm.pcx");
 	}
-	if (Image3 == NULL) {
-		Load_Image(Image3, "WDTFSSsm.pcx");
+	if (SovietImage == NULL) {
+		Load_Image(SovietImage, "WDTFSSsm.pcx");
 	}
-	Current = Image1;
+	Current = NormalImage;
 }

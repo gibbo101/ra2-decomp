@@ -504,8 +504,8 @@ void BuildingTypeClass::Fetch_Z_Data(void)
 {
 	if (BuildingZShape == NULL) {
 		BuildingZShape = FileSystem::LoadFile("BUILDNGZ.SHA", false);
-		((SHPStruct const *)BuildingZShape)->GetFrameBounds(0);
-		char * data = (char *)((SHPStruct const *)BuildingZShape)->GetPixels(0);
+		((SHPStruct const *)BuildingZShape)->Get_Rect(0);
+		char * data = (char *)((SHPStruct const *)BuildingZShape)->Get_Data(0);
 		int width = ((SHPStruct const *)BuildingZShape)->Get_Width();
 		int height = ((SHPStruct const *)BuildingZShape)->Get_Height();
 
@@ -598,7 +598,7 @@ Point3D BuildingTypeClass::Pixel_Dimensions(void) const
 	int w;
 	int h;
 	if (data != NULL) {
-		Rect r = data->GetFrameBounds(0);
+		Rect r = data->Get_Rect(0);
 		w = r.Width;
 		h = r.Height;
 	} else {
@@ -1071,8 +1071,8 @@ void BuildingTypeClass::Fetch_Building_Voxel_Image(void)
 bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 {
 	char key[128];
-	char triple_out[64];
-	char triple_def[64];
+	char animcontrol[64];
+	char defvalue[64];
 	char dock_key[40];
 	char y_key[64];
 	char ysort_key[64];
@@ -1306,28 +1306,28 @@ bool BuildingTypeClass::Read_INI(CCINIClass &ini)
 			strcpy(BuildupFilename, key);
 		}
 		Fetch_Building_Normal_Image(Scen->Theater);
-		sprintf(triple_def, "%d,%d,%d", Anims[BSTATE_IDLE].Start, Anims[BSTATE_IDLE].Count,
+		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_IDLE].Start, Anims[BSTATE_IDLE].Count,
 				Anims[BSTATE_IDLE].Rate);
-		if (ArtINI.Get_String(GraphicName, "AnimIdle", triple_def, triple_out, 64) > 0) {
-			sscanf(triple_out, "%d,%d,%d", &Anims[BSTATE_IDLE].Start, &Anims[BSTATE_IDLE].Count,
+		if (ArtINI.Get_String(GraphicName, "AnimIdle", defvalue, animcontrol, 64) > 0) {
+			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_IDLE].Start, &Anims[BSTATE_IDLE].Count,
 				   &Anims[BSTATE_IDLE].Rate);
 		}
-		sprintf(triple_def, "%d,%d,%d", Anims[BSTATE_ACTIVE].Start, Anims[BSTATE_ACTIVE].Count,
+		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_ACTIVE].Start, Anims[BSTATE_ACTIVE].Count,
 				Anims[BSTATE_ACTIVE].Rate);
-		if (ArtINI.Get_String(GraphicName, "AnimActive", triple_def, triple_out, 64) > 0) {
-			sscanf(triple_out, "%d,%d,%d", &Anims[BSTATE_ACTIVE].Start, &Anims[BSTATE_ACTIVE].Count,
+		if (ArtINI.Get_String(GraphicName, "AnimActive", defvalue, animcontrol, 64) > 0) {
+			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_ACTIVE].Start, &Anims[BSTATE_ACTIVE].Count,
 				   &Anims[BSTATE_ACTIVE].Rate);
 		}
-		sprintf(triple_def, "%d,%d,%d", Anims[BSTATE_AUX1].Start, Anims[BSTATE_AUX1].Count,
+		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX1].Start, Anims[BSTATE_AUX1].Count,
 				Anims[BSTATE_AUX1].Rate);
-		if (ArtINI.Get_String(GraphicName, "AnimAux1", triple_def, triple_out, 64) > 0) {
-			sscanf(triple_out, "%d,%d,%d", &Anims[BSTATE_AUX1].Start, &Anims[BSTATE_AUX1].Count,
+		if (ArtINI.Get_String(GraphicName, "AnimAux1", defvalue, animcontrol, 64) > 0) {
+			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX1].Start, &Anims[BSTATE_AUX1].Count,
 				   &Anims[BSTATE_AUX1].Rate);
 		}
-		sprintf(triple_def, "%d,%d,%d", Anims[BSTATE_AUX2].Start, Anims[BSTATE_AUX2].Count,
+		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX2].Start, Anims[BSTATE_AUX2].Count,
 				Anims[BSTATE_AUX2].Rate);
-		if (ArtINI.Get_String(GraphicName, "AnimAux2", triple_def, triple_out, 64) > 0) {
-			sscanf(triple_out, "%d,%d,%d", &Anims[BSTATE_AUX2].Start, &Anims[BSTATE_AUX2].Count,
+		if (ArtINI.Get_String(GraphicName, "AnimAux2", defvalue, animcontrol, 64) > 0) {
+			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX2].Start, &Anims[BSTATE_AUX2].Count,
 				   &Anims[BSTATE_AUX2].Rate);
 		}
 		READ_ANIM(BANIM_ACTIVE_ONE, BANIM_ACTIVE_ONE, "ActiveAnim");
@@ -1698,7 +1698,7 @@ Rect BuildingTypeClass::Get_Draw_Rect(void)
 	int height = shape->Get_Height();
 
 	for (i = 0; i < frames; i++) {
-		rect = Union(rect, shape->GetFrameBounds(i));
+		rect = Union(rect, shape->Get_Rect(i));
 	}
 
 	bool free_buildup = (BuildupData == NULL);
@@ -1707,7 +1707,7 @@ Rect BuildingTypeClass::Get_Draw_Rect(void)
 	if (shape != NULL) {
 		frames = shape->Get_Count();
 		for (i = 0; i < frames; i++) {
-			rect = Union(rect, shape->GetFrameBounds(i));
+			rect = Union(rect, shape->Get_Rect(i));
 		}
 		if (free_buildup) {
 			Free_Buildup_Data();
@@ -1715,7 +1715,7 @@ Rect BuildingTypeClass::Get_Draw_Rect(void)
 	}
 
 	if (BibShape != NULL) {
-		Rect bibrect = ((SHPStruct const *)BibShape)->GetFrameBounds(0);
+		Rect bibrect = ((SHPStruct const *)BibShape)->Get_Rect(0);
 		rect = Union(rect, bibrect);
 	}
 
@@ -1883,7 +1883,7 @@ void BuildingTypeClass::Post_Read_Tile_Fixup(void)
 }
 
 // FUNCTION: GAMEMD 0x00465D30
-bool BuildingTypeClass::FUN_00465D30(void) const
+bool BuildingTypeClass::Is_Deployable(void) const
 {
 	return(false);
 }
