@@ -585,6 +585,7 @@ address,name,source
 0x00889FB8,Airstrikes,names.csv
 0x0089C3B0,BeaconManager,names.csv
 0x008A0208,InGameDiskLasers,names.csv
+0x008A0DEF,DirectDrawWrap::UseDirect3D,names.csv
 0x00ABC5F8,KamikazeTargetManager,names.csv
 0x00ABC9BC,LoadProgressMgr::CurrentManager,names.csv
 0x00ABCB78,AllLineTrails,names.csv
@@ -595,7 +596,6 @@ address,name,source
 0x00AC4C78,PlanningTokenClass::Tokens,names.csv
 0x00AC4C98,PlanningNodeClass::NodeRebuildQueue,names.csv
 0x00AFA468,MegaMissionTargets,names.csv
-0x00B04474,LatestFramesCRC,names.csv
 0x00B04BD0,TrackedRadSites,names.csv
 0x00B0B5F0,SlaveManagers,names.csv
 0x00B0B880,SpawnManagerList,names.csv

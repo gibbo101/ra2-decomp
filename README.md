@@ -68,7 +68,7 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 
 ## State and plans
 
-**Status (24 December 2026):** every function in the game is matched or reconstructed.
+**Status (28 December 2026):** every function in the game is matched or reconstructed.
 3.81 MB of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its
 19,353 functions, and the other 6 are hand-written assembly routines reconstructed from the
 executable. Live progress: <https://bytematch.dev/gibbo101/ra2-decomp>.
@@ -105,7 +105,7 @@ Next:
    them. Each one can go once the source gives VC6 that order by itself.
 3. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
-4. **Names.** 43 matched functions and about 310 globals still have address-based names
+4. **Names.** 26 matched functions and about 80 globals still have address-based names
    (`FUN_`, `DAT_`). Most are empty, unused or unclear in purpose, so new names need fresh
    evidence. Names inferred from use are welcome where no archive or twin name exists.
 

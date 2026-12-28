@@ -934,7 +934,7 @@ address,name,symbol,evidence
 0x00AC6658,ReconnectDialog,?ReconnectDialog@@3PAUHWND__@@A,Process_Reconnect_Dialog stores the window returned by WS_Create_Dialog for dialog 0xEA and uses it to update the player list.
 0x00B04468,ReconnectResult,?ReconnectResult@@3HA,Process_Reconnect_Dialog passes this address to SetWindowLongA for the dialog result and tests it for IDCANCEL.
 0x00B04470,WasMouseCaptured,?WasMouseCaptured@@3_NA,Process_Reconnect_Dialog saves MouseCursor->Is_Captured() here. Close_Reconnect_Dialog uses it to restore mouse capture.
-0x00B04474,LatestFramesCRC,?LatestFramesCRC@@3PAIA,YRpp EventClass.h identifies this 256-entry array. Queue_AI_Multiplayer and Queue_Playback save the computed CRC at Frame & 255.
+0x00B04474,CRC,?CRC@@3PAIA,TibSun's name in queue.cpp. YRpp EventClass.h identifies this 256-entry array. Queue_AI_Multiplayer and Queue_Playback save the computed CRC at Frame & 255.
 0x00B04894,WasTacticalActive,?WasTacticalActive@@3_NA,Process_Reconnect_Dialog saves TacticalActive here before clearing it. Close_Reconnect_Dialog restores it.
 0x00B04898,ReconnectDisplayedTime,?ReconnectDisplayedTime@@3HA,Process_Reconnect_Dialog compares the new time with this value before refreshing TXT_TIME_ALLOWED.
 0x00AFA278,SyncBarFrameSync,?SyncBarFrameSync@@3PAUFrameSyncStruct@@A,Independent 40-byte initializer 00646D20; operand 00646D21 is AFA280 with actual COFF addend 8.
@@ -1828,6 +1828,8 @@ address,name,symbol,evidence
 0x008B3D88,CELL_NONE,src/foot.cpp::_CELL_NONE,Matched initializer _$E32 in src/foot.cpp initializes it; 60 references in 26 matched functions agree
 0x007F0CD4,0RulesClass::AI,src/rules.cpp::_?AI@?1??0RulesClass@@QAE_NABVCCINIClass@@@Z@4QBDB,In src/rules.cpp its; 59 references in 1 matched function agree
 0x00AC1858,OwnerDraw::CtrlProc::ctrlmessages,src/ownrdraw.cpp::_?ctrlmessages@?L@??CtrlProc@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$Dictionary@UCtrlMsgData@OwnerDraw@@_N@@A,Matched initializer _$E122 in src/ownrdraw.cpp initializes it; 58 references in 2 matched functions agree
+0x00AC1B48,OwnerDraw::OriginalWndProcs,?OriginalWndProcs@OwnerDraw@@3V?$Dictionary@PAUHWND__@@P6GJPAU1@IIJ@Z@@A,TibSun's name in ownrdraw.cpp. YRpp names this address OwnerDraw::DialogProcs. It holds each control's original window procedure.
+0x00AC18C0,OwnerDraw::CustomWndProcs,?CustomWndProcs@OwnerDraw@@3V?$Dictionary@PAUHWND__@@P6GJPAU1@IIJ@Z@@A,TibSun's name in ownrdraw.cpp. YRpp names this address OwnerDraw::SubclassProcs. It holds each control's owner-draw procedure.
 0x00ABEE10,COORD_NONE,src/mech.cpp::_COORD_NONE,Matched initializer _$E35 in src/mech.cpp initializes it; 56 references in 8 matched functions agree
 0x00AC1DE0,OwnerDraw::CtrlProc::hwndarray,src/ownrdraw.cpp::_?hwndarray@?L@??CtrlProc@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4V?$ArrayList@PAUHWND__@@@@A,Matched initializer _$E123 in src/ownrdraw.cpp initializes it; 44 references in 2 matched functions agree
 0x0089C818,CELL_NONE,src/building.cpp::_CELL_NONE,Matched initializer _$E32 in src/building.cpp initializes it; 42 references in 12 matched functions agree
@@ -7247,6 +7249,7 @@ address,name,symbol,evidence
 0x00B77E68,g_RememberAccount,?g_RememberAccount@@3_NA,Inferred name. Wonline_Account_Dialog_Proc reads GUI:RememberAccount (1837) with BM_GETCHECK. The connection path tests this flag before StoreLogin.
 0x00B77E8C,g_FindPageLastControl,?g_FindPageLastControl@@3HA,Inferred name. WOL_Find_Page_Dialog_Proc records the last control ID. Editing the message after the name control (0x5C1) triggers RequestFind.
 0x00B77EA0,g_UpdatingLoginFields,?g_UpdatingLoginFields@@3_NA,Inferred name. Wonline_Account_Dialog_Proc sets this guard while filling the login fields and ignores nickname and password change notifications while it is set.
+0x00B77E98,g_OptionsData,?g_OptionsData@@3PAHA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. WOL_Options_Dialog_Proc frees it when the options dialog closes.
 0x006AF6C0,SlaveManagerClass::Update_Slaves,?Update_Slaves@SlaveManagerClass@@QAEXXZ,"Inferred name. Steps each slave's state: scan for ore, walk to it, harvest, return, reload, respawn. AI calls it every 10 frames."
 0x006AFD60,SlaveManagerClass::Update_Owner,?Update_Owner@SlaveManagerClass@@QAEXXZ,"Inferred name. Steps the miner's own state: find ore, drive there, deploy, send slaves out, pack up for nearer ore. AI calls it after Update_Slaves."
 0x006B0260,SlaveManagerClass::Is_Tiberium_Nearby,?Is_Tiberium_Nearby@SlaveManagerClass@@QAE_NXZ,Inferred name. Returns whether the owner's Search_For_Tiberium finds a cell within Rule->SlaveMinerShortScan.
@@ -8492,6 +8495,7 @@ address,name,symbol,evidence
 0x00534E50,Load_Neutral_Mix,?Load_Neutral_Mix@@YI_NXZ,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Releases the two neutral archives, then loads NTRLMD.MIX and NEUTRAL.MIX."
 0x00822774,Difficulty_Labels,?Difficulty_Labels@@3PAPBDA,RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The string table names of the three difficulty levels.
 0x00825C20,PendingSideVoc,?PendingSideVoc@@3HA,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. The campaign select sound waiting to play, or -1."
+0x00825C28,CheatEntries,?CheatEntries@@3PAUCheatEntryStruct@@A,TibSun's name in init.cpp. YRpp names this address OriginalCheats. Cheat_Disable and Cheat_Key_Process walk its four entries.
 0x00825C68,CampaignAlliedStart,?CampaignAlliedStart@@3PBDB,"Inferred name. The name of the first Allied campaign scenario, all1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
 0x00825C6C,CampaignSovietStart,?CampaignSovietStart@@3PBDB,"Inferred name. The name of the first Soviet campaign scenario, sov1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
 0x00825C70,CampaignBootCampStart,?CampaignBootCampStart@@3PBDB,"Inferred name. The name of the first boot camp scenario, tut1. RobinDigitalPro/ra2-1001-decomp uses the name for the string itself."
@@ -8697,6 +8701,7 @@ address,name,symbol,evidence
 0x008A0E04,RadialTexture,?RadialTexture@@3PAVTexture3D@@A,Inferred name. The 256 by 256 texture that fades out from its center.
 0x008A0E08,Direct3DZBuffer,?Direct3DZBuffer@@3PAVTexture3D@@A,Inferred name. The Texture3D that holds the 16-bit Z buffer.
 0x008A0E0C,OverrideTexture,?OverrideTexture@@3PAVTexture3D@@A,Inferred name. The texture Texture3DCache::Flush uses instead of RadialTexture when it is set.
+0x008A0DEF,DirectDrawWrap::UseDirect3D,?UseDirect3D@DirectDrawWrap@@3_NA,Inferred name. YRpp names this address Game::bAllowDirect3D. The DSurface constructor asks for a 3D device surface only when it is set.
 0x00750D40,Voc_Update_At,?Voc_Update_At@@YIPAVAudioEvent@@ABVCoord@@PAUAudioController@@@Z,"Inferred name. Starts, adjusts or ends a controller's looping sound for a new location. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VocClass::UpdateAt."
 0x00750F40,Sound_Stop_At,?Sound_Stop_At@@YIXPBVCoord@@H@Z,Inferred name. Ends the static sounds at a location whose flag is in the mask. RobinDigitalPro/ra2-1001-decomp calls the base Red Alert 2 twin VocClass::Stop_At.
 0x007510D0,Init_Vocs,?Init_Vocs@@YIXAAVINIClass@@@Z,TibSun's name. Reads the sound defaults and builds VocArray from the SoundList section.
