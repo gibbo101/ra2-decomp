@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+if [[ -n ${RA2_DXGUID_LIB:-} && $RA2_DXGUID_LIB != /* ]]; then
+    RA2_DXGUID_LIB="$PWD/$RA2_DXGUID_LIB"
+fi
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+image=ra2-decomp-dev:local
+command=${1:-help}
+if (( $# )); then shift; fi
+
+case "$command" in
+    build)
+        # Only send the dependency manifests and recipe to the daemon.
+        tar -cf - docker/Dockerfile pyproject.toml uv.lock |
+            docker build "$@" --platform linux/amd64 -t "$image" -f docker/Dockerfile -
+        exit
+        ;;
+    -h|--help|help)
+        echo "Usage: docker/ra2 {build|setup|check|checkall|test|exec} [args...]"
+        exit
+        ;;
+    setup) set -- tools/setup_toolchain.sh "$@" ;;
+    check|checkall) set -- python3 "tools/$command.py" "$@" ;;
+    test) set -- python3 -m unittest "$@" ;;
+    exec) (( $# )) || { echo "exec requires a command" >&2; exit 2; } ;;
+    *) echo "Unknown command: $command" >&2; exit 2 ;;
+esac
+
+options=(--rm --init --platform linux/amd64 --user "$(id -u):$(id -g)"
+         --cap-drop ALL --security-opt no-new-privileges
+         --mount "type=bind,src=$PWD,dst=/work" --env HOME=/tmp)
+if [[ $command != setup ]]; then
+    options+=(--network none)
+    if [[ -n ${RA2_DXGUID_LIB:-} ]]; then
+        [[ -f $RA2_DXGUID_LIB ]] || { echo "Missing RA2_DXGUID_LIB file" >&2; exit 1; }
+        options+=(--mount "type=bind,src=$(realpath "$RA2_DXGUID_LIB"),dst=/opt/DXGUID.LIB,readonly"
+                  --env RA2_DXGUID_LIB=/opt/DXGUID.LIB)
+    fi
+fi
+if [[ -t 0 && -t 1 ]]; then options+=(-t); fi
+# Let Wine flush the TEMP registry settings before Docker removes the container.
+exec docker run -i "${options[@]}" "$image" bash -ec '
+    export WINEPREFIX="$PWD/toolchain/wineprefix"
+    wait_for_wine() {
+        if [[ -d $WINEPREFIX ]]; then wineserver -w; fi
+    }
+    trap wait_for_wine EXIT
+    if [[ $0 == checkall && -f "$WINEPREFIX/system.reg" ]]; then
+        wineserver -p1
+    fi
+    "$@"
+' "$command" "$@"

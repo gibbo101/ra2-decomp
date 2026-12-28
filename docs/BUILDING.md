@@ -3,6 +3,8 @@
 Everything here runs on Linux with Wine; the compiler is the original Visual C++ 6.0. You
 need your own copy of the game (see the README).
 
+On Linux x86-64, you can also run the [toolchain and checker in Docker](../docker/README.md).
+
 ## Set up
 
 1. Run `tools/setup_toolchain.sh` (needs `curl`, `7z`, `cabextract`, `wine` and

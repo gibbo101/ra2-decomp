@@ -65,8 +65,10 @@ if [ ! -d "$VC" ]; then
     cp "$tmp/sp3/1/msvcep.dll" "$tmp/vc/BIN/C2.DLL"
     # VS6sp3_4.cab spans its neighbours, but every file wanted here lies wholly inside it.
     7z e -y -bso0 -bsp0 "$tmp/sp3/VS6SP3_5.EXE" -o"$tmp/sp3/5" VS6sp3_4.cab
-    cabextract -q -F 'vc98/bin/*' -F 'vc98/include/*' -F 'vc98/lib/*' \
-        -d "$tmp/sp3/5/x" "$tmp/sp3/5/VS6sp3_4.cab" 2>/dev/null || true
+    # cabextract before 1.10 honours only the last -F, so each directory gets its own run.
+    for sub in bin include lib; do
+        cabextract -q -F "vc98/$sub/*" -d "$tmp/sp3/5/x" "$tmp/sp3/5/VS6sp3_4.cab" 2>/dev/null || true
+    done
     overlay "$tmp/sp3/5/x/vc98/bin" "$tmp/vc/BIN"
     overlay "$tmp/sp3/5/x/vc98/include" "$tmp/vc/INCLUDE"
     overlay "$tmp/sp3/5/x/vc98/lib" "$tmp/vc/LIB"
