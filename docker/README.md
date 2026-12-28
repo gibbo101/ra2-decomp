@@ -20,7 +20,7 @@ access. It downloads and checks the compiler inputs, creates the Wine prefix,
 checks out the reference sources and generates the YRpp tables in your checkout.
 Allow several GB of disk space. Look for the VC6 SP3 stamp `12.00.8447` at the end.
 
-Copy your own [supported executable](../README.md#getting-started) to
+Copy your own [supported executable](../docs/BUILDING.md#set-up) to
 `orig/gamemd.exe`. Then run any of the following.
 
 ```sh
