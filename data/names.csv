@@ -279,6 +279,7 @@ address,name,symbol,evidence
 0x00B077B8,SHPCacheSize,,0x0069E210 zeroes it with the cache
 0x00B077BC,SHPCacheIndex,,0x0069E210 zeroes it with the cache
 0x0083F870,SHPReferenceCount,,0x0069E430 copies it into Index (+0x14) then increments it; .data initial value 1
+0x0083F8C0,DAT_0083F8C0,?DAT_0083F8C0@@3HA,The native map places sidebar.obj's single initialized integer between the last side.obj type descriptor and the first sidebar.obj one at 0x0083F8C8. The CD value is 2. No direct code reference is known.
 0x007C8D20,_strcmpi,__strcmpi,VC6 LIBCMT stricmp.obj defines __strcmpi and __stricmp at offset zero in the same section. Both AudioIDX comparisons reference this address.
 0x007C8D20,stricmp,,"CRT stricmp, called by the wonline functions"
 0x00774070,Is_Web_Browser_Visible,?Is_Web_Browser_Visible@@YI_NXZ,Windows_Procedure at 0x00777750 calls the matched predicate and tests AL. OwnerDraw::DefaultHandler at 0x0061261A calls the same target and tests AL.
@@ -1770,6 +1771,7 @@ address,name,symbol,evidence
 0x007F51F0,TerrainClass::INI_NAME,?INI_NAME@TerrainClass@@0QBDB,This retail pointer names the Terrain INI section. TerrainClass::Read_INI loads it at 0x0071CA7F and Write_INI loads it at 0x0071CB90.
 0x007F51F4,TerrainClass::Take_Damage::_damage,src/terrain.cpp::_?_damage@?BA@??Take_Damage@TerrainClass@@UAE?AW4ResultType@@AAHHPBVWarheadTypeClass@@PAVTechnoClass@@_N3PAVHouseClass@@@Z@4HB,The TibSun Take_Damage declaration survives in terrain.cpp. CodeView emits 100 at offset 0x14 directly after the Terrain INI pointer at 0x007F51F0. This is the first of two adjacent 100s.
 0x007F5C38,UnitClass::INI_NAME,?INI_NAME@UnitClass@@0QBDB,This retail pointer names the Units INI section. UnitClass::Read_INI loads it at 0x00743284 and Write_INI loads it at 0x007436E6.
+0x007F5C3C,UnitCompositeBaseHeight,?UnitCompositeBaseHeight@@3HB,VC6 emits 16 at +0x14 in unit.obj .rdata after UnitClass::INI_NAME. The bound ISO_TILE_SIZE, ONE_RAD and INI_NAME all place the 24-byte section at 0x007F5C28.
 0x008255C8,SequenceName,?SequenceName@@3PAPBDA,In src/infatype.cpp its; 2 references in 1 matched function agree
 0x007DD0F8,wcsicmp,_wcsicmp,"OLDNAMES alias of __wcsicmp, which data/library.csv places here (LIBCMT wcsicmp.obj); 26 references across 13 translation units agree"
 0x007CD680,strnicmp,_strnicmp,"OLDNAMES alias of __strnicmp, which data/library.csv places here (LIBCMT strnicmp.obj); 20 references across 4 translation units agree"
