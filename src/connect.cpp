@@ -107,7 +107,7 @@ int ConnectionClass::Send_Packet (void * buf, int buflen, int ack_req, int extra
 	}
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
-		((CommHeaderType *)PacketBuf)->Field3 = extra;
+		((CommHeaderType *)PacketBuf)->DestSet = extra;
 	}
 
 	if (MaxPacketLen < buflen) {
@@ -258,11 +258,11 @@ int ConnectionClass::Receive_Packet (void * buf, int buflen)
 		ackpacket.Code = PACKET_ACK;
 		ackpacket.PacketID = packet->PacketID;
 		if (Session.ViaPacketRouter) {
-			ackpacket.Field3 = packet->Field3;
+			ackpacket.DestSet = packet->DestSet;
 		} else {
-			ackpacket.Field3 = 0;
+			ackpacket.DestSet = 0;
 		}
-		DebugString("Sending ACK for packet %d to be forwarded to %02x\n", packet->PacketID, ackpacket.Field3);
+		DebugString("Sending ACK for packet %d to be forwarded to %02x\n", packet->PacketID, ackpacket.DestSet);
 		Send ((char *)&ackpacket, sizeof(CommHeaderType), NULL, 0, this == Ipx.LobbyChannel, 0);
 
 		return(1);

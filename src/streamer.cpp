@@ -16,6 +16,12 @@
 #include <stdio.h>
 #include "win.h"
 
+enum AudioFileModeType {
+	AUDIO_FILE_CLOSED,
+	AUDIO_FILE_RECORD,
+	AUDIO_FILE_PLAYBACK
+};
+
 // SYNTHETIC: GAMEMD 0x0053DDE0 SYMBOL
 // _$E2
 
@@ -48,6 +54,10 @@ struct MessageRecord {
 
 #include "dbgprint.h"
 
+// Kinds of entry in a session recording.
+#define AUDIO_RECORD_MESSAGE	0
+#define AUDIO_RECORD_MOUSE		1
+
 DWORD WINAPI Audio_File_Thread(StreamerThreadData * data);
 void __fastcall Audio_File_Shutdown(void);
 void __fastcall Add_Audio_File_Window(HWND window);
@@ -69,7 +79,7 @@ int AudioFileCursorX = 0;
 int AudioFileCursorY = 0;
 int AudioFileLastCursorX = 0;
 int AudioFileLastCursorY = 0;
-int AudioFileMode = 0;
+int AudioFileMode = AUDIO_FILE_CLOSED;
 int AudioFileReady = 0;
 int * AudioFileWindows = NULL;
 int AudioFileWindowCount = 0;
@@ -97,7 +107,7 @@ int __fastcall Audio_File_Init(int count, int size)
 		if (size < 0x2800) size = 0x2800;
 		AudioFileWindows = new int[count];
 		if (AudioFileWindows) {
-			memset(AudioFileWindows, 0, count * 4);
+			memset(AudioFileWindows, 0, count * sizeof(HWND));
 			AudioFileWindowCount = 0;
 			AudioFileWindowSlots = count;
 			AudioFileThread.Stop = 0;
@@ -109,11 +119,11 @@ int __fastcall Audio_File_Init(int count, int size)
 			AudioServiceSetInterval(&AudioFileThread.Timer, AudioFileThread.Period);
 			AudioServiceSetMustServiceInterval(&AudioFileThread.Timer, AudioFileThread.Period * 4);
 			AudioServiceSetResetInterval(&AudioFileThread.Timer, AudioFileThread.Period * 4);
-			AudioFileThreadHandle = CreateThread(0, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &AudioFileThread, 0, &AudioFileThreadId);
+			AudioFileThreadHandle = CreateThread(NULL, 0x1000, (LPTHREAD_START_ROUTINE)Audio_File_Thread, &AudioFileThread, 0, &AudioFileThreadId);
 			if (AudioFileThreadHandle) {
 				AudioFileThreadRunning = 1;
-				if (!SetThreadPriority(AudioFileThreadHandle, 2)) {
-					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, 0, GetLastError(), 0, message, 0x400, 0);
+				if (!SetThreadPriority(AudioFileThreadHandle, THREAD_PRIORITY_HIGHEST)) {
+					FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(), 0, message, ARRAY_SIZE(message), NULL);
 					DebugString("Unable to change the priority of the Streamer Thread - %s\n", message);
 				} else {
 					AudioFileRing = STM_StreamCreate();
@@ -149,16 +159,16 @@ DWORD WINAPI Audio_File_Thread(StreamerThreadData * data)
 		STM_STREAM * stream = AudioFileRing;
 		if (AudioFileRing && AudioFileMode && AudioFileStream) {
 			EnterCriticalSection(&AudioFileLock);
-			if (AudioFileMode == 2 && STM_StreamTotalBytesIn(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
+			if (AudioFileMode == AUDIO_FILE_PLAYBACK && STM_StreamTotalBytesIn(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
 				if (AudioFileReadQueue) {
 					int transferred;
-					if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_StreamTotalBytesTillFull(stream), &transferred) != 1) {
+					if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_StreamTotalBytesTillFull(stream), &transferred) != STM_OK) {
 						AudioFileFillFailed = 1;
 					}
 				}
-			} else if (AudioFileMode == 1 && STM_StreamTotalBytesTillFull(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
+			} else if (AudioFileMode == AUDIO_FILE_RECORD && STM_StreamTotalBytesTillFull(stream) < (unsigned int)STM_StreamTotalBytes(stream) / 2) {
 				if (AudioFileFlushQueue) {
-					STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, (unsigned int)STM_StreamTotalBytes(stream) / 2, 0);
+					STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, (unsigned int)STM_StreamTotalBytes(stream) / 2, NULL);
 					fflush(AudioFileStream);
 				}
 			}
@@ -180,7 +190,7 @@ void __fastcall Audio_File_Shutdown(void)
 	}
 	if (AudioFileWindows) {
 		delete AudioFileWindows;
-		AudioFileWindows = 0;
+		AudioFileWindows = NULL;
 	}
 	AudioFileWindowCount = 0;
 	if (AudioFileThreadRunning) {
@@ -192,15 +202,15 @@ void __fastcall Audio_File_Shutdown(void)
 	}
 	if (AudioFileReadQueue) {
 		STM_AccessRelease(AudioFileReadQueue);
-		AudioFileReadQueue = 0;
+		AudioFileReadQueue = NULL;
 	}
 	if (AudioFileFlushQueue) {
 		STM_AccessRelease(AudioFileFlushQueue);
-		AudioFileFlushQueue = 0;
+		AudioFileFlushQueue = NULL;
 	}
 	if (AudioFileRing) {
 		STM_StreamDestroy(AudioFileRing);
-		AudioFileRing = 0;
+		AudioFileRing = NULL;
 	}
 	if (AudioFileLocksReady) {
 		DeleteCriticalSection(&AudioFileLock);
@@ -215,7 +225,7 @@ void __fastcall Add_Audio_File_Window(HWND window)
 {
 	if (AudioFileReady && window) {
 		int * slot = AudioFileWindows;
-		int * empty = 0;
+		int * empty = NULL;
 		for (int i = 1; i < AudioFileWindowSlots; i++, slot++) {
 			if (!*slot) {
 				if (!empty) empty = slot;
@@ -238,7 +248,7 @@ void __fastcall Remove_Audio_File_Window(HWND window)
 		int * slot = AudioFileWindows;
 		for (int i = 1; i < count; i++, slot++) {
 			if (*slot == (int)window) {
-				*slot = 0;
+				*slot = NULL;
 				AudioFileWindowCount--;
 				return;
 			}
@@ -269,7 +279,7 @@ int __fastcall Audio_File_Find(int value)
 int __fastcall Audio_File_Window(int index)
 {
 	if (AudioFileReady && index >= 0 && index < AudioFileWindowSlots) return AudioFileWindows[index];
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x0053E4F0
@@ -278,9 +288,9 @@ int __fastcall Audio_File_Record(char const * name)
 	if (AudioFileReady && !AudioFileStream) {
 		EnterCriticalSection(&AudioFileLock);
 		AudioFileStream = fopen(name, "wb");
-		if (AudioFileStream) AudioFileMode = 1;
+		if (AudioFileStream) AudioFileMode = AUDIO_FILE_RECORD;
 		LeaveCriticalSection(&AudioFileLock);
-		return AudioFileStream != 0;
+		return AudioFileStream != NULL;
 	}
 	return 0;
 }
@@ -293,15 +303,15 @@ int __fastcall Audio_File_Open_Stream(char const * name)
 		AudioFileStream = fopen(name, "rb");
 		AudioFileFillFailed = 0;
 		if (AudioFileStream) {
-			AudioFileMode = 2;
-			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), 0) != 1) {
+			AudioFileMode = AUDIO_FILE_PLAYBACK;
+			if (STM_AccessCRTFileTransfer(AudioFileReadQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileReadQueue), NULL) != STM_OK) {
 				AudioFileFillFailed = 1;
 			}
 		}
 		LeaveCriticalSection(&AudioFileLock);
-		return AudioFileStream != 0;
+		return AudioFileStream != NULL;
 	}
-	return 0;
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x0053E5F0
@@ -310,10 +320,10 @@ void __fastcall Audio_File_Close_Stream(void)
 	if (AudioFileReady) {
 		EnterCriticalSection(&AudioFileLock);
 		StreamerThreadFlush();
-		AudioFileMode = 0;
+		AudioFileMode = AUDIO_FILE_CLOSED;
 		if (AudioFileStream) {
 			fclose(AudioFileStream);
-			AudioFileStream = 0;
+			AudioFileStream = NULL;
 		}
 		LeaveCriticalSection(&AudioFileLock);
 	}
@@ -324,8 +334,8 @@ void __fastcall StreamerThreadFlush(void)
 {
 	if (AudioFileReady) {
 		EnterCriticalSection(&AudioFileLock);
-		if (AudioFileStream && AudioFileRing && AudioFileMode == 1 && AudioFileFlushQueue) {
-			STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileFlushQueue), 0);
+		if (AudioFileStream && AudioFileRing && AudioFileMode == AUDIO_FILE_RECORD && AudioFileFlushQueue) {
+			STM_AccessCRTFileTransfer(AudioFileFlushQueue, AudioFileStream, STM_AccessTotalBytes(AudioFileFlushQueue), NULL);
 			fflush(AudioFileStream);
 		}
 		LeaveCriticalSection(&AudioFileLock);
@@ -345,7 +355,7 @@ int __fastcall Get_Windows_Message(MSG * msg, HWND window, unsigned int filter_m
 {
 	int result;
 	do {
-		result = Peek_Windows_Message(msg, window, filter_min, filter_max, 1);
+		result = Peek_Windows_Message(msg, window, filter_min, filter_max, PM_REMOVE);
 	} while (!result);
 	if (msg->message == WM_QUIT) result = 0;
 	return result;
@@ -361,13 +371,13 @@ int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_
 	} rec;
 	POINT pt;
 
-	if (AudioFileMode == 1 && MouseCursor) {
+	if (AudioFileMode == AUDIO_FILE_RECORD && MouseCursor) {
 		GetCursorPos(&pt);
 		AudioFileCursorX = pt.x;
 		AudioFileCursorY = pt.y;
 		MouseCursor->Convert_Coordinate(AudioFileCursorX, AudioFileCursorY);
 		if (AudioFileCursorX != AudioFileLastCursorX || AudioFileCursorY != AudioFileLastCursorY) {
-			rec.mouse.Type = 1;
+			rec.mouse.Type = AUDIO_RECORD_MOUSE;
 			rec.mouse.Counter = MessageLoopCount;
 			rec.mouse.Frame = ::Frame;
 			EnterCriticalSection(&AudioFileCursorLock);
@@ -381,65 +391,71 @@ int __fastcall Peek_Windows_Message(MSG * msg, HWND window, unsigned int filter_
 		}
 	}
 
-top:
-	if (AudioFileMode == 2) {
-		while (PeekMessageA(msg, 0, 0, 0, 1)) {
-			if (msg->message == WM_KEYDOWN && msg->wParam == VK_ESCAPE) {
-				Audio_File_Close_Stream();
-				goto top;
-			}
-			if (msg->message == WM_PAINT) DispatchMessageA(msg);
-		}
-		for (;;) {
-			if (!AudioFileHeaderRead) {
-				unsigned int avail = STM_AccessTotalBytes(AudioFileFlushQueue);
-				if (avail == 0) {
-					if (AudioFileFillFailed) {
-						Audio_File_Close_Stream();
-						goto top;
-					}
-					continue;
-				}
-				if (avail < 0xc) continue;
-				STM_AccessTransfer(AudioFileFlushQueue, &AudioFileNextFrame, 0xc);
-				AudioFileHeaderRead = 1;
-			}
-			if (AudioFileNextCount > (unsigned int)MessageLoopCount) return 0;
-			AudioFileHeaderRead = 0;
-			if (AudioFileNextType == 1) {
-				STM_AccessTransfer(AudioFileFlushQueue, &pt, 8);
-				EnterCriticalSection(&AudioFileCursorLock);
-				AudioFileCursorX = pt.x;
-				AudioFileCursorY = pt.y;
-				if (MouseCursor) MouseCursor->Set_Mouse_Point(pt.x, pt.y);
-				LeaveCriticalSection(&AudioFileCursorLock);
-			} else {
-				STM_AccessTransfer(AudioFileFlushQueue, msg, 0x1c);
-				msg->hwnd = (HWND)Audio_File_Window((int)msg->hwnd);
-				if (msg->hwnd) {
-					result = 1;
+	for (;;) {
+		if (AudioFileMode == AUDIO_FILE_PLAYBACK) {
+			bool restart = false;
+			while (PeekMessageA(msg, NULL, 0, 0, PM_REMOVE)) {
+				if (msg->message == WM_KEYDOWN && msg->wParam == VK_ESCAPE) {
+					Audio_File_Close_Stream();
+					restart = true;
 					break;
 				}
+				if (msg->message == WM_PAINT) DispatchMessageA(msg);
 			}
+			if (restart) continue;
+			for (;;) {
+				if (!AudioFileHeaderRead) {
+					unsigned int avail = STM_AccessTotalBytes(AudioFileFlushQueue);
+					if (avail == 0) {
+						if (AudioFileFillFailed) {
+							Audio_File_Close_Stream();
+							restart = true;
+							break;
+						}
+						continue;
+					}
+					if (avail < 0xc) continue;
+					STM_AccessTransfer(AudioFileFlushQueue, &AudioFileNextFrame, 0xc);
+					AudioFileHeaderRead = 1;
+				}
+				if (AudioFileNextCount > (unsigned int)MessageLoopCount) return 0;
+				AudioFileHeaderRead = 0;
+				if (AudioFileNextType == AUDIO_RECORD_MOUSE) {
+					STM_AccessTransfer(AudioFileFlushQueue, &pt, sizeof(pt));
+					EnterCriticalSection(&AudioFileCursorLock);
+					AudioFileCursorX = pt.x;
+					AudioFileCursorY = pt.y;
+					if (MouseCursor) MouseCursor->Set_Mouse_Point(pt.x, pt.y);
+					LeaveCriticalSection(&AudioFileCursorLock);
+				} else {
+					STM_AccessTransfer(AudioFileFlushQueue, msg, sizeof(MSG));
+					msg->hwnd = (HWND)Audio_File_Window((int)msg->hwnd);
+					if (msg->hwnd) {
+						result = 1;
+						break;
+					}
+				}
+			}
+			if (restart) continue;
+		} else {
+			result = PeekMessageA(msg, window, filter_min, filter_max, remove);
 		}
-	} else {
-		result = PeekMessageA(msg, window, filter_min, filter_max, remove);
-	}
 
-	if (AudioFileMode == 1 && result) {
-		int index = Audio_File_Find((int)msg->hwnd);
-		if (index < 0) {
-			if (!remove) PeekMessageA(msg, window, filter_min, filter_max, 1);
-			goto top;
+		if (AudioFileMode == AUDIO_FILE_RECORD && result) {
+			int index = Audio_File_Find((int)msg->hwnd);
+			if (index < 0) {
+				if (!remove) PeekMessageA(msg, window, filter_min, filter_max, PM_REMOVE);
+				continue;
+			}
+			rec.message.Type = AUDIO_RECORD_MESSAGE;
+			rec.message.Counter = MessageLoopCount;
+			rec.message.Frame = ::Frame;
+			rec.message.Message = *msg;
+			rec.message.Message.hwnd = (HWND)index;
+			STM_AccessTransfer(AudioFileReadQueue, &rec, sizeof(rec));
 		}
-		rec.message.Type = 0;
-		rec.message.Counter = MessageLoopCount;
-		rec.message.Frame = ::Frame;
-		rec.message.Message = *msg;
-		rec.message.Message.hwnd = (HWND)index;
-		STM_AccessTransfer(AudioFileReadQueue, &rec, 0x28);
+		return result;
 	}
-	return result;
 }
 
 // FUNCTION: GAMEMD 0x0053EC00

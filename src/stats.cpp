@@ -11,10 +11,40 @@
 #include "rcptr.h"
 #include "stimer.h"
 #include "timer.h"
+
+// Names of the fields in a game results packet.
+#define FIELD_GAME_ID			"IDNO"
+#define FIELD_WDT_TERRITORY		"WDTT"
+#define FIELD_GAME_SKU			"GSKU"
+#define FIELD_TOURNAMENT		"TRNY"
+#define FIELD_GAME_OUT_OF_SYNC	"OOSY"
+#define FIELD_GAME_FINISHED		"FINI"
+#define FIELD_GAME_DURATION		"DURA"
+#define FIELD_START_CREDITS		"CRED"
+#define FIELD_SHORT_GAME		"SHRT"
+#define FIELD_SUPER_WEAPONS		"SUPR"
+#define FIELD_GAME_MODE			"MODE"
+#define FIELD_BASES				"BASE"
+#define FIELD_CRATES			"CRAT"
+#define FIELD_AI_PLAYERS		"AIPL"
+#define FIELD_START_UNIT_COUNT	"UNIT"
+#define FIELD_SCENARIO			"SCEN"
+#define FIELD_PINGS_SENT		"PNGS"
+#define FIELD_PINGS_RECEIVED	"PNGR"
+#define FIELD_PLAYER_COUNT		"PLRS"
+#define FIELD_STATS_PACKET_ID	"SPID"
+#define FIELD_START_TIME		"TIME"
+#define FIELD_FRAME_RATE		"AFPS"
+#define FIELD_SPEED_SETTING		"SPED"
+#define FIELD_GAME_VERSION		"VERS"
+#define FIELD_GAME_BUILD_DATE	"DATE"
+#define FIELD_ACCOMPLISHMENT	"ACCO"
+
 #include "wolapi\wolapi.h"
 #include "arraylist.h"
 #include <string.h>
 #include <new.h>
+#include "wolopt.h"
 
 // SYNTHETIC: GAMEMD 0x006C68C0 SYMBOL
 // _$E2
@@ -162,7 +192,7 @@ extern int WestwoodOnline_StartTime;
 extern char WestwoodOnline_UserName[];
 extern char WestwoodOnline_LoginName[];
 extern Wstring g_NickName;
-extern unsigned char DAT_00A8F900;
+extern bool GameStatisticsPacketSent;
 extern char g_OnlineAltScoresHostName[];
 extern int g_OnlineAltScoresPortNumber;
 extern LPDIRECTDRAW DirectDrawObject;
@@ -231,46 +261,46 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 
 	DebugString("Sending game results.  SawCompletion=%d\n", Session.SawGameCompletion);
 
-	stats.Add_Field("IDNO", (unsigned int)WestwoodOnline_GameID);
+	stats.Add_Field(FIELD_GAME_ID, (unsigned int)WestwoodOnline_GameID);
 
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) {
-		stats.Add_Field("WDTT", Session.WDTTerritory);
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) {
+		stats.Add_Field(FIELD_WDT_TERRITORY, Session.WDTTerritory);
 		if (wdt) {
-			stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);
+			stats.Add_Field(FIELD_GAME_SKU, (unsigned int)WestwoodOnline_GameSKU_TS);
 		} else {
-			stats.Add_Field("GSKU", (unsigned int)Game::Network::GameStockKeepingUnit);
+			stats.Add_Field(FIELD_GAME_SKU, (unsigned int)Game::Network::GameStockKeepingUnit);
 		}
 	} else {
-		stats.Add_Field("GSKU", (unsigned int)WestwoodOnline_GameSKU_TS);
+		stats.Add_Field(FIELD_GAME_SKU, (unsigned int)WestwoodOnline_GameSKU_TS);
 	}
 
-	stats.Add_Field("TRNY", (unsigned int)WestwoodOnline_Tournament);
-	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3 && wdt) {
+	stats.Add_Field(FIELD_TOURNAMENT, (unsigned int)WestwoodOnline_Tournament);
+	if (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION && wdt) {
 		WestwoodOnline_Tournament = 0;
 	}
 
-	stats.Add_Field("OOSY", (unsigned char)(Session.OutOfSync == true));
-	stats.Add_Field("FINI", (unsigned char)(Session.SawGameCompletion == true));
-	stats.Add_Field("DURA", (unsigned int)GameEndTime/60);
-	stats.Add_Field("CRED", (unsigned int)Session.Options.Credits);
+	stats.Add_Field(FIELD_GAME_OUT_OF_SYNC, (unsigned char)(Session.OutOfSync == true));
+	stats.Add_Field(FIELD_GAME_FINISHED, (unsigned char)(Session.SawGameCompletion == true));
+	stats.Add_Field(FIELD_GAME_DURATION, (unsigned int)GameEndTime/60);
+	stats.Add_Field(FIELD_START_CREDITS, (unsigned int)Session.Options.Credits);
 
 	char shortgame = Session.Options.ShortGame != false;
-	stats.Add_Field("SHRT", (unsigned int)shortgame & 0xFF);
+	stats.Add_Field(FIELD_SHORT_GAME, (unsigned int)shortgame & 0xFF);
 	char superweapons = Session.Options.SWAllowed != false;
-	stats.Add_Field("SUPR", (unsigned int)superweapons & 0xFF);
+	stats.Add_Field(FIELD_SUPER_WEAPONS, (unsigned int)superweapons & 0xFF);
 
-	stats.Add_Field("MODE", (unsigned int)Session.Options.MPModeIndex);
+	stats.Add_Field(FIELD_GAME_MODE, (unsigned int)Session.Options.MPModeIndex);
 	stats.Add_Field("BAMR", (unsigned int)(((Session.Options.BuildOffAlly == true) << 1) + (Session.Options.MCVRedeploy == true)));
-	stats.Add_Field("BASE", (unsigned char)(Session.Options.Bases != false));
+	stats.Add_Field(FIELD_BASES, (unsigned char)(Session.Options.Bases != false));
 
 	char crates = Session.Options.Goodies != false;
-	stats.Add_Field("CRAT", (unsigned int)crates & 0xFF);
+	stats.Add_Field(FIELD_CRATES, (unsigned int)crates & 0xFF);
 
-	stats.Add_Field("AIPL", (unsigned int)Session.Options.AIPlayers);
-	stats.Add_Field("UNIT", (unsigned int)Session.Options.UnitCount);
-	stats.Add_Field("SCEN", Session.ScenarioFileName);
-	stats.Add_Field("PNGS", (unsigned int)g_PingsSent);
-	stats.Add_Field("PNGR", (unsigned int)g_PingsReceived);
+	stats.Add_Field(FIELD_AI_PLAYERS, (unsigned int)Session.Options.AIPlayers);
+	stats.Add_Field(FIELD_START_UNIT_COUNT, (unsigned int)Session.Options.UnitCount);
+	stats.Add_Field(FIELD_SCENARIO, Session.ScenarioFileName);
+	stats.Add_Field(FIELD_PINGS_SENT, (unsigned int)g_PingsSent);
+	stats.Add_Field(FIELD_PINGS_RECEIVED, (unsigned int)g_PingsReceived);
 
 	HouseClass *houses[MAX_PLAYERS];
 	for (int h = 0; h < Houses.Count(); h++) {
@@ -309,8 +339,8 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		}
 	}
 
-	stats.Add_Field("PLRS", (unsigned int)playercount);
-	stats.Add_Field("SPID", (unsigned int)statsid);
+	stats.Add_Field(FIELD_PLAYER_COUNT, (unsigned int)playercount);
+	stats.Add_Field(FIELD_STATS_PACKET_ID, (unsigned int)statsid);
 
 	if (WestwoodOnline_Tournament == 1) {
 		rc_ptr<PlayerProfile> profile = Load_Profile(g_NickName);
@@ -346,20 +376,20 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		}
 	}
 
-	stats.Add_Field("TIME", (int)WestwoodOnline_StartTime);
+	stats.Add_Field(FIELD_START_TIME, (int)WestwoodOnline_StartTime);
 
 	int divisor = GameEndTime / 60;
 	if (divisor != 0) {
-		stats.Add_Field("AFPS", (unsigned int)Frame / (GameEndTime/60));
+		stats.Add_Field(FIELD_FRAME_RATE, (unsigned int)Frame / (GameEndTime/60));
 	} else {
-		stats.Add_Field("AFPS", 0);
+		stats.Add_Field(FIELD_FRAME_RATE, 0);
 	}
 
-	stats.Add_Field("SPED", (unsigned int)Options.GameSpeed);
+	stats.Add_Field(FIELD_SPEED_SETTING, (unsigned int)Options.GameSpeed);
 
 	char	version[128];
 	wsprintf(version, "V%s", VerNum.Version_Name());
-	stats.Add_Field("VERS", version);
+	stats.Add_Field(FIELD_GAME_VERSION, version);
 
 	char path_to_exe[280];
 	FILETIME write_time;
@@ -374,20 +404,20 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 		if (GetFileTime(handle, NULL, NULL, &write_time)) {
 			write_time.dwLowDateTime = htonl(write_time.dwLowDateTime);
 			write_time.dwHighDateTime = htonl(write_time.dwHighDateTime);
-			stats.Add_Field("DATE", (void*)&write_time, sizeof(write_time));
+			stats.Add_Field(FIELD_GAME_BUILD_DATE, (void*)&write_time, sizeof(write_time));
 		}
 	}
 
-	if (Session.WOLWelcomeChoice == 1) {
+	if (Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_MATCH) {
 		stats.Add_Field("BROK", (unsigned int)2);
-	} else if (Session.WOLWelcomeChoice == 2) {
+	} else if (Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP) {
 		stats.Add_Field("BROK", (unsigned int)4);
-	} else if (Session.WOLWelcomeChoice == 4) {
+	} else if (Session.WOLWelcomeChoice == WOL_CHOICE_CUSTOM_MATCH) {
 		stats.Add_Field("BROK", (unsigned int)1);
 	}
 
 	if (Session.MPGameMode != NULL) {
-		stats.Add_Field("ACCO", (unsigned int)Session.MPGameMode->AccomplishmentCode());
+		stats.Add_Field(FIELD_ACCOMPLISHMENT, (unsigned int)Session.MPGameMode->AccomplishmentCode());
 	}
 
 	for (unsigned house = 0; house < playercount; house++) {
@@ -580,7 +610,7 @@ void __fastcall Send_Statistics_Packet(bool wdt)
 
 	delete [] packet;
 
-	DAT_00A8F900 = true;
+	GameStatisticsPacketSent = true;
 }
 
 #undef GET_UNIT_TOTALS

@@ -248,7 +248,7 @@ bool ToolTipManager::Process(void)
 
 		if (str != NULL && wcslen(str) > 0) {
 
-			wcsncpy(CurrentToolTipInfo.Text, str, 256);
+			wcsncpy(CurrentToolTipInfo.Text, str, ARRAY_SIZE(CurrentToolTipInfo.Text));
 
 			CurrentToolTipInfo.Pos.x = LastMousePos.x;
 			CurrentToolTipInfo.Pos.y = LastMousePos.y;

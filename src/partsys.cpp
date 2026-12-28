@@ -458,7 +458,7 @@ void ParticleSystemClass::Smoke_AI(void)
 	}
 }
 
-extern int const DAT_007EFB68 = 12;
+extern int const FireSwayAmplitude = 12;
 
 extern short SineTable[];
 
@@ -519,11 +519,11 @@ void ParticleSystemClass::Railgun_AI(void)
 				Vector3 scaled = (float)Class->SpiralRadius * spiral;
 
 				Vector3 tmp(
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->PositionPerturbationCoefficient,
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->PositionPerturbationCoefficient,
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->PositionPerturbationCoefficient);
 				scaled += tmp;
 
@@ -535,18 +535,18 @@ void ParticleSystemClass::Railgun_AI(void)
 
 				particle->MovementDirection = spiral;
 				Vector3 move(
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->MovementPerturbationCoefficient,
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->MovementPerturbationCoefficient,
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10) - 0.5)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0)) - 0.5)
 						* Class->MovementPerturbationCoefficient);
 				particle->MovementDirection += move;
 				particle->MovementDirection =
 					Normalize(particle->MovementDirection);
 
 				float vp =
-					((Random_Pick(0, 0x7ffffffe) * 4.656612877414201e-10)
+					((Random_Pick(0, 0x7ffffffe) * (1.0 / 2147483646.0))
 						+ velocity_accum - 0.5)
 					* (Class->VelocityPerturbationCoefficient * 0.5);
 

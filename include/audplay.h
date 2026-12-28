@@ -17,7 +17,7 @@ AudioStreamer * __fastcall AudioStreamerCreate(AudioDevice * dev, TimeStamp buff
 void __fastcall AudioStreamerDestroy(AudioStreamer * as);
 void __fastcall AudioStreamerSetAttribs(AudioStreamer * as, AudioAttribs * attribs);
 void __fastcall AudioStreamerSetFadeAttribs(AudioStreamer * as, AudioAttribs * attribs);
-int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag);
+int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int mix_only);
 void __fastcall AudioStreamerStop(AudioStreamer * as);
 void __fastcall AudioStreamerLock(AudioStreamer * as);
 void __fastcall AudioStreamerUnlock(AudioStreamer * as);

@@ -79,7 +79,7 @@ void ShapeButtonClass::ClearShape(void)
 {
 	if (IsShapeLoaded && ShapeData) {
 		delete (void *)ShapeData;
-		ShapeData = 0;
+		ShapeData = NULL;
 		IsShapeLoaded = false;
 		Width = 0;
 		Height = 0;
@@ -102,12 +102,12 @@ int ShapeButtonClass::Draw_Me(int forced)
 		} else {
 			if (ReflectButtonState) {
 				if (IsToFlash) {
-					shapenum = (IsOn != 0) + 3;
+					shapenum = (IsOn != false) + 3;
 				} else {
-					shapenum = (IsOn != 0);
+					shapenum = (IsOn != false);
 				}
 			} else {
-				shapenum = (IsPressed != 0);
+				shapenum = (IsPressed != false);
 			}
 		}
 		Surface *surf = SidebarSurface;

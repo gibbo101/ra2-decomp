@@ -22,7 +22,7 @@ class TabClass: public SidebarClass, private INoticeSink
 		virtual char const * Help_Text(int id) override;
 		virtual void DisposeOfArt(void) override;
 		virtual bool Activate(int control) override;
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) override;
 
 		void Draw_Credits_Tab(void);
 		static void Hilite_Tab(int tab);

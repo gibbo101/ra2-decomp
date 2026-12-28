@@ -36,7 +36,7 @@ class ProgressScreenClass : private INoticeSource
 
 		ColorScheme * Player_Scheme(int index);
 		void Set_Graphic_Data(char const * progbar, char const * background, ConvertClass * drawer);
-		void Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool flag);
+		void Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool filled);
 		void Set_Row_Width(int value);
 		void Bar_Size(int * width, int * height);
 		void Dialog_Size(int * width, int * height);

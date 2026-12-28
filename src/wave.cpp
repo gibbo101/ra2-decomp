@@ -35,6 +35,7 @@
 #include "warhead.h"
 #include "weapon.h"
 #include "zbuffer.h"
+#include "ra2enums.h"
 
 // SYNTHETIC: GAMEMD 0x0075E740 SYMBOL
 // _$E2
@@ -73,7 +74,7 @@ enum {
 
 unsigned short RadiusTable[_RADIUS_TABLE_SIZE][_RADIUS_TABLE_SIZE];
 extern short SineTable[_SINE_TABLE_SIZE];
-short SineTable2[496];
+short MagneticBeamSineTable[496];
 extern int IntensityTable[_INTENSITY_TABLE_SIZE];
 bool _tables_calculated;
 
@@ -111,7 +112,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 		Init_Statics();
 	}
 
-	if (Type == 3) {
+	if (Type == WAVE_MAGNETIC) {
 		Draw_Magnetic(source_coord, target_coord);
 	} else {
 		Draw_NonMagnetic(source_coord, target_coord);
@@ -120,7 +121,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 	Direction = Facing_Between_Points(WaveStartMiddle, WaveEndRight);
 	Unlimbo(StartCoord);
 
-	if (Type > 0 && Type <= 2) {
+	if (Type > WAVE_SONIC && Type <= WAVE_LASER) {
 		WaveProgress = 1.0;
 		LaserEC = 160;
 		WaveShape.Vertices[PolygonShapeStruct::END_LEFT] = WaveEndLeft;
@@ -128,7 +129,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 		WaveShape.Vertices[PolygonShapeStruct::END_RIGHT] = WaveEndRight;
 	}
 
-	Update_Wave();
+	Wave_Shape_AI();
 }
 
 // FUNCTION: GAMEMD 0x0075EBE0
@@ -204,8 +205,8 @@ void WaveClass::Init_Statics(void)
 		SineTable[i] = (short)(fastmath::sin(i * 0.125) * 12 + 0.49);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(SineTable2); i++) {
-		SineTable2[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
+	for (i = 0; i < ARRAY_SIZE(MagneticBeamSineTable); i++) {
+		MagneticBeamSineTable[i] = (short)(fastmath::sin(i * 0.1) * 12 + 0.49);
 	}
 
 	for (i = 0; i < _INTENSITY_TABLE_SIZE; i++) {
@@ -364,7 +365,7 @@ HRESULT STDMETHODCALLTYPE WaveClass::Load(IStream * stream)
 	if (SUCCEEDED(result)) {
 		new (this) WaveClass(NoInitClass());
 
-		if (Type == 3) {
+		if (Type == WAVE_MAGNETIC) {
 			WaveShape.Vertices = (Point2D *)MagPoints;
 		} else {
 			WaveShape.Vertices = &ActiveWave.StartMiddle;
@@ -493,7 +494,7 @@ void WaveClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		case WAVE_SONIC:
 			((WaveClass *)this)->Draw_Sonic(point, cliprect);
 			break;
-		case 3:
+		case WAVE_MAGNETIC:
 			((WaveClass *)this)->Draw_Magnetic_Wave(point, cliprect);
 			break;
 		case WAVE_BIG_LASER:
@@ -684,7 +685,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 void WaveClass::Set_Magnetic_Pixel(int x, int xoff, int y, unsigned short * buffer) const
 {
 	int radius = RadiusTable[y][abs(x - WaveStartMiddle.X - xoff)];
-	int amplitude = abs(SineTable2[WaveEC + radius]);
+	int amplitude = abs(MagneticBeamSineTable[WaveEC + radius]);
 	if (amplitude >= 9) amplitude = 9;
 	unsigned short color = buffer[WaveIntensityTable[amplitude]];
 	int mult = IntensityTable[amplitude];
@@ -987,8 +988,8 @@ void WaveClass::AI(void)
 {
 	int i;
 	switch (Type) {
-		case 3:
-			Update_Wave();
+		case WAVE_MAGNETIC:
+			Wave_Shape_AI();
 			WaveEC -= 1;
 			if (WaveEC < 0) {
 				Delete_Me();
@@ -997,7 +998,7 @@ void WaveClass::AI(void)
 			BASECLASS::AI();
 			return;
 		case WAVE_SONIC:
-			Update_Wave();
+			Wave_Shape_AI();
 			for (i = 0; i < AffectedCells.Count(); i++) {
 				Sonic_Damage(AffectedCells[i]->Cell_Coord());
 			}
@@ -1021,7 +1022,7 @@ void WaveClass::AI(void)
 // FUNCTION: GAMEMD 0x00761030
 void WaveClass::Sonic_AI(void)
 {
-	Update_Wave();
+	Wave_Shape_AI();
 	for (int i = 0; i < AffectedCells.Count(); i++) {
 		Sonic_Damage(AffectedCells[i]->Cell_Coord());
 	}
@@ -1036,7 +1037,7 @@ void WaveClass::Sonic_AI(void)
 // FUNCTION: GAMEMD 0x007610A0
 void WaveClass::Magnetic_AI(void)
 {
-	Update_Wave();
+	Wave_Shape_AI();
 	WaveEC -= 1;
 	if (WaveEC < 0) {
 		Delete_Me();
@@ -1142,7 +1143,7 @@ void WaveClass::Draw_NonMagnetic(Coord const & source_coord, Coord const & targe
 		end_coord.Z += 50;
 	}
 
-	if (Type == 3) { // Magnetic wave
+	if (Type == WAVE_MAGNETIC) { // Magnetic wave
 		end_coord.Z += 50;
 	}
 	Lerp_From(start_coord, target_coord, WaveLengthFactor[Type]);
@@ -1250,7 +1251,7 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 		end_coord.Z += 50;
 	}
 
-	if (Type == 3) { // Magnetic wave
+	if (Type == WAVE_MAGNETIC) { // Magnetic wave
 		end_coord.Z += 50;
 	}
 	Lerp_From(start_coord, target_coord, WaveLengthFactor[Type]);
@@ -1339,19 +1340,19 @@ void WaveClass::Draw_Magnetic(Coord const & source_coord, Coord const & target_c
 // SYNTHETIC: GAMEMD 0x00762AE0 SYMBOL
 // _$E133
 // FUNCTION: GAMEMD 0x00762AF0
-void WaveClass::Update_Wave(void)
+void WaveClass::Wave_Shape_AI(void)
 {
-	if (WaveProgress - FadeProgress > 0.1 && Type == 0) {
+	if (WaveProgress - FadeProgress > 0.1 && Type == WAVE_SONIC) {
 		ShouldEnd = true;
 	}
 
-	if (WaveEC == (int)(1.0 / WaveStep) && Type == 3) {
+	if (WaveEC == (int)(1.0 / WaveStep) && Type == WAVE_MAGNETIC) {
 		WaveEC = 64;
 		WaveCount++;
 	}
 
 	if (Target != NULL && Source != NULL && WaveEC != (int)(1.0 / WaveStep) && Source->TarCom == Target) {
-		if (Type != 3) {
+		if (Type != WAVE_MAGNETIC) {
 			if ((Source->PositionCoord - Target->As_Coord()).Length() > CELL_LEPTON_DIAG * 6.0) {
 				IsWaveActive = false;
 				ShouldEnd = true;
@@ -1363,16 +1364,16 @@ void WaveClass::Update_Wave(void)
 	}
 
 	if (IsWaveActive) {
-		if (Type == 3 && Target != NULL && Target->RTTI == RTTI_UNIT) {
+		if (Type == WAVE_MAGNETIC && Target != NULL && Target->RTTI == RTTI_UNIT) {
 			Draw_Magnetic(Target->As_Coord(), Source->Fire_Coord(0, Coord(0, 0, 0)));
-		} else if (Type == 3) {
+		} else if (Type == WAVE_MAGNETIC) {
 			Draw_Magnetic(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
 		} else {
 			Draw_NonMagnetic(Source->Fire_Coord(0, Coord(0, 0, 0)), Target->As_Coord());
 		}
 	}
 
-	if (Type == 3) {
+	if (Type == WAVE_MAGNETIC) {
 		if (WaveProgress < 1.0 && IsWaveActive) {
 			WaveProgress += WaveStep;
 			if (WaveProgress > 0.98) {

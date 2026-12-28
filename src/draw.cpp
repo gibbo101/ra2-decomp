@@ -5,8 +5,8 @@
 
 #include "always.h"
 
-#include "draw.h"
 
+#include "draw.h"
 #include "blit.h"
 #include "bsurface.h"
 #include "convert.h"
@@ -41,8 +41,8 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 	convert.Set_Remap(remap);
 	int x = point.X;
 	int y = point.Y;
-	Rect rect = shp->GetFrameBounds(shapenum);
-	void const * buffer = shp->GetPixels(shapenum);
+	Rect rect = shp->Get_Rect(shapenum);
+	void const * buffer = shp->Get_Data(shapenum);
 	int width = shp->Get_Width();
 	int height = shp->Get_Height();
 	BSurface const shape(rect.Width, rect.Height, 1, (void *)buffer);
@@ -53,8 +53,8 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 	Rect z_rect;
 
 	if (zshp != NULL) {
-		z_rect = zshp->GetFrameBounds(z_shapenum);
-		z_shape = new BSurface(z_rect.Width, z_rect.Height, 1, zshp->GetPixels(z_shapenum));
+		z_rect = zshp->Get_Rect(z_shapenum);
+		z_shape = new BSurface(z_rect.Width, z_rect.Height, 1, zshp->Get_Data(z_shapenum));
 	} else {
 		z_shape = NULL;
 		z_rect = RECT_NONE;
@@ -78,26 +78,26 @@ void Draw_Shape(Surface & surface, ConvertClass & convert, ShapeSet const * shap
 		zpoint += z_rect.Top_Left();
 		Rect zr(-zpoint.X, -zpoint.Y, z_rect.Width, z_rect.Height);
 		rect = Intersect(rect, zr);
-		if (rect.Width <= 0 || rect.Height <= 0) goto done;
 	}
 
-	if (remap != NULL) {
-		flags = ShapeFlags_Type(flags | SHAPE_REMAP);
-	}
-
-	if (shp->HasCompression(shapenum)) {
-		RLEBlitter const * blitter = convert.RLEBlitter_From_Flags(flags);
-		if (blitter != NULL) {
-			RLE_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, rect, rect, *blitter, height_offset, zgrad, intensity, 0, z_shape, zpoint, tint_color);
+	if (zshp == NULL || (rect.Width > 0 && rect.Height > 0)) {
+		if (remap != NULL) {
+			flags = ShapeFlags_Type(flags | SHAPE_REMAP);
 		}
-	} else {
-		Blitter const * blitter = convert.Blitter_From_Flags(flags);
-		if (blitter != NULL) {
-			Bit_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, shape.Get_Rect(), rect, *blitter, height_offset, zgrad, intensity, tint_color, 0);
+
+		if (shp->Is_RLE_Compressed(shapenum)) {
+			RLEBlitter const * blitter = convert.RLEBlitter_From_Flags(flags);
+			if (blitter != NULL) {
+				RLE_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, rect, rect, *blitter, height_offset, zgrad, intensity, 0, z_shape, zpoint, tint_color);
+			}
+		} else {
+			Blitter const * blitter = convert.Blitter_From_Flags(flags);
+			if (blitter != NULL) {
+				Bit_Blit(surface, bounds, Rect(x, y, rect.Width, rect.Height), shape, shape.Get_Rect(), rect, *blitter, height_offset, zgrad, intensity, tint_color, 0);
+			}
 		}
 	}
 
-done:
 	if (z_shape != NULL) {
 		delete z_shape;
 	}

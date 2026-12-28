@@ -26,6 +26,8 @@
 #include "teamtype.h"
 #include "techno.h"
 #include "techtype.h"
+#include "absflags.hh"
+#include "teleport.hh"
 
 // SYNTHETIC: GAMEMD 0x0065D6C0 SYMBOL
 // _$E2
@@ -150,7 +152,7 @@ static bool _Create_Paradrop(TeamTypeClass const * teamtype, FootClass * object,
 			dest = teamtype->Get_Transport_Origin();
 		} else {
 			int source = object->House->Control.Edge;
-			if (source < 0 || source > 3) {
+			if (source < SOURCE_NORTH || source > SOURCE_WEST) {
 				source = object->House->Get_Edge();
 			}
 			dest = Map.Calculated_Cell((SourceType)source, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
@@ -278,22 +280,17 @@ FootClass * _Create_Group(TeamTypeClass const * teamtype)
 
 				if (team != NULL) {
 					ScenarioInit++;
-					team->AddMember(temp, false);
+					team->Add(temp, false);
 					ScenarioInit--;
 					temp->IsInitiated = true;
 				}
 
 				if (tclass->Max_Passengers() > 0 && teamtype->IsFull) {
-					if (has_air_transport) {
-						if (temp->RTTI == RTTI_AIRCRAFT) goto transporter;
-					} else {
-						if (temp->RTTI == RTTI_UNIT) {
-transporter:
-							if (tclass->Naval || !anynaval) {
-								temp->Next = transport;
-								transport = temp;
-								continue;
-							}
+					if ((has_air_transport && temp->RTTI == RTTI_AIRCRAFT) || (!has_air_transport && temp->RTTI == RTTI_UNIT)) {
+						if (tclass->Naval || !anynaval) {
+							temp->Next = transport;
+							transport = temp;
+							continue;
 						}
 					}
 				}
@@ -382,7 +379,7 @@ bool Create_Reinforcement(TeamTypeClass const * teamtype, FootClass * object, Ce
 				object->Locomotion->Move_To(newcell.As_Coord());
 				object->UpdateSight(false, false, false, NULL, 0);
 				Coord c = object->Position;
-				Map.RevealArea3(c, 0, object->LastSightRange + 3, 0);
+				Map.RevealArea3(c, 0, object->LastSightRange + 3, false);
 				placed = true;
 			} else if (burrow) {
 				Coord coord = Map[newcell].Cell_Coord() - Coord(0, 0, 400);
@@ -488,7 +485,7 @@ int __fastcall Create_Paradrop_Planes(HouseClass * house, int air, int number, M
 		obj->IsALoaner = true;
 
 		int edge = house->Control.Edge;
-		if (edge < 0 || edge > 3) edge = house->Get_Edge();
+		if (edge < SOURCE_NORTH || edge > SOURCE_WEST) edge = house->Get_Edge();
 		Cell newcell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 
 		obj->QueueMission(mission, false);
@@ -532,7 +529,7 @@ int __fastcall Create_Airstrike_Planes(HouseClass * house, int air, int number, 
 	TechnoTypeClass const * type = (TechnoTypeClass *)AircraftTypes[air];
 
 	int edge = house->Control.Edge;
-	if (edge < 0 || edge > 3) edge = house->Get_Edge();
+	if (edge < SOURCE_NORTH || edge > SOURCE_WEST) edge = house->Get_Edge();
 	Cell edgecell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 
 	int sub;
@@ -544,7 +541,7 @@ int __fastcall Create_Airstrike_Planes(HouseClass * house, int air, int number, 
 
 		obj->Airstrike = sender;
 		obj->IsALoaner = true;
-		FootClass * foot = (obj->AbstractFlags & 4) ? (FootClass *)obj : NULL;
+		FootClass * foot = (obj->AbstractFlags & ABSTRACT_FOOT) ? (FootClass *)obj : NULL;
 		if (sender != NULL && foot != NULL) {
 			foot->Member = sender->FirstObject;
 			sender->FirstObject = foot;
@@ -600,7 +597,7 @@ int __fastcall Create_Spy_Planes(HouseClass * house, int air, int number, Missio
 		obj->IsALoaner = true;
 
 		int edge = house->Control.Edge;
-		if (edge < 0 || edge > 3) edge = house->Get_Edge();
+		if (edge < SOURCE_NORTH || edge > SOURCE_WEST) edge = house->Get_Edge();
 		Cell newcell = Map.Calculated_Cell((SourceType)edge, CELL_NONE, CELL_NONE, SPEED_WINGED, true, MZONE_NORMAL);
 
 		obj->QueueMission(mission, false);
@@ -672,8 +669,8 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 
 		Coord coord = Map[origin].Center_Coord();
 		if (!isunit && !isair) {
-			coord.X += ((object->Ammo & 3) - 2) << 8;
-			coord.Y += ((object->Ammo & 0xC) - 4) << 6;
+			coord.X += ((object->Ammo & 3) - 2) * CELL_LEPTON_W;
+			coord.Y += ((object->Ammo & 0xC) - 4) * (CELL_LEPTON_H / 4);
 		}
 		if (!isair) {
 			object->Ammo--;
@@ -738,7 +735,7 @@ bool __fastcall Do_Chrono_Reinforcements(TeamTypeClass const * teamtype, WAYPOIN
 	object->Next = NULL;
 	while (object != NULL) {
 		object->Mark(MARK_UP);
-		object->TeleportState = 3;
+		object->TeleportState = TELEPORT_FIND_ARRIVAL;
 		object->Commence();
 		object = placed;
 		if (object != NULL) {

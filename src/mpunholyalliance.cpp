@@ -45,7 +45,7 @@
 // SYNTHETIC: GAMEMD 0x005CB380 SYMBOL
 // _$E48
 
-int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int flag);
+int __fastcall Scan_Place_Object(ObjectClass * object, Cell const & cell, int start);
 
 // FUNCTION: GAMEMD 0x005CB3A0
 UnholyAlliance::UnholyAlliance(WideWstring const & title, WideWstring const & tooltip, Wstring const & inifile, Wstring const & mapfilter, bool randommapsallowed, int modeindex) :

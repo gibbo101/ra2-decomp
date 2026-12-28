@@ -33,7 +33,7 @@
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
-namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+namespace OwnerDraw { HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x005EF2D0 SYMBOL
 // _$E9
@@ -83,7 +83,7 @@ GameType Select_Serial_Dialog(void)
 	GameType retval = (GameType)-1;
 	SerialSettingsType *settings;
 
-	HWND dialog = UI::BeginDialog(IDD_SELECT_SERIAL, Select_Serial_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_SELECT_SERIAL, Select_Serial_Dialog_Proc, 0);
 
 	if (dialog) {
 		SetWindowLong(dialog, DWL_USER, (LONG)&rc);
@@ -101,7 +101,7 @@ GameType Select_Serial_Dialog(void)
 
 		while (retval == -1) {
 			while (rc < 0) {
-				if (UI::Updated() == true) {
+				if (OwnerDraw::Dialog_Message_Handler() == true) {
 					break;
 				}
 				Title_Screen_Restore();
@@ -192,7 +192,7 @@ GameType Select_Serial_Dialog(void)
 							case (1):
 								Session.ModemType = MODEM_NULL_HOST;
 								Session.Type = GAME_NULL_MODEM;
-								if (ModemHost().Dialog() == 1) {
+								if (ModemHost().Dialog() == true) {
 									retval = GAME_NULL_MODEM;
 									break;
 								} else {
@@ -203,7 +203,7 @@ GameType Select_Serial_Dialog(void)
 							case (2):
 								Session.ModemType = MODEM_NULL_JOIN;
 								Session.Type = GAME_NULL_MODEM;
-								if (ModemGuest().Dialog() == 1) {
+								if (ModemGuest().Dialog() == true) {
 									retval = GAME_NULL_MODEM;
 									break;
 								} else {
@@ -243,7 +243,7 @@ GameType Select_Serial_Dialog(void)
 			rc = -1;
 		}
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 		return(retval);
 	}
 
@@ -254,7 +254,7 @@ GameType Select_Serial_Dialog(void)
 BOOL CALLBACK Select_Serial_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int *retval;
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		switch (message) {
 			case WM_COMMAND:
@@ -433,7 +433,7 @@ static int Test_Null_Modem(void)
 
 				while (true) {
 
-					if (UI::Updated() == 1 || ModemDialogIsOpen) {
+					if (OwnerDraw::Dialog_Message_Handler() == true || ModemDialogIsOpen) {
 						retval = 0;
 						break;
 					}
@@ -483,7 +483,7 @@ static int Test_Null_Modem(void)
 					}
 				}
 
-				UI::EndDialog(dialog);
+				OwnerDraw::End_Dialog(dialog);
 			}
 		}
 	}
@@ -557,7 +557,7 @@ void Destroy_Null_Connection(int id, int error)
 	}
 
 	if (wcslen(txt)) {
-		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(TPF_USE_GRAD_PAL|TPF_FULLSHADOW|TPF_6PT_GRAD), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 		Map.Flag_To_Redraw();
 	}
 
@@ -575,7 +575,7 @@ void Destroy_Null_Connection(int id, int error)
 
 	if (Session.NumPlayers == 1) {
 		swprintf(txt, L"%s", StringTable::LoadString("TXT_JUST_YOU_AND_ME", NULL, "D:\\ra2mdpost\\NullDlg.CPP", 0x1935));
-		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(TPF_USE_GRAD_PAL|TPF_FULLSHADOW|TPF_6PT_GRAD), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 		Map.Flag_To_Redraw();
 	}
 }
@@ -600,7 +600,7 @@ bool Reconnect_Null_Modem(void)
 
 		starttime = lastmsgtime = TickCount;
 		while (process == true) {
-			if (UI::Updated() == true || ModemDialogIsOpen != false) {
+			if (OwnerDraw::Dialog_Message_Handler() == true || ModemDialogIsOpen != false) {
 				retval = false;
 				break;
 			}
@@ -645,7 +645,7 @@ bool Reconnect_Null_Modem(void)
 			}
 		}
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	return(retval);

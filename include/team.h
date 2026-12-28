@@ -108,9 +108,9 @@ class TeamClass : public AbstractClass
 		virtual void Compute_CRC(CRCEngine & crc) const override;
 
 		bool Add(FootClass *);
-		bool AddMember(FootClass *, bool);
-		bool Remove(FootClass *, int typeindex=-1, bool = false);
-		bool Can_Add(FootClass * obj, int & typeindex, bool flag) const;
+		bool Add(FootClass * obj, bool force);
+		bool Remove(FootClass * obj, int typeindex=-1, bool keep_mission = false);
+		bool Can_Add(FootClass * obj, int & typeindex, bool force) const;
 		bool Is_Empty(void) const {return(Member == NULL);}
 		FootClass * Get_Member(void) {return(Member);}
 		void Team_Members(TEAM_MEMBER_LIST & list);
@@ -194,18 +194,18 @@ class TeamClass : public AbstractClass
 		void TMission_FLASH(TeamMissionClass * mission, bool);
 		void TMission_PLAY_ANIM(TeamMissionClass * mission, bool);
 		void TMission_TALK_BUBBLE(TeamMissionClass * mission, bool);
-		void TMission_ATT_WAYPT_BUILDING(TeamMissionClass * mission, bool);
+		void TMission_ATT_WAYPT_BUILDING(TeamMissionClass * mission, bool first_time);
 		void TMission_ENTER_GRINDER(TeamMissionClass * mission, bool);
 		void TMission_ENTER_BIO_REACTOR(TeamMissionClass * mission, bool);
 		void TMission_ENTER_TANK_BUNKER(TeamMissionClass * mission, bool);
 		void TMission_ENTER_BATTLE_BUNKER(TeamMissionClass * mission, bool);
-		void TMission_MOVE_TO_ENEMY_APPROACH(TeamMissionClass * mission, bool);
-		void TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool);
+		void TMission_MOVE_TO_ENEMY_APPROACH(TeamMissionClass * mission, bool first_time);
+		void TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool first_time);
 		void TMission_IRON_CURTAIN(TeamMissionClass * mission, bool);
 		void TMission_CHRONO_BUILDING(TeamMissionClass * mission, bool);
 		void TMission_CHRONO_ATTACK(TeamMissionClass * mission, bool);
 		void TMission_GARRISON_STRUCTURE(TeamMissionClass * mission, bool);
-		void TMission_MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY(TeamMissionClass * mission, bool);
+		void TMission_MOVETO_FRIENDLY_BUILDING_WITH_PROPERTY(TeamMissionClass * mission, bool first_time);
 
 		int Recruit(int typeindex);
 		bool Is_A_Member(void const * who) const;

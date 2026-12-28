@@ -21,7 +21,7 @@
 // SYNTHETIC: GAMEMD 0x0053F880 SYMBOL
 // _$E13
 void __cdecl DebugString(char const * format, ...);
-extern int DAT_00841F3C;
+extern int PacketRouterLocalPort;
 #include "ownertalk.h"
 // SYNTHETIC: GAMEMD 0x0053F8A0 SYMBOL
 // _$E23
@@ -106,7 +106,7 @@ int IPXGlobalConnClass::Send_Packet (void * buf, int buflen,
 	}
 
 	((GlobalHeaderType *)PacketBuf)->ProductID = ProductID;
-	((GlobalHeaderType *)PacketBuf)->Field3 = 0;
+	((GlobalHeaderType *)PacketBuf)->DestSet = 0;
 
 	if (address != NULL) {
 		dest_addr = (*address);
@@ -165,7 +165,7 @@ int IPXGlobalConnClass::Receive_Packet(void * buf, int buflen, IPXAddressClass *
 		ackpacket.Code = PACKET_ACK;
 		ackpacket.PacketID = packet->PacketID;
 		ackpacket.ProductID = ProductID;
-		ackpacket.Field3 = 0;
+		ackpacket.DestSet = 0;
 		DebugString("Sending global ack packet to port %d\n", port);
 		ConnectionClass * global_channel = Ipx.LobbyChannel;
 		if (!Send((char *)&ackpacket, sizeof(GlobalHeaderType), address, sizeof(IPXAddressClass),
@@ -277,7 +277,7 @@ int IPXGlobalConnClass::Send(char *buf, int buflen, void *extrabuf, int extralen
 		return(Broadcast (buf, buflen));
 	}
 
-	if (Session.Type == GAME_IPX && IsBridge && !memcmp (addr, BridgeNet, 4)) {
+	if (Session.Type == GAME_IPX && IsBridge && !memcmp (addr, BridgeNet, sizeof(BridgeNet))) {
 		return(Send_To (buf, buflen, addr, BridgeNode, flag, 0));
 	}
 	return(Send_To (buf, buflen, addr, NULL, flag, port));
@@ -304,7 +304,7 @@ int IPXGlobalConnClass::Service_Receive_Queue (void)
 // FUNCTION: GAMEMD 0x00540110
 void IPXGlobalConnClass::Discard_Old_Packets(unsigned age)
 {
-	DebugString("Stripping queue entries older than %d seconds. Num receive = %d\n", age / 60, Queue->Num_Receive());
+	DebugString("Stripping queue entries older than %d seconds. Num receive = %d\n", age / TIMER_SECOND, Queue->Num_Receive());
 
 	for (int i = 0; i < Queue->Num_Receive(); i++) {
 		ReceiveQueueType *entry = Queue->Get_Receive(i);
@@ -315,7 +315,7 @@ void IPXGlobalConnClass::Discard_Old_Packets(unsigned age)
 
 			if ((int)(entry->ReceiveTime + age) < (int)TickCount) {
 				DebugString("Stripping global packet due to age of %d seconds\n",
-					((int)TickCount - (int)entry->ReceiveTime) / 60);
+					((int)TickCount - (int)entry->ReceiveTime) / TIMER_SECOND);
 
 				unsigned int id = ((GlobalHeaderType *)entry->Buffer)->PacketID;
 				for (int j = 0; j < MaxRXIndex; j++) {
@@ -329,7 +329,7 @@ void IPXGlobalConnClass::Discard_Old_Packets(unsigned age)
 			}
 			else {
 				DebugString("Leaving global packet due to age of %d seconds\n",
-					((int)TickCount - (int)entry->ReceiveTime) / 60);
+					((int)TickCount - (int)entry->ReceiveTime) / TIMER_SECOND);
 			}
 		}
 	}
@@ -405,12 +405,12 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 	dest = *address;
 	if (immed) {
 		address->Get_Address(net, node);
-		memcpy(net, immed, 4);
+		memcpy(net, immed, sizeof(net));
 		dest.Set_Address(net, node, 0);
 	}
 
 	if (Session.Type == GAME_INTERNET && !flag && Session.ViaPacketRouter && IsRouted) {
-		if (!((GlobalHeaderType *)buf)->Field3) {
+		if (!((GlobalHeaderType *)buf)->DestSet) {
 			IPXAddressClass target = dest;
 
 			target.Get_Address(net, node);
@@ -426,29 +426,29 @@ int IPXGlobalConnClass::Send_To(char *buf, int buflen, IPXAddressClass *address,
 			if (!result) {
 				result = 1;
 			}
-			((GlobalHeaderType *)buf)->Field3 = result;
+			((GlobalHeaderType *)buf)->DestSet = result;
 		}
 
 		dest = Session.PacketRouterAddress;
-		dest_port = DAT_00841F3C;
+		dest_port = PacketRouterLocalPort;
 		if (Session.PacketRouterAddressTranslate == Session.Players[0]->Address && dest.Is_Same_Node(Session.Players[0]->Address)) {
 			((GlobalHeaderType *)buf)->ForwardPort = 0;
-			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
+			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, sizeof(((GlobalHeaderType *)buf)->ForwardAddress));
 		}
 		else {
 			dest_port = Session.PacketRouterPort;
-			((GlobalHeaderType *)buf)->ForwardPort = DAT_00841F3C;
-			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
+			((GlobalHeaderType *)buf)->ForwardPort = PacketRouterLocalPort;
+			memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, sizeof(((GlobalHeaderType *)buf)->ForwardAddress));
 		}
 	}
 	else {
 		((GlobalHeaderType *)buf)->ForwardPort = 0;
-		memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, 4);
+		memset(&((GlobalHeaderType *)buf)->ForwardAddress, 0, sizeof(((GlobalHeaderType *)buf)->ForwardAddress));
 		dest_port = port;
 	}
 
 	if (PacketTransport) {
-		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, IsRouted == 0, dest_port);
+		PacketTransport->WriteTo(buf, buflen, &dest, sizeof(dest), flag, IsRouted == false, dest_port);
 	}
 	return(1);
 }

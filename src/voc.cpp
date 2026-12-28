@@ -54,10 +54,10 @@ void Audio_Stop_Events(void);
 void __fastcall Audio_Stop_Events(void);
 
 bool SoundsEnabled = true;
-int DefaultSoundPriority = 2;
+int DefaultSoundPriority = AUDIO_PRIORITY_NORMAL;
 float DefaultSoundVolume = 80.0f;
 float DefaultSoundMinVolume = 20.0f;
-int DefaultSoundType = 0x20;
+int DefaultSoundType = AUDIO_EVENT_TYPE_SCREEN;
 int DefaultSoundRange = 10;
 int DefaultSoundLimit = 5;
 ListHead Audio_Static_Sound_List;
@@ -145,7 +145,7 @@ bool VocClass::Read_INI(INIClass & ini)
 	} else if (volume <= 0.0f) {
 		volume = 0.0f;
 	}
-	Voc->Audio_Event_Type_Set_Volume((int)(volume * 16384.0f));
+	Voc->Audio_Event_Type_Set_Volume((int)(volume * AUDIO_VOLUME_MAX));
 
 	Voc->Audio_Event_Type_Set_Percent(ini.Get_Int(Name(), "VShift", 0));
 
@@ -182,7 +182,7 @@ bool VocClass::Read_INI(INIClass & ini)
 	token = strtok(buffer, " \t\n");
 	int type = DefaultSoundType;
 	if (token != NULL) {
-		type = 0x20;
+		type = AUDIO_EVENT_TYPE_SCREEN;
 		while (token != NULL) {
 			Audio_Event_Apply_Keyword(&type, token);
 			token = strtok(NULL, " \t\n");
@@ -245,9 +245,9 @@ void * VocClass::PlayGlobal(int voc, float volume, int panning, AudioController 
 	}
 
 	if (type != NULL) {
-		unsigned level = (unsigned)(volume * 16384.0f);
-		if (level >= 0x4000) {
-			level = 0x4000;
+		unsigned level = (unsigned)(volume * AUDIO_VOLUME_MAX);
+		if (level >= AUDIO_VOLUME_MAX) {
+			level = AUDIO_VOLUME_MAX;
 		}
 		if (event == NULL) {
 			event = AudioEventCreate(type);
@@ -289,9 +289,9 @@ void * VocClass::PlayAt(int voc, Coord const & coord, AudioController * controll
 		int panning;
 		float volume = Volume_At(coord, &panning, type);
 		if (volume > 0.0f) {
-			unsigned level = (unsigned)(volume * 16384.0f);
-			if (level >= 0x4000) {
-				level = 0x4000;
+			unsigned level = (unsigned)(volume * AUDIO_VOLUME_MAX);
+			if (level >= AUDIO_VOLUME_MAX) {
+				level = AUDIO_VOLUME_MAX;
 			}
 			if (event == NULL) {
 				event = AudioEventCreate(type);
@@ -320,11 +320,11 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 	float halfWidth = TacticalRect.Width * 0.5f;
 	float halfHeight = TacticalRect.Height * 0.5f;
 	float width = halfWidth + halfWidth;
-	float range = (float)(voc->Audio_Event_Type_Range() * 60);
+	float range = (float)(voc->Audio_Event_Type_Range() * ISO_TILE_PIXEL_W);
 	int type = voc->Audio_Event_Type_Flags();
 
-	if (type & 0x800) {
-		Cell cell = Cell(coord.X / 256, coord.Y / 256);
+	if (type & AUDIO_EVENT_TYPE_SHROUD) {
+		Cell cell = Cell(coord.X / CELL_LEPTON_W, coord.Y / CELL_LEPTON_H);
 		if (cell == CELL_NONE) {
 			return 0.0f;
 		}
@@ -339,7 +339,7 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 	float offset = point.X - halfWidth;
 	float x = abs((int)offset);
 	float y = abs((int)(point.Y - halfHeight));
-	if (!(type & 0x40)) {
+	if (!(type & AUDIO_EVENT_TYPE_LOCAL)) {
 		x -= halfWidth;
 		y -= halfHeight;
 		if (x < 0.0f) {
@@ -355,7 +355,7 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 		volume = (range - (x > y ? x : y)) / range;
 	}
 
-	if (type & 0x10) {
+	if (type & AUDIO_EVENT_TYPE_GLOBAL) {
 		if (voc->Audio_Event_Type_Get_Rate() > volume) {
 			volume = voc->Audio_Event_Type_Get_Rate();
 		}
@@ -370,7 +370,7 @@ float __fastcall Volume_At(Coord const & coord, int * panning, VocEvent * voc)
 	} else if (offset > width) {
 		offset = width;
 	}
-	*panning = (int)(offset * 8192.0f / width + 8192.0f);
+	*panning = (int)(offset * AUDIO_PAN_CENTER / width + AUDIO_PAN_CENTER);
 	return volume;
 }
 
@@ -392,9 +392,9 @@ AudioEvent * __fastcall Voc_Update_At(Coord const & coord, AudioController * con
 					}
 				}
 				if (event != NULL) {
-					unsigned level = (unsigned)(volume * 16384.0f);
-					if (level >= 0x4000) {
-						level = 0x4000;
+					unsigned level = (unsigned)(volume * AUDIO_VOLUME_MAX);
+					if (level >= AUDIO_VOLUME_MAX) {
+						level = AUDIO_VOLUME_MAX;
 					}
 					AudioController::AdjustAudioEventVolume(event, level);
 					AudioController::AdjustAudioEventPanning(event, panning);
@@ -532,7 +532,7 @@ void Sound_Resume_All(void)
 }
 
 // FUNCTION: GAMEMD 0x007510D0
-void Init_Voc_List(INIClass & ini)
+void Init_Vocs(INIClass & ini)
 {
 	char buffer[2048];
 	char name[32];
@@ -562,7 +562,7 @@ void Init_Voc_List(INIClass & ini)
 		ini.Get_String("Defaults", "Type", "", buffer, sizeof(buffer));
 		token = strtok(buffer, " \t\n");
 		if (token != NULL) {
-			DefaultSoundType = 0x20;
+			DefaultSoundType = AUDIO_EVENT_TYPE_SCREEN;
 			while (token != NULL) {
 				Audio_Event_Apply_Keyword(&DefaultSoundType, token);
 				token = strtok(NULL, " \t\n");
@@ -577,9 +577,9 @@ void Init_Voc_List(INIClass & ini)
 		int count = ini.Entry_Count("SoundList");
 		for (int i = 0; i < count; i++) {
 			if (ini.Get_String("SoundList", ini.Get_Entry("SoundList", i), "", name, sizeof(name))) {
-				int index = VocClass::FindIndex(name);
+				int index = VocClass::From_Name(name);
 				VocClass * entry;
-				if (index == -1) {
+				if (index == VOC_NONE) {
 					entry = new VocClass(name);
 				} else {
 					entry = VocArray[index];
@@ -608,8 +608,8 @@ void Free_Vocs(void)
 }
 
 // FUNCTION: GAMEMD 0x007514D0
-// VocClass::FindIndex
-int __fastcall VocClass::FindIndex(char const * name)
+// VocClass::From_Name
+int __fastcall VocClass::From_Name(char const * name)
 {
 	if (name != NULL) {
 		for (int i = 0; i < VocArray.Count(); i++) {
@@ -618,14 +618,14 @@ int __fastcall VocClass::FindIndex(char const * name)
 			}
 		}
 	}
-	return -1;
+	return VOC_NONE;
 }
 
 // FUNCTION: GAMEMD 0x00751520
 VocClass * __fastcall VocClass_From_Name(char const * name)
 {
 	if (name != NULL && stricmp(name, "<none>") != 0) {
-		for (int i = 0; i < VocArray.Count(); i++) {
+		for (int i = VOC_FIRST; i < VocArray.Count(); i++) {
 			if (stricmp(name, VocArray[i]->Name()) == 0) {
 				return VocArray[i];
 			}
@@ -655,7 +655,7 @@ int __fastcall Voc_Index_Of(VocClass * entry)
 			return i;
 		}
 	}
-	return -1;
+	return VOC_NONE;
 }
 
 // FUNCTION: GAMEMD 0x007515F0
@@ -682,11 +682,11 @@ HRESULT __fastcall Voc_Static_Save(IStream * stream)
 				int Index;
 				Coord Position;
 			} entry;
-			int index = -1;
+			int index = VOC_NONE;
 			entry.Index = index;
 			if (node->Controller.EventType) {
 				char const * name = node->Controller.EventType->Audio_Event_Type_Name();
-				if (name) index = VocClass::FindIndex(name);
+				if (name) index = VocClass::From_Name(name);
 				entry.Index = index;
 			}
 			entry.Position.X = node->Position.X;
@@ -715,7 +715,7 @@ HRESULT __fastcall Static_Sounds_Load(IStream * stream)
 			} entry;
 			result = stream->Read(&entry, sizeof(entry), NULL);
 			if (FAILED(result)) break;
-			if (entry.Index != -1 && entry.Index < VocArray.Count() && entry.Index >= 0) {
+			if (entry.Index != VOC_NONE && entry.Index < VocArray.Count() && entry.Index >= 0) {
 				VocClass * restored = VocArray[entry.Index];
 				if (restored->Voc != NULL && restored->Voc->Audio_Event_Type_Loops_Forever()) {
 					VocClass::PlayIndexAtPos(entry.Index, Coord(entry.Position), 0);

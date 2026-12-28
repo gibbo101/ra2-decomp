@@ -215,7 +215,7 @@ inline VocType CCINIClass::Get_VocType(char const * section, char const * key, V
 {
 	char buffer[128];
 	if (Get_String(section, key, "", buffer, sizeof(buffer))) {
-		VocType voc = (VocType)VocClass::FindIndex(buffer);
+		VocType voc = (VocType)VocClass::From_Name(buffer);
 		if (voc != VOC_NONE) return voc;
 	}
 	return fallback;

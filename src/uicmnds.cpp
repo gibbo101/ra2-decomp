@@ -8,6 +8,7 @@
 #include "rect.h"
 #include "geometry.h"
 #include "cast.h"
+#include "buildcat.hh"
 
 extern bool AllowVoice;
 
@@ -104,8 +105,18 @@ PlanningNodeClass * Planning_Get_Highlighted_Node(void);
 void __fastcall Planning_Send_Delete_Event(PlanningNodeClass * node);
 void Planning_Begin(void);
 void Planning_End(void);
-void __fastcall Planning_Intro(bool a, bool b);
+void __fastcall Planning_Intro(bool button, bool intro);
 #include "beacon.h"
+#include "audattr.h"
+#include "absflags.hh"
+#include "navcycle.hh"
+
+enum VeterancyNavType {
+	VETERANCY_ELITE,
+	VETERANCY_VETERAN,
+	VETERANCY_ROOKIE
+};
+
 extern BeaconManagerClass BeaconManager;
 
 
@@ -166,7 +177,7 @@ static int Command_Message_Color(void)
 void __fastcall Show_Command_Message(wchar_t const * text, int timeout)
 {
 	if (timeout == -1) {
-		timeout = 240;
+		timeout = 4 * TIMER_SECOND;
 	}
 	Session.Messages.Add_Message(NULL, 0, text, Command_Message_Color(), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), timeout, true);
 }
@@ -194,8 +205,8 @@ void Deploy_Command(void)
 		BuildingClass * first = (BuildingClass *)CurrentObject[0];
 		if (Is_Target_Building(first) && first->GetOccupantCount() > 0 && first->House->Is_Player_Control()) {
 			object = CurrentObject[0];
-			if (object && (object->AbstractFlags & 1) && ((TechnoClass *)object)->ClickedEvent(EventClass::DEPLOY)) {
-				VocClass::PlayGlobal(Rule->DeploySound, 1.0f, 0x2000);
+			if (object && (object->AbstractFlags & ABSTRACT_TECHNO) && ((TechnoClass *)object)->ClickedEvent(EventClass::DEPLOY)) {
+				VocClass::PlayGlobal(Rule->DeploySound, 1.0f, AUDIO_PAN_CENTER);
 			}
 			return;
 		}
@@ -225,7 +236,7 @@ void Deploy_Command(void)
 	}
 	for (int j = 0; j < count; j++) {
 		object = CurrentObject[j];
-		if (object && (object->Can_Player_Move() || object->Can_Player_Fire()) && (object->AbstractFlags & 1)) {
+		if (object && (object->Can_Player_Move() || object->Can_Player_Fire()) && (object->AbstractFlags & ABSTRACT_TECHNO)) {
 			TechnoClass * techno = (TechnoClass *)object;
 			if (techno->Can_Attack_Now() && techno->Can_Deploy_Now() && !techno->Berzerk) {
 				InfantryClass * infantry = (object->RTTI == RTTI_INFANTRY) ? (InfantryClass *)object : NULL;
@@ -243,7 +254,7 @@ void Deploy_Command(void)
 		}
 	}
 	if (played) {
-		VocClass::PlayGlobal(Rule->DeploySound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->DeploySound, 1.0f, AUDIO_PAN_CENTER);
 	}
 }
 
@@ -259,7 +270,7 @@ void Guard_Command(void)
 		int count = CurrentObject.Count();
 		for (int i = 0; i < count; i++) {
 			ObjectClass * object = CurrentObject[i];
-			if (object && (object->AbstractFlags & 1)) {
+			if (object && (object->AbstractFlags & ABSTRACT_TECHNO)) {
 				if (object->Can_Player_Move() && object->Can_Player_Fire() && object->RTTI != RTTI_BUILDING) {
 					ok = ((TechnoClass *)object)->Player_Assign_Mission(MISSION_GUARD_AREA, (AbstractClass *)object->Get_Target_Cell_Ptr(), NULL, NULL);
 					if (!ok) {
@@ -276,7 +287,7 @@ void Guard_Command(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->GuardSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->GuardSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 }
@@ -289,7 +300,7 @@ void Stop_Command(void)
 		bool ok = true;
 		for (int i = 0; i < count; i++) {
 			ObjectClass * object = CurrentObject[i];
-			if (object && (object->AbstractFlags & 1) && (object->Can_Player_Move() || object->Can_Player_Fire())) {
+			if (object && (object->AbstractFlags & ABSTRACT_TECHNO) && (object->Can_Player_Move() || object->Can_Player_Fire())) {
 				ok = ((TechnoClass *)object)->ClickedEvent(EventClass::IDLE);
 				if (!ok) {
 					return;
@@ -297,7 +308,7 @@ void Stop_Command(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->StopSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->StopSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 }
@@ -319,7 +330,7 @@ void Scatter_Command(void)
 		bool ok = true;
 		for (int i = 0; i < count; i++) {
 			ObjectClass * object = CurrentObject[i];
-			if (object && (object->AbstractFlags & 1) && object->Can_Player_Move()) {
+			if (object && (object->AbstractFlags & ABSTRACT_TECHNO) && object->Can_Player_Move()) {
 				ok = ((TechnoClass *)object)->ClickedEvent(EventClass::SCATTER);
 				if (!ok) {
 					return;
@@ -327,7 +338,7 @@ void Scatter_Command(void)
 			}
 		}
 		if (ok) {
-			VocClass::PlayGlobal(Rule->ScatterSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->ScatterSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 }
@@ -467,11 +478,8 @@ void Center_On_Base(void)
 				}
 			}
 		}
-		if (!(other == COORD_NONE && yard == COORD_NONE)) {
-			goto place;
-		}
 	}
-	if (PlayerPtr->CurUnits) {
+	if (other == COORD_NONE && yard == COORD_NONE && PlayerPtr->CurUnits) {
 		for (int j = Units.Count() - 1; j >= 0; j--) {
 			UnitClass * unit = Units[j];
 			if (unit && !unit->IsInLimbo && unit->House->Is_Player_Control()) {
@@ -482,8 +490,7 @@ void Center_On_Base(void)
 			}
 		}
 	}
-place:
-	Coord base = PlayerPtr->FUN_0050DF30();
+	Coord base = PlayerPtr->Center_Of_Base();
 	if (!(base == COORD_NONE) && !(base == CELL_CENTER_COORD)) {
 		other = base;
 	}
@@ -524,7 +531,7 @@ void Delete_Command(void)
 	if (node) {
 		Planning_Send_Delete_Event(node);
 	} else {
-		BeaconManager.DeleteBeacon(-1, -1);
+		BeaconManager.DeleteBeacon(HOUSE_NONE, -1);
 	}
 }
 
@@ -537,24 +544,24 @@ void Command_Beacon(void)
 }
 
 // FUNCTION: GAMEMD 0x00731A50
-void __fastcall Command_Planning_Mode_On(bool flag)
+void __fastcall Command_Planning_Mode_On(bool button)
 {
 	if (!Session.MultiplayerObserver) {
 		Planning_Begin();
-		Planning_Intro(flag, true);
+		Planning_Intro(button, true);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00731A70
-void __fastcall Command_Planning_Mode_Off(bool flag)
+void __fastcall Command_Planning_Mode_Off(bool button)
 {
 	Planning_End();
 	if (!Session.MultiplayerObserver) {
-		Planning_Intro(flag, false);
+		Planning_Intro(button, false);
 	}
 }
 
-namespace Unsorted { int NavCycleMode = 0; }
+namespace Unsorted { int NavCycleMode = NAV_CYCLE_NONE; }
 
 // FUNCTION: GAMEMD 0x00731A90
 bool Planning_Mode_Active(void)
@@ -829,9 +836,9 @@ static bool __fastcall Combatant_Selection_Test(TechnoClass * techno, int unused
 	return selectable && !selected;
 }
 
-static void __fastcall Select_Combatant(TechnoClass * techno, int arg)
+static void __fastcall Select_Combatant(TechnoClass * techno, int unused)
 {
-	if (Is_Selectable_Combatant(techno, arg)) {
+	if (Is_Selectable_Combatant(techno, unused)) {
 		techno->Select();
 	}
 }
@@ -844,21 +851,21 @@ void __fastcall Combatant_Select_Command(bool clear)
 		return;
 	}
 	Unselect_Foreign_Object(TacticalMap);
-	if (Unsorted::NavCycleMode != 1) {
+	if (Unsorted::NavCycleMode != NAV_CYCLE_COMBATANTS) {
 		SelectAcrossMap = false;
 	}
 
 	TechnoList * list;
 	if (SelectAcrossMap) {
-		list = Collect_Technos(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, NULL);
 	} else {
 		list = Collect_Owned_Visible();
-		if (!Any_Of(list, Combatant_Selection_Test, 0)) {
+		if (!Any_Of(list, Combatant_Selection_Test, NULL)) {
 			SelectAcrossMap = true;
 		}
 		if (SelectAcrossMap) {
 			delete list;
-			list = Collect_Technos(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, NULL);
 		}
 	}
 	if (clear) {
@@ -868,7 +875,7 @@ void __fastcall Combatant_Select_Command(bool clear)
 	Selection_Scope_Message(text);
 	Show_Command_Message(text, 240);
 	delete list;
-	Unsorted::NavCycleMode = 1;
+	Unsorted::NavCycleMode = NAV_CYCLE_COMBATANTS;
 	AttackMoveMode = false;
 }
 
@@ -955,10 +962,8 @@ typedef DynamicVectorClass<char const *> NameList;
 NameList * Collect_Selected_Type_Names(void);
 bool __fastcall Is_Named_Selectable(TechnoClass * techno, NameList * names);
 
-namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
-
 // FUNCTION: GAMEMD 0x007327D0
-void __fastcall Game::UICommands_TypeSelect_7327D0(char const * name)
+void __fastcall Select_Type(char const * name)
 {
 	bool feedback = AllowVoice;
 	AllowVoice = false;
@@ -992,13 +997,13 @@ void __fastcall Type_Select_Command(void)
 		return;
 	}
 	Unselect_Foreign_Object(TacticalMap);
-	if (Unsorted::NavCycleMode != 2) {
+	if (Unsorted::NavCycleMode != NAV_CYCLE_TYPE) {
 		SelectAcrossMap = false;
 	}
 	NameList * names = Collect_Selected_Type_Names();
 	TechnoList * list;
 	if (SelectAcrossMap) {
-		list = Collect_Technos(Is_Owned_Active, 0);
+		list = Collect_Technos(Is_Owned_Active, NULL);
 	} else {
 		list = Collect_Owned_Visible();
 		if (!Any_Of(list, Named_Selection_Test, (int)names)) {
@@ -1006,7 +1011,7 @@ void __fastcall Type_Select_Command(void)
 		}
 		if (SelectAcrossMap) {
 			delete list;
-			list = Collect_Technos(Is_Owned_Active, 0);
+			list = Collect_Technos(Is_Owned_Active, NULL);
 		}
 	}
 	int count = list->Count();
@@ -1018,7 +1023,7 @@ void __fastcall Type_Select_Command(void)
 	}
 	Selection_Scope_Message(text);
 	Show_Command_Message(text, 240);
-	Unsorted::NavCycleMode = 2;
+	Unsorted::NavCycleMode = NAV_CYCLE_TYPE;
 	AttackMoveMode = false;
 	delete names;
 	delete list;
@@ -1155,7 +1160,7 @@ void Refresh_Type_Select_List(void)
 			delete list;
 		}
 		TypeSelectList = NULL;
-		list = Collect_Visible(Is_Own_Active_Unit, 0);
+		list = Collect_Visible(Is_Own_Active_Unit, NULL);
 		TypeSelectList = list;
 	}
 }
@@ -1171,10 +1176,10 @@ void __fastcall Health_Nav_Command(bool redraw)
 	wchar_t text[256];
 	if (Session.MultiplayerObserver) return;
 	int status;
-	if (Unsorted::NavCycleMode != 3) {
+	if (Unsorted::NavCycleMode != NAV_CYCLE_HEALTH) {
 		Refresh_Type_Select_List();
 		Unselect_All_Objects(TacticalMap);
-		status = 0;
+		status = HEALTH_RED;
 	} else {
 		status = Next_Health_State(LastSelectedHealthStatus);
 		if (redraw) Unselect_All_Objects(TacticalMap);
@@ -1200,8 +1205,8 @@ void __fastcall Health_Nav_Command(bool redraw)
 	Show_Command_Message(text, 240);
 	LastSelectedHealthStatus = status;
 	int remaining = TypeSelectList->Count();
-	Unsorted::NavCycleMode = 0;
-	if (remaining) Unsorted::NavCycleMode = 3;
+	Unsorted::NavCycleMode = NAV_CYCLE_NONE;
+	if (remaining) Unsorted::NavCycleMode = NAV_CYCLE_HEALTH;
 	AttackMoveMode = false;
 }
 
@@ -1214,13 +1219,13 @@ bool __fastcall Is_Own_Active_Unit(TechnoClass * techno, int unused)
 // FUNCTION: GAMEMD 0x00733640
 wchar_t const * __fastcall Health_Name(int status)
 {
-	if (status == 0) {
+	if (status == HEALTH_RED) {
 		return StringTable::LoadString("MSG:Critical", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x644);
 	}
-	if (status == 1) {
+	if (status == HEALTH_YELLOW) {
 		return StringTable::LoadString("MSG:HeavilyDamaged", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x646);
 	}
-	if (status == 2) {
+	if (status == HEALTH_GREEN) {
 		return StringTable::LoadString("MSG:Healthy", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x648);
 	}
 	return L"";
@@ -1230,12 +1235,12 @@ wchar_t const * __fastcall Health_Name(int status)
 int __fastcall Next_Health_State(int value)
 {
 	if (value == -1) {
-		return 0;
+		return HEALTH_RED;
 	}
-	if (value == 0) {
-		return 1;
+	if (value == HEALTH_RED) {
+		return HEALTH_YELLOW;
 	}
-	return value == 1 ? 2 : 0;
+	return value == HEALTH_YELLOW ? HEALTH_GREEN : HEALTH_RED;
 }
 
 // FUNCTION: GAMEMD 0x007336C0
@@ -1244,10 +1249,10 @@ void __fastcall Veterancy_Nav_Command(bool redraw)
 	wchar_t text[256];
 	if (Session.MultiplayerObserver) return;
 	int status;
-	if (Unsorted::NavCycleMode != 4) {
+	if (Unsorted::NavCycleMode != NAV_CYCLE_VETERANCY) {
 		Refresh_Type_Select_List();
 		Unselect_All_Objects(TacticalMap);
-		status = 0;
+		status = VETERANCY_ELITE;
 	} else {
 		status = Next_Veterancy_State(LastSelectedVeterancyLevel);
 		if (redraw) Unselect_All_Objects(TacticalMap);
@@ -1273,21 +1278,21 @@ void __fastcall Veterancy_Nav_Command(bool redraw)
 	Show_Command_Message(text, 240);
 	LastSelectedVeterancyLevel = status;
 	int remaining = TypeSelectList->Count();
-	Unsorted::NavCycleMode = 0;
-	if (remaining) Unsorted::NavCycleMode = 4;
+	Unsorted::NavCycleMode = NAV_CYCLE_NONE;
+	if (remaining) Unsorted::NavCycleMode = NAV_CYCLE_VETERANCY;
 	AttackMoveMode = false;
 }
 
 // FUNCTION: GAMEMD 0x00733930
 wchar_t const * __fastcall Veterancy_Name(int level)
 {
-	if (level == 0) {
+	if (level == VETERANCY_ELITE) {
 		return StringTable::LoadString("MSG:Elite", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x68e);
 	}
-	if (level == 1) {
+	if (level == VETERANCY_VETERAN) {
 		return StringTable::LoadString("MSG:Veteran", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x690);
 	}
-	if (level == 2) {
+	if (level == VETERANCY_ROOKIE) {
 		return StringTable::LoadString("MSG:LittleExperience", NULL, "D:\\ra2mdpost\\UICmnds.cpp", 0x692);
 	}
 	return L"";
@@ -1297,12 +1302,12 @@ wchar_t const * __fastcall Veterancy_Name(int level)
 int __fastcall Next_Veterancy_State(int value)
 {
 	if (value == -1) {
-		return 0;
+		return VETERANCY_ELITE;
 	}
-	if (value == 0) {
-		return 1;
+	if (value == VETERANCY_ELITE) {
+		return VETERANCY_VETERAN;
 	}
-	return value == 1 ? 2 : 0;
+	return value == VETERANCY_VETERAN ? VETERANCY_ROOKIE : VETERANCY_ELITE;
 }
 
 char LastTypeID[100];
@@ -1316,7 +1321,7 @@ void __fastcall Select_By_Cost(bool redraw)
 	if (Session.MultiplayerObserver) return;
 	int cost;
 	char * type;
-	if (Unsorted::NavCycleMode != 5) {
+	if (Unsorted::NavCycleMode != NAV_CYCLE_COST) {
 		Refresh_Type_Select_List();
 		Unselect_All_Objects(TacticalMap);
 		type = Pick_Type_By_Cost(TypeSelectList, NULL, INT_MAX, &cost);
@@ -1344,8 +1349,8 @@ void __fastcall Select_By_Cost(bool redraw)
 	strcpy(LastTypeID, type);
 	if (type) delete [] type;
 	int remaining = all->Count();
-	Unsorted::NavCycleMode = 0;
-	if (remaining) Unsorted::NavCycleMode = 5;
+	Unsorted::NavCycleMode = NAV_CYCLE_NONE;
+	if (remaining) Unsorted::NavCycleMode = NAV_CYCLE_COST;
 	AttackMoveMode = false;
 	delete all;
 }
@@ -1470,7 +1475,7 @@ void Reset_Command_Timers(void)
 // FUNCTION: GAMEMD 0x00734250
 void __fastcall Set_Tab_Building(BuildingClass * building)
 {
-	if (building->Class->BuildCat == 5) {
+	if (building->Class->BuildCat == BUILDCAT_COMBAT) {
 		SidebarDefenseTabObject = building;
 	} else {
 		SidebarStructureTabObject = building;
@@ -1506,9 +1511,9 @@ BuildingClass * Get_Defense_Tab_Object(void)
 unsigned char __fastcall Is_Techno(ObjectClass * object)
 {
 	if (!object) {
-		return 0;
+		return false;
 	}
-	unsigned char flag = object->AbstractFlags & 1;
+	unsigned char flag = object->AbstractFlags & ABSTRACT_TECHNO;
 	return flag;
 }
 

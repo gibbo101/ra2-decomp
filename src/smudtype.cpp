@@ -155,8 +155,8 @@ void SmudgeTypeClass::Draw_It(Point2D const & point, Rect const & cliprect, int 
 		if (size != 0) {
 			int width = size % Width;
 			int height = size / Width;
-			drawpoint.Y -= 15 * (height + width);
-			drawpoint.X += 60 * (height - width) / 2;
+			drawpoint.Y -= (ISO_TILE_PIXEL_H / 2) * (height + width);
+			drawpoint.X += ISO_TILE_PIXEL_W * (height - width) / 2;
 		}
 		CellClass * cellptr = &Map[cell];
 		int brightness = cellptr->TileBrightness;
@@ -260,7 +260,7 @@ bool SmudgeTypeClass::Scorch_The_Ground(Coord const & coord, int width, int heig
 	for (i = 0; i < list.Count(); i++) {
 		SmudgeTypeClass const * scorch = list[i];
 		if (!large) {
-			if (scorch->Width == 1 && scorch->Height == 1 || width > 60 && height > 50) {
+			if (scorch->Width == 1 && scorch->Height == 1 || width > ISO_TILE_PIXEL_W && height > (ISO_TILE_PIXEL_H * 5 / 3)) {
 				largelist.Add(scorch);
 			}
 		} else {
@@ -301,7 +301,7 @@ bool SmudgeTypeClass::Crater_The_Ground(Coord const & coord, int width, int heig
 	for (i = 0; i < list.Count(); i++) {
 		SmudgeTypeClass const * scorch = list[i];
 		if (!large) {
-			if (scorch->Width == 1 && scorch->Height == 1 || width > 60 && height > 50) {
+			if (scorch->Width == 1 && scorch->Height == 1 || width > ISO_TILE_PIXEL_W && height > (ISO_TILE_PIXEL_H * 5 / 3)) {
 				largelist.Add(scorch);
 			}
 		} else {

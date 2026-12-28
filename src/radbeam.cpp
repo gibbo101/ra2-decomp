@@ -13,6 +13,7 @@
 #include "techno.h"
 #include "surface.h"
 #include "_tactica.h"
+#include "absflags.hh"
 
 // SYNTHETIC: GAMEMD 0x00658E80 SYMBOL
 // _$E2
@@ -53,7 +54,7 @@ RadBeam * RadBeam::Allocate(int type)
 {
 	RadBeam * beam = new RadBeam(type);
 	TrackedRadBeamList.Add(beam);
-	beam->SegmentLength = (type == 1) ? 10 : 20;
+	beam->SegmentLength = (type == RADBEAM_PULSE) ? 10 : 20;
 	return(beam);
 }
 
@@ -75,7 +76,7 @@ void RadBeam::Update_All(void)
 	int active = 0;
 	for (int i = total - 1; i >= 0; --i) {
 		RadBeam * beam = TrackedRadBeamList[i];
-		if (beam->Type == 2) {
+		if (beam->Type == RADBEAM_SWING) {
 			++count;
 			if (beam->IsVisible)
 				++active;
@@ -93,7 +94,7 @@ void RadBeam::Update_All(void)
 	for (i = total - 1; i >= 0; --i) {
 		RadBeam * beam = TrackedRadBeamList[i];
 		bool finished;
-		if (beam->Type == 1) {
+		if (beam->Type == RADBEAM_PULSE) {
 			int step = int(inverse_rate * 10.0);
 			if (step < 10)
 				step = 10;
@@ -101,7 +102,7 @@ void RadBeam::Update_All(void)
 				step = 100;
 			beam->Set_Segment_Length(step);
 			finished = beam->Draw_Pulse();
-		} else if (beam->Type == 2) {
+		} else if (beam->Type == RADBEAM_SWING) {
 			if (beam->IsVisible) {
 				if (NonCriticalRandomNumber(0, 99) < int(drop * 100.0)) {
 					beam->Hide();
@@ -116,7 +117,7 @@ void RadBeam::Update_All(void)
 				beam->Firer->FiringRadBeam = NULL;
 				beam->Firer = NULL;
 			}
-			if (beam->Owner != NULL && (beam->Owner->AbstractFlags & 1)) {
+			if (beam->Owner != NULL && (beam->Owner->AbstractFlags & ABSTRACT_TECHNO)) {
 				if (As_Techno(beam->Owner)->FiringRadBeam == beam) {
 					As_Techno(beam->Owner)->FiringRadBeam = NULL;
 					beam->Owner = NULL;
@@ -142,8 +143,8 @@ RadBeam::RadBeam(int type) :
 	TargetLocation(0, 0, 0),
 	Period(0),
 	Amplitude(0),
-	unknown_48(0),
-	unknown_50(0),
+	DriftScale(0),
+	Drift(0),
 	FrameStep(1),
 	IsContinuous(false),
 	Frame(0),
@@ -188,15 +189,15 @@ void RadBeam::Set_Amplitude(double amplitude)
 }
 
 // FUNCTION: GAMEMD 0x00659510
-void RadBeam::FUN_00659510(double value)
+void RadBeam::Set_Drift_Scale(double scale)
 {
-	unknown_48 = value;
+	DriftScale = scale;
 }
 
 // FUNCTION: GAMEMD 0x00659530
-void RadBeam::FUN_00659530(int value)
+void RadBeam::Set_Drift(int drift)
 {
-	unknown_50 = value;
+	Drift = drift;
 }
 
 // FUNCTION: GAMEMD 0x00659540
@@ -214,7 +215,7 @@ void RadBeam::Set_Continuous(bool value)
 // FUNCTION: GAMEMD 0x00659560
 void RadBeam::Hide(void)
 {
-	IsVisible = 0;
+	IsVisible = false;
 }
 
 // FUNCTION: GAMEMD 0x00659570
@@ -233,10 +234,7 @@ void RadBeam::Set_Segment_Length(int value)
 #include "dsurface.h"
 #include "_rect.h"
 
-extern const double DAT_007F04C0;
-extern const double DAT_007E2800;
 extern double DegreesToRadians;
-extern const double DAT_007E1738;
 
 // FUNCTION: GAMEMD 0x00659590
 void RadBeam::Draw_Line(Coord const & from, Coord const & to, short color)
@@ -262,7 +260,7 @@ bool RadBeam::Draw_Pulse(void)
 	}
 	if (IsContinuous && Owner != NULL) {
 		Coord target;
-		if (!(Owner->AbstractFlags & 2)) {
+		if (!(Owner->AbstractFlags & ABSTRACT_OBJECT)) {
 			target = Owner->As_Coord();
 		} else {
 			target = ((ObjectClass *)Owner)->Target_Coord();
@@ -308,7 +306,7 @@ void RadBeam::Start_Pass(void)
 	step /= SegmentCount;
 	double phase = Frame;
 	CurrentAmplitude = phase / Period * Amplitude;
-	AndAnotherLocation = step;
+	StepDelta = step;
 	PointA = SourceLocation;
 	Tint = Color;
 }
@@ -321,7 +319,7 @@ void RadBeam::Compute_Pulse_Step(void)
 	double fraction = i / SegmentCount;
 	double angle = fraction * span;
 	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	Point3D offset = AndAnotherLocation * (int)i;
+	Point3D offset = StepDelta * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
 	first_z += wave;
@@ -330,7 +328,7 @@ void RadBeam::Compute_Pulse_Step(void)
 	fraction = j / SegmentCount;
 	angle = fraction * span;
 	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	offset = AndAnotherLocation * (int)j;
+	offset = StepDelta * (int)j;
 	PointB = SourceLocation + offset;
 	double next_z = PointB.Z;
 	next_z += wave;
@@ -349,7 +347,7 @@ void RadBeam::Compute_Pulse_Step(void)
 bool RadBeam::Draw_Swing(void)
 {
 	if (!IsInitialized) {
-		IsInitialized = 1;
+		IsInitialized = true;
 		Setup_Swing();
 	}
 	if (IsVisible) {
@@ -371,7 +369,7 @@ void RadBeam::Setup_Swing(void)
 	SegmentCount = (int)(Length / SegmentLength);
 	Point3D step(Delta.X, Delta.Y, Delta.Z);
 	step /= SegmentCount;
-	AnotherLocation = step;
+	SwingDelta = step;
 }
 
 // FUNCTION: GAMEMD 0x00659EE0
@@ -385,13 +383,13 @@ void RadBeam::Update_Swing(void)
 		phase = period - (Frame * 2) % period;
 	}
 	CurrentAmplitude = phase / (double)period * Amplitude;
-	Delta = Delta + AnotherLocation * (int)(unknown_50 * Frame * unknown_48);
+	Delta = Delta + SwingDelta * (int)(Drift * Frame * DriftScale);
 	int squared_length = Delta.X * Delta.X + Delta.Y * Delta.Y + Delta.Z * Delta.Z;
 	Length = fastmath::sqrt(squared_length);
 	SegmentCount = (int)(Length / SegmentLength);
 	Point3D step(Delta.X, Delta.Y, Delta.Z);
 	step /= SegmentCount;
-	AndAnotherLocation = step;
+	StepDelta = step;
 }
 
 // TEMPLATE: GAMEMD 0x0065A1B0
@@ -440,7 +438,7 @@ void RadBeam::Compute_Swing_Step(void)
 	double fraction = i / SegmentCount;
 	double angle = fraction * 180.0;
 	double wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	Coord offset = AndAnotherLocation * (int)i;
+	Coord offset = StepDelta * (int)i;
 	PointA = SourceLocation + offset;
 	double first_z = PointA.Z;
 	first_z += wave;
@@ -449,7 +447,7 @@ void RadBeam::Compute_Swing_Step(void)
 	fraction = j / SegmentCount;
 	angle = fraction * 180.0;
 	wave = fastmath::sin(angle * DegreesToRadians) * CurrentAmplitude;
-	PointB = SourceLocation + AndAnotherLocation * (int)j;
+	PointB = SourceLocation + StepDelta * (int)j;
 	double next_z = PointB.Z;
 	next_z += wave;
 	PointB.Z = next_z;
@@ -463,4 +461,4 @@ void RadBeam::Compute_Swing_Step(void)
 	Tint.Set_Blue(blue);
 }
 
-double DegreesToRadians = 0.017453292519943295;
+double DegreesToRadians = M_PI / 180.0;

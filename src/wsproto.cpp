@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <math.h>
 #include "geometry.h"
+#include <limits.h>
 
 extern WinsockInterfaceClass * PacketTransport;
 
@@ -67,13 +68,13 @@ AlternateSocket(INVALID_SOCKET)
 
 		StaticOutBuffers[i].InUse = false;
 		StaticOutBuffers[i].IsAllocated = false;
-		StaticOutBuffers[i].Bool1 = false;
-		StaticOutBuffers[i].Bool2 = false;
+		StaticOutBuffers[i].IsAlternate = false;
+		StaticOutBuffers[i].Unused_18 = false;
 
 		StaticAltOutBuffers[i].InUse = false;
 		StaticAltOutBuffers[i].IsAllocated = false;
-		StaticAltOutBuffers[i].Bool1 = true;
-		StaticAltOutBuffers[i].Bool2 = false;
+		StaticAltOutBuffers[i].IsAlternate = true;
+		StaticAltOutBuffers[i].Unused_18 = false;
 	}
 
 	InBuffersUsed = 0;
@@ -248,7 +249,7 @@ bool WinsockInterfaceClass::Init(void)
 	unsigned long protocol_buffer_len = sizeof(protocol_buffer);
 	int count = EnumProtocolsA(WS_Protocol_List, protocol_buffer, &protocol_buffer_len);
 	if (count != -1) {
-		int min_size = 0x7fffffff;
+		int min_size = INT_MAX;
 		PROTOCOL_INFOA *info = (PROTOCOL_INFOA *)protocol_buffer;
 		for (int i = 0; i < count; i++) {
 			DebugString("Found protocol %s, max frame size is %d\n", info[i].lpProtocol, info[i].dwMessageSize);
@@ -256,7 +257,7 @@ bool WinsockInterfaceClass::Init(void)
 				min_size = info[i].dwMessageSize;
 			}
 		}
-		if (min_size != 0x7fffffff && min_size > 400) {
+		if (min_size != INT_MAX && min_size > 400) {
 			MaxPacketSize = min_size;
 		}
 	} else {
@@ -345,8 +346,8 @@ void *WinsockInterfaceClass::Get_New_Out_Buffer(bool alternate)
 			}
 		}
 		if (buffer != NULL) {
-			buffer->Bool1 = false;
-			buffer->Bool2 = false;
+			buffer->IsAlternate = false;
+			buffer->Unused_18 = false;
 		}
 	} else {
 		if (AltOutBuffersUsed == WS_MAX_STATIC_BUFFERS) {
@@ -368,8 +369,8 @@ void *WinsockInterfaceClass::Get_New_Out_Buffer(bool alternate)
 			}
 		}
 		if (buffer != NULL) {
-			buffer->Bool1 = true;
-			buffer->Bool2 = false;
+			buffer->IsAlternate = true;
+			buffer->Unused_18 = false;
 		}
 	}
 	return(buffer);
@@ -400,8 +401,8 @@ void *WinsockInterfaceClass::Get_New_In_Buffer(void)
 		}
 	}
 	if (buffer != NULL) {
-		buffer->Bool1 = false;
-		buffer->Bool2 = false;
+		buffer->IsAlternate = false;
+		buffer->Unused_18 = false;
 	}
 	return(buffer);
 }
@@ -445,7 +446,7 @@ void WinsockInterfaceClass::WriteTo(void *buffer, int buffer_len, void *address,
 	memcpy(packet->Buffer, buffer, buffer_len);
 	packet->BufferLen = buffer_len;
 	packet->IsBroadcast = false;
-	packet->Bool2 = flag;
+	packet->Unused_18 = flag;
 	memcpy(packet->Address, address, address_len);
 	packet->SrcPort = port;
 

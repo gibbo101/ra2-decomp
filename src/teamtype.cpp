@@ -117,7 +117,7 @@ TeamTypeClass::TeamTypeClass(char const * name) :
 	Script(NULL),
 	TaskForce(NULL),
 	Scope(SCOPE_LOCAL),
-	TaskForceMZone(9),
+	TaskForceMZone(MZONE_FLYER),
 	IsReachCheckNeeded(true),
 	HasNavalTransport(false),
 	AvoidThreats(false),
@@ -237,7 +237,7 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 			for (i = 0; i < AITriggerTypes.Count(); i++) {
 				AITriggerTypeClass *trig = AITriggerTypes[i];
 				if (trig != NULL) {
-					if (trig->ConditionMet(house, enemy, skip_base_defense) == true) {
+					if (trig->Process(house, enemy, skip_base_defense) == true) {
 						int weight = (int)trig->Get_Current_Weight();
 						if (weight == 5000) {
 							if (!found_override) {
@@ -340,7 +340,7 @@ bool TeamTypeClass::Read_INI(CCINIClass & ini)
 			idxHouse = house;
 			House = NULL;
 		} else if (house != HOUSE_NONE) {
-			House = HouseClass::FindByCountryIndex(house);
+			House = HouseClass::House_From_HousesType(house);
 			idxHouse = -1;
 		}
 
@@ -679,7 +679,7 @@ void TeamTypeClass::Process_Task_Force(void)
 {
 	IsReachCheckNeeded = true;
 	HasNavalTransport = false;
-	TaskForceMZone = 9;
+	TaskForceMZone = MZONE_FLYER;
 	for (int index = 0; index < TaskForce->ClassCount; index++) {
 		TechnoTypeClass const * type = TaskForce->Members[index].Class;
 		if (type->Naval) {

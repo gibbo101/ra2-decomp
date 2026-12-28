@@ -92,7 +92,7 @@ unsigned int __fastcall GM_Build_Key(Wstring const & list)
 			break;
 
 		case 1:
-			key = lower.get(0) - 0x20;
+			key = lower.get(0) - ('a' - 'A');
 			break;
 
 		default: {
@@ -112,10 +112,10 @@ unsigned int __fastcall GM_Build_Key(Wstring const & list)
 		}
 	}
 
-	if (key != 0) {
+	if (key != VK_NONE) {
 		modifiers |= key;
 	} else {
-		modifiers = 0;
+		modifiers = VK_NONE;
 	}
 	return(modifiers);
 }

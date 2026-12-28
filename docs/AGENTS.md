@@ -105,7 +105,7 @@ Every compile counts as a check, including those your own scripts run.
   C and the TibSun archive has no equivalent.
 - Name callees and globals as `tools/ctx.py` names them (YRpp or TibSun names); an
   unnamed one is `FUN_<ADDR>` / `DAT_<ADDR>`. `data/symbols.csv` labels several one-line
-  UI functions `UI::GetResource`; 0x00622B50 is `UI::StandardWndProc`.
+  UI functions `UI::GetResource`; 0x00622B50 is `OwnerDraw::Default_Dialog_Proc`.
 - Declare each callee with the calling convention the disassembly shows. A member
   function is thiscall already; writing `__thiscall` is error C4234. A free or static
   function is `__fastcall` by default under /Gr (first two arguments in ECX and EDX), so
@@ -513,7 +513,7 @@ Each entry: what the diff showed, then the source change that fixed it.
   callers: call the callee (Update_Column_Availability calls SetTab, which StripClass::Recalc inlines).
 - A callee inlined or called the opposite way to the exe, next to code that duplicates a
   real function's body: the source holds a hand-expanded copy; call the function
-  (Discharged's StopPreclickAnim, Logout_WOnline's FUN_00792EC0, the scheme table's Release).
+  (Discharged's Recharge, Logout_WOnline's FUN_00792EC0, the scheme table's Release).
 - A few inline sites short inside one function: a file-local helper holding TibSun's own
   expression for code the function repeats at two sites supplies them, and an equal-code
   spelling from YR's matched siblings supplies the last (Nearing_Target's `_Distance` and
@@ -614,7 +614,7 @@ Each entry: what the diff showed, then the source change that fixed it.
   nothing. Case bodies in a switch are laid out group by group (each run of case values VC6
   dispatches together, in ascending value order) and in source order within a group. Moving
   whole groups is a free way to change which call sites get inlined (WOL_Main_Dialog_Proc's
-  growVector, inlined only at the last request site, 0x0078AC10; ListBoxHandler 0x00618D40);
+  growVector, inlined only at the last request site, 0x0078AC10; ListBoxCtrlProc 0x00618D40);
   moving a case within its group moves its code.
 - An unnamed `seg_` range that opens with a header run is a module of its own: it lands in
   `src/<previous module>2.cpp` (3 for a second such range), a provisional name that keeps the
@@ -730,7 +730,7 @@ Each entry: what the diff showed, then the source change that fixed it.
   flips, keep the old name.
 - A rename that overloads a name already declared is not weight-neutral either: renaming
   AudioController::FUN_00406310 to GetEventType in audioctl.h flipped five functions
-  (RulesClass::General, WinMain, DefaultHandler, Print_CRCs, OnChannelJoin). Renaming a
+  (RulesClass::General, WinMain, CtrlProc, Print_CRCs, OnChannelJoin). Renaming a
   `.bss` global can move `.bss` order (CustomSeed flipped Init_Secondary_Mixfiles). Check
   every function in each including file after either, or skip the rename.
 - A rename can leave every function matching and still change the rebuilt file. The

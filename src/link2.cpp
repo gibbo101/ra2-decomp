@@ -96,7 +96,7 @@ void LineTrail::Update(void)
 		Coord position = Owner->Position;
 		if (position != Trails[ActiveSlot].Position) {
 			int & active = ActiveSlot;
-			if (--active < 0) active = 31;
+			if (--active < 0) active = ARRAY_SIZE(Trails) - 1;
 			LineTrailNode * node = &Trails[active];
 			node->Position = position;
 			node->Value = 255;
@@ -109,7 +109,7 @@ void LineTrail::Update(void)
 		fade->Value -= Decrement;
 		if (fade->Value < 0) fade->Value = 0;
 		slot++;
-		if (slot >= 32) slot = 0;
+		if (slot >= ARRAY_SIZE(Trails)) slot = 0;
 	} while (slot != ActiveSlot);
 }
 
@@ -117,7 +117,7 @@ void LineTrail::Update(void)
 void LineTrail::Draw(void)
 {
 	int slot = ActiveSlot + 1;
-	if (slot >= 32) slot = 0;
+	if (slot >= ARRAY_SIZE(Trails)) slot = 0;
 
 	LineTrailNode * to = &Trails[ActiveSlot];
 	if (to->Position == COORD_NONE) return;
@@ -136,7 +136,7 @@ void LineTrail::Draw(void)
 		CompositeSurface->Draw_Trail_Line(TacticalRect, start, end, Color, from->Value, start_height, end_height);
 
 		slot++;
-		if (slot >= 32) slot = 0;
+		if (slot >= ARRAY_SIZE(Trails)) slot = 0;
 		if (slot == ActiveSlot) break;
 	}
 }

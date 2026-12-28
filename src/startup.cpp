@@ -144,6 +144,11 @@
 // SYNTHETIC: GAMEMD 0x006BB050 SYMBOL
 // _$E2
 #include "msanim.h"
+#include "audrec.hh"
+
+// Mutexes that keep the game and its AutoPlay program to one copy each.
+#define APP_GUID		"29e3bb2a-2f36-11d3-a72c-0090272fa661"
+#define AUTOPLAY_GUID	"01AF9993-3492-11d3-8F6F-0060089C05B1"
 
 // SYNTHETIC: GAMEMD 0x006BB070 SYMBOL
 // _$E5
@@ -175,7 +180,7 @@
 // _$E324
 // SYNTHETIC: GAMEMD 0x006BB2A0 SYMBOL
 // _$E322
-namespace DirectDrawWrap { extern bool DoSmth; void DisposeOfStuff(void); }
+namespace DirectDrawWrap { extern bool UseDirect3D; void Reset_Surfaces(void); }
 void Release_Direct3D(void);
 extern int ReadyToQuit;
 
@@ -297,12 +302,12 @@ HRESULT UnregisterServer(void)
 }
 
 // FUNCTION: GAMEMD 0x006BB8E0
-// DirectDrawWrap::DisposeOfStuff
-void DirectDrawWrap::DisposeOfStuff(void)
+// DirectDrawWrap::Reset_Surfaces
+void DirectDrawWrap::Reset_Surfaces(void)
 {
 	static bool surfaces_reset = false;
 
-	if (DirectDrawWrap::DoSmth) {
+	if (DirectDrawWrap::UseDirect3D) {
 		Release_Direct3D();
 	}
 
@@ -346,7 +351,7 @@ LONG Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 
 #include "bitfont.h"
 #include "filesystem.h"
-extern CCINIClass UIMDINI, RA2MDINI;
+extern CCINIClass UIMDINI, ConfigINI;
 #include "buff.h"
 extern Buffer * DAT_00A83DB8;
 HANDLE AutoPlayMutex = NULL;
@@ -357,7 +362,7 @@ namespace CopyProtection { void ShutDown(void); }
 extern MixFileClass * MultiMDMix;
 extern MixFileClass * MultiMix;
 extern MixFileClass * GameMDMix;
-extern MixFileClass * DAT_00884DFC;
+extern MixFileClass * GameMix;
 extern MixFileClass * LanguageMix;
 extern MixFileClass * LanguageMDMix;
 void Mono_Window_Shutdown(void);
@@ -389,7 +394,7 @@ int __fastcall Audio_File_Open_Stream(char const *);
 void Free_Game_Modes(void);
 void __cdecl Prog_End(void);
 void Emergency_Exit(void);
-#define START_TEXT(label, line) StringTable::LoadString(label, 0, "D:\\ra2mdpost\\Startup.CPP", line)
+#define START_TEXT(label, line) StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\Startup.CPP", line)
 const struct RegStruct {
 	const GUID *clsid;
 	const char *name;
@@ -560,12 +565,12 @@ static bool RegisterClasses(void)
 
 static void Read_Setup_Options(RawFileClass *config_file)
 {
-	RA2MDINI.Load(*config_file, false, false);
-	Game::bVideoBackBuffer = RA2MDINI.Get_Bool("Video", "VideoBackBuffer", true);
-	Debug_IngameModeChange = RA2MDINI.Get_Bool("Video", "AllowModeToggle", false);
-	Options.ScreenWidth = RA2MDINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-	Options.ScreenHeight = RA2MDINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
-	int socket = RA2MDINI.Get_Int("Network", "Socket", 0);
+	ConfigINI.Load(*config_file, false, false);
+	Game::bVideoBackBuffer = ConfigINI.Get_Bool("Video", "VideoBackBuffer", true);
+	Debug_IngameModeChange = ConfigINI.Get_Bool("Video", "AllowModeToggle", false);
+	Options.ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
+	Options.ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+	int socket = ConfigINI.Get_Int("Network", "Socket", 0);
 	if (socket > 0) {
 		socket += 0x4000;
 		if (socket >= 0x4000 && socket < 0x8000) {
@@ -575,7 +580,7 @@ static void Read_Setup_Options(RawFileClass *config_file)
 	char netbuf[INIClass::MAX_LINE_LENGTH];
 	memset(netbuf, 0, sizeof(netbuf));
 	char *netptr = netbuf;
-	bool found = RA2MDINI.Get_String("Network", "DestNet", 0, netbuf, sizeof(netbuf)) != 0;
+	bool found = ConfigINI.Get_String("Network", "DestNet", NULL, netbuf, sizeof(netbuf)) != 0;
 	if (found && netptr != NULL && strlen(netbuf)) {
 		NetNumType net;
 		NetNodeType node;
@@ -681,9 +686,9 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		DebugString("Launcher not running....Bail!\n");
 		return(EXIT_SUCCESS);
 	}
-	Unsorted::AppMutex = ::CreateMutex(NULL, FALSE, "29e3bb2a-2f36-11d3-a72c-0090272fa661");
+	Unsorted::AppMutex = ::CreateMutex(NULL, FALSE, APP_GUID);
 	if (::GetLastError() == ERROR_ALREADY_EXISTS) {
-		HWND main_wnd = ::FindWindow("29e3bb2a-2f36-11d3-a72c-0090272fa661", NULL);
+		HWND main_wnd = ::FindWindow(APP_GUID, NULL);
 		if (main_wnd != NULL) {
 			::SetForegroundWindow(main_wnd);
 			::ShowWindow(main_wnd, SW_RESTORE);
@@ -697,7 +702,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 	} else {
 		DebugString("Create AppMutex okay.\n");
 		do {
-			AutoPlayMutex = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+			AutoPlayMutex = ::OpenMutex(MUTEX_ALL_ACCESS, FALSE, AUTOPLAY_GUID);
 			if (AutoPlayMutex != NULL) {
 				DebugString("Waiting for Autoplay to quit!\n");
 				if (::WaitForSingleObject(AutoPlayMutex, 30000) == WAIT_FAILED) {
@@ -707,7 +712,7 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 				}
 			}
 			if (AutoPlayMutex == NULL) {
-				AutoPlayMutex = CreateMutex(NULL, FALSE, "01AF9993-3492-11d3-8F6F-0060089C05B1");
+				AutoPlayMutex = CreateMutex(NULL, FALSE, AUTOPLAY_GUID);
 				if (GetLastError() == ERROR_ALREADY_EXISTS) {
 					CloseHandle(AutoPlayMutex);
 					AutoPlayMutex = NULL;
@@ -838,9 +843,9 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			}
 		}
 		if (AudioRecordingMode && Audio_File_Init(1000, 102400)) {
-			if (AudioRecordingMode == 1) {
+			if (AudioRecordingMode == AUDIO_RECORDING_RECORD) {
 				Audio_File_Record("session.ipb");
-			} else if (AudioRecordingMode == 2) {
+			} else if (AudioRecordingMode == AUDIO_RECORDING_PLAY) {
 				Audio_File_Open_Stream("session.ipb");
 			}
 		}
@@ -874,10 +879,10 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		Mono_Window_Init(ProgramInstance, MainWindow, WindowedMode);
 		Planning_Reset();
 		FUN_0052CB80();
-		if (DirectDrawWrap::DoSmth) {
+		if (DirectDrawWrap::UseDirect3D) {
 			if ((result = Get_Direct3D_Interfaces()) != DD_OK) {
 				Release_Direct3D();
-				DirectDrawWrap::DoSmth = false;
+				DirectDrawWrap::UseDirect3D = false;
 				Game::bDirect3DIsUseable = false;
 			}
 		} else {
@@ -887,9 +892,9 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 			Rect(0, 0, VisibleRect.Width - SidebarWidth, VisibleRect.Height),
 			Rect(0, 0, VisibleRect.Width - SidebarWidth, VisibleRect.Height),
 			Rect(0, 0, SidebarWidth, VisibleRect.Height), false);
-		if (DirectDrawWrap::DoSmth && (result = Init_Direct3D()) != DD_OK) {
+		if (DirectDrawWrap::UseDirect3D && (result = Init_Direct3D()) != DD_OK) {
 			Release_Direct3D();
-			DirectDrawWrap::DoSmth = false;
+			DirectDrawWrap::UseDirect3D = false;
 			Game::bDirect3DIsUseable = false;
 		}
 		LogicalSurface = HiddenSurface;
@@ -902,16 +907,16 @@ int CALLBACK WinMain(HINSTANCE instance, HINSTANCE, char *command_line, int comm
 		mouse->Hide_Mouse();
 		CDFileClass::Set_CD_Drive(CDList.Get_First_CD_Drive());
 		Get_Performance_Profile();
-		Special.IsFromInstall = RA2MDINI.Get_Bool("Intro", "Play", true);
+		Special.IsFromInstall = ConfigINI.Get_Bool("Intro", "Play", true);
 		WOLOptionsClass wolopt;
-		if (!wolopt.Is_Bit0_Clear() && !wolopt.Is_Bit2_Clear() && !wolopt.Is_Bit1_Clear()) {
+		if (!wolopt.IsAutoLoginAllowed() && !wolopt.IsRunRegAppAllowed() && !wolopt.IsStoreLoginAllowed()) {
 			Special.Bit3 = true;
 		}
 		if (Special.IsFromInstall == true) {
-			RA2MDINI.Put_Bool("Intro", "Play", false);
+			ConfigINI.Put_Bool("Intro", "Play", false);
 			cfile->Close();
 			cfile->Open();
-			RA2MDINI.Save(*cfile, false);
+			ConfigINI.Save(*cfile, false);
 		}
 		cfile->Close();
 		delete cfile;
@@ -973,18 +978,18 @@ struct VirtualObject { virtual ~VirtualObject(); };
 extern VirtualObject * DAT_00884E30;
 extern MixFileClass * MainMix;
 extern MixFileClass * ConquerMDMix;
-extern MixFileClass * DAT_00884E3C;
+extern MixFileClass * ConquerMix;
 extern MixFileClass * CameoMDMix;
 extern MixFileClass * CameoMix;
 extern MixFileClass * CacheMDMix;
-extern MixFileClass * DAT_00884E4C;
+extern MixFileClass * CacheMix;
 extern MixFileClass * LocalMDMix;
 extern MixFileClass * LocalMix;
 extern MixFileClass * NeutralMDMix;
 extern MixFileClass * NeutralMix;
 extern MixFileClass * MapsMDMix;
 extern MixFileClass * MapsMix;
-extern MixFileClass * DAT_00884E68;
+extern MixFileClass * SideMix;
 extern VirtualObject * DAT_00884E6C;
 extern MixFileClass * SideCMDMix;
 extern MixFileClass * SideCMix;
@@ -1058,8 +1063,8 @@ void __cdecl Prog_End(void)
 	ArtINI.Clear();
 	UIMDINI.Clear();
 	EditorINI.Clear();
-	RA2MDINI.Clear();
-	RA2MDINI.Clear();
+	ConfigINI.Clear();
+	ConfigINI.Clear();
 
 	SpotLightClass::Clear_All();
 	IonBlastClass::Clear_All();
@@ -1070,7 +1075,7 @@ void __cdecl Prog_End(void)
 
 	Map.Free_Cells();
 	Map.Clear_Radar();
-	DirectDrawWrap::DisposeOfStuff();
+	DirectDrawWrap::Reset_Surfaces();
 
 	if (DepthBuffer != NULL) {
 		delete DepthBuffer;
@@ -1213,9 +1218,9 @@ void __cdecl Prog_End(void)
 		delete MainMix;
 		MainMix = NULL;
 	}
-	if (DAT_00884E3C != NULL) {
-		delete DAT_00884E3C;
-		DAT_00884E3C = NULL;
+	if (ConquerMix != NULL) {
+		delete ConquerMix;
+		ConquerMix = NULL;
 	}
 	if (ConquerMDMix != NULL) {
 		delete ConquerMDMix;
@@ -1233,9 +1238,9 @@ void __cdecl Prog_End(void)
 		delete ExpandMix[0];
 		ExpandMix.Delete_Index(0);
 	}
-	if (DAT_00884E4C != NULL) {
-		delete DAT_00884E4C;
-		DAT_00884E4C = NULL;
+	if (CacheMix != NULL) {
+		delete CacheMix;
+		CacheMix = NULL;
 	}
 	if (CacheMDMix != NULL) {
 		delete CacheMDMix;
@@ -1257,9 +1262,9 @@ void __cdecl Prog_End(void)
 		delete NeutralMDMix;
 		NeutralMDMix = NULL;
 	}
-	if (DAT_00884E68 != NULL) {
-		delete DAT_00884E68;
-		DAT_00884E68 = NULL;
+	if (SideMix != NULL) {
+		delete SideMix;
+		SideMix = NULL;
 	}
 	if (DAT_00884E6C != NULL) {
 		delete DAT_00884E6C;
@@ -1297,9 +1302,9 @@ void __cdecl Prog_End(void)
 		delete SideNCMix;
 		SideNCMix = NULL;
 	}
-	if (DAT_00884DFC != NULL) {
-		delete DAT_00884DFC;
-		DAT_00884DFC = NULL;
+	if (GameMix != NULL) {
+		delete GameMix;
+		GameMix = NULL;
 	}
 	if (GameMDMix != NULL) {
 		delete GameMDMix;

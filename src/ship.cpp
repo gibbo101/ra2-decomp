@@ -30,6 +30,7 @@
 #include "layer.hh"
 #include "tube.hh"
 #include <new.h>
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x0069EA40 SYMBOL
 // _$E2
@@ -464,7 +465,7 @@ boolean STDMETHODCALLTYPE ShipLocomotionClass::Process(void)
 	if (Is_Moving_Now() && (Frame % 8) == 0) {
 		if (!LinkedTo->Techno_Type_Class()->Underwater && !LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
 			if (Rule->Wake != NULL) {
-				new AnimClass(Rule->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+				new AnimClass(Rule->Wake, LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			}
 		}
 	}
@@ -1027,7 +1028,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					Adjacent_Cell(LinkedTo->Center_Coord().As_Cell(), LinkedTo->PrimaryFacing.Current().As_Dir8());
 				if (Map.In_Local_Radar(cell, true)) {
 					MoveType ok = LinkedTo->Can_Enter_Cell(&Map[cell], LinkedTo->PrimaryFacing.Current().As_Dir8(),
-														   LinkedTo->Get_Cell_Height(), 0, true);
+														   LinkedTo->Get_Cell_Height(), NULL, true);
 					if (ok == MOVE_CLOSED_GATE) {
 						Incoming(cell);
 					} else if (ok == MOVE_TEMP) {
@@ -1065,7 +1066,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					if (!LinkedTo->IsActive)
 						return false;
 					if (LinkedTo->IsNewNavCom)
-						VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+						VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 					LinkedTo->IsNewNavCom = false;
 				}
 			}
@@ -1090,7 +1091,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 		Cell cell = Adjacent_Cell(LinkedTo->Center_Coord().As_Cell(), LinkedTo->Path[0]);
 		if (Map.In_Local_Radar(cell, true)) {
 			MoveType ok =
-				LinkedTo->Can_Enter_Cell(&Map[cell], LinkedTo->Path[0], LinkedTo->Get_Cell_Height(), 0, true);
+				LinkedTo->Can_Enter_Cell(&Map[cell], LinkedTo->Path[0], LinkedTo->Get_Cell_Height(), NULL, true);
 			if (ok == MOVE_CLOSED_GATE) {
 				Incoming(cell);
 			} else if (ok == MOVE_TEMP) {
@@ -1147,7 +1148,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 		CellClass *destptr = &Map[destcell];
 		bool crushable_dest = false;
 		LinkedTo->Mark(MARK_UP);
-		MoveType cando = LinkedTo->Can_Enter_Cell(destptr, facing, cell_height, 0, true);
+		MoveType cando = LinkedTo->Can_Enter_Cell(destptr, facing, cell_height, NULL, true);
 		LinkedTo->Mark(MARK_DOWN);
 
 		if (cando < MOVE_NO && LinkedTo->Techno_Type_Class()->IsTrain) {
@@ -1228,18 +1229,18 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					LinkedTo->PathDelay = CDTimerClass<FrameTimerClass>(0);
 					return Start_Of_Move(stop_processing, false, false);
 				}
-				if (Map[destcell].Cell_Object(Point2D(0, 0), 0)) {
-					if (!LinkedTo->House->Is_Ally(Map[destcell].Cell_Object(Point2D(0, 0), 0))) {
-						LinkedTo->Override_Mission(MISSION_ATTACK, Map[destcell].Cell_Object(Point2D(0, 0), 0), 0);
+				if (Map[destcell].Cell_Object(Point2D(0, 0), false)) {
+					if (!LinkedTo->House->Is_Ally(Map[destcell].Cell_Object(Point2D(0, 0), false))) {
+						LinkedTo->Override_Mission(MISSION_ATTACK, Map[destcell].Cell_Object(Point2D(0, 0), false), NULL);
 					}
 				} else {
 					if (Map[destcell].Overlay != OVERLAY_NONE && OverlayTypes[Map[destcell].Overlay]->IsWall) {
-						LinkedTo->Override_Mission(MISSION_ATTACK, &Map[destcell], 0);
+						LinkedTo->Override_Mission(MISSION_ATTACK, &Map[destcell], NULL);
 					}
 				}
 			} else {
 				if (LinkedTo->IsNewNavCom)
-					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000, 0);
+					VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 			}
 
 			if (cando == MOVE_NO && retry) {
@@ -1326,7 +1327,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 		}
 
 		CellClass const *adjcell;
-		if (nextface != FACING_NONE && (adjcell = &destptr->Adjacent_Cell(nextface)) != 0 &&
+		if (nextface != FACING_NONE && (adjcell = &destptr->Adjacent_Cell(nextface)) != NULL &&
 				adjcell->Overlay != OVERLAY_NONE &&
 				(OverlayTypes[adjcell->Overlay]->IsCrushable ||
 				 OverlayTypes[adjcell->Overlay]->IsWall &&
@@ -1355,7 +1356,7 @@ bool ShipLocomotionClass::Start_Of_Move(bool &stop_processing, bool retry, bool 
 					return false;
 				dest = Adjacent_Cell(dest, nextface);
 				destcell = dest.As_Cell();
-				nextcando = LinkedTo->Can_Enter_Cell(&Map[destcell], nextface, height, 0, true);
+				nextcando = LinkedTo->Can_Enter_Cell(&Map[destcell], nextface, height, NULL, true);
 				if (nextcando < MOVE_NO && LinkedTo->Techno_Type_Class()->IsTrain) {
 					nextcando = MOVE_OK;
 				} else if ((nextcando == MOVE_FRIENDLY_DESTROYABLE || nextcando == MOVE_DESTROYABLE) &&

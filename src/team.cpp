@@ -91,7 +91,9 @@
 ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 
 #include "ion.h"
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+#include "audattr.h"
+#include "absflags.hh"
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 
 BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
 BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * type, HouseClass * house, FootClass * unit, TargetPropertyType prop, bool only_enemy);
@@ -497,7 +499,7 @@ void TeamClass::Regroup(void)
 
 			if (b != NULL && !b->IsInLimbo && b->PrimaryWeapon == NULL) {
 				Cell cell = b->Center_Coord().As_Cell();
-				int dist = b->Distance(Zone->Center_Coord()) * (Map.GetThreatPosed(cell, House) + 1);
+				int dist = b->Distance(Zone->Center_Coord()) * (Map.Cell_Threat(cell, House) + 1);
 
 				if (b->Class->IsCanUnitRepair) {
 					dist /= 2;
@@ -581,22 +583,22 @@ bool TeamClass::Recalc_Strength(void)
 // FUNCTION: GAMEMD 0x006EA4F0
 bool TeamClass::Add(FootClass * obj)
 {
-	return(AddMember(obj, true));
+	return(Add(obj, true));
 }
 
 // FUNCTION: GAMEMD 0x006EA500
-bool TeamClass::AddMember(FootClass * obj, bool flag)
+bool TeamClass::Add(FootClass * obj, bool force)
 {
 	if (!obj) return(false);
 
 	int typeindex;
-	if (!Can_Add(obj, typeindex, flag)) return(false);
+	if (!Can_Add(obj, typeindex, force)) return(false);
 
 	if (obj->Team != NULL) {
 		obj->Team->Remove(obj);
 	}
 
-	if (!flag) {
+	if (!force) {
 		Quantity[typeindex]++;
 	}
 	obj->IsInitiated = (Member == NULL);
@@ -621,7 +623,7 @@ bool TeamClass::AddMember(FootClass * obj, bool flag)
 }
 
 // FUNCTION: GAMEMD 0x006EA610
-bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
+bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 {
 	if (this == obj->Team) {
 		return(false);
@@ -643,7 +645,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 		}
 	}
 
-	if (typeindex == Class->TaskForce->ClassCount && !flag) {
+	if (typeindex == Class->TaskForce->ClassCount && !force) {
 		return(false);
 	}
 
@@ -687,7 +689,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 		return(false);
 	}
 
-	if (Quantity[typeindex] >= Class->TaskForce->Members[typeindex].Quantity && !flag) {
+	if (Quantity[typeindex] >= Class->TaskForce->Members[typeindex].Quantity && !force) {
 		return(false);
 	}
 
@@ -701,7 +703,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool flag) const
 }
 
 // FUNCTION: GAMEMD 0x006EA870
-bool TeamClass::Remove(FootClass * obj, int typeindex, bool flag)
+bool TeamClass::Remove(FootClass * obj, int typeindex, bool keep_mission)
 {
 	obj->IsDroppedFromTeam = true;
 
@@ -769,7 +771,7 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool flag)
 		obj->Team = NULL;
 	}
 
-	if (!ScenarioInit && obj->IsActive && !obj->IsCrashing && !obj->IsInLimbo && !flag) {
+	if (!ScenarioInit && obj->IsActive && !obj->IsRocking && !obj->IsInLimbo && !keep_mission) {
 		obj->Enter_Idle_Mode();
 	}
 
@@ -821,11 +823,11 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 					}
 				}
-				goto done;
+				break;
 
 			case RTTI_AIRCRAFTTYPE:
 			case RTTI_AIRCRAFT:
@@ -851,11 +853,11 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 					}
 				}
-				goto done;
+				return(added);
 
 			case RTTI_UNITTYPE:
 			case RTTI_UNIT:
@@ -885,21 +887,20 @@ int TeamClass::Recruit(int typeindex)
 
 					if (best) {
 						best->Assign_Target(NULL);
-						AddMember(best, false);
+						Add(best, false);
 						added++;
 
 						FootClass * f = best->Cargo.Attached_Object();
 						while (f) {
-							AddMember(f, false);
+							Add(f, false);
 							f = (FootClass *)(ObjectClass *)f->Next;
-							if (f == NULL || !(f->AbstractFlags & 4)) break;
+							if (f == NULL || !(f->AbstractFlags & ABSTRACT_FOOT)) break;
 						}
 					}
 				}
-				goto done;
+				break;
 		}
 	}
-done:
 	return(added);
 }
 
@@ -1160,10 +1161,7 @@ bool TeamClass::Coordinate_Regroup(void)
 		if (_Is_It_Playing(unit)) {
 			TeamMissionType action = Script->Get_Current_Mission().Mission;
 			int stray = (action == TMISSION_MOVE_TO_BASE_FRONT || action == TMISSION_MOVE_TO_ENEMY_APPROACH) ? Rule->RelaxedStray : Rule->StrayDistance;
-			if (unit->Distance(Zone) > stray) {
-				if (unit->Mission == MISSION_GUARD_AREA && unit->TarCom != NULL) {
-					goto hold;
-				}
+			if (unit->Distance(Zone) > stray && (unit->Mission != MISSION_GUARD_AREA || unit->TarCom == NULL)) {
 				if (unit->NavCom == NULL) {
 					retval = false;
 					unit->QueueMission(MISSION_MOVE, false);
@@ -1171,7 +1169,6 @@ bool TeamClass::Coordinate_Regroup(void)
 					unit->Assign_Destination(&Map[dest]);
 				}
 			} else {
-hold:
 				if (unit->Mission != MISSION_GUARD_AREA) {
 					unit->QueueMission(MISSION_GUARD, false);
 					unit->Assign_Destination(NULL);
@@ -1240,7 +1237,7 @@ void TeamClass::Coordinate_Move(void)
 						}
 						if (unit->Mission != MISSION_MOVE) {
 							unit->QueueMission(MISSION_MOVE, false);
-							if (unit->Ready_To_Next_Mission()) {
+							if (unit->Ready_To_Commence()) {
 								unit->Commence();
 							}
 						}
@@ -1265,7 +1262,7 @@ void TeamClass::Coordinate_Move(void)
 					}
 
 					bool at_dest = (unit->RTTI == RTTI_AIRCRAFT && unit->NavCom == unit->Get_Cell_Ptr());
-					bool hovering = ((unit->AbstractFlags & 1) && unit->TClass->BalloonHover && dist < stray);
+					bool hovering = ((unit->AbstractFlags & ABSTRACT_TECHNO) && unit->TClass->BalloonHover && dist < stray);
 					if (unit->NavCom != NULL && !at_dest && !hovering) {
 						finished = hovering;
 					}
@@ -1617,7 +1614,7 @@ void TeamClass::TMission_ENTER_GRINDER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterGrinder() != 0;
+		bool entered = unit->EnterGrinder() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1632,7 +1629,7 @@ void TeamClass::TMission_ENTER_TANK_BUNKER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterTankBunker() != 0;
+		bool entered = unit->EnterTankBunker() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1647,7 +1644,7 @@ void TeamClass::TMission_ENTER_BIO_REACTOR(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterBioReactor() != 0;
+		bool entered = unit->EnterBioReactor() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1662,7 +1659,7 @@ void TeamClass::TMission_ENTER_BATTLE_BUNKER(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->EnterBattleBunker() != 0;
+		bool entered = unit->EnterBattleBunker() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1677,7 +1674,7 @@ void TeamClass::TMission_GARRISON_STRUCTURE(TeamMissionClass * mission, bool)
 {
 	FootClass * unit = Member;
 	while (unit != NULL) {
-		bool entered = unit->GarrisonStructure() != 0;
+		bool entered = unit->GarrisonStructure() != false;
 		FootClass * next = unit->Member;
 		if (entered) {
 			Remove(unit, -1, true);
@@ -1715,7 +1712,7 @@ void TeamClass::TMission_PATROL(TeamMissionClass * mission, bool first_time)
 		}
 	}
 
-	if (Target != NULL && (Target->AbstractFlags & 2)) {
+	if (Target != NULL && (Target->AbstractFlags & ABSTRACT_OBJECT)) {
 		Coordinate_Attack();
 	} else {
 		Coordinate_Move();
@@ -1764,7 +1761,7 @@ void TeamClass::TMission_CHANGE_HOUSE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		FootClass * next = unit->Member;
-		unit->Captured(HouseClass::FindByCountryIndex(mission->Data.House));
+		unit->Captured(HouseClass::House_From_HousesType(mission->Data.House));
 		unit = next;
 	}
 	IsNextMission = true;
@@ -1778,7 +1775,7 @@ void TeamClass::TMission_TEAMCHANGE(TeamMissionClass * mission, bool)
 	FootClass * unit = Member;
 	while (unit != NULL) {
 		Remove(unit);
-		team->AddMember(unit, false);
+		team->Add(unit, false);
 		unit = Member;
 	}
 	delete this;
@@ -2106,7 +2103,7 @@ void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass * mission, bool)
 // FUNCTION: GAMEMD 0x006EDE90
 void TeamClass::TMission_PLAY_SOUND(TeamMissionClass * mission, bool)
 {
-	VocClass::PlayGlobal(mission->Data.Sound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(mission->Data.Sound, 1.0f, AUDIO_PAN_CENTER);
 	IsNextMission = true;
 }
 
@@ -2466,11 +2463,11 @@ BuildingClass * __fastcall Pick_Building_With_Property(BuildingTypeClass * type,
 
 			switch (prop) {
 				case TPROPERTY_LEAST_THREAT:
-					dist = INT_MAX - Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = INT_MAX - Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_GREATEST_THREAT:
-					dist = Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_NEAREST:
@@ -2520,11 +2517,11 @@ BuildingClass * __fastcall Pick_Own_Building_With_Property(BuildingTypeClass * t
 
 			switch (prop) {
 				case TPROPERTY_LEAST_THREAT:
-					dist = INT_MAX - Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = INT_MAX - Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_GREATEST_THREAT:
-					dist = Map.GetThreatPosed(ptr->Center_Coord().As_Cell(), unit->House);
+					dist = Map.Cell_Threat(ptr->Center_Coord().As_Cell(), unit->House);
 					break;
 
 				case TPROPERTY_NEAREST:
@@ -2594,7 +2591,7 @@ void TeamClass::TMission_UNLOAD(TeamMissionClass * mission, bool)
 					unit->Assign_Target(NULL);
 					unit->Assign_Destination(unit->ArchiveTarget);
 					unit->QueueMission(MISSION_MOVE, false);
-					if (unit->Ready_To_Next_Mission()) {
+					if (unit->Ready_To_Commence()) {
 						unit->Commence();
 					}
 					unit->ArchiveTarget = NULL;
@@ -2727,12 +2724,12 @@ void TeamClass::TMission_MOVE_TO_ENEMY_APPROACH(
 			IsNextMission = true;
 			return;
 		}
-		Coord there = enemy->FUN_0050DF30();
+		Coord there = enemy->Center_Of_Base();
 		if (there == COORD_NONE) {
 			IsNextMission = true;
 			return;
 		}
-		Coord center = leader->House->FUN_0050DF30();
+		Coord center = leader->House->Center_Of_Base();
 		if (center == COORD_NONE) {
 			center = leader->Center_Coord();
 		}
@@ -2760,12 +2757,12 @@ void TeamClass::TMission_MOVE_TO_BASE_FRONT(TeamMissionClass * mission, bool fir
 		if (leader != NULL && leader->House->Enemy != HOUSE_NONE) {
 			enemy = Houses[leader->House->Enemy];
 		}
-		Coord base = leader->House->FUN_0050DF30();
+		Coord base = leader->House->Center_Of_Base();
 		DirType dir;
 		if (enemy == NULL) {
-			dir = DirType((Dir256)Random_Pick(0, 255));
+			dir = DirType(Random_Pick(DIR_MIN, DIR_MAX));
 		} else {
-			Coord target = enemy->FUN_0050DF30();
+			Coord target = enemy->Center_Of_Base();
 			target = target - base;
 			dir = DirType(fastmath::atan2((double)-target.Y, (double)target.X));
 		}

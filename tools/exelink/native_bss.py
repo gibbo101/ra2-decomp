@@ -564,7 +564,7 @@ OWNER_ANCHORS = {
     "_wsproto.obj": ((0x887628, 4, "?PacketTransport@@3PAVWinsockInterfaceClass@@A"),),
     "_xmouse.obj": ((0x887640, 4, "?MouseCursor@@3PAVMouse@@A"),),
     "_zbuffer.obj": ((0x887644, 4, "?DepthBuffer@@3PAVZBuffer@@A"),),
-    "ownrdraw.obj": ((0xAC1BA0, 64, "_?string1@?1??SysTabHandler@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PADA"),),
+    "ownrdraw.obj": ((0xAC1BA0, 64, "_?string1@?1??TextBoxCtrlProc@OwnerDraw@@YGJPAUHWND__@@IIJ@Z@4PADA"),),
     "txtlabel2.obj": ((0xB0F9EC, 4, "?SideButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
                       (0xB0FACC, 4, "?CloseButtonShape@OwnerDraw@@3PAVSHPStruct@@A"),
                       (0xB0FC58, 4, "?CommandBarRect@@3PAV?$TRect@H@@A")),
@@ -845,7 +845,7 @@ def owner_draw_references(obj, slots):
     """Check the single unreferenced buffer documented in names.csv."""
     if [n for _, _, n in slots if n in GEOMETRY_WIDTHS] != [n for n, _ in geometry_slots()]:
         return None
-    # The inferred byte array between SysTabHandler's buffer and the slope
+    # The inferred byte array between TextBoxCtrlProc's buffer and the slope
     # has no code reference. Require both neighbours and its COFF footprint.
     anchor, = OWNER_ANCHORS["ownrdraw.obj"]
     if anchor not in slots:

@@ -31,10 +31,10 @@ class SHPStruct
 		void Load(void);
 		void Unload(void);
 		SHPStruct * GetData(void);
-		Rect GetFrameBounds(int frame) const;
-		RGBClass GetColor(int frame) const;
-		unsigned char * GetPixels(int frame) const;
-		bool HasCompression(int frame) const;
+		Rect Get_Rect(int frame) const;
+		RGBClass Get_Color(int frame) const;
+		unsigned char * Get_Data(int frame) const;
+		bool Is_RLE_Compressed(int frame) const;
 		bool HasTransparency(int frame) const;
 		int Get_Width(void) const {return(Width);}
 		int Get_Height(void) const {return(Height);}
@@ -287,7 +287,7 @@ class MSWordAnim : public MSPrintAnim
 class MSBitPrintAnim : public MSAnim
 {
 	public:
-		MSBitPrintAnim(WideWstring const & text, Rect const & rect, bool flag);
+		MSBitPrintAnim(WideWstring const & text, Rect const & rect, bool center);
 		virtual ~MSBitPrintAnim(void) override;
 
 		virtual bool Advance(Surface * surface, Rect & rect) override;
@@ -303,9 +303,9 @@ class MSBitPrintAnim : public MSAnim
 
 		Rect Area;
 
-		bool FlagA;
+		bool IsFinished;
 
-		bool FlagB;
+		bool IsCentered;
 };
 
 class MSPCXAnim : public MSAnim

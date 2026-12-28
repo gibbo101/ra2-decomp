@@ -57,8 +57,9 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 void __cdecl DebugString(char const * format, ...);
 
 #include "ownertalk.h"
+#include "ipxchan.hh"
 
-extern int DAT_00841F3C;
+extern int PacketRouterLocalPort;
 
 // FUNCTION: GAMEMD 0x005408F0
 IPXManagerClass::IPXManagerClass (int glb_maxlen, int pvt_maxlen,
@@ -103,8 +104,8 @@ IPXManagerClass::IPXManagerClass (int glb_maxlen, int pvt_maxlen,
 		Connection[i] = 0;
 	}
 	GlobalChannel = 0;
-	LobbyChannel = 0;
-	MulticastChannel = 0;
+	LobbyChannel = NULL;
+	MulticastChannel = NULL;
 
 	SendOverflows = 0;
 	ReceiveOverflows = 0;
@@ -131,11 +132,11 @@ IPXManagerClass::~IPXManagerClass(void)
 	}
 	if (LobbyChannel) {
 		delete LobbyChannel;
-		LobbyChannel = 0;
+		LobbyChannel = NULL;
 	}
 	if (MulticastChannel) {
 		delete MulticastChannel;
-		MulticastChannel = 0;
+		MulticastChannel = NULL;
 	}
 	for (i = 0; i < NumConnections; i++) {
 		delete Connection[i];
@@ -173,11 +174,11 @@ int IPXManagerClass::Init(void)
 	}
 	if (LobbyChannel) {
 		delete LobbyChannel;
-		LobbyChannel = 0;
+		LobbyChannel = NULL;
 	}
 	if (MulticastChannel) {
 		delete MulticastChannel;
-		MulticastChannel = 0;
+		MulticastChannel = NULL;
 	}
 	for (i = 0; i < NumConnections; i++) {
 		delete Connection[i];
@@ -448,13 +449,13 @@ int IPXManagerClass::Index_Of_Connection(IPXConnClass * connection)
 		}
 	}
 	if (connection == MulticastChannel) {
-		return -4;
+		return CONNECTION_MULTICAST;
 	}
 	if (connection == LobbyChannel) {
-		return -3;
+		return CONNECTION_LOBBY;
 	}
 	if (connection == GlobalChannel) {
-		return -2;
+		return CONNECTION_GLOBAL;
 	}
 	return CONNECTION_NONE;
 }
@@ -537,19 +538,19 @@ int IPXManagerClass::Get_Global_Message(void *buf, int *buflen,
 }
 
 // FUNCTION: GAMEMD 0x005413B0
-int IPXManagerClass::Peek_Global_Message(int a1, int a2, int a3, int a4, int a5, int a6)
+int IPXManagerClass::Peek_Global_Message(int index, int buf, int buflen, int address, int product_id, int packet_id)
 {
 	if (!IPXStatus || !Listening) return 0;
 
-	return GlobalChannel->Peek_Packet(a1, a2, a3, a4, a5, a6);
+	return GlobalChannel->Peek_Packet(index, buf, buflen, address, product_id, packet_id);
 }
 
 // FUNCTION: GAMEMD 0x005413F0
-void IPXManagerClass::Mark_Global_Message_Read(int a1)
+void IPXManagerClass::Mark_Global_Message_Read(int index)
 {
 	if (!IPXStatus || !Listening) return;
 
-	GlobalChannel->Mark_Packet_Read(a1);
+	GlobalChannel->Mark_Packet_Read(index);
 }
 
 // FUNCTION: GAMEMD 0x00541410
@@ -659,20 +660,20 @@ int IPXManagerClass::Get_Private_Message(void *buf, int *buflen, int *conn_id)
 bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, int buflen,
 	char *from, unsigned short port)
 {
-	static unsigned long loopback[2] = {0, htonl(0x7F000001)};
+	static unsigned long loopback[2] = {0, htonl(INADDR_LOOPBACK)};
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter && OwnerTalk.RouterProcess) {
-		if (packet->ForwardPort == DAT_00841F3C) {
+		if (packet->ForwardPort == PacketRouterLocalPort) {
 			packet->ForwardPort = port;
-			memcpy(&packet->ForwardAddress, from + 4, 4);
-			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(0), port);
-			PacketTransport->WriteTo(buf, buflen, loopback, 12, false, true, DAT_00841F3C);
+			memcpy(&packet->ForwardAddress, from + 4, sizeof(packet->ForwardAddress));
+			DebugString("Forwarding packet from %s ; %d to forwarder\n", ((IPXAddressClass *)from)->As_String(NULL), port);
+			PacketTransport->WriteTo(buf, buflen, loopback, 12, false, true, PacketRouterLocalPort);
 			return true;
 		}
 		if (packet->ForwardPort) {
 			NetNodeType node;
 			Session.Players[0]->Address.Get_Node(node);
-			if (memcmp(node, &packet->ForwardAddress, 4) == 0 && Session.PlayerPorts[0] == packet->ForwardPort) {
+			if (memcmp(node, &packet->ForwardAddress, sizeof(packet->ForwardAddress)) == 0 && Session.PlayerPorts[0] == packet->ForwardPort) {
 				DebugString("Packet is supposed to be forwarded to us - just adding it to our queue\n");
 				return false;
 			}
@@ -680,12 +681,12 @@ bool IPXManagerClass::Forward_Router_Packet(CommHeaderType *packet, void *buf, i
 				unsigned short oldport = packet->ForwardPort;
 				IPXAddressClass address;
 				NetNodeType dest;
-				memcpy(dest, &packet->ForwardAddress, 4);
+				memcpy(dest, &packet->ForwardAddress, sizeof(packet->ForwardAddress));
 				address.Set_Node(dest);
 				address.Set_Port(oldport);
 				packet->ForwardPort = 0;
-				memset(&packet->ForwardAddress, 0, 4);
-				DebugString("Forwarding packet from router to %s\n", address.As_String(0));
+				memset(&packet->ForwardAddress, 0, sizeof(packet->ForwardAddress));
+				DebugString("Forwarding packet from router to %s\n", address.As_String(NULL));
 				PacketTransport->WriteTo(buf, buflen, &address, 12, false, true, oldport);
 				return true;
 			}
@@ -774,14 +775,14 @@ int IPXManagerClass::Service(void)
 												if (stricmp(Wide_To_Narrow(conn_name), name) == 0) {
 													Connection[j]->Address = address;
 													Connection[j]->Address.Set_Port(port);
-													DebugString("Set address for connection %d to %s\n", j, Connection[j]->Address.As_String(0));
+													DebugString("Set address for connection %d to %s\n", j, Connection[j]->Address.As_String(NULL));
 													break;
 												}
 											}
 
 											if (!Session.NetOpen && NumConnections) {
 												if (Houses.Count() > Session.Players[i]->Player.ID && Session.Am_I_Master(Houses[Session.Players[i]->Player.ID])) {
-													DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(0), address.As_String(0));
+													DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(NULL), address.As_String(NULL));
 													MulticastChannel->Address = address;
 													MulticastChannel->Address.Set_Port(port);
 													Session.HostAddress = address;
@@ -813,23 +814,23 @@ int IPXManagerClass::Service(void)
 					}
 
 					bool found_address = false;
-					if (Session.ViaPacketRouter && packet->Field3 == 0xFF) {
+					if (Session.ViaPacketRouter && packet->DestSet == 0xFF) {
 						found_address = true;
 						if (packet->Code == ConnectionClass::PACKET_ACK) {
 							MulticastChannel->Receive_Packet(packet, packetlen);
 						} else if (NumConnections > 0) {
 							switch (packet->Code) {
 								case ConnectionClass::PACKET_DATA_ACK:
-									DebugString("Adding DATA_ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding DATA_ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								case ConnectionClass::PACKET_DATA_NOACK:
-									DebugString("Adding DATA_NOACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding DATA_NOACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								case ConnectionClass::PACKET_ACK:
-									DebugString("Adding ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding ACK packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 								default:
-									DebugString("Adding ??? packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(0), port);
+									DebugString("Adding ??? packet %d from %s ; %d to multicast queue\n", packet->PacketID, address.As_String(NULL), port);
 									break;
 							}
 							if (!Connection[0]->Receive_Packet(packet, packetlen)) {
@@ -840,7 +841,7 @@ int IPXManagerClass::Service(void)
 						}
 					} else {
 						for (i = 0; i < NumConnections; i++) {
-							if ((Session.ViaPacketRouter && OwnerTalk.Mask_From_ID(Connection[i]->ID) == packet->Field3) ||
+							if ((Session.ViaPacketRouter && OwnerTalk.Mask_From_ID(Connection[i]->ID) == packet->DestSet) ||
 								(!Session.ViaPacketRouter && Connection[i]->Address == address)) {
 								found_address = true;
 								break;
@@ -859,7 +860,7 @@ int IPXManagerClass::Service(void)
 						for (i = 1; i < Session.Players.Count(); i++) {
 							if (Session.Players[i]->Address.Is_Same_Node(MulticastChannel->Address) &&
 								Session.Am_I_Master(Houses[Session.Players[i]->Player.ID])) {
-								DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(0), address.As_String(0));
+								DebugString("Frame %d, Router apparently changed address from %s to %s\n", Frame, MulticastChannel->Address.As_String(NULL), address.As_String(NULL));
 								Session.Players[i]->Address = address;
 								MulticastChannel->Address = address;
 								Session.HostAddress = address;
@@ -1139,7 +1140,7 @@ void IPXManagerClass::Store_Stats(void)
 
 #include "dsurface.h"
 
-extern unsigned long RouterResponseTimes[8];
+extern unsigned long RouterResponseTimes[MAX_PLAYERS];
 
 // FUNCTION: GAMEMD 0x00542620
 void IPXManagerClass::Multiplayer_Debug_Print(void)
@@ -1148,17 +1149,17 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 	Surface * surface = CompositeSurface;
 
 	swprintf(buffer, L"Rtry delta: %d", 1000 * RetryDelta / TIMER_SECOND);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 402), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 402), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_NOSHADOW|TPF_EFNT));
 
 	swprintf(buffer, L"Rtry timeout: %d", 1000 * Timeout / TIMER_SECOND);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 412), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 412), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 	swprintf(buffer, L"Lat Fudge : %d", Session.LatencyFudge);
-	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 422), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 422), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 	if (SentFrameSyncTimer / TIMER_SECOND) {
 		swprintf(buffer, L"FSPS : %d", SentFrameSyncCount / (SentFrameSyncTimer / TIMER_SECOND));
-		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 432), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 432), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_NOSHADOW|TPF_EFNT));
 		if ((Frame & 0x7F) == 0x7F) {
 			SentFrameSyncTimer = 0;
 			SentFrameSyncCount = 0;
@@ -1167,7 +1168,7 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 
 	if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
 		swprintf(buffer, L"MC resp: %d", 1000 * Ipx.Multicast_Response_Time() / TIMER_SECOND);
-		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 442), Fetch_Scheme_By_Name("Grey"), 0, TextPrintType(0x19));
+		Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(0, 442), Fetch_Scheme_By_Name("Grey"), TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 	}
 
 	for (int i = 0; i < NumConnections; i++) {
@@ -1178,27 +1179,27 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 			wchar_t name[200];
 
 			swprintf(name, L"%s", Connection[i]->Name);
-			Fancy_Text_Print_Wide(name, surface, &surface->Get_Rect(), &Point2D(x, 302), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(name, surface, &surface->Get_Rect(), &Point2D(x, 302), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int avg = Connection[i]->Queue->Avg_Response_Time();
 			swprintf(buffer, L"Average  : %d", 1000 * avg / TIMER_SECOND);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 311), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 311), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int max = Connection[i]->Queue->Max_Response_Time();
 			swprintf(buffer, L"Max      : %d", 1000 * max / TIMER_SECOND);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 319), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 319), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int resends = Connection[i]->Num_Resends();
 			swprintf(buffer, L"Resends  : %d", resends);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 327), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 327), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int numlost = MAX(0, Connection[i]->Num_Lost());
 			swprintf(buffer, L"Num lost : %d", numlost);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 335), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 335), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int pcnt_lost = Connection[i]->Percent_Lost();
 			swprintf(buffer, L"Pcnt lost: %d", pcnt_lost);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 343), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 343), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			int process_time = 0;
 			for (int j = 0; j < Session.Players.Count(); ++j) {
@@ -1208,20 +1209,20 @@ void IPXManagerClass::Multiplayer_Debug_Print(void)
 				}
 			}
 			swprintf(buffer, L"Process : %d", process_time);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 351), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 351), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Frame   : %d", -Session.PlayerLatency[i]);
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 359), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 359), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Queue s/r: %d/%d", Connection[i]->Queue->Num_Send(), Connection[i]->Queue->Num_Receive());
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 367), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 367), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			swprintf(buffer, L"Missed o/m: %d/%d", Connection[i]->Missed_Overall(), Connection[i]->Missed_Magic());
-			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 375), ColorSchemes[scheme], 0, TextPrintType(0x19));
+			Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 375), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 
 			if (Session.Type == GAME_INTERNET && Session.ViaPacketRouter) {
 				swprintf(buffer, L"Rout resp: %d", 1000 * RouterResponseTimes[i] / TIMER_SECOND);
-				Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 383), ColorSchemes[scheme], 0, TextPrintType(0x19));
+				Fancy_Text_Print_Wide(buffer, surface, &surface->Get_Rect(), &Point2D(x, 383), ColorSchemes[scheme], TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 			}
 		}
 	}
@@ -1348,10 +1349,10 @@ void IPXManagerClass::Discard_Global_Packets_To(IPXAddressClass *address, unsign
 }
 
 // FUNCTION: GAMEMD 0x005430C0
-void IPXManagerClass::Discard_Old_Global_Packets(unsigned a1)
+void IPXManagerClass::Discard_Old_Global_Packets(unsigned age)
 {
 	if (GlobalChannel) {
-		GlobalChannel->Discard_Old_Packets(a1);
+		GlobalChannel->Discard_Old_Packets(age);
 	}
 }
 

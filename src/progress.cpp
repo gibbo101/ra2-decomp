@@ -21,6 +21,7 @@
 #include "draw.h"
 #include "hsv.h"
 #include "_convert.h"
+#include "wolopt.h"
 
 // SYNTHETIC: GAMEMD 0x00642770 SYMBOL
 // _$E2
@@ -37,6 +38,9 @@ void __fastcall Update_Visible_Surface(bool flip_mouse, Surface *surface, Rect *
 extern Surface * AlternateSurface;
 #include "srfcache.h"
 #include "resources/resource_ids.h"
+#include "noticeid.hh"
+#include "modeteam.hh"
+#include "country.hh"
 
 // SYNTHETIC: GAMEMD 0x00642790 SYMBOL
 // _$E5
@@ -73,9 +77,9 @@ ProgressScreenClass Progress;
 // FUNCTION: GAMEMD 0x006429E0
 // ProgressScreenClass::ProgressScreenClass
 ProgressScreenClass::ProgressScreenClass(void) :
-	MainProgress(0), String(0), Buffer(0), BufferOwned(false), Background(0), IsActive(false),
-	PlayerCount(0), Field62(false), Dialog(0), Pos(0, 0), ShowFlags(false),
-	RowWidth(-1), Percentage(0), Side(-1)
+	MainProgress(0), String(NULL), Buffer(NULL), BufferOwned(false), Background(NULL), IsActive(false),
+	PlayerCount(0), Field62(false), Dialog(NULL), Pos(0, 0), ShowFlags(false),
+	RowWidth(-1), Percentage(0), Side(SIDE_NONE)
 {
 	int count = MAX_PLAYERS;
 	for (int i = 0; i < count; i++) {
@@ -91,7 +95,7 @@ ProgressScreenClass::~ProgressScreenClass(void)
 		delete Buffer;
 		BufferOwned = false;
 	}
-	Buffer = 0;
+	Buffer = NULL;
 }
 
 // FUNCTION: GAMEMD 0x00642A60
@@ -104,12 +108,12 @@ void ProgressScreenClass::Initialize(double progress, char count, void * dialog)
 		PlayerProgress[i] = 0;
 	}
 	IsActive = true;
-	if (dialog != 0) {
+	if (dialog != NULL) {
 		Dialog = dialog;
 	} else {
 		HiddenSurface->Fill(0);
 	}
-	String = 0;
+	String = NULL;
 	Percentage = -1;
 }
 
@@ -128,7 +132,7 @@ void ProgressScreenClass::Free_Buffer(void)
 		delete Buffer;
 		BufferOwned = false;
 	}
-	Buffer = 0;
+	Buffer = NULL;
 }
 
 // FUNCTION: GAMEMD 0x00642B10
@@ -148,7 +152,7 @@ int ProgressScreenClass::Get_Side(void) const
 static inline bool Is_Spectator(int index)
 {
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Players[index]->Slot.SpectatorFlag == -1) {
+		if (Session.Players[index]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER) {
 			return true;
 		}
 	}
@@ -159,7 +163,7 @@ static inline bool Is_Spectator(int index)
 // ProgressScreenClass::Side_Scheme
 ColorScheme * ProgressScreenClass::Side_Scheme(void) const
 {
-	if (Side == 0) {
+	if (Side == SIDE_GDI) {
 		return Fetch_Scheme_By_Name("AlliedLoad");
 	}
 	return Fetch_Scheme_By_Name("SovietLoad");
@@ -172,7 +176,7 @@ ColorScheme * ProgressScreenClass::Loading_Scheme(void) const
 	if (Is_Spectator(0)) {
 		return Fetch_Scheme_By_Name("LightGrey");
 	}
-	if (Side == 0) {
+	if (Side == SIDE_GDI) {
 		return Fetch_Scheme_By_Name("AlliedLoad");
 	}
 	return Fetch_Scheme_By_Name("SovietLoad");
@@ -182,10 +186,10 @@ ColorScheme * ProgressScreenClass::Loading_Scheme(void) const
 // ProgressScreenClass::Player_Scheme
 ColorScheme * ProgressScreenClass::Player_Scheme(int index)
 {
-	ColorScheme * result = 0;
+	ColorScheme * result = NULL;
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
-		if (Session.Players[index]->Slot.SpectatorFlag == -1) {
-			int scheme = Session.Color_Index_To_Scheme(-2);
+		if (Session.Players[index]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER) {
+			int scheme = Session.Color_Index_To_Scheme(LOBBY_RANDOM);
 			return ColorSchemes[scheme];
 		}
 	}
@@ -201,17 +205,17 @@ ColorScheme * ProgressScreenClass::Player_Scheme(int index)
 // ProgressScreenClass::Set_Graphic_Data
 void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * background, ConvertClass * drawer)
 {
-	if (progbar != 0) {
-		if (Buffer != 0) {
+	if (progbar != NULL) {
+		if (Buffer != NULL) {
 			if (BufferOwned) {
 				delete Buffer;
 				BufferOwned = false;
 			}
-			Buffer = 0;
+			Buffer = NULL;
 		}
 		Buffer = FileSystem::LoadWholeFileEx(progbar, BufferOwned);
-		if (Buffer != 0) {
-			if (background != 0) {
+		if (Buffer != NULL) {
+			if (background != NULL) {
 				Background = (int)background;
 				Load_Title_Page(background, false);
 			}
@@ -222,7 +226,7 @@ void ProgressScreenClass::Set_Graphic_Data(char const * progbar, char const * ba
 
 // FUNCTION: GAMEMD 0x00642C80
 // ProgressScreenClass::Set_Layout
-void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool flag)
+void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool usedialog, bool filled)
 {
 	if (pt.X == -1 && pt.Y == -1) {
 		int width, height;
@@ -235,7 +239,7 @@ void ProgressScreenClass::Set_Layout(Point2D pt, wchar_t const * title, bool use
 	}
 	String = title;
 	ShowFlags = usedialog;
-	IsFilled = flag;
+	IsFilled = filled;
 }
 
 // FUNCTION: GAMEMD 0x00642DF0
@@ -249,7 +253,7 @@ void ProgressScreenClass::Set_Row_Width(int value)
 // ProgressScreenClass::Bar_Size
 void ProgressScreenClass::Bar_Size(int * width, int * height)
 {
-	Rect rect = ((SHPStruct *)Buffer)->GetFrameBounds(0);
+	Rect rect = ((SHPStruct *)Buffer)->Get_Rect(0);
 	*width = rect.Width + 6;
 	*height = rect.Height + 6;
 }
@@ -258,8 +262,8 @@ void ProgressScreenClass::Bar_Size(int * width, int * height)
 // ProgressScreenClass::Dialog_Size
 void ProgressScreenClass::Dialog_Size(int * width, int * height)
 {
-	Surface * surface = Country_Flag(0);
-	if (surface == 0) {
+	Surface * surface = Country_Flag(COUNTRY_AMERICA);
+	if (surface == NULL) {
 		*width = 0;
 		*height = 0;
 		return;
@@ -274,10 +278,10 @@ void __fastcall Font_Cell_Size(int * width, int * height)
 {
 	BitFont * font = Font_From_TPF((TextPrintType)(TPF_6PT_GRAD|TPF_FULLSHADOW));
 	wchar_t text[16];
-	for (int i = 0; i < 15; i++) {
+	for (int i = 0; i < ARRAY_SIZE(text) - 1; i++) {
 		text[i] = *Narrow_To_Wide("W");
 	}
-	text[15] = 0;
+	text[ARRAY_SIZE(text) - 1] = 0;
 	*width = font->String_Pixel_Width(text, 0);
 	*height = font->LineHeight;
 }
@@ -371,19 +375,19 @@ double ProgressScreenClass::Get_Current_Progress(void) const
 // ProgressScreenClass::Draw_Bar
 void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface, ColorScheme * scheme)
 {
-	Rect shape = ((SHPStruct *)Buffer)->GetFrameBounds(0);
+	Rect shape = ((SHPStruct *)Buffer)->Get_Rect(0);
 	shape.X = pos.X + 3;
 	shape.Y = pos.Y + 3;
 	Rect fill = shape;
 	Inset_Rect(&fill, -3);
 	ConvertClass * drawer;
-	if (scheme == 0) {
+	if (scheme == NULL) {
 		scheme = Fetch_Scheme_By_Name("DarkRed");
 		drawer = NormalDrawer;
 	} else {
 		drawer = (ConvertClass *)scheme->Converter;
 	}
-	if (GraphicDrawer != 0) {
+	if (GraphicDrawer != NULL) {
 		drawer = GraphicDrawer;
 	}
 	if (IsFilled) {
@@ -394,7 +398,7 @@ void ProgressScreenClass::Draw_Bar(Point2D pos, double ratio, Surface * surface,
 	}
 	Rect bar = shape;
 	bar.Width = (int)(shape.Width * ratio);
-	Draw_Shape(*surface, *drawer, (ShapeSet *)Buffer, 0, Point2D(0, 0), bar, ShapeFlags_Type(0x400));
+	Draw_Shape(*surface, *drawer, (ShapeSet *)Buffer, 0, Point2D(0, 0), bar, SHAPE_WIN_REL);
 }
 
 // FUNCTION: GAMEMD 0x006435B0
@@ -406,7 +410,7 @@ void ProgressScreenClass::Draw_Flag(int x, int y, Surface * flag)
 	Dialog_Size(&width, &height);
 	Rect rect(x, y, width, height);
 	int color = DSurface::Build_Hicolor_Pixel(255, 0, 255);
-	if (HiddenSurface != 0 && !((DSurface *)HiddenSurface)->Is_Lost()) {
+	if (HiddenSurface != NULL && !((DSurface *)HiddenSurface)->Is_Lost()) {
 		SurfaceCache.DrawTrans(rect, *HiddenSurface, *flag, color);
 	}
 }
@@ -415,19 +419,19 @@ void ProgressScreenClass::Draw_Flag(int x, int y, Surface * flag)
 // ProgressScreenClass::Draw_Label
 void ProgressScreenClass::Draw_Label(Point2D pt, wchar_t const * name, ColorScheme * scheme, int width)
 {
-	BitFont * font = Font_From_TPF(TextPrintType(0x46));
+	BitFont * font = Font_From_TPF(TextPrintType(TPF_6PT_GRAD|TPF_FULLSHADOW));
 	wchar_t text[16];
-	for (int i = 0; i < 15; i++) {
+	for (int i = 0; i < ARRAY_SIZE(text) - 1; i++) {
 		text[i] = *Narrow_To_Wide("W");
 	}
-	text[15] = 0;
+	text[ARRAY_SIZE(text) - 1] = 0;
 	int w = font->String_Pixel_Width(text, 0);
 	int h = font->LineHeight;
 	if (width != -1) {
 		w = width;
 	}
 	Rect bounds(0, 0, pt.X + w, pt.Y + h);
-	Fancy_Text_Print_Wide(name, HiddenSurface, &bounds, &pt, scheme, 0, TextPrintType(0x19));
+	Fancy_Text_Print_Wide(name, HiddenSurface, &bounds, &pt, scheme, TBLACK, TextPrintType(TPF_EFNT|TPF_NOSHADOW));
 }
 
 // FUNCTION: GAMEMD 0x00643720
@@ -468,10 +472,10 @@ void ProgressScreenClass::Draw_Player(ColorScheme * scheme, wchar_t const * name
 	if (usedialog) {
 		int country = Session.Players[index]->Get_Country();
 		if (Is_Spectator(index)) {
-			country = -3;
+			country = LOBBY_OBSERVER;
 		}
 		Surface * flag = Country_Flag(country);
-		if (flag != 0) {
+		if (flag != NULL) {
 			Draw_Flag(flagpos.X, flagpos.Y, flag);
 		}
 	}
@@ -482,14 +486,14 @@ void ProgressScreenClass::Draw_Player(ColorScheme * scheme, wchar_t const * name
 // ProgressScreenClass::Display_Progress
 void ProgressScreenClass::Display_Progress(Point2D xpt)
 {
-	if (IsActive && Buffer != 0) {
+	if (IsActive && Buffer != NULL) {
 		Point2D pt;
-		if (Dialog != 0) {
+		if (Dialog != NULL) {
 			RECT rect;
 			HWND item = GetDlgItem((HWND)Dialog, IDC_PROGRESS_BAR_FRAME);
 			Get_Display_Rect(item, &rect);
 			pt = Point2D(rect.left, rect.top);
-			Draw_Bar(pt, Get_Current_Progress(0), AlternateSurface, 0);
+			Draw_Bar(pt, Get_Current_Progress(0), AlternateSurface, NULL);
 			return;
 		}
 		pt = xpt;
@@ -499,13 +503,13 @@ void ProgressScreenClass::Display_Progress(Point2D xpt)
 		wchar_t const * name = String;
 		if (PlayerCount == 1) {
 			ColorScheme * scheme;
-			if (Session.Type == 0) {
-				if (name == 0) {
+			if (Session.Type == GAME_NORMAL) {
+				if (name == NULL) {
 					name = L"";
 				}
 				scheme = Side_Scheme();
 			} else {
-				if (name == 0) {
+				if (name == NULL) {
 					name = Session.Players[0]->Name;
 				}
 				scheme = Player_Scheme(0);
@@ -540,10 +544,10 @@ void ProgressScreenClass::Set_Progress_Percent(int index, double value, Point2D 
 	if (PlayerProgress[index] != prog1) {
 		int data[2];
 		Fill_Notice(data, before, Get_Current_Progress());
-		if (Callback != 0 && IsActive) {
-			Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+		if (Callback != NULL && IsActive) {
+			Callback->Handle_Notification(NOTICE_LOAD_PROGRESS, (DWORD)data);
 		}
-		if (Dialog != 0) {
+		if (Dialog != NULL) {
 			SendMessage((HWND)Dialog, WM_PAINT, 0, 0);
 		} else {
 			Display_Progress(pt);
@@ -562,7 +566,7 @@ void ProgressScreenClass::Add_Progress_Percent(int index, double value, Point2D 
 		PlayerProgress[index] = MainProgress;
 	}
 	if (PlayerProgress[index] != prog1) {
-		if (Dialog != 0) {
+		if (Dialog != NULL) {
 			SendMessage((HWND)Dialog, WM_PAINT, 0, 0);
 		} else {
 			Display_Progress(pt);
@@ -570,8 +574,8 @@ void ProgressScreenClass::Add_Progress_Percent(int index, double value, Point2D 
 	}
 	int data[2];
 	Fill_Notice(data, before, Get_Current_Progress());
-	if (Callback != 0) {
-		Callback->INoticeSink_Unknown(0x11AE, (DWORD)data);
+	if (Callback != NULL) {
+		Callback->Handle_Notification(NOTICE_LOAD_PROGRESS, (DWORD)data);
 	}
 }
 
@@ -579,14 +583,14 @@ void ProgressScreenClass::Add_Progress_Percent(int index, double value, Point2D 
 // ProgressScreenClass::Has_Dialog
 bool ProgressScreenClass::Has_Dialog(void) const
 {
-	return Dialog != 0;
+	return Dialog != NULL;
 }
 
 // FUNCTION: GAMEMD 0x00643E70
 // ProgressScreenClass::Clear_Dialog
 void ProgressScreenClass::Clear_Dialog(void)
 {
-	Dialog = 0;
+	Dialog = NULL;
 }
 
 // FUNCTION: GAMEMD 0x00643E80

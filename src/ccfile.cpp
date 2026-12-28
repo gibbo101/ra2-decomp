@@ -20,11 +20,16 @@
 // SYNTHETIC: GAMEMD 0x004739D0 SYMBOL
 // _$E2
 
+// What the last look for the file found.
+#define FILE_UNCHECKED	0
+#define FILE_FOUND		1
+#define FILE_MISSING	2
+
 // FUNCTION: GAMEMD 0x004739F0
 CCFileClass::CCFileClass(char const * filename) :
 	Position(0)
 {
-	Availability = 0;
+	Availability = FILE_UNCHECKED;
 	CDFileClass::Set_Name(filename);
 }
 
@@ -32,9 +37,9 @@ CCFileClass::CCFileClass(char const * filename) :
 CCFileClass::CCFileClass(Wstring const & filename) :
 	Position(0)
 {
-	Availability = 0;
+	Availability = FILE_UNCHECKED;
 	char const * name = filename.text();
-	Availability = 0;
+	Availability = FILE_UNCHECKED;
 	CDFileClass::Set_Name(name);
 }
 
@@ -42,7 +47,7 @@ CCFileClass::CCFileClass(Wstring const & filename) :
 CCFileClass::CCFileClass(void) :
 	Position(0)
 {
-	Availability = 0;
+	Availability = FILE_UNCHECKED;
 }
 
 // FUNCTION: GAMEMD 0x00473AB0
@@ -57,7 +62,7 @@ void CCFileClass::Error(int, int, char const *)
 int CCFileClass::Write(void const * buffer, int size)
 {
 	if (Is_Resident()) {
-		Error(13, false, File_Name());
+		Error(EACCES, false, File_Name());
 	}
 	return(BASECLASS::Write(buffer, size));
 }
@@ -128,20 +133,20 @@ int CCFileClass::Size(void)
 // FUNCTION: GAMEMD 0x00473C50
 bool CCFileClass::Is_Available(int)
 {
-	if (Availability == 1) return(true);
+	if (Availability == FILE_FOUND) return(true);
 	if (Is_Open()) {
-		Availability = 1;
+		Availability = FILE_FOUND;
 		return(true);
 	}
 	if (MFCD::Offset(File_Name())) {
-		Availability = 1;
+		Availability = FILE_FOUND;
 		return(true);
 	}
 	if (BASECLASS::Is_Available()) {
-		Availability = 1;
+		Availability = FILE_FOUND;
 		return(true);
 	}
-	Availability = 2;
+	Availability = FILE_MISSING;
 	return(false);
 }
 
@@ -234,6 +239,6 @@ bool CCFileClass::Set_Date_Time(unsigned int datetime)
 // FUNCTION: GAMEMD 0x00473FC0
 char const * CCFileClass::Set_Name(char const * filename)
 {
-	Availability = 0;
+	Availability = FILE_UNCHECKED;
 	return(CDFileClass::Set_Name(filename));
 }

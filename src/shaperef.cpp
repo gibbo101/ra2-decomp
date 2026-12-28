@@ -100,7 +100,7 @@ SHPReference::SHPReference(char const * filename)
 	Height = 0;
 	Count = 0;
 	CCFileClass file(Filename);
-	if (file.Is_Available(0)) file.Read(this, sizeof(SHPStruct));
+	if (file.Is_Available()) file.Read(this, sizeof(SHPStruct));
 	strcmpi(Filename, "NULL.SHP");
 	Flags = -1;
 	Next = SHPHead;
@@ -134,7 +134,7 @@ SHPStruct * SHPStruct::GetData(void)
 	if (ref->Loaded) return ref->Data;
 	if (SHPCacheIndex == ref->Index) return SHPCache;
 	CCFileClass file(ref->Filename);
-	if (file.Is_Available(0)) {
+	if (file.Is_Available()) {
 		int length = file.Size();
 		if (!SHPCache) {
 			SHPCacheSize = MAX(0x300000, length);
@@ -153,7 +153,7 @@ SHPStruct * SHPStruct::GetData(void)
 }
 
 // FUNCTION: GAMEMD 0x0069E740
-unsigned char * SHPStruct::GetPixels(int frame) const
+unsigned char * SHPStruct::Get_Data(int frame) const
 {
 	((SHPStruct *)this)->Load();
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
@@ -165,7 +165,7 @@ unsigned char * SHPStruct::GetPixels(int frame) const
 }
 
 // FUNCTION: GAMEMD 0x0069E7E0
-Rect SHPStruct::GetFrameBounds(int frame) const
+Rect SHPStruct::Get_Rect(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
@@ -176,7 +176,7 @@ Rect SHPStruct::GetFrameBounds(int frame) const
 }
 
 // FUNCTION: GAMEMD 0x0069E860
-RGBClass SHPStruct::GetColor(int frame) const
+RGBClass SHPStruct::Get_Color(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
@@ -186,24 +186,28 @@ RGBClass SHPStruct::GetColor(int frame) const
 	return(RGBClass(0, 0, 0));
 }
 
+// Flags of a frame in a shape file.
+#define SFLAG_TRANSPARENT	0x01
+#define SFLAG_RLE			0x02
+
 // FUNCTION: GAMEMD 0x0069E8D0
 bool SHPStruct::HasTransparency(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
 		SHPFrame * header = &file->Frames[frame];
-		if (header) return(header->Flags & 1);
+		if (header) return(header->Flags & SFLAG_TRANSPARENT);
 	}
 	return(false);
 }
 
 // FUNCTION: GAMEMD 0x0069E900
-bool SHPStruct::HasCompression(int frame) const
+bool SHPStruct::Is_RLE_Compressed(int frame) const
 {
 	SHPFile * file = (SHPFile *)((SHPStruct *)this)->GetData();
 	if (file && (unsigned)frame < (unsigned)file->Count) {
 		SHPFrame * header = &file->Frames[frame];
-		if (header) return((char)(header->Flags & 2) >> 1);
+		if (header) return((char)(header->Flags & SFLAG_RLE) >> 1);
 	}
 	return(false);
 }

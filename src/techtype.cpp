@@ -71,6 +71,7 @@
 
 
 #include "filesystem.h"
+#include "vhpscan.hh"
 
 // FUNCTION: GAMEMD 0x00710AF0
 TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
@@ -98,7 +99,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	Size(1),
 	SizeLimit(0),
 	HoverAttack(false),
-	VHPScan(0),
+	VHPScan(VHPSCAN_NONE),
 	InitialMission(MISSION_HUNT),
 	RollAngle(DEG_TO_RAD(30)),
 	PitchSpeed(.25),
@@ -129,38 +130,38 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	DieSound(),
 	AuxSound1(VOC_NONE),
 	AuxSound2(VOC_NONE),
-	CreateSound(-1),
-	DamageSound(-1),
-	ImpactWaterSound(-1),
-	ImpactLandSound(-1),
-	CrashingSound(-1),
-	SinkingSound(-1),
-	VoiceFalling(-1),
-	VoiceCrashing(-1),
-	VoiceSinking(-1),
-	VoiceEnter(-1),
-	VoiceCapture(-1),
-	TurretRotateSound(-1),
-	EnterTransportSound(-1),
-	LeaveTransportSound(-1),
-	DeploySound(-1),
-	UndeploySound(-1),
-	ChronoInSound(-1),
-	ChronoOutSound(-1),
-	VoiceHarvest(-1),
-	VoicePrimaryWeaponAttack(-1),
-	VoicePrimaryEliteWeaponAttack(-1),
-	VoiceSecondaryWeaponAttack(-1),
-	VoiceSecondaryEliteWeaponAttack(-1),
-	VoiceDeploy(-1),
-	VoiceUndeploy(-1),
-	EnterGrinderSound(-1),
-	LeaveGrinderSound(-1),
-	EnterBioReactorSound(-1),
-	LeaveBioReactorSound(-1),
-	ActivateSound(-1),
-	DeactivateSound(-1),
-	MindClearedSound(-1),
+	CreateSound(VOC_NONE),
+	DamageSound(VOC_NONE),
+	ImpactWaterSound(VOC_NONE),
+	ImpactLandSound(VOC_NONE),
+	CrashingSound(VOC_NONE),
+	SinkingSound(VOC_NONE),
+	VoiceFalling(VOC_NONE),
+	VoiceCrashing(VOC_NONE),
+	VoiceSinking(VOC_NONE),
+	VoiceEnter(VOC_NONE),
+	VoiceCapture(VOC_NONE),
+	TurretRotateSound(VOC_NONE),
+	EnterTransportSound(VOC_NONE),
+	LeaveTransportSound(VOC_NONE),
+	DeploySound(VOC_NONE),
+	UndeploySound(VOC_NONE),
+	ChronoInSound(VOC_NONE),
+	ChronoOutSound(VOC_NONE),
+	VoiceHarvest(VOC_NONE),
+	VoicePrimaryWeaponAttack(VOC_NONE),
+	VoicePrimaryEliteWeaponAttack(VOC_NONE),
+	VoiceSecondaryWeaponAttack(VOC_NONE),
+	VoiceSecondaryEliteWeaponAttack(VOC_NONE),
+	VoiceDeploy(VOC_NONE),
+	VoiceUndeploy(VOC_NONE),
+	EnterGrinderSound(VOC_NONE),
+	LeaveGrinderSound(VOC_NONE),
+	EnterBioReactorSound(VOC_NONE),
+	LeaveBioReactorSound(VOC_NONE),
+	ActivateSound(VOC_NONE),
+	DeactivateSound(VOC_NONE),
+	MindClearedSound(VOC_NONE),
 	MZone(MZONE_NORMAL),
 	ThreatRange(0),
 	MaxDebris(0),
@@ -226,7 +227,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	UndeployDelay(-1),
 	PreventAttackMove(false),
 	Ownable(0),
-	AIBasePlanningSide(-1),
+	AIBasePlanningSide(SIDE_NONE),
 	StupidHunt(false),
 	IsAllowedToStartInMultiplayer(true),
 	CameoFilename(""),
@@ -524,10 +525,10 @@ int TechnoTypeClass::Cost_Of(HouseClass * house) const
 }
 
 // FUNCTION: GAMEMD 0x00711F60
-int TechnoTypeClass::GetRefund(HouseClass * house, bool unknown) const
+int TechnoTypeClass::GetRefund(HouseClass * house, bool full) const
 {
 	float refund = Rule->RefundPercent;
-	if (unknown) {
+	if (full) {
 		refund = 1.0f;
 	}
 	if (house != NULL) {
@@ -604,8 +605,8 @@ static inline int Read_Sound(CCINIClass const & ini, char const * section, char 
 {
 	char sound[128];
 	if (ini.Get_String(section, key, "", sound, sizeof(sound)) != 0) {
-		int index = VocClass::FindIndex(sound);
-		if (index != -1)
+		int index = VocClass::From_Name(sound);
+		if (index != VOC_NONE)
 			return index;
 	}
 	return fallback;
@@ -644,10 +645,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 		{
 			const double pitch = ini.Get_Float(IniName, "PitchAngle", -1.0);
 			if (pitch != -1.0)
-				PitchAngle = pitch * (3.14159265358979323846 / 180.0);
+				PitchAngle = pitch * (M_PI / 180.0);
 			const double roll = ini.Get_Float(IniName, "RollAngle", -1.0);
 			if (roll != -1.0)
-				RollAngle = roll * (3.14159265358979323846 / 180.0);
+				RollAngle = roll * (M_PI / 180.0);
 		}
 		PitchSpeed = ini.Get_Float(IniName, "PitchSpeed", PitchSpeed);
 		Locomotor = ini.Get_CLSID(IniName, "Locomotor", Locomotor);
@@ -693,10 +694,10 @@ bool TechnoTypeClass::Read_INI(CCINIClass & ini)
 			EliteWeapons[1].Weapon = TGet_Class(ini, IniName, "EliteSecondary", EliteWeapons[1].Weapon);
 		}
 		if (ClearAllWeapons) {
-			Weapons[0].Weapon = 0;
-			Weapons[1].Weapon = 0;
-			EliteWeapons[0].Weapon = 0;
-			EliteWeapons[1].Weapon = 0;
+			Weapons[0].Weapon = NULL;
+			Weapons[1].Weapon = NULL;
+			EliteWeapons[0].Weapon = NULL;
+			EliteWeapons[1].Weapon = NULL;
 		}
 
 		VoiceMove = ini.Get_VocType_List(ini, IniName, "VoiceMove", VoiceMove);
@@ -1424,7 +1425,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 }
 
 // FUNCTION: GAMEMD 0x007177C0
-YRWeaponDataStruct const * TechnoTypeClass::GetWeapon(int index) const
+YRWeaponDataStruct const * TechnoTypeClass::Get_Weapon(int index) const
 {
 	return(&Weapons[index]);
 }
@@ -1436,7 +1437,7 @@ YRWeaponDataStruct * TechnoTypeClass::GetEliteWeapon(int index)
 }
 
 // FUNCTION: GAMEMD 0x00717800
-int TechnoTypeClass::GetFlightLevel(void) const
+int TechnoTypeClass::Flight_Level(void) const
 {
 	if (FlightLevel == -1) {
 		return(Rule->FlightLevel);

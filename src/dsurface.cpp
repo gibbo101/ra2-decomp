@@ -23,13 +23,14 @@
 extern LPDIRECTDRAW DirectDrawObject;
 extern bool WindowedMode;
 extern bool GameInFocus;
-namespace DirectDrawWrap { extern bool DoSmth; extern LPDIRECTDRAW lpDD; }
+namespace DirectDrawWrap { extern bool UseDirect3D; extern LPDIRECTDRAW lpDD; }
 #pragma comment(lib, "dxguid.lib")
 EXTERN_C const GUID IID_IDirectDraw2;
 EXTERN_C const GUID IID_IDirect3D2;
 EXTERN_C const GUID IID_IDirect3DHALDevice;
 
 #include "texture3d.h"
+#include "tex3dtyp.hh"
 
 unsigned Get_Video_Hardware_Capabilities(void);
 void Process_DD_Result(HRESULT result, int display_ok_msg);
@@ -58,7 +59,7 @@ Texture3D * Direct3DZBuffer = NULL;
 Texture3D * OverrideTexture = NULL;
 Texture3DCache * TextureCache = NULL;
 
-bool DirectDrawWrap::DoSmth = false;
+bool DirectDrawWrap::UseDirect3D = false;
 namespace Game { bool bDirect3DIsUseable = false; }
 
 // SYNTHETIC: GAMEMD 0x004BA3B0 SYMBOL
@@ -116,7 +117,7 @@ DSurface::DSurface(int width, int height, unsigned char system_memory, bool devi
 		if (system_memory == true) {
 			Description->ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY;
 		}
-		if (DirectDrawWrap::DoSmth && device_3d) {
+		if (DirectDrawWrap::UseDirect3D && device_3d) {
 			Description->ddsCaps.dwCaps = DDSCAPS_3DDEVICE | DDSCAPS_OFFSCREENPLAIN;
 		}
 
@@ -1957,7 +1958,7 @@ unsigned short DSurface::Blend_Pixel(unsigned short src_color, unsigned short ds
 {
 	switch (level) {
 		case 100:
-			goto done;
+			return(src_color);
 		case 75:
 			return(((src_color / 4) & DSurface::QuarterbrightMask) * 4);
 		case 50:
@@ -1969,7 +1970,6 @@ unsigned short DSurface::Blend_Pixel(unsigned short src_color, unsigned short ds
 		default:
 			break;
 	}
-done:
 	return(src_color);
 }
 
@@ -2978,9 +2978,9 @@ int Check_Direct3D_Caps(void)
 	if (!(hardware.dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY)) return(-1);
 	if (!(hardware.dwDeviceRenderBitDepth & DDBD_16)) return(-1);
 	if (!(hardware.dwDeviceZBufferBitDepth & DDBD_16)) return(-1);
-	if (!(hardware.dpcTriCaps.dwZCmpCaps & 0xA)) return(-1);
-	if (!(hardware.dpcTriCaps.dwSrcBlendCaps & 2)) return(-1);
-	if (!(hardware.dpcTriCaps.dwDestBlendCaps & 2)) return(-1);
+	if (!(hardware.dpcTriCaps.dwZCmpCaps & (D3DPCMPCAPS_LESS|D3DPCMPCAPS_LESSEQUAL))) return(-1);
+	if (!(hardware.dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ONE)) return(-1);
+	if (!(hardware.dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ONE)) return(-1);
 	if (hardware.dwMaxTextureWidth < 256) return(-1);
 	if (hardware.dwMaxTextureHeight < 256) return(-1);
 	return(0);
@@ -2994,7 +2994,7 @@ int Get_Direct3D_Interfaces(void)
 		result = DirectDraw2Object->QueryInterface(IID_IDirect3D2, (void **)&Direct3D2Object);
 		if (result == DD_OK) {
 			if (Check_DirectDraw_Caps() != 0) return(-1);
-			result = 0;
+			result = DD_OK;
 		}
 	}
 	return(result);
@@ -3019,20 +3019,20 @@ int Init_Direct3D(void)
 	int value;
 
 	result = Direct3D2Object->CreateDevice(IID_IDirect3DHALDevice, surface, &Direct3DDevice);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	if (Check_Direct3D_Caps() != 0) return(-1);
 
 	result = Direct3D2Object->CreateViewport(&Direct3DViewport, NULL);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	result = Direct3DDevice->AddViewport(Direct3DViewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	{
 		SurfaceDesc desc;
 		result = surface->GetSurfaceDesc(&desc);
-		if (result != DD_OK) goto done;
+		if (result != DD_OK) return(result);
 
 		memset(&viewport, 0, sizeof(viewport));
 		viewport.dwSize = sizeof(viewport);
@@ -3043,14 +3043,14 @@ int Init_Direct3D(void)
 		viewport.dvMaxZ = 1.0f;
 	}
 	result = Direct3DViewport->SetViewport2(&viewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
 	result = Direct3DDevice->SetCurrentViewport(Direct3DViewport);
-	if (result != D3D_OK) goto done;
+	if (result != D3D_OK) return(result);
 
-	RadialTexture = new Texture3D(256, 256, 0);
+	RadialTexture = new Texture3D(256, 256, TEXTURE3D_PIXELS);
 	if (RadialTexture != NULL) {
-		pixels = (unsigned short *)malloc(0x20000);
+		pixels = (unsigned short *)malloc(256 * 256 * sizeof(unsigned short));
 		if (pixels != NULL) {
 			out = pixels;
 			for (j = 0; j < 256; j++) {
@@ -3072,19 +3072,17 @@ int Init_Direct3D(void)
 			SurfaceDesc desc;
 			result = surface->GetSurfaceDesc(&desc);
 			if (result == DD_OK) {
-				Direct3DZBuffer = new Texture3D(desc.dwWidth, desc.dwHeight, 1);
+				Direct3DZBuffer = new Texture3D(desc.dwWidth, desc.dwHeight, TEXTURE3D_ZBUFFER);
 				TextureCache = new Texture3DCache;
 
 				if (Direct3DZBuffer == NULL || TextureCache == NULL) return(-1);
 				return(0);
 			}
-			goto done;
+			return(result);
 		}
 		return(2);
 	}
 	return(1);
-done:
-	return(result);
 }
 
 // FUNCTION: GAMEMD 0x004C19B0

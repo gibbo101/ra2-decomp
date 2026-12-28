@@ -173,12 +173,12 @@ bool TerrainClass::Mark(MarkType mark)
 
 		switch (mark) {
 			case MARK_UP:
-				Map.RemoveContentAt(&cell, (TechnoClass *)this);
+				Map.Pick_Up(&cell, (TechnoClass *)this);
 				break;
 
 			case MARK_DOWN:
 			case MARK_DOWN_FORCED:
-				Map.AddContentAt(&cell, (TechnoClass *)this);
+				Map.Place_Down(&cell, (TechnoClass *)this);
 				TacticalMap->Coord_To_Pixel(Render_Coord(), RenderPixelPos);
 				RenderPixelPos += Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY);
 				break;
@@ -618,8 +618,8 @@ Rect TerrainClass::Get_Render_Rect(void)
 		return(RECT_NONE);
 	}
 
-	Rect rect1 = sdata->GetFrameBounds(0);
-	Rect rect2 = sdata->GetFrameBounds(sdata->Get_Count() / 2);
+	Rect rect1 = sdata->Get_Rect(0);
+	Rect rect2 = sdata->Get_Rect(sdata->Get_Count() / 2);
 
 	int width = sdata->Get_Width();
 	int height = sdata->Get_Height();

@@ -19,7 +19,7 @@ AudioIDXEntry * __fastcall AudioIDXData::GetEntry(int index)
 AudioIDXData * __fastcall AudioIDXData::Create(char const * filename, char const * path)
 {
 	AudioIDXData * idx;
-	char name[260];
+	char name[_MAX_PATH];
 	char * ext;
 	struct {
 		unsigned Magic;
@@ -38,7 +38,7 @@ AudioIDXData * __fastcall AudioIDXData::Create(char const * filename, char const
 
 	CCFileClass idxFile(name);
 
-	if (!idxFile.Is_Available(0)) {
+	if (!idxFile.Is_Available()) {
 		goto fail;
 	}
 
@@ -49,7 +49,7 @@ AudioIDXData * __fastcall AudioIDXData::Create(char const * filename, char const
 
 	idx->BagFile = new CCFileClass(name);
 
-	if (!idx->BagFile->Is_Available(0)) {
+	if (!idx->BagFile->Is_Available()) {
 		goto fail;
 	}
 
@@ -115,7 +115,7 @@ fail:
 	if (idx) {
 		idx->Destroy();
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00401580
@@ -162,6 +162,12 @@ int __fastcall AudioIDXData::GetSampleSize(int index)
 	return Samples[index].Size;
 }
 
+// Bits of AudioIDXEntry::Flags.
+#define AUDIO_IDX_STEREO		0x1
+#define AUDIO_IDX_PCM			0x2
+#define AUDIO_IDX_16BIT			0x4
+#define AUDIO_IDX_IMA_ADPCM		0x8
+
 // FUNCTION: GAMEMD 0x00401640
 AudioFormat * __fastcall AudioIDXData::GetSampleInformation(int index, AudioFormat * format)
 {
@@ -169,15 +175,15 @@ AudioFormat * __fastcall AudioIDXData::GetSampleInformation(int index, AudioForm
 
 	format->Flags = mAUDIO_FORMAT_PCM;
 	format->Rate = entry->SampleRate;
-	format->Channels = (entry->Flags & 1) ? 2 : 1;
+	format->Channels = (entry->Flags & AUDIO_IDX_STEREO) ? 2 : 1;
 	format->BlockSize = entry->ChunkSize;
 
-	if (entry->Flags & 8) {
+	if (entry->Flags & AUDIO_IDX_IMA_ADPCM) {
 		format->Compression = AUDIO_COMPRESS_IMA_ADPCM;
 		format->SampleWidth = 2;
 	} else {
 		format->Compression = AUDIO_COMPRESS_NONE;
-		format->SampleWidth = (entry->Flags & 4) ? 2 : 1;
+		format->SampleWidth = (entry->Flags & AUDIO_IDX_16BIT) ? 2 : 1;
 	}
 	return format;
 }
@@ -191,10 +197,10 @@ void __fastcall AudioIDXData::SetSampleInformation(int index, AudioFormat * form
 	entry->Flags = 0;
 
 	if (format->Channels == 2) {
-		entry->Flags = 1;
+		entry->Flags = AUDIO_IDX_STEREO;
 	}
 	if (format->SampleWidth == 2) {
-		entry->Flags |= 4;
+		entry->Flags |= AUDIO_IDX_16BIT;
 	}
 }
 
@@ -211,7 +217,7 @@ int __fastcall AudioIDXData::OpenSample(int index)
 	CurrentSampleFile = (RawFileClass *)BagFile;
 	CurrentSampleSize = entry->Size;
 
-	if (CurrentSampleFile->Seek(entry->Offset, 0) != entry->Offset) {
+	if (CurrentSampleFile->Seek(entry->Offset, SEEK_SET) != entry->Offset) {
 		ok = 0;
 	}
 	if (entry->Size == 0) {
@@ -219,7 +225,7 @@ int __fastcall AudioIDXData::OpenSample(int index)
 	}
 
 	if (PathFound) {
-		char file[260];
+		char file[_MAX_PATH];
 
 		strcpy(file, Path);
 		strcat(file, entry->Name);
@@ -228,16 +234,16 @@ int __fastcall AudioIDXData::OpenSample(int index)
 		RawFileClass * external = new RawFileClass(file);
 		ExternalFile = external;
 
-		if (external->Is_Available(0) && external->Open(FileClass::READ)) {
+		if (external->Is_Available() && external->Open(FileClass::READ)) {
 			AudioFormatInit(&format);
 
 			if (AudioFormatReadWaveFile(external, &format, &size)) {
-				entry->Flags = 2;
+				entry->Flags = AUDIO_IDX_PCM;
 				if (format.SampleWidth == 2) {
-					entry->Flags |= 4;
+					entry->Flags |= AUDIO_IDX_16BIT;
 				}
 				if (format.Channels == 2) {
-					entry->Flags |= 1;
+					entry->Flags |= AUDIO_IDX_STEREO;
 				}
 				entry->SampleRate = format.Rate;
 				CurrentSampleSize = size;
@@ -247,7 +253,7 @@ int __fastcall AudioIDXData::OpenSample(int index)
 		}
 		if (ExternalFile) {
 			delete ExternalFile;
-			ExternalFile = 0;
+			ExternalFile = NULL;
 		}
 	}
 	return ok;
@@ -275,10 +281,10 @@ int __fastcall AudioIDXData::ReadSample(void * buffer, int bytes)
 // FUNCTION: GAMEMD 0x00401910
 void AudioIDXData::ClearCurrentSample(void)
 {
-	CurrentSampleFile = 0;
+	CurrentSampleFile = NULL;
 	if (ExternalFile) {
 		delete ExternalFile;
-		ExternalFile = 0;
+		ExternalFile = NULL;
 	}
 }
 

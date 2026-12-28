@@ -71,7 +71,7 @@ class RulesClass
 		void Initialize(CCINIClass & ini);
 
 		bool Addition(CCINIClass & ini);
-		bool Read_AdvancedCommandBar(CCINIClass const & ini, bool flag);
+		bool Read_AdvancedCommandBar(CCINIClass const & ini, bool multiplayer);
 
 		bool Special_Weapons(CCINIClass & ini);
 		bool Audio_Visual_Rules(CCINIClass const & ini);
@@ -463,7 +463,7 @@ class RulesClass
 		TypeList<AnimTypeClass const *> OnFire;
 		TypeList<AnimTypeClass const *> TreeFire;
 		AnimTypeClass const * Smoke1;
-		AnimTypeClass const * Smoke_;
+		AnimTypeClass const * Smoke2;
 		AnimTypeClass const * MoveFlash;
 		AnimTypeClass const * BombParachute;
 		AnimTypeClass const * Parachute;

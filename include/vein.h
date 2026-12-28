@@ -47,7 +47,7 @@ class VeinholeMonsterClass : public ObjectClass
 		static void Draw_All(void);
 		static void Init(TheaterType theater);
 		void Draw_It(void);
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * =0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * house =0) override;
 		static bool Can_Monster_Go_Here(Cell const & cell);
 		static void Reset(void);
 		void Grow(void);

@@ -21,6 +21,12 @@ enum SpawnNodeStatus {
 	SPAWN_DEAD = 7
 };
 
+enum SpawnManagerStatus {
+	SPAWNMGR_IDLE,
+	SPAWNMGR_LAUNCHING,
+	SPAWNMGR_COOLDOWN
+};
+
 class SpawnManagerClass : public AbstractClass
 {
 		typedef AbstractClass BASECLASS;

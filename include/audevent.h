@@ -51,13 +51,34 @@ enum AudioEventState
 #define AUDIO_EVENT_CTRL_DECAY 0x40
 #define AUDIO_EVENT_CTRL_AMBIENT 0x80
 
+// How likely a sound event is to take a channel from another one.
+#define AUDIO_PRIORITY_LOWEST	0
+#define AUDIO_PRIORITY_LOW	1
+#define AUDIO_PRIORITY_NORMAL	2
+#define AUDIO_PRIORITY_HIGH	3
+#define AUDIO_PRIORITY_CRITICAL	4
+
+// Sound types, as the Type= key of a sound names them.
+#define AUDIO_EVENT_TYPE_VIOLENT 0x01
+#define AUDIO_EVENT_TYPE_MOVEMENT 0x02
+#define AUDIO_EVENT_TYPE_QUIET 0x04
+#define AUDIO_EVENT_TYPE_LOUD 0x08
+#define AUDIO_EVENT_TYPE_GLOBAL 0x10
+#define AUDIO_EVENT_TYPE_SCREEN 0x20
+#define AUDIO_EVENT_TYPE_LOCAL 0x40
+#define AUDIO_EVENT_TYPE_PLAYER 0x80
+#define AUDIO_EVENT_TYPE_NOISE_SHY 0x100
+#define AUDIO_EVENT_TYPE_GUN_SHY 0x200
+#define AUDIO_EVENT_TYPE_UNSHROUD 0x400
+#define AUDIO_EVENT_TYPE_SHROUD 0x800
+#define AUDIO_EVENT_TYPE_AMBIENT 0x1000
+
 void __cdecl DebugString(char const * fmt, ...);
 
 class AudioEvent
 {
 	public:
 		void Audio_Event_Set_Flag_8(void);
-		void FUN_004052F0(void);
 		void Audio_Event_Pause(void);
 		void Audio_Event_Resume(void);
 

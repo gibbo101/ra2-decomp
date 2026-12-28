@@ -671,7 +671,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 
 			if (status < MODEM_CMD_OK) {
 				DebugString("Modem failed to respond to 'AT' command\n");
-				UI::EndDialog(dialog);
+				OwnerDraw::End_Dialog(dialog);
 				SerialPort->Leave_Failsafe_Mode();
 				return(false);
 			}
@@ -695,7 +695,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 #line 1215 "D:\\ra2mdpost\\NullMgr.CPP"
 						if (WWMessageBox().Process(StringTable::LoadString("TXT_ERROR_NO_INIT", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
 							delete istr;
-							UI::EndDialog(dialog);
+							OwnerDraw::End_Dialog(dialog);
 							SerialPort->Leave_Failsafe_Mode();
 							return( false );
 						}
@@ -721,7 +721,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 					if (status != MODEM_CMD_OK && status != MODEM_CMD_0) {
 #line 1247 "D:\\ra2mdpost\\NullMgr.CPP"
 						if (WWMessageBox().Process(StringTable::LoadString("TXT_NO_FLOW_CONTROL_RESPONSE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-							UI::EndDialog(dialog);
+							OwnerDraw::End_Dialog(dialog);
 							SerialPort->Leave_Failsafe_Mode();
 							return( false );
 						}
@@ -739,7 +739,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 						if (status != MODEM_CMD_OK && status != MODEM_CMD_0) {
 #line 1266 "D:\\ra2mdpost\\NullMgr.CPP"
 							if (WWMessageBox().Process(StringTable::LoadString("TXT_NO_COMP_ENABLE_RESPONSE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-								UI::EndDialog(dialog);
+								OwnerDraw::End_Dialog(dialog);
 								SerialPort->Leave_Failsafe_Mode();
 								return( false );
 							}
@@ -756,7 +756,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 						if (status != MODEM_CMD_OK && status != MODEM_CMD_0) {
 #line 1281 "D:\\ra2mdpost\\NullMgr.CPP"
 							if (WWMessageBox().Process(StringTable::LoadString("TXT_NO_COMP_DISABLE_RESPONSE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-								UI::EndDialog(dialog);
+								OwnerDraw::End_Dialog(dialog);
 								SerialPort->Leave_Failsafe_Mode();
 								return( false );
 							}
@@ -775,7 +775,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 						if (status != MODEM_CMD_OK && status != MODEM_CMD_0) {
 #line 1301 "D:\\ra2mdpost\\NullMgr.CPP"
 							if (WWMessageBox().Process(StringTable::LoadString("TXT_NO_EC_ENABLE_RESPONSE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-								UI::EndDialog(dialog);
+								OwnerDraw::End_Dialog(dialog);
 								SerialPort->Leave_Failsafe_Mode();
 								return( false );
 							}
@@ -791,7 +791,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 						if (status != MODEM_CMD_OK && status != MODEM_CMD_0) {
 #line 1316 "D:\\ra2mdpost\\NullMgr.CPP"
 							if (WWMessageBox().Process(StringTable::LoadString("TXT_NO_EC_DISABLE_RESPONSE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-								UI::EndDialog(dialog);
+								OwnerDraw::End_Dialog(dialog);
 								SerialPort->Leave_Failsafe_Mode();
 								return( false );
 							}
@@ -807,7 +807,7 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 			if (status != MODEM_CMD_OK) {
 #line 1334 "D:\\ra2mdpost\\NullMgr.CPP"
 				if (WWMessageBox().Process(StringTable::LoadString("TXT_ERROR_NO_DISABLE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_IGNORE", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_CANCEL", NULL, __FILE__, __LINE__), NULL)) {
-					UI::EndDialog(dialog);
+					OwnerDraw::End_Dialog(dialog);
 					SerialPort->Leave_Failsafe_Mode();
 					return( false );
 				}
@@ -817,12 +817,12 @@ bool NullModemClass::Detect_Modem( SerialSettingsType *settings, bool reconnect 
 			if (error_count >= 3) {
 #line 1347 "D:\\ra2mdpost\\NullMgr.CPP"
 				WWMessageBox().Process(StringTable::LoadString("TXT_ERROR_TOO_MANY", NULL, __FILE__, __LINE__), StringTable::LoadString("TXT_OK", NULL, __FILE__, __LINE__), NULL, NULL);
-				UI::EndDialog(dialog);
+				OwnerDraw::End_Dialog(dialog);
 				SerialPort->Leave_Failsafe_Mode();
 				return(false);
 			}
 
-			UI::EndDialog(dialog);
+			OwnerDraw::End_Dialog(dialog);
 			DebugString("Modem detected OK\n");
 			SerialPort->Leave_Failsafe_Mode();
 
@@ -880,7 +880,7 @@ DialStatusType NullModemClass::Dial_Modem(char * string, DialMethodType method, 
 		DebugString("Waiting for dial result\n");
 		while (process == true) {
 
-			if (UI::Updated() != 1 && !ModemDialogIsOpen) {
+			if (OwnerDraw::Dialog_Message_Handler() != true && !ModemDialogIsOpen) {
 				Title_Screen_Restore();
 				memset(buffer, 0, sizeof(buffer));
 				delay = SerialPort->Get_Modem_Result(delay, buffer, 81, TIMER_SECOND / 4);
@@ -952,7 +952,7 @@ DialStatusType NullModemClass::Dial_Modem(char * string, DialMethodType method, 
 
 		Remove_Abort_Modem();
 
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	return( dialstatus );
@@ -992,7 +992,7 @@ DialStatusType NullModemClass::Answer_Modem( bool reconnect )
 
 		delay = TIMER_MINUTE;
 		while (process == true) {
-			if (UI::Updated() == true || ModemDialogIsOpen) {
+			if (OwnerDraw::Dialog_Message_Handler() == true || ModemDialogIsOpen) {
 				dialstatus = DIAL_CANCELED;
 				DebugString("Answering cancelled\n");
 				if (SerialPort != NULL) {
@@ -1082,7 +1082,7 @@ DialStatusType NullModemClass::Answer_Modem( bool reconnect )
 		}
 
 		Remove_Abort_Modem();
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 
 	return( dialstatus );

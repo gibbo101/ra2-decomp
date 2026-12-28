@@ -15,7 +15,7 @@ struct Ladder;
 class PlayerProfile : public ReferenceCounted
 {
 	public:
-		PlayerProfile(Wstring const & name, int a, bool b, int c, int d, int e, int f, int g, int h, int i, int j, bool k, WideWstring const & l, WideWstring const & m);
+		PlayerProfile(Wstring const & name, int locale, bool verified, int status, int country, int color, int rung, int points, int wins, int losses, int disconnects, bool matchbyres, WideWstring const & date, WideWstring const & time);
 		virtual ~PlayerProfile(void);
 		void SetName(Wstring const * name);
 		void SetLocale(int locale, int state);
@@ -29,7 +29,7 @@ class PlayerProfile : public ReferenceCounted
 		void AddLosses(int delta);
 		void AddDisconnects(int delta);
 		void Save(Wstring const * name);
-		void PopulateDialog(HWND window, Wstring const * name, bool flag);
+		void PopulateDialog(HWND window, Wstring const * name, bool update);
 
 		char IsChanged;
 		Wstring Name;

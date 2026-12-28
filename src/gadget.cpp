@@ -12,6 +12,7 @@
 #include "scheme.h"
 #include "xmouse.h"
 #include "rect.h"
+#include "gadgmod.hh"
 
 GadgetClass * GadgetClass::StuckOn = NULL;
 GadgetClass * GadgetClass::LastList = NULL;
@@ -21,8 +22,8 @@ GadgetClass * GadgetClass::Focused = NULL;
 // _$E2
 
 extern const int WideScreenThreshold;
-extern const int DAT_007F5BF4;
-GadgetClass * DAT_008B3E94 = NULL;
+extern const int WideScreenHeight;
+GadgetClass * GadgetUnderMouse = NULL;
 
 // FUNCTION: GAMEMD 0x004E12D0
 int GadgetClass::Get_Color_Scheme(void)
@@ -197,7 +198,7 @@ void GadgetClass::Draw_All(bool forced)
 GadgetClass *GadgetClass::Extract_Gadget_At(int x, int y)
 {
 	GadgetClass *gadget = this;
-	Rect best(0, 0, WideScreenThreshold, DAT_007F5BF4);
+	Rect best(0, 0, WideScreenThreshold, WideScreenHeight);
 	GadgetClass *result = NULL;
 	while (gadget) {
 		if (!gadget->IsDisabled) {
@@ -242,11 +243,11 @@ KeyNumType GadgetClass::Input(void)
 	}
 
 	GadgetClass * over = Extract_Gadget_At(mousex, mousey);
-	if (over != DAT_008B3E94) {
-		if (DAT_008B3E94) {
-			DAT_008B3E94->OnMouseLeave();
+	if (over != GadgetUnderMouse) {
+		if (GadgetUnderMouse) {
+			GadgetUnderMouse->OnMouseLeave();
 		}
-		DAT_008B3E94 = over;
+		GadgetUnderMouse = over;
 		if (over) {
 			over->OnMouseEnter();
 		}
@@ -267,13 +268,13 @@ KeyNumType GadgetClass::Input(void)
 
 	modifier = 0;
 	if (Keyboard->Down(Options.KeySelect1) || Keyboard->Down(Options.KeySelect2)) {
-		modifier |= 1;
+		modifier |= GADGET_MODIFIER_SELECT;
 	}
 	if (Keyboard->Down(Options.KeyForceAttack1) || Keyboard->Down(Options.KeyForceAttack2)) {
-		modifier |= 2;
+		modifier |= GADGET_MODIFIER_FORCE_ATTACK;
 	}
 	if (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2)) {
-		modifier |= 4;
+		modifier |= GADGET_MODIFIER_FORCE_MOVE;
 	}
 
 	if (key) {

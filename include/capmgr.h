@@ -48,7 +48,7 @@ class CaptureManagerClass : public AbstractClass
 		HouseClass * GetOriginalOwner(TechnoClass * techno) const;
 		bool CanCapture(TechnoClass * techno);
 		bool IsControllingSomething(void) const;
-		bool IsOverloading(bool * flag);
+		bool IsOverloading(bool * pip_on);
 		bool NeedsToDrawLinks(void) const;
 		void DrawLinks(void) const;
 

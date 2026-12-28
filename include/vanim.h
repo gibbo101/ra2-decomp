@@ -56,9 +56,9 @@ class VoxelAnimClass : public ObjectClass, public BounceClass
 
 		bool IsToDie;
 
-		AudioController Audio3;
+		AudioController StartSoundAudioController;
 
-		AudioController Audio4;
+		AudioController StopSoundAudioController;
 
 		bool IsInvisible;
 

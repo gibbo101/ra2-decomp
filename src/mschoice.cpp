@@ -286,7 +286,7 @@ MapStage::MapStage(INIClass const & ini, Wstring const & label) :
 		index = 0;
 		Wstring token;
 		pos = buffer.getToken(0, ",", token);
-		while (token.length() > 0 && index < 2) {
+		while (token.length() > 0 && index < ARRAY_SIZE(OverlayNames)) {
 			OverlayNames[index] = token;
 			pos = buffer.getToken(pos, ",", token);
 			index++;

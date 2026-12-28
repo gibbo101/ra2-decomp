@@ -43,10 +43,11 @@ int Channel_Version(void);
 #include <math.h>
 #include "geometry.h"
 #include "resources/resource_ids.h"
+#include "audattr.h"
 
 void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 
-namespace UI { HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param); }
+namespace OwnerDraw { HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param); }
 
 // SYNTHETIC: GAMEMD 0x005B47A0 SYMBOL
 // _$E9
@@ -92,7 +93,7 @@ bool ModemGuest::Dialog(void)
 	DebugString("ModemGuest.Dialog(enter)\n");
 
 	RC = -1;
-	_Dialog = UI::BeginDialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
+	_Dialog = OwnerDraw::Begin_Dialog(IDD_MODEM_GUEST, Modem_Guest_Dialog_Proc, 0);
 
 	if (_Dialog != NULL) {
 		SetWindowLong(_Dialog, DWL_USER, (LONG)this);
@@ -117,7 +118,7 @@ bool ModemGuest::Dialog(void)
 		AICheatCheck = RulesClass::Get_AI_Unique_ID();
 
 		while (RC < 0) {
-			if (UI::Updated() == true) {
+			if (OwnerDraw::Dialog_Message_Handler() == true) {
 				break;
 			}
 			Send(false);
@@ -127,7 +128,7 @@ bool ModemGuest::Dialog(void)
 			Title_Screen_Restore();
 		}
 
-		UI::EndDialog(_Dialog);
+		OwnerDraw::End_Dialog(_Dialog);
 		if (Changed == true) {
 			Session.Write_MultiPlayer_Settings();
 		}
@@ -147,7 +148,7 @@ bool ModemGuest::Dialog(void)
 // FUNCTION: GAMEMD 0x005B4B10
 BOOL CALLBACK Modem_Guest_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 
 	if (rc == 0) {
 		ModemGuest * _this = (ModemGuest *)GetWindowLong(window, DWL_USER);
@@ -232,15 +233,15 @@ void ModemGuest::InitDialog(void)
 	control = GetDlgItem(_Dialog, IDC_MODEM_YOURCOLOR);
 	if (control) {
 		ComboBox_ResetContent(control);
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GOLD", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x118));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_RED", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x119));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_BLUE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11A));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GREEN", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11B));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_ORANGE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11C));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_SKY_BLUE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11D));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PURPLE", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11E));
-		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PINK", 0, "D:\\ra2mdpost\\ModemGst.cpp", 0x11F));
-		for (int index = 0; index < 8; index++) {
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GOLD", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x118));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_RED", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x119));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_BLUE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11A));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_GREEN", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11B));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_ORANGE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11C));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_SKY_BLUE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11D));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PURPLE", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11E));
+		OwnerDraw::Append_Wide_Combo_Item(control, StringTable::LoadString("TXT_PINK", NULL, "D:\\ra2mdpost\\ModemGst.cpp", 0x11F));
+		for (int index = 0; index < MAX_PLAYERS; index++) {
 			SendMessage(control, OD_SETCOLOR, index, PlayerColorTable[index]);
 		}
 		Session.PrefColor = Session.Color;
@@ -349,7 +350,7 @@ void ModemGuest::InitDialog(void)
 	VerNum.Init_Clipping();
 	if (MultiplayerMapPreview) {
 		delete MultiplayerMapPreview;
-		MultiplayerMapPreview = 0;
+		MultiplayerMapPreview = NULL;
 	}
 	if (strlen(ModemRXString) > 78) {
 		ModemRXString[79] = 0;
@@ -371,10 +372,10 @@ void ModemGuest::ReadDialog(void)
 {
 	DebugString("ModemGuest.ReadDialog(enter)\n");
 
-	wchar_t name[20];
+	wchar_t name[MPLAYER_NAME_MAX];
 	HWND handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
-		SendMessage(handle, OD_GETTEXTW, 0x14, (LPARAM)name);
+		SendMessage(handle, OD_GETTEXTW, ARRAY_SIZE(name), (LPARAM)name);
 		::WideToCharString(Session.Handle, name, -1);
 	}
 	DebugString("Name: %s\n", Session.Handle);
@@ -401,7 +402,7 @@ void ModemGuest::SendCurrentMessage(void)
 
 	HWND handle = GetDlgItem(_Dialog, IDC_INPUT);
 	if (handle) {
-		SendMessage(handle, OD_GETTEXTW, 0x100, (LPARAM)buf);
+		SendMessage(handle, OD_GETTEXTW, ARRAY_SIZE(buf), (LPARAM)buf);
 		SendMessage(handle, OD_SETTEXTW, 0, (LPARAM)L"");
 		if (wcslen(buf) && buf[0] != '\r') {
 			wcstrim(buf);
@@ -449,10 +450,10 @@ void ModemGuest::SetColor(void)
 // FUNCTION: GAMEMD 0x005B5A50
 void ModemGuest::SetName(bool update)
 {
-	wchar_t namebuf[21];
+	wchar_t namebuf[MPLAYER_NAME_MAX + 1];
 	HWND handle = GetDlgItem(_Dialog, IDC_NAME);
 	if (handle) {
-		SendMessage(handle, OD_GETTEXTW, 0x15, (LPARAM)namebuf);
+		SendMessage(handle, OD_GETTEXTW, ARRAY_SIZE(namebuf), (LPARAM)namebuf);
 		wcstrim(namebuf);
 		if (!update) {
 			SendMessage(handle, OD_SETTEXTW, 0, (LPARAM)namebuf);
@@ -590,7 +591,7 @@ void ModemGuest::SetSettings(void)
 		Button_Enable(handle, TRUE);
 	}
 
-	VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rule->OptionsChanged, 1.0f, AUDIO_PAN_CENTER);
 }
 
 // FUNCTION: GAMEMD 0x005B5E90
@@ -767,7 +768,7 @@ bool ModemGuest::Receive(void)
 					Session.MaxAhead = MAX(((receivepacket.ScenarioInfo.ResponseTime / 8 + 4) / 5) * 5, 10);
 				} else {
 					Session.MaxAhead = receivepacket.ScenarioInfo.ResponseTime / 8;
-					Session.MaxAhead = MAX((int)(Session.MaxAhead), 5);
+					Session.MaxAhead = MAX((int)(Session.MaxAhead), MODEM_MIN_MAX_AHEAD);
 				}
 
 				if (StartGame(receivepacket.Command == SERIAL_LOADGAME) == true) {
@@ -781,7 +782,7 @@ bool ModemGuest::Receive(void)
 				DebugString("Received serial message\n");
 				name = Narrow_To_Wide(receivepacket.Name);
 				DrawMessage(name, receivepacket.ID, receivepacket.Message.Message);
-				VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rule->IncomingMessage, 1.0f, AUDIO_PAN_CENTER);
 				break;
 
 			case (SERIAL_TIMING):
@@ -998,7 +999,7 @@ void ModemGuest::SignOff(void)
 	}
 	Shutdown_Modem();
 	if (dialog) {
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 }
 
@@ -1051,7 +1052,7 @@ bool ModemGuest::StartGame(bool load_game)
 		NullModem.Service();
 	}
 	if (msgbox) {
-		UI::EndDialog(msgbox);
+		OwnerDraw::End_Dialog(msgbox);
 	}
 
 	NullModem.Init_Send_Queue();
@@ -1069,7 +1070,7 @@ bool ModemGuest::StartGame(bool load_game)
 	return(true);
 }
 
-bool __fastcall Get_File_From_Host(char * name, int type, bool flag);
+bool __fastcall Get_File_From_Host(char * name, int type, bool show_progress);
 
 // FUNCTION: GAMEMD 0x005B7360
 void ModemGuest::ReceivePreview(void)

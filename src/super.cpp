@@ -145,7 +145,7 @@ SuperClass::~SuperClass(void)
 void SuperClass::DetachAnimation(void)
 {
 	if (Animation != NULL) {
-		Animation->RemainingIterations = 0;
+		Animation->Loops = 0;
 		Animation = NULL;
 		AnimPtrTracker.Delete(this);
 	}
@@ -167,7 +167,7 @@ void SuperClass::CreateChronoAnim(Coord coords)
 }
 
 // FUNCTION: GAMEMD 0x006CB4D0
-bool SuperClass::SetOnHold(bool on)
+bool SuperClass::Suspend(bool on)
 {
 	if (IsPresent && !IsOneTime && on != IsSuspended && NeedsBuilding) {
 		if (!on && !Class->IsManualControl) {
@@ -182,7 +182,7 @@ bool SuperClass::SetOnHold(bool on)
 }
 
 // FUNCTION: GAMEMD 0x006CB560
-bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
+bool SuperClass::Enable(bool oneTime, bool announce, bool onHold)
 {
 	if (!IsPresent) {
 		IsPresent = true;
@@ -190,7 +190,7 @@ bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
 		BlinkState = false;
 		bool charged = false;
 		UIName = Class->UIName;
-		if (!oneTime) SetOnHold(false);
+		if (!oneTime) Suspend(false);
 		if (Class->ShowTimer && !House->Class->IsMultiplayPassive) {
 			ShowTimers.Add(this);
 		}
@@ -199,9 +199,9 @@ bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
 			Control = (CustomChargeTime == -1) ? Class->RechargeTime : CustomChargeTime;
 			Control.Stop();
 		} else {
-			charged = StopPreclickAnim(announce && !onHold);
+			charged = Recharge(announce && !onHold);
 		}
-		if (onHold) SetOnHold(true);
+		if (onHold) Suspend(true);
 		if (IsOneTime) Forced_Charge(announce);
 		return(charged);
 	}
@@ -209,7 +209,7 @@ bool SuperClass::Grant(bool oneTime, bool announce, bool onHold)
 }
 
 // FUNCTION: GAMEMD 0x006CB7B0
-bool SuperClass::Lose(void)
+bool SuperClass::Remove(void)
 {
 	if (IsPresent) {
 		IsReady = false;
@@ -232,7 +232,7 @@ static inline int Charge_Time(SuperClass const * super)
 }
 
 // FUNCTION: GAMEMD 0x006CB830
-bool SuperClass::StopPreclickAnim(bool isPlayer)
+bool SuperClass::Recharge(bool isPlayer)
 {
 	DetachAnimation();
 	if (IsPresent && !IsReady && (!IsSuspended || Class->PreClick)) {
@@ -240,9 +240,9 @@ bool SuperClass::StopPreclickAnim(bool isPlayer)
 		Control.Start();
 		Control = GetRechargeTime();
 		if (Class->UseChargeDrain) ChargeDrainState = CHARGING;
-		return(1);
+		return(true);
 	}
-	return(0);
+	return(false);
 }
 
 // FUNCTION: GAMEMD 0x006CB920
@@ -258,12 +258,12 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 			if (ChargeDrainState == READY) {
 				ChargeDrainState = FIRESTORM_ON;
 				Control = (Charge_Time(this) - Control.Value()) * Rule->ChargeToDrainRatio;
-				Launch(cell, player);
+				Place(cell, player);
 				return(false);
 			}
 		} else {
 			if (!House->FirestormDefenseActivated) {
-				Launch(cell, player);
+				Place(cell, player);
 			}
 		}
 		return(false);
@@ -280,11 +280,11 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		if (player) PsyDom::PrintMessage();
 		return(false);
 	}
-	Launch(cell, player);
+	Place(cell, player);
 	if (!Class->PostClick) IsReady = false;
 	if (IsOneTime) {
 		IsOneTime = false;
-		return(Lose());
+		return(Remove());
 	}
 	if (Class->IsManualControl) {
 		Control = Charge_Time(this);
@@ -293,7 +293,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		return(false);
 	}
 	if (!Class->PreClick && !Class->PostClick) {
-		StopPreclickAnim(player);
+		Recharge(player);
 	}
 	return(false);
 }
@@ -500,7 +500,7 @@ bool SuperClass::Is_Powered(void) const
 
 
 // FUNCTION: GAMEMD 0x006CC2B0
-wchar_t const * SuperClass::NameReadiness(void) const
+wchar_t const * SuperClass::State_String(void) const
 {
 	if (!IsSuspended) {
 		if (Class->UseChargeDrain) {
@@ -529,7 +529,7 @@ wchar_t const * SuperClass::NameReadiness(void) const
 }
 
 // FUNCTION: GAMEMD 0x006CC360
-char SuperClass::CanFire(void) const
+char SuperClass::Can_Place(void) const
 {
 	if (!IsSuspended) {
 		if (Class->UseChargeDrain) {
@@ -565,7 +565,7 @@ static inline void Ready_Voice(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x006CC390
-void SuperClass::Launch(Cell const & cell, bool player)
+void SuperClass::Place(Cell const & cell, bool player)
 {
 	switch (Class->Type) {
 		case SUPER_CHRONO_SPHERE:
@@ -641,7 +641,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 						dest.Z += BRIDGE_LEPTON_HEIGHT;
 					}
 					if (unit != NULL) {
-						foot->Locomotion->Mark_All_Occupation_Bits(0);
+						foot->Locomotion->Mark_All_Occupation_Bits(MARK_UP);
 						foot->Locomotion->Force_Track(-1, dest);
 						foot->Clear_Occupy_Bit(dest);
 						foot->IsOccupyingCell = true;
@@ -750,12 +750,12 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				new AnimClass(Rule->ForceShieldInvokeAnim, coord + Coord(0, 0, 5), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 				SpecialSoundDuration = Rule->ForceShieldDuration - Rule->ForceShieldPlayFadeSoundTime;
 				*(Coord *)SpecialSoundLocation = coord;
-				if (Class->StartSound != -1) {
+				if (Class->StartSound != VOC_NONE) {
 					VocClass::PlayAt(Class->StartSound, coord, NULL);
 				}
 				House->CreatePowerOutage(Rule->ForceShieldBlackoutDuration);
 				Coord center = Map[cell].Center_Coord();
-				int radius = Rule->ForceShieldRadius * 256;
+				int radius = Rule->ForceShieldRadius * CELL_LEPTON_W;
 				if (center != COORD_NONE && center != CELL_CENTER_COORD) {
 					for (int index = Buildings.Count() - 1; index >= 0; index--) {
 						BuildingClass * building = Buildings[index];
@@ -787,11 +787,11 @@ void SuperClass::Launch(Cell const & cell, bool player)
 							}
 						}
 					}
-					if (House->ActLike == 0) {
+					if (House->ActLike == HOUSE_GOOD) {
 						if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
 							for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
 								int infantry = Rule->AllyParaDropInf[index]->HeapID;
-								if (plane != -1 && infantry != -1) {
+								if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AllyParaDropNum[index]);
 								}
 							}
@@ -800,11 +800,11 @@ void SuperClass::Launch(Cell const & cell, bool player)
 							Ready_Voice("EVA_ReinforcementsReady");
 							return;
 						}
-					} else if (House->ActLike == 2) {
+					} else if (House->ActLike == HOUSE_NEUTRAL) {
 						if (Rule->YuriParaDropInf.Count() == Rule->YuriParaDropNum.Count()) {
 							for (int index = 0; index < Rule->YuriParaDropInf.Count(); index++) {
 								int infantry = Rule->YuriParaDropInf[index]->HeapID;
-								if (plane != -1 && infantry != -1) {
+								if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 									Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->YuriParaDropNum[index]);
 								}
 							}
@@ -812,7 +812,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					} else {
 						for (int index = 0; index < Rule->SovParaDropInf.Count(); index++) {
 							int infantry = Rule->SovParaDropInf[index]->HeapID;
-							if (plane != -1 && infantry != -1) {
+							if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->SovParaDropNum[index]);
 							}
 						}
@@ -842,7 +842,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 					if (Rule->AmerParaDropInf.Count() == Rule->AmerParaDropNum.Count()) {
 						for (int index = 0; index < Rule->AmerParaDropInf.Count(); index++) {
 							int infantry = Rule->AmerParaDropInf[index]->HeapID;
-							if (plane != -1 && infantry != -1) {
+							if (plane != AIRCRAFT_NONE && infantry != INFANTRY_NONE) {
 								Create_Paradrop_Planes(House, plane, 1, MISSION_PARADROP_APPROACH, cellptr, NULL, infantry, Rule->AmerParaDropNum[index]);
 							}
 						}
@@ -861,7 +861,7 @@ void SuperClass::Launch(Cell const & cell, bool player)
 				if (cellptr != NULL && cellptr != &InvalidCell) {
 					if (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
 						for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
-							if (plane != -1) {
+							if (plane != AIRCRAFT_NONE) {
 								Create_Spy_Planes(House, plane, 1, MISSION_SPYPLANE_APPROACH, cellptr, NULL);
 							}
 						}
@@ -877,8 +877,8 @@ void SuperClass::Launch(Cell const & cell, bool player)
 			if (Is_Ready()) {
 				CellClass * cellptr = &Map[cell];
 				Coord coord = cellptr->Center_Coord();
-				Map.RevealArea2(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, false);
-				Map.RevealArea2(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, true);
+				Map.Sight_From(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, false);
+				Map.Sight_From(&coord, Rule->PsychicRevealRadius, House, false, false, false, false, true);
 				VocClass::PlayIndexAtPos(Rule->PsychicRevealActivateSound, cellptr->Center_Coord(), 0);
 				if (player) {
 					Ready_Voice("EVA_PsychicRevealReady");
@@ -988,7 +988,7 @@ void __stdcall FUN_006CDE80(int, int)
 }
 
 // FUNCTION: GAMEMD 0x006CDE90
-bool SuperClass::ShouldDrawProgress(void) const
+bool SuperClass::Is_Charging(void) const
 {
 	if (Class->UseChargeDrain) return(true);
 	return(!IsReady);
@@ -1051,7 +1051,7 @@ void SuperClass::Compute_CRC(CRCEngine & crc) const
 	crc(NeedsBuilding);
 	crc(AnimationGotInvalid);
 	if (Animation != NULL) {
-		crc(Animation->RemainingIterations);
+		crc(Animation->Loops);
 		crc(Animation->Fetch_ID());
 	}
 }
@@ -1070,18 +1070,19 @@ void SuperClass::Reset(void)
 // FUNCTION: GAMEMD 0x006CE1A0
 bool SuperClass::ShouldFlashTab(void) const
 {
-	if (IsSuspended) goto done;
-	if (Class->UseChargeDrain) {
-		if (ChargeDrainState == CHARGING) goto done;
-	} else {
-		if (!IsReady) goto done;
+	bool ready = false;
+	if (!IsSuspended) {
+		if (Class->UseChargeDrain) {
+			if (ChargeDrainState != CHARGING) ready = true;
+		} else {
+			if (IsReady) ready = true;
+		}
 	}
-	{
+	if (ready) {
 		int duration = Class->FlashSidebarTabFrames;
 		if (duration == -1) return(true);
 		if (duration != 0 && ReadyFrame + duration > Frame) return(true);
 	}
-done:
 	return(false);
 }
 

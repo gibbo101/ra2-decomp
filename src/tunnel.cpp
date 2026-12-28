@@ -80,7 +80,7 @@ boolean STDMETHODCALLTYPE TunnelLocomotionClass::Is_Moving(void)
 // FUNCTION: GAMEMD 0x00728A60
 boolean STDMETHODCALLTYPE TunnelLocomotionClass::Is_Moving_Now(void)
 {
-	if (Is_Moving() && State != STATE_PRE_DIG_IN) {
+	if (Is_Moving() && State != STATE_TURNING) {
 		return(true);
 	}
 	return(false);
@@ -102,13 +102,13 @@ void STDMETHODCALLTYPE TunnelLocomotionClass::Move_To(CoordStruct to)
 		Coord coord = to;
 		DestinationCoord = LinkedTo->Class_Of()->Coord_Fixup(to);
 		if (coord != COORD_NONE && LinkedTo->HeightAGL < 0) {
-			if (State != STATE_DUG_IN && State != STATE_PRE_DIG_OUT && State != STATE_PRE_DIG_IN && State != STATE_DIGGING_OUT && State != STATE_DIGGING_IN) {
+			if (State != STATE_DESCENDING && State != STATE_ASCENDING && State != STATE_TURNING && State != STATE_EMERGING && State != STATE_DIGGING_IN) {
 				LinkedTo->Mark(MARK_UP);
-				State = STATE_DIGGING;
+				State = STATE_TUNNELING;
 			}
 		}
 		if (State == STATE_IDLE) {
-			State = STATE_PRE_DIG_IN;
+			State = STATE_TURNING;
 		}
 	}
 }
@@ -117,21 +117,21 @@ void STDMETHODCALLTYPE TunnelLocomotionClass::Move_To(CoordStruct to)
 void STDMETHODCALLTYPE TunnelLocomotionClass::Stop_Moving(void)
 {
 	switch (State) {
-		case STATE_DUG_OUT:
+		case STATE_ABORTING:
 			DestinationCoord = COORD_NONE;
 			break;
-		case STATE_DIGGING_OUT:
+		case STATE_EMERGING:
 			DestinationCoord = COORD_NONE;
 			break;
-		case STATE_PRE_DIG_OUT:
-			DestinationCoord = COORD_NONE;
-			break;
-
-		case STATE_PRE_DIG_IN:
+		case STATE_ASCENDING:
 			DestinationCoord = COORD_NONE;
 			break;
 
-		case STATE_DIGGING: {
+		case STATE_TURNING:
+			DestinationCoord = COORD_NONE;
+			break;
+
+		case STATE_TUNNELING: {
 			Coord pos = LinkedTo->PositionCoord;
 			if ((Point2D(pos) - Point2D(DestinationCoord)).Length() > CELL_LEPTON_DIAG) {
 
@@ -152,13 +152,13 @@ void STDMETHODCALLTYPE TunnelLocomotionClass::Stop_Moving(void)
 			break;
 		}
 
-		case STATE_DUG_IN:
-			State = STATE_PRE_DIG_OUT;
+		case STATE_DESCENDING:
+			State = STATE_ASCENDING;
 			DestinationCoord = COORD_NONE;
 			break;
 
 		case STATE_DIGGING_IN:
-			State = STATE_DUG_OUT;
+			State = STATE_ABORTING;
 			DestinationCoord = COORD_NONE;
 			break;
 	}
@@ -172,45 +172,45 @@ boolean STDMETHODCALLTYPE TunnelLocomotionClass::Process(void)
 		int hgt = LinkedTo->Height;
 		switch (State) {
 
-			case STATE_PRE_DIG_IN:
+			case STATE_TURNING:
 				if (agl < 0) {
-					State = STATE_DUG_IN;
+					State = STATE_DESCENDING;
 				} else {
-					ProcessPreDigIn();
+					Process_Turning();
 				}
 				break;
 
 			case STATE_DIGGING_IN:
 				if (agl < 0) {
-					State = STATE_DUG_IN;
+					State = STATE_DESCENDING;
 				} else {
-					ProcessDiggingIn();
+					Process_Digging_In();
 				}
 				break;
 
-			case STATE_DUG_IN:
+			case STATE_DESCENDING:
 				if (hgt == -CELL_LEPTON) {
 					LinkedTo->Mark(MARK_UP);
-					State = STATE_DIGGING;
+					State = STATE_TUNNELING;
 				} else {
-					ProcessDugIn();
+					Process_Descending();
 				}
 				break;
 
-			case STATE_DIGGING:
-				ProcessDigging();
+			case STATE_TUNNELING:
+				Process_Tunneling();
 				break;
 
-			case STATE_PRE_DIG_OUT:
-				ProcessPreDigOut();
+			case STATE_ASCENDING:
+				Process_Ascending();
 				break;
 
-			case STATE_DIGGING_OUT:
-				ProcessDiggingOut();
+			case STATE_EMERGING:
+				Process_Emerging();
 				break;
 
-			case STATE_DUG_OUT:
-				ProcessDugOut();
+			case STATE_ABORTING:
+				Process_Aborting();
 				break;
 		}
 
@@ -231,7 +231,7 @@ boolean STDMETHODCALLTYPE TunnelLocomotionClass::Process(void)
 // FUNCTION: GAMEMD 0x007291D0
 VisualType STDMETHODCALLTYPE TunnelLocomotionClass::Visual_Character(boolean flag)
 {
-	if (State == STATE_DIGGING) {
+	if (State == STATE_TUNNELING) {
 		if (flag) {
 			return(VISUAL_HIDDEN);
 		}
@@ -241,7 +241,7 @@ VisualType STDMETHODCALLTYPE TunnelLocomotionClass::Visual_Character(boolean fla
 }
 
 // FUNCTION: GAMEMD 0x007291F0
-void TunnelLocomotionClass::ProcessPreDigIn(void)
+void TunnelLocomotionClass::Process_Turning(void)
 {
 	if (!LinkedTo->PrimaryFacing.Is_Rotating()) {
 		Coord d = LinkedTo->PositionCoord;
@@ -261,11 +261,11 @@ void TunnelLocomotionClass::ProcessPreDigIn(void)
 }
 
 // FUNCTION: GAMEMD 0x00729370
-void TunnelLocomotionClass::ProcessDiggingIn(void)
+void TunnelLocomotionClass::Process_Digging_In(void)
 {
 	if (DigTimer.Progress() == 1.0) {
 		LinkedTo->Set_Speed(1.0);
-		State = STATE_DUG_IN;
+		State = STATE_DESCENDING;
 		VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
 		new AnimClass(Rule->Dig, LinkedTo->PositionCoord);
 		LinkedTo->Detach_All(false);
@@ -273,7 +273,7 @@ void TunnelLocomotionClass::ProcessDiggingIn(void)
 }
 
 // FUNCTION: GAMEMD 0x00729480
-void TunnelLocomotionClass::ProcessDugOut(void)
+void TunnelLocomotionClass::Process_Aborting(void)
 {
 	if (DigTimer.Progress() == 1.0) {
 		State = STATE_IDLE;
@@ -282,7 +282,7 @@ void TunnelLocomotionClass::ProcessDugOut(void)
 }
 
 // FUNCTION: GAMEMD 0x007294E0
-void TunnelLocomotionClass::ProcessDugIn(void)
+void TunnelLocomotionClass::Process_Descending(void)
 {
 	Coord coord = LinkedTo->PositionCoord;
 
@@ -302,12 +302,12 @@ void TunnelLocomotionClass::ProcessDugIn(void)
 
 	} else {
 		LinkedTo->Mark(MARK_UP);
-		State = STATE_DIGGING;
+		State = STATE_TUNNELING;
 	}
 }
 
 // FUNCTION: GAMEMD 0x00729580
-void TunnelLocomotionClass::ProcessDigging(void)
+void TunnelLocomotionClass::Process_Tunneling(void)
 {
 	Coord coord = LinkedTo->PositionCoord;
 	if (Point2D(DestinationCoord.X, DestinationCoord.Y).Distance_To(Point2D(coord.X, coord.Y)) < 20) {
@@ -331,7 +331,7 @@ void TunnelLocomotionClass::ProcessDigging(void)
 			if (LinkedTo->HeightAGL > -50) {
 				VocClass::PlayAt(Rule->DigSound, LinkedTo->PositionCoord, NULL);
 			}
-			State = STATE_PRE_DIG_OUT;
+			State = STATE_ASCENDING;
 			LinkedTo->Mark(MARK_DOWN);
 			IsUnderground = false;
 		}
@@ -346,7 +346,7 @@ void TunnelLocomotionClass::ProcessDigging(void)
 }
 
 // FUNCTION: GAMEMD 0x007298F0
-void TunnelLocomotionClass::ProcessPreDigOut(void)
+void TunnelLocomotionClass::Process_Ascending(void)
 {
 	Coord coord = LinkedTo->PositionCoord;
 
@@ -373,12 +373,12 @@ void TunnelLocomotionClass::ProcessPreDigOut(void)
 		LinkedTo->Look();
 		DigTimer = int(64.0 / LinkedTo->TClass->ROT);
 		LinkedTo->Set_Speed(0);
-		State = STATE_DIGGING_OUT;
+		State = STATE_EMERGING;
 	}
 }
 
 // FUNCTION: GAMEMD 0x00729AA0
-void TunnelLocomotionClass::ProcessDiggingOut(void)
+void TunnelLocomotionClass::Process_Emerging(void)
 {
 	if (DigTimer.Progress() == 1.0) {
 		LinkedTo->Per_Cell_Process(PCP_END);
@@ -411,11 +411,11 @@ Matrix3DStruct STDMETHODCALLTYPE TunnelLocomotionClass::Draw_Matrix(int * key)
 
 	switch (State) {
 
-		case STATE_DUG_IN:
+		case STATE_DESCENDING:
 			theta = DEG_TO_RAD(90);
 			break;
 
-		case STATE_PRE_DIG_OUT:
+		case STATE_ASCENDING:
 			theta = DEG_TO_RAD(-90);
 			break;
 
@@ -426,14 +426,14 @@ Matrix3DStruct STDMETHODCALLTYPE TunnelLocomotionClass::Draw_Matrix(int * key)
 			theta = DigTimer.Progress() * DEG_TO_RAD(90);
 			break;
 
-		case STATE_DIGGING_OUT:
+		case STATE_EMERGING:
 			if (key != NULL) {
 				*key = -1;
 			}
 			theta = (1.0 - DigTimer.Progress()) * -DEG_TO_RAD(90);
 			break;
 
-		case STATE_DUG_OUT:
+		case STATE_ABORTING:
 			if (key != NULL) {
 				*key = -1;
 			}
@@ -475,10 +475,10 @@ int STDMETHODCALLTYPE TunnelLocomotionClass::Z_Adjust(void)
 
 	switch (State) {
 
-		case STATE_DIGGING:
+		case STATE_TUNNELING:
 			return(tunnel_Z_Adjust[1] + zadjust);
 
-		case STATE_DIGGING_OUT:
+		case STATE_EMERGING:
 			return(tunnel_Z_Adjust[0] * (1.0 - progress) + zadjust);
 
 		case STATE_DIGGING_IN:
@@ -492,10 +492,10 @@ int STDMETHODCALLTYPE TunnelLocomotionClass::Z_Adjust(void)
 			}
 			return(zadjust);
 
-		case STATE_DUG_IN:
+		case STATE_DESCENDING:
 			return(tunnel_Z_Adjust[1] + zadjust);
 
-		case STATE_PRE_DIG_OUT:
+		case STATE_ASCENDING:
 			return(tunnel_Z_Adjust[0] + zadjust);
 	}
 
@@ -505,7 +505,7 @@ int STDMETHODCALLTYPE TunnelLocomotionClass::Z_Adjust(void)
 // FUNCTION: GAMEMD 0x0072A020
 ZGradientType STDMETHODCALLTYPE TunnelLocomotionClass::Z_Gradient(void)
 {
-	if (State == STATE_DUG_IN || State == STATE_DIGGING_IN || State == STATE_DUG_OUT || State == STATE_DIGGING_OUT || State == STATE_PRE_DIG_OUT) {
+	if (State == STATE_DESCENDING || State == STATE_DIGGING_IN || State == STATE_ABORTING || State == STATE_EMERGING || State == STATE_ASCENDING) {
 		return(ZGRAD_90DEG);
 	}
 	return(BASECLASS::Z_Gradient());
@@ -514,7 +514,7 @@ ZGradientType STDMETHODCALLTYPE TunnelLocomotionClass::Z_Gradient(void)
 // FUNCTION: GAMEMD 0x0072A060
 boolean STDMETHODCALLTYPE TunnelLocomotionClass::Is_To_Have_Shadow(void)
 {
-	if (State == STATE_IDLE || State == STATE_PRE_DIG_IN || State == STATE_DUG_OUT || State == STATE_DIGGING_IN || State == STATE_DIGGING_OUT) {
+	if (State == STATE_IDLE || State == STATE_TURNING || State == STATE_ABORTING || State == STATE_DIGGING_IN || State == STATE_EMERGING) {
 		return(true);
 	}
 	return(false);
@@ -557,7 +557,7 @@ HRESULT STDMETHODCALLTYPE TunnelLocomotionClass::Load(IStream * stream)
 // FUNCTION: GAMEMD 0x0072A1A0
 LayerType STDMETHODCALLTYPE TunnelLocomotionClass::In_Which_Layer(void)
 {
-	if (State != STATE_DIGGING) {
+	if (State != STATE_TUNNELING) {
 		return(LAYER_GROUND);
 	}
 	return(LAYER_UNDERGROUND);
@@ -578,7 +578,7 @@ FireErrorType STDMETHODCALLTYPE TunnelLocomotionClass::Can_Fire(void)
 // FUNCTION: GAMEMD 0x0072A1E0
 boolean STDMETHODCALLTYPE TunnelLocomotionClass::Is_Surfacing(void)
 {
-	return(State == STATE_PRE_DIG_OUT || State == STATE_DIGGING_OUT);
+	return(State == STATE_ASCENDING || State == STATE_EMERGING);
 }
 
 // FUNCTION: GAMEMD 0x0072A200

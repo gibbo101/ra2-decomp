@@ -76,6 +76,8 @@ extern bool Debug_Map;
 // _$E41
 void __fastcall SetNavCycleMode(int mode);
 #include "msanim.h"
+#include "absflags.hh"
+#include "navcycle.hh"
 
 #define	GRAVITY	1.4
 
@@ -86,7 +88,7 @@ ObjectClass::ObjectClass(void) :
 	Next(NULL),
 	Tag(NULL),
 	AttachedBomb(NULL),
-	CustomSound(-1),
+	CustomSound(VOC_NONE),
 	BombVisible(false),
 	Strength(255),
 	EstimatedHealth(255),
@@ -116,7 +118,7 @@ ObjectClass::ObjectClass(void) :
 	ObjectPtrTracker.Add(this);
 	AbstractTypePtrTracker.Add(this);
 	TagPtrTracker.Add(this);
-	AbstractFlags |= 2;
+	AbstractFlags |= ABSTRACT_OBJECT;
 }
 
 // FUNCTION: GAMEMD 0x005F3B50
@@ -158,9 +160,9 @@ void ObjectClass::Clear_Line_Trail(void)
 }
 
 // FUNCTION: GAMEMD 0x005F3DB0
-DirType AbstractClass::GetTargetDirection(AbstractClass const * target) const
+DirType ObjectClass::Direction(AbstractClass const * object) const
 {
-	return(Direction(Center_Coord(), target->Center_Coord()));
+	return(::Direction(Center_Coord(), object->Center_Coord()));
 }
 
 // FUNCTION: GAMEMD 0x005F3E30
@@ -179,10 +181,10 @@ bool ObjectClass::Is_Type_Named(char const * name) const
 void ObjectClass::AI(void)
 {
 	if (!IsInLimbo) {
-		if (Class_Of() != NULL && Class_Of()->AmbientSound != -1) {
+		if (Class_Of() != NULL && Class_Of()->AmbientSound != VOC_NONE) {
 			VocClass::PlayAt(Class_Of()->AmbientSound, Get_Coord(), &AmbientSoundController);
 		}
-		if (CustomSound != -1) {
+		if (CustomSound != VOC_NONE) {
 			VocClass::PlayAt(CustomSound, Get_Coord(), &CustomSoundController);
 		}
 	}
@@ -197,7 +199,7 @@ void ObjectClass::AI(void)
 			Per_Cell_Process(PCP_END);
 
 			if (Parachute != NULL) {
-				Parachute->RemainingIterations = 0;
+				Parachute->Loops = 0;
 			}
 		}
 
@@ -223,7 +225,7 @@ void ObjectClass::AI(void)
 				if (Fetch_RTTI() == RTTI_ANIM) {
 					AnimClass * anim = (AnimClass *)this;
 					if (anim->Type->IsFlamingGuy) {
-						anim->FlamingGuyExpire = true;
+						anim->IsFlamingGuyEnd = true;
 						anim->Set_Rate(1);
 						anim->Set_Stage(FACING_COUNT * anim->Type->RunningFrames + 1);
 						if (Map[Get_Coord()].Land_Type() == LAND_WATER) {
@@ -287,7 +289,7 @@ LayerType ObjectClass::In_Which_Layer(void) const
 // FUNCTION: GAMEMD 0x005F42A0
 int ObjectClass::Get_Ownable(void) const
 {
-	return(0x7FFFFFFF);
+	return(INT_MAX);
 }
 
 // FUNCTION: GAMEMD 0x005F42B0
@@ -315,12 +317,12 @@ bool ObjectClass::Can_Player_Move(void) const
 }
 
 // FUNCTION: GAMEMD 0x005F42F0
-void ObjectClass::RegisterDestruction(TechnoClass *)
+void ObjectClass::Record_The_Kill(TechnoClass *)
 {
 }
 
 // FUNCTION: GAMEMD 0x005F4300
-void ObjectClass::Record_The_Kill(HouseClass *)
+void ObjectClass::Record_House_Kill(HouseClass *)
 {
 }
 
@@ -468,7 +470,7 @@ bool ObjectClass::Select(void)
 		CurrentObject.Add(this);
 	}
 
-	SetNavCycleMode(0);
+	SetNavCycleMode(NAV_CYCLE_NONE);
 	IsSelected = true;
 
 	return(true);
@@ -485,7 +487,7 @@ Rect ObjectClass::Get_Visual_Rect(void) const
 		return(RECT_NONE);
 	}
 
-	Rect shape_rect = shape->GetFrameBounds(0);
+	Rect shape_rect = shape->Get_Rect(0);
 	Rect visual_rect(
 		point.X + shape_rect.X - shape->Width/2,
 		point.Y + shape_rect.Y - shape->Height/2,
@@ -515,8 +517,8 @@ Rect ObjectClass::Get_Render_Rect(void)
 		frame = 15;
 	}
 
-	Rect rect1 = sdata->GetFrameBounds(frame);
-	Rect rect2 = sdata->GetFrameBounds(frame + (sdata->Count / 2));
+	Rect rect1 = sdata->Get_Rect(frame);
+	Rect rect2 = sdata->Get_Rect(frame + (sdata->Count / 2));
 
 	int width = sdata->Width;
 	int height = sdata->Height;
@@ -524,7 +526,7 @@ Rect ObjectClass::Get_Render_Rect(void)
 	Rect a = Union(rect1, rect2);
 
 	if (RTTI == RTTI_BUILDING && bptr->Class->BibShape) {
-		Rect rect2 = ((SHPStruct const *)bptr->Class->BibShape)->GetFrameBounds(0);
+		Rect rect2 = ((SHPStruct const *)bptr->Class->BibShape)->Get_Rect(0);
 		a = Union(a, rect2);
 	}
 
@@ -877,9 +879,9 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 						source_house = source->House;
 					}
 					if (killer != NULL && (source == NULL || killer != source_house)) {
-						Record_The_Kill(killer);
+						Record_House_Kill(killer);
 					} else {
-						RegisterDestruction(source);
+						Record_The_Kill(source);
 					}
 					result = RESULT_DESTROYED;
 					Detach_All(true);
@@ -981,7 +983,7 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					Cell cell = coord.As_Cell();
 					ok = cellptr->Is_Clear_To_Move(Techno_Type_Class()->Speed, false, false, Map.Get_Cell_Zone(&cell, mz, IsOnBridge), mz, -1, true);
 				}
-				if (ok && Unlimbo(coord, (Dir256)0x80)) {
+				if (ok && Unlimbo(coord, DIR_S)) {
 					Set_Coord(coord);
 
 					if (Fetch_RTTI() == RTTI_BULLET) {
@@ -995,7 +997,7 @@ bool ObjectClass::Paradrop(Coord const & coord)
 					if (anim != NULL) {
 						anim->Attach_To(this);
 						if (Fetch_RTTI() != RTTI_BULLET) {
-							anim->LightConvert = GetRemapColour();
+							anim->AlternativeDrawer = GetRemapColour();
 							anim->TintColor = Get_Cell_Ptr()->Brightness;
 						}
 					}
@@ -1299,7 +1301,7 @@ void ObjectClass::Delete_Me(void)
 	if (AttachedBomb != NULL) {
 		AttachedBomb->Disarm();
 	}
-	if (this != NULL && (AbstractFlags & 1)) {
+	if (this != NULL && (AbstractFlags & ABSTRACT_TECHNO)) {
 		((TechnoClass *)this)->Kill_Cargo(NULL);
 	}
 	Detach_This_From_All(this, true);
@@ -1462,7 +1464,7 @@ bool ObjectClass::In_Air(void) const
 // FUNCTION: GAMEMD 0x005F6BC0
 TechnoTypeClass const * ObjectClass::Techno_Type_Class(void) const
 {
-	return(0);
+	return(NULL);
 }
 
 // FUNCTION: GAMEMD 0x005F6BD0
@@ -1472,7 +1474,7 @@ int ObjectClass::Sort_Y(void) const
 }
 
 // FUNCTION: GAMEMD 0x005F6C10
-bool ObjectClass::Considered_Vehicle(void) const
+bool ObjectClass::Not_Underground(void) const
 {
 	return(Get_Height_AGL() > -20);
 }
@@ -1504,7 +1506,7 @@ Coord ObjectClass::Docking_Coord(TechnoClass * ) const
 void ObjectClass::Set_Ambient_Sound(int sound)
 {
 	CustomSound = sound;
-	if (sound == -1) {
+	if (sound == VOC_NONE) {
 		CustomSoundController.End();
 	}
 }
@@ -1512,10 +1514,10 @@ void ObjectClass::Set_Ambient_Sound(int sound)
 // FUNCTION: GAMEMD 0x005F6CD0
 bool ObjectClass::IsCrushable(TechnoClass * crusher) const
 {
-	if (crusher != NULL && crusher->Techno_Type_Class()->OmniCrusher && this != NULL && (AbstractFlags & 1) && !Techno_Type_Class()->OmniCrushResistant && Fetch_RTTI() != RTTI_BUILDING && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
+	if (crusher != NULL && crusher->Techno_Type_Class()->OmniCrusher && this != NULL && (AbstractFlags & ABSTRACT_TECHNO) && !Techno_Type_Class()->OmniCrushResistant && Fetch_RTTI() != RTTI_BUILDING && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
 		return(true);
 	}
-	if (Class_Of()->IsCrushable && this != NULL && (AbstractFlags & 1) && !((TechnoClass *)this)->Uncrushable && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
+	if (Class_Of()->IsCrushable && this != NULL && (AbstractFlags & ABSTRACT_TECHNO) && !((TechnoClass *)this)->Uncrushable && !crusher->House->Is_Ally(this) && !IsIronCurtained()) {
 		return(true);
 	}
 	return(false);
@@ -1525,7 +1527,7 @@ bool ObjectClass::IsCrushable(TechnoClass * crusher) const
 void ObjectClass::AnimPointerExpired(AnimClass * anim)
 {
 	if (anim == Parachute) {
-		Parachute = 0;
+		Parachute = NULL;
 	}
 }
 

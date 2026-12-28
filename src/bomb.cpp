@@ -105,14 +105,14 @@ void BombClass::Detonate(void)
 			Harmless = true;
 			Coord coord = Target->Position;
 			Explosion_Damage(coord, Rule->IvanDamage, Owner, Rule->IvanWarhead, true, NULL);
-			new AnimClass(Combat_Anim(Rule->IvanDamage, Rule->IvanWarhead, Map[Cell(coord)].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord));
+			new AnimClass(Combat_Anim(Rule->IvanDamage, Rule->IvanWarhead, Map[Cell(coord)].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(coord));
 			if (Target != NULL && Target->Fetch_RTTI() == RTTI_BUILDING && ((BuildingClass *)Target)->Class->IsBridgeRepairHut) {
 				bool found = false;
 				for (int y = -2; y < 3; y++) {
 					for (int x = -2; x < 3; x++) {
 						IsometricTileType tile = Map[Cell(x, y) + Target->Get_Cell()].ITType;
 						OverlayType overlay = Map[Cell(x, y) + Target->Get_Cell()].Overlay;
-						if ((tile >= IsometricTileTypeClass::TrainBridgeSet && tile < IsometricTileTypeClass::TrainBridgeSet + 16) || (overlay >= 0x4A && overlay <= 0x65)) {
+						if ((tile >= IsometricTileTypeClass::TrainBridgeSet && tile < IsometricTileTypeClass::TrainBridgeSet + TRAIN_BRIDGE_COUNT) || (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_28)) {
 							found = true;
 						}
 					}
@@ -156,7 +156,7 @@ BOOL BombClass::Is_Death_Bomb(void) const
 // FUNCTION: GAMEMD 0x00438A00
 int BombClass::Get_Current_Flicker_Frame(void) const
 {
-	if (DeathBomb == 1) return(12);
+	if (DeathBomb == TRUE) return(12);
 	int rate = Rule->IvanIconFlickerRate;
 	int stage = (::Frame - PlantingFrame) / (Rule->IvanTimedDelay / 6);
 	stage *= 2;
@@ -168,7 +168,7 @@ int BombClass::Get_Current_Flicker_Frame(void) const
 // FUNCTION: GAMEMD 0x00438A70
 bool BombClass::Time_To_Explode(void) const
 {
-	if (DeathBomb == 0 && ::Frame > DetonationFrame && !Harmless) return(true);
+	if (DeathBomb == FALSE && ::Frame > DetonationFrame && !Harmless) return(true);
 	return(false);
 }
 
@@ -227,7 +227,7 @@ void BombListClass::Update(void)
 
 	for (i = Bombs.Count() - 1; i >= 0; i--) {
 		BombClass * bomb = Bombs[i];
-		if (bomb->TickSound != -1) {
+		if (bomb->TickSound != VOC_NONE) {
 			if (bomb->Target->IsInLimbo) {
 				bomb->Audio.Stop();
 				bomb->ShouldPlayTickingSound = false;
@@ -260,7 +260,7 @@ void BombListClass::Update(void)
 				if (detector->Owner_HouseClass()->Is_Player_Control()) {
 					Coord diff = detector->Center_Coord() - bomb->Target->Center_Coord();
 					int dist = (int)fastmath::sqrt((double)diff.X * diff.X + (double)diff.Y * diff.Y + (double)diff.Z * diff.Z);
-					if (dist < ((TechnoTypeClass *)detector->Techno_Type_Class())->BombSight << 8) {
+					if (dist < ((TechnoTypeClass *)detector->Techno_Type_Class())->BombSight * CELL_LEPTON) {
 						visible = true;
 					}
 				}
@@ -294,7 +294,7 @@ void BombListClass::Plant(TechnoClass * source, ObjectClass * target)
 			target->AttachedBomb = bomb;
 			Bombs.Add(bomb);
 			UpdateDelay = 1;
-			if (Rule->BombAttachSound != -1 && source->House->Is_Player_Control()) {
+			if (Rule->BombAttachSound != VOC_NONE && source->House->Is_Player_Control()) {
 				Coord coord = target->Position;
 				VocClass::PlayAt(Rule->BombAttachSound, coord, NULL);
 			}

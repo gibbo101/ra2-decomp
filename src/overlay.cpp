@@ -359,7 +359,7 @@ bool OverlayClass::Mark(MarkType mark)
 					if (tibtype != TIBERIUM_NONE) {
 						TiberiumClass *tiberium = Tiberiums[tibtype];
 						if (tiberium != NULL) {
-							aptr->LightConvert = (LightConvertClass *)ColorSchemes[tiberium->Color]->Converter;
+							aptr->AlternativeDrawer = (LightConvertClass *)ColorSchemes[tiberium->Color]->Converter;
 							aptr->TintColor = (short)cellptr->Brightness;
 						}
 					}

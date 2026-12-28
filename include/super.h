@@ -39,35 +39,32 @@ class SuperClass : public AbstractClass
 
 		void Detach(AbstractClass const * target, bool all);
 
-		bool SetOnHold(bool on);
-		bool Grant(bool oneTime, bool announce, bool onHold);
+		bool Suspend(bool on);
+		bool Enable(bool oneTime, bool announce, bool onHold);
 		void Forced_Charge(bool player=false);
-		void Place(Cell const & cell, bool player);
 		void Drop_Pods(Cell const & cell) const;
 		void Deactivate_Firestorm(int, bool player) const;
 		bool AI(bool player=false);
-		bool Lose(void);
+		bool Remove(void);
 		void SetReadiness(bool ready);
-		bool StopPreclickAnim(bool isPlayer);
+		bool Recharge(bool isPlayer);
 		int GetRechargeTime(void);
 		void DetachAnimation(void);
 		void CreateChronoAnim(Coord coords);
 		void Impatient_Click(void) const;
 		int Anim_Stage(void) const;
 		bool Discharged(bool player, Cell const & cell);
-		bool Can_Place(void) const;
-		bool Is_Charging(void) const;
 		bool Is_Powered(void) const;
-		char CanFire(void) const;
-		bool ShouldDrawProgress(void) const;
+		char Can_Place(void) const;
+		bool Is_Charging(void) const;
 		void Reset(void);
 		bool ShouldFlashTab(void) const;
 		bool Is_Ready(void) const {return(IsReady);}
 		bool Is_Present(void) const {return(IsPresent);}
 		bool Is_One_Time(void) const {return(IsOneTime && IsPresent);}
 
-		wchar_t const * NameReadiness(void) const;
-		void Launch(Cell const & cell, bool player);
+		wchar_t const * State_String(void) const;
+		void Place(Cell const & cell, bool player);
 		void SetCharge(int percentage);
 		void SetRechargeTime(int time);
 		void ResetRechargeTime(void);
@@ -77,7 +74,6 @@ class SuperClass : public AbstractClass
 
 		SuperWeaponTypeClass *Class;
 
-		bool Recharge(bool player=false);
 
 		HouseClass * House;
 

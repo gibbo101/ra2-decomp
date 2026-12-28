@@ -23,7 +23,7 @@ class TemporalClass : public AbstractClass
 		TechnoClass * Owner;
 		TechnoClass * Target;
 		CDTimerClass<FrameTimerClass> LifeTimer;
-		void * unknown_pointer_38;
+		void * Unused_38;
 		SuperClass * SourceSW;
 		TemporalClass * NextTemporal;
 		TemporalClass * PrevTemporal;

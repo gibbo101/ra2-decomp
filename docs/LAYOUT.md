@@ -59,7 +59,7 @@ Change the number with the layout; the compiler won't warn you.
   `EventLength`, and `104` again as the length of `DataBuffer`.
 - **Owner-drawn windows.** `WinData`'s constructor (`src/ownrdraw.cpp`) clears the whole object
   with `memset`, so it can't take a member that has a constructor or virtual functions.
-- **Dialog start-up data.** `UI::BeginDialog` (`src/ownrdraw.cpp`) passes an unnamed struct,
+- **Dialog start-up data.** `OwnerDraw::Begin_Dialog` (`src/ownrdraw.cpp`) passes an unnamed struct,
   and the dialog procedures in `src/wonline.cpp` and `src/worlddom.cpp` read its second
   member as `((int *)lparam)[1]` or `((LONG *)lparam)[1]`.
 - **Lobby check boxes.** `ReadinessDialogState` (`src/wonline.cpp`) reads bytes before its

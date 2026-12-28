@@ -71,7 +71,7 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	IsInvisible(false),
 	IsProximityArmed(false),
 	IsFueled(false),
-	NoRotate(true),
+	IsFaceless(true),
 	IsInaccurate(false),
 	FlakScatter(false),
 	IsAntiAircraft(false),
@@ -167,7 +167,7 @@ bool BulletTypeClass::Read_INI(CCINIClass & ini)
 		if (ini.Get_String(Name(), "Image", "", GraphicName, GraphicName.Size()) > 0) {
 			Trailer = TGet_Class(ArtINI, Graphic_Name(), "Trailer", Trailer);
 			SpawnDelay = ArtINI.Get_Int(Graphic_Name(), "SpawnDelay", SpawnDelay);
-			NoRotate = !ArtINI.Get_Bool(Graphic_Name(), "Rotates", !NoRotate);
+			IsFaceless = !ArtINI.Get_Bool(Graphic_Name(), "Rotates", !IsFaceless);
 			Flat = ArtINI.Get_Bool(Graphic_Name(), "Flat", Flat);
 		}
 
@@ -200,7 +200,7 @@ bool BulletTypeClass::Read_INI(CCINIClass & ini)
 BulletType BulletTypeClass::From_Name(char const * name)
 {
 	if (stricmp(name, "<none>")) {
-		for (int index = 0; index < BulletTypes.Count(); index++) {
+		for (int index = BULLET_FIRST; index < BulletTypes.Count(); index++) {
 			if (stricmp(name, BulletTypes[index]->Name()) == 0) {
 				return(BulletType(index));
 			}
@@ -245,7 +245,7 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsInvisible);
 	crc(IsProximityArmed);
 	crc(IsFueled);
-	crc(NoRotate);
+	crc(IsFaceless);
 	crc(IsInaccurate);
 	crc(FlakScatter);
 	crc(IsAntiAircraft);

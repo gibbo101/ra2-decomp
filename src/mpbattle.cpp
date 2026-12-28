@@ -69,7 +69,7 @@ bool MultiplayerGameMode::vt_entry_54(int index, DynamicVectorClass<int> picks)
 }
 
 // FUNCTION: GAMEMD 0x005C0ED0
-bool MultiplayerGameMode::AddCampaignScore(unsigned a, unsigned b, unsigned c)
+bool MultiplayerGameMode::AddCampaignScore(unsigned map_index, unsigned time, unsigned scores)
 {
 	return(true);
 }
@@ -81,7 +81,7 @@ bool MultiplayerGameMode::AddAIPlayers(void)
 }
 
 // FUNCTION: GAMEMD 0x005C0EF0
-void MultiplayerGameMode::DecodeCampaignOptions(unsigned a, unsigned b)
+void MultiplayerGameMode::DecodeCampaignOptions(unsigned version, unsigned text)
 {
 }
 
@@ -117,7 +117,7 @@ void MultiplayerGameMode::OnGameEnd(bool playerWon)
 }
 
 // FUNCTION: GAMEMD 0x005C0F60
-void MultiplayerGameMode::ShowCampaignEndScore(unsigned a)
+void MultiplayerGameMode::ShowCampaignEndScore(unsigned won)
 {
 }
 

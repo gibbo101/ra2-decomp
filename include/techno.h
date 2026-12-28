@@ -154,7 +154,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		StageClass CloakingDevice;
 		CDTimerClass<FrameTimerClass> CloakDelay;
 
-		float WarpFactor;
+		float PredatorOffset;
 		bool IsSightRevealed;
 		Coord LastSightCoords;
 		int LastSightRange;
@@ -277,7 +277,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		bool IsRadarTracked;
 
 		bool IsInTransport;
-		bool IsCrashing;
+		bool IsRocking;
 		bool WasCrashingAlready;
 		bool IsBeingManipulated;
 		TechnoClass * BeingManipulatedBy;
@@ -310,7 +310,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		bool SkipDeployVoice;
 		unsigned LastTargetScanFrame;
 		TechnoClass * QueueUpToEnter;
-		unsigned EMPLockRemaining;
+		unsigned StunDuration;
 		unsigned ThreatPosed;
 		bool ShouldLoseTargetNow;
 		RadBeam * FiringRadBeam;
@@ -330,7 +330,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual void AnimPointerExpired(AnimClass * anim) override;
 		virtual bool IsDisguised(void) const override;
 		virtual bool IsDisguisedAs(HouseClass * house) const override;
-		virtual void RegisterDestruction(TechnoClass * destroyer) override;
+		virtual void Record_The_Kill(TechnoClass * destroyer) override;
 		virtual bool CanBeSelectedNow(void) const override;
 		virtual int IronCurtain(int duration, HouseClass * source, bool force_shield) override;
 		virtual void StopAirstrikeTimer(void) override;
@@ -366,7 +366,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual int Anti_Air(void) const;
 		virtual int Anti_Armor(void) const;
 		virtual int Anti_Infantry(void) const;
-		virtual void GotHijacked(void);
+		virtual void Scatter_Incoming_Infantry(void);
 		virtual int What_Weapon_Should_I_Use(AbstractClass * target) const;
 		virtual int SelectNavalTargeting(AbstractClass * target) const;
 		virtual int Get_Z_Adjust(void) const;
@@ -435,7 +435,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual bool Is_Sensed_By_House(HouseClass const * house) const;
 		virtual bool Is_Renovator(void) const;
 		virtual void Advance_Waypoint_Path(void);
-		virtual Cell ScanForTiberium(int range, bool allow_weighted);
+		virtual Cell Search_For_Tiberium(int range, bool allow_weighted);
 		virtual bool EnterGrinder(void);
 		virtual bool EnterBioReactor(void);
 		virtual bool EnterTankBunker(void);
@@ -475,7 +475,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0);
 		virtual void Guard(void);
 		virtual bool Captured(HouseClass * newowner, bool announce = true);
-		virtual void vt_entry_3D8(Coord const & coord, float force, bool flag);
+		virtual void Rock(Coord const & coord, float force, bool full);
 		virtual bool Crash(ObjectClass * killer);
 		virtual bool IsAreaFire(void) const;
 		virtual int IsNotSprayAttack(void) const;
@@ -492,14 +492,14 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual void Cloaking_AI(bool=false);
 		virtual void CreateGap(void);
 		virtual void DestroyGap(void);
-		virtual void Try_To_Cloak(void);
-		virtual void Sensed(void);
-		virtual void Reload(void);
 		virtual void Rocking_AI(void);
+		virtual void Try_To_Cloak(void);
+		virtual void Reload(void);
+		virtual void Reacquire_Target(void);
 		virtual Coord GetAttackCoordinates(void) const;
 		virtual bool IsNotWarpingIn(void) const;
 		virtual bool vt_entry_434(unsigned) const;
-		virtual void Draw_Action_Line(bool force, int unknown) const;
+		virtual void Draw_Action_Line(bool force, int dashed) const;
 		virtual unsigned GetDisguiseFlags(unsigned flags) const;
 		virtual bool IsClearlyVisibleTo(HouseClass * house) const;
 		virtual void Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, unsigned short tint, ShapeFlags_Type negflags) const;
@@ -520,9 +520,9 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual void Assign_Destination(AbstractClass * target, bool = true);
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true);
 		bool Is_Draining(void) const;
-		virtual void UpdateSight(bool, bool, bool, HouseClass *, int);
-		virtual void RemoveSight(bool, bool, bool, HouseClass *);
-		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) = 0;
+		virtual void UpdateSight(bool incremental, bool dont_map, bool use_house, HouseClass * house, int override_range);
+		virtual void RemoveSight(bool incremental, bool dont_map, bool use_house, HouseClass * house);
+		virtual bool ForceCreate(Coord & coord, unsigned facing = 0) = 0;
 		virtual void Radar_Track(void);
 		virtual void Radar_Untrack(void);
 		virtual void Plot_On_Radar(void) const;
@@ -547,7 +547,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		void CreateRadBeams(int spread);
 		void FUN_006FF950(void);
 		int Estimate_Damage(TechnoClass * target, WeaponTypeClass const * weapon) const;
-		LaserDrawClass * CreateLaser(AbstractClass * target, int which, WeaponTypeClass * weapon, Coord const & source_coord);
+		LaserDrawClass * Laser_Zap(AbstractClass * target, int which, WeaponTypeClass * weapon, Coord const & source_coord);
 		FireErrorType FUN_006FC090(AbstractClass * target, int which) const;
 		bool CanPassiveAcquireTargets(void) const;
 		bool CanOpportunityFire(void) const;
@@ -567,10 +567,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		int Is_Organic(void) const;
 		bool CanBePermaMindControlled(void) const;
 		bool Is_Immobilized(void) const {return(IsUnderEMP() || IsParalyzed() || IsBeingWarpedOut() || IsWarpingIn());}
-		void Scatter_Incoming_Infantry(void) const;
 		int Get_Collateral_Damage(void) const;
-		void Laser_Zap(AbstractClass * target, int which, WeaponTypeClass const * weapon, Coord const & source_coord);
-		void Rock(Coord const & coord, float force);
 		void Add_Cell_Threat(CellClass * cell);
 		void Remove_Cell_Threat(CellClass * cell);
 		void Set_Targeting_Timer(int delay);
@@ -621,7 +618,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		void Base_Is_Attacked(TechnoClass const * enemy);
 		void Kill_Cargo(TechnoClass * source);
 		void MarkPassengersAsExited(void);
-		virtual void Record_The_Kill(HouseClass * source) override;
+		virtual void Record_House_Kill(HouseClass * source) override;
 		virtual bool In_Range(Coord const & coord, int which=0) const override;
 		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
 		virtual bool Restore_Mission(void) override;
@@ -631,16 +628,15 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		int Elevation_Distance(AbstractClass const * target) const;
 		int Elevation_Range_Bonus(AbstractClass const * target) const;
 		bool In_Weapon_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon) const;
-		static void Remove_Target(AbstractClass * target);
 		bool Has_Ability(AbilityType ability) const;
 		bool Should_Use_High_Arc(int which) const;
 		HouseClass * GetOriginalOwner(void) const;
 		void UpdateThreatInCell(CellClass * cell);
 		double Target_Threat(TechnoClass * target, Coord const & firing_coord = COORD_NONE) const;
 
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0) override;
-		bool TryAutoTargetObject(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
-		bool CanAutoTargetObject(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * house = 0) override;
+		bool Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
+		bool Evaluate_Object(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
 		int Evaluate_Just_Cell(Cell const & cell) const;
 
 		void Assign_Archive_Target(AbstractClass * target);
@@ -662,7 +658,7 @@ class TechnoClass : public RadioClass, public FlasherClass, public StageClass
 		virtual void Debug_Dump(MonoClass *mono) const override;
 #endif
 
-		void Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & drawpoint, Rect const & rect, Dir256 rotation=DIR_N, int scale=0x0100, int zadjust=0, ZGradientType zgrad=ZGRAD_GROUND, bool=false, int brightness=0, unsigned short tint=0, ShapeSet const * zshapefile=0, int zshapenum=0, Point2D zoff = Point2D(0,0), ShapeFlags_Type negflags=SHAPE_NORMAL) const;
+		void Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & drawpoint, Rect const & rect, Dir256 rotation=DIR_N, int scale=0x0100, int zadjust=0, ZGradientType zgrad=ZGRAD_GROUND, bool zwrite=false, int brightness=0, unsigned short tint=0, ShapeSet const * zshapefile=0, int zshapenum=0, Point2D zoff = Point2D(0,0), ShapeFlags_Type negflags=SHAPE_NORMAL) const;
 
 		virtual void Draw_Pre_Render(Point2D const & point, Rect const & cliprect) const override;
 		virtual void Draw_Post_Render(Point2D const & point, Rect const & cliprect) const override;
@@ -754,10 +750,10 @@ inline bool TechnoClass::Is_Turret_Equipped(void) const { return(TClass->IsTurre
 inline bool TechnoClass::CanOccupyFire(void) const { return(false); }
 inline int TechnoClass::GetOccupyRangeBonus(void) const { return(0); }
 inline int TechnoClass::GetOccupantCount(void) const { return(0); }
-inline void TechnoClass::Rocking_AI(void) {}
+inline void TechnoClass::Reacquire_Target(void) {}
 inline bool TechnoClass::vt_entry_434(unsigned) const { return(false); }
 
-inline void TechnoClass::Draw_Action_Line(bool force, int unknown) const
+inline void TechnoClass::Draw_Action_Line(bool force, int dashed) const
 {
 
 }

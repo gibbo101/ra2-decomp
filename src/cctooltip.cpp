@@ -201,7 +201,7 @@ void CCToolTip::Draw(ToolTipText const * text)
 		font->SetBounds(&bounds);
 		font->SetColor(color);
 		BitText::Instance->DrawText(font, surface, text->Text, bounds.Left + 4, bounds.Top + 2,
-			bounds.Right - bounds.Left, bounds.Bottom - bounds.Top, 0, 0, 0);
+			bounds.Right - bounds.Left, bounds.Bottom - bounds.Top, DT_LEFT, 0, 0);
 	}
 }
 

@@ -21,6 +21,8 @@
 #define AS_PAUSED 0x02
 #define AS_FILL 0x04
 
+#define AUDIO_CHANNEL_TYPE_USER 0x1000
+
 #define STM_FAIL 0
 #define STM_EOF 2
 
@@ -262,7 +264,7 @@ AudioStreamer * __fastcall AudioStreamerCreate(AudioDevice * dev, TimeStamp buff
 	memset(as, 0, sizeof(AudioStreamer));
 	ListNodeInit(&as->nd);
 	as->device = dev;
-	as->channel = AudioDeviceReserveChannel(dev, 0x1000);
+	as->channel = AudioDeviceReserveChannel(dev, AUDIO_CHANNEL_TYPE_USER);
 	as->channel->GroupAttribs = NULL;
 	as->channel->SfxAttribs = NULL;
 	as->channel->CompAttribs = NULL;
@@ -379,7 +381,7 @@ void __fastcall AudioStreamerSetFadeAttribs(AudioStreamer * as, AudioAttribs * a
 }
 
 // FUNCTION: GAMEMD 0x00407B60
-int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag)
+int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int mix_only)
 {
 	TimeStamp time;
 	TimeStamp buf;
@@ -392,9 +394,9 @@ int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, i
 		delete as->file;
 		as->file = NULL;
 	}
-	if (!flag) {
+	if (!mix_only) {
 		as->file = new RawFileClass(filename);
-		if (as->file && !as->file->Is_Available(0)) {
+		if (as->file && !as->file->Is_Available()) {
 			delete as->file;
 			as->file = NULL;
 		}
@@ -405,7 +407,7 @@ int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, i
 	if (!as->file) {
 		goto error;
 	}
-	if (!as->file->Is_Available(0) || !as->file->Open(FileClass::READ)) {
+	if (!as->file->Is_Available() || !as->file->Open(FileClass::READ)) {
 		delete as->file;
 		as->file = NULL;
 		goto error;

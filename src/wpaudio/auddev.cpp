@@ -20,7 +20,7 @@ static AudioData audioDataStruct;
 static AudioData * audioData = &audioDataStruct;
 static int audioExclusiveSystemLoaded = 0;
 int audioInitialized = 0;
-AudioAttribs * audioStdChannelAttribs = 0;
+AudioAttribs * audioStdChannelAttribs = NULL;
 static char * anim = "|/-\\";
 
 static inline void AudioMemFree(void * ptr)
@@ -97,7 +97,7 @@ error:
 		audioDestroyDevice(dev);
 	}
 
-	return 0;
+	return NULL;
 }
 
 static void audioMapDeviceUnit(int unit, AudioSystem ** pSystem, int * pUnit)
@@ -205,7 +205,7 @@ error:
 		audioDestroySystem(system);
 	}
 
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00402AF0
@@ -228,7 +228,7 @@ error:
 	if (system) {
 		audioDestroySystem(system);
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00402B80
@@ -288,7 +288,7 @@ int AudioNumberOfDevices(void)
 // FUNCTION: GAMEMD 0x00402C70
 AudioDevice * __fastcall AudioOpenDevice(int unit, AudioFormat * format)
 {
-	AudioDevice * dev = 0;
+	AudioDevice * dev = NULL;
 	AudioSystem * system;
 	int systemUnit;
 
@@ -315,7 +315,7 @@ error:
 	if (dev) {
 		AudioDeviceClose(dev);
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00402EF0
@@ -323,7 +323,7 @@ void __fastcall audioDestroyDevice(AudioDevice * dev)
 {
 	AudioDeviceDestroyAllChannels(dev, AUDIO_CHANNEL_TYPE_ALL);
 	dev->system->master->close(dev);
-	dev->system->unit[dev->systemUnit] = 0;
+	dev->system->unit[dev->systemUnit] = NULL;
 	LockRelease(&dev->system->lock);
 	AudioMemFree(dev);
 }
@@ -466,7 +466,7 @@ int __fastcall AudioDeviceChannels(AudioDevice * dev)
 // FUNCTION: GAMEMD 0x004034B0
 AudioChannel * __fastcall AudioDeviceCreateChannel(AudioDevice * dev)
 {
-	AudioChannel * channel = 0;
+	AudioChannel * channel = NULL;
 
 	if (dev->channels >= dev->maxChannels) {
 		goto error;
@@ -483,7 +483,7 @@ error:
 	if (channel) {
 		AudioChannelDestroy(channel);
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x00403530
@@ -533,8 +533,8 @@ AudioChannel * __fastcall AudioDeviceGetChannel(AudioDevice * dev, int type)
 
 	lowestPriorityPlaying = AUD_HIGHEST_PRIORITY;
 	lowestPriorityPaused = AUD_HIGHEST_PRIORITY;
-	lowestPlaying = 0;
-	lowestPaused = 0;
+	lowestPlaying = NULL;
+	lowestPaused = NULL;
 	lowestPlayingVolume = 0xFFFFFFFF;
 
 	channel = AudioDeviceFirstChannel(dev, &sh);
@@ -787,7 +787,7 @@ void __fastcall AudioDeviceDump(AudioDevice * dev, void(__fastcall * print)(cons
 			state = "FREE   ";
 		}
 
-		if (chan->Type >= 0x1000) {
+		if (chan->Type >= AUDIO_CHANNEL_TYPE_USER) {
 			type = "USER";
 		} else if (chan->Type == AUDIO_CHANNEL_TYPE_STD) {
 			type = "STD ";
@@ -796,7 +796,7 @@ void __fastcall AudioDeviceDump(AudioDevice * dev, void(__fastcall * print)(cons
 		}
 
 		name[0] = 0;
-		sprintf(fmt, "%02d-%2d-%c%c%c", chan->current_format.Rate / 1000, chan->current_format.Compression == 0 ? chan->current_format.SampleWidth << 3 : 4, chan->current_format.Channels != 1 ? 'S' : 'M', chan->format_changed ? '*' : ' ', chan->drv_format_changed ? '+' : ' ');
+		sprintf(fmt, "%02d-%2d-%c%c%c", chan->current_format.Rate / 1000, chan->current_format.Compression == AUDIO_COMPRESS_NONE ? chan->current_format.SampleWidth << 3 : 4, chan->current_format.Channels != 1 ? 'S' : 'M', chan->format_changed ? '*' : ' ', chan->drv_format_changed ? '+' : ' ');
 		sprintf(line, "#%2d :%s:%s:%s:%4d:%3d:%.10s\n", index, type, state, fmt, chan->Control.Priority, ((unsigned)chan->attribs.VolumeLevel.level >> AUDIO_LEVEL_SCALE) * 100 >> 14, name);
 		print(line);
 		index++;

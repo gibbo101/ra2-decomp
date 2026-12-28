@@ -49,7 +49,7 @@ void Windows_Message_Handler(void)
 	MSG msg;
 
 	MessageLoopCount++;
-	while (Peek_Windows_Message(&msg, NULL, 0, 0, 0)) {
+	while (Peek_Windows_Message(&msg, NULL, 0, 0, PM_NOREMOVE)) {
 		if (!Get_Windows_Message(&msg, NULL, 0, 0)) {
 			return;
 		}

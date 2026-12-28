@@ -125,7 +125,7 @@ bool WOLOptionsClass::Load(void)
 	HKEY key;
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, path, 0, KEY_ALL_ACCESS, &key) == ERROR_SUCCESS) {
 		DWORD value = 0;
-		if (RegQueryValueEx(key, "Options", 0, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS) {
+		if (RegQueryValueEx(key, "Options", NULL, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS) {
 			if (type == REG_DWORD) {
 				IsValid = true;
 				Options = value;
@@ -136,24 +136,29 @@ bool WOLOptionsClass::Load(void)
 	return IsValid;
 }
 
+// Bits of WOLOptionsClass::Options. Each one forbids something.
+#define WOLOPT_NO_AUTO_LOGIN	0x1
+#define WOLOPT_NO_STORE_LOGIN	0x2
+#define WOLOPT_NO_RUN_REG_APP	0x4
+
 // FUNCTION: GAMEMD 0x005176A0
-bool WOLOptionsClass::Is_Bit0_Clear(void)
+bool WOLOptionsClass::IsAutoLoginAllowed(void)
 {
-	if (Options & 1) return false;
+	if (Options & WOLOPT_NO_AUTO_LOGIN) return false;
 	return true;
 }
 
 // FUNCTION: GAMEMD 0x005176B0
-bool WOLOptionsClass::Is_Bit1_Clear(void)
+bool WOLOptionsClass::IsStoreLoginAllowed(void)
 {
-	if (Options & 2) return false;
+	if (Options & WOLOPT_NO_STORE_LOGIN) return false;
 	return true;
 }
 
 // FUNCTION: GAMEMD 0x005176C0
-bool WOLOptionsClass::Is_Bit2_Clear(void)
+bool WOLOptionsClass::IsRunRegAppAllowed(void)
 {
-	if (Options & 4) return false;
+	if (Options & WOLOPT_NO_RUN_REG_APP) return false;
 	return true;
 }
 
@@ -166,7 +171,7 @@ bool WOLOptionsClass::Save(unsigned long value)
 	HKEY key;
 	DWORD disposition;
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, path, 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS) {
-		if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, path, 0, 0, 0, KEY_ALL_ACCESS, 0, &key, &disposition) != ERROR_SUCCESS) {
+		if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, path, 0, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &key, &disposition) != ERROR_SUCCESS) {
 			return false;
 		}
 	}

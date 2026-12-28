@@ -8,7 +8,11 @@
 #include <cstdio>
 #include <cstring>
 
-int IPXProtocol = 1;
+// Values of IPXProtocol.
+#define PROTOCOL_IPX	1
+#define PROTOCOL_UDP	2
+
+int IPXProtocol = PROTOCOL_IPX;
 
 // FUNCTION: GAMEMD 0x0053ECB0
 IPXAddressClass::IPXAddressClass(void)
@@ -29,7 +33,7 @@ IPXAddressClass::IPXAddressClass(void)
 IPXAddressClass::IPXAddressClass(NetNumType net, NetNodeType node, unsigned short port)
 {
 	memcpy(NodeAddress, node, 6);
-	if (IPXProtocol == 1) {
+	if (IPXProtocol == PROTOCOL_IPX) {
 		memcpy(NetworkNumber, net, 4);
 	} else {
 		*(unsigned long *)NetworkNumber = 0;
@@ -41,7 +45,7 @@ IPXAddressClass::IPXAddressClass(NetNumType net, NetNodeType node, unsigned shor
 void IPXAddressClass::Set_Address(NetNumType net, NetNodeType node, unsigned short port)
 {
 	memcpy(NodeAddress, node, 6);
-	if (IPXProtocol == 1) {
+	if (IPXProtocol == PROTOCOL_IPX) {
 		memcpy(NetworkNumber, net, 4);
 	} else {
 		*(unsigned long *)NetworkNumber = 0;
@@ -53,7 +57,7 @@ void IPXAddressClass::Set_Address(NetNumType net, NetNodeType node, unsigned sho
 void IPXAddressClass::Get_Address(NetNumType net, NetNodeType node, unsigned short * port)
 {
 	memcpy(node, NodeAddress, 6);
-	if (IPXProtocol == 1) {
+	if (IPXProtocol == PROTOCOL_IPX) {
 		memcpy(net, NetworkNumber, 4);
 	} else {
 		*port = *(unsigned short *)NetworkNumber;
@@ -82,7 +86,7 @@ void IPXAddressClass::Set_Node(NetNodeType node)
 // FUNCTION: GAMEMD 0x0053EE00
 int IPXAddressClass::Is_Broadcast(void)
 {
-	if (IPXProtocol == 1) {
+	if (IPXProtocol == PROTOCOL_IPX) {
 		if (NetworkNumber[0] == 0xff && NetworkNumber[1] == 0xff && NetworkNumber[2] == 0xff && NetworkNumber[3] == 0xff &&
 			NodeAddress[0] == 0xff && NodeAddress[1] == 0xff && NodeAddress[2] == 0xff && NodeAddress[3] == 0xff &&
 			NodeAddress[4] == 0xff && NodeAddress[5] == 0xff) {
@@ -100,53 +104,53 @@ int IPXAddressClass::Is_Broadcast(void)
 // FUNCTION: GAMEMD 0x0053EE70
 bool IPXAddressClass::operator == (IPXAddressClass & addr)
 {
-	if (IPXProtocol == 2) {
+	if (IPXProtocol == PROTOCOL_UDP) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
-			return 1;
+			return true;
 		}
-		return 0;
+		return false;
 	}
 	if ((NetworkNumber[0] == 0 && NetworkNumber[1] == 0 && NetworkNumber[2] == 0 && NetworkNumber[3] == 0) ||
 		(addr.NetworkNumber[0] == 0 && addr.NetworkNumber[1] == 0 && addr.NetworkNumber[2] == 0 && addr.NetworkNumber[3] == 0)) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0) {
-			return 1;
+			return true;
 		} else {
-			return 0;
+			return false;
 		}
 	}
-	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 4) == 0) {
-		return 1;
+	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, sizeof(NetworkNumber)) == 0) {
+		return true;
 	}
-	return 0;
+	return false;
 }
 
 // FUNCTION: GAMEMD 0x0053EF30
 bool IPXAddressClass::Is_Same_Node(IPXAddressClass & addr)
 {
-	return memcmp(NodeAddress, addr.NodeAddress, (IPXProtocol == 2) ? 4 : 6) == 0;
+	return memcmp(NodeAddress, addr.NodeAddress, (IPXProtocol == PROTOCOL_UDP) ? 4 : 6) == 0;
 }
 
 // FUNCTION: GAMEMD 0x0053EF60
 bool IPXAddressClass::operator != (IPXAddressClass & addr)
 {
-	if (IPXProtocol == 2) {
+	if (IPXProtocol == PROTOCOL_UDP) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 4) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 2) == 0) {
-			return 0;
+			return false;
 		}
-		return 1;
+		return true;
 	}
 	if ((NetworkNumber[0] == 0 && NetworkNumber[1] == 0 && NetworkNumber[2] == 0 && NetworkNumber[3] == 0) ||
 		(addr.NetworkNumber[0] == 0 && addr.NetworkNumber[1] == 0 && addr.NetworkNumber[2] == 0 && addr.NetworkNumber[3] == 0)) {
 		if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0) {
-			return 0;
+			return false;
 		} else {
-			return 1;
+			return true;
 		}
 	}
-	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, 4) == 0) {
-		return 0;
+	if (memcmp(NodeAddress, addr.NodeAddress, 6) == 0 && memcmp(NetworkNumber, addr.NetworkNumber, sizeof(NetworkNumber)) == 0) {
+		return false;
 	}
-	return 1;
+	return true;
 }
 
 // FUNCTION: GAMEMD 0x0053F020
@@ -182,7 +186,7 @@ const char * IPXAddressClass::As_String(IPXAddressClass * address)
 
 	if (!address) address = this;
 	memcpy(node, address->NodeAddress, 6);
-	if (IPXProtocol == 1) {
+	if (IPXProtocol == PROTOCOL_IPX) {
 		memcpy(num, address->NetworkNumber, 4);
 		sprintf(_addr_str, "%02X %02X %02X %02X : %02X %02X %02X %02X %02X %02X",
 			num[0], num[1], num[2], num[3], node[0], node[1], node[2], node[3], node[4], node[5]);
@@ -201,7 +205,7 @@ void __fastcall Set_Address_Protocol(int value)
 // FUNCTION: GAMEMD 0x0053F200
 void IPXAddressClass::Set_Port(unsigned short port)
 {
-	if (IPXProtocol == 2) {
+	if (IPXProtocol == PROTOCOL_UDP) {
 		*(unsigned short *)NetworkNumber = port;
 	}
 }

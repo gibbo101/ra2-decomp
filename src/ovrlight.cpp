@@ -19,6 +19,7 @@
 #include "scenario.h"
 #include "surface.h"
 #include "tactical.h"
+#include "spotflag.hh"
 
 // SYNTHETIC: GAMEMD 0x005FEFC0 SYMBOL
 // _$E2
@@ -115,8 +116,8 @@ void SpotLightClass::One_Time(void)
 	int j;
 	static bool _one_time;
 	if (!_one_time) {
-		for (i = 0; i < 64; i++) {
-			if (SpotLightSurfaces[i] == 0) SpotLightSurfaces[i] = new BSurface(256,128,1);
+		for (i = 0; i < SPOTLIGHT_SURFACE_COUNT; i++) {
+			if (SpotLightSurfaces[i] == NULL) SpotLightSurfaces[i] = new BSurface(256,128,1);
 			SpotLightSurfaces[i]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
@@ -131,25 +132,25 @@ void SpotLightClass::One_Time(void)
 			for (j = 0; j < 128; j++)
 				SpotLightSurfaces[i]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
 		}
-		for (i = 0; i < 10; i++) {
-			if (SpotLightSurfaces[i+64] == 0) SpotLightSurfaces[i+64] = new BSurface(256,128,1);
-			SpotLightSurfaces[i+64]->Fill(0);
+		for (i = 0; i < SPOTLIGHT_EXTRA_SURFACE_COUNT; i++) {
+			if (SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] == NULL) SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT] = new BSurface(256,128,1);
+			SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT]->Fill(0);
 			BSurface surface(256,256,1);
 			surface.Fill(0);
 			Point2D center(128,128);
 			Rect bounds(0,0,255,255);
-			int radius = 60*Rule->SpotlightRadius;
+			int radius = ISO_TILE_PIXEL_W*Rule->SpotlightRadius;
 			surface.Draw_Circle(center,i-int(radius/-358.4),bounds,128-i*6);
 			for (j = 0; j < 128; j++)
-				SpotLightSurfaces[i+64]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
+				SpotLightSurfaces[i+SPOTLIGHT_SURFACE_COUNT]->Blit_From(Rect(0,j,255,1),surface,Rect(0,2*j,255,1),false,true);
 		}
 		_one_time = true;
 	}
 	SpotLightColorMode = DSurface::Get_Primary_Color_Mode();
-	int cpu_type = 5;
+	int cpu_type = PROC_PENTIUM_PRO;
 	bool mmx = false;
 	Get_CPU_Type(cpu_type, mmx);
-	if (mmx && SpotLightMMXBuffer == 0) {
+	if (mmx && SpotLightMMXBuffer == NULL) {
 		SpotLightMMXBuffer = new int[65536];
 		for (int color = 0; color < 65536; color++) {
 			RGBClass rgb = DSurface::Deconstruct_Hicolor_Pixel((unsigned short)color);
@@ -189,8 +190,8 @@ void SpotLightClass::Draw_It(void)
 		72, 73,
 	};
 
-	unsigned int flags = DisableFlags & 0xF;
-	if ((flags & ~1) == 0) {
+	unsigned int flags = DisableFlags & (SPOTLIGHT_NO_COLOR|SPOTLIGHT_NO_RED|SPOTLIGHT_NO_GREEN|SPOTLIGHT_NO_BLUE);
+	if ((flags & ~SPOTLIGHT_NO_COLOR) == 0) {
 		if (FPSCounter::CurrentFrameRate < Detail::GetMinFrameRate()) {
 			return;
 		}
@@ -263,7 +264,7 @@ void SpotLightClass::Draw_It(void)
 					}
 				} else {
 					fallback:
-					if (DisableFlags & 1) {
+					if (DisableFlags & SPOTLIGHT_NO_COLOR) {
 						for (int y = 0; y < srect.Height; y++) {
 							for (int x = 0; x < srect.Width; x++) {
 								spixel = *sptr++;
@@ -279,7 +280,7 @@ void SpotLightClass::Draw_It(void)
 							sptr_row += 256;
 							sptr = sptr_row;
 						}
-					} else if (DisableFlags & 0xE) {
+					} else if (DisableFlags & (SPOTLIGHT_NO_RED|SPOTLIGHT_NO_GREEN|SPOTLIGHT_NO_BLUE)) {
 						for (int x = 0; x < srect.Height; x++) {
 							for (int y = 0; y < srect.Width; y++) {
 								spixel = *sptr++;
@@ -289,15 +290,15 @@ void SpotLightClass::Draw_It(void)
 									int rr = rgb.Get_Red();
 									int gg = rgb.Get_Green();
 									int bb = rgb.Get_Blue();
-									if (!(DisableFlags & 2)) {
+									if (!(DisableFlags & SPOTLIGHT_NO_RED)) {
 										rr = (rr * scale) >> 8;
 										if (rr > 255) rr = 255;
 									}
-									if (!(DisableFlags & 4)) {
+									if (!(DisableFlags & SPOTLIGHT_NO_GREEN)) {
 										gg = (gg * scale) >> 8;
 										if (gg > 255) gg = 255;
 									}
-									if (!(DisableFlags & 8)) {
+									if (!(DisableFlags & SPOTLIGHT_NO_BLUE)) {
 										bb = (bb * scale) >> 8;
 										if (bb > 255) bb = 255;
 									}

@@ -7,6 +7,7 @@
 #include "wdtcampaign.h"
 #include "geometry.h"
 #include <math.h>
+#include "wdtowner.hh"
 
 // SYNTHETIC: GAMEMD 0x0076F260 SYMBOL
 // _$E2
@@ -72,14 +73,14 @@ int WorldDominationTour::State::Get_Territory_State(int territory)
 	if (TourState.operator->() != NULL && Owners != NULL && (unsigned int)territory < TourState.Get()->NumTerritories) {
 		switch (Owners[territory]) {
 			case WDTState::CONTESTED:
-				return(1);
+				return(WDT_FACTION_DISPUTED);
 			case WDTState::GDI:
-				return(2);
+				return(WDT_FACTION_ALLIED);
 			case WDTState::NOD:
-				return(3);
+				return(WDT_FACTION_SOVIET);
 		}
 	}
-	return(0);
+	return(WDT_FACTION_NONE);
 }
 
 // FUNCTION: GAMEMD 0x0076F650
@@ -99,12 +100,12 @@ int WorldDominationTour::State::Count_Owned_Territories(int faction)
 			owners++;
 			switch (owner) {
 				case WDTState::GDI:
-					if (faction == 2) {
+					if (faction == WDT_FACTION_ALLIED) {
 						count++;
 					}
 					break;
 				case WDTState::NOD:
-					if (faction == 3) {
+					if (faction == WDT_FACTION_SOVIET) {
 						count++;
 					}
 					break;

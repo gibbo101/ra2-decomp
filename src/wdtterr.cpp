@@ -92,7 +92,7 @@ void Territory::Create_Owner_Anim(Selection * engine, ConvertClass * drawer, Poi
 	int x = Origin.X + pos.X;
 	int y = Origin.Y + pos.Y;
 	CCFileClass file(FileName);
-	if (file.Is_Available(0)) {
+	if (file.Is_Available()) {
 		OwnerAnim = new MSOverlayAnim(FileName, x, y, drawer, 0, engine->Get_Anims(), true, -1, false);
 		OwnerAnim->Set_Active(false);
 		engine->Add_Animation(OwnerAnim);
@@ -106,7 +106,7 @@ void Territory::Create_Highlight_Anim(Selection * engine, ConvertClass * drawer,
 	int x = Origin.X + pos.X;
 	int y = Origin.Y + pos.Y;
 	CCFileClass file(FileName);
-	if (file.Is_Available(0)) {
+	if (file.Is_Available()) {
 		HighlightAnim = new MSOverlayAnim(FileName, x, y, drawer, 0, engine->Get_Anims(), true, 0, false);
 		HighlightAnim->Set_Active(false);
 		engine->Add_Animation(HighlightAnim);

@@ -55,6 +55,10 @@
 #include "globals.h"
 #include "geometry.h"
 
+// How much of the crash is written to the log.
+#define NUM_CODE_BYTES	32
+#define MAX_STACK_DUMP	1024
+
 #define EH_BUFFER_SIZE 65536
 
 void __fastcall Add_Audio_File_Window(HWND window);
@@ -398,12 +402,12 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 
 	char buildinfo[128];
 	buildinfo[0] = 0;
-	Build_Date_String(buildinfo, 128);
+	Build_Date_String(buildinfo, sizeof(buildinfo));
 
 	char build_number[128];
 	char build_name[128];
 
-	wsprintf(scrap, "Release Build: %s by %s - %s\r\n", Build_Number_String(build_number, 128), Build_By_String(build_name, 128), buildinfo);
+	wsprintf(scrap, "Release Build: %s by %s - %s\r\n", Build_Number_String(build_number, sizeof(build_number)), Build_By_String(build_name, sizeof(build_name)), buildinfo);
 	Add_Txt(scrap);
 
 	int cpu_type = 5;
@@ -431,10 +435,10 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	wsprintf(scrap, "\r\nBytes at CS:EIP (%08X)  : ", context->Eip);
 
 	unsigned char *eip_ptr = (unsigned char *)(context->Eip);
-	char bytestr[32];
+	char bytestr[NUM_CODE_BYTES];
 
-	for (int c = 0; c < 32; c++) {
-		if (IsBadReadPtr(eip_ptr, 1)) {
+	for (int c = 0; c < NUM_CODE_BYTES; c++) {
+		if (IsBadReadPtr(eip_ptr, sizeof(*eip_ptr))) {
 			lstrcat(scrap, "?? ");
 		} else {
 			wsprintf(bytestr, "%02X ", *eip_ptr);
@@ -450,8 +454,8 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	Add_Txt("Stack dump (* indicates possible code address) :\r\n");
 	unsigned long *stackptr = (unsigned long *)context->Esp;
 
-	for (int j = 0; j < 1024; j++) {
-		if (IsBadReadPtr(stackptr, 4)) {
+	for (int j = 0; j < MAX_STACK_DUMP; j++) {
+		if (IsBadReadPtr(stackptr, sizeof(*stackptr))) {
 			wsprintf(scrap, "%08X: ", stackptr);
 			lstrcat(scrap, "????????\r\n");
 		} else {
@@ -542,7 +546,7 @@ int Exception_Handler(int exception_code, EXCEPTION_POINTERS *e_info)
 		return(EXCEPTION_CONTINUE_SEARCH);
 	}
 	if (g_TopWindow) {
-		UI::EndDialog(g_TopWindow);
+		OwnerDraw::End_Dialog(g_TopWindow);
 	}
 
 	return(EXCEPTION_EXECUTE_HANDLER);

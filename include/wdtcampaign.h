@@ -54,5 +54,5 @@ rc_ptr<WorldDominationTour::CampaignProperties> __fastcall WDT_New_Campaign_Prop
 rc_ptr<WorldDominationTour::Campaign> __fastcall WDT_New_Campaign(Wstring const & name, rc_ptr<WorldDominationTour::CampaignProperties> const & props);
 void WDT_Review_Campaign(WorldDominationTour::Campaign * campaign);
 bool WDT_Select_Campaign(WorldDominationTour::Campaign * campaign, bool vq_anim);
-void __fastcall FUN_0076ECD0(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);
+void __fastcall WDT_Review_Campaign(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);
 bool __fastcall WDT_Select_Campaign(rc_ptr<WorldDominationTour::Campaign> * campaign, int theater);

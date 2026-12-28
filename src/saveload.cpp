@@ -225,7 +225,7 @@ CRCEngine Object_CRCs(void)
 #include "kamikaze.h"
 #include "theme.h"
 
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 extern const int SidebarWidth;
 extern DynamicVectorClass<BuildingClass *> SecretLaboratoryVector;
 bool __fastcall Prep_For_Side(int side);
@@ -270,7 +270,7 @@ bool Save_Game(char const * file_name, wchar_t const * descr, bool bargraph)
 
 	IStoragePtr storage;
 	MultiByteToWideChar(
-		0, 0, file_name, -1, name,
+		CP_ACP, 0, file_name, -1, name,
 		sizeof(name) / sizeof(WCHAR));
 
 	HRESULT error = StgCreateDocfile(
@@ -319,7 +319,7 @@ bool Save_Game(char const * file_name, wchar_t const * descr, bool bargraph)
 	}
 
 	IStreamPtr stream(link);
-	bool result = Put_All(stream, 0);
+	bool result = Put_All(stream, false);
 
 	error = link->Unlink_Stream(NULL);
 	if (SUCCEEDED(error) == false) {
@@ -706,7 +706,7 @@ bool Load_Game(const char * file_name)
 	link->Link_Stream(content);
 	IStreamPtr stream(link);
 
-	Progress.Initialize(100.0, 0, 0);
+	Progress.Initialize(100.0, 0, NULL);
 	Get_All(stream, false);
 
 	link->Unlink_Stream(NULL);
@@ -737,7 +737,7 @@ bool Get_All(IStream * stream, bool save_net)
 
 	Clear_Scenario();
 	Scen->Load(stream);
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 
 	if (!Prep_For_Side(Scen->PlayerSideIndex)) {
 		return(false);

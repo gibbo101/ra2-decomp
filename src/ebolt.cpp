@@ -53,6 +53,7 @@
 DynamicVectorClass<EBolt *> ActiveBoltList;
 
 #include "ccrand.h"
+#include "color.hh"
 
 // SYNTHETIC: GAMEMD 0x004C1D90 SYMBOL
 // _$E95
@@ -185,7 +186,7 @@ void EBolt::Draw_Bolt(Coord start, Coord end, int color)
 			} else {
 				Draw_Bolt_Line(starts[1], ends[1], color, start_z, end_z);
 				Draw_Bolt_Line(starts[2], ends[2], color, start_z, end_z);
-				Draw_Bolt_Line(starts[0], ends[0], 15, start_z, end_z);
+				Draw_Bolt_Line(starts[0], ends[0], WHITE, start_z, end_z);
 				if (--depth < 0) break;
 				seg--;
 				memcpy(ends, seg->End, sizeof(ends));
@@ -208,7 +209,7 @@ void EBolt::Draw(void)
 		TacticalMap->Coord_To_Pixel(Point1, p1);
 		TacticalMap->Coord_To_Pixel(Point2, p2);
 		if (Clip_Line_To_Rect(p1, p2, TacticalRect)) {
-			Draw_Bolt(Point1, Point2, AlternateColor ? 5 : 10);
+			Draw_Bolt(Point1, Point2, AlternateColor ? YELLOW : LTBLUE);
 		}
 		Random++;
 	}

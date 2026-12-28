@@ -159,8 +159,8 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		bool IsPlayerControl;
 		bool IsStarted;
 		bool IsAlerted;
-		bool NodeLogic_1F0;
-		bool ShipYardConst_1F1;
+		bool CanBuildNaval;
+		bool MCVDeploysByWater;
 		bool IsAITriggersOn;
 		bool IsBaseBuilding;
 		bool IsDiscovered;
@@ -416,7 +416,7 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 
 		Cell Random_Cell_In_Zone(ZoneType zone) const;
 		static void Computer_Paranoid(void);
-		static HouseClass * FindByCountryIndex(int index);
+		static HouseClass * House_From_HousesType(int index);
 		static int FindIndexByName(char const * name);
 		bool Add_Wall_Nodes(int node);
 		bool Is_Allowed_To_Ally(HouseClass * house) const;
@@ -426,13 +426,13 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		void CalculateCostMultipliers(void);
 		double Speed_Multiplier(TechnoTypeClass const * type) const;
 		double Buildtime_Multiplier(TechnoTypeClass const * type) const;
-		bool FUN_0050B370(TechnoTypeClass const * type);
+		bool Is_Build_Limited(TechnoTypeClass const * type);
 		void GainedPoweredCenter(UnitTypeClass * type);
 		void LostPoweredCenter(UnitTypeClass * type);
 		void Deactivate_Powered_Units(UnitTypeClass * type);
 		void Reactivate_Powered_Units(UnitTypeClass * type);
 		bool Has_Powered_Center(TechnoTypeClass const * type);
-		int FUN_00500910(RTTIType rtti, bool naval) const;
+		int Count_Factories(RTTIType rtti, bool naval) const;
 		DiffType Assign_Handicap(DiffType handicap);
 		AbstractClass * Find_Juicy_Target(Coord const & coord) const;
 		Cell Where_To_Go(FootClass const * object) const;
@@ -442,7 +442,7 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		ZoneType Which_Zone(Cell const & cell) const;
 		Cell Find_Cell_In_Zone(TechnoClass const * techno, ZoneType zone) const;
 		ProdFailType Begin_Production(RTTIType type, int id, bool naval, bool resume);
-		void Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool flag);
+		void Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool pending);
 		ProdFailType Suspend_Production(RTTIType type, int id, bool naval);
 		ProdFailType Abandon_Production(RTTIType type, int id, bool naval, bool all);
 		bool Place_Object(RTTIType type, int id, bool naval, Cell const & cell);
@@ -494,7 +494,6 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		bool Is_Ally(HouseClass const * house) const;
 		bool Is_Ally(ObjectClass const * object) const;
 		bool Is_Ally(AbstractClass const * target) const;
-		bool CanOverpower(AbstractClass const * target) const;
 #ifdef _DEBUG
 		void Debug_Dump(MonoClass *mono) const;
 		void Print_Zone_Stats(int x, int y, ZoneType zone, MonoClass * mono) const;
@@ -527,7 +526,6 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		void ReshroudMap(void);
 
 		void Update_Present_Super_Weapons(void);
-		void AISupers(void);
 		void Enable_Available_Super_Weapons(void);
 
 		void Calculate_Enemy_Predictions(void);
@@ -630,7 +628,6 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 
 		void Invalidate_Base_Node_Position(BuildingClass * building);
 		SourceType Update_Edge(BuildingClass * building);
-		bool Is_Build_Limited(TechnoTypeClass const * type) const;
 
 		bool Is_Player_Control(void) const;
 		SourceType Get_Control_Edge(void) const;
@@ -641,7 +638,7 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		void Clear_Preferred_Defensive_Cells(void);
 		SourceType Get_Edge(void) const;
 		SourceType Get_Opposite_Edge(void) const;
-		Coord FUN_0050DF30(void) const;
+		Coord Center_Of_Base(void) const;
 		void Set_Base_Center(Cell cell);
 		void Clear_Base_Center(void);
 		bool Is_Human_Player(void) const;
@@ -670,7 +667,6 @@ class HouseClass : public AbstractClass, public IHouse, public IPublicHouse, pub
 		RGBClass RemapColorRGB;
 		RGBClass LaserColor;
 		void Initialize_Radar_Color(void);
-		void FUN_0050B840(void);
 		void Update_Laser_Color(void);
 
 		BaseClass Base;

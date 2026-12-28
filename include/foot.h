@@ -157,7 +157,7 @@ class FootClass : public TechnoClass
 		virtual int Do_MISSION_UNLOAD(void) override;
 		virtual Cell GetLastFlightMapCoords(void) const override;
 		virtual void SetLastFlightMapCoords(Cell coord) override;
-		virtual Cell ScanForTiberium(int range, bool allow_weighted) override;
+		virtual Cell Search_For_Tiberium(int range, bool allow_weighted) override;
 		virtual bool EnterGrinder(void) override;
 		virtual bool EnterBioReactor(void) override;
 		virtual bool EnterTankBunker(void) override;
@@ -168,7 +168,7 @@ class FootClass : public TechnoClass
 		virtual bool Crash(ObjectClass * killer) override;
 		virtual Coord GetAttackCoordinates(void) const override;
 		virtual void Set_Follow_Target(AbstractClass * target) override;
-		virtual bool ForceCreate(Coord & coord, unsigned unk = 0) override;
+		virtual bool ForceCreate(Coord & coord, unsigned facing = 0) override;
 		virtual int RespondMegaEventMission(void * event) override;
 		virtual void ClearMegaMissionData(void) override;
 		virtual bool HaveMegaMission(void) const override;
@@ -202,18 +202,18 @@ class FootClass : public TechnoClass
 		{
 			Techno_Draw_Object(shapefile, shapenum, xy, rect, rotation, scale, zadjust, zgrad, zwrite, brightness, tint, zshapefile, zshapenum, zoff, flags);
 		}
-		virtual void Draw_A_VXL(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type flags, int unknown) const;
+		virtual void Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type flags, int tint) const;
 		virtual void Berzerk(void) {};
 		virtual void Start_Fear(void) {};
 		virtual void Stop_Fear(void) {};
 		virtual void Do_Idle(int second) {};
 		virtual int Offload_Tiberium_Bail(void);
-		virtual BuildingClass * TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unk2, unsigned unk3) const;
-		virtual BuildingClass * FindCloserDockBuilding(BuildingTypeClass * type, unsigned unk2, unsigned unk3, int * distance) const;
-		virtual BuildingClass * FindNearestDockBuilding(BuildingTypeClass * type, unsigned unk2, unsigned unk3) const;
+		virtual BuildingClass * TryNearestDockBuilding(TypeList<BuildingTypeClass *> * list, unsigned unused, unsigned allowbusy) const;
+		virtual BuildingClass * FindCloserDockBuilding(BuildingTypeClass * type, unsigned unused, unsigned allowbusy, int * distance) const;
+		virtual BuildingClass * FindNearestDockBuilding(BuildingTypeClass * type, unsigned unused, unsigned allowbusy) const;
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
-		virtual AbstractClass * Approach_Target(bool = false);
+		virtual AbstractClass * Approach_Target(bool force = false);
 		virtual void Fixup_Path(PathStruct *) {};
 		virtual void Set_Speed(double speed);
 		virtual void Stop_Movement_Animation(void);
@@ -260,17 +260,17 @@ class FootClass : public TechnoClass
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
 		virtual int Get_Z_Adjust(void) const override;
 		virtual ZGradientType Get_Z_Gradient(void) const override;
-		virtual void Draw_Action_Line(bool force, int unknown) const override;
+		virtual void Draw_Action_Line(bool force, int dashed) const override;
 		void Draw_House_Action_Line(void);
 		void Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache, Surface * surface, int shadow_x, int shadow_y) const;
 
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
-		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool) override;
+		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint) override;
 
 		virtual void Stun(void) override;
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * house = 0) override;
 		virtual void Death_Announcement(TechnoClass const * source=0) const override;
 		virtual bool Captured(HouseClass * newowner, bool announce = true) override;
 
@@ -318,7 +318,6 @@ class FootClass : public TechnoClass
 		int Rescue_Mission(AbstractClass * tarcom);
 		bool Tiberium_Check(Cell & center);
 		bool Goto_Tiberium(int rad, bool allow_weighted = false);
-		Cell Search_For_Tiberium(int rad, bool allow_weighted = false);
 		Cell Search_For_Tiberium_Weighted(int rad);
 
 		bool Weed_Check(Cell & center, int x, int y);

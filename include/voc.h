@@ -19,7 +19,6 @@ class VocClass;
 extern DynamicVectorClass<VocClass *> VocArray;
 extern bool SoundsEnabled;
 
-void Init_Vocs(CCINIClass const &ini);
 void Free_Vocs(void);
 
 int Sound_Effect(VocType voc, float volume=1, int=0);
@@ -102,9 +101,8 @@ class VocClass
 		static void * PlayAt(int voc, Coord const & coord, AudioController * controller = NULL);
 		static void * PlayGlobal(int voc, float volume, int panning, AudioController * controller = NULL);
 		static void * PlayIndexAtPos(int voc, Coord const & coord, int flag);
-		static VocType From_Name(char const * name);
 		VocType Voc_Type(void);
-		static int __fastcall FindIndex(char const * name);
+		static int __fastcall From_Name(char const * name);
 
 		bool Read_INI(INIClass & ini);
 

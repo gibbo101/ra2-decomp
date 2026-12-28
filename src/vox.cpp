@@ -22,6 +22,14 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include "country.hh"
+#include "voxtype.hh"
+
+enum VoxStateType {
+	VOX_STATE_PLAYING,
+	VOX_STATE_QUEUED,
+	VOX_STATE_IDLE
+};
 
 // SYNTHETIC: GAMEMD 0x00752020 SYMBOL
 // _$E2
@@ -130,7 +138,7 @@ static inline VoxClass * Release_Vox_Node(VoxNode * node, bool cancel, int * typ
 {
 	VoxClass * vox = node->Vox;
 	if (cancel) {
-		vox->State = 2;
+		vox->State = VOX_STATE_IDLE;
 	}
 	if (type != NULL) {
 		*type = node->Type;
@@ -149,7 +157,7 @@ void Flush_Speech(void)
 		return;
 	}
 	if (NextSpeechNode) {
-		NextSpeechNode->Vox->State = 2;
+		NextSpeechNode->Vox->State = VOX_STATE_IDLE;
 		delete NextSpeechNode;
 		NextSpeechNode = NULL;
 	}
@@ -173,32 +181,32 @@ void Flush_Speech(void)
 // FUNCTION: GAMEMD 0x00752460
 char const * __fastcall Speech_Name(VoxType index)
 {
-	if (index != -1 && index >= 0 && index < VoxArray.Count()) {
+	if (index != VOX_NONE && index >= 0 && index < VoxArray.Count()) {
 		return (char const *)VoxArray[index];
 	}
 	return "none";
 }
 
 // FUNCTION: GAMEMD 0x00752480
-void VoxClass::PlayIndex(int index, int a, int b)
+void VoxClass::PlayIndex(int index, int type, int priority)
 {
 	if (EVAStream && index >= 0 && index < VoxArray.Count() && !SpeechHolds) {
 		VoxClass * vox = VoxArray[index];
 		if (vox != CurrentSpeech) {
-			if (a == -1) {
-				a = vox->Type;
+			if (type == -1) {
+				type = vox->Type;
 			}
-			if (b == -1) {
-				b = vox->Priority;
+			if (priority == -1) {
+				priority = vox->Priority;
 			}
-			if (CurrentSpeech && a == 2) {
+			if (CurrentSpeech && type == VOX_TYPE_INTERRUPT) {
 				VoxNode * node;
 				while ((node = (VoxNode *)ListFirstItem(&ImmediateSpeechQueue)) != NULL) {
 					ListNodeRemove(node);
 					Release_Vox_Node(node, true);
 				}
 				if (CurrentSpeech) {
-					CurrentSpeech->State = 2;
+					CurrentSpeech->State = VOX_STATE_IDLE;
 					CurrentSpeech = NULL;
 				}
 				if (EVAStream) {
@@ -208,8 +216,8 @@ void VoxClass::PlayIndex(int index, int a, int b)
 				SpeechInterval = 0;
 			}
 			VoxNode * found = Speech_Find(vox);
-			if (!found || found->Type != a) {
-				Speech_Enqueue(vox, a, b);
+			if (!found || found->Type != type) {
+				Speech_Enqueue(vox, type, priority);
 			}
 			Speak_AI();
 		}
@@ -226,16 +234,16 @@ void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 	node->Type = type;
 	node->Id = SpeechIdCounter % 100;
 	SpeechIdCounter++;
-	vox->State = 1;
-	if (type == 3) {
+	vox->State = VOX_STATE_QUEUED;
+	if (type == VOX_TYPE_QUEUED_INTERRUPT) {
 		ListNodeInsert(&ImmediateSpeechQueue, node);
 		return;
 	}
-	if (type == 1) {
+	if (type == VOX_TYPE_QUEUE) {
 		ListNodeInsert(&SpeechQueuesByPriority[priority], node);
 		return;
 	}
-	if (priority == 3) {
+	if (priority == VOX_PRIORITY_CRITICAL) {
 		ListNodeInsert(&HighPrioritySpeechQueue, node);
 		return;
 	}
@@ -245,7 +253,7 @@ void __fastcall Speech_Enqueue(VoxClass * vox, int type, int priority)
 			return;
 		}
 	}
-	vox->State = 2;
+	vox->State = VOX_STATE_IDLE;
 	delete node;
 }
 
@@ -261,7 +269,7 @@ VoxNode * __fastcall Speech_Find(VoxClass * vox)
 	if (NextSpeechNode && NextSpeechNode->Vox == vox) {
 		return NextSpeechNode;
 	}
-	for (int i = 3; i >= 0; i--) {
+	for (int i = VOX_PRIORITY_CRITICAL; i >= VOX_PRIORITY_LOW; i--) {
 		for (node = (VoxNode *)ListFirstItem(&SpeechQueuesByPriority[i]); node; node = (VoxNode *)ListNextItem(node)) {
 			if (node->Vox == vox) {
 				return node;
@@ -287,10 +295,10 @@ static int FindVox(char const * name)
 }
 
 // FUNCTION: GAMEMD 0x00752700
-void VoxClass::Play(char const * name, int a, int b)
+void VoxClass::Play(char const * name, int type, int priority)
 {
 	if (name) {
-		PlayIndex(FindVox(name), a, b);
+		PlayIndex(FindVox(name), type, priority);
 	}
 }
 
@@ -304,7 +312,7 @@ void Speak_AI(void)
 		return;
 	}
 	if (CurrentSpeech) {
-		CurrentSpeech->State = 2;
+		CurrentSpeech->State = VOX_STATE_IDLE;
 		CurrentSpeech = NULL;
 	}
 	int type = 0;
@@ -328,7 +336,7 @@ void Speak_AI(void)
 			node = NextSpeechNode;
 			NextSpeechNode = NULL;
 		} else {
-			for (int i = 3; i >= 0; --i) {
+			for (int i = VOX_PRIORITY_CRITICAL; i >= VOX_PRIORITY_LOW; --i) {
 				node = (VoxNode *)ListFirstItem(&SpeechQueuesByPriority[i]);
 				if (node) {
 					ListNodeRemove(node);
@@ -342,16 +350,16 @@ void Speak_AI(void)
 		vox = Release_Vox_Node(node, false, &type, &priority);
 	}
 	if (vox) {
-		vox->State = 2;
+		vox->State = VOX_STATE_IDLE;
 		char name[256];
 		strcpy(name, vox->GetFilename());
 		strcat(name, ".WAV");
-		if (AudioStreamerPlayWAV(EVAStream, name, 1)) {
+		if (AudioStreamerPlayWAV(EVAStream, name, true)) {
 			SpeechInterval = 500;
 			CurrentSpeech = vox;
 			LastSpeechType = type;
 			LastSpeechPriority = priority;
-			vox->State = 0;
+			vox->State = VOX_STATE_PLAYING;
 		}
 	}
 }
@@ -360,7 +368,7 @@ void Speak_AI(void)
 void __fastcall Speech_Stop(bool clear)
 {
 	if (CurrentSpeech) {
-		CurrentSpeech->State = 2;
+		CurrentSpeech->State = VOX_STATE_IDLE;
 		CurrentSpeech = NULL;
 	}
 	if (EVAStream) {
@@ -455,40 +463,40 @@ int __fastcall Play_Taunt(char taunt)
 		if (number >= 1 && number <= 8) {
 			char buffer[20];
 			switch ((taunt >> 4) & 0xf) {
-			case 0:
+			case COUNTRY_AMERICA:
 				sprintf(buffer, "taunts\\tauam%02i.wav", number);
 				break;
-			case 1:
+			case COUNTRY_KOREA:
 				sprintf(buffer, "taunts\\tauko%02i.wav", number);
 				break;
-			case 2:
+			case COUNTRY_FRANCE:
 				sprintf(buffer, "taunts\\taufr%02i.wav", number);
 				break;
-			case 3:
+			case COUNTRY_GERMANY:
 				sprintf(buffer, "taunts\\tauge%02i.wav", number);
 				break;
-			case 4:
+			case COUNTRY_BRITAIN:
 				sprintf(buffer, "taunts\\taubr%02i.wav", number);
 				break;
-			case 5:
+			case COUNTRY_LIBYA:
 				sprintf(buffer, "taunts\\tauli%02i.wav", number);
 				break;
-			case 6:
+			case COUNTRY_IRAQ:
 				sprintf(buffer, "taunts\\tauir%02i.wav", number);
 				break;
-			case 7:
+			case COUNTRY_CUBA:
 				sprintf(buffer, "taunts\\taucu%02i.wav", number);
 				break;
-			case 8:
+			case COUNTRY_RUSSIA:
 				sprintf(buffer, "taunts\\tauru%02i.wav", number);
 				break;
-			case 9:
+			case COUNTRY_YURI:
 				sprintf(buffer, "taunts\\tauyu%02i.wav", number);
 				break;
 			default:
 				return 0;
 			}
-			return AudioStreamerPlayWAV(TauntAudioStream, buffer, 0);
+			return AudioStreamerPlayWAV(TauntAudioStream, buffer, false);
 		}
 	}
 	return 0;
@@ -510,9 +518,9 @@ VoxClass::VoxClass(char const * name)
 	Files[0][0] = '\0';
 	Files[1][0] = '\0';
 	Files[2][0] = '\0';
-	Priority = 1;
-	Type = 0;
-	State = 2;
+	Priority = VOX_PRIORITY_NORMAL;
+	Type = VOX_TYPE_STANDARD;
+	State = VOX_STATE_IDLE;
 	VoxArray.Add(this);
 }
 
@@ -534,35 +542,35 @@ bool VoxClass::LoadFromINI(INIClass & ini)
 		ini.Get_String(Name, "Type", "", buffer, sizeof(buffer));
 		if (strlen(buffer)) {
 			if (!strcmpi(buffer, "QUEUE")) {
-				Type = 1;
+				Type = VOX_TYPE_QUEUE;
 			} else if (!strcmpi(buffer, "STANDARD")) {
-				Type = 0;
+				Type = VOX_TYPE_STANDARD;
 			} else if (!strcmpi(buffer, "INTERRUPT")) {
-				Type = 2;
+				Type = VOX_TYPE_INTERRUPT;
 			} else if (!strcmpi(buffer, "QUEUED_INTERRUPT")) {
-				Type = 3;
+				Type = VOX_TYPE_QUEUED_INTERRUPT;
 			}
 		}
 		ini.Get_String(Name, "Priority", "", buffer, sizeof(buffer));
 		if (strlen(buffer)) {
 			if (!strcmpi(buffer, "LOW")) {
-				Priority = 0;
+				Priority = VOX_PRIORITY_LOW;
 			} else if (!strcmpi(buffer, "NORMAL")) {
-				Priority = 1;
+				Priority = VOX_PRIORITY_NORMAL;
 			} else if (!strcmpi(buffer, "IMPORTANT")) {
-				Priority = 2;
+				Priority = VOX_PRIORITY_IMPORTANT;
 			} else if (!strcmpi(buffer, "CRITICAL")) {
-				Priority = 3;
+				Priority = VOX_PRIORITY_CRITICAL;
 			}
 		}
 		ini.Get_String(Name, "Yuri", "", buffer, sizeof(buffer));
-		strncpy(Files[0], buffer, 9);
+		strncpy(Files[0], buffer, sizeof(Files[0]));
 		Files[0][8] = '\0';
 		ini.Get_String(Name, "Russian", "", buffer, sizeof(buffer));
-		strncpy(Files[1], buffer, 9);
+		strncpy(Files[1], buffer, sizeof(Files[1]));
 		Files[1][8] = '\0';
 		ini.Get_String(Name, "Allied", "", buffer, sizeof(buffer));
-		strncpy(Files[2], buffer, 9);
+		strncpy(Files[2], buffer, sizeof(Files[2]));
 		Files[2][8] = '\0';
 		return true;
 	}
@@ -571,7 +579,7 @@ bool VoxClass::LoadFromINI(INIClass & ini)
 
 static int FindVoxChecked(char const * name)
 {
-	if (name == NULL) return -1;
+	if (name == NULL) return VOX_NONE;
 	return FindVox(name);
 }
 
@@ -587,7 +595,7 @@ void __fastcall Init_Vox_List(INIClass & ini)
 			if (ini.Get_String(SECTION, ini.Get_Entry(SECTION, i), "", name, sizeof(name))) {
 				VoxClass * vox;
 				int index = FindVoxChecked(name);
-				if (index == -1) {
+				if (index == VOX_NONE) {
 					vox = new VoxClass(name);
 				} else {
 					vox = VoxArray[index];
@@ -602,7 +610,7 @@ void __fastcall Init_Vox_List(INIClass & ini)
 void Speech_Free_All(void)
 {
 	if (CurrentSpeech) {
-		CurrentSpeech->State = 2;
+		CurrentSpeech->State = VOX_STATE_IDLE;
 		CurrentSpeech = NULL;
 	}
 	if (EVAStream) {
@@ -625,7 +633,7 @@ VoxType __fastcall Vox_From_Name(char const * name)
 bool __fastcall Is_Speech_Finished(int index)
 {
 	if (index >= 0 && index < VoxArray.Count()) {
-		return VoxArray[index]->State == 2;
+		return VoxArray[index]->State == VOX_STATE_IDLE;
 	}
 	return true;
 }
@@ -682,10 +690,10 @@ bool FUN_007533A0(void)
 // FUNCTION: GAMEMD 0x007533B0
 HRESULT __fastcall Speech_Save(IStream * stream)
 {
-	unsigned tag = 0x566f7853;
+	unsigned tag = 'VoxS';
 	HRESULT hr = stream->Write(&tag, sizeof(tag), NULL);
-	if (hr >= 0) {
-		tag = 0x566f7845;
+	if (SUCCEEDED(hr)) {
+		tag = 'VoxE';
 		hr = stream->Write(&tag, sizeof(tag), NULL);
 	}
 	return hr;
@@ -698,7 +706,7 @@ HRESULT __fastcall Speech_Load(IStream * stream)
 	int buf[3];
 
 	if (CurrentSpeech) {
-		CurrentSpeech->State = 2;
+		CurrentSpeech->State = VOX_STATE_IDLE;
 		CurrentSpeech = NULL;
 	}
 	if (EVAStream) {
@@ -706,18 +714,18 @@ HRESULT __fastcall Speech_Load(IStream * stream)
 	}
 	Flush_Speech();
 	HRESULT hr = stream->Read(&tag, sizeof(tag), NULL);
-	if (hr >= 0 && tag == 0x566f7853) {
+	if (SUCCEEDED(hr) && tag == 'VoxS') {
 		hr = stream->Read(&tag, sizeof(tag), NULL);
-		while (hr >= 0) {
-			if (tag == 0x566f7845) {
+		while (SUCCEEDED(hr)) {
+			if (tag == 'VoxE') {
 				break;
 			}
-			if (tag != 0x566f7849) {
+			if (tag != 'VoxI') {
 				hr = E_FAIL;
 				break;
 			}
 			hr = stream->Read(buf, sizeof(buf), NULL);
-			if (hr < 0) {
+			if (FAILED(hr)) {
 				break;
 			}
 			if (EVAStream && buf[0] >= 0 && buf[0] < VoxArray.Count()) {
@@ -807,7 +815,7 @@ int Theme_Suspend(void)
 void Speech_Reset(void)
 {
 	if (CurrentSpeech) {
-		CurrentSpeech->State = 2;
+		CurrentSpeech->State = VOX_STATE_IDLE;
 		CurrentSpeech = NULL;
 	}
 	if (EVAStream) {

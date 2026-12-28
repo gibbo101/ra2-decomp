@@ -62,7 +62,7 @@ class InfantryClass : public FootClass
 		virtual void Compute_CRC(CRCEngine &) const override;
 		virtual bool Is_Ready_To_Random_Animate(void) const override;
 		virtual int What_Weapon_Should_I_Use(AbstractClass * target) const override;
-		virtual bool Ready_To_Next_Mission(void) const override;
+		virtual bool Ready_To_Commence(void) const override;
 		virtual void On_Movement_Stopped(void) override;
 		virtual void const * Get_Image_Data(void) const override;
 		int Shape_Number(void) const;
@@ -77,12 +77,12 @@ class InfantryClass : public FootClass
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
 
 		virtual bool Active_Click_With(ActionType action, ObjectClass * object, bool) override;
-		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool) override;
+		virtual bool Active_Click_With(ActionType action, Cell const & cell, Cell const & cell2, bool is_waypoint) override;
 
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which) override;
-		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * = 0) override;
+		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool no_crew=false, HouseClass * house = 0) override;
 		virtual FireErrorType Can_Fire(AbstractClass * target, int which, bool check_range) const override;
 		virtual void Assign_Target(AbstractClass *) override;
 		virtual void Set_Occupy_Bit(Coord const & coord) override;
@@ -93,10 +93,10 @@ class InfantryClass : public FootClass
 		virtual bool CanAttackOnTheMove(void) const override;
 		virtual bool CanCheer(void) const override;
 		virtual void Cheer(bool force) override;
-		virtual bool INoticeSink_Unknown(DWORD unknown, DWORD unknown2) override;
+		virtual bool Handle_Notification(DWORD message, DWORD extra) override;
 		virtual bool IsDisguisedAs(HouseClass * house) const override;
-		virtual ObjectTypeClass * GetDisguise(bool against_allies) const override;
-		virtual HouseClass * GetDisguiseHouse(bool against_allies) const override;
+		virtual ObjectTypeClass * GetDisguise(bool to_allies) const override;
+		virtual HouseClass * GetDisguiseHouse(bool to_allies) const override;
 		virtual unsigned DisguiseAs(AbstractClass * target) override;
 		virtual void ClearDisguise(void) override;
 
@@ -109,20 +109,19 @@ class InfantryClass : public FootClass
 		virtual void AI(void) override;
 		void Fear_AI(void);
 		virtual AbstractClass * Greatest_Threat(ThreatType threat, Coord const & coord, bool) const override;
-		bool Ready_To_Commence(void);
 		virtual int Do_MISSION_ATTACK(void) override;
 		virtual int Do_MISSION_GUARD(void) override;
 		virtual int Do_MISSION_HUNT(void) override;
 		virtual int Do_MISSION_GUARD_AREA(void) override;
 		virtual int Do_MISSION_MOVE(void) override;
 		virtual int Do_MISSION_UNLOAD(void) override;
-		virtual void Rocking_AI(void) override;
+		virtual void Reacquire_Target(void) override;
 		int Update_Deployed_Attack(void);
 		void Enter_Occupiable(BuildingClass * building);
 		bool Is_Dying(void);
 		void FUN_00522A50(int);
-		bool Is_Idle_Doing(DoType) const;
-		bool Is_Death_Doing(DoType) const;
+		bool Is_Idle_Doing(DoType doing) const;
+		bool Is_Death_Doing(DoType doing) const;
 		void Start_Harvesting(void);
 		void Stop_Harvesting(void);
 		bool Is_Fully_Loaded(void);
@@ -163,7 +162,7 @@ class InfantryClass : public FootClass
 		virtual void Scatter(Coord const & threat, bool forced=false, bool nokidding=false) override;
 		virtual Coord Turret_Coord(int which=0) const override;
 		virtual int Current_Speed(void) override;
-		virtual AbstractClass * Approach_Target(bool = false) override;
+		virtual AbstractClass * Approach_Target(bool force = false) override;
 		virtual void Stop_Movement_Animation(void) override;
 		bool Is_JumpJet(void) const;
 		bool Should_JumpJet_Fly(Cell const & from, Cell const & to);

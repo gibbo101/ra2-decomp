@@ -43,6 +43,9 @@
 #include "warhead.h"
 #include "mph.hh"
 #include <windef.h>
+#include "ra2overlay.hh"
+#include "spotflag.hh"
+#include "explres.hh"
 
 // SYNTHETIC: GAMEMD 0x00488F70 SYMBOL
 // _$E2
@@ -121,11 +124,11 @@ int __fastcall Explosion_Damage(
 	DynamicVectorClass<DamageGroup *> groups;
 	int i;
 
-	if (!strength || Scen->Special.IsInert || warhead == 0) {
-		return 1;
+	if (!strength || Scen->Special.IsInert || warhead == NULL) {
+		return EXPLOSION_MISSED;
 	}
 
-	int range = (int)(warhead->SpreadFactor * 256.0f);
+	int range = (int)(warhead->SpreadFactor * CELL_LEPTON_W);
 	bool crush = false;
 
 	if (warhead == Rule->CrushWarhead) {
@@ -150,7 +153,7 @@ int __fastcall Explosion_Damage(
 			cptr, (int)warhead->SpreadFactor);
 
 		TechnoClass *techno;
-		while ((techno = AircraftTracker.Get()) != 0) {
+		while ((techno = AircraftTracker.Get()) != NULL) {
 			if (techno->IsActive &&
 				techno->IsDown &&
 				techno->Strength > 0) {
@@ -158,7 +161,7 @@ int __fastcall Explosion_Damage(
 
 				if (distance <= range) {
 					if (close &&
-						distance < 0x55 &&
+						distance < CELL_LEPTON_W / 3 &&
 						techno->IsIronCurtained() &&
 						!techno->ForceShielded) {
 						blocked = true;
@@ -186,7 +189,7 @@ int __fastcall Explosion_Damage(
 		Cell tcell = cell + Unsorted::CellSpreadTable[m];
 		cptr = &Map[tcell];
 
-		if (cptr->Overlay != -1) {
+		if (cptr->Overlay != OVERLAY_NONE) {
 			OverlayTypeClass *overlay = OverlayTypes[cptr->Overlay];
 
 			if (overlay->IsChainReaction &&
@@ -207,8 +210,8 @@ int __fastcall Explosion_Damage(
 				}
 			}
 
-			if (cptr->Overlay == -1) {
-				cptr->BecomeUntargetable();
+			if (cptr->Overlay == OVERLAY_NONE) {
+				cptr->Remove_Target();
 			}
 		}
 
@@ -253,7 +256,7 @@ int __fastcall Explosion_Damage(
 					if (object->Is_Techno() &&
 						((TechnoClass *)object)->IsIronCurtained() &&
 						!((TechnoClass *)object)->ForceShielded &&
-						group->Distance < 0x55) {
+						group->Distance < CELL_LEPTON_W / 3) {
 						blocked = true;
 					}
 				}
@@ -299,7 +302,7 @@ int __fastcall Explosion_Damage(
 	groups.Delete_All();
 
 	if (blocked) {
-		return 2;
+		return EXPLOSION_NULLIFIED;
 	}
 
 	double force =
@@ -331,10 +334,10 @@ int __fastcall Explosion_Damage(
 							dir = dir.Normalize() * 10.0f;
 							tcoord += Coord(dir.X, dir.Y, dir.Z);
 
-							techno->vt_entry_3D8(
+							techno->Rock(
 								tcoord, (float)force, false);
 						} else if (warhead->SpreadFactor > 0.0f) {
-							techno->vt_entry_3D8(
+							techno->Rock(
 								coord, (float)force, false);
 						}
 					}
@@ -351,7 +354,7 @@ int __fastcall Explosion_Damage(
 		int ittype =
 			cptr->ITType - IsometricTileTypeClass::BridgeSet + 1;
 
-		CellClass *bcptr = 0;
+		CellClass *bcptr = NULL;
 		if (cptr->IsUnderBridge) {
 			if (cptr->IsBridgeDeck) {
 				bcptr = &Map[cptr->Fetch_CellID()];
@@ -386,7 +389,7 @@ int __fastcall Explosion_Damage(
 					}
 
 					if (damaged) {
-						cptr->BecomeUntargetable();
+						cptr->Remove_Target();
 					}
 
 					Point2D point;
@@ -427,7 +430,7 @@ int __fastcall Explosion_Damage(
 					}
 
 					if (damaged) {
-						cptr->BecomeUntargetable();
+						cptr->Remove_Target();
 					}
 
 					Point2D point;
@@ -443,29 +446,29 @@ int __fastcall Explosion_Damage(
 			if (warhead == Rule->IonCannonWarhead ||
 				Random_Pick(1, Rule->BridgeStrength) < strength) {
 				if (Map.Damage_Low_Bridge(cell)) {
-					cptr->BecomeUntargetable();
+					cptr->Remove_Target();
 				}
 			}
 		}
 
-		if (cptr->Overlay >= 0xCD && cptr->Overlay <= 0xE6) {
+		if (cptr->Overlay >= OVERLAY_LOWBRIDGE2_01 && cptr->Overlay <= OVERLAY_LOWBRIDGE2_26) {
 			if (warhead == Rule->IonCannonWarhead ||
 				Random_Pick(1, Rule->BridgeStrength) < strength) {
 				if (Map.Damage_Low_Bridge2(cell)) {
-					cptr->BecomeUntargetable();
+					cptr->Remove_Target();
 				}
 			}
 		}
 	}
 
-	if (cptr->Overlay != -1 &&
+	if (cptr->Overlay != OVERLAY_NONE &&
 		OverlayTypes[cptr->Overlay]->IsExplosive) {
 		cptr->Register_For_Redraw();
 		cptr->Overlay = OVERLAY_NONE;
 		cptr->Recalc_Attributes(-1);
 		Map.Update_Cell_Zone(cptr->CellID);
 		Map.Update_Cell_Subzones(cptr->CellID);
-		cptr->BecomeUntargetable();
+		cptr->Remove_Target();
 
 		new AnimClass(
 			Rule->BarrelExplode, coord, 0, 1,
@@ -473,44 +476,49 @@ int __fastcall Explosion_Damage(
 			0, false);
 
 		Explosion_Damage(
-			coord, Rule->AmmoCrateDamage, (TechnoClass *)0,
+			coord, Rule->AmmoCrateDamage, NULL,
 			Rule->C4Warhead, true, house);
 
 		for (i = 0; i < Rule->BarrelDebris.Count(); i++) {
 			if (Percent_Chance(15)) {
-				new VoxelAnimClass(Rule->BarrelDebris[i], coord, 0);
+				new VoxelAnimClass(Rule->BarrelDebris[i], coord, NULL);
 				break;
 			}
 		}
 
 		if (Percent_Chance(25)) {
 			(new ParticleSystemClass(
-				Rule->BarrelParticle, coord, 0, 0, COORD_NONE))
+				Rule->BarrelParticle, coord, NULL, NULL, COORD_NONE))
 				->Spawn_Held_Particle(coord, coord);
 		}
 	}
 
-	if (warhead->Particle != 0) {
+	if (warhead->Particle != NULL) {
 		ParticleSystemClass *psys = new ParticleSystemClass(
-			warhead->Particle, coord, 0, 0, COORD_NONE, house);
+			warhead->Particle, coord, NULL, NULL, COORD_NONE, house);
 		psys->Spawn_Held_Particle(coord, coord);
 	}
 
-	return !hit;
+	return hit ? EXPLOSION_HIT : EXPLOSION_MISSED;
 }
 
 
 // FUNCTION: GAMEMD 0x0048A4F0
 AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord)
 {
+	enum {
+		DAMAGE_PER_SPLASH_ANIM = 35,
+		DAMAGE_PER_EXPLOSION_ANIM = 25
+	};
+
 	if (damage == 0 || warhead == NULL) {
 		return(NULL);
 	}
 
 	if (land == LAND_WATER && warhead->IsConventional && !Map[coord].IsUnderBridge && coord.Z < Map.Get_Height_GL(coord) + LEVEL_LEPTON_H * 2) {
 		if (Rule->SplashList.Count()) {
-			int val = MIN(damage, 35 * Rule->SplashList.Count() - 1);
-			return(Rule->SplashList[val / 35]);
+			int val = MIN(damage, DAMAGE_PER_SPLASH_ANIM * Rule->SplashList.Count() - 1);
+			return(Rule->SplashList[val / DAMAGE_PER_SPLASH_ANIM]);
 		}
 		return(NULL);
 	}
@@ -523,8 +531,8 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 		if (warhead->IsEMEffect) {
 			return(warhead->ExplosionSet[Random_Pick(0, warhead->ExplosionSet.Count() - 1)]);
 		}
-		int val = MIN(damage, 25 * warhead->ExplosionSet.Count() - 1);
-		return(warhead->ExplosionSet[val / 25]);
+		int val = MIN(damage, DAMAGE_PER_EXPLOSION_ANIM * warhead->ExplosionSet.Count() - 1);
+		return(warhead->ExplosionSet[val / DAMAGE_PER_EXPLOSION_ANIM]);
 	}
 
 	return(NULL);
@@ -536,7 +544,7 @@ namespace Detail { unsigned GetMinFrameRate(void); }
 // FUNCTION: GAMEMD 0x0048A620
 void Combat_Lighting(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, unsigned int disable_flags)
 {
-	if ((Options.DetailLevel && FPSCounter::CurrentFrameRate >= Detail::GetMinFrameRate()) || (disable_flags & 0xF)) {
+	if ((Options.DetailLevel && FPSCounter::CurrentFrameRate >= Detail::GetMinFrameRate()) || (disable_flags & (SPOTLIGHT_NO_COLOR|SPOTLIGHT_NO_RED|SPOTLIGHT_NO_GREEN|SPOTLIGHT_NO_BLUE))) {
 		if (forced || warhead != NULL && warhead->IsBright) {
 			int size;
 			float scale = warhead->CombatLightSize;
@@ -615,7 +623,7 @@ bool Calculate_Projectile_Pitch(bool high_arc, int speed, int distance, int heig
 bool Calculate_Projectile_Angle(bool high_arc, int speed, int distance, int height, double gravity, double & angle)
 {
 	if (height > 0) {
-		angle = 0.7853822499999998;
+		angle = 45 * 3.141529 / 180;
 		return(true);
 	}
 

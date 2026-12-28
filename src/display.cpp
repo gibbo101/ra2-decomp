@@ -77,6 +77,7 @@
 #include "stringtable.h"
 
 #include <cmath>
+#include "absflags.hh"
 
 namespace Unsorted {
 }
@@ -90,7 +91,7 @@ bool __fastcall Planning_Can_Add(void);
 void __fastcall Attack_Move_Cancel(void);
 bool __fastcall IsTypeSelecting(void);
 void __fastcall Unselect_Units_Of_Type(char const * name);
-namespace Game { void __fastcall UICommands_TypeSelect_7327D0(char const * name); }
+void __fastcall Select_Type(char const * name);
 
 // SYNTHETIC: GAMEMD 0x004A8420 SYMBOL
 // _$E2
@@ -128,7 +129,7 @@ LayerClass DisplayClass::Layer[LAYER_COUNT];
 
 void const * DisplayClass::ShadowShapes = NULL;
 void const * DisplayClass::PlacementShapes = NULL;
-void const * DAT_008A0418;
+void const * DisplayUnusedShapes;
 
 // SYNTHETIC: GAMEMD 0x004A86E0 SYMBOL
 // _$E240
@@ -145,9 +146,9 @@ DisplayClass::DisplayClass(void) :
 	ShroudCheck(false),
 	CurrentFoundationCopy_CenterCell(CELL_NONE),
 	CurrentFoundationCopy_TopLeftOffset(0,0),
-	CurrentFoundationCopy_Data(0),
-	CurrentBuildingCopy(0),
-	CurrentBuildingTypeCopy(0),
+	CurrentFoundationCopy_Data(NULL),
+	CurrentBuildingCopy(NULL),
+	CurrentBuildingTypeCopy(NULL),
 	CurrentBuildingOwnerArrayIndexCopy(HOUSE_NONE),
 	FollowingObject(false),
 	FollowingObjectPtr(NULL),
@@ -171,7 +172,7 @@ DisplayClass::DisplayClass(void) :
 {
 	ShadowShapes = NULL;
 	PlacementShapes = NULL;
-	DAT_008A0418 = NULL;
+	DisplayUnusedShapes = NULL;
 }
 
 #include "filesystem.h"
@@ -328,7 +329,7 @@ void DisplayClass::Set_Copy_Cursor_Shape(Cell const * list)
 		CurrentFoundationCopy_TopLeftOffset = -dim / 2;
 		Mark_Foundation_Copy(CurrentFoundationCopy_CenterCell+CurrentFoundationCopy_TopLeftOffset, true);
 	} else {
-		CurrentFoundationCopy_Data = 0;
+		CurrentFoundationCopy_Data = NULL;
 	}
 }
 
@@ -392,22 +393,23 @@ bool DisplayClass::Passes_Shroud_Check(ObjectTypeClass const * object, HousesTyp
 
 	BuildingTypeClass const * building = static_cast<BuildingTypeClass const *>(object);
 	Rect footprint(trycell.X, trycell.Y, building->Width(), building->Height());
-	int x = footprint.X;
-	if (x < footprint.X + footprint.Width) {
-		do {
-			for (int y = footprint.Y; y < footprint.Y + footprint.Height; ++y) {
-				Coord coord = Cell(x, y).As_Coord();
-				coord.Z = Map.Get_Height_GL(coord);
-				if (Map.Is_Shrouded(coord)) {
-					if (building->ToTile == NULL) {
-						return(false);
-					}
-					goto done;
+	bool shrouded = false;
+	for (int x = footprint.X; x < footprint.X + footprint.Width; ++x) {
+		for (int y = footprint.Y; y < footprint.Y + footprint.Height; ++y) {
+			Coord coord = Cell(x, y).As_Coord();
+			coord.Z = Map.Get_Height_GL(coord);
+			if (Map.Is_Shrouded(coord)) {
+				if (building->ToTile == NULL) {
+					return(false);
 				}
+				shrouded = true;
+				break;
 			}
-		} while (++x < footprint.X + footprint.Width);
+		}
+		if (shrouded) {
+			break;
+		}
 	}
-done:
 	return(true);
 }
 
@@ -925,7 +927,7 @@ ObjectClass * DisplayClass::Next_Object(ObjectClass * object) const
 			ObjectClass * obj = Layer[_layers[lindex]][uindex];
 
 			if (obj != NULL) {
-				TechnoClass * techno = (obj->AbstractFlags & 1) ? (TechnoClass *)obj : NULL;
+				TechnoClass * techno = (obj->AbstractFlags & ABSTRACT_TECHNO) ? (TechnoClass *)obj : NULL;
 				if (obj->Is_Players_Army() && techno != NULL && techno->CanBeSelectedNow()) {
 					if (firstobj == NULL) firstobj = obj;
 					if (foundmatch) return(obj);
@@ -958,7 +960,7 @@ ObjectClass * DisplayClass::Prev_Object(ObjectClass * object) const
 			ObjectClass * obj = Layer[_layers[lindex]][uindex];
 
 			if (obj != NULL) {
-				TechnoClass * techno = (obj->AbstractFlags & 1) ? (TechnoClass *)obj : NULL;
+				TechnoClass * techno = (obj->AbstractFlags & ABSTRACT_TECHNO) ? (TechnoClass *)obj : NULL;
 				if (obj->Is_Players_Army() && techno != NULL && techno->CanBeSelectedNow()) {
 					if (firstobj == NULL) firstobj = obj;
 					if (foundmatch) return(obj);
@@ -1701,7 +1703,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			}
 		} else {
 			if (IsTypeSelecting()) {
-				Game::UICommands_TypeSelect_7327D0(object->Class_Of()->IniName);
+				Select_Type(object->Class_Of()->IniName);
 			} else {
 				object->Select();
 			}
@@ -1713,7 +1715,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 		if (building->RTTI != RTTI_BUILDING || building->House->Is_Player_Control() || building->TranslucencyLevel != 15 || building->Is_Sensed_By_Player()) {
 			Unselect_All();
 			if (IsTypeSelecting()) {
-				Game::UICommands_TypeSelect_7327D0(object->Class_Of()->IniName);
+				Select_Type(object->Class_Of()->IniName);
 			} else {
 				object->Select();
 			}
@@ -1751,7 +1753,9 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			bool valid = Is_Planning_Selection_Valid();
 			bool available = Planning_Can_Add();
 			if (!valid || !available) {
-				goto done;
+				IsTentative = false;
+				Attack_Move_Cancel();
+				return;
 			}
 		}
 		Active_Click(object, cell, action);
@@ -1789,7 +1793,6 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 			OutList.Add(EventClass(PlayerPtr->HeapID, EventClass::SPECIAL_PLACE, stype->HeapID, cell));
 		}
 	}
-done:
 	IsTentative = false;
 	Attack_Move_Cancel();
 }
@@ -1866,8 +1869,8 @@ void DisplayClass::Compute_Start_Pos(void)
 	if (num != 0) {
 		coord /= num;
 	} else {
-		coord.X = PlayerPtr->FUN_0050DF30().X;
-		coord.Y = PlayerPtr->FUN_0050DF30().Y;
+		coord.X = PlayerPtr->Center_Of_Base().X;
+		coord.Y = PlayerPtr->Center_Of_Base().Y;
 	}
 
 	Scen->Views[0] = Scen->Views[1] = Scen->Views[2] = Scen->Views[3] = Cell(coord);
@@ -2582,7 +2585,7 @@ void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 				if (tech->IsDiscoveredByPlayer) {
 					tech->UpdateSight(false, false, false, NULL, 0);
 					Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 					if (tech->Techno_Type_Class()->GapGenerator) {
 						tech->CreateGap();
 					}
@@ -2590,11 +2593,11 @@ void DisplayClass::Reveal_Technos(bool units_only, bool is_fog)
 			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && Rule->IsAllyReveal && tech->House->Is_Ally(PlayerPtr)) {
 				tech->UpdateSight(false, is_fog, false, NULL, 0);
 				Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 			} else if (tech->Fetch_RTTI() == RTTI_BUILDING && tech->Techno_Type_Class()->RevealToAll && !tech->House->Is_Player_Control()) {
 				tech->UpdateSight(false, false, true, PlayerPtr, 0);
 				Coord c = tech->Position;
-					Map.RevealArea3(c, 0, tech->LastSightRange + 3, 0);
+					Map.RevealArea3(c, 0, tech->LastSightRange + 3, false);
 			} else if (tech->Techno_Type_Class()->GapGenerator) {
 				tech->CreateGap();
 			}
@@ -2632,7 +2635,7 @@ void DisplayClass::All_To_Look(bool units_only, bool is_fog)
 {
 	for (int index = 0; index < Layer[LAYER_GROUND].Count(); index++) {
 		ObjectClass * object = Layer[LAYER_GROUND][index];
-		if (object != NULL && (object->AbstractFlags & 1)) {
+		if (object != NULL && (object->AbstractFlags & ABSTRACT_TECHNO)) {
 			TechnoClass * tech = (TechnoClass *)object;
 			if (tech->Fetch_RTTI() == RTTI_BUILDING && units_only) continue;
 
@@ -2751,7 +2754,7 @@ char const * DisplayClass::Help_Text(int id)
 	Map.Resolve_Point(point, cell, coord, object, fog, shadow);
 
 	if (ShowCursorCoordinates) {
-		swprintf(CursorCoordinateText, L"(%d,%d)", coord.X / 256, coord.Y / 256);
+		swprintf(CursorCoordinateText, L"(%d,%d)", coord.X / CELL_LEPTON_W, coord.Y / CELL_LEPTON_H);
 		return((char const *)CursorCoordinateText);
 	}
 

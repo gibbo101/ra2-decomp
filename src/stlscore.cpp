@@ -22,6 +22,7 @@
 #include "stringtable.h"
 #include "ownrdraw.h"
 #include "resources/resource_ids.h"
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x006C8C60 SYMBOL
 // _$E2
@@ -62,7 +63,7 @@ void Free_Side_Score_Screen_Art(void);
 void __fastcall Draw_Side_Score_Screen(Surface * surface, Rect const * rect);
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus);
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // SYNTHETIC: GAMEMD 0x006C8E50 SYMBOL
 // _$E42
@@ -114,13 +115,11 @@ void __fastcall Set_Mission_Score_Number(HWND dialog, int id, int value)
 
 AudioController SinglePlayerScoreScreenSound;
 int SinglePlayerScoreScreenSoundReady;
-extern HouseClass ** DAT_00A8022C;
-extern int DAT_00A80238;
 
 // FUNCTION: GAMEMD 0x006C8FF0
 int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int handled = UI::StandardWndProc(window, message, wparam, lparam);
+	int handled = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (handled) {
 		return handled;
 	}
@@ -144,7 +143,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 	case OD_SUBCLASSED:
 	{
 		SinglePlayerScoreScreenSound.Init();
-		SinglePlayerScoreScreenSoundReady = 1;
+		SinglePlayerScoreScreenSoundReady = true;
 		int par = 0;
 		if (Scen->Difficulty == DIFF_EASY) {
 			par = Scen->ParTimeEasy;
@@ -153,12 +152,12 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		} else if (Scen->Difficulty == DIFF_HARD) {
 			par = Scen->ParTimeDifficult;
 		}
-		Set_Mission_Score_Time(window, IDC_SCORE_PAR_TIME, par / 60);
+		Set_Mission_Score_Time(window, IDC_SCORE_PAR_TIME, par / TIMER_SECOND);
 		int elapsed = Scen->ElapsedTimer.Value();
-		Set_Mission_Score_Time(window, IDC_SCORE_YOUR_TIME, elapsed / 60);
+		Set_Mission_Score_Time(window, IDC_SCORE_YOUR_TIME, elapsed / TIMER_SECOND);
 		char * title;
 		char * message_text;
-		if (elapsed / 60 <= par / 60) {
+		if (elapsed / TIMER_SECOND <= par / TIMER_SECOND) {
 			title = Scen->UnderParTitle;
 			message_text = Scen->UnderParMessage;
 		} else {
@@ -195,7 +194,7 @@ int CALLBACK Score_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM 
 		break;
 	case OD_MOVEINDONE:
 		SinglePlayerScoreScreenSound.Stop();
-		SinglePlayerScoreScreenSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->ScoreAnimSound, 1.0f, 0x2000), NULL);
+		SinglePlayerScoreScreenSound.SetEvent((AudioEvent *)VocClass::PlayGlobal(Rule->ScoreAnimSound, 1.0f, AUDIO_PAN_CENTER), NULL);
 		SendDlgItemMessage(window, IDC_SCORE_MOVIE, OD_STARTANIM, 0, 0);
 		break;
 	}

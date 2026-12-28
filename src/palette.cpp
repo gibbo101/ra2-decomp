@@ -97,9 +97,10 @@ int PaletteClass::Closest_Color(RGBClass const & rgb) const
 }
 
 #include "filesystem.h"
+#include "intensty.hh"
 
-char const * DAT_0083645C = "SNO";
-char const * DAT_00836460 = "TEM";
+char const * SnowExtension = "SNO";
+char const * TemperateExtension = "TEM";
 char const * PaletteExtension = "PAL";
 
 class SchemeNode
@@ -143,7 +144,7 @@ void SchemeNode::Release(void)
 			delete (*Schemes)[index];
 		}
 		delete Schemes;
-		Schemes = 0;
+		Schemes = NULL;
 	}
 }
 
@@ -168,14 +169,14 @@ class SchemeLibrary
 		HashTableClass<HashString, SchemeNode *> * Table;
 };
 
-SchemeLibrary * DAT_00AC48F0;
+SchemeLibrary * TheSchemeLibrary;
 
 inline SchemeLibrary * Library(void)
 {
-	if (DAT_00AC48F0 == 0) {
-		DAT_00AC48F0 = new SchemeLibrary;
+	if (TheSchemeLibrary == NULL) {
+		TheSchemeLibrary = new SchemeLibrary;
 	}
-	return(DAT_00AC48F0);
+	return(TheSchemeLibrary);
 }
 
 typedef HashTableClass<HashString, SchemeNode *> SchemeTable;
@@ -191,7 +192,7 @@ V * HashTableClass<K, V>::Find(const K & key)
 			return(&object->Value);
 		}
 	}
-	return(0);
+	return(NULL);
 }
 
 template<typename K, typename V>
@@ -212,7 +213,7 @@ K * HashTableClass<K, V>::Next(HashIterator * it)
 		}
 		it->OutOfBuckets = true;
 	}
-	return(0);
+	return(NULL);
 }
 
 template<typename V>
@@ -241,8 +242,8 @@ ColorScheme::GeneratePalette(char const *name)
 	if (schemes != NULL) {
 		return schemes;
 	}
-	DAT_00AC48F0->Add(name);
-	return DAT_00AC48F0->Lookup(name);
+	TheSchemeLibrary->Add(name);
+	return TheSchemeLibrary->Lookup(name);
 }
 
 // FUNCTION: GAMEMD 0x00626660
@@ -258,13 +259,13 @@ int SchemeHash(char const * str)
 // FUNCTION: GAMEMD 0x00626690
 DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(HashIterator * it)
 {
-	HashString * key = DAT_00AC48F0->Table->Next(it);
-	if (key == 0) {
-		return(0);
+	HashString * key = TheSchemeLibrary->Table->Next(it);
+	if (key == NULL) {
+		return(NULL);
 	}
-	SchemeNode ** node = DAT_00AC48F0->Table->Find(*key);
-	if (node == 0) {
-		return(0);
+	SchemeNode ** node = TheSchemeLibrary->Table->Find(*key);
+	if (node == NULL) {
+		return(NULL);
 	}
 	SchemeNode * entry = *node;
 	return(entry->Schemes);
@@ -274,8 +275,8 @@ DynamicVectorClass<ColorScheme *> * __fastcall GetPaletteSchemesFromIterator(Has
 void __fastcall Set_Scheme_Table_Theater(TheaterType theater)
 {
 	Library();
-	if (DAT_00AC48F0->Mode != theater) {
-		DAT_00AC48F0->Set_Mode(theater);
+	if (TheSchemeLibrary->Mode != theater) {
+		TheSchemeLibrary->Set_Mode(theater);
 	}
 }
 
@@ -285,10 +286,10 @@ void SchemeLibrary_Free(void)
 	SchemeLibrary * library = Library();
 	int count = library->Names->Count();
 	for (int index = 0; index < count; index++) {
-		delete (*DAT_00AC48F0->Names)[index];
+		delete (*TheSchemeLibrary->Names)[index];
 	}
-	DAT_00AC48F0->Names->Clear();
-	DAT_00AC48F0->Colors->Clear();
+	TheSchemeLibrary->Names->Clear();
+	TheSchemeLibrary->Colors->Clear();
 }
 
 // FUNCTION: GAMEMD 0x00626AB0
@@ -297,8 +298,8 @@ void __fastcall SchemeLibrary_Add(char const * name, HSVClass const & color)
 	Library();
 	char * copy = new char[256];
 	strcpy(copy, name);
-	DAT_00AC48F0->Names->Add(copy);
-	DAT_00AC48F0->Colors->Add(color);
+	TheSchemeLibrary->Names->Add(copy);
+	TheSchemeLibrary->Colors->Add(color);
 }
 
 
@@ -320,13 +321,13 @@ class PaletteSchemeIterator
 
 	DynamicVectorClass<ColorScheme *> *Next()
 	{
-		HashString *key = DAT_00AC48F0->Table->Next(&Position);
-		if (key == 0)
-			return 0;
+		HashString *key = TheSchemeLibrary->Table->Next(&Position);
+		if (key == NULL)
+			return NULL;
 
-		SchemeNode **node = DAT_00AC48F0->Table->Find(*key);
-		if (node == 0)
-			return 0;
+		SchemeNode **node = TheSchemeLibrary->Table->Find(*key);
+		if (node == NULL)
+			return NULL;
 
 		SchemeNode *entry = *node;
 		return entry->Schemes;
@@ -343,7 +344,7 @@ int __fastcall Palette_Scheme_Count(void)
 	int count = 0;
 	DynamicVectorClass<ColorScheme *> *schemes = it.Next();
 
-	while (schemes != 0) {
+	while (schemes != NULL) {
 		count++;
 		schemes = it.Next();
 	}
@@ -354,9 +355,9 @@ int __fastcall Palette_Scheme_Count(void)
 // FUNCTION: GAMEMD 0x00626FF0
 void SchemeLibrary_Destroy(void)
 {
-	if (DAT_00AC48F0 != 0) {
-		delete DAT_00AC48F0;
-		DAT_00AC48F0 = 0;
+	if (TheSchemeLibrary != NULL) {
+		delete TheSchemeLibrary;
+		TheSchemeLibrary = NULL;
 	}
 }
 
@@ -378,14 +379,14 @@ SchemeLibrary::SchemeLibrary(void) :
 // FUNCTION: GAMEMD 0x006272A0
 SchemeLibrary::~SchemeLibrary(void)
 {
-	if (Table != 0) {
+	if (Table != NULL) {
 		SchemeLibrary_Free();
 		delete Names;
 		delete Colors;
 
 		PaletteSchemeIterator it;
 		HashString * key = Table->Next(&it.Position);
-		while (key != 0) {
+		while (key != NULL) {
 			SchemeNode ** node = Table->Find(*key);
 			delete *node;
 			key = Table->Next(&it.Position);
@@ -400,8 +401,8 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Lookup(char const * name)
 {
 	HashString key(name);
 	SchemeNode ** node = Table->Find(key);
-	if (node == 0) {
-		return(0);
+	if (node == NULL) {
+		return(NULL);
 	}
 	return((*node)->Schemes);
 }
@@ -410,7 +411,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Lookup(char const * name)
 DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 {
 	if (Mode == -1) {
-		return(0);
+		return(NULL);
 	}
 
 	char path[256];
@@ -422,12 +423,12 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 
 	PaletteClass pal;
 	void const * file = FileSystem::LoadFile(path, false);
-	if (file == 0) {
-		return(0);
+	if (file == NULL) {
+		return(NULL);
 	}
 	memcpy(&pal, file, sizeof(pal));
 
-	for (int slot = 0; slot < 256; slot++) {
+	for (int slot = 0; slot < ARRAY_SIZE(pal); slot++) {
 		RGBClass & entry = pal[slot];
 		RGBClass color = entry;
 		entry.Set_Red(color.Get_Red() << 2);
@@ -443,7 +444,7 @@ DynamicVectorClass<ColorScheme *> * SchemeLibrary::Generate(char const * name)
 		ColorScheme * scheme = new ColorScheme(id, base, pal, GamePalette, 1, false);
 		scheme->ID = index * 2;
 		schemes->Add(scheme);
-		scheme = new ColorScheme(id, base, pal, GamePalette, 53, false);
+		scheme = new ColorScheme(id, base, pal, GamePalette, DRAWER_INTENSITY_LEVELS, false);
 		scheme->ID = index * 2 + 1;
 		schemes->Add(scheme);
 	}
@@ -473,7 +474,7 @@ void SchemeLibrary::Set_Mode(int mode)
 	Mode = mode;
 	PaletteSchemeIterator it;
 	HashString * key = Table->Next(&it.Position);
-	while (key != 0) {
+	while (key != NULL) {
 		Replace(key->Str);
 		key = Table->Next(&it.Position);
 	}

@@ -23,9 +23,9 @@ inline int Align_Offset(int w, int width, int flags)
 {
 	int offset = 0;
 	if (w > width) {
-		if (flags & 1) {
+		if (flags & DT_CENTER) {
 			offset = (w - width) / 2;
-		} else if (flags & 2) {
+		} else if (flags & DT_RIGHT) {
 			offset = w - width;
 		}
 	}
@@ -91,13 +91,13 @@ int BitText::PrintChar(BitFont * font, Surface * surface, unsigned short ch, int
 }
 
 // FUNCTION: GAMEMD 0x00434B90
-int BitText::Print(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h)
+int BitText::Print(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int length, int reveal)
 {
 	int result = x;
 	if (font) {
 		font->Lock(surface);
 		font->Set_Tab_Origin(x);
-		result = font->Draw_String(text, x, y, w, h);
+		result = font->Draw_String(text, x, y, length, reveal);
 		font->UnLock(surface);
 	}
 	return result;
@@ -131,7 +131,7 @@ int BitText::PrintBold(BitFont * font, Surface * surface, wchar_t const * text, 
 }
 
 // FUNCTION: GAMEMD 0x00434CD0
-bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int a8, int a9, int a10)
+bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int alignment, int reveal, int fade)
 {
 	int width = 0;
 	if (!font || !text) {
@@ -144,7 +144,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 	wchar_t const * start = text;
 	int height = 0;
 	int savedwidth = 0;
-	wchar_t const * saved = 0;
+	wchar_t const * saved = NULL;
 	wchar_t prev = 0;
 	int count = 0;
 	int color = font->Color;
@@ -157,7 +157,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 			case '\r':
 			case '\n':
 				if (prev != '\r') {
-					if (!Draw_Line(font, start, text, x, y, w, width, a8, index, xpos, color, a9, a10)) {
+					if (!Draw_Line(font, start, text, x, y, w, width, alignment, index, xpos, color, reveal, fade)) {
 						font->UnLock(surface);
 						return true;
 					}
@@ -201,18 +201,18 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 							width -= cw;
 							text--;
 						}
-						xpos = x + Align_Offset(w, width, a8);
+						xpos = x + Align_Offset(w, width, alignment);
 						while (start < text) {
 							index++;
 							int c = color;
-							if (a9) {
-								if (index >= a9) {
+							if (reveal) {
+								if (index >= reveal) {
 									c = -1;
 								} else {
-									int remain = a9 - index - 1;
-									if (remain < a10) {
+									int remain = reveal - index - 1;
+									if (remain < fade) {
 										RGBClass rgb = Int_To_RGB(color);
-										rgb.Adjust((255 / a10) * (a10 - remain), WhiteColor);
+										rgb.Adjust((255 / fade) * (fade - remain), WhiteColor);
 										c = DSurface::Build_Hicolor_Pixel(rgb);
 									}
 								}
@@ -224,7 +224,7 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 							xpos = font->Blit(*start++, xpos, y, c);
 						}
 						if (text == saved) {
-							saved = 0;
+							saved = NULL;
 							start++;
 						}
 						width = 0;
@@ -243,18 +243,18 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 		text++;
 	}
 
-	xpos = x + Align_Offset(w, width, a8);
+	xpos = x + Align_Offset(w, width, alignment);
 	while (start < text) {
 		index++;
 		int c = color;
-		if (a9) {
-			if (index >= a9) {
+		if (reveal) {
+			if (index >= reveal) {
 				c = -1;
 			} else {
-				int remain = a9 - index - 1;
-				if (remain < a10) {
+				int remain = reveal - index - 1;
+				if (remain < fade) {
 					RGBClass rgb = Int_To_RGB(color);
-					rgb.Adjust((255 / a10) * (a10 - remain), WhiteColor);
+					rgb.Adjust((255 / fade) * (fade - remain), WhiteColor);
 					c = DSurface::Build_Hicolor_Pixel(rgb);
 				}
 			}
@@ -270,21 +270,21 @@ bool BitText::DrawText(BitFont * font, Surface * surface, wchar_t const * text, 
 }
 
 // FUNCTION: GAMEMD 0x00435340
-bool BitText::DrawShadow(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int a8, int a9, int a10)
+bool BitText::DrawShadow(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int alignment, int reveal, int fade)
 {
 	if (!font) {
 		return false;
 	}
 	font->Set_Tab_Origin(x);
-	unsigned short c = font->DefaultColor2;
+	unsigned short c = font->ShadowColor;
 	unsigned short old = font->SetColor(c);
-	DrawText(font, surface, text, x + 1, y + 1, w, h, a8, a9, a10);
+	DrawText(font, surface, text, x + 1, y + 1, w, h, alignment, reveal, fade);
 	font->SetColor(old);
-	return DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
+	return DrawText(font, surface, text, x, y, w, h, alignment, reveal, fade);
 }
 
 // FUNCTION: GAMEMD 0x004353F0
-bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int a8, int a9, int a10)
+bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, int x, int y, int w, int h, int alignment, int reveal, int fade)
 {
 	if (!font) {
 		return false;
@@ -293,12 +293,12 @@ bool BitText::DrawBold(BitFont * font, Surface * surface, wchar_t const * text, 
 	bool result;
 	if (font->IsBold) {
 		font->Spacing = 2;
-		DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
+		DrawText(font, surface, text, x, y, w, h, alignment, reveal, fade);
 		x++;
-		result = DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
+		result = DrawText(font, surface, text, x, y, w, h, alignment, reveal, fade);
 		font->Spacing = 1;
 	} else {
-		result = DrawText(font, surface, text, x, y, w, h, a8, a9, a10);
+		result = DrawText(font, surface, text, x, y, w, h, alignment, reveal, fade);
 	}
 	return result;
 }
@@ -320,11 +320,11 @@ void __stdcall Release_Font(BitFont * font)
 {
 	delete font;
 	if (font == BitFont::Instance) {
-		BitFont::Instance = 0;
+		BitFont::Instance = NULL;
 	}
 }
 
-BitFont * BitFont::Instance = 0;
+BitFont * BitFont::Instance = NULL;
 
 // SYNTHETIC: GAMEMD 0x00435560
 // ??_GBitText@@UAEPAXI@Z

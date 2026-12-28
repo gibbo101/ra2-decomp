@@ -3,12 +3,13 @@
 #pragma once
 
 #include "win.h"
+#include "ownrdraw.h"
 
 namespace OwnerDraw {
 
 inline void Append_Wide_Combo_Item(HWND control, wchar_t const * text)
 {
-	SendMessage(control, 0x4C1, -1, (LPARAM)text);
+	SendMessage(control, OD_COMBOINSERTSTRINGW, -1, (LPARAM)text);
 }
 
 }

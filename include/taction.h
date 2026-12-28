@@ -111,7 +111,7 @@ class TActionClass : public AbstractClass
 		Coord Waypoint_As_Coord(void);
 		void Set_Text(char const * text);
 		char * Get_Text(void);
-		static int GetMode(TActionType action);
+		static int Action_Needs(TActionType action);
 
 		bool operator() (HouseClass * house, ObjectClass * object, TriggerClass * trigger, Cell const & cell);
 
@@ -125,10 +125,9 @@ class TActionClass : public AbstractClass
 		bool TAction_CREATE_TEAM(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_DESTROY_TEAM(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_CLEAR_MODES(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
-		bool TAction_SPAWN_TEAM(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
-		bool TAction_SPAWN_TEAM_AT_WP(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
-		bool TAction_ALL_HUNT(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_REINFORCEMENTS(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
+		bool TAction_REINFORCEMENTS_SPECIAL(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
+		bool TAction_ALL_HUNT(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_DZ(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_FIRE_SALE(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_PLAY_MOVIE(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
@@ -211,7 +210,6 @@ class TActionClass : public AbstractClass
 		bool TAction_SET_TEAM_AIRCRAFT_RATIO(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_SET_TEAM_INFANTRY_RATIO(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_SET_TEAM_UNIT_RATIO(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
-		bool TAction_REINFORCEMENTS_SPECIAL(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_WAKEUP_SELF(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_WAKEUP_ALL_SLEEP(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);
 		bool TAction_WAKEUP_ALL_HARMLESS(HouseClass * house, ObjectClass * object, TriggerClass * trig, Cell const & cell);

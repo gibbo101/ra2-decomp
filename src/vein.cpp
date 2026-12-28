@@ -97,10 +97,10 @@ inline VeinholeLogic::VeinholeLogic(bool) :
 DynamicVectorClass<VeinholeMonsterClass *> VeinholeMonsterClass::VeinholeMonsters;
 
 
-extern double const DAT_007F6620 = 0.004;
-extern double const DAT_007F6628 = 0.1;
-extern int const DAT_007F6630 = 5;
-extern int const DAT_007F6634 = 4;
+extern double const VeinholeIdleLoopChance = 0.004;
+extern double const VeinholeAttackLoopChance = 0.1;
+extern int const MaxVeinGrowth = 5;
+extern int const MaxVeinShrink = 4;
 
 // FUNCTION: GAMEMD 0x0074C420
 VeinholeMonsterClass::VeinholeMonsterClass(NoInitClass const & x) :
@@ -284,7 +284,7 @@ void VeinholeMonsterClass::AI(void)
 				if (Map.Is_Something_Nearby(CellID, 2)) {
 					DesiredState = ALERT;
 				} else if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < DAT_007F6620) {
+					if ((abs(Scen->RandomNumber()) % 10000) * 0.0001 < VeinholeIdleLoopChance) {
 						Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 						Control.Set_Step(-1);
 					}
@@ -327,7 +327,7 @@ void VeinholeMonsterClass::AI(void)
 		}
 		if (LogicTimer != 0 || IsToPuffGas) {
 			if (Control.Fetch_Stage() == _state_transition_stage[CurrentState]) {
-				if (Random_Double(0.0, 1.0) < DAT_007F6628) {
+				if (Random_Double(0.0, 1.0) < VeinholeAttackLoopChance) {
 					Control.Set_Stage(_state_loop_stage[CurrentState] - 1);
 					Control.Set_Step(-1);
 				}
@@ -406,11 +406,11 @@ void VeinholeMonsterClass::Draw_It(void)
 
 		Point2D drawpoint;
 		TacticalMap->Coord_To_Pixel(coord, drawpoint);
-		int height = 15 * Map[CellID].Height;
+		int height = (ISO_TILE_PIXEL_H / 2) * Map[CellID].Height;
 		drawpoint.Y += -58 - height;
 		TacticalMap->Add_To_Selectables(this, Point2D(drawpoint.X, TacticalRect.Y + drawpoint.Y + 58));
 		ConvertClass * drawer = ColorSchemes[PlayerPtr->Scheme]->Converter;
-		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, TacticalRect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
+		Draw_Shape(*LogicalSurface, *drawer, shape, frame, drawpoint, TacticalRect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, -17 - height, ZGRAD_GROUND, Map[coord].TileBrightness);
 	}
 }
 
@@ -484,7 +484,7 @@ void VeinholeMonsterClass::Grow(void)
 {
 	if (GrowthLogic.GrowthQueue && GrowthLogic.GrowthCount <= Rule->MaxVeinholeGrowth - 40 && VeinCount <= Rule->MaxVeinholeGrowth - 100 && Scen->IsVeinGrowth) {
 		int index = 0;
-		int count = (abs(Scen->RandomNumber) % 5) + 1;
+		int count = (abs(Scen->RandomNumber) % MaxVeinGrowth) + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {
@@ -536,7 +536,7 @@ void VeinholeMonsterClass::Shrink(void)
 {
 	if (GrowthLogic.GrowthQueue != NULL) {
 		int index = 0;
-		int count = abs(Scen->RandomNumber()) % 4 + 1;
+		int count = abs(Scen->RandomNumber()) % MaxVeinShrink + 1;
 		CellNode * node = GrowthLogic.GrowthQueue->Extract_Min();
 
 		while (index < count && node != NULL) {

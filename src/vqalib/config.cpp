@@ -11,17 +11,17 @@
 static VQAConfig _defaultconfig = {
 	0,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
 	NULL,
 
@@ -33,11 +33,11 @@ static VQAConfig _defaultconfig = {
 
 	-1,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
 	VQAOPTF_AUDIO,
 
@@ -45,7 +45,7 @@ static VQAConfig _defaultconfig = {
 
 	3,
 
-	0,
+	NULL,
 
 	NULL,
 
@@ -57,19 +57,19 @@ static VQAConfig _defaultconfig = {
 
 	0x7FFF7FFF,
 
-	0,
+	NULL,
 
 	NULL,
 
 	-1,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
-	0,
+	NULL,
 
 	0
 };

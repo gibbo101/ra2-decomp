@@ -128,7 +128,7 @@ static int Read_CSF_Header(char const * name)
 {
 	CCFileClass file(name);
 	int ok = 0;
-	if (file.Is_Available(0) && file.Open()) {
+	if (file.Is_Available() && file.Open()) {
 		CSFHeader header;
 		if (file.Read(&header, sizeof(header)) == sizeof(header) && header.Signature == CSF_SIGNATURE) {
 			StringTable::LabelCount = header.NumLabels;
@@ -244,7 +244,7 @@ int __fastcall StringTable::ReadFile(char const *name)
 			}
 			file.Read(&length, sizeof(length));
 			if (length != 0) {
-				file.Read(WideTextBuffer, length * 2);
+				file.Read(WideTextBuffer, length * sizeof(wchar_t));
 			}
 			WideTextBuffer[length] = 0;
 			Decode_String(WideTextBuffer);
@@ -427,8 +427,8 @@ int __fastcall Wide_Message_Box(HWND window, wchar_t const * text, wchar_t const
 {
 	char text_buffer[0x1400];
 	char caption_buffer[0x800];
-	WideCharToMultiByte(0, 0, text, -1, text_buffer, sizeof(text_buffer), 0, 0);
-	WideCharToMultiByte(0, 0, caption, -1, caption_buffer, sizeof(caption_buffer), 0, 0);
+	WideCharToMultiByte(CP_ACP, 0, text, -1, text_buffer, sizeof(text_buffer), NULL, NULL);
+	WideCharToMultiByte(CP_ACP, 0, caption, -1, caption_buffer, sizeof(caption_buffer), NULL, NULL);
 	return MessageBoxA(window, text_buffer, caption_buffer, type);
 }
 
@@ -468,9 +468,9 @@ char * __fastcall Wide_To_Narrow(wchar_t const * text)
 		return NULL;
 	}
 	char * buffer = WideToNarrowTextBuffers[NarrowIndex];
-	WideToCharString(buffer, text, 0x400);
-	buffer[0x3FF] = 0;
-	NarrowIndex = (NarrowIndex + 1) & 7;
+	WideToCharString(buffer, text, sizeof(WideToNarrowTextBuffers[0]));
+	buffer[sizeof(WideToNarrowTextBuffers[0]) - 1] = 0;
+	NarrowIndex = (NarrowIndex + 1) & (ARRAY_SIZE(WideToNarrowTextBuffers) - 1);
 	return buffer;
 }
 
@@ -481,9 +481,9 @@ wchar_t * __fastcall Narrow_To_Wide(char const * text)
 		return NULL;
 	}
 	wchar_t * buffer = NarrowToWideTextBuffers[WideIndex];
-	Char_To_Wide(buffer, text, 0x400);
-	buffer[0x3FF] = 0;
-	WideIndex = (WideIndex + 1) & 7;
+	Char_To_Wide(buffer, text, ARRAY_SIZE(NarrowToWideTextBuffers[0]));
+	buffer[ARRAY_SIZE(NarrowToWideTextBuffers[0]) - 1] = 0;
+	WideIndex = (WideIndex + 1) & (ARRAY_SIZE(NarrowToWideTextBuffers) - 1);
 	return buffer;
 }
 

@@ -216,7 +216,7 @@ int MSFont::Get_Character_Width(wchar_t character)
 		index = (216 <= index) ? 216 : index;
 
 		int shape_frame = index * 3;
-		return(FontFile->GetFrameBounds(shape_frame + 2).Width + 1);
+		return(FontFile->Get_Rect(shape_frame + 2).Width + 1);
 	}
 	return(0);
 }
@@ -238,7 +238,7 @@ void MSFont::Draw_Character(Surface * surface, wchar_t character, int x, int y, 
 
 		int shape_frame = index * 3;
 
-		Draw_Shape(*surface, *Drawer, (ShapeSet *)FontFile, shape_frame + frame, Point2D(x - FontFile->GetFrameBounds(shape_frame + 2).X, y), surface->Get_Rect(), SHAPE_WIN_REL);
+		Draw_Shape(*surface, *Drawer, (ShapeSet *)FontFile, shape_frame + frame, Point2D(x - FontFile->Get_Rect(shape_frame + 2).X, y), surface->Get_Rect(), SHAPE_WIN_REL);
 	}
 }
 
@@ -262,7 +262,7 @@ void MSFont::Draw_String(Surface * surface, wchar_t const * string, int x, int y
 
 				int shape_frame = index * 3;
 
-				Draw_Shape(*surface, *Drawer, (ShapeSet *)FontFile, shape_frame + frame, Point2D(current_x - FontFile->GetFrameBounds(shape_frame + 2).X, y), surface->Get_Rect(), SHAPE_WIN_REL);
+				Draw_Shape(*surface, *Drawer, (ShapeSet *)FontFile, shape_frame + frame, Point2D(current_x - FontFile->Get_Rect(shape_frame + 2).X, y), surface->Get_Rect(), SHAPE_WIN_REL);
 			}
 
 			current_x += Get_Character_Width(*string);

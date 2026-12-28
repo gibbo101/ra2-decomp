@@ -13,7 +13,7 @@ class LightningStorm
 		static bool HasDeferment(void);
 		static void PrintMessage(void);
 		static void Stop(void);
-		static void Strike2(Coord coord);
+		static void Lightning_Strike(Coord coord);
 
 		static Cell Coords;
 		static DynamicVectorClass<AnimClass const *> CloudsManifesting;
@@ -25,6 +25,15 @@ class LightningStorm
 		static int Deferment;
 		static bool TimeToEnd;
 		static HouseClass * Owner;
+};
+
+enum PsyDomStatus {
+	PSYDOM_INACTIVE,
+	PSYDOM_FIRST_ANIM,
+	PSYDOM_FIRE,
+	PSYDOM_SECOND_ANIM,
+	PSYDOM_RESET,
+	PSYDOM_OVER
 };
 
 class PsyDom
@@ -40,6 +49,12 @@ class PsyDom
 		static int Status;
 		static AnimClass * Anim;
 		static HouseClass * Owner;
+};
+
+enum NukeFlashStatus {
+	NUKEFLASH_INACTIVE,
+	NUKEFLASH_FADE_IN,
+	NUKEFLASH_FADE_OUT
 };
 
 class NukeFlash

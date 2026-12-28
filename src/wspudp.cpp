@@ -51,10 +51,10 @@
 
 extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl Get_Packet_Loss_Percent(void);
-extern int DAT_00841F34;
-extern int DAT_00841F38;
-extern int DAT_00841F3C;
-bool DAT_00B78124;
+extern int AlternateSendPort;
+extern int AlternateListenPort;
+extern int PacketRouterLocalPort;
+bool UDPBadPacketSeen;
 
 // FUNCTION: GAMEMD 0x007B2DB0
 UDPInterfaceClass::UDPInterfaceClass (void) : BASECLASS()
@@ -298,7 +298,7 @@ bool UDPInterfaceClass::Open_Socket ( SOCKET )
 	}
 
 	addr.sin_family = AF_INET;
-	addr.sin_port = htons ( (unsigned short) DAT_00841F38);
+	addr.sin_port = htons ( (unsigned short) AlternateListenPort);
 	addr.sin_addr.s_addr = htonl (INADDR_ANY);
 
 	DebugString("About to bind the UDP socket\n");
@@ -385,7 +385,7 @@ void UDPInterfaceClass::Stop_Listening (void)
 // FUNCTION: GAMEMD 0x007B3920
 void UDPInterfaceClass::Add_Peer (unsigned char *address, unsigned short port)
 {
-	if (PeerCount < 16) {
+	if (PeerCount < ARRAY_SIZE(PeerPorts)) {
 		for (int i = 0; i < PeerCount; i++) {
 			if (port == PeerPorts[i] && *(unsigned int *)address == PeerAddresses[i]) {
 				return;
@@ -402,7 +402,7 @@ void UDPInterfaceClass::Add_Peer (unsigned char *address, unsigned short port)
 bool UDPInterfaceClass::Is_Reachable (unsigned char *address, unsigned short port)
 {
 	for (int i = 0; i < PeerCount; i++) {
-		if (port == PeerPorts[i] && !memcmp(address, &PeerAddresses[i], 4)) {
+		if (port == PeerPorts[i] && !memcmp(address, &PeerAddresses[i], sizeof(PeerAddresses[i]))) {
 			return(false);
 		}
 	}
@@ -482,16 +482,16 @@ int UDPInterfaceClass::Message_Handler(HWND, UINT message, UINT wParam, LONG lPa
 				packet = (WinsockBufferType *)Get_New_In_Buffer();
 				packet->BufferLen = rc - sizeof(packet->CRC);
 				packet->CRC = *((unsigned int *)(&ReceiveBuffer[0]));
-				packet->Bool1 = alternate;
-				packet->Bool2 = false;
+				packet->IsAlternate = alternate;
+				packet->Unused_18 = false;
 				memcpy(packet->Buffer, ReceiveBuffer + sizeof(packet->CRC), packet->BufferLen);
 
 				if (!Passes_CRC_Check(packet)) {
 					memcpy(packet->Address + 4, &addr.sin_addr.s_addr, 4);
 					unsigned int address = addr.sin_addr.s_addr;
 					DebugString("Throwing away malformed packet from %d . %d . %d . %d ; %d\n", address & 0xff, (address >> 8) & 0xff, (address >> 16) & 0xff, address >> 24, ntohs(addr.sin_port));
-					if (!DAT_00B78124) {
-						DAT_00B78124 = true;
+					if (!UDPBadPacketSeen) {
+						UDPBadPacketSeen = true;
 					}
 					if (packet->IsAllocated) {
 						delete packet;
@@ -551,7 +551,7 @@ int UDPInterfaceClass::Message_Handler(HWND, UINT message, UINT wParam, LONG lPa
 
 			if (alternate) {
 				if (addr.sin_addr.s_addr != htonl(INADDR_LOOPBACK)) {
-					addr.sin_port = htons((unsigned short)DAT_00841F34);
+					addr.sin_port = htons((unsigned short)AlternateSendPort);
 					addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 				}
 			} else {
@@ -563,13 +563,13 @@ int UDPInterfaceClass::Message_Handler(HWND, UINT message, UINT wParam, LONG lPa
 				if (!memcmp(packet->Address + 4, (unsigned char *)&Session.PacketRouterAddressTranslate + 4, 4)
 					&& (Session.Players.Count() == 0 || Session.PacketRouterAddressTranslate == Session.Players[0]->Address)) {
 					addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-					addr.sin_port = htons((unsigned short)DAT_00841F3C);
+					addr.sin_port = htons((unsigned short)PacketRouterLocalPort);
 				}
 			}
 
 			{
 				unsigned char ip[4];
-				memcpy(ip, &addr.sin_addr.s_addr, 4);
+				memcpy(ip, &addr.sin_addr.s_addr, sizeof(ip));
 				if (Is_Reachable(ip, ntohs(addr.sin_port))) {
 					DebugString("sendto %d.%d.%d.%d ; %d\n", ip[0], ip[1], ip[2], ip[3], ntohs(addr.sin_port));
 					rc = sendto(socket, ((char const *)packet->Buffer) - sizeof(packet->CRC), packet->BufferLen + sizeof(packet->CRC), 0, (LPSOCKADDR)&addr, sizeof(addr));

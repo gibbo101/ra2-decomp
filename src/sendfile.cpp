@@ -54,19 +54,21 @@ void __fastcall WideToCharString(char * dest, wchar_t const * src, int count);
 // SYNTHETIC: GAMEMD 0x00693B30 SYMBOL
 // _$E62
 
+#define RESPONSE_TIMEOUT TIMER_MINUTE
+
 // FUNCTION: GAMEMD 0x00693B50
 int Send_Timeout_For_Type(int type)
 {
 	int t;
 	switch (type) {
-	case 3:
-		t = 0xE10;
+	case GAME_IPX:
+		t = TIMER_MINUTE;
 		break;
-	case 4:
-		t = 0x2A30;
+	case GAME_INTERNET:
+		t = 3 * TIMER_MINUTE;
 		break;
 	default:
-		t = 0xE10;
+		t = TIMER_MINUTE;
 		break;
 	}
 	return t;
@@ -74,7 +76,7 @@ int Send_Timeout_For_Type(int type)
 
 #include "dbgprint.h"
 User * Get_Channel_Host(void);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 char * __fastcall Wide_To_Narrow(wchar_t const * text);
 wchar_t * __fastcall Narrow_To_Wide(char const * text);
 bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametype, bool show_progress);
@@ -100,7 +102,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 
 	DebugString("Requesting file download\n");
 
-	response_timer = 0xE10;
+	response_timer = RESPONSE_TIMEOUT;
 
 	if (gametype == GAME_MODEM || gametype == GAME_NULL_MODEM) {
 		memset((void *)&send_packet, 0, sizeof(send_packet));
@@ -131,7 +133,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 		return(false);
 	}
 
-	response_timer = 0xE10;
+	response_timer = RESPONSE_TIMEOUT;
 	if (gametype == GAME_MODEM || gametype == GAME_NULL_MODEM) {
 		do {
 			Call_Back();
@@ -178,7 +180,7 @@ bool Get_File_From_Host(char * return_name, int gametype, bool show_progress)
 
 	DebugString("Sending file info received ack\n");
 
-	response_timer = 0xE10;
+	response_timer = RESPONSE_TIMEOUT;
 	if (gametype == GAME_MODEM || gametype == GAME_NULL_MODEM) {
 		memset((void *)&send_packet, 0, sizeof(send_packet));
 		send_packet.Command = SERIAL_FILE_INFO_ACK;
@@ -245,7 +247,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 
 	if (show_progress) {
 		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x163), false, true);
 		Darken_Surface(NULL, true);
 		Progress.Display_Progress();
@@ -255,7 +257,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 	response_timer = Send_Timeout_For_Type(gametype);
 	if (Session.Type == GAME_INTERNET) {
 		Ipx.Save_Timing();
-		Ipx.Set_External_Timing(120, -1, 1200);
+		Ipx.Set_External_Timing(2 * TIMER_SECOND, -1, 20 * TIMER_SECOND);
 	}
 	response_timer = Send_Timeout_For_Type(gametype);
 	progress = 0;
@@ -270,7 +272,7 @@ bool Receive_Remote_File(char * file_name, unsigned int file_length, int gametyp
 						block_received[receive_packet->BlockNumber] = true;
 						received_count++;
 						progress += 100;
-						response_timer = 1800;
+						response_timer = RESPONSE_TIMEOUT / 2;
 						DebugString("Received file chunk %d\n", receive_packet->BlockNumber);
 						memcpy(file_buffer + (MAX_SEND_FILE_PACKET_SIZE) * receive_packet->BlockNumber,
 							receive_packet->RawData, receive_packet->BlockLength);
@@ -386,7 +388,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 	}
 	file_length = send_file.Size();
 
-	response_timer = 0xE10;
+	response_timer = RESPONSE_TIMEOUT;
 
 	DebugString("Sending file info to clients\n");
 
@@ -442,7 +444,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 		count = Session.RequestCount;
 	}
 
-	response_timer = 0xE10;
+	response_timer = RESPONSE_TIMEOUT;
 
 	if (gametype == GAME_MODEM || gametype == GAME_NULL_MODEM) {
 		do {
@@ -475,7 +477,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 
 	if (show_progress) {
 		Progress.Initialize(100, 1, NULL);
-		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+		Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		Progress.Set_Layout(Point2D(-1, -1), StringTable::LoadString("GUI:MapTransfer", NULL, "D:\\ra2mdpost\\SendFile.CPP", 0x292), false, true);
 		Darken_Surface(NULL, true);
 		Progress.Display_Progress();
@@ -485,7 +487,7 @@ bool Send_Remote_File(char const * file_name, int gametype, bool send_to_all, bo
 	response_timer = Send_Timeout_For_Type(gametype);
 	if (Session.Type == GAME_INTERNET) {
 		Ipx.Save_Timing();
-		Ipx.Set_External_Timing(240, -1, 1200);
+		Ipx.Set_External_Timing(4 * TIMER_SECOND, -1, 20 * TIMER_SECOND);
 	}
 	response_timer = Send_Timeout_For_Type(gametype);
 	progress = 0;
@@ -614,7 +616,7 @@ bool Find_Local_Scenario(char * filename, unsigned int length, char * digest, bo
 
 				if (!file.Is_Available() && checkcd == true) {
 					MultiMission * mm = Session.Scenarios[index];
-					if (!mm->Is_On_CD((DiskID)CD::Get_Current_Disk(60))) {
+					if (!mm->Is_On_CD((DiskID)CD::Get_Current_Disk(TIMER_SECOND))) {
 						CD::Set_Required_Disk(mm->On_Which_CD());
 					}
 					Session.Suspended++;

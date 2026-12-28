@@ -5,6 +5,6 @@
 #include "wspudp.h"
 
 int UDPInterfaceClass::UDPListenPort = 1234;
-int DAT_00841F34 = 1235;
-int DAT_00841F38 = 1236;
-int DAT_00841F3C = 1237;
+int AlternateSendPort = 1235;
+int AlternateListenPort = 1236;
+int PacketRouterLocalPort = 1237;

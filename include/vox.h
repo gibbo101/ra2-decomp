@@ -44,8 +44,8 @@ class VoxClass
 		bool LoadFromINI(INIClass & ini);
 		char const * GetFilename(void) const;
 
-		static void Play(char const * name, int a = -1, int b = -1);
-		static void PlayIndex(int index, int a = -1, int b = -1);
+		static void Play(char const * name, int type = -1, int priority = -1);
+		static void PlayIndex(int index, int type = -1, int priority = -1);
 		static void SilenceIndex(int index);
 
 		char Name[0x28];

@@ -115,9 +115,11 @@ extern int WestwoodOnline_GameID;
 #include "wspipx.h"
 #include "wsproto.h"
 #include "bench.hh"
+#include "intensty.hh"
 #include <stddef.h>
 #include "stringtable.h"
 #include "narrow.h"
+#include "wolopt.h"
 
 extern int WestwoodOnline_Tournament;
 
@@ -150,18 +152,19 @@ extern int WestwoodOnline_Tournament;
 // SYNTHETIC: GAMEMD 0x00683260 SYMBOL
 // _$E44
 bool Read_Scenario(char const * fname);
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 void __fastcall Dropship_Screen(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall IME_Detach_Context(void);
-void __fastcall Set_Chat_Auto_Reply(bool a, wchar_t const * text);
+void __fastcall Set_Chat_Auto_Reply(bool enabled, wchar_t const * text);
 
 #include "audattr.h"
+
 extern AudioAttribs * AudioGroupAttribs1;
-int VolumeBeforePause = 16384;
+int VolumeBeforePause = AUDIO_LEVEL_MAX;
 bool InputLockedBeforeHold;
 extern int ScenarioInputUnlockFrame;
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 void __fastcall Audio_Pause_All(void);
 void __fastcall Audio_Resume_All(void);
 
@@ -279,7 +282,7 @@ void ScenarioClass::Reset(void)
 	IsTruckCrate = false;
 	IsMoneyTiberium = false;
 	IsIgnoreGlobalAITriggers = false;
-	PlayerSideIndex = 0;
+	PlayerSideIndex = SIDE_GDI;
 	IsMultiplayerOnly = false;
 	IsCrateBeenPickedUp = false;
 	FadeTimer = 0;
@@ -316,9 +319,9 @@ void ScenarioClass::Reset(void)
 	Stage = 0;
 	IsInputLocked = false;
 	IsTiberiumDeathToVisceroid = true;
-	ParTimeEasy = 3600;
-	ParTimeMedium = 3600;
-	ParTimeDifficult = 3600;
+	ParTimeEasy = TIMER_MINUTE;
+	ParTimeMedium = TIMER_MINUTE;
+	ParTimeDifficult = TIMER_MINUTE;
 	UnderParTitle[0] = '\0';
 	UnderParMessage[0] = '\0';
 	OverParTitle[0] = '\0';
@@ -372,7 +375,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	} else {
 		if (Session.Options.ScenarioIndex != -1) {
 			MultiMission * multi = Session.Scenarios[Session.Options.ScenarioIndex];
-			if (multi->Is_On_CD((DiskID)CD::Get_Current_Disk(60)) == false) {
+			if (multi->Is_On_CD((DiskID)CD::Get_Current_Disk(TIMER_SECOND)) == false) {
 				CD::Set_Required_Disk(multi->On_Which_CD());
 			}
 		}
@@ -466,7 +469,7 @@ void Pause_Scenario(void)
 {
 	Audio_Pause_All();
 	VolumeBeforePause = AudioLevelGetVal(&AudioGroupAttribs1->VolumeLevel);
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, AUDIO_VOLUME_MAX);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 		DebugString("Paused ElapsedTimer = %ld\n", Scen->ElapsedTimer.Value());
@@ -500,7 +503,7 @@ void Resume_Scenario(void)
 	}
 
 	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, VolumeBeforePause);
-	VolumeBeforePause = 0x4000;
+	VolumeBeforePause = AUDIO_VOLUME_MAX;
 	Pause_Ingame_Movie(false);
 	Audio_Resume_All();
 }
@@ -509,7 +512,7 @@ void Resume_Scenario(void)
 void __fastcall Hold_Scenario(int seconds)
 {
 	if (seconds) {
-		Scen->PauseTimer = seconds * 60;
+		Scen->PauseTimer = seconds * TIMER_SECOND;
 		if (Scen->IsGamePaused) {
 			return;
 		}
@@ -560,7 +563,7 @@ void Lock_Scenario_Input(void)
 	}
 
 	Scen->IsInputLocked = true;
-	UserInputLocked = true;
+	IgnoreInput = true;
 	Keyboard->Clear();
 	ScenarioInputUnlockFrame = 0;
 }
@@ -575,7 +578,7 @@ void Unlock_Scenario_Input(void)
 	}
 
 	Scen->IsInputLocked = false;
-	UserInputLocked = false;
+	IgnoreInput = false;
 	Keyboard->Clear();
 	ScenarioInputUnlockFrame = 0;
 }
@@ -670,6 +673,8 @@ void __fastcall Set_Palette(PaletteClass const & palette, int rate, void (* call
 bool Wait_For_Players_To_Load(void);
 namespace Game { namespace Network { extern int Tournament;  } }
 #include "ownertalk.h"
+#include "country.hh"
+#include "voxtype.hh"
 ConvertClass * __fastcall Get_Load_Bar_Converter(void);
 void __fastcall Multiplayer_Last_Minute_Fixups(bool official);
 
@@ -726,8 +731,8 @@ bool Read_Scenario(char const * fname)
 			}
 		} else {
 			int house = Session.Players[0]->Player.House;
-			if (house == -3) {
-				house = 0;
+			if (house == LOBBY_OBSERVER) {
+				house = COUNTRY_AMERICA;
 			}
 			side = HouseTypes[house]->Side;
 		}
@@ -739,7 +744,7 @@ bool Read_Scenario(char const * fname)
 		if (Session.Type == GAME_NORMAL) {
 			Progress.Set_Graphic_Data("SPLDBR.SHP", NULL, Get_Load_Bar_Converter());
 		} else {
-			Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, 0);
+			Progress.Set_Graphic_Data("PROGBARM.SHP", NULL, NULL);
 		}
 
 		bool single = (Session.Type == GAME_NORMAL);
@@ -781,7 +786,7 @@ bool Read_Scenario(char const * fname)
 
 	if (!read_ok) {
 		DebugString("Error - Unable to read scenario: %s\n", name);
-		Set_Palette(GamePalette, 7, Call_Back);
+		Set_Palette(GamePalette, FADE_PALETTE_FAST, Call_Back);
 		WWMessageBox().Process(StringTable::LoadString("TXT_UNABLE_READ_SCENARIO", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x50d), StringTable::LoadString("TXT_OK", NULL, "D:\\ra2mdpost\\Scenario.CPP", 0x50d), NULL, NULL, false);
 
 		ScenarioInit--;
@@ -796,12 +801,12 @@ bool Read_Scenario(char const * fname)
 	Session.Messages.Init(
 		TacticalRect.X + 3, TacticalRect.Y,
 		6,
-		98,
+		MAX_MESSAGE_LENGTH - 14,
 		7 * 2,
 		-1, -1,
 		0,
 		20,
-		98,
+		MAX_MESSAGE_LENGTH - 14,
 		TacticalRect.Width - 6);
 
 	Fill_In_Data();
@@ -884,17 +889,17 @@ void Fill_In_Data(void)
 	for (index = 0; index < TagTypes.Count(); index++) {
 		TagTypeClass * tp = TagTypes[index];
 
-		if (tp->Attaches_To() & 4) {
+		if (tp->Attaches_To() & ATTACH_MAP) {
 			MapTags.Add(Find_Or_Make(tp));
 		}
 
-		if (tp->Attaches_To() & 0x10) {
+		if (tp->Attaches_To() & ATTACH_GENERAL) {
 			LogicTags.Add(Find_Or_Make(tp));
 		}
 
-		if (tp->Attaches_To() & 8) {
+		if (tp->Attaches_To() & ATTACH_HOUSE) {
 			TagClass * tt = Find_Or_Make(tp);
-			HouseClass * house = HouseClass::FindByCountryIndex(tt->Class->FirstTrigger->House->House);
+			HouseClass * house = HouseClass::House_From_HousesType(tt->Class->FirstTrigger->House->House);
 			if (house != NULL) {
 				house->HouseTags.Add(tt);
 			}
@@ -906,7 +911,7 @@ void Fill_In_Data(void)
 	for (index = 0; index < TagTypes.Count(); index++) {
 		TagTypeClass * tp = TagTypes[index];
 		if (tp->Is_Allow_Win()) {
-			HouseClass * owner = HouseClass::FindByCountryIndex(tp->FirstTrigger->House->HeapID);
+			HouseClass * owner = HouseClass::House_From_HousesType(tp->FirstTrigger->House->HeapID);
 			owner->Blockage++;
 		}
 	}
@@ -1000,8 +1005,8 @@ void Clear_Scenario(void)
 
 	Scen->UniqueID = 1000 * 1000;
 	Scen->RandomNumber.IsLocked = true;
-	VolumeBeforePause = 0x4000;
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+	VolumeBeforePause = AUDIO_VOLUME_MAX;
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, AUDIO_VOLUME_MAX);
 	Sound_Clear_Static();
 
 	PlayerPtr = NULL;
@@ -1053,7 +1058,7 @@ void Clear_Scenario(void)
 	MapTags.Clear();
 	LogicTags.Clear();
 
-	Scen->ParTimeEasy = 3600;
+	Scen->ParTimeEasy = TIMER_MINUTE;
 	Scen->ParTimeMedium = Scen->ParTimeEasy;
 	Scen->ParTimeDifficult = Scen->ParTimeEasy;
 	Scen->UnderParTitle[0] = '\0';
@@ -1103,11 +1108,11 @@ void Clear_Scenario(void)
 void __fastcall Load_Interface_Art(void);
 void __fastcall Stop_Ingame_Movie(void);
 void __fastcall Audio_Stop_Events(void);
-void __fastcall Speech_Stop(bool a);
+void __fastcall Speech_Stop(bool clear);
 void __fastcall Aux_Stream_Stop(void);
-void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * p);
-void __fastcall AudioLevelWaitFade(AudioLevel * p);
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Audio_Level_Fade_To_Zero(AudioLevel * level);
+void __fastcall AudioLevelWaitFade(AudioLevel * level);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 bool Net2Init_Network(void);
 namespace CopyProtection { bool CheckProtectedData(void); }
 void Disconnect_Gracefully(void);
@@ -1138,7 +1143,7 @@ void Do_Win(void)
 	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
 	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
-	int timeout = TickCount + 300;
+	int timeout = TickCount + 5 * TIMER_SECOND;
 
 	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
@@ -1148,7 +1153,7 @@ void Do_Win(void)
 	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, AUDIO_VOLUME_MAX);
 	Toggle_Display_Mode(false);
 
 	if (Session.Type != GAME_NORMAL) {
@@ -1178,8 +1183,8 @@ void Do_Win(void)
 			}
 
 			Session.CurGame++;
-			if (Session.CurGame >= 4) {
-				Session.CurGame = 3;
+			if (Session.CurGame >= MAX_MULTI_GAMES) {
+				Session.CurGame = MAX_MULTI_GAMES - 1;
 			}
 		}
 
@@ -1260,10 +1265,10 @@ void Do_Win(void)
 	Scen->Scenario++;
 
 	int saved_ai_players;
-	int saved_difficulties[8];
-	int saved_countries[8];
-	int saved_colors[8];
-	NodeNameType * saved_slots[8];
+	int saved_difficulties[MAX_PLAYERS];
+	int saved_countries[MAX_PLAYERS];
+	int saved_colors[MAX_PLAYERS];
+	NodeNameType * saved_slots[MAX_PLAYERS];
 
 	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 		if (Session.Type == GAME_IPX) {
@@ -1315,10 +1320,10 @@ void Do_Win(void)
 		Session.Create_Connections();
 
 		if (Session.Type == GAME_IPX) {
-			Ipx.Set_Timing((Ipx.Global_Response_Time() + 2 < 15 ? 15 : Ipx.Global_Response_Time() + 2), -1, 600, true);
-			Ipx.Set_External_Timing((Ipx.Global_Response_Time() + 2 < 60 ? 60 : Ipx.Global_Response_Time() + 2), -1, 600);
+			Ipx.Set_Timing((Ipx.Global_Response_Time() + 2 < TIMER_SECOND / 4 ? TIMER_SECOND / 4 : Ipx.Global_Response_Time() + 2), -1, 10 * TIMER_SECOND, true);
+			Ipx.Set_External_Timing((Ipx.Global_Response_Time() + 2 < TIMER_SECOND ? TIMER_SECOND : Ipx.Global_Response_Time() + 2), -1, 10 * TIMER_SECOND);
 		} else if (Session.Type == GAME_INTERNET && Session.PrecalcDesiredFrameRate == 0) {
-			Ipx.Set_Timing((Ipx.Global_Response_Time() + 2 < 60 ? 60 : Ipx.Global_Response_Time() + 2), -1, 600, true);
+			Ipx.Set_Timing((Ipx.Global_Response_Time() + 2 < TIMER_SECOND ? TIMER_SECOND : Ipx.Global_Response_Time() + 2), -1, 10 * TIMER_SECOND, true);
 		}
 	}
 
@@ -1329,7 +1334,7 @@ void Do_Win(void)
 	}
 
 	Map.Render();
-	Set_Palette(GamePalette, 7, Call_Back);
+	Set_Palette(GamePalette, FADE_PALETTE_FAST, Call_Back);
 }
 
 // FUNCTION: GAMEMD 0x00685DC0
@@ -1357,7 +1362,7 @@ void Do_Lose(void)
 	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
 	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
-	int timeout = TickCount + 300;
+	int timeout = TickCount + 5 * TIMER_SECOND;
 
 	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
@@ -1367,7 +1372,7 @@ void Do_Lose(void)
 	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, AUDIO_VOLUME_MAX);
 
 	bool finished = false;
 
@@ -1396,8 +1401,8 @@ void Do_Lose(void)
 			}
 
 			Session.CurGame++;
-			if (Session.CurGame >= 4) {
-				Session.CurGame = 3;
+			if (Session.CurGame >= MAX_MULTI_GAMES) {
+				Session.CurGame = MAX_MULTI_GAMES - 1;
 			}
 		}
 
@@ -1424,10 +1429,10 @@ void Do_Lose(void)
 		}
 
 		int saved_ai_players;
-		int saved_difficulties[8];
-		int saved_countries[8];
-		int saved_colors[8];
-		NodeNameType * saved_slots[8];
+		int saved_difficulties[MAX_PLAYERS];
+		int saved_countries[MAX_PLAYERS];
+		int saved_colors[MAX_PLAYERS];
+		NodeNameType * saved_slots[MAX_PLAYERS];
 
 		if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode != NULL && Session.MPGameMode->IsCampaignMode()) {
 			if (Session.Type == GAME_IPX) {
@@ -1475,10 +1480,10 @@ void Do_Lose(void)
 			Session.Create_Connections();
 
 			if (Session.Type == GAME_IPX) {
-				Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 < 15 ? 15 : Ipx.Global_Response_Time() + 2, -1, 600, true);
-				Ipx.Set_External_Timing(Ipx.Global_Response_Time() + 2 < 60 ? 60 : Ipx.Global_Response_Time() + 2, -1, 600);
+				Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 < TIMER_SECOND / 4 ? TIMER_SECOND / 4 : Ipx.Global_Response_Time() + 2, -1, 10 * TIMER_SECOND, true);
+				Ipx.Set_External_Timing(Ipx.Global_Response_Time() + 2 < TIMER_SECOND ? TIMER_SECOND : Ipx.Global_Response_Time() + 2, -1, 10 * TIMER_SECOND);
 			} else if (Session.Type == GAME_INTERNET && Session.PrecalcDesiredFrameRate == 0) {
-				Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 < 60 ? 60 : Ipx.Global_Response_Time() + 2, -1, 600, true);
+				Ipx.Set_Timing(Ipx.Global_Response_Time() + 2 < TIMER_SECOND ? TIMER_SECOND : Ipx.Global_Response_Time() + 2, -1, 10 * TIMER_SECOND, true);
 			}
 		}
 
@@ -1514,7 +1519,7 @@ void Do_Restart(void)
 	Stop_Ingame_Movie();
 
 	CDTimerClass<SystemTimerClass> timer;
-	timer = 60;
+	timer = TICKS_PER_SECOND * 4;
 	Theme.Stop(true);
 
 	Audio_Stop_Events();
@@ -1556,10 +1561,10 @@ void Do_Abort(void)
 	Theme.Stop(true);
 
 	Audio_Level_Fade_To_Zero(&AudioGroupAttribs1->VolumeLevel);
-	VoxClass::Play("EVA_BattleControlTerminated", 2, -1);
+	VoxClass::Play("EVA_BattleControlTerminated", VOX_TYPE_INTERRUPT, -1);
 	AudioLevelWaitFade(&AudioGroupAttribs1->VolumeLevel);
 
-	int timeout = TickCount + 300;
+	int timeout = TickCount + (TICKS_PER_SECOND * 20);
 
 	while (Is_Speaking() && timeout > TickCount) {
 		Call_Back();
@@ -1569,7 +1574,7 @@ void Do_Abort(void)
 	Aux_Stream_Stop();
 	Audio_Stop_Events();
 	Sound_Clear_Static();
-	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, 0x4000);
+	AudioLevelSet(&AudioGroupAttribs1->VolumeLevel, AUDIO_VOLUME_MAX);
 	Toggle_Display_Mode(false);
 	GameActive = false;
 }
@@ -1638,7 +1643,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 		int save_init = ScenarioInit;
 		ScenarioInit = 0;
 		if (Session.MPGameMode != NULL) {
-			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
+			Session.MPGameMode->Assign_Start_Positions(official);
 			Session.MPGameMode->Create_Starting_Objects();
 		} else {
 			Create_Units(official);
@@ -1659,7 +1664,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 
 	Map.Compute_Start_Pos();
 
-	HouseClass * special_hptr = HouseClass::FindByCountryIndex(HouseTypeClass::From_Name("Special"));
+	HouseClass * special_hptr = HouseClass::House_From_HousesType(HouseTypeClass::From_Name("Special"));
 
 	for (int i = 0; i < Houses.Count(); i++) {
 		Houses[i]->Base.House = Houses[i];
@@ -1692,6 +1697,7 @@ void Multiplayer_Last_Minute_Fixups(bool official)
 }
 
 #include "beacon.h"
+#include "modeteam.hh"
 bool __fastcall Prep_For_Side(int side);
 void __fastcall Assign_Starting_Points(bool official);
 void Clear_Radar_Events(void);
@@ -1853,10 +1859,10 @@ again:
 		Map.Set_Local_Dimensions(size);
 
 		Session.MPGameMode->StartingPositionsToHouseBaseCells(official);
-		if (Session.WOLWelcomeChoice == 2) {
+		if (Session.WOLWelcomeChoice == WOL_CHOICE_QUICK_COOP) {
 			Assign_Starting_Points(official);
 		} else {
-			Session.MPGameMode->StartingPositionsToHouseBaseCells2(official);
+			Session.MPGameMode->Assign_Start_Positions(official);
 		}
 	}
 
@@ -1901,10 +1907,10 @@ again:
 		HouseClass::Read_All(ini);
 		ini.Get_String(BASIC, "Player", "Americans", buffer, sizeof(buffer));
 		int index = HouseClass::FindIndexByName(buffer);
-		if (index != -1 && index <= Houses.Count()) {
+		if (index != HOUSE_NONE && index <= Houses.Count()) {
 			side = Houses[index]->Class->Side;
 		} else {
-			side = 0;
+			side = SIDE_GDI;
 		}
 		Scen->PlayerSideIndex = side;
 		if (!Prep_For_Side(side)) {
@@ -1932,10 +1938,10 @@ again:
 		char player[32];
 		ini.Get_String(BASIC, "Player", "Americans", player, sizeof(player));
 		int index = HouseClass::FindIndexByName(player);
-		if (index != -1 && index <= Houses.Count()) {
+		if (index != HOUSE_NONE && index <= Houses.Count()) {
 			side = Houses[index]->Class->Side;
 		} else {
-			side = 0;
+			side = SIDE_GDI;
 		}
 		if (!Prep_For_Side(side)) {
 			ScenarioInit--;
@@ -2159,8 +2165,8 @@ void Assign_Houses(void)
 	int count = Session.Players.Count();
 
 	for (i = 0; i < count; i++) {
-		if (Session.Players[i]->Player.House == -3) {
-			Session.Players[i]->Set_Country(0);
+		if (Session.Players[i]->Player.House == LOBBY_OBSERVER) {
+			Session.Players[i]->Set_Country(COUNTRY_AMERICA);
 		}
 	}
 
@@ -2191,13 +2197,13 @@ void Assign_Houses(void)
 		} else {
 			housep->IniName = TStringID<HOUSE_NAME_MAX>("<human player>");
 		}
-		wcsncpy(housep->UIName, player->Name, 21);
-		housep->UIName[20] = 0;
+		wcsncpy(housep->UIName, player->Name, ARRAY_SIZE(housep->UIName));
+		housep->UIName[ARRAY_SIZE(housep->UIName) - 1] = L'\0';
 		housep->IsHuman = true;
 		housep->Init_Data(player->Player.Color, (HousesType)player->Player.House, Session.Options.Credits);
 
 		housep->Scheme = Session.Color_Index_To_Scheme(player->Player.Color);
-		housep->FUN_0050B840();
+		housep->Initialize_Radar_Color();
 		housep->Update_Laser_Color();
 		housep->StartingPoint = player->Get_Start();
 		housep->StartingAllies = player->Slot.Team;
@@ -2206,7 +2212,7 @@ void Assign_Houses(void)
 			PlayerPtr = housep;
 			PlayerPtr->IsPlayerControl = true;
 		}
-		if (player->Slot.SpectatorFlag == -1) {
+		if (player->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER) {
 			ObserverHouse = housep;
 		}
 
@@ -2219,7 +2225,7 @@ void Assign_Houses(void)
 	int ai_count = 0;
 	int ai_players = Session.Options.AIPlayers;
 	for (int slot = 0; slot < ARRAY_SIZE(Session.Options.AISlots.Countries); slot++) {
-		if (ai_count < ai_players && Session.Options.AISlots.Countries[slot] != -1 && Session.Options.AISlots.Countries[slot] != -3) {
+		if (ai_count < ai_players && Session.Options.AISlots.Countries[slot] != -1 && Session.Options.AISlots.Countries[slot] != LOBBY_OBSERVER) {
 			int country = Session.Options.AISlots.Countries[slot];
 			int color = Session.Options.AISlots.Colors[slot];
 			ai_count++;
@@ -2230,7 +2236,7 @@ void Assign_Houses(void)
 			housep->IsHuman = false;
 			housep->Init_Data(color, (HousesType)country, Session.Options.Credits);
 			housep->Scheme = Session.Color_Index_To_Scheme(color);
-			housep->FUN_0050B840();
+			housep->Initialize_Radar_Color();
 			housep->Update_Laser_Color();
 			housep->StartingPoint = Session.Options.AISlots.Starts[slot];
 			housep->StartingAllies = Session.Options.AISlots.Allies[slot];
@@ -2245,7 +2251,7 @@ void Assign_Houses(void)
 			}
 
 			int difficulty = Session.Options.AISlots.Difficulties[slot];
-			if (Session.Players.Count() > 1 && Rule->IsCompEasyBonus && difficulty > 0) {
+			if (Session.Players.Count() > 1 && Rule->IsCompEasyBonus && difficulty > DIFF_EASY) {
 				difficulty--;
 			}
 			housep->Assign_Handicap((DiffType)difficulty);
@@ -2253,12 +2259,12 @@ void Assign_Houses(void)
 	}
 
 	HouseClass * neutral_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Neutral")]);
-	neutral_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", 53);
-	neutral_house->FUN_0050B840();
+	neutral_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", DRAWER_INTENSITY_LEVELS);
+	neutral_house->Initialize_Radar_Color();
 
 	HouseClass * special_house = new HouseClass(HouseTypes[HouseTypeClass::From_Name("Special")]);
-	special_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", 53);
-	special_house->FUN_0050B840();
+	special_house->Scheme = Fetch_Scheme_Index_By_Name("LightGrey", DRAWER_INTENSITY_LEVELS);
+	special_house->Initialize_Radar_Color();
 }
 
 // FUNCTION: GAMEMD 0x00688380
@@ -2277,7 +2283,7 @@ DynamicVectorClass<Cell> Build_Start_Waypoint_List(char official)
 
 	int spectators = 0;
 	for (int s = 0; s < Session.Players.Count(); s++) {
-		if (Session.Players[s]->Slot.SpectatorFlag == -1) {
+		if (Session.Players[s]->Slot.ModeTeamIndex == MODE_TEAM_OBSERVER) {
 			spectators++;
 		}
 	}
@@ -2993,9 +2999,9 @@ bool ScenarioClass::Read_INI(CCINIClass & ini)
 	Call_Back();
 
 	char const * const RANKING = "Ranking";
-	ParTimeEasy = ini.ReadTime(RANKING, "ParTimeEasy", ParTimeEasy);
-	ParTimeMedium = ini.ReadTime(RANKING, "ParTimeMedium", ParTimeMedium);
-	ParTimeDifficult = ini.ReadTime(RANKING, "ParTimeHard", ParTimeDifficult);
+	ParTimeEasy = ini.Get_Time(RANKING, "ParTimeEasy", ParTimeEasy);
+	ParTimeMedium = ini.Get_Time(RANKING, "ParTimeMedium", ParTimeMedium);
+	ParTimeDifficult = ini.Get_Time(RANKING, "ParTimeHard", ParTimeDifficult);
 	ini.Get_String(RANKING, "UnderParTitle", "GUI:NoUnderParTitle", UnderParTitle, sizeof(UnderParTitle));
 	ini.Get_String(RANKING, "UnderParMessage", "GUI:NoUnderParMessage", UnderParMessage, sizeof(UnderParMessage));
 	ini.Get_String(RANKING, "OverParTitle", "GUI:NoOverParTitle", OverParTitle, sizeof(OverParTitle));
@@ -3008,32 +3014,32 @@ bool ScenarioClass::Read_INI(CCINIClass & ini)
 	NormalLighting.RedTint = (int)(100.0 * ini.Get_Float(LIGHTING, "Red", NormalLighting.RedTint / 100.0) + 0.01);
 	NormalLighting.GreenTint = (int)(100.0 * ini.Get_Float(LIGHTING, "Green", NormalLighting.GreenTint / 100.0) + 0.01);
 	NormalLighting.BlueTint = (int)(100.0 * ini.Get_Float(LIGHTING, "Blue", NormalLighting.BlueTint / 100.0) + 0.01);
-	NormalLighting.GroundLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "Ground", NormalLighting.GroundLight / 1000.0f) + 0.01);
-	NormalLighting.LevelLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "Level", NormalLighting.LevelLight / 1000.0f) + 0.01);
+	NormalLighting.GroundLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "Ground", NormalLighting.GroundLight / (float)NORMAL_LIGHT) + 0.01);
+	NormalLighting.LevelLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "Level", NormalLighting.LevelLight / (float)NORMAL_LIGHT) + 0.01);
 	IonAmbientLight = (int)(100.0 * ini.Get_Float(LIGHTING, "IonAmbient", IonAmbientLight / 100.0) + 0.01);
 	IonLighting.RedTint = (int)(100.0 * ini.Get_Float(LIGHTING, "IonRed", IonLighting.RedTint / 100.0) + 0.01);
 	IonLighting.GreenTint = (int)(100.0 * ini.Get_Float(LIGHTING, "IonGreen", IonLighting.GreenTint / 100.0) + 0.01);
 	IonLighting.BlueTint = (int)(100.0 * ini.Get_Float(LIGHTING, "IonBlue", IonLighting.BlueTint / 100.0) + 0.01);
-	IonLighting.GroundLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "IonGround", IonLighting.GroundLight / 1000.0f) + 0.01);
-	IonLighting.LevelLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "IonLevel", IonLighting.LevelLight / 1000.0f) + 0.01);
+	IonLighting.GroundLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "IonGround", IonLighting.GroundLight / (float)NORMAL_LIGHT) + 0.01);
+	IonLighting.LevelLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "IonLevel", IonLighting.LevelLight / (float)NORMAL_LIGHT) + 0.01);
 	NukeAmbientChangeRate = (int)ini.Get_Float(LIGHTING, "NukeAmbientChangeRate", NukeAmbientChangeRate);
 	DominatorAmbient = (int)(100.0 * ini.Get_Float(LIGHTING, "DominatorAmbient", DominatorAmbient / 100.0) + 0.01);
 	DominatorLighting.RedTint = (int)(100.0 * ini.Get_Float(LIGHTING, "DominatorRed", DominatorLighting.RedTint / 100.0) + 0.01);
 	DominatorLighting.GreenTint = (int)(100.0 * ini.Get_Float(LIGHTING, "DominatorGreen", DominatorLighting.GreenTint / 100.0) + 0.01);
 	DominatorLighting.BlueTint = (int)(100.0 * ini.Get_Float(LIGHTING, "DominatorBlue", DominatorLighting.BlueTint / 100.0) + 0.01);
-	DominatorLighting.GroundLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "DominatorGround", DominatorLighting.GroundLight / 1000.0f) + 0.01);
-	DominatorLighting.LevelLight = (int)(1000.0 * ini.Get_Float(LIGHTING, "DominatorLevel", DominatorLighting.LevelLight / 1000.0f) + 0.01);
+	DominatorLighting.GroundLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "DominatorGround", DominatorLighting.GroundLight / (float)NORMAL_LIGHT) + 0.01);
+	DominatorLighting.LevelLight = (int)(NORMAL_LIGHT * ini.Get_Float(LIGHTING, "DominatorLevel", DominatorLighting.LevelLight / (float)NORMAL_LIGHT) + 0.01);
 	DominatorAmbientChangeRate = (int)(1000.0 * ini.Get_Float(LIGHTING, "DominatorAmbientChangeRate", DominatorAmbientChangeRate / 1000.0f) + 0.01);
 
 	Session.Update_Progress(55);
 	Call_Back();
 
 	if (Session.Type == GAME_NORMAL) {
-		char player[20];
+		char player[HOUSE_NAME_MAX];
 		ini.Get_String(BASIC, "Player", "", player, sizeof(player));
 		int index = HouseClass::FindIndexByName(player);
-		if (index == -1) {
-			index = 0;
+		if (index == HOUSE_NONE) {
+			index = HOUSE_FIRST;
 		}
 		PlayerPtr = Houses[index];
 		PlayerHouse = PlayerPtr->Class->House;
@@ -3063,7 +3069,7 @@ static inline Point2D Header_Point(CellClass & cell)
 	int px;
 	int py;
 	TacticalMap->Lepton_To_Map_Pixel(cell.Center_Coord().X, cell.Center_Coord().Y, px, py);
-	return Point2D(px / 60, py / 30);
+	return Point2D(px / ISO_TILE_PIXEL_W, py / ISO_TILE_PIXEL_H);
 }
 
 // FUNCTION: GAMEMD 0x0068AD70
@@ -3106,7 +3112,7 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	ini.Put_Int(HEADER, "Height", maxy - miny);
 
 	int count = 0;
-	for (int w = 0; w < 8; w++) {
+	for (int w = 0; w < MAX_PLAYERS; w++) {
 		if (Scen->Is_Valid_Waypoint(w)) {
 			count++;
 		}
@@ -3115,7 +3121,7 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	ini.Put_Int(HEADER, "NumCoopHumanStartSpots", NumCoopHumanStartSpots);
 
 	char name[12];
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < MAX_PLAYERS; i++) {
 		sprintf(name, "Waypoint%d", i + 1);
 		if (i < count) {
 			Cell wcell = Scen->Waypoint[i];
@@ -3176,9 +3182,9 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	Write_Local_INI(ini);
 
 	char const * const RANKING = "Ranking";
-	ini.WriteTime(RANKING, "ParTimeEasy", ParTimeEasy);
-	ini.WriteTime(RANKING, "ParTimeMedium", ParTimeMedium);
-	ini.WriteTime(RANKING, "ParTimeHard", ParTimeDifficult);
+	ini.Put_Time(RANKING, "ParTimeEasy", ParTimeEasy);
+	ini.Put_Time(RANKING, "ParTimeMedium", ParTimeMedium);
+	ini.Put_Time(RANKING, "ParTimeHard", ParTimeDifficult);
 	ini.Put_String(RANKING, "UnderParTitle", UnderParTitle);
 	ini.Put_String(RANKING, "UnderParMessage", UnderParMessage);
 	ini.Put_String(RANKING, "OverParTitle", OverParTitle);
@@ -3190,13 +3196,13 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	ini.Put_Float(LIGHTING, "Red", ((double)NormalLighting.RedTint) / 100.0);
 	ini.Put_Float(LIGHTING, "Green", ((double)NormalLighting.GreenTint) / 100.0);
 	ini.Put_Float(LIGHTING, "Blue", ((double)NormalLighting.BlueTint) / 100.0);
-	ini.Put_Float(LIGHTING, "Ground", ((double)NormalLighting.GroundLight) / 1000.0);
-	ini.Put_Float(LIGHTING, "Level", ((double)NormalLighting.LevelLight) / 1000.0);
+	ini.Put_Float(LIGHTING, "Ground", ((double)NormalLighting.GroundLight) / NORMAL_LIGHT);
+	ini.Put_Float(LIGHTING, "Level", ((double)NormalLighting.LevelLight) / NORMAL_LIGHT);
 	ini.Put_Float(LIGHTING, "IonAmbient", ((double)IonAmbientLight) / 100.0);
 	ini.Put_Float(LIGHTING, "IonRed", ((double)IonLighting.RedTint) / 100.0);
 	ini.Put_Float(LIGHTING, "IonGreen", ((double)IonLighting.GreenTint) / 100.0);
 	ini.Put_Float(LIGHTING, "IonBlue", ((double)IonLighting.BlueTint) / 100.0);
-	ini.Put_Float(LIGHTING, "IonGround", ((double)IonLighting.GroundLight) / 1000.0);
+	ini.Put_Float(LIGHTING, "IonGround", ((double)IonLighting.GroundLight) / NORMAL_LIGHT);
 	ini.Put_Float(LIGHTING, "IonLevel", ((double)IonLighting.LevelLight) / 1000.0);
 	ini.Put_Float(LIGHTING, "DominatorAmbient", ((double)DominatorAmbient) / 100.0);
 	ini.Put_Float(LIGHTING, "DominatorRed", ((double)DominatorLighting.RedTint) / 100.0);
@@ -3358,7 +3364,7 @@ void ScenarioClass::Read_Waypoints(CCINIClass const & ini)
 		}
 
 		if (Is_Valid_Waypoint(i)) {
-			Map[Waypoint[i]].IsWaypoint = 1;
+			Map[Waypoint[i]].IsWaypoint = true;
 		}
 	}
 }
@@ -3418,8 +3424,8 @@ int Player_Side(void)
 		}
 	} else {
 		int country = Session.Players[0]->Slot.Country;
-		if (country == -3) {
-			country = 0;
+		if (country == LOBBY_OBSERVER) {
+			country = COUNTRY_AMERICA;
 		}
 		result = HouseTypes[country]->Side;
 	}
@@ -3429,7 +3435,7 @@ int Player_Side(void)
 // FUNCTION: GAMEMD 0x0068C030
 int ScenarioClass::Get_House_Index(int index) const
 {
-	if (index >= 0 && index < 16) {
+	if (index >= 0 && index < ARRAY_SIZE(HouseIndices)) {
 		return(HouseIndices[index]);
 	}
 	return(-1);

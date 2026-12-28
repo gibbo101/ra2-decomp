@@ -11,7 +11,7 @@
 struct GlobalHeaderType {
 	unsigned short MagicNumber;
 	unsigned char Code;
-	unsigned char Field3;
+	unsigned char DestSet;
 	unsigned int PacketID;
 	unsigned int ForwardAddress;
 	unsigned short ForwardPort;
@@ -50,10 +50,10 @@ class IPXGlobalConnClass : public IPXConnClass
 			IPXAddressClass *address, unsigned short port);
 		virtual int Get_Packet (void * buf, int *buflen,
 			IPXAddressClass *address, unsigned short *product_id);
-		virtual int Peek_Packet(int a1, int a2, int a3, int a4, int a5, int a6);
-		virtual void Mark_Packet_Read(int a1);
+		virtual int Peek_Packet(int index, int buf, int buflen, int address, int product_id, int packet_id);
+		virtual void Mark_Packet_Read(int index);
 		virtual int Discard_Packets_To(IPXAddressClass *address, unsigned short port);
-		virtual void Discard_Old_Packets(unsigned a1);
+		virtual void Discard_Old_Packets(unsigned age);
 
 		virtual int Discard_Undeliverable_Packets(void) override;
 

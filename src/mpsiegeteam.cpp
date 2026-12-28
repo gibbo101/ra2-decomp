@@ -13,6 +13,7 @@
 #undef LoadString
 #include <stddef.h>
 #include "stringtable.h"
+#include "modeteam.hh"
 
 // SYNTHETIC: GAMEMD 0x005CAC00 SYMBOL
 // _$E2
@@ -45,7 +46,7 @@
 
 // FUNCTION: GAMEMD 0x005CAE10
 MultiplayerSiegeDefenderTeam::MultiplayerSiegeDefenderTeam(void) :
-	MultiplayerTeam(StringTable::LoadString("MP:DefenderTeam", NULL, "D:\\ra2mdpost\\MPSiegeTeam.cpp", 6), 1)
+	MultiplayerTeam(StringTable::LoadString("MP:DefenderTeam", NULL, "D:\\ra2mdpost\\MPSiegeTeam.cpp", 6), MODE_TEAM_DEFENDER)
 {
 }
 
@@ -58,7 +59,7 @@ MultiplayerSiegeDefenderTeam::~MultiplayerSiegeDefenderTeam(void)
 bool MultiplayerSiegeDefenderTeam::IsTeamIncluded(int index)
 {
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (index != i && Session.Players[i]->Slot.SpectatorFlag == 1) {
+		if (index != i && Session.Players[i]->Slot.ModeTeamIndex == MODE_TEAM_DEFENDER) {
 			return(false);
 		}
 	}

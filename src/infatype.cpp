@@ -110,8 +110,8 @@ InfantryTypeClass::InfantryTypeClass(char const * ininame) :
 	DeadBodies(),
 	DeathAnims(),
 	VoiceComment(),
-	EnterWaterSound(-1),
-	LeaveWaterSound(-1),
+	EnterWaterSound(VOC_NONE),
+	LeaveWaterSound(VOC_NONE),
 	IsCyborg(false),
 	NotHuman(false),
 	Ivan(false),
@@ -289,9 +289,9 @@ void InfantryTypeClass::Read_Sequence_INI(void)
 					int frame = atoi(token);
 					token = strtok(NULL, " ,\t");
 					if (token == NULL) break;
-					int voc = VocClass::FindIndex(token);
+					int voc = VocClass::From_Name(token);
 					token = strtok(NULL, " ,\t");
-					if (voc != -1 && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
+					if (voc != VOC_NONE && control[i].SoundCount < ARRAY_SIZE(control[i].Sounds)) {
 						control[i].Sounds[control[i].SoundCount].StartFrame = frame;
 						control[i].Sounds[control[i].SoundCount].Index = voc;
 						control[i].SoundCount++;
@@ -425,9 +425,9 @@ void InfantryTypeClass::Compute_CRC(CRCEngine & crc) const
 // FUNCTION: GAMEMD 0x00524960
 HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 {
-	if (DoControls != 0) {
+	if (DoControls != NULL) {
 		delete[] DoControls;
-		DoControls = 0;
+		DoControls = NULL;
 	}
 	HRESULT result = TechnoTypeClass::Load(stream);
 	if (SUCCEEDED(result)) {
@@ -445,7 +445,7 @@ HRESULT __stdcall InfantryTypeClass::Load(IStream *stream)
 			Swizzle_Pointer(&DeathAnims[index]);
 		}
 		DoControls = new DoInfoStruct[SEQUENCE_COUNT];
-		stream->Read((void *)DoControls, SEQUENCE_COUNT * sizeof(DoInfoStruct), 0);
+		stream->Read((void *)DoControls, SEQUENCE_COUNT * sizeof(DoInfoStruct), NULL);
 		Swizzle_Pointer(&OccupyWeapon.Weapon);
 		Swizzle_Pointer(&EliteOccupyWeapon.Weapon);
 	}

@@ -35,7 +35,7 @@ wchar_t * wcstrim(wchar_t * buffer)
 {
 	if (buffer) {
 		wchar_t * source = buffer;
-		while ((*source != 0) && ((unsigned short)*source <= 32)) {
+		while ((*source != L'\0') && ((unsigned short)*source <= L' ')) {
 			source++;
 		}
 
@@ -44,7 +44,7 @@ wchar_t * wcstrim(wchar_t * buffer)
 		}
 
 		for (int index = wcslen(buffer)-1; index >= 0; index--) {
-			if ((*source != 0) && ((unsigned short)buffer[index] <= 32)) {
+			if ((*source != L'\0') && ((unsigned short)buffer[index] <= L' ')) {
 				buffer[index] = L'\0';
 			} else {
 				break;

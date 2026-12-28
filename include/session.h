@@ -188,7 +188,7 @@ struct SerialSettingsType {
 #pragma pack(1)
 
 struct NodeNameType {
-	wchar_t Name[20];
+	wchar_t Name[MPLAYER_NAME_MAX];
 		IPXAddressClass Address;
 	union {
 		struct {
@@ -226,7 +226,7 @@ struct NodeNameType {
 			int InitialStart;
 			int Team;
 			int InitialTeam;
-			int SpectatorFlag;
+			int ModeTeamIndex;
 			int HouseIndex;
 			int Time;
 			int Status;
@@ -423,14 +423,14 @@ struct GlobalPacketType {
 
 		struct {
 			char Difficulty;
-			int Start[8];
-			int Country[8];
-			int Color[8];
-			int AICountry[8];
-			int AIColor[8];
-			int AIDifficulty[8];
-			int AIStart[8];
-			int AIAlly[8];
+			int Start[MAX_PLAYERS];
+			int Country[MAX_PLAYERS];
+			int Color[MAX_PLAYERS];
+			int AICountry[MAX_PLAYERS];
+			int AIColor[MAX_PLAYERS];
+			int AIDifficulty[MAX_PLAYERS];
+			int AIStart[MAX_PLAYERS];
+			int AIAlly[MAX_PLAYERS];
 		} CampaignOptions;
 
 		struct {
@@ -491,11 +491,11 @@ class MultiMission
 
 // One computer player's setup in a skirmish or multiplayer game, by player slot.
 struct AISlotsType {
-	int Difficulties[8];
-	int Countries[8];
-	int Colors[8];
-	int Starts[8];
-	int Allies[8];
+	int Difficulties[MAX_PLAYERS];
+	int Countries[MAX_PLAYERS];
+	int Colors[MAX_PLAYERS];
+	int Starts[MAX_PLAYERS];
+	int Allies[MAX_PLAYERS];
 };
 
 struct GameOptionsType {
@@ -520,7 +520,7 @@ struct GameOptionsType {
 	bool		CTF;
 	bool		FogOfWar;
 	bool		MCVRedeploy;
-	wchar_t		ScenarioDescription [45];
+	wchar_t		ScenarioDescription [DESCRIP_MAX + 1];
 
 	void Reset_AI(void);
 	bool Save(IStream * stream) const;
@@ -543,7 +543,7 @@ struct SessionOptionsClass {
 	bool BuildOffAlly;
 	bool MCVRepacks;
 	bool CratesAppear;
-	int SlotData[8][3];
+	int SlotData[MAX_PLAYERS][3];
 };
 
 struct MPStatsType {
@@ -691,7 +691,7 @@ class SessionClass
 		MessageListClass Messages;
 		IPXAddressClass MessageAddress;
 
-		bool PlayerChatEnabled[8];
+		bool PlayerChatEnabled[MAX_PLAYERS];
 		bool LANTaunts;
 		bool WOLTaunts;
 
@@ -735,7 +735,7 @@ class SessionClass
 		DynamicVectorClass <NodeNameType *> Players;
 
 		int LocalSlot;
-		NodeNameType * Slots[8];
+		NodeNameType * Slots[MAX_PLAYERS];
 		bool IsStartReminded;
 
 		int Suspended;
@@ -778,14 +778,14 @@ class SessionClass
 		bool RotatePortBase;
 		int PortNumberOverride;
 		wchar_t MasterPlayerName[MPLAYER_NAME_MAX + 1];
-		int LastPortProbeTime[8];
+		int LastPortProbeTime[MAX_PLAYERS];
 		bool PortProbeDue;
 		unsigned char : 8;
-		unsigned short unknown_306E;
-		unsigned short unknown_3070;
+		unsigned short RouterProbePort;
+		unsigned short RouterProbePort2;
 		unsigned short : 16;
 		int MasterPlayerID;
-		bool unknown_3078;
+		bool IsExitQueued;
 		unsigned short PlayerPorts[MAX_PLAYERS];
 		unsigned char unknown_308A[2];
 		int SlowestResponse;

@@ -12,7 +12,7 @@
 struct CommHeaderType {
 	unsigned short MagicNumber;
 	unsigned char Code;
-	unsigned char Field3;
+	unsigned char DestSet;
 	unsigned int PacketID;
 	unsigned int ForwardAddress;
 	unsigned short ForwardPort;

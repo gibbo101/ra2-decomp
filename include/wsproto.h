@@ -115,8 +115,8 @@ class WinsockInterfaceClass {
 			bool				IsBroadcast;
 			bool				InUse;
 			bool				IsAllocated;
-			bool				Bool1;
-			bool				Bool2;
+			bool				IsAlternate;
+			bool				Unused_18;
 			unsigned short		SrcPort;
 			unsigned int		CRC;
 			unsigned char		Buffer[WS_INTERNET_BUFFER_LEN];

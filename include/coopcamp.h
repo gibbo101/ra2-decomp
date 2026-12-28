@@ -61,20 +61,20 @@ struct CoopCampEntry
 	wchar_t * Title;
 	char MapCount;
 	char Pad9[3];
-	char * Names;
-	DynamicVectorClass<CoopCampNameList *> ListA;
-	DynamicVectorClass<CoopCampNameList *> ListB;
-	char * Extra;
-	Wstring Text44;
-	Wstring Text48;
+	char * Maps;
+	DynamicVectorClass<CoopCampNameList *> Players;
+	DynamicVectorClass<CoopCampNameList *> Enemies;
+	char * AIName;
+	Wstring LoadScreenName;
+	Wstring LoadScreenPalette;
 };
 
-class CoopCampSource_0049E4F0
+class CoopCampListClass
 {
 	public:
 		CCINIClass Ini;
-		CoopCampSource_0049E4F0(void);
-		~CoopCampSource_0049E4F0(void);
+		CoopCampListClass(void);
+		~CoopCampListClass(void);
 		bool Get_Campaign(int index, CoopCampEntry ** out);
 		bool Find_Campaign_By_Map(char const * name, CoopCampEntry ** out);
 		bool Get_Count(int * count);
@@ -86,4 +86,4 @@ class CoopCampSource_0049E4F0
 		bool Loaded;
 };
 
-extern CoopCampSource_0049E4F0 CoopCampaignList;
+extern CoopCampListClass CoopCampaignList;

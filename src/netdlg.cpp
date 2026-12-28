@@ -111,7 +111,7 @@ void __fastcall Destroy_Connection(int id, int error)
 		return;
 	}
 
-	txt[0] = 0;
+	txt[0] = L'\0';
 	if (error == 1) {
 		swprintf(txt, StringTable::LoadString("TXT_CONNECTION_LOST", NULL, "D:\\ra2mdpost\\NetDlg.CPP", 0x1d0), housep->UIName);
 	} else if (error == 0) {
@@ -119,7 +119,7 @@ void __fastcall Destroy_Connection(int id, int error)
 	}
 
 	if (wcslen(txt)) {
-		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+		Session.Messages.Add_Message(NULL, 0, txt, housep->Class->Scheme, TextPrintType(TPF_USE_GRAD_PAL|TPF_6PT_GRAD|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 		Map.Flag_To_Redraw();
 	}
 
@@ -160,7 +160,7 @@ void __fastcall Destroy_Connection(int id, int error)
 					NetNodeType node;
 					addr->Get_Address(net, node);
 					Session.PacketRouterAddress.Set_Address(net, node, 0);
-					DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(0));
+					DebugString("Session.PacketRouterAddress = %s\n", Session.PacketRouterAddress.As_String(NULL));
 					DebugString("Session.PacketRouterPort = %d\n", Session.PacketRouterPort);
 					Ipx.Set_Lobby_Address(&Session.PacketRouterAddress);
 				}

@@ -31,7 +31,7 @@ class UnitTypeClass : public TechnoTypeClass
 		bool Harvester;
 		bool Weeder;
 		bool IsFireAnim;
-		bool HasTurret;
+		bool IsLockTurret;
 		bool DeployToFire;
 		bool IsSimpleDeployer;
 		bool IsTilter;

@@ -17,7 +17,7 @@ class Texture3D {
 };
 
 struct Triangle3D {
-	void Set_Color(int a, int b, int c);
+	void Set_Color(int red, int green, int blue);
 	void Set_Vertex(int index, float x, float y, float z, float u, float v);
 
 	D3DTLVERTEX Vertex[3];

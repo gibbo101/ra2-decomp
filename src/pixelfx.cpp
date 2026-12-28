@@ -4,11 +4,12 @@
 #include <stdlib.h>
 #include "always.h"
 #include "pixelfx.h"
+#include "fxphase.hh"
 
 // FUNCTION: GAMEMD 0x00631D40
 void PixelFXClass::Init(int type)
 {
-	PixelFXTypeStruct * t = &DAT_008367C8[type];
+	PixelFXTypeStruct * t = &PixelFXTypes[type];
 	unsigned r = rand();
 	OffsetX = (r & 0x3F) - 0x1F;
 	OffsetY = ((r >> 5) & 0x1F) - 0xF;
@@ -49,16 +50,16 @@ PixelFXClass::PixelFXClass(int type)
 void PixelFXClass::Update(int frames)
 {
 	Phase += Rate * frames;
-	if (Phase > 0x2000) {
-		Phase = 0x2000;
+	if (Phase > PIXELFX_PHASE_END) {
+		Phase = PIXELFX_PHASE_END;
 	}
 	int t = Phase & 0xFFF;
-	if (Phase & 0x1000) {
-		t = 0x1000 - t;
+	if (Phase & PIXELFX_PHASE_HALF) {
+		t = PIXELFX_PHASE_HALF - t;
 	}
-	Current[0] = (ColorB[0] * (0x1000 - t) + ColorA[0] * t) >> 12;
-	Current[1] = (ColorB[1] * (0x1000 - t) + ColorA[1] * t) >> 12;
-	Current[2] = (ColorB[2] * (0x1000 - t) + ColorA[2] * t) >> 12;
+	Current[0] = (ColorB[0] * (PIXELFX_PHASE_HALF - t) + ColorA[0] * t) >> 12;
+	Current[1] = (ColorB[1] * (PIXELFX_PHASE_HALF - t) + ColorA[1] * t) >> 12;
+	Current[2] = (ColorB[2] * (PIXELFX_PHASE_HALF - t) + ColorA[2] * t) >> 12;
 }
 
 // FUNCTION: GAMEMD 0x00631EE0
@@ -87,7 +88,7 @@ PixelFXClass::~PixelFXClass(void)
 // SYNTHETIC: GAMEMD 0x00631F40
 // ??_GPixelFXClass@@UAEPAXI@Z
 
-PixelFXTypeStruct DAT_008367C8[2] = {
+PixelFXTypeStruct PixelFXTypes[2] = {
 	{{158, 158, 224}, {40, 40, 80}, 5, 4095, 12, 3},
 	{{255, 255, 240}, {176, 144, 0}, 0, 4095, 30, 15},
 };

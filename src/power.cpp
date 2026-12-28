@@ -169,7 +169,7 @@ int PowerClass::Update_Delay(void)
 // FUNCTION: GAMEMD 0x0063F940
 int PowerClass::Max_Power_Height(void)
 {
-	return((SidebarCameoAreaHeight + 3) / 3);
+	return((SidebarCameoAreaHeight + 3) / POWER_PIP_HEIGHT);
 }
 
 // FUNCTION: GAMEMD 0x0063F960
@@ -224,20 +224,20 @@ void PowerClass::Draw_It(bool complete)
 
 			int side = Scen->PlayerSideIndex;
 			int x;
-			if (side == 0) {
+			if (side == SIDE_GDI) {
 				x = 5;
-			} else if (side == 1) {
+			} else if (side == SIDE_NOD) {
 				x = 0;
-			} else if (side == 2) {
+			} else if (side == SIDE_CIVILIAN) {
 				x = 0;
 			} else {
 				x = 0;
 			}
 			side = Scen->PlayerSideIndex;
 			int yoff;
-			if (side == 0) {
+			if (side == SIDE_GDI) {
 				yoff = 69;
-			} else if (side == 1) {
+			} else if (side == SIDE_NOD) {
 				yoff = 69;
 			} else {
 				yoff = 69;
@@ -417,15 +417,15 @@ void PowerClass::Reposition_Sidebar(void)
 		tt.ID = GADGET_POWER;
 		tt.Text = TXT_NONE;
 		int x = 0;
-		if (Scen->PlayerSideIndex == 0) {
+		if (Scen->PlayerSideIndex == SIDE_GDI) {
 			x = 5;
 		}
 		tt.Region.X = SidebarRect.X + x;
 		int side = Scen->PlayerSideIndex;
 		int yoff;
-		if (side == 0) {
+		if (side == SIDE_GDI) {
 			yoff = 69;
-		} else if (side == 1) {
+		} else if (side == SIDE_NOD) {
 			yoff = 69;
 		} else {
 			yoff = 69;

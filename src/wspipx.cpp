@@ -46,7 +46,7 @@
 
 extern Random2Class NonCriticalRandomNumber;
 extern int __cdecl Get_Packet_Loss_Percent(void);
-bool DAT_00B7801C;
+bool IPXMalformedPacketReceived;
 
 // FUNCTION: GAMEMD 0x007B0D90
 IPXInterfaceClass::IPXInterfaceClass (void) : BASECLASS()
@@ -60,14 +60,14 @@ IPXInterfaceClass::IPXInterfaceClass (void) : BASECLASS()
 int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *addr)
 {
 	int            	cbOpt;
-	int					cbAddr = 14;
+	int					cbAddr = sizeof( SOCKADDR_IPX );
 	SOCKET         	s;
 	SOCKADDR_IPX   	Addr;
 	IPX_ADDRESS_DATA  IpxData;
 
 	s = socket( AF_IPX, SOCK_DGRAM, NSPROTO_IPX );
 	if ( s == SOCKET_ERROR ) {
-		return(0);
+		return(false);
 	}
 
 	memset( &Addr, 0, sizeof( Addr ));
@@ -75,7 +75,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	int err = bind( s, (SOCKADDR*) &Addr, cbAddr);
 	if ( err == SOCKET_ERROR ) {
 		closesocket (s);
-		return(0);
+		return(false);
 	}
 
 	int adapter_count = 1;
@@ -84,7 +84,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	if (!WinVersion.Is_Win95()) {
 		if (getsockopt(s, NSPROTO_IPX, IPX_MAX_ADAPTER_NUM, (char*) &adapter_count, &adapter_count_len) == 0) {
 			if ( card_number >= adapter_count) {
-				return(0);
+				return(false);
 			}
 		} else {
 			DebugString("getsockopt with IPX_MAX_ADAPTER_NUM failed with error code %d\n", LAST_ERROR);
@@ -101,7 +101,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	if ( err == SOCKET_ERROR ) {
 		DebugString("Failed to get address of net card %d - error code %d.\n", card_number, LAST_ERROR);
 		closesocket (s);
-		return(0);
+		return(false);
 	}
 
 	memcpy (addr->sa_netnum, IpxData.netnum, sizeof (addr->sa_netnum));
@@ -109,7 +109,7 @@ int IPXInterfaceClass::Get_Network_Card_Address (int card_number, SOCKADDR_IPX *
 	memcpy (addr->sa_nodenum, IpxData.nodenum, sizeof (addr->sa_nodenum));
 
 	closesocket (s);
-	return(1);
+	return(true);
 }
 
 // FUNCTION: GAMEMD 0x007B0F50
@@ -305,8 +305,8 @@ int IPXInterfaceClass::Message_Handler(HWND , UINT message, UINT , LONG lParam)
 
 				if (!Passes_CRC_Check(packet)) {
 					DebugString("Throwing away malformed packet\n");
-					if (!DAT_00B7801C) {
-						DAT_00B7801C = true;
+					if (!IPXMalformedPacketReceived) {
+						IPXMalformedPacketReceived = true;
 					}
 					if (packet->IsAllocated) {
 						delete packet;

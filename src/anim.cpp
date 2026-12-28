@@ -128,10 +128,10 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	StageClass(),
 	Type((AnimTypeClass *)type),
 	OwnerObject(NULL),
-	unknown_D0(-1),
-	LightConvert(NULL),
+	OwnerHouse(HOUSE_NONE),
+	AlternativeDrawer(NULL),
 	LightConvertIndex(-1),
-	TintColor(1000),
+	TintColor(NORMAL_LIGHT),
 	ZAdjust(0),
 	YSortAdjust(0),
 	FlamingGuyCoords(COORD_NONE),
@@ -147,20 +147,20 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	TimeToDie(false),
 	AttachedBullet(NULL),
 	Owner(NULL),
-	LoopDelay(timedelay),
+	Delay(timedelay),
 	Accum(1.0),
-	AnimFlags(flags),
-	HasExtras(false),
-	RemainingIterations(1),
-	UseCellLightConvert(false),
-	DeleteOnMapCleanup(false),
+	ShapeFlags(flags),
+	IsBouncing(false),
+	Loops(1),
+	IsAttachedToCell(false),
+	IsToDeleteOnOverpass(false),
 	IsInert(false),
 	IsFogged(false),
-	FlamingGuyExpire(false),
-	UnableToContinue(false),
-	SkipProcessOnce(true),
+	IsFlamingGuyEnd(false),
+	IsToDelete(false),
+	IsBrandNew(true),
 	Invisible(false),
-	PowerOff(false)
+	IsDisabled(false)
 {
 	PaletteName[0] = 0;
 	Create_ID();
@@ -223,7 +223,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	if (!Type->Bouncer && !Type->IsMeteor) {
 		BASECLASS::Unlimbo(coord, DIR_N);
 	} else {
-		HasExtras = true;
+		IsBouncing = true;
 		if (Type->IsMeteor) {
 			Vector3 velocity((abs(Scen->RandomNumber) % int(Type->MaxXYVel * 2)) - Type->MaxXYVel,
 							(float)((abs(Scen->RandomNumber) % int(Type->MaxXYVel * 2)) - Type->MaxXYVel), Type->MinZVel);
@@ -257,15 +257,15 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	}
 
 	if (Type == Rule->FlareAnim) {
-		Map.RevealArea2((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 0);
-		Map.RevealArea2((Coord *)&coord, Rule->DropZoneRadius / 256, PlayerPtr, 0, 0, 0, 1, 1);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, false, false, false, true, false);
+		Map.Sight_From((Coord *)&coord, Rule->DropZoneRadius / CELL_LEPTON_W, PlayerPtr, false, false, false, true, true);
 	}
 
 	loop = MAX(loop, 1);
-	RemainingIterations = loop * Type->LoopCount;
-	RemainingIterations = MAX(RemainingIterations, 1);
+	Loops = loop * Type->LoopCount;
+	Loops = MAX(Loops, 1);
 
-	if (LoopDelay == 0) {
+	if (Delay == 0) {
 		Start();
 	}
 }
@@ -276,10 +276,10 @@ AnimClass::AnimClass(void) :
 	StageClass(),
 	Type(NULL),
 	OwnerObject(NULL),
-	unknown_D0(-1),
-	LightConvert(NULL),
+	OwnerHouse(HOUSE_NONE),
+	AlternativeDrawer(NULL),
 	LightConvertIndex(-1),
-	TintColor(1000),
+	TintColor(NORMAL_LIGHT),
 	ZAdjust(0),
 	YSortAdjust(0),
 	IsBuildingAnim(false),
@@ -290,16 +290,16 @@ AnimClass::AnimClass(void) :
 	Reverse(false),
 	Bounce(),
 	TimeToDie(false),
-	LoopDelay(0),
+	Delay(0),
 	Accum(0.0),
-	HasExtras(false),
-	RemainingIterations(1),
-	UseCellLightConvert(false),
-	DeleteOnMapCleanup(false),
-	UnableToContinue(false),
-	SkipProcessOnce(true),
+	IsBouncing(false),
+	Loops(1),
+	IsAttachedToCell(false),
+	IsToDeleteOnOverpass(false),
+	IsToDelete(false),
+	IsBrandNew(true),
 	Invisible(false),
-	PowerOff(false)
+	IsDisabled(false)
 {
 	Anims.Add(this);
 	StartSoundAudioController.Init();
@@ -373,7 +373,7 @@ void Shorten_Attached_Anims(ObjectClass * obj)
 			AnimClass * anim = Anims[index];
 
 			if (anim->OwnerObject == obj) {
-				anim->RemainingIterations = 0;
+				anim->Loops = 0;
 			}
 		}
 	}
@@ -397,7 +397,7 @@ Coord AnimClass::Center_Coord(void) const
 // FUNCTION: GAMEMD 0x00422C70
 bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
 {
-	if (LoopDelay != 0) {
+	if (Delay != 0) {
 		return(false);
 	}
 	return(BASECLASS::Render(rect, forced, extras_only));
@@ -447,7 +447,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 	if (!Invisible && Type->DetailLevel <= Options.DetailLevel && (!IsFogged || !Type->ShouldFogRemove)) {
 		ShapeSet const * shapefile = (ShapeSet const *)Get_Image_Data();
 		if (shapefile != NULL) {
-			int flags = AnimFlags;
+			int flags = ShapeFlags;
 			int shapenum = Type->Start + Fetch_Stage();
 			if (UnderTemporal) {
 				if (Type->DoubleThick) {
@@ -500,7 +500,7 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			}
 
 			int height = HeightAGL;
-			int brightness = 1000;
+			int brightness = NORMAL_LIGHT;
 			ConvertClass * convert;
 
 			if (Type->IsVeins) {
@@ -508,17 +508,17 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 				if (!Type->UseNormalLight) {
 					brightness = Map[Render_Coord()].TileBrightness;
 				}
-			} else if (UseCellLightConvert) {
+			} else if (IsAttachedToCell) {
 				CellClass * cellptr = &Map[Render_Coord().As_Cell()];
 				if (cellptr->Drawer == NULL) {
-					cellptr->Init_Drawer(0, 0x10000, 0, 1000, 1000, 1000);
+					cellptr->Init_Drawer(NULL, 0x10000, 0, NORMAL_LIGHT, NORMAL_LIGHT, NORMAL_LIGHT);
 				}
 				convert = cellptr->Drawer;
 				if (!Type->UseNormalLight) {
 					brightness = cellptr->TileBrightness;
 				}
-			} else if (LightConvert != NULL) {
-				convert = LightConvert;
+			} else if (AlternativeDrawer != NULL) {
+				convert = AlternativeDrawer;
 				if (!Type->UseNormalLight) {
 					brightness = TintColor;
 				}
@@ -532,8 +532,8 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 				}
 			}
 
-			if (HasExtras) {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+			if (IsBouncing) {
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height)), cliprect, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), NULL, Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 			}
 
 			WORD tint = 0;
@@ -545,9 +545,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 						BYTE green = Rule->ColorAdd[Rule->LaserTargetColor].Get_Green();
 						BYTE blue = Rule->ColorAdd[Rule->LaserTargetColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
-						case 2: tint = (((red << 6) | green) << 5) | blue;
+						case COLORMODE_565: tint = (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
-						case 1: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
+						case COLORMODE_556: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 							// Fall through.
 						default: tint |= (((green >> 1) | (red << 5)) << 5) | blue;
 						}
@@ -557,9 +557,9 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 						BYTE green = Rule->ColorAdd[Rule->ForceShieldColor].Get_Green();
 						BYTE blue = Rule->ColorAdd[Rule->ForceShieldColor].Get_Blue();
 						switch (DSurface::Get_Primary_Color_Mode()) {
-						case 2: tint |= (((red << 6) | green) << 5) | blue;
+						case COLORMODE_565: tint |= (((red << 6) | green) << 5) | blue;
 							// Fall through to accumulate the packed colors.
-						case 1: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
+						case COLORMODE_556: tint |= (((green >> 1) | (red << 5)) << 6) | blue;
 							// Fall through.
 						default: tint |= (((green >> 1) | (red << 5)) << 5) | blue;
 						}
@@ -571,13 +571,13 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			}
 
 			if (Type->Tiled) {
-				int frameheight = ((SHPStruct const *)shapefile)->GetFrameBounds(0).Height;
+				int frameheight = ((SHPStruct const *)shapefile)->Get_Rect(0).Height;
 				Point2D origin = point;
 				Point2D drawpoint = origin - Point2D(0, frameheight / 2);
 				bool done = false;
 				int height_offset = ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 50;
 				while (!done) {
-					Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Type->YDrawOffset), TacticalRect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, height_offset, ZGRAD_90DEG, brightness, tint, 0, 0, Point2D(0, 0));
+					Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Type->YDrawOffset), TacticalRect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, height_offset, ZGRAD_90DEG, brightness, tint, NULL, 0, Point2D(0, 0));
 					if (drawpoint.Y < 0) {
 						done = true;
 					}
@@ -585,11 +585,11 @@ void AnimClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 					height_offset -= frameheight + frameheight / 2;
 				}
 			} else if (Type->Flat) {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 3, ZGRAD_GROUND, brightness, tint, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 3, ZGRAD_GROUND, brightness, tint, NULL, 0, Point2D(0, 0));
 			} else {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), 0, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness, tint, 0, 0, Point2D(0, 0));
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, point + Point2D(0, Type->YDrawOffset), cliprect, ShapeFlags_Type(flags | SHAPE_ZGRAD), NULL, ZAdjust + Type->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness, tint, NULL, 0, Point2D(0, 0));
 				if (Type->Shadow) {
-					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), 0, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, 1000, 0, 0, 0, Point2D(0, 0));
+					Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum + shapefile->Get_Count() / 2, point, cliprect, ShapeFlags_Type((flags & ~SHAPE_TRANSLUCENT75) | SHAPE_WIN_REL | SHAPE_CENTER | SHAPE_DARKEN), NULL, -2 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, NORMAL_LIGHT, 0, NULL, 0, Point2D(0, 0));
 				}
 			}
 		}
@@ -659,7 +659,7 @@ BounceResultType AnimClass::Bounce_AI(void)
 // FUNCTION: GAMEMD 0x00423AC0
 void AnimClass::AI(void)
 {
-	if (!IsInert && Type->Report != -1) {
+	if (!IsInert && Type->Report != VOC_NONE) {
 		Voc_Update_At(Center_Coord(), &StartSoundAudioController);
 	}
 
@@ -697,7 +697,7 @@ void AnimClass::AI(void)
 		Unpaused = false;
 	}
 
-	if (HasExtras) {
+	if (IsBouncing) {
 		BounceResultType bounce_result = Bounce_AI();
 		if (bounce_result == BOUNCE_SETTLED || bounce_result == BOUNCE_IMPACT) {
 			bool water = Map[Get_Coord()].Land_Type() == LAND_WATER;
@@ -753,36 +753,36 @@ void AnimClass::AI(void)
 		}
 	}
 
-	if (IsActive && !UnableToContinue) {
+	if (IsActive && !IsToDelete) {
 		if (Type->TrailerAnim != NULL && (Type->TrailerSeperation == 1 || (Frame % Type->TrailerSeperation == 0))) {
 			new AnimClass(Type->TrailerAnim, Center_Coord(), 1);
 		}
 	}
 
 	if (Type == Rule->FlareAnim && Map[Center_Coord()].Cell_Building()) {
-		UnableToContinue = true;
+		IsToDelete = true;
 	}
 
-	if (UnableToContinue) {
+	if (IsToDelete) {
 		Delete_Me();
 		return;
 	}
 
-	if (SkipProcessOnce) {
-		SkipProcessOnce = false;
+	if (IsBrandNew) {
+		IsBrandNew = false;
 		return;
 	}
 
-	if (LoopDelay) {
-		LoopDelay--;
-		if (!LoopDelay) {
+	if (Delay) {
+		Delay--;
+		if (!Delay) {
 			Start();
 		}
 	} else if (IsActive) {
 		if (Type->IsAnimatedTiberium) {
 			OverlayType overlay = Map[Center_Coord() - Coord(CELL_LEPTON * 1.5, CELL_LEPTON * 1.5, 0)].Overlay;
 			if (overlay == OVERLAY_NONE || OverlayTypes[overlay]->CellAnim != Type) {
-				UnableToContinue = true;
+				IsToDelete = true;
 			}
 		}
 
@@ -798,10 +798,10 @@ void AnimClass::AI(void)
 
 		Mark(MARK_CHANGE);
 
-		if (!PowerOff && !Paused && Graphic_Logic()) {
+		if (!IsDisabled && !Paused && Graphic_Logic()) {
 			int stage = Fetch_Stage();
 
-			if (Type->Damage > 0 && !HasExtras) {
+			if (Type->Damage > 0 && !IsBouncing) {
 				if (OwnerObject != NULL && OwnerObject->Fetch_RTTI() == RTTI_TERRAIN) {
 					Accum += Type->Damage * 5;
 				} else {
@@ -822,27 +822,27 @@ void AnimClass::AI(void)
 				}
 			}
 
-			if (Type->MiddleFrameIndex && Type->Start+stage == Type->MiddleFrameIndex && !HasExtras) {
+			if (Type->Biggest && Type->Start+stage == Type->Biggest && !IsBouncing) {
 				Middle();
 			}
 
 			if (Type->PingPong) {
-				if ((RemainingIterations <= 1 && (stage >= Type->End || stage == 0)) || (RemainingIterations > 1 && (stage >= Type->LoopEnd-Type->Start || stage == Type->Start))) {
+				if ((Loops <= 1 && (stage >= Type->End || stage == 0)) || (Loops > 1 && (stage >= Type->LoopEnd-Type->Start || stage == Type->Start))) {
 					Set_Step(-Fetch_Step());
 					return;
 				}
 			}
 
-			if ((RemainingIterations <= 1 && stage >= Type->End) || (RemainingIterations > 1 && stage >= Type->LoopEnd-Type->Start) || (Type->Shadow && !Type->Reverse && !Reverse && stage >= Type->LoopEnd-Type->Start) || ((Type->Reverse || Reverse) && stage <= 0)) {
-				if (RemainingIterations && RemainingIterations != UCHAR_MAX) RemainingIterations--;
-				if (RemainingIterations) {
+			if ((Loops <= 1 && stage >= Type->End) || (Loops > 1 && stage >= Type->LoopEnd-Type->Start) || (Type->Shadow && !Type->Reverse && !Reverse && stage >= Type->LoopEnd-Type->Start) || ((Type->Reverse || Reverse) && stage <= 0)) {
+				if (Loops && Loops != UCHAR_MAX) Loops--;
+				if (Loops) {
 					if (!Type->Reverse && !Reverse) {
 						Set_Stage(Type->LoopStart-Type->Start);
 					} else {
 						Set_Stage(Type->LoopEnd);
 					}
 					if (Type->RandomLoopDelay.Min != 0 || Type->RandomLoopDelay.Max != 0) {
-						LoopDelay = Random_Pick(Type->RandomLoopDelay.Min, Type->RandomLoopDelay.Max);
+						Delay = Random_Pick(Type->RandomLoopDelay.Min, Type->RandomLoopDelay.Max);
 					}
 				} else {
 					if (Type->Next != NULL) {
@@ -858,8 +858,8 @@ void AnimClass::AI(void)
 							Type->LoopEnd = Type->End;
 						}
 
-						UnableToContinue = false;
-						RemainingIterations = Type->LoopCount;
+						IsToDelete = false;
+						Loops = Type->LoopCount;
 						Accum = 0;
 						int delay = Type->Rate;
 						if (Type->RandomRate.Min != 0 || Type->RandomRate.Max != 0) {
@@ -986,14 +986,14 @@ void AnimClass::Start(void)
 {
 	Mark(MARK_CHANGE);
 
-	if (!IsInert && Type->Report != -1) {
+	if (!IsInert && Type->Report != VOC_NONE) {
 		VocClass::PlayAt(Type->Report, Center_Coord(), &StartSoundAudioController);
 	} else {
 		StartSoundAudioController.Stop();
 	}
 	StopSoundAudioController.Stop();
 
-	if (Type->MiddleFrameIndex == 0) {
+	if (Type->Biggest == 0) {
 		Middle();
 	}
 
@@ -1007,7 +1007,7 @@ void AnimClass::Start(void)
 
 			if (tiberium->Debris.Count() > 0 && (abs(Scen->RandomNumber) % 3) == 0) {
 				AnimClass * debris = new AnimClass(tiberium->Debris[Random_Pick(0, tiberium->Debris.Count()-1)], Center_Coord() + Coord(0, 0, 10));
-				debris->LightConvert = ColorSchemes[tiberium->Color]->Converter;
+				debris->AlternativeDrawer = ColorSchemes[tiberium->Color]->Converter;
 				debris->TintColor = cptr->Brightness;
 			}
 
@@ -1032,10 +1032,10 @@ void AnimClass::Middle(void)
 	SHPStruct const * shape = (SHPStruct const *)Get_Image_Data();
 	if (shape != NULL) {
 		if (Type->MiddleFrameWidth == -1) {
-			Type->MiddleFrameWidth = shape->GetFrameBounds(Type->MiddleFrameIndex).Width;
+			Type->MiddleFrameWidth = shape->Get_Rect(Type->Biggest).Width;
 		}
 		if (Type->MiddleFrameHeight == -1) {
-			Type->MiddleFrameHeight = shape->GetFrameBounds(Type->MiddleFrameIndex).Height;
+			Type->MiddleFrameHeight = shape->Get_Rect(Type->Biggest).Height;
 		}
 		width = Type->MiddleFrameWidth;
 		height = Type->MiddleFrameHeight;
@@ -1070,7 +1070,7 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 		Map.Remove(this);
 		OwnerObject->AnimPointerExpired(this);
 		OwnerObject = NULL;
-		UnableToContinue = true;
+		IsToDelete = true;
 		Mark(MARK_UP);
 	}
 	if (Type == target) {
@@ -1089,23 +1089,23 @@ void AnimClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x004251F0
 void AnimClass::Do_Atom_Damage(HousesType ownerhouse, Cell const & cell)
 {
-	Coord coord(cell.X * 256 + 128, cell.Y * 256 + 128, 0);
+	Coord coord(cell.X * CELL_LEPTON_W + CELL_LEPTON_W / 2, cell.Y * CELL_LEPTON_H + CELL_LEPTON_H / 2, 0);
 	Explosion_Damage(coord, Rule->AtomDamage, NULL, Rule->NukeWarhead, false, NULL);
 	if (Session.Type == GAME_NORMAL) {
-		Set_Palette(GamePalette, 30, Call_Back);
+		Set_Palette(GamePalette, FADE_PALETTE_SLOW, Call_Back);
 	}
 }
 
 // FUNCTION: GAMEMD 0x00425260
 void AnimClass::Disable(void)
 {
-	PowerOff = true;
+	IsDisabled = true;
 }
 
 // FUNCTION: GAMEMD 0x00425270
 void AnimClass::Enable(void)
 {
-	PowerOff = false;
+	IsDisabled = false;
 }
 
 // FUNCTION: GAMEMD 0x00425280
@@ -1124,7 +1124,7 @@ HRESULT STDMETHODCALLTYPE AnimClass::Load(IStream * stream)
 
 		if (LightConvertIndex > -1) {
 			if (LightConvertIndex < ColorSchemes.Count()) {
-				LightConvert = ColorSchemes[LightConvertIndex]->Converter;
+				AlternativeDrawer = ColorSchemes[LightConvertIndex]->Converter;
 				return(result);
 			}
 		} else {
@@ -1133,12 +1133,12 @@ HRESULT STDMETHODCALLTYPE AnimClass::Load(IStream * stream)
 				if (palette != NULL) {
 					ColorScheme * scheme = palette->GetItem(0);
 					if (scheme != NULL) {
-						LightConvert = scheme->Converter;
+						AlternativeDrawer = scheme->Converter;
 						return(result);
 					}
 				}
 			}
-			LightConvert = NULL;
+			AlternativeDrawer = NULL;
 		}
 	}
 	return(result);
@@ -1147,16 +1147,19 @@ HRESULT STDMETHODCALLTYPE AnimClass::Load(IStream * stream)
 // FUNCTION: GAMEMD 0x004253B0
 HRESULT STDMETHODCALLTYPE AnimClass::Save(IStream * stream, BOOL cleardirty)
 {
-	if (LightConvert != NULL) {
+	bool found = false;
+	if (AlternativeDrawer != NULL) {
 		for (int index = ColorSchemes.Count() - 1; index >= 0; index--) {
-			if (LightConvert == ColorSchemes[index]->Converter) {
+			if (AlternativeDrawer == ColorSchemes[index]->Converter) {
 				LightConvertIndex = index;
-				goto done;
+				found = true;
+				break;
 			}
 		}
 	}
-	LightConvertIndex = -1;
-done:
+	if (!found) {
+		LightConvertIndex = -1;
+	}
 	return(BASECLASS::Save(stream, cleardirty));
 }
 
@@ -1167,20 +1170,20 @@ void AnimClass::Compute_CRC(CRCEngine & crc) const
 	if (OwnerObject != NULL) {
 		crc(OwnerObject->Fetch_ID());
 	}
-	crc((int)unknown_D0);
+	crc((int)OwnerHouse);
 	crc(TintColor);
 	crc(ZAdjust);
 	crc(YSortAdjust);
-	crc(LoopDelay);
+	crc(Delay);
 	crc(Accum);
-	crc(AnimFlags);
-	crc(HasExtras);
-	crc((int)RemainingIterations);
-	crc(UseCellLightConvert);
-	crc(DeleteOnMapCleanup);
-	crc(UnableToContinue);
-	crc(SkipProcessOnce);
-	crc(PowerOff);
+	crc(ShapeFlags);
+	crc(IsBouncing);
+	crc((int)Loops);
+	crc(IsAttachedToCell);
+	crc(IsToDeleteOnOverpass);
+	crc(IsToDelete);
+	crc(IsBrandNew);
+	crc(IsDisabled);
 }
 
 // FUNCTION: GAMEMD 0x00425510
@@ -1217,7 +1220,7 @@ void AnimClass::Delete_Me(void)
 	}
 	Attach_To(NULL);
 	StartSoundAudioController.EndLooping();
-	if (!IsInert && Type != NULL && Type->StopSound != -1) {
+	if (!IsInert && Type != NULL && Type->StopSound != VOC_NONE) {
 		VocClass::PlayAt(Type->StopSound, Center_Coord(), &StopSoundAudioController);
 	}
 	BASECLASS::Delete_Me();
@@ -1253,11 +1256,11 @@ void AnimClass::Flaming_Guy_AI(void)
 	static const int _frame_divisor = 3;
 	const int _min_stage = 0;
 
-	if (!FlamingGuyExpire) {
+	if (!IsFlamingGuyEnd) {
 		Set_Rate(0);
 	}
 
-	if (FlamingGuyCoords != COORD_NONE && !FlamingGuyExpire) {
+	if (FlamingGuyCoords != COORD_NONE && !IsFlamingGuyEnd) {
 		Coord coord = PositionCoord;
 		coord.Z = 0;
 		Coord target = FlamingGuyCoords;
@@ -1279,7 +1282,7 @@ void AnimClass::Flaming_Guy_AI(void)
 					FlamingGuyCoords = nextcoord;
 				} else {
 					FlamingGuyCoords = COORD_NONE;
-					FlamingGuyExpire = true;
+					IsFlamingGuyEnd = true;
 					Set_Rate(1);
 					Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
 					return;
@@ -1307,13 +1310,13 @@ void AnimClass::Flaming_Guy_AI(void)
 		}
 	} else {
 		if (!IsFalling) {
-			if (!FlamingGuyExpire) {
+			if (!IsFlamingGuyEnd) {
 				Coord nextcoord = Next_Flaming_Guy_Coord();
 				if (nextcoord != COORD_NONE) {
 					FlamingGuyCoords = nextcoord;
 				} else {
 					FlamingGuyCoords = COORD_NONE;
-					FlamingGuyExpire = true;
+					IsFlamingGuyEnd = true;
 					Set_Rate(1);
 					Set_Stage(Type->RunningFrames * FACING_COUNT + 1);
 				}
@@ -1321,7 +1324,7 @@ void AnimClass::Flaming_Guy_AI(void)
 		}
 	}
 
-	if (!FlamingGuyExpire) {
+	if (!IsFlamingGuyEnd) {
 		int stage = _min_stage;
 		if (FlamingGuyCoords != COORD_NONE) {
 			stage = Type->RunningFrames * (Facing_Sub(-1, ::Direction(Center_Coord(), FlamingGuyCoords).As_Dir8()));
@@ -1441,7 +1444,7 @@ void AnimClass::Post_Load_Game(void)
 			if (tib != TIBERIUM_NONE) {
 				TiberiumClass * tptr = Tiberiums[tib];
 				if (tptr != NULL) {
-					anim->LightConvert = ColorSchemes[tptr->Color]->Converter;
+					anim->AlternativeDrawer = ColorSchemes[tptr->Color]->Converter;
 				}
 			}
 		}
@@ -1489,7 +1492,7 @@ void AnimClass::Clear_Occupy_Bit(Coord const & coord)
 // ObjectClass::Visual_Character
 
 // FUNCTION: GAMEMD 0x004263B0
-// ObjectClass::IsStrange
+// ObjectClass::Considered_Vehicle
 
 // FUNCTION: GAMEMD 0x004263C0
 // ObjectClass::Full_Name

@@ -157,17 +157,22 @@ bool TiberiumClass::Read_INI(CCINIClass & ini)
 
 			case 3:
 				Overlay = OverlayTypes[OVERLAY_TIBERIUM2_01];
-				goto ramp;
+				FrameCount = 12;
+				RampVariety = 8;
+				Variety = 12;
+				break;
 
 			case 4:
 				Overlay = OverlayTypes[OVERLAY_TIBERIUM3_01];
-				goto ramp;
+				FrameCount = 12;
+				RampVariety = 8;
+				Variety = 12;
+				break;
 
 			case 0:
 			case 1:
 			default:
 				Overlay = OverlayTypes[OVERLAY_TIBERIUM01];
-			ramp:
 				FrameCount = 12;
 				RampVariety = 8;
 				Variety = 12;

@@ -59,7 +59,7 @@ Kamikaze::Kamikaze(void) :
 void Kamikaze::Add(AircraftClass * aircraft, AbstractClass * target)
 {
 	if (!aircraft->Class->MissileSpawn) {
-		aircraft->Crash(0);
+		aircraft->Crash(NULL);
 		return;
 	}
 	KamikazeControl * control = new KamikazeControl;
@@ -140,11 +140,11 @@ void Kamikaze::Clear(void)
 long Kamikaze::Save(IStream * stream)
 {
 	int count = Nodes.Count();
-	long result = stream->Write(&count, sizeof(count), 0);
-	if (result >= 0) {
+	long result = stream->Write(&count, sizeof(count), NULL);
+	if (SUCCEEDED(result)) {
 		for (int i = 0; i < count; i++) {
-			result = stream->Write(Nodes[i], sizeof(KamikazeControl), 0);
-			if (result < 0) {
+			result = stream->Write(Nodes[i], sizeof(KamikazeControl), NULL);
+			if (FAILED(result)) {
 				break;
 			}
 		}
@@ -156,14 +156,14 @@ long Kamikaze::Save(IStream * stream)
 long Kamikaze::Load(IStream * stream)
 {
 	int count;
-	long result = stream->Read(&count, sizeof(count), 0);
-	if (result < 0) {
+	long result = stream->Read(&count, sizeof(count), NULL);
+	if (FAILED(result)) {
 		return result;
 	}
 	for (int i = 0; i < count; i++) {
 		KamikazeControl * control = new KamikazeControl;
-		result = stream->Read(control, sizeof(KamikazeControl), 0);
-		if (result < 0) {
+		result = stream->Read(control, sizeof(KamikazeControl), NULL);
+		if (FAILED(result)) {
 			return result;
 		}
 		Swizzle_Pointer(&control->Item);

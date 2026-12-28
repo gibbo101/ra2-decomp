@@ -28,6 +28,22 @@
 
 #include <cmath>
 #include "resources/resource_ids.h"
+#include "wdtowner.hh"
+
+// Where a world domination campaign takes place.
+#define WDT_THEATER_NORTH_AMERICA	1
+#define WDT_THEATER_EUROPE			2
+#define WDT_THEATER_ASIA			3
+
+enum WDTSetupStateType {
+	WDT_SETUP_CANCELED,
+	WDT_SETUP_CHOOSE_FACTION,
+	WDT_SETUP_FACTION_MOVIE,
+	WDT_SETUP_CHOOSE_THEATER,
+	WDT_SETUP_CAMPAIGN,
+	WDT_SETUP_FIND_MATCH,
+	WDT_SETUP_DONE
+};
 
 namespace fastmath { double __cdecl sqrt(double x); double __cdecl tan(double x); double __cdecl atan(double x); }
 
@@ -68,9 +84,9 @@ Wstring & __fastcall WDT_Faction_Name(int side)
 	static Wstring sov_name("SOV");
 
 	switch (side) {
-		case 1: return disabled;
-		case 2: return all;
-		case 3: return sov_name;
+		case WDT_FACTION_DISPUTED: return disabled;
+		case WDT_FACTION_ALLIED: return all;
+		case WDT_FACTION_SOVIET: return sov_name;
 		default: {
 			static Wstring invalid("xx");
 			return invalid;
@@ -94,9 +110,9 @@ Wstring & __fastcall WDT_Country_Name(int side)
 	static Wstring as_name("AS");
 
 	switch (side) {
-		case 1: return na;
-		case 2: return eu;
-		case 3: return as_name;
+		case WDT_THEATER_NORTH_AMERICA: return na;
+		case WDT_THEATER_EUROPE: return eu;
+		case WDT_THEATER_ASIA: return as_name;
 	}
 	static Wstring invalid("XX");
 	return invalid;
@@ -116,10 +132,10 @@ namespace WorldDominationTour {
 	public:
 		FactionSelectDialogControl(void);
 		virtual ~FactionSelectDialogControl(void);
-		int FieldC;
-		FactionImage * Image1;
-		FactionImage * Image2;
-		FactionImage * Image3;
+		int SelectedSide;
+		FactionImage * NormalImage;
+		FactionImage * AlliedImage;
+		FactionImage * SovietImage;
 		FactionImage * Current;
 		void Update_Hover(HWND window, POINT * point);
 		void Draw(int unused);
@@ -129,9 +145,9 @@ namespace WorldDominationTour {
 // FUNCTION: GAMEMD 0x007AF500
 WorldDominationTour::FactionSelectDialogControl::~FactionSelectDialogControl(void)
 {
-	delete Image1;
-	delete Image2;
-	delete Image3;
+	delete NormalImage;
+	delete AlliedImage;
+	delete SovietImage;
 }
 
 // FUNCTION: GAMEMD 0x007AF540
@@ -140,7 +156,7 @@ void WorldDominationTour::FactionSelectDialogControl::Update_Hover(HWND window, 
 	if (F2()) {
 		return;
 	}
-	Current = Image1;
+	Current = NormalImage;
 	int side = 0;
 	int x = point->x;
 	bool side_two = (x >= 16 && x < 364 && point->y >= 20 && point->y < 136) ||
@@ -149,15 +165,15 @@ void WorldDominationTour::FactionSelectDialogControl::Update_Hover(HWND window, 
 	if (!side_two) {
 		if ((x >= 252 && x < 466 && point->y >= 180 && point->y < 382) ||
 			(x >= 212 && x < 496 && point->y >= 262 && point->y < 422)) {
-			side = 3;
-			Current = Image3;
+			side = WDT_FACTION_SOVIET;
+			Current = SovietImage;
 		}
 	} else {
-		side = 2;
-		Current = Image2;
+		side = WDT_FACTION_ALLIED;
+		Current = AlliedImage;
 	}
-	if (FieldC != side) {
-		FieldC = side;
+	if (SelectedSide != side) {
+		SelectedSide = side;
 		InvalidateRect(window, NULL, FALSE);
 	}
 }
@@ -172,7 +188,7 @@ void WorldDominationTour::FactionSelectDialogControl::Draw(int unused)
 	}
 }
 
-void __fastcall Darken_Surface(Surface * surface, bool flag);
+void __fastcall Darken_Surface(Surface * surface, bool update);
 int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogControl * control);
 #include <stddef.h>
 #include "stringtable.h"
@@ -186,7 +202,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 		SetWindowLong(window, DWL_USER, ((LONG *)lparam)[1]);
 	}
 
-	int rc = UI::StandardWndProc(window, message, wparam, lparam);
+	int rc = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (rc == 0) {
 		WorldDominationTour::FactionSelectDialogControl * control = (WorldDominationTour::FactionSelectDialogControl *)GetWindowLong(window, DWL_USER);
 
@@ -204,7 +220,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				return TRUE;
 
 			case WM_PAINT:
-				OwnerDraw::Paint(window);
+				OwnerDraw::Draw_Dialog_Back(window);
 				control->Draw(0);
 				Slide_Pending_Dialog(window);
 				ValidateRect(window, NULL);
@@ -226,11 +242,11 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 				TooltipRequest * request = (TooltipRequest *)lparam;
 				if (request->Window == window) {
 					wchar_t const * text;
-					switch (control->FieldC) {
-						case 2:
+					switch (control->SelectedSide) {
+						case WDT_FACTION_ALLIED:
 							text = StringTable::LoadString("WDT:FactionSelectAlliesToolTip", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0xb0);
 							break;
-						case 3:
+						case WDT_FACTION_SOVIET:
 							text = StringTable::LoadString("WDT:FactionSelectSovietToolTip", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0xb3);
 							break;
 						default:
@@ -244,7 +260,7 @@ BOOL CALLBACK Faction_Select_Dialog_Proc(HWND window, UINT message, WPARAM wpara
 			}
 
 			case WM_LBUTTONUP:
-				if (control->FieldC != 0) {
+				if (control->SelectedSide != 0) {
 					control->F1(window, 1);
 				}
 				return FALSE;
@@ -266,7 +282,7 @@ int Do_WDT_Faction_Choice_Menu(void)
 	Darken_Surface(NULL, true);
 	WorldDominationTour::FactionSelectDialogControl control;
 	Run_Dialog_Control(IDD_WDT_SELECT_FACTION, Faction_Select_Dialog_Proc, &control);
-	return control.FieldC;
+	return control.SelectedSide;
 }
 
 GraphicMenu * __fastcall Do_Graphic_Menu(Wstring const & ini, Wstring const & name);
@@ -284,9 +300,9 @@ int __fastcall WDT_Theater_Choice_Menu(int side)
 	int rc = gmenu->Presentation();
 	delete gmenu;
 	switch (rc) {
-		case 1: return 1;
-		case 2: return 2;
-		case 3: return 3;
+		case 1: return WDT_THEATER_NORTH_AMERICA;
+		case 2: return WDT_THEATER_EUROPE;
+		case 3: return WDT_THEATER_ASIA;
 	}
 	return 0;
 }
@@ -313,11 +329,11 @@ int __fastcall WDT_Setup_Game(bool first_time)
 
 	if (VideoModeWidth > 640) {
 		WideWstring query(StringTable::LoadString("WOL:WDTResolutionQuery", NULL, "D:\\ra2mdpost\\WorldDom.cpp", 0x181));
-		if (ODMessageBox(query.get(), 4, WOL_Wait_Callback, true) != 6) {
-			return 0;
+		if (ODMessageBox(query.get(), MB_YESNO, WOL_Wait_Callback, true) != IDYES) {
+			return false;
 		}
 		if (!Test_Display_Mode_Dialog(640, 480)) {
-			return 0;
+			return false;
 		}
 		Options.ScreenWidth = 640;
 		Options.ScreenHeight = 480;
@@ -339,62 +355,62 @@ int __fastcall WDT_Setup_Game(bool first_time)
 	}
 
 	if (wdtmix != NULL && localmix != NULL) {
-		int state = first_time ? 4 : 1;
-		while (state != 0 && state != 6) {
+		int state = first_time ? WDT_SETUP_CAMPAIGN : WDT_SETUP_CHOOSE_FACTION;
+		while (state != WDT_SETUP_CANCELED && state != WDT_SETUP_DONE) {
 			switch (state) {
-				case 1: {
+				case WDT_SETUP_CHOOSE_FACTION: {
 					int side = Do_WDT_Faction_Choice_Menu();
 					WDTChosenSide = side;
-					state = side ? 4 : 0;
+					state = side ? WDT_SETUP_CAMPAIGN : WDT_SETUP_CANCELED;
 					break;
 				}
 
-				case 2: {
+				case WDT_SETUP_FACTION_MOVIE: {
 					char name[128];
 					sprintf(name, "WDTTheater%02.VQA", WDTChosenSide);
 					if (CCFileClass(name).Is_Available()) {
 						Play_Movie(name, THEME_NONE, false, true, false, false);
 					}
-					state = 3;
+					state = WDT_SETUP_CHOOSE_THEATER;
 					break;
 				}
 
-				case 3:
+				case WDT_SETUP_CHOOSE_THEATER:
 					WDTChosenTheater = WDT_Theater_Choice_Menu(WDTChosenSide);
-					state = WDTChosenTheater ? 4 : 1;
+					state = WDTChosenTheater ? WDT_SETUP_CAMPAIGN : WDT_SETUP_CHOOSE_FACTION;
 					break;
 
-				case 4:
+				case WDT_SETUP_CAMPAIGN:
 					if (!Request_WDT_Cycle()) {
-						state = 0;
+						state = WDT_SETUP_CANCELED;
 					} else {
 						rc_ptr<Campaign> campaign = *WDT_Get_New_Campaign();
 						if (campaign.Get() == NULL) {
-							return 0;
+							return false;
 						}
 						campaign.Get()->Set_Faction(WDTChosenSide);
 						if (campaign.Get()->Is_Different_Cycle()) {
 							rc_ptr<Campaign> rcampaign = *WDT_Get_Resumed_Campaign();
 							if (rcampaign.Get() != NULL && !rcampaign.Get()->Is_Different_Cycle()) {
-								FUN_0076ECD0(&rcampaign, WDTChosenTheater);
+								WDT_Review_Campaign(&rcampaign, WDTChosenTheater);
 							}
 						}
-						Session.House = WDTChosenSide == 3;
+						Session.House = WDTChosenSide == WDT_FACTION_SOVIET;
 						if (WDT_Select_Campaign(&campaign, WDTChosenTheater)) {
 							g_MaxPlayers = 0;
 							RandomMapGen.SeedData.Fixup_WDT_Settings();
-							state = 5;
+							state = WDT_SETUP_FIND_MATCH;
 						} else {
-							state = 1;
+							state = WDT_SETUP_CHOOSE_FACTION;
 						}
 					}
 					break;
 
-				case 5:
-					if (Start_Quick_Match() == 1) {
-						state = 6;
+				case WDT_SETUP_FIND_MATCH:
+					if (Start_Quick_Match() == WONLINE_OK) {
+						state = WDT_SETUP_DONE;
 					} else {
-						state = 4;
+						state = WDT_SETUP_CAMPAIGN;
 					}
 					break;
 			}
@@ -404,14 +420,14 @@ int __fastcall WDT_Setup_Game(bool first_time)
 		delete localmix;
 		delete wdtvoxmix;
 
-		return state == 6;
+		return state == WDT_SETUP_DONE;
 	}
 
 	delete wdtmix;
 	delete localmix;
 	delete wdtvoxmix;
 
-	return 0;
+	return (false);
 }
 
 // SYNTHETIC: GAMEMD 0x007B0090 SYMBOL
@@ -533,16 +549,16 @@ bool __cdecl WDT_Is_Allowed(void)
 
 // FUNCTION: GAMEMD 0x007B0490
 inline WorldDominationTour::FactionSelectDialogControl::FactionSelectDialogControl(void)
-	: FieldC(0), Image1(NULL), Image2(NULL), Image3(NULL)
+	: SelectedSide(0), NormalImage(NULL), AlliedImage(NULL), SovietImage(NULL)
 {
-	if (Image1 == NULL) {
-		Load_Image(Image1, "WDTFSBSm.pcx");
+	if (NormalImage == NULL) {
+		Load_Image(NormalImage, "WDTFSBSm.pcx");
 	}
-	if (Image2 == NULL) {
-		Load_Image(Image2, "WDTFSAsm.pcx");
+	if (AlliedImage == NULL) {
+		Load_Image(AlliedImage, "WDTFSAsm.pcx");
 	}
-	if (Image3 == NULL) {
-		Load_Image(Image3, "WDTFSSsm.pcx");
+	if (SovietImage == NULL) {
+		Load_Image(SovietImage, "WDTFSSsm.pcx");
 	}
-	Current = Image1;
+	Current = NormalImage;
 }

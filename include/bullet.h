@@ -47,7 +47,7 @@ class BulletClass : public ObjectClass
 		virtual int Fetch_Object_Size(void) const override;
 		virtual RTTIType Fetch_RTTI(void) const override;
 
-		void Construct(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright);
+		void Set_Bullet_Data(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright);
 		void LoseTarget(void);
 		bool Is_Forced_To_Explode(Coord & coord) const;
 		void Set_Weapon_Type(WeaponTypeClass * weapon);

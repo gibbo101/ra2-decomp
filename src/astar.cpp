@@ -942,7 +942,7 @@ int AStarClass::Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsi
 			while (!is_blocked && moves_remaining > 0) {
 				is_blocked = foot->Can_Enter_Cell(scan_cell_ptr, diagonal_direction, scan_height) != MOVE_OK
 				|| scan_cell_ptr->IsPredictedPath
-				|| Map.GetThreatPosed(diagonal_start_cell, house) * threat_avoidance >= 1.0;
+				|| Map.Cell_Threat(diagonal_start_cell, house) * threat_avoidance >= 1.0;
 
 				moves_remaining--;
 
@@ -1192,7 +1192,7 @@ bool AStarClass::Plot_Straight_Line(FacingType * moves, int move_count, Cell con
 				current = current + AdjacentCell[(int)first_dir & 7];
 				CellClass * cellptr = &Map[current];
 
-				if (avoid_threats && Map.GetThreatPosed(current, house) * avoidance >= 0.01) {
+				if (avoid_threats && Map.Cell_Threat(current, house) * avoidance >= 0.01) {
 					threats++;
 				}
 
@@ -1216,7 +1216,7 @@ bool AStarClass::Plot_Straight_Line(FacingType * moves, int move_count, Cell con
 				current = Adjacent_Cell(current, second_dir);
 				CellClass * cellptr = &Map[current];
 
-				if (avoid_threats && Map.GetThreatPosed(current, house) * avoidance >= 0.01) {
+				if (avoid_threats && Map.Cell_Threat(current, house) * avoidance >= 0.01) {
 					threats++;
 				}
 

@@ -14,10 +14,10 @@
 
 class BitFont;
 
-namespace UI {
-	int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	void __fastcall EndDialog(HWND window);
-	bool Updated(void);
+namespace OwnerDraw {
+	int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	void __fastcall End_Dialog(HWND window);
+	bool Dialog_Message_Handler(void);
 }
 
 namespace OwnerDraw {
@@ -126,34 +126,33 @@ namespace OwnerDraw {
 			virtual int F3(void);
 			virtual bool F4(void);
 
-			int Field4;
-			bool Field8;
+			int Outcome;
+			bool Closed;
 	};
 
 	void Initialize(void);
-	LRESULT CALLBACK SysListViewHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	LRESULT CALLBACK EditHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK DefaultCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK EditBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 	LRESULT CALLBACK NewEditHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	LRESULT CALLBACK CheckBoxButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	LRESULT CALLBACK ProgressHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	LRESULT CALLBACK GroupBoxButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-	LRESULT CALLBACK HotkeyHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK CheckBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK ProgressBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK GroupBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+	LRESULT CALLBACK HotkeyCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 	void Register_Control_Classes(void);
 	bool Subclass_Dialog(HWND window, LPARAM lParam);
 
 	void Draw_Item(LPDRAWITEMSTRUCT drawit);
-	void Paint(HWND window);
+	void Draw_Dialog_Back(HWND window);
 
 	int Capture_Mouse(void);
 	int Release_Mouse(void);
 
-	HWND Begin_Dialog(int id, DLGPROC proc, LPARAM lparam);
 	void Display_Dialog(HWND window);
 	int Move_Dialog(HWND window, int x, int y);
 
 	bool Start_Tooltip(Rect const & rect, wchar_t const * text, HWND window);
-	bool DrawTooltip(bool save_background);
-	bool RestoreTooltipBackground(void);
+	bool Show_Tooltip(bool save_background);
+	bool Hide_Tooltip(void);
 	bool End_Tooltip(void);
 
 	HWND Custom_Message_Box(wchar_t const * btn1txt, wchar_t const * btn2txt = NULL, bool * cancelled = NULL);
@@ -166,11 +165,8 @@ namespace OwnerDraw {
 
 int OD_Draw_Text_Remap(Surface & surface, const char * string, Rect const & rect, char const * name, COLORREF color, int flags, int char_spacing);
 int OD_Draw_Text(COLORREF color, HFONT font, Rect const & rect, const char * text, int len, int x_alignment, int y_alignment, Surface * surface);
-void OD_Draw_Rect(Surface & surf, Rect const & rect, int offset, int color);
 
 void On_WM_NCDESTROY(HWND window);
-
-int Build_Hotkey_String(KeyNumType key, char * buffer);
 
 extern COLORREF ODColorText;
 extern COLORREF ODColorDisabled;

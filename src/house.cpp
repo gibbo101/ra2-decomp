@@ -80,6 +80,7 @@
 #include "unit.h"
 #include "unittype.h"
 #include "vector.h"
+#include "audattr.h"
 #include "vein.h"
 #include "voc.h"
 #include "vox.h"
@@ -87,6 +88,11 @@
 #include "windlg.h"
 #include "color.hh"
 #include "strategy.hh"
+#include "buildcat.hh"
+#include "resources/resource_ids.h"
+#include "absflags.hh"
+#include "country.hh"
+#include "schemidx.hh"
 
 EXTERN_C const IID IID_IHouse = {0x941582E0, 0x86DA, 0x11D1, {0xB7, 0x06, 0x00, 0xA0, 0x24, 0xDD, 0xAF, 0xD1}};
 
@@ -131,9 +137,9 @@ ThreatType __fastcall Quarry_To_Threat(QuarryType quarry);
 DynamicVectorClass<HouseClass::BuildChoiceClass *> HouseClass::BuildChoice;
 
 extern int const DAT_007EA778 = 100;
-extern int const DAT_007EA77C = 3000;
-extern int const DAT_007EA780 = 25;
-extern int const DAT_007EA784 = 30;
+extern int const MinNavalWaterZoneSize = 3000;
+extern int const NavalYardSearchRadius = 25;
+extern int const NavalYardMaxCells = 30;
 extern int const DAT_007EA788 = 3;
 extern int const DAT_007EA78C = 6;
 
@@ -214,8 +220,8 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	IsPlayerControl(false),
 	IsStarted(false),
 	IsAlerted(false),
-	NodeLogic_1F0(true),
-	ShipYardConst_1F1(false),
+	CanBuildNaval(true),
+	MCVDeploysByWater(false),
 	IsAITriggersOn(false),
 	IsBaseBuilding(false),
 	IsDiscovered(false),
@@ -311,15 +317,15 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Primary_Unused2(NULL),
 	Primary_Unused3(NULL),
 	Primary_ForDefenses(NULL),
-	AircraftType_53D0(0),
-	InfantryType_53D1(0),
-	VehicleType_53D2(0),
-	ShipType_53D3(0),
-	BuildingType_53D4(0),
-	unknown_53D5(0),
-	unknown_53D6(0),
-	unknown_53D7(0),
-	DefenseType_53D8(0),
+	AircraftType_53D0(false),
+	InfantryType_53D1(false),
+	VehicleType_53D2(false),
+	ShipType_53D3(false),
+	BuildingType_53D4(false),
+	unknown_53D5(false),
+	unknown_53D6(false),
+	unknown_53D7(false),
+	DefenseType_53D8(false),
 	FlagLocation(NULL),
 	FlagHome(0, 0),
 	UnitsLost(0),
@@ -362,7 +368,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	RecalcRadar(true),
 	SpySatActive(false),
 	IsBeingDrained(false),
-	Edge(SourceType(0)),
+	Edge(SOURCE_NORTH),
 	EMPDest(0, 0),
 	NukeDest(0, 0),
 	Allies(0),
@@ -509,7 +515,7 @@ bool HouseClass::Can_Make_Money(void)
 	if (hasharvtype) {
 		harvcost = Get_First_Ownable(Rule->HarvesterUnit)->Cost_Of(this);
 	} else {
-		harvcost = 0x7FFFFFFF;
+		harvcost = INT_MAX;
 	}
 
 	int wfcost = FirstBuildableFromArray(Rule->BuildWeapons)->Cost_Of(this);
@@ -708,8 +714,8 @@ LONG STDMETHODCALLTYPE HouseClass::Apparent_Category_Power(CategoryType category
 CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 {
 	Cell cell;
-	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
-	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
+	cell.X = Center_Of_Base().X / CELL_LEPTON_W;
+	cell.Y = Center_Of_Base().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -717,8 +723,8 @@ CellStruct STDMETHODCALLTYPE HouseClass::Base_Center(void)
 CellStruct STDMETHODCALLTYPE HouseClass::Apparent_Base_Center(void)
 {
 	Cell cell;
-	cell.X = FUN_0050DF30().X / CELL_LEPTON_W;
-	cell.Y = FUN_0050DF30().Y / CELL_LEPTON_H;
+	cell.X = Center_Of_Base().X / CELL_LEPTON_W;
+	cell.Y = Center_Of_Base().Y / CELL_LEPTON_H;
 	return((CellStruct &)cell);
 }
 
@@ -878,7 +884,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 
 		if (!Session.Options.SWAllowed && ttype->Fetch_RTTI() == RTTI_BUILDINGTYPE) {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)ttype;
-			if (btype->SuperWeapon != -1) {
+			if (btype->SuperWeapon != SUPER_NONE) {
 				if (!Rule->BuildTech.Is_In_List(btype) && SuperWeapon[btype->SuperWeapon]->Class->DisableableFromShell) return(0);
 			}
 		}
@@ -889,7 +895,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 
 		for (int i = 0; i < pre.Count(); i++) {
 			switch (pre[i]) {
-				case -1: {
+				case STRUCT_G_POWER: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisitePower.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisitePower[j]) > 0) {
@@ -901,7 +907,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				}
 				break;
 
-				case -2: {
+				case STRUCT_G_FACTORY: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisiteFactory.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisiteFactory[j]) > 0) {
@@ -913,7 +919,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				}
 				break;
 
-				case -3: {
+				case STRUCT_G_BARRACKS: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisiteBarracks.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisiteBarracks[j]) > 0) {
@@ -925,7 +931,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				}
 				break;
 
-				case -4: {
+				case STRUCT_G_RADAR: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisiteRadar.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisiteRadar[j]) > 0) {
@@ -937,7 +943,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				}
 				break;
 
-				case -5: {
+				case STRUCT_G_TECH: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisiteTech.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisiteTech[j]) > 0) {
@@ -949,7 +955,7 @@ int HouseClass::Can_Build(ObjectTypeClass const * type, bool forced, bool includ
 				}
 				break;
 
-				case -6: {
+				case STRUCT_G_GDIFACTORY: {
 					bool found = false;
 					for (int j = 0; j < Rule->PrerequisiteProc.Count(); j++) {
 						if (ABQuantity.Value(Rule->PrerequisiteProc[j]) > 0) {
@@ -1117,7 +1123,7 @@ void HouseClass::AI()
 		RecalcRadar = true;
 	}
 	if (RecalcRadar) {
-		if (Session.MultiplayerObserver == 0)
+		if (Session.MultiplayerObserver == FALSE)
 			Recalc_Radar_Availability();
 		Recalc_Spy_Satellite();
 	}
@@ -1136,14 +1142,14 @@ void HouseClass::AI()
 		IsStarted = true;
 		IsAlerted = true;
 	}
-	if (IsToWin && BorrowedTime.Value() == 0 && (Session.Type != 0 || Blockage <= 0)) {
-		CDTimerClass<SystemTimerClass> speech_wait(120);
+	if (IsToWin && BorrowedTime.Value() == 0 && (Session.Type != GAME_NORMAL || Blockage <= 0)) {
+		CDTimerClass<SystemTimerClass> speech_wait(TIMER_SECOND * 2);
 		while (Is_Speaking() && speech_wait.Value() != 0)
 			Call_Back();
 		IsToWin = false;
 		if (Is_Player_Control())
 			PlayerWins = true;
-		else if ((Session.Type == 3 || Session.Type == 4) && Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
+		else if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode && Session.MPGameMode->IsCooperative() &&
 		         Session.MPGameMode->IsCampaignMode()) {
 			if (Is_Human_Player())
 				PlayerWins = true;
@@ -1153,10 +1159,10 @@ void HouseClass::AI()
 			PlayerLoses = true;
 	}
 	if (IsToLose && BorrowedTime.Value() == 0) {
-		CDTimerClass<SystemTimerClass> speech_wait(120);
+		CDTimerClass<SystemTimerClass> speech_wait(TIMER_SECOND * 2);
 		while (Is_Speaking() && speech_wait.Value() != 0)
 			Call_Back();
-		if (Session.Type == 0) {
+		if (Session.Type == GAME_NORMAL) {
 			if (Is_Player_Control())
 				PlayerLoses = true;
 			else
@@ -1172,20 +1178,20 @@ void HouseClass::AI()
 	}
 	Power = MAX(Power, 0);
 	Drain = MAX(Drain, 0);
-	if (PlayerPtr->HeapID == HeapID && (Session.Type == 3 || Session.Type == 4) && Session.MPGameMode &&
+	if (PlayerPtr->HeapID == HeapID && (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && Session.MPGameMode &&
 	    !Session.MPGameMode->IsCooperative()) {
 		static int random_side = NonCriticalRandomNumber(0, 1);
 		if (NonCriticalRandomNumber(0, 2) == 0) {
 			CellClass *const &cell =
-			    random_side ? Map.Array[(Map.PlayRect.Width + 11) * 512 + 13]
-				            : Map.Array[(Map.PlayRect.Width + Map.PlayRect.Height - 15) * 512 + Map.PlayRect.Height + 13];
+			    random_side ? Map.Array[(Map.PlayRect.Width + 11) * MAP_CELL_W + 13]
+				            : Map.Array[(Map.PlayRect.Width + Map.PlayRect.Height - 15) * MAP_CELL_W + Map.PlayRect.Height + 13];
 			if (cell && (cell->ShroudCounter != 1 || cell->IsMapped || cell->IsVisible))
 				Scen->RandomNumber(0, 2);
 		}
 	}
-	if (FlagHome != CELL_NONE && Frame % 15 == 0) {
-		FootClass *foot = 0;
-		TechnoClass *occupant = Map[FlagHome].Cell_Techno(Point2D(0, 0), false, 0);
+	if (FlagHome != CELL_NONE && Frame % TICKS_PER_SECOND == 0) {
+		FootClass *foot = NULL;
+		TechnoClass *occupant = Map[FlagHome].Cell_Techno(Point2D(0, 0), false, NULL);
 		if (occupant) {
 			bool moving = false;
 			foot = As_Foot(occupant);
@@ -1199,7 +1205,7 @@ void HouseClass::AI()
 				int count = 0;
 				while (!occupant->IsInLimbo && count++ < 5) {
 					int damage = occupant->Strength;
-					occupant->Take_Damage(damage, 0, Rule->C4Warhead, 0, true, false, 0);
+					occupant->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, NULL);
 				}
 			}
 		}
@@ -1221,13 +1227,13 @@ void HouseClass::AI()
 			    NumShipyards + BuildingFactories + UnitFactories + InfantryFactories > 0) {
 				VoxClass::Play("EVA_InsufficientFunds", -1, -1);
 				Map.Flash_Money();
-				SpeakMaxedDelay = CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * 900.0)));
+				SpeakMaxedDelay = CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * (double)TICKS_PER_MINUTE)));
 			}
 			if (SpeakMaxedDelay.Value() == 0) {
 				int capacity = Capacity;
 				if (capacity - (int)Tiberium.Get_Total_Amount() < 30 && capacity > 50) {
 					SpeakMaxedDelay =
-					    CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * 900.0)));
+					    CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * (double)TICKS_PER_MINUTE)));
 				}
 			}
 			if (Power_Fraction() < 1.0) {
@@ -1236,22 +1242,22 @@ void HouseClass::AI()
 					if (!LowPowerAnnounced) {
 						VoxClass::Play("EVA_LowPower", -1, -1);
 						Session.Messages.Add_Message(
-						    0, 0, StringTable::LoadString("TXT_LOW_POWER", 0, "D:\\ra2mdpost\\House.CPP", 0x949), Scheme,
-						    TextPrintType(0x4046), (int)(Rule->MessageDelay * 900.0), false);
+						    NULL, 0, StringTable::LoadString("TXT_LOW_POWER", NULL, "D:\\ra2mdpost\\House.CPP", 0x949), Scheme,
+						    TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), (int)(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 						LowPowerAnnounced = 1;
 					}
 					SpeakPowerDelay =
-					    CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * 900.0)));
+					    CDTimerClass<FrameTimerClass>(Options.Normalize_Delay((int)(Rule->SpeakDelay * (double)TICKS_PER_MINUTE)));
 				}
 			} else
 				LowPowerAnnounced = 0;
 		}
 	}
 	ObjectClass *flag = static_cast<ObjectClass *>(FlagLocation);
-	if (flag && flag->Fetch_RTTI() == 1)
+	if (flag && flag->Fetch_RTTI() == RTTI_UNIT)
 		flag->Mark(MARK_CHANGE);
 	if (TriggerTime.Value() == 0 || IsBuiltSomething) {
-		TriggerTime = CDTimerClass<FrameTimerClass>(90);
+		TriggerTime = CDTimerClass<FrameTimerClass>(TICKS_PER_MINUTE / 10);
 		IsBuiltSomething = false;
 	}
 	for (int super_index = 0; super_index < SuperWeapon.Count(); ++super_index) {
@@ -1261,7 +1267,7 @@ void HouseClass::AI()
 			Map.RepaintSidebar(SidebarClass::GetObjectTabIdx(RTTI_SUPERWEAPON, type_index, false));
 		}
 	}
-	if (Session.Type != 0 && !IsDefeated && Frame > 0 && !Class->IsMultiplayPassive) {
+	if (Session.Type != GAME_NORMAL && !IsDefeated && Frame > 0 && !Class->IsMultiplayPassive) {
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
 			int units = UQuantity.Value(Rule->BaseUnit[1]->HeapID) + UQuantity.Value(Rule->BaseUnit[0]->HeapID) +
@@ -1285,7 +1291,7 @@ void HouseClass::AI()
 	}
 	if (Frame % 8 == 0) {
 		for (int tag_index = HouseTags.Count() - 1; tag_index >= 0; --tag_index) {
-			HouseTags[tag_index]->Spring(TEVENT_ANY, 0, CELL_NONE, false, 0);
+			HouseTags[tag_index]->Spring(TEVENT_ANY, NULL, CELL_NONE, false, NULL);
 		}
 	}
 	if (AITimer.Value() == 0 && !Is_Human_Player() && !Class->IsMultiplayPassive) {
@@ -1293,30 +1299,30 @@ void HouseClass::AI()
 	}
 	if (!Is_Human_Player() && !Class->IsMultiplayPassive && Frame % 8 == 0) {
 		int mode = ProductionMode;
-		if (mode == 0 || Session.Type == 0) {
+		if (mode == EVERYTHING || Session.Type == GAME_NORMAL) {
 			AI_Building();
 			AI_Unit();
 			AI_Infantry();
 			AI_Aircraft();
-		} else if (mode == 1) {
+		} else if (mode == BUILDINGS) {
 			AI_Building();
-			if (BuildStructure == -1 || !BuildingTypes[BuildStructure]->Who_Can_Build_Me(true, true, true, this)) {
+			if (BuildStructure == STRUCT_NONE || !BuildingTypes[BuildStructure]->Who_Can_Build_Me(true, true, true, this)) {
 				AI_Unit();
 				AI_Infantry();
 				AI_Aircraft();
 			}
-		} else if (mode == 2) {
+		} else if (mode == UNITS) {
 			AI_Unit();
 			if (!Get_First_Ownable(Rule->HarvesterUnit) || BuildUnit != Get_First_Ownable(Rule->HarvesterUnit)->HeapID) {
 				AI_Infantry();
 				AI_Aircraft();
 			}
-			bool none = BuildUnit == -1 && BuildInfantry == -1 && BuildAircraft == -1;
-			if (BuildUnit != -1 && !UnitTypes[BuildUnit]->Who_Can_Build_Me(true, true, true, this))
+			bool none = BuildUnit == UNIT_NONE && BuildInfantry == INFANTRY_NONE && BuildAircraft == AIRCRAFT_NONE;
+			if (BuildUnit != UNIT_NONE && !UnitTypes[BuildUnit]->Who_Can_Build_Me(true, true, true, this))
 				none = true;
-			if (BuildInfantry != -1 && !InfantryTypes[BuildInfantry]->Who_Can_Build_Me(true, true, true, this))
+			if (BuildInfantry != INFANTRY_NONE && !InfantryTypes[BuildInfantry]->Who_Can_Build_Me(true, true, true, this))
 				none = true;
-			if ((BuildAircraft != -1 && !AircraftTypes[BuildAircraft]->Who_Can_Build_Me(true, true, true, this)) || none)
+			if ((BuildAircraft != AIRCRAFT_NONE && !AircraftTypes[BuildAircraft]->Who_Can_Build_Me(true, true, true, this)) || none)
 				AI_Building();
 		}
 	}
@@ -1334,12 +1340,12 @@ void HouseClass::AI()
 			Map.Recalc();
 
 			Update_Present_Super_Weapons();
-			AISupers();
+			Enable_Available_Super_Weapons();
 		}
 	} else if (IsRecalcNeeded) {
 		IsRecalcNeeded = false;
 		Update_Present_Super_Weapons();
-		AISupers();
+		Enable_Available_Super_Weapons();
 	}
 	if (DidRepair && RepairTimer.Value() == 0)
 		DidRepair = false;
@@ -1366,7 +1372,7 @@ void HouseClass::Super_Weapon_Handler(void)
 // FUNCTION: GAMEMD 0x004F93E0
 void HouseClass::Attacked(BuildingClass * source)
 {
-	if (source != NULL && source->IsStrange()) return;
+	if (source != NULL && source->Considered_Vehicle()) return;
 
 	bool mine = Is_Player_Control();
 	bool ally = PlayerPtr && PlayerPtr != this && Is_Ally(PlayerPtr) && (Session.Type == GAME_NORMAL || !source->House->Class->IsMultiplayPassive);
@@ -1379,13 +1385,13 @@ void HouseClass::Attacked(BuildingClass * source)
 		} else {
 			if (RadarEventClass::Create(RADAREVENT_BASE_ATTACKED, source->Center_Coord().As_Cell())) {
 				VoxClass::Play("EVA_OurBaseIsUnderAttack", -1, -1);
-				VocClass::PlayGlobal(Rule->BaseUnderAttackSound, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rule->BaseUnderAttackSound, 1.0f, AUDIO_PAN_CENTER);
 			}
 		}
 	} else if (ally) {
 		if (RadarEventClass::Create(RADAREVENT_ALLY_BASE_ATTACKED, source->Center_Coord().As_Cell())) {
 			VoxClass::Play("EVA_OurAllyIsUnderAttack", -1, -1);
-			VocClass::PlayGlobal(Rule->BaseUnderAttackSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->BaseUnderAttackSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 
@@ -1553,9 +1559,9 @@ bool HouseClass::Is_Ally(ObjectClass const * object) const
 }
 
 // FUNCTION: GAMEMD 0x004F9AF0
-bool HouseClass::CanOverpower(AbstractClass const * target) const
+bool HouseClass::Is_Ally(AbstractClass const * target) const
 {
-	if (target && (target->AbstractFlags & 2)) {
+	if (target && (target->AbstractFlags & ABSTRACT_OBJECT)) {
 		return(Is_Ally(target->Owner_HouseClass()));
 	}
 	return(false);
@@ -1744,7 +1750,7 @@ static inline unsigned char Production_Flag(HouseClass const * house, RTTIType t
 
 		case RTTI_BUILDING:
 		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
+			if (buildcat == BUILDCAT_COMBAT) {
 				return(house->DefenseType_53D8);
 			}
 			return(house->BuildingType_53D4);
@@ -1777,7 +1783,7 @@ static inline FactoryClass * Primary_Factory(HouseClass const * house, RTTIType 
 
 		case RTTI_BUILDING:
 		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
+			if (buildcat == BUILDCAT_COMBAT) {
 				factory = house->Primary_ForDefenses;
 			} else {
 				factory = house->BuildingFactory;
@@ -1815,7 +1821,7 @@ static inline void Assign_Primary_Factory(HouseClass * house, RTTIType type, boo
 
 		case RTTI_BUILDING:
 		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
+			if (buildcat == BUILDCAT_COMBAT) {
 				house->Primary_ForDefenses = factory;
 			} else {
 				house->BuildingFactory = factory;
@@ -1838,13 +1844,13 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 	int buildcat;
 
 	if (id < 0) {
-		buildcat = 0;
+		buildcat = BUILDCAT_DONT_CARE;
 	} else {
 		tech = Fetch_Techno_Type(type, id);
 		if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
 			buildcat = ((BuildingTypeClass const *)tech)->BuildCat;
 		} else {
-			buildcat = 0;
+			buildcat = BUILDCAT_DONT_CARE;
 		}
 	}
 	unsigned char flag = Production_Flag(this, type, naval, buildcat);
@@ -1909,9 +1915,9 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool naval, boo
 			fptr->Start(onhold);
 
 			if (!wassuspended && Session.Type != GAME_NORMAL && IsHuman) {
-				int steps = ((int)(Session.DesiredFrameRate * Session.MaxAhead / 60) * 54) / fptr->Object->Techno_Type_Class()->Time_To_Build();
-				if (steps >= 53) {
-					steps = 53;
+				int steps = ((int)(Session.DesiredFrameRate * Session.MaxAhead / 60) * FactoryClass::STEP_COUNT) / fptr->Object->Techno_Type_Class()->Time_To_Build();
+				if (steps >= FactoryClass::STEP_COUNT - 1) {
+					steps = FactoryClass::STEP_COUNT - 1;
 				}
 				if (flag) {
 					fptr->Set_Stage(steps);
@@ -1949,13 +1955,13 @@ ProdFailType HouseClass::Suspend_Production(RTTIType type, int id, bool naval)
 	int buildcat;
 
 	if (id < 0) {
-		buildcat = 0;
+		buildcat = BUILDCAT_DONT_CARE;
 	} else {
 		TechnoTypeClass const * tech = Fetch_Techno_Type(type, id);
 		if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
 			buildcat = ((BuildingTypeClass const *)tech)->BuildCat;
 		} else {
-			buildcat = 0;
+			buildcat = BUILDCAT_DONT_CARE;
 		}
 	}
 
@@ -1978,13 +1984,13 @@ ProdFailType HouseClass::Abandon_Production(RTTIType type, int id, bool naval, b
 	int buildcat;
 
 	if (id < 0) {
-		buildcat = 0;
+		buildcat = BUILDCAT_DONT_CARE;
 	} else {
 		TechnoTypeClass const * tech = Fetch_Techno_Type(type, id);
 		if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
 			buildcat = ((BuildingTypeClass const *)tech)->BuildCat;
 		} else {
-			buildcat = 0;
+			buildcat = BUILDCAT_DONT_CARE;
 		}
 	}
 
@@ -1994,7 +2000,8 @@ ProdFailType HouseClass::Abandon_Production(RTTIType type, int id, bool naval, b
 		return(PROD_CANT);
 	}
 
-	if (fptr->QueuedObjects.Count() > 0 && id >= 0 && buildcat == 0) {
+	bool abandon = false;
+	if (fptr->QueuedObjects.Count() > 0 && id >= 0 && buildcat == BUILDCAT_DONT_CARE) {
 		TechnoTypeClass const * tech = Fetch_Techno_Type(type, id);
 		bool removed = fptr->Remove_From_Queue(tech);
 		if (all && removed) {
@@ -2007,18 +2014,17 @@ ProdFailType HouseClass::Abandon_Production(RTTIType type, int id, bool naval, b
 				goto done;
 			}
 		}
-	} else if (buildcat != 0 && fptr->Object == NULL) {
-		goto abandon;
+	} else if (buildcat != BUILDCAT_DONT_CARE && fptr->Object == NULL) {
+		abandon = true;
 	}
 
-	if (id != -1) {
+	if (!abandon && id != -1) {
 		TechnoClass * obj = fptr->Object;
 		if (obj == NULL || id != obj->Class_Of()->Fetch_Heap_ID()) {
 			return(PROD_OK);
 		}
 	}
 
-abandon:
 	if (PlayerPtr == this) {
 		Map.Abandon_Production(type, id, fptr);
 
@@ -2082,7 +2088,7 @@ bool HouseClass::Place_Special_Blast(SuperWeaponType id, Cell const & cell)
 
 	if (super->Class->PostClick && linked) {
 		linked->SetReadiness(false);
-		linked->StopPreclickAnim(this == PlayerPtr);
+		linked->Recharge(this == PlayerPtr);
 	}
 
 	for (int index = Houses.Count() - 1; index >= 0; index--) {
@@ -2100,7 +2106,7 @@ void HouseClass::Defend_Against_Super(SuperClass * super, Cell const * cell)
 {
 	if (!Class->IsMultiplayPassive && !IsHuman && super != NULL && super->Class->AIDefendAgainst) {
 		CellClass * target = &Map[*cell];
-		if (FUN_0050DF30().Distance_To(target->Center_Coord()) > Rule->AISuperDefenseDistance) return;
+		if (Center_Of_Base().Distance_To(target->Center_Coord()) > Rule->AISuperDefenseDistance) return;
 		int probability = Rule->AISuperDefenseProbability[Difficulty];
 		if (Random_Pick(0, 99) > probability) return;
 
@@ -2122,13 +2128,13 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 	int buildcat;
 
 	if (id < 0) {
-		buildcat = 0;
+		buildcat = BUILDCAT_DONT_CARE;
 	} else {
 		TechnoTypeClass const * ttype = Fetch_Techno_Type(type, id);
 		if (type == RTTI_BUILDING || type == RTTI_BUILDINGTYPE) {
 			buildcat = ((BuildingTypeClass const *)ttype)->BuildCat;
 		} else {
-			buildcat = 0;
+			buildcat = BUILDCAT_DONT_CARE;
 		}
 	}
 
@@ -2173,7 +2179,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 					if (tech->Unlimbo(Coord(pos), DIR_N)) {
 						if (tech->Fetch_RTTI() == RTTI_BUILDING) {
 							if (((BuildingClass *)tech)->SlaveManager) {
-								((BuildingClass *)tech)->SlaveManager->Deploy2();
+								((BuildingClass *)tech)->SlaveManager->Building_Placed();
 							}
 							BuildingTypeClass * btype = ((BuildingClass *)tech)->Class;
 							if (btype->IsFirestormWall) {
@@ -2191,11 +2197,11 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 							if (tech->IsActive && !tech->IsDiscoveredByPlayer) {
 								tech->Revealed(this);
 							}
-							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, 0x2000);
+							VocClass::PlayGlobal(Rule->BuildingSlam, 1.0f, AUDIO_PAN_CENTER);
 							if (!Debug_Map) {
-								Map.Set_Copy_Cursor_Shape(0);
-								Map.CurrentBuildingCopy = 0;
-								Map.CurrentBuildingTypeCopy = 0;
+								Map.Set_Copy_Cursor_Shape(NULL);
+								Map.CurrentBuildingCopy = NULL;
+								Map.CurrentBuildingTypeCopy = NULL;
 							}
 							Map.Set_Cursor_Shape(0);
 							Map.PendingObjectPtr = 0;
@@ -2227,9 +2233,9 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 								Map.Resolve_Point(client, hit, hitcoord, target, fog, shadow);
 								Map.Set_Cursor_Pos(hit);
 							}
-							Map.Set_Copy_Cursor_Shape(0);
-							Map.CurrentBuildingCopy = 0;
-							Map.CurrentBuildingTypeCopy = 0;
+							Map.Set_Copy_Cursor_Shape(NULL);
+							Map.CurrentBuildingCopy = NULL;
+							Map.CurrentBuildingTypeCopy = NULL;
 						}
 					}
 					builder->Transmit_Message(RADIO_OVER_OUT);
@@ -2243,7 +2249,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 			TechnoClass * builder = tech->Who_Can_Build_Me(false, true);
 			if (builder != NULL && builder->Fetch_RTTI() == RTTI_BUILDING) {
 				int sound = ((BuildingClass *)builder)->Class->CreateUnitSound;
-				if (sound != -1) {
+				if (sound != VOC_NONE) {
 					VocClass::PlayIndexAtPos(sound, tech->PositionCoord, 0);
 				}
 			}
@@ -2256,7 +2262,7 @@ bool HouseClass::Place_Object(RTTIType type, int id, bool naval, Cell const & ce
 // FUNCTION: GAMEMD 0x004FB6B0
 void HouseClass::Just_Built(TechnoClass * product)
 {
-	int sound = -1;
+	int sound = VOC_NONE;
 
 	IsBuiltSomething = true;
 
@@ -2299,7 +2305,7 @@ void HouseClass::Just_Built(TechnoClass * product)
 	if (created != -1) {
 		sound = created;
 	}
-	if (sound != -1) {
+	if (sound != VOC_NONE) {
 		VocClass::PlayAt(sound, product->PositionCoord, NULL);
 	}
 
@@ -2355,7 +2361,7 @@ void HouseClass::Clobber_All(void)
 void HouseClass::Detach(AbstractClass const * pointer, bool removed)
 {
 	if (ToCapture == pointer)
-		ToCapture = 0;
+		ToCapture = NULL;
 
 	TagClass * tag = ((AbstractClass *)pointer)->As_TagClass();
 	if (tag) {
@@ -2380,26 +2386,26 @@ void HouseClass::Detach(AbstractClass const * pointer, bool removed)
 
 	for (int i = 0; i < PATH_COUNT; i++) {
 		if (Paths[i] == pointer)
-			Paths[i] = 0;
+			Paths[i] = NULL;
 	}
 	if (AircraftFactory == pointer)
-		AircraftFactory = 0;
+		AircraftFactory = NULL;
 	if (InfantryFactory == pointer)
-		InfantryFactory = 0;
+		InfantryFactory = NULL;
 	if (UnitFactory == pointer)
-		UnitFactory = 0;
+		UnitFactory = NULL;
 	if (Primary_ForShips == pointer)
-		Primary_ForShips = 0;
+		Primary_ForShips = NULL;
 	if (BuildingFactory == pointer)
-		BuildingFactory = 0;
+		BuildingFactory = NULL;
 	if (Primary_Unused1 == pointer)
-		Primary_Unused1 = 0;
+		Primary_Unused1 = NULL;
 	if (Primary_Unused2 == pointer)
-		Primary_Unused2 = 0;
+		Primary_Unused2 = NULL;
 	if (Primary_Unused3 == pointer)
-		Primary_Unused3 = 0;
+		Primary_Unused3 = NULL;
 	if (Primary_ForDefenses == pointer)
-		Primary_ForDefenses = 0;
+		Primary_ForDefenses = NULL;
 }
 
 // FUNCTION: GAMEMD 0x004FBD00
@@ -2570,18 +2576,18 @@ void HouseClass::MPlayer_Defeated(void)
 		}
 		Planning_End();
 		Map.Place_Beacon_Mode_Control(0);
-		Session.MultiplayerObserver = 1;
+		Session.MultiplayerObserver = TRUE;
 		Map.Reveal_The_Map(this);
 		Map.Toggle_Radar(true);
-		HiddenSurface->Fill(0);
+		HiddenSurface->Fill(TBLACK);
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		memset(Session.PlayerChatEnabled, true, sizeof(Session.PlayerChatEnabled));
-		if (WS_Top_Window_ID() == 0x73) {
+		if (WS_Top_Window_ID() == IDD_DIPLOMACY) {
 			Map.Update_Diplomacy_Rows(WS_Top_Window());
 		}
 		if (ObserverHouse != PlayerPtr) {
 			swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 4995), UIName);
-			Session.Messages.Add_Message(NULL, 0, txt, Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+			Session.Messages.Add_Message(NULL, 0, txt, Session.Color_Index_To_Scheme(Session.PrefColor), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 			VoxClass::Play("EVA_YouHaveLost", -1, -1);
 		}
 		Map.Flag_To_Redraw();
@@ -2592,7 +2598,7 @@ void HouseClass::MPlayer_Defeated(void)
 			DebugString("MPlayer_Defeated: frame %d, house id %d, MapIsClear set to true\n", Frame, HeapID);
 			if (this != ObserverHouse) {
 				swprintf(txt, StringTable::LoadString("TXT_PLAYER_DEFEATED", NULL, "D:\\ra2mdpost\\House.CPP", 5017), UIName);
-				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(0x4046), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
+				Session.Messages.Add_Message(NULL, 0, txt, Scheme, TextPrintType(TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 				VoxClass::Play("EVA_PlayerDefeated", -1, -1);
 			}
 			Map.Flag_To_Redraw();
@@ -2878,7 +2884,7 @@ void HouseClass::Sell_Wall(Cell const & cell, bool quiet)
 					if (btype != NULL && !btype->IsUnsellable) {
 
 						if (PlayerPtr == this && !quiet) {
-							VocClass::PlayGlobal(Rule->SellSound, 1.0f, 0x2000);
+							VocClass::PlayGlobal(Rule->SellSound, 1.0f, AUDIO_PAN_CENTER);
 						}
 
 						btype->Cost_Of(this);
@@ -2888,7 +2894,7 @@ void HouseClass::Sell_Wall(Cell const & cell, bool quiet)
 						Map[cell].Recalc_Attributes();
 						Map[cell].Wall_Update();
 						Map.Radar_Background(cell);
-						Map[cell].BecomeUntargetable();
+						Map[cell].Remove_Target();
 						Map.Update_Cell_Zone(cell);
 						Map.Update_Cell_Subzones(cell);
 					}
@@ -2971,7 +2977,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < bcount; index++) {
 				BuildingClass const * b = Buildings[index];
 				if (b != NULL && !b->IsInLimbo && b->Strength > 0) {
-					radius += FUN_0050DF30().Distance_To(b->Center_Coord());
+					radius += Center_Of_Base().Distance_To(b->Center_Coord());
 				}
 			}
 			Radius = MAX(radius / count, 2 * CELL_LEPTON_W);
@@ -2998,7 +3004,7 @@ int HouseClass::Expert_AI(void)
 {
 	if (PickEnemyTimer == 0) {
 		if (Enemy == HOUSE_NONE && Session.Type != GAME_NORMAL && !Class->IsMultiplayPassive) {
-			Coord center = FUN_0050DF30();
+			Coord center = Center_Of_Base();
 			if (center != COORD_NONE) {
 				int close = INT_MAX;
 				HouseClass * enemy = NULL;
@@ -3006,7 +3012,7 @@ int HouseClass::Expert_AI(void)
 				for (HousesType house = HOUSE_FIRST; house < Houses.Count(); house++) {
 					HouseClass * h = Houses[house];
 					if (h != this && !h->Class->IsMultiplayPassive && !h->IsDefeated) {
-						int value = (FUN_0050DF30() - center).Length();
+						int value = (Center_Of_Base() - center).Length();
 						if (value < close) {
 							enemy = h;
 							close = value;
@@ -3324,7 +3330,7 @@ int HouseClass::AI_Building(void)
 
 	BaseNodeClass * node = Base.Next_Buildable();
 	if (node == NULL) return(TICKS_PER_SECOND);
-	if (node->Type >= 0 && BuildingTypes[node->Type]->Naval && !NodeLogic_1F0) {
+	if (node->Type >= 0 && BuildingTypes[node->Type]->Naval && !CanBuildNaval) {
 		Base.Nodes.Delete_Index(Base.Nodes.ID(node));
 		node = Base.Next_Buildable();
 	}
@@ -3362,9 +3368,9 @@ int HouseClass::AI_Building(void)
 		if (b->Drain + Drain > Power - PowerSurplus && !Rule->BuildConst.Is_In_List(b) && b->Drain > 0
 				&& PowerBlackoutTimer == 0 && !IsBeingDrained) {
 			BuildingTypeClass const * choice;
-			if (ActLike == 0) {
+			if (ActLike == HOUSE_GOOD) {
 				choice = Rule->GDIPowerPlant;
-			} else if (ActLike == 2) {
+			} else if (ActLike == HOUSE_NEUTRAL) {
 				choice = Rule->ThirdPowerPlant;
 			} else {
 				DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
@@ -3665,7 +3671,7 @@ void HouseClass::Tracking_Remove(TechnoClass const * techno)
 
 	switch ((RTTIType)techno->Fetch_RTTI()) {
 		case RTTI_BUILDING:
-			if (techno->IsStrange() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
+			if (techno->Considered_Vehicle() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
 				CurUnits--;
 			} else {
 				CurBuildings--;
@@ -3708,7 +3714,7 @@ void HouseClass::Tracking_Add(TechnoClass const * techno)
 
 	switch ((RTTIType)techno->Fetch_RTTI()) {
 		case RTTI_BUILDING:
-			if (techno->IsStrange() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
+			if (techno->Considered_Vehicle() || (((BuildingClass *)techno)->Class->UndeploysInto != NULL && ((BuildingClass *)techno)->Class->UndeploysInto->ResourceGatherer)) {
 				CurUnits++;
 			} else {
 				CurBuildings++;
@@ -3816,11 +3822,11 @@ ZoneType HouseClass::Which_Zone(Coord const & coord) const
 {
 	if (coord == COORD_NONE) return(ZONE_NONE);
 
-	int distance = Distance(FUN_0050DF30(), coord);
+	int distance = Distance(Center_Of_Base(), coord);
 	if (distance <= Radius) return(ZONE_CORE);
 	if (distance > Radius*4) return(ZONE_NONE);
 
-	Dir256 facing = Direction(FUN_0050DF30(), coord).As_Dir256();
+	Dir256 facing = Direction(Center_Of_Base(), coord).As_Dir256();
 	if (facing > DIR_NE && facing < DIR_NW) return(ZONE_NORTH);
 	if (facing > DIR_SW && facing < DIR_SE) return(ZONE_SOUTH);
 	if (facing > DIR_NE || facing >= DIR_SE) return(ZONE_WEST);
@@ -3848,16 +3854,16 @@ Cell HouseClass::Zone_Cell(ZoneType zone) const
 			return(Get_Base_Center());
 
 		case ZONE_NORTH:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_N, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_N, Radius * 3)).As_Cell());
 
 		case ZONE_EAST:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_E, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_E, Radius * 3)).As_Cell());
 
 		case ZONE_WEST:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_W, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_W, Radius * 3)).As_Cell());
 
 		case ZONE_SOUTH:
-			return(Coord(Move_Coord(FUN_0050DF30(), DIR_S, Radius * 3)).As_Cell());
+			return(Coord(Move_Coord(Center_Of_Base(), DIR_S, Radius * 3)).As_Cell());
 
 		default:
 			break;
@@ -3950,34 +3956,34 @@ unsigned char HouseClass::Is_Production_Pending(RTTIType rtti, bool naval, int b
 }
 
 // FUNCTION: GAMEMD 0x005007A0
-void HouseClass::Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool flag)
+void HouseClass::Assign_Production_Pending(RTTIType type, bool naval, int buildcat, bool pending)
 {
 	switch (type) {
 		case RTTI_INFANTRY:
 		case RTTI_INFANTRYTYPE:
-			InfantryType_53D1 = flag;
+			InfantryType_53D1 = pending;
 
 		case RTTI_UNIT:
 		case RTTI_UNITTYPE:
 			if (naval) {
-				ShipType_53D3 = flag;
+				ShipType_53D3 = pending;
 			} else {
-				VehicleType_53D2 = flag;
+				VehicleType_53D2 = pending;
 			}
 			break;
 
 		case RTTI_BUILDING:
 		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
-				DefenseType_53D8 = flag;
+			if (buildcat == BUILDCAT_COMBAT) {
+				DefenseType_53D8 = pending;
 			} else {
-				BuildingType_53D4 = flag;
+				BuildingType_53D4 = pending;
 			}
 			break;
 
 		case RTTI_AIRCRAFT:
 		case RTTI_AIRCRAFTTYPE:
-			AircraftType_53D0 = flag;
+			AircraftType_53D0 = pending;
 			break;
 	}
 }
@@ -3989,7 +3995,7 @@ void HouseClass::Set_Factory(FactoryClass * factory, RTTIType rtti, bool naval, 
 }
 
 // FUNCTION: GAMEMD 0x00500910
-int HouseClass::FUN_00500910(RTTIType rtti, bool naval) const
+int HouseClass::Count_Factories(RTTIType rtti, bool naval) const
 {
 	int const * ptr;
 
@@ -4034,10 +4040,10 @@ void HouseClass::Read_All(CCINIClass const & ini)
 	char buffer[HOUSE_NAME_MAX];
 	int count = ini.Entry_Count("Houses");
 
-	for (int i = 0; i < count; i++) {
+	for (int i = HOUSE_FIRST; i < count; i++) {
 		ini.Get_String("Houses", ini.Get_Entry("Houses", i), "", buffer, sizeof(buffer));
 		int country = ini.Get_HousesType(buffer, "Country", HOUSE_NONE);
-		if (country == -1) country = 0;
+		if (country == HOUSE_NONE) country = COUNTRY_AMERICA;
 		HouseClass * house = new HouseClass(HouseTypes[country]);
 		house->IniName = TStringID<HOUSE_NAME_MAX>(buffer);
 	}
@@ -4065,7 +4071,7 @@ void HouseClass::Read_All(CCINIClass const & ini)
 // FUNCTION: GAMEMD 0x00500B40
 void HouseClass::Read_INI(CCINIClass const & ini)
 {
-	char name[20];
+	char name[HOUSE_NAME_MAX];
 	strcpy(name, IniName);
 
 	((CCINIClass &)ini).Reset();
@@ -4074,9 +4080,9 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	Control.InitialCredits = ini.Get_Int(name, "Credits", 0) * 100;
 	IsPlayerControl = ini.Get_Bool(name, "PlayerControl", false);
 	if (IsPlayerControl && Session.Type == GAME_NORMAL) {
-		if (Options.Difficulty == 0) {
+		if (Options.Difficulty == DIFF_EASY) {
 			Credits = Control.InitialCredits + Rule->CampaignMoneyDeltaEasy;
-		} else if (Options.Difficulty == 2) {
+		} else if (Options.Difficulty == DIFF_HARD) {
 			Credits = Control.InitialCredits + Rule->CampaignMoneyDeltaHard;
 		} else {
 			Credits = Control.InitialCredits;
@@ -4087,12 +4093,12 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	}
 
 	char uiname[100];
-	ini.Get_String(name, "UIName", UINameString, uiname, 32);
+	ini.Get_String(name, "UIName", UINameString, uiname, UINameString.Size());
 	UINameString = TStringID<31>(uiname);
 
 	if (UINameString[0]) {
 		wcsncpy(UIName, StringTable::LoadString(UINameString, NULL, "D:\\ra2mdpost\\House.CPP", 8507), 32);
-		UIName[20] = 0;
+		UIName[ARRAY_SIZE(UIName) - 1] = L'\0';
 	} else {
 		wcscpy(UIName, Class->UIName);
 	}
@@ -4114,7 +4120,7 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	Control.Edge = ini.Get_SourceType(name, "Edge", SOURCE_NONE);
 	Scheme = ini.Get_Scheme_Index(name, "Color", Scheme);
 
-	FUN_0050B840();
+	Initialize_Radar_Color();
 	Update_Laser_Color();
 
 	AIGeneral = NULL;
@@ -4160,7 +4166,7 @@ void HouseClass::Write_All(CCINIClass & ini)
 // FUNCTION: GAMEMD 0x00501210
 void HouseClass::Write_INI(CCINIClass & ini)
 {
-	char name[20];
+	char name[HOUSE_NAME_MAX];
 	strcpy(name, IniName);
 
 	ini.Clear(name);
@@ -4454,34 +4460,34 @@ Cell HouseClass::Random_Cell_In_Zone(ZoneType zone) const
 
 	switch (zone) {
 		case ZONE_CORE:
-			coord = Coord_Scatter(FUN_0050DF30(), Random_Pick(0, radius), true);
+			coord = Coord_Scatter(Center_Of_Base(), Random_Pick(0, radius), true);
 			break;
 
 		case ZONE_NORTH: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_W << 8, 0), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_W << 8, DIR_N << 8), distance);
 			break;
 		}
 
 		case ZONE_EAST: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_S << 8, DIR_E << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_S << 8, DIR_E << 8), distance);
 			break;
 		}
 
 		case ZONE_SOUTH: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, DIR_E << 8, DIR_S << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_E << 8, DIR_S << 8), distance);
 			break;
 		}
 
 		case ZONE_WEST: {
 			int distance = Random_Pick(radius, maxdist);
 			DirType dir(Scen->RandomNumber);
-			coord = Move_Coord(FUN_0050DF30(), Rotate_Back(dir, 0, DIR_W << 8), distance);
+			coord = Move_Coord(Center_Of_Base(), Rotate_Back(dir, DIR_N << 8, DIR_W << 8), distance);
 			break;
 		}
 	}
@@ -4775,7 +4781,7 @@ void HouseClass::Tracking_Active_Add(TechnoClass * techno, bool ownerchange)
 }
 
 // FUNCTION: GAMEMD 0x00502D30
-HouseClass * HouseClass::FindByCountryIndex(int index)
+HouseClass * HouseClass::House_From_HousesType(int index)
 {
 	for (int i = 0; i < Houses.Count(); i++) {
 		HouseClass * housep = Houses[i];
@@ -5537,16 +5543,16 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	int zone = Map.Get_Cell_Zone(&center, MZONE_NORMAL, false);
 	Cell start = Map.Nearby_Location(center, SPEED_FOOT, zone, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true, Cell(0, 0));
 	int waterzone = -1;
-	if (Map.Find_Largest_Water_Zone(&waterzone) < 3000) {
+	if (Map.Find_Largest_Water_Zone(&waterzone) < MinNavalWaterZoneSize) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
 	int width = 1;
 	int height = 1;
 	for (i = 0; i < Rule->BuildNavalYard.Count(); i++) {
-		if (Rule->BuildNavalYard[i]->AIBasePlanningSide == Class->Side || Rule->BuildNavalYard[i]->AIBasePlanningSide == -1) {
+		if (Rule->BuildNavalYard[i]->AIBasePlanningSide == Class->Side || Rule->BuildNavalYard[i]->AIBasePlanningSide == SIDE_NONE) {
 			width = Rule->BuildNavalYard[i]->Width() + 1;
 			height = Rule->BuildNavalYard[i]->Height(false) + 1;
 			break;
@@ -5554,10 +5560,10 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	}
 
 	DynamicVectorClass<Cell> cells;
-	Map.Find_Water_Cells_Around(&center, 25, 30, MZONE_WATER, waterzone, &cells, width, height);
+	Map.Find_Water_Cells_Around(&center, NavalYardSearchRadius, NavalYardMaxCells, MZONE_WATER, waterzone, &cells, width, height);
 	if (cells.Count() == 0) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
@@ -5597,7 +5603,7 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	delete unit;
 	if (!found) {
 		Base.Nodes.Delete_Index(index);
-		NodeLogic_1F0 = false;
+		CanBuildNaval = false;
 		return;
 	}
 
@@ -5618,7 +5624,7 @@ void HouseClass::Plan_Naval_Yard_Path(int index)
 	int after = index - 1;
 	StructType dummy = STRUCT_NONE;
 	for (i = 0; i < Rule->BuildDummy.Count(); i++) {
-		if (Rule->BuildDummy[i]->AIBasePlanningSide == Class->Side || Rule->BuildDummy[i]->AIBasePlanningSide == -1) {
+		if (Rule->BuildDummy[i]->AIBasePlanningSide == Class->Side || Rule->BuildDummy[i]->AIBasePlanningSide == SIDE_NONE) {
 			dummy = Rule->BuildDummy[i]->HeapID;
 			break;
 		}
@@ -5659,8 +5665,8 @@ TechnoTypeClass const * HouseClass::FirstBuildableFromArray(DynamicVectorClass<B
 		if (b->Ownable & owners) {
 			if (b->RequiredHouses == -1 || (b->RequiredHouses & (1 << Class->House))) {
 				if (b->ForbiddenHouses == -1 || !(b->ForbiddenHouses & (1 << Class->House))) {
-					if (b->AIBasePlanningSide == -1 || b->AIBasePlanningSide == Class->Side) {
-						if (Session.Options.SWAllowed || b->SuperWeapon == -1) {
+					if (b->AIBasePlanningSide == SIDE_NONE || b->AIBasePlanningSide == Class->Side) {
+						if (Session.Options.SWAllowed || b->SuperWeapon == SUPER_NONE) {
 							return(b);
 						}
 						if (Rule->BuildTech.Is_In_List(b)) {
@@ -5709,12 +5715,12 @@ bool HouseClass::AI_Has_Prerequisites(TechnoTypeClass const * type, DynamicVecto
 		} else {
 			TypeList<BuildingTypeClass const *> * group = NULL;
 			switch (pre) {
-				case -1: group = &Rule->BuildPower; break;
-				case -2: group = &Rule->BuildWeapons; break;
-				case -3: group = &Rule->BuildBarracks; break;
-				case -4: group = &Rule->BuildRadar; break;
-				case -5: group = &Rule->BuildTech; break;
-				case -6: group = &Rule->BuildRefinery; break;
+				case STRUCT_G_POWER: group = &Rule->BuildPower; break;
+				case STRUCT_G_FACTORY: group = &Rule->BuildWeapons; break;
+				case STRUCT_G_BARRACKS: group = &Rule->BuildBarracks; break;
+				case STRUCT_G_RADAR: group = &Rule->BuildRadar; break;
+				case STRUCT_G_TECH: group = &Rule->BuildTech; break;
+				case STRUCT_G_GDIFACTORY: group = &Rule->BuildRefinery; break;
 				default: break;
 			}
 			bool found = false;
@@ -5751,7 +5757,7 @@ void HouseClass::Make_Base_Nodes(void)
 	DynamicVectorClass<bool> isadded;
 	for (index = 0; index < BuildingTypes.Count(); ++index) {
 		BuildingTypeClass const * b = BuildingTypes[index];
-		if (!(owners & b->Ownable) || (b->AIBasePlanningSide != Class->Side && b->AIBasePlanningSide != -1) ||
+		if (!(owners & b->Ownable) || (b->AIBasePlanningSide != Class->Side && b->AIBasePlanningSide != SIDE_NONE) ||
 			!b->CanAIBuildThis || b->Level > Control.TechLevel) {
 			continue;
 		}
@@ -5761,7 +5767,7 @@ void HouseClass::Make_Base_Nodes(void)
 		if (b->ForbiddenHouses != -1 && ((1 << Class->House) & b->ForbiddenHouses)) {
 			continue;
 		}
-		if (!Session.Options.SWAllowed && b->SuperWeapon != -1) {
+		if (!Session.Options.SWAllowed && b->SuperWeapon != SUPER_NONE) {
 			if (!Rule->BuildTech.Is_In_List(b) && SuperWeapon[b->SuperWeapon]->Class->DisableableFromShell) {
 				continue;
 			}
@@ -5872,11 +5878,11 @@ void HouseClass::Make_Base_Nodes(void)
 		finalqueue.Add(startingqueue[index]);
 	}
 	int defenses = 0;
-	if (side == 0) {
+	if (side == SIDE_GDI) {
 		defenses = Rule->AlliedBaseDefenseCounts[Difficulty];
-	} else if (side == 1) {
+	} else if (side == SIDE_NOD) {
 		defenses = Rule->SovietBaseDefenseCounts[Difficulty];
-	} else if (side == 2) {
+	} else if (side == SIDE_CIVILIAN) {
 		defenses = Rule->ThirdBaseDefenseCounts[Difficulty];
 	}
 	for (int j = 0; j < defenses; ++j) {
@@ -5955,7 +5961,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		if (!buildingtype->IsCloakGenerator) {
 			score = func(*this, cell, i, context);
 		} else {
-			score = i + 1000 * (FUN_0050DF30() - Coord(cell)).Length();
+			score = i + 1000 * (Center_Of_Base() - Coord(cell)).Length();
 		}
 		ranking.Add_Index(score, cell);
 	}
@@ -6033,7 +6039,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 					if (Map.Is_Area_Available(rect, HeapID)) {
 						if (buildingtype->Legal_Placement(pos, this)) {
-							if (abs(base_height - Map[pos].Height) < 3 && FUN_0050B760(buildingtype, pos)) {
+							if (abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
 								return(pos);
 							}
 						}
@@ -6364,9 +6370,9 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Air_Defense_Buildin
 	DynamicVectorClass<BuildingTypeClass *> defenses;
 
 	TypeList<BuildingTypeClass const *> * list;
-	if (Class->Side == 0) {
+	if (Class->Side == SIDE_GDI) {
 		list = &Rule->AlliedBaseDefenses;
-	} else if (Class->Side == 1) {
+	} else if (Class->Side == SIDE_NOD) {
 		list = &Rule->SovietBaseDefenses;
 	} else {
 		list = &Rule->ThirdBaseDefenses;
@@ -6389,9 +6395,9 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Armor_Defense_Build
 	DynamicVectorClass<BuildingTypeClass *> defenses;
 
 	TypeList<BuildingTypeClass const *> * list;
-	if (Class->Side == 0) {
+	if (Class->Side == SIDE_GDI) {
 		list = &Rule->AlliedBaseDefenses;
-	} else if (Class->Side == 1) {
+	} else if (Class->Side == SIDE_NOD) {
 		list = &Rule->SovietBaseDefenses;
 	} else {
 		list = &Rule->ThirdBaseDefenses;
@@ -6414,9 +6420,9 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Ground_Defense_Buil
 	DynamicVectorClass<BuildingTypeClass *> defenses;
 
 	TypeList<BuildingTypeClass const *> * list;
-	if (Class->Side == 0) {
+	if (Class->Side == SIDE_GDI) {
 		list = &Rule->AlliedBaseDefenses;
-	} else if (Class->Side == 1) {
+	} else if (Class->Side == SIDE_NOD) {
 		list = &Rule->SovietBaseDefenses;
 	} else {
 		list = &Rule->ThirdBaseDefenses;
@@ -6442,23 +6448,24 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 	int range;
 	int range2;
 	int range3;
-	int total;
+	int total = 0;
 
-	if (Enemy == HOUSE_NONE) goto fallback;
+	if (Enemy != HOUSE_NONE) {
+		enemy = Houses[Enemy];
+		air = enemy->TotalOwnedAircraftCost + 3000;
+		armor = enemy->TotalOwnedVehicleCost + 3000;
+		infantry = enemy->TotalOwnedInfantryCost + 3000;
 
-	enemy = Houses[Enemy];
-	air = enemy->TotalOwnedAircraftCost + 3000;
-	armor = enemy->TotalOwnedVehicleCost + 3000;
-	infantry = enemy->TotalOwnedInfantryCost + 3000;
+		range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
+		air += Scen->RandomNumber(-range, range);
+		range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
+		armor += Scen->RandomNumber(-range2, range2);
+		range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
+		infantry += Scen->RandomNumber(-range3, range3);
+		total = air + armor + infantry;
+	}
 
-	range = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * air);
-	air += Scen->RandomNumber(-range, range);
-	range2 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * armor);
-	armor += Scen->RandomNumber(-range2, range2);
-	range3 = (int)((Rule->AIForcePredictionFudge[Difficulty] / 100.0f) * infantry);
-	infantry += Scen->RandomNumber(-range3, range3);
-	if ((total = air + armor + infantry) <= 0) {
-fallback:
+	if (total <= 0) {
 		EnemyInfantryForcePrediction = 0.33f;
 		EnemyAirForcePrediction = 0.33f;
 		EnemyArmorForcePrediction = 0.33f;
@@ -6636,7 +6643,7 @@ void HouseClass::Recalc_Radar_Availability(void)
 					if (b && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown) {
 						if (Is_Player_Control() && !b->IsDiscoveredByPlayer && Session.Type == GAME_NORMAL) continue;
 						if (b->CurrentMission != MISSION_DECONSTRUCTION && b->MissionQueue != MISSION_DECONSTRUCTION) {
-							if (b->EMPLockRemaining == 0 && !b->IsBeingWarpedOut()) {
+							if (b->StunDuration == 0 && !b->IsBeingWarpedOut()) {
 								radar_on = true;
 							}
 							break;
@@ -6668,7 +6675,7 @@ void HouseClass::Recalc_Spy_Satellite(void)
 						Map.Reveal(this);
 						SpySatActive = true;
 						if (this == PlayerPtr) {
-							VocClass::PlayGlobal(Rule->SpySatActivationSound, 1.0f, 0x2000);
+							VocClass::PlayGlobal(Rule->SpySatActivationSound, 1.0f, AUDIO_PAN_CENTER);
 						}
 					}
 					return;
@@ -6682,7 +6689,7 @@ void HouseClass::Recalc_Spy_Satellite(void)
 		Map.Reshroud(this);
 		SpySatActive = false;
 		if (this == PlayerPtr) {
-			VocClass::PlayGlobal(Rule->SpySatDeactivationSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->SpySatDeactivationSound, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 }
@@ -6723,7 +6730,7 @@ void HouseClass::Update_Factories(RTTIType rtti, bool naval, int buildcat)
 
 	switch (rtti) {
 		case RTTI_BUILDINGTYPE:
-			if (buildcat == 5) {
+			if (buildcat == BUILDCAT_COMBAT) {
 				factory = Primary_ForDefenses;
 			} else {
 				factory = BuildingFactory;
@@ -7190,7 +7197,7 @@ void HouseClass::AI_Strike_Best_Building(SuperClass * super)
 		for (int i = ::Buildings.Count() - 1; i >= 0; i--) {
 			BuildingClass * building = ::Buildings[i];
 			if (building->House == enemy) {
-				int threat = Map.GetThreatPosed(building->Center_Coord().As_Cell(), this);
+				int threat = Map.Cell_Threat(building->Center_Coord().As_Cell(), this);
 				if (building->TranslucencyLevel == 15) {
 					threat = Random_Pick(0, 100);
 				}
@@ -7425,8 +7432,8 @@ void HouseClass::Update_Present_Super_Weapons(void)
 								}
 							}
 
-							if (b->FirstActiveSWIdx() == s ||
-								b->SecondActiveSWIdx() == s) {
+							if (b->Fetch_Super_Weapon() == s ||
+								b->Fetch_Super_Weapon2() == s) {
 								present = true;
 
 								if (enabled) {
@@ -7461,7 +7468,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 						present = false;
 					}
 					if (present && !enabled && SuperWeapon[s]->Is_Powered() &&
-						SuperWeapon[s]->SetOnHold(true)) {
+						SuperWeapon[s]->Suspend(true)) {
 						if (player) {
 							if (Map.IsTargettingMode == s) {
 								Map.IsTargettingMode = SUPER_NONE;
@@ -7469,7 +7476,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 							Map.RepaintSidebar(tab);
 						}
 						Production_Status_Changed();
-					} else if (present && enabled && SuperWeapon[s]->SetOnHold(false)) {
+					} else if (present && enabled && SuperWeapon[s]->Suspend(false)) {
 						if (player) {
 							if (Map.IsTargettingMode == s) {
 								Map.IsTargettingMode = SUPER_NONE;
@@ -7479,7 +7486,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 						Production_Status_Changed();
 					}
 				}
-				if (!present && SuperWeapon[s]->Lose() && PlayerPtr != NULL) {
+				if (!present && SuperWeapon[s]->Remove() && PlayerPtr != NULL) {
 					if (player) {
 						if (Map.IsTargettingMode == s) {
 							Map.IsTargettingMode = SUPER_NONE;
@@ -7494,7 +7501,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 }
 
 // FUNCTION: GAMEMD 0x0050B1D0
-void HouseClass::AISupers(void)
+void HouseClass::Enable_Available_Super_Weapons(void)
 {
 	if (!IsDefeated) {
 		for (int s = 0; s < SuperWeapon.Count(); s++) {
@@ -7503,14 +7510,14 @@ void HouseClass::AISupers(void)
 				for (int j = Buildings.Count() - 1; j >= 0; j--) {
 					BuildingClass * b = Buildings[j];
 					if (b->IsActive && !b->IsInLimbo) {
-						for (int k = 0; k < 3; k++) {
+						for (int k = 0; k < BUILDING_UPGRADE_MAX; k++) {
 							BuildingTypeClass const * upgrade = b->Upgrades[k];
 							if (upgrade != NULL && (upgrade->SuperWeapon == s || upgrade->SuperWeapon2 == s)) {
 								found = true;
 								break;
 							}
 						}
-						if (b->FirstActiveSWIdx() == s || b->SecondActiveSWIdx() == s) {
+						if (b->Fetch_Super_Weapon() == s || b->Fetch_Super_Weapon2() == s) {
 							found = true;
 						}
 						if (found) break;
@@ -7518,7 +7525,7 @@ void HouseClass::AISupers(void)
 				}
 				if (SuperWeapon[s]->Class->DisableableFromShell && !Session.Options.SWAllowed) continue;
 				if (found) {
-					SuperWeapon[s]->Grant(false, this == PlayerPtr, Power_Fraction() < 1.0);
+					SuperWeapon[s]->Enable(false, this == PlayerPtr, Power_Fraction() < 1.0);
 					if (this == PlayerPtr) {
 						Map.Add(RTTI_SPECIAL, s);
 						int id = SuperWeapon[s]->Class->Fetch_Heap_ID();
@@ -7531,14 +7538,14 @@ void HouseClass::AISupers(void)
 }
 
 // FUNCTION: GAMEMD 0x0050B370
-bool HouseClass::FUN_0050B370(TechnoTypeClass const * type)
+bool HouseClass::Is_Build_Limited(TechnoTypeClass const * type)
 {
 	if (type == NULL) {
 		return(true);
 	}
 
 	int queued = 0;
-	FactoryClass * factory = Primary_Factory(this, type->Fetch_RTTI(), type->Naval, 0);
+	FactoryClass * factory = Primary_Factory(this, type->Fetch_RTTI(), type->Naval, BUILDCAT_DONT_CARE);
 	if (factory != NULL) {
 		queued = factory->Total(type);
 	}
@@ -7648,7 +7655,7 @@ bool HouseClass::Is_Human_Player(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050B760
-bool HouseClass::FUN_0050B760(BuildingTypeClass const * type, Cell const & cell)
+bool HouseClass::Can_Build_Here(BuildingTypeClass * type, Cell const & cell)
 {
 	if (Session.Type == GAME_NORMAL) {
 		return(true);
@@ -7670,16 +7677,16 @@ bool HouseClass::FUN_0050B760(BuildingTypeClass const * type, Cell const & cell)
 }
 
 // FUNCTION: GAMEMD 0x0050B840
-void HouseClass::FUN_0050B840(void)
+void HouseClass::Initialize_Radar_Color(void)
 {
 	if (Scheme < 0) {
-		Scheme = 5;
+		Scheme = SCHEME_WHITE;
 	}
 	ColorScheme * scheme = ColorSchemes[Scheme];
 	if (scheme == NULL) {
 		DebugString("********* Forcing House %s [%s] to color WHITE (from %d) because he biffed the initialization process!!!!", (char const *)IniName, (char const *)Class->GivenName, Scheme);
-		Scheme = 5;
-		scheme = ColorSchemes[5];
+		Scheme = SCHEME_WHITE;
+		scheme = ColorSchemes[SCHEME_WHITE];
 	}
 	RemapColorRGB = DSurface::Deconstruct_Hicolor_Pixel(scheme->Converter->Convert_Pixel(scheme->Bright));
 }
@@ -7766,7 +7773,7 @@ double HouseClass::GetArmorMultiplier(TechnoTypeClass const * type) const
 		multiplier = Class->ArmorAircraftMult;
 		break;
 	case RTTI_BUILDINGTYPE:
-		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
+		if (((BuildingTypeClass const *)type)->BuildCat == BUILDCAT_COMBAT) {
 			multiplier = Class->ArmorDefensesMult;
 			break;
 		}
@@ -7790,7 +7797,7 @@ float HouseClass::Cost_Multiplier(TechnoTypeClass const * type) const
 	case RTTI_AIRCRAFTTYPE:
 		return Class->CostAircraftMult;
 	case RTTI_BUILDINGTYPE:
-		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
+		if (((BuildingTypeClass const *)type)->BuildCat == BUILDCAT_COMBAT) {
 			return Class->CostDefensesMult;
 		}
 		return Class->CostBuildingsMult;
@@ -7809,7 +7816,7 @@ float HouseClass::Factory_Plant_Cost_Multiplier(TechnoTypeClass const * type) co
 	case RTTI_AIRCRAFTTYPE:
 		return CostAircraftMult;
 	case RTTI_BUILDINGTYPE:
-		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
+		if (((BuildingTypeClass const *)type)->BuildCat == BUILDCAT_COMBAT) {
 			return CostDefensesMult;
 		}
 		return CostBuildingsMult;
@@ -7870,7 +7877,7 @@ double HouseClass::Buildtime_Multiplier(TechnoTypeClass const * type) const
 		multiplier = Class->BuildtimeAircraftMult;
 		break;
 	case RTTI_BUILDINGTYPE:
-		if (((BuildingTypeClass const *)type)->BuildCat == 5) {
+		if (((BuildingTypeClass const *)type)->BuildCat == BUILDCAT_COMBAT) {
 			multiplier = Class->BuildtimeDefensesMult;
 			break;
 		}
@@ -7893,13 +7900,13 @@ float HouseClass::Income_Multiplier(void) const
 int HouseClass::FindIndexByName(char const * name)
 {
 	for (int index = 0; index < Houses.Count(); index++) {
-		char buffer[20];
+		char buffer[HOUSE_NAME_MAX];
 		strcpy(buffer, Houses[index]->IniName);
 		if (strcmp(buffer, name) == 0) {
 			return index;
 		}
 	}
-	return -1;
+	return HOUSE_NONE;
 }
 
 // FUNCTION: GAMEMD 0x0050C210
@@ -7926,10 +7933,10 @@ bool HouseClass::Add_Wall_Nodes(int i)
 {
 	int width;
 	int height;
-	StructType wall = (StructType)-1;
+	StructType wall = STRUCT_NONE;
 	for (int w = 0; w < Rule->ConcreteWalls.Count(); w++) {
 		int side = Rule->ConcreteWalls[w]->AIBasePlanningSide;
-		if (side == Class->Side || side == -1) {
+		if (side == Class->Side || side == SIDE_NONE) {
 			wall = Rule->ConcreteWalls[w]->HeapID;
 			break;
 		}
@@ -7982,7 +7989,7 @@ void HouseClass::Cheer(void)
 			techno->Cheer(false);
 		}
 	}
-	VocClass::PlayGlobal(Rule->CheerSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rule->CheerSound, 1.0f, AUDIO_PAN_CENTER);
 }
 
 // FUNCTION: GAMEMD 0x0050C920
@@ -8036,7 +8043,7 @@ bool HouseClass::Can_Rebuild_Node(BaseNodeClass * node)
 	if (btype == NULL) {
 		return false;
 	}
-	if (btype->GetWeapon(0)->Weapon != NULL) {
+	if (btype->Get_Weapon(0)->Weapon != NULL) {
 		return true;
 	}
 	if (btype->IsWall) {
@@ -8234,7 +8241,7 @@ void HouseClass::RespawnStartingBuildings(void)
 		} else {
 			BuildingClass * building = As_Building(type->Create_One_Of(this));
 			Coord coord = Map[entry->CellID].Center_Coord();
-			if (!building->ForceCreate(coord, 0)) {
+			if (!building->ForceCreate(coord, DIR_N)) {
 				building->Delete_Me();
 			}
 		}
@@ -8263,7 +8270,7 @@ void HouseClass::RespawnStartingForces(void)
 			break;
 		}
 		Coord coord = Map[entry->CellID].Center_Coord();
-		if (!object->ForceCreate(coord, 0)) object->Delete_Me();
+		if (!object->ForceCreate(coord, DIR_N)) object->Delete_Me();
 	}
 }
 
@@ -8470,14 +8477,14 @@ SourceType HouseClass::Update_Edge(BuildingClass * building)
 	{
 		CellClass & target = Map[center];
 		Point2D cellpt(target.CellID.X, target.CellID.Y);
-		Point2D p1 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, 1));
-		int north = (cellpt - p1).Length();
-		Point2D p2 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width, Map.LocalRect.Height));
-		int east = (cellpt - p2).Length();
-		Point2D p3 = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, Map.LocalRect.Height * 2));
-		int south = (cellpt - p3).Length();
-		Point2D p4 = Map.LocalRect_To_Cell_Point(Point2D(0, Map.LocalRect.Height));
-		int west = (cellpt - p4).Length();
+		Point2D north_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, 1));
+		int north = (cellpt - north_edge).Length();
+		Point2D east_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width, Map.LocalRect.Height));
+		int east = (cellpt - east_edge).Length();
+		Point2D south_edge = Map.LocalRect_To_Cell_Point(Point2D(Map.LocalRect.Width / 2, Map.LocalRect.Height * 2));
+		int south = (cellpt - south_edge).Length();
+		Point2D west_edge = Map.LocalRect_To_Cell_Point(Point2D(0, Map.LocalRect.Height));
+		int west = (cellpt - west_edge).Length();
 		if (north <= east && north <= south && north <= west) {
 			Edge = SOURCE_NORTH;
 		} else if (east <= south && east <= west) {
@@ -8502,7 +8509,7 @@ Cell HouseClass::Get_Base_Center(void) const
 }
 
 // FUNCTION: GAMEMD 0x0050DF30
-Coord HouseClass::FUN_0050DF30(void) const
+Coord HouseClass::Center_Of_Base(void) const
 {
 	Cell base;
 	base = Get_Base_Center();

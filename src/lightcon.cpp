@@ -18,7 +18,7 @@
 #include "chronoscreen.h"
 
 
-bool DAT_00829C20[256] = {
+bool _default_mask[256] = {
 	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
 	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
 	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
@@ -36,7 +36,7 @@ bool DAT_00829C20[256] = {
 	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
 	true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
 };
-extern DSurfaceColorMode DAT_00829D20;
+extern DSurfaceColorMode PrimaryColorMode;
 
 extern "C" {
 	void __cdecl Adjust_Color_555(void * palette, void * translator, int red, int green, int blue, int intensity, bool * mask);
@@ -93,11 +93,11 @@ LightConvertClass::LightConvertClass(PaletteClass const & artpalette, PaletteCla
 {
 	if (IntensityLevels >= 1) {
 		if (tint_mask == NULL) {
-			TintMask = DAT_00829C20;
+			TintMask = _default_mask;
 		}
 
-		if (DAT_00829D20 == COLORMODE_INVALID) {
-			DAT_00829D20 = (DSurfaceColorMode)DSurface::Get_Primary_Color_Mode();
+		if (PrimaryColorMode == COLORMODE_INVALID) {
+			PrimaryColorMode = (DSurfaceColorMode)DSurface::Get_Primary_Color_Mode();
 		}
 
 		if (IonStormClass::Is_Ion_Storm_Active()) {
@@ -148,7 +148,7 @@ void LightConvertClass::Apply_Tint(int red_tint, int green_tint, int blue_tint, 
 {
 	if (IntensityLevels >= 1) {
 		if (TintMask == NULL) {
-			TintMask = DAT_00829C20;
+			TintMask = _default_mask;
 		}
 
 		if (red_tint != -1) {
@@ -222,7 +222,7 @@ void LightConvertClass::Apply_Tint(int red_tint, int green_tint, int blue_tint, 
 					interp_intensity = 0x10000;
 				}
 
-				switch (DAT_00829D20) {
+				switch (PrimaryColorMode) {
 					case COLORMODE_555:
 						Adjust_Color_555((void *)ArtPalette, translator, interp_red, interp_green, interp_blue, interp_intensity, TintMask);
 						translator += PaletteClass::COLOR_COUNT;
@@ -275,4 +275,4 @@ LightConvertClass::~LightConvertClass(void)
 {
 }
 
-DSurfaceColorMode DAT_00829D20 = COLORMODE_INVALID;
+DSurfaceColorMode PrimaryColorMode = COLORMODE_INVALID;

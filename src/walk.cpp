@@ -30,6 +30,7 @@
 #include <new.h>
 #include "cast.h"
 #include "infantry.h"
+#include "audattr.h"
 
 // SYNTHETIC: GAMEMD 0x0075A880 SYMBOL
 // _$E13
@@ -125,7 +126,7 @@ void STDMETHODCALLTYPE WalkLocomotionClass::Move_To(CoordStruct to)
 		DestinationCoord = to;
 		if ((Coord &)to != COORD_NONE) {
 			if (Map[(Coord)to].IsUnderBridge) {
-				DestinationCoord.Z += Tactical::Pixel_To_Z_Lepton(60);
+				DestinationCoord.Z += Tactical::Pixel_To_Z_Lepton(4 * ISO_TILE_PIXEL_H / 2);
 			}
 			IsMoving = true;
 		} else {
@@ -201,7 +202,7 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 							LinkedTo->TryTryAgain--;
 						} else {
 							if (LinkedTo->IsNewNavCom) {
-								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, 0x2000);
+								VocClass::PlayGlobal(Rule->ScoldSound, 1.0f, AUDIO_PAN_CENTER);
 							}
 							LinkedTo->IsNewNavCom = false;
 

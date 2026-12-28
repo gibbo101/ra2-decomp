@@ -16,6 +16,7 @@ namespace WorldDominationTour {
 #include "ccfile.h"
 #include "ini.h"
 #include "wdtcampaign.h"
+#include "wdtowner.hh"
 
 using namespace WorldDominationTour;
 
@@ -78,15 +79,15 @@ Campaign::Campaign(Wstring const &name, rc_ptr<CampaignProperties> const &proper
 	  Conflicts(4), PlayerFaction(0), Name(name)
 {
 	memset(PreviousTicks, 0, sizeof(PreviousTicks));
-	if (properties->State.Get() != 0) {
+	if (properties->State.Get() != NULL) {
 		rc_ptr<State> state = CycleHistory->Get_State(properties->Get_Current_Tick());
 		unsigned index = properties->State->NumTerritories;
 		while (index--) {
-			if (state->Get_Territory_State(index) == 1) {
+			if (state->Get_Territory_State(index) == WDT_FACTION_DISPUTED) {
 				DynamicVectorClass<rc_ptr<WDTTerritory> > &territories = properties->State->Territories;
 				rc_ptr<WDTTerritory> territory = index < (unsigned)territories.Count()
 					? territories[index] : rc_ptr<WDTTerritory>();
-				if (territory.Get() != 0) {
+				if (territory.Get() != NULL) {
 					rc_ptr<Conflict> conflict = WDT_New_Conflict(territory);
 					Conflicts.Add(conflict);
 				}
@@ -150,7 +151,7 @@ int WorldDominationTour::Campaign::Get_Previous_Tick(int index)
 	return(PreviousTicks[index]);
 }
 
-void __stdcall Load_History_Out(INIClass & ini);
+void __stdcall Load_INI(INIClass & ini);
 
 // FUNCTION: GAMEMD 0x00765000
 void WorldDominationTour::Campaign::Write_INI(int index)
@@ -158,7 +159,7 @@ void WorldDominationTour::Campaign::Write_INI(int index)
 	CycleID = Properties->Get_Cycle_ID();
 	PreviousTicks[index] = Properties->Get_Current_Tick();
 	INIClass ini;
-	Load_History_Out(ini);
+	Load_INI(ini);
 	Wstring key = Wstring("LastDay") + WDT_Country_Name(index);
 	ini.Put_Int(Name, "CampaignID", CycleID);
 	ini.Put_Int(Name, key, PreviousTicks[index]);
@@ -171,9 +172,9 @@ void WorldDominationTour::Campaign::Write_INI(int index)
 void WorldDominationTour::Campaign::Reset_INI(void)
 {
 	INIClass ini;
-	Load_History_Out(ini);
+	Load_INI(ini);
 	ini.Put_Int(Name, "CampaignID", 0);
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < ARRAY_SIZE(PreviousTicks); i++) {
 		Wstring key = Wstring("LastDay") + WDT_Country_Name(i);
 		ini.Put_Int(Name, key, 0);
 	}
@@ -200,7 +201,7 @@ void WorldDominationTour::Campaign::Set_Faction(int faction)
 	if (PlayerFaction != faction) {
 		PlayerFaction = faction;
 		INIClass ini;
-		Load_History_Out(ini);
+		Load_INI(ini);
 		ini.Put_Int(Name, "PlayerFaction", PlayerFaction);
 		CDFileClass file;
 		file.Open("WDTHist.ini", 2);
@@ -209,14 +210,14 @@ void WorldDominationTour::Campaign::Set_Faction(int faction)
 }
 
 // FUNCTION: GAMEMD 0x00765580
-void __stdcall Load_History_Out(INIClass & ini)
+void __stdcall Load_INI(INIClass & ini)
 {
 	CDFileClass file;
-	file.Open("WDTHist.ini", 1);
+	file.Open("WDTHist.ini");
 	if (!file.Is_Available()) {
 		file.Create();
 		file.Close();
-		file.Open("WDTHist.ini", 1);
+		file.Open("WDTHist.ini");
 	}
 	ini.Load(file);
 	file.Close();

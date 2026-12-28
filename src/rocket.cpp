@@ -19,6 +19,17 @@
 #include "inline.h"
 #include "rules.h"
 
+// Where a rocket is in its flight.
+enum RocketStateType {
+	ROCKET_STATE_NONE,
+	ROCKET_STATE_PAUSE,
+	ROCKET_STATE_TILT,
+	ROCKET_STATE_CLIMB,
+	ROCKET_STATE_CRUISE,
+	ROCKET_STATE_DIVE,
+	ROCKET_STATE_VERTICAL_LAUNCH
+};
+
 // SYNTHETIC: GAMEMD 0x00661CB0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x00661CE0 SYMBOL
@@ -52,9 +63,9 @@
 RocketLocomotionClass::RocketLocomotionClass(void) :
 	BASECLASS(),
 	MovingDestination(COORD_NONE),
-	MissionState(0),
+	MissionState(ROCKET_STATE_NONE),
 	CurrentSpeed(0.0),
-	Unknown50(true),
+	IsAirborne(true),
 	IsElite(false),
 	CurrentPitch(0.0f),
 	CruiseDistance(0)
@@ -75,7 +86,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Is_Moving(void)
 // FUNCTION: GAMEMD 0x00661F90
 boolean STDMETHODCALLTYPE RocketLocomotionClass::Is_Moving_Now(void)
 {
-	if (MissionState >= 3 && MissionState <= 5) {
+	if (MissionState >= ROCKET_STATE_CLIMB && MissionState <= ROCKET_STATE_DIVE) {
 		return(true);
 	}
 	return(false);
@@ -132,11 +143,11 @@ double RocketLocomotionClass::Pitch_To_Target(void)
 		double pitch = fastmath::atan((double)dz / flat);
 		return(pitch);
 	}
-	return(-1.5707963267948966);
+	return(-DEG_TO_RAD(90));
 }
 
-static char const * DAT_008399AC = "V3TAKOFF";
-static char const * DAT_008399B0 = "V3TRAIL";
+static char const * RocketTakeoffAnimName = "V3TAKOFF";
+static char const * RocketTrailAnimName = "V3TRAIL";
 
 static inline int _Planar_Distance(ObjectClass const * object, Coord const & to)
 {
@@ -160,48 +171,48 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 	}
 
 	switch (MissionState) {
-		case 1: {
+		case ROCKET_STATE_PAUSE: {
 			CurrentSpeed = 0.0;
 			TechnoClass * spawner = LinkedTo->SpawnOwner;
 			IsElite = spawner != NULL && spawner->Veterancy.Is_Elite();
 			if (data->Type == Rule->CMisl.Type) {
 				if (TrailerTimer == 0) {
-					new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399AC)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(0x600), -10, false);
+					new AnimClass(AnimTypes[AnimTypeClass::From_Name(RocketTakeoffAnimName)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10, false);
 					TrailerTimer = 24;
 				}
-				if (Unknown50) {
+				if (IsAirborne) {
 					LinkedTo->Mark(MARK_UP);
-					Unknown50 = false;
+					IsAirborne = false;
 					Map.Submit(LinkedTo);
 					LinkedTo->Mark(MARK_DOWN);
 				}
 			} else {
-				Unknown50 = true;
+				IsAirborne = true;
 			}
 			if (MissionTimer.Progress() == 1.0) {
-				MissionState = (data->Type == Rule->CMisl.Type) ? 6 : 2;
+				MissionState = (data->Type == Rule->CMisl.Type) ? ROCKET_STATE_VERTICAL_LAUNCH : ROCKET_STATE_TILT;
 				MissionTimer = data->TiltFrames;
 			}
 			break;
 		}
 
-		case 6: {
+		case ROCKET_STATE_VERTICAL_LAUNCH: {
 			TechnoClass * spawner = LinkedTo->SpawnOwner;
 			IsElite = spawner != NULL && spawner->Veterancy.Is_Elite();
 			if (TrailerTimer == 0) {
-				new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399AC)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(0x600), -10, false);
+				new AnimClass(AnimTypes[AnimTypeClass::From_Name(RocketTakeoffAnimName)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10, false);
 				TrailerTimer = 24;
 			}
 			Coord coord = LinkedTo->PositionCoord;
 			if (MissionTimer.Progress() == 1.0) {
-				float final = data->PitchFinal * 1.5707963267948966;
+				float final = data->PitchFinal * DEG_TO_RAD(90);
 				CurrentPitch = final;
 				if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
 					VocClass::PlayAt(LinkedTo->TClass->AuxSound1, LinkedTo->PositionCoord, NULL);
 					AircraftTracker.Add(LinkedTo);
 				}
 				TrailerTimer = 0;
-				MissionState = 3;
+				MissionState = ROCKET_STATE_CLIMB;
 			} else {
 				coord = coord + Coord(0, 0, data->RaiseRate);
 				if (Map.In_Radar(coord.As_Cell())) {
@@ -211,31 +222,31 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 			break;
 		}
 
-		case 2: {
+		case ROCKET_STATE_TILT: {
 			CurrentSpeed = 0.0;
 			TechnoClass * spawner = LinkedTo->SpawnOwner;
 			IsElite = spawner != NULL && spawner->Veterancy.Is_Elite();
 			if (MissionTimer.Progress() == 1.0) {
-				float final = data->PitchFinal * 1.5707963267948966;
+				float final = data->PitchFinal * DEG_TO_RAD(90);
 				CurrentPitch = final;
-				MissionState = 3;
+				MissionState = ROCKET_STATE_CLIMB;
 				if (LinkedTo->GetLastFlightMapCoords() == CELL_NONE) {
 					AircraftTracker.Add(LinkedTo);
 				}
-				new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399AC)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(0x600), -10, false);
+				new AnimClass(AnimTypes[AnimTypeClass::From_Name(RocketTakeoffAnimName)], LinkedTo->PositionCoord, 2, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10, false);
 				VocClass::PlayAt(LinkedTo->TClass->AuxSound1, LinkedTo->PositionCoord, NULL);
 			} else {
-				float initial = data->PitchInitial * 1.5707963267948966;
-				float final = data->PitchFinal * 1.5707963267948966;
+				float initial = data->PitchInitial * DEG_TO_RAD(90);
+				float final = data->PitchFinal * DEG_TO_RAD(90);
 				CurrentPitch = (final - initial) * MissionTimer.Progress() + initial;
 			}
 			break;
 		}
 
-		case 3: {
-			if (!Unknown50) {
+		case ROCKET_STATE_CLIMB: {
+			if (!IsAirborne) {
 				LinkedTo->Mark(MARK_UP);
-				Unknown50 = true;
+				IsAirborne = true;
 				Map.Submit(LinkedTo);
 				LinkedTo->Mark(MARK_DOWN);
 			}
@@ -245,14 +256,14 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 			}
 			int altitude = LinkedTo->Get_Height_AGL();
 			if (altitude >= data->Altitude) {
-				MissionState = 4;
+				MissionState = ROCKET_STATE_CRUISE;
 				int dist = _Planar_Distance(LinkedTo, MovingDestination);
 				CruiseDistance = dist;
 			}
 			break;
 		}
 
-		case 4: {
+		case ROCKET_STATE_CRUISE: {
 			int altitude = LinkedTo->Get_Height_AGL();
 			if (altitude <= 0) {
 				Detonate();
@@ -271,7 +282,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				int dist = _Planar_Distance(LinkedTo, MovingDestination);
 				double ratio = (double)dist / CruiseDistance;
 				double inverse = 1.0 - ratio;
-				CurrentPitch = Pitch_To_Target() * inverse + data->PitchFinal * ratio * 1.5707963267948966;
+				CurrentPitch = Pitch_To_Target() * inverse + data->PitchFinal * ratio * DEG_TO_RAD(90);
 			} else {
 				if (CurrentPitch > 0.0f) {
 					CurrentPitch -= data->TurnRate;
@@ -283,14 +294,14 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 				int height = (LinkedTo->PositionCoord - dest).Z;
 				dest.Z = LinkedTo->PositionCoord.Z;
 				if (LinkedTo->Distance(dest) <= height) {
-					MissionState = 5;
+					MissionState = ROCKET_STATE_DIVE;
 				}
 			}
 			LinkedTo->PrimaryFacing.Set_Desired(LinkedTo->Direction(MovingDestination));
 			break;
 		}
 
-		case 5:
+		case ROCKET_STATE_DIVE:
 			exploded = Reached_Target(data);
 			if (!exploded) {
 				double target = Pitch_To_Target();
@@ -323,7 +334,7 @@ boolean STDMETHODCALLTYPE RocketLocomotionClass::Process(void)
 
 	if (Is_Moving_Now()) {
 		if (TrailerTimer == 0) {
-			new AnimClass(AnimTypes[AnimTypeClass::From_Name(DAT_008399B0)], LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(0x600), 0, false);
+			new AnimClass(AnimTypes[AnimTypeClass::From_Name(RocketTrailAnimName)], LinkedTo->PositionCoord, 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0, false);
 			TrailerTimer = 3;
 		}
 	}
@@ -366,7 +377,7 @@ void RocketLocomotionClass::Detonate(void)
 	Coord coord = Position_At(data->BodyLength);
 	Cell cell = coord;
 	int damage = IsElite ? data->EliteDamage : data->Damage;
-	new AnimClass(Combat_Anim(damage, warhead, Map[cell].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(0x2600), Get_Explosion_Z(coord), false);
+	new AnimClass(Combat_Anim(damage, warhead, Map[cell].Land_Type(), coord), coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(coord), false);
 	Combat_Lighting(coord, damage, warhead);
 	Explosion_Damage(coord, damage, LinkedTo, warhead, true, NULL);
 	LinkedTo->Delete_Me();
@@ -386,13 +397,13 @@ void STDMETHODCALLTYPE RocketLocomotionClass::Move_To(CoordStruct to)
 	}
 	if (MovingDestination == COORD_NONE) {
 		if (data->PauseFrames != 0) {
-			MissionState = 1;
+			MissionState = ROCKET_STATE_PAUSE;
 			MissionTimer = data->PauseFrames;
 		} else {
-			MissionState = 2;
+			MissionState = ROCKET_STATE_TILT;
 			MissionTimer = data->TiltFrames;
 		}
-		CurrentPitch = data->PitchInitial * 1.5707963267948966;
+		CurrentPitch = data->PitchInitial * DEG_TO_RAD(90);
 		MovingDestination = to;
 	}
 }
@@ -442,9 +453,9 @@ Matrix3DStruct STDMETHODCALLTYPE RocketLocomotionClass::Draw_Matrix(int * key)
 		} else {
 			data = &Rule->DMisl;
 		}
-		float final = data->PitchFinal * 1.5707963267948966;
+		float final = data->PitchFinal * DEG_TO_RAD(90);
 		if (key != NULL) {
-			if ((float)(data->PitchInitial * 1.5707963267948966) == CurrentPitch) {
+			if ((float)(data->PitchInitial * DEG_TO_RAD(90)) == CurrentPitch) {
 				*key |= 0x20;
 			} else if (CurrentPitch == final) {
 				*key |= 0x40;

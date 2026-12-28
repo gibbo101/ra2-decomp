@@ -104,11 +104,11 @@ BuildingLightClass::~BuildingLightClass(void)
 // FUNCTION: GAMEMD 0x00435BE0
 void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 {
-	if (Behavior == 0 || Owner == 0 || Owner->Fetch_RTTI() != RTTI_BUILDING) {
+	if (Behavior == LIGHT_BEHAVIOR_NONE || Owner == NULL || Owner->Fetch_RTTI() != RTTI_BUILDING) {
 		return;
 	}
 	BuildingClass * building = (BuildingClass *)Owner;
-	if (building == 0 || !building->IsActive || !building->IsPowerOnline() || building->IsFogged) {
+	if (building == NULL || !building->IsActive || !building->IsPowerOnline() || building->IsFogged) {
 		return;
 	}
 	if (Scen->Special.IsFogOfWar && Map.Is_Fogged(Get_Coord())) {
@@ -183,7 +183,7 @@ void BuildingLightClass::Draw_It(Point2D const & point, Rect const & cliprect) c
 // FUNCTION: GAMEMD 0x004361D0
 void BuildingLightClass::AI()
 {
-	if (Owner == 0 || !Owner->IsActive) {
+	if (Owner == NULL || !Owner->IsActive) {
 		Delete_Me();
 		return;
 	}
@@ -238,8 +238,8 @@ void BuildingLightClass::AI()
 	case LIGHT_BEHAVIOR_CIRCLE: {
 		Coord owner_coord = Owner->PositionCoord;
 		Speed += Rule->SpotlightSpeed * 4;
-		if (Speed > 6.283185307179586) {
-			Speed -= 6.283185307179586;
+		if (Speed > DEG_TO_RAD(360)) {
+			Speed -= DEG_TO_RAD(360);
 		}
 
 		Matrix3D mtx;
@@ -260,7 +260,7 @@ void BuildingLightClass::AI()
 
 	case LIGHT_BEHAVIOR_FOLLOW:
 		following = Target;
-		if (following != 0 && following->IsActive) {
+		if (following != NULL && following->IsActive) {
 			int dist = following->Distance(Owner->Center_Coord());
 			if (dist < Rule->SpotlightMovementRadius) {
 				coord = Lerp(
@@ -275,13 +275,13 @@ void BuildingLightClass::AI()
 	Set_Coord(coord);
 
 	BuildingClass * owner_building =
-		(Owner->Fetch_RTTI() == RTTI_BUILDING) ? (BuildingClass *)Owner : 0;
+		(Owner->Fetch_RTTI() == RTTI_BUILDING) ? (BuildingClass *)Owner : NULL;
 
 	if (Behavior == LIGHT_BEHAVIOR_SWEEP) {
-		if (owner_building != 0
+		if (owner_building != NULL
 			&& owner_building->IsActive
 			&& owner_building->IsPowerOnline()
-			&& owner_building->Tag != 0) {
+			&& owner_building->Tag != NULL) {
 			bool found = false;
 			Cell cell = Get_Cell();
 			int radius = Detection_Radius();
@@ -292,7 +292,7 @@ void BuildingLightClass::AI()
 				for (int y = -1; y < 2; y++) {
 					ObjectClass * occupier =
 						Map[cell + Cell(x, y)].Cell_Occupier();
-					while (occupier != 0) {
+					while (occupier != NULL) {
 						TechnoClass * techno = (TechnoClass *)occupier;
 						if ((occupier->Fetch_RTTI() == RTTI_INFANTRY
 							 || occupier->Fetch_RTTI() == RTTI_UNIT)

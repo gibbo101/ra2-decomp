@@ -16,6 +16,9 @@
 #include "rules.h"
 #include "vector.h"
 
+// Half the square root of two.
+#define M_SQRT_2	0.7071067811865475
+
 // SYNTHETIC: GAMEMD 0x0065F7A0 SYMBOL
 // _$E2
 // SYNTHETIC: GAMEMD 0x0065F7D0 SYMBOL
@@ -65,7 +68,7 @@ const char * RadarEventNames[RADAREVENT_COUNT] = {
 	"Ally Base Attacked Event",
 };
 
-extern int const DAT_007F0990 = 8;
+extern int const RadarEventCellCount = 8;
 
 const RadarEventInfo RadarEventTable[RADAREVENT_COUNT] = {
 	{8, 200, 400, true},
@@ -103,7 +106,7 @@ Cell LastRadarEventCell(0,0);
 
 // SYNTHETIC: GAMEMD 0x0065FA60 SYMBOL
 // _$E119
-Cell RadarEventCells[8];
+Cell RadarEventCells[RadarEventCellCount];
 
 // FUNCTION: GAMEMD 0x0065FA70
 bool RadarEventClass::Create(RadarEventType event, Cell cell)
@@ -250,7 +253,7 @@ void RadarEventClass::Draw(void)
 	int dx = abs(event_rect[0].X - event_rect[1].X);
 	int maxdist = MAX(dx, dy);
 
-	float rate = (Radius * 2) * 0.7071067811865475 / (float)maxdist * ColorSpeed;
+	float rate = (Radius * 2) * M_SQRT_2 / (float)maxdist * ColorSpeed;
 
 
 	for (i = 0; i < ARRAY_SIZE(event_rect); i++) {
@@ -474,7 +477,7 @@ void Clear_Radar_Events(void)
 // FUNCTION: GAMEMD 0x00660B80
 void Remember_Radar_Event_Cell(Cell const & cell)
 {
-	RadarEventWriteIndex = (RadarEventWriteIndex + 1) % 8;
+	RadarEventWriteIndex = (RadarEventWriteIndex + 1) % RadarEventCellCount;
 	RadarEventCells[RadarEventWriteIndex] = cell;
 	RadarEventRecallCursor = RadarEventWriteIndex;
 }
@@ -534,7 +537,7 @@ Cell Recall_Previous_Radar_Event_Cell(void)
 {
 	if (RadarEventWriteIndex == -1) return CELL_NONE;
 	int previous = RadarEventRecallCursor - 1;
-	if (previous < 0) previous += 8;
+	if (previous < 0) previous += RadarEventCellCount;
 	if (RadarEventCells[previous] == CELL_NONE) {
 		Cell result = RadarEventCells[RadarEventWriteIndex];
 		RadarEventRecallCursor = RadarEventWriteIndex;

@@ -5,9 +5,9 @@
 #pragma once
 
 #include "audlevel.h"
+#include "audpan.hh"
 
 #define AUDIO_VOLUME_MAX 0x4000
-#define AUDIO_PAN_CENTER 0x2000
 #define AUDIO_PAN_LEFT   0
 #define AUDIO_PAN_RIGHT  0x4000u
 

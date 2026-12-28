@@ -121,9 +121,9 @@ class ScenarioClass {
 		int Width;
 		int Height;
 		int NumberStartingPoints;
-		Point2D StartingPoints[8];
+		Point2D StartingPoints[MAX_PLAYERS];
 		int HouseIndices[16];
-		Cell HouseHomeCells[8];
+		Cell HouseHomeCells[MAX_PLAYERS];
 		bool TeamsPresent;
 		int NumCoopHumanStartSpots;
 
@@ -147,9 +147,9 @@ class ScenarioClass {
 
 		char ScenarioName[_MAX_PATH];
 
-		wchar_t Description[45];
+		wchar_t Description[DESCRIP_MAX + 1];
 		char UIName[32];
-		wchar_t UINameLoaded[45];
+		wchar_t UINameLoaded[DESCRIP_MAX + 1];
 
 		VQType IntroMovie;
 
@@ -303,7 +303,7 @@ void Write_Scenario_INI(char const * root, bool mplayer=false);
 bool Read_Scenario_INI(char const * root, bool fresh=true);
 bool Read_Scenario_INI(CCINIClass & ini, bool is_mapgen=false);
 DynamicVectorClass<Cell> Build_Start_Waypoint_List(char official);
-int Scan_Place_Object(ObjectClass * obj, Cell const & cell, int dist);
+int Scan_Place_Object(ObjectClass * obj, Cell const & cell, int start);
 void Assign_Houses(void);
 
 void Post_Load_Game(void);

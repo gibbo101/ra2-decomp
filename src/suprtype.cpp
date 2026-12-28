@@ -93,8 +93,8 @@ SuperWeaponTypeClass::SuperWeaponTypeClass(char const * ininame) :
 	Type(SUPER_NONE),
 	CameoData(NULL),
 	Action(ACTION_NONE),
-	SpecialSound(-1),
-	StartSound(-1),
+	SpecialSound(VOC_NONE),
+	StartSound(VOC_NONE),
 	AuxBuilding(NULL),
 	SidebarImage(),
 	UseChargeDrain(false),
@@ -251,7 +251,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass & ini)
 
 		double recharge = ini.Get_Float(IniName, "RechargeTime");
 		if (recharge != 0.0) {
-			RechargeTime = (float)recharge * 900.0f;
+			RechargeTime = (float)recharge * TICKS_PER_MINUTE;
 		}
 
 		char sidebar_image[256];

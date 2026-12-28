@@ -354,7 +354,7 @@ void __cdecl UnVQ2_C4_4x4(unsigned char * codebook, unsigned char * pointers, un
 			code = cb_index;
 			code &= 0xFFFFu;
 			height = ((code >> 7) & 0x3Eu) + 2u;
-		label_check:
+		label_run_length:
 			if (height == 0u) {
 				idx = cb_index;
 				height = *src;
@@ -420,7 +420,7 @@ void __cdecl UnVQ2_C4_4x4(unsigned char * codebook, unsigned char * pointers, un
 
 		case 0xA000u:
 			height = 0;
-			goto label_check;
+			goto label_run_length;
 
 		label_masked_index:
 			idx = code & 0xFFu;
@@ -647,7 +647,7 @@ void __cdecl UnVQ2_C4_4x2(unsigned char * codebook, unsigned char * pointers, un
 			code = cb_index;
 			code &= 0xFFFFu;
 			height = ((code >> 7) & 0x3Eu) + 2u;
-		label_check:
+		label_run_length:
 			if (height == 0u) {
 				idx = cb_index;
 				height = *src;
@@ -713,7 +713,7 @@ void __cdecl UnVQ2_C4_4x2(unsigned char * codebook, unsigned char * pointers, un
 
 		case 0xA000u:
 			height = 0;
-			goto label_check;
+			goto label_run_length;
 
 		label_masked_index:
 			idx = code & 0xFFu;

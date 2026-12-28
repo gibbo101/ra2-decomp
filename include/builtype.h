@@ -24,7 +24,7 @@ class BuildingTypeClass : public TechnoTypeClass
 		typedef TechnoTypeClass BASECLASS;
 	public:
 
-		bool FUN_00465D30(void) const;
+		bool Is_Deployable(void) const;
 		bool IsVehicle(void) const;
 		BuildingTypeClass * FUN_00465D80(void);
 		StructType HeapID;

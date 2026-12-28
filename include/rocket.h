@@ -52,7 +52,7 @@ class RocketLocomotionClass : public LocomotionClass
 
 		double CurrentSpeed;
 
-		bool Unknown50;
+		bool IsAirborne;
 
 		bool IsElite;
 

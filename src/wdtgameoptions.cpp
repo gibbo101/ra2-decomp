@@ -68,9 +68,9 @@ WideWstring RangedGameOption::Get_String(const rc_ptr<WDTTerritory> & territory,
 	Wstring key = operator+(StringID, Wstring_FromInt(range));
 	if (prefix.length() != 0) {
 		WideWstring comma(L", ");
-		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 22));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 22));
 	}
-	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 25)));
+	return(WideWstring(StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 25)));
 }
 
 // FUNCTION: GAMEMD 0x00767400
@@ -128,9 +128,9 @@ WideWstring FlagGameOption::Get_String(const rc_ptr<WDTTerritory> & territory, c
 	}
 	if (prefix.length() > 0) {
 		WideWstring comma(L", ");
-		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 78));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 78));
 	}
-	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 81)));
+	return(WideWstring(StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 81)));
 }
 
 // TEMPLATE: GAMEMD 0x00767600
@@ -147,9 +147,9 @@ WideWstring NumberOfPlayersGameOption::Get_String(const rc_ptr<WDTTerritory> & t
 	Wstring key = (territory.Get()->NumPlayers == 4) ? "WDT:FourPlayerOnly" : "WDT:TwoPlayerOnly";
 	if (prefix.length() > 0) {
 		WideWstring comma(L", ");
-		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 104));
+		return(Wide_Concat(prefix, comma) + StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 104));
 	}
-	return(WideWstring(StringTable::LoadString(key.get(), 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 107)));
+	return(WideWstring(StringTable::LoadString(key.get(), NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 107)));
 }
 
 // FUNCTION: GAMEMD 0x007676F0
@@ -168,10 +168,10 @@ WideWstring MapSizeGameOption::Get_String(const rc_ptr<WDTTerritory> &territory,
 {
 	if (prefix.length() > 0) {
 		return Wide_Concat(prefix, L", ") +
-		       StringTable::LoadString(WDTMapSizeNames[territory.Get()->Width], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 129);
+		       StringTable::LoadString(WDTMapSizeNames[territory.Get()->Width], NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 129);
 	}
 	return WideWstring(
-	    StringTable::LoadString(WDTMapSizeNames[territory.Get()->Height], 0, "D:\\ra2mdpost\\WDTGameOptions.cpp", 131));
+	    StringTable::LoadString(WDTMapSizeNames[territory.Get()->Height], NULL, "D:\\ra2mdpost\\WDTGameOptions.cpp", 131));
 }
 
 // TEMPLATE: GAMEMD 0x00767800
@@ -179,10 +179,10 @@ WideWstring MapSizeGameOption::Get_String(const rc_ptr<WDTTerritory> &territory,
 int MapSizeGameOption::Get_Display_Priority(const rc_ptr<WDTTerritory> & territory)
 {
 	static int _table[4][4] = {
-		{ 0, 0, 0, 0 },
-		{ 0, 1, 2, 0 },
-		{ 0, 2, 1, 0 },
-		{ 0, 0, 0, 0 }
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_NORMAL, WDT_GAME_OPT_USER_MOD, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_USER_MOD, WDT_GAME_OPT_NORMAL, WDT_GAME_OPT_PRIORITY },
+		{ WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY, WDT_GAME_OPT_PRIORITY }
 	};
 
 	return(_table[territory->Width][territory->Height]);

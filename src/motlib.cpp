@@ -19,6 +19,7 @@
 #include <stdarg.h>
 #include <wchar.h>
 #include <math.h>
+#include "audpan.hh"
 
 // SYNTHETIC: GAMEMD 0x005BBF70 SYMBOL
 // _$E2
@@ -53,8 +54,6 @@ struct DebugPoint {
 	DebugPoint * Cell_Origin(int col, int row);
 };
 
-extern int DAT_00ABF1D8;
-extern int DAT_00ABF1E0;
 DebugPage * MonoPages[8];
 
 extern HINSTANCE MonoInstance;
@@ -208,7 +207,7 @@ void Mono_Window_Create(void)
 	lf.lfItalic = 0;
 	lf.lfUnderline = 0;
 	lf.lfStrikeOut = 0;
-	lf.lfCharSet = 0;
+	lf.lfCharSet = ANSI_CHARSET;
 	lf.lfOutPrecision = 0;
 	lf.lfClipPrecision = 0;
 	lf.lfQuality = 0;
@@ -253,6 +252,7 @@ HGDIOBJ MonoFont = NULL;
 
 AudioController MonoAudioController;
 #include "vector.h"
+#include "voxtype.hh"
 class VoxClass;
 extern DynamicVectorClass<VoxClass *> VoxArray;
 struct AudioStreamer;
@@ -260,7 +260,7 @@ struct AudioDevice;
 extern AudioDevice * AudioGetDevice(void);
 extern AudioStreamer * __fastcall AudioStreamerCreate(AudioDevice * dev, unsigned __int64 buffering);
 extern void __fastcall AudioStreamerDestroy(AudioStreamer * as);
-extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int flag);
+extern int __fastcall AudioStreamerPlayWAV(AudioStreamer * as, const char * filename, int mix_only);
 extern void __fastcall AudioStreamerStop(AudioStreamer * as);
 extern void Audio_Stop_All(void);
 AudioStreamer * DebugStreams[5];
@@ -276,11 +276,11 @@ static void Init_Debug_Audio(void)
 
 static void Start_Debug_Stream(void)
 {
-	if (DebugStreamCount < 5) {
+	if (DebugStreamCount < ARRAY_SIZE(DebugStreams)) {
 		AudioStreamer * stream = AudioStreamerCreate(AudioGetDevice(), 5000);
 		DebugStreams[DebugStreamCount] = stream;
 		if (stream != NULL) {
-			if (AudioStreamerPlayWAV(stream, "intro.wav", 1) != 0) {
+			if (AudioStreamerPlayWAV(stream, "intro.wav", true) != 0) {
 				DebugStreamCount++;
 				return;
 			}
@@ -327,7 +327,7 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 			if (DebugVoxIndex > 16 || DebugVoxIndex >= VoxArray.Count()) {
 				DebugVoxIndex = 0;
 			}
-			VoxClass::PlayIndex(DebugVoxIndex, 1, DebugVoxPriority);
+			VoxClass::PlayIndex(DebugVoxIndex, VOX_TYPE_QUEUE, DebugVoxPriority);
 			DebugVoxIndex++;
 			return FALSE;
 		case 'W':
@@ -335,7 +335,7 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 			if (DebugVoxIndex > 16 || DebugVoxIndex >= VoxArray.Count()) {
 				DebugVoxIndex = 0;
 			}
-			VoxClass::PlayIndex(DebugVoxIndex, 0, DebugVoxPriority);
+			VoxClass::PlayIndex(DebugVoxIndex, VOX_TYPE_STANDARD, DebugVoxPriority);
 			DebugVoxIndex++;
 			return FALSE;
 		case 'E':
@@ -343,7 +343,7 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 			if (DebugVoxIndex > 16 || DebugVoxIndex >= VoxArray.Count()) {
 				DebugVoxIndex = 0;
 			}
-			VoxClass::PlayIndex(DebugVoxIndex, 2, DebugVoxPriority);
+			VoxClass::PlayIndex(DebugVoxIndex, VOX_TYPE_INTERRUPT, DebugVoxPriority);
 			DebugVoxIndex++;
 			return FALSE;
 		case 'O':
@@ -360,11 +360,11 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 				DebugAudioControl->End();
 				return FALSE;
 			}
-			VocClass::PlayGlobal(VocClass::FindIndex("TestEnvelopeFShift"), 1.0f, 0x2000, DebugAudioControl);
+			VocClass::PlayGlobal(VocClass::From_Name("TestEnvelopeFShift"), 1.0f, AUDIO_PAN_CENTER, DebugAudioControl);
 			return FALSE;
 		case 'T':
 		case 't':
-			VocClass::PlayGlobal(VocClass::FindIndex("TestEffect"), 1.0f, 0x2000, NULL);
+			VocClass::PlayGlobal(VocClass::From_Name("TestEffect"), 1.0f, AUDIO_PAN_CENTER, NULL);
 			return FALSE;
 		case '[':
 			Start_Debug_Stream();
@@ -395,7 +395,7 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 		case ',':
 		case '<': {
 			int next = Debug_Window_Current_Page()->Get_Index() + 1;
-			if (next == 8) {
+			if (next == ARRAY_SIZE(MonoPages)) {
 				next = 0;
 			}
 			CurrentMonoPage = MonoPages[next];
@@ -407,7 +407,7 @@ BOOL CALLBACK Debug_Window_Proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 		case '>': {
 			int prev = Debug_Window_Current_Page()->Get_Index() - 1;
 			if (prev < 0) {
-				prev = 7;
+				prev = ARRAY_SIZE(MonoPages) - 1;
 			}
 			CurrentMonoPage = MonoPages[prev];
 			CurrentMonoPage->Reset();
@@ -472,7 +472,7 @@ void DebugPage::Set_Window(int x, int y, int w, int h)
 // FUNCTION: GAMEMD 0x005BCC90
 void DebugPage::Reset(void)
 {
-	for (int row = 0; row < 25; row++) {
+	for (int row = 0; row < ARRAY_SIZE(Text[0]); row++) {
 		for (int col = 0; col < ARRAY_SIZE(Text); col++) {
 			Text[col][row] = ' ';
 			Attr[col][row] = 0;
@@ -623,7 +623,7 @@ void __cdecl Debug_Page_Printf(DebugPage * page, char const * format, ...)
 		va_list args;
 		va_start(args, format);
 		vsprintf(buffer, format, args);
-		buffer[255] = '\0';
+		buffer[sizeof(buffer) - 1] = '\0';
 		page->Print_Raw(buffer);
 	}
 }

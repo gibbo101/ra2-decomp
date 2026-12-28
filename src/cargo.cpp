@@ -40,6 +40,7 @@
 #include "cargo.h"
 #include "foot.h"
 #include "techtype.h"
+#include "absflags.hh"
 
 // FUNCTION: GAMEMD 0x004733A0
 void CargoClass::Attach(FootClass * object)
@@ -151,7 +152,7 @@ int CargoClass::IndexOf(ObjectClass const * object) const
 		if (o == object) break;
 		ObjectClass * next = o->Next;
 		if (next != NULL) {
-			if (!(next->AbstractFlags & 4)) { o = NULL; break; }
+			if (!(next->AbstractFlags & ABSTRACT_FOOT)) { o = NULL; break; }
 			o = next;
 		}
 		if (o == NULL) break;

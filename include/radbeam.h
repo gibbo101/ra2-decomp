@@ -6,13 +6,20 @@
 #include "rgb.h"
 #include "vector.h"
 
+// How a RadBeam is drawn.
+enum RadBeamType {
+	RADBEAM_NORMAL,
+	RADBEAM_PULSE,
+	RADBEAM_SWING
+};
+
 class TechnoClass;
 class AbstractClass;
 
 class RadBeam
 {
 	public:
-		RadBeam(int type = 0);
+		RadBeam(int type = RADBEAM_NORMAL);
 
 		static RadBeam * Allocate(int type);
 		static void Update_All(void);
@@ -23,8 +30,8 @@ class RadBeam
 		void Set_Target(Coord const & coord);
 		void Set_Period(int period);
 		void Set_Amplitude(double amplitude);
-		void FUN_00659510(double value);
-		void FUN_00659530(int value);
+		void Set_Drift_Scale(double scale);
+		void Set_Drift(int drift);
 		void Set_Frame_Step(int value);
 		void Set_Continuous(bool value);
 		void Hide(void);
@@ -53,18 +60,18 @@ class RadBeam
 		Coord TargetLocation;
 		int Period;
 		double Amplitude;
-		double unknown_48;
-		int unknown_50;
+		double DriftScale;
+		int Drift;
 		int FrameStep;
 		bool IsContinuous;
 		Point3D Delta;
 		double Length;
-		Coord AnotherLocation;
+		Coord SwingDelta;
 		int Frame;
 		double CurrentAmplitude;
 		int Segment;
 		int SegmentCount;
-		Coord AndAnotherLocation;
+		Coord StepDelta;
 		Coord PointA;
 		Coord PointB;
 		unsigned unknown_B4;

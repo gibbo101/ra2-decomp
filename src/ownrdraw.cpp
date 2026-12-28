@@ -17,10 +17,10 @@ void __cdecl DebugString(char const *, ...);
 int DAT_00833650 = 72;
 char const * DBAK6440_PCX_Filename = "dbak6440.pcx";
 char const * RADTRANS_SHP_Filename = "RADTRANS.SHP";
-char const * DAT_0083365C[] = {
+char const * BTRANS_SHP_Filenames[] = {
 	"BTRANSTP.SHP", "BTRANSMD.SHP", "BTRANSBT.SHP"
 };
-char const * DAT_00833668[] = {
+char const * MBTTN_SHP_Filenames[] = {
 	"AMBTTN.SHP", "SMBTTN.SHP", "TMBTTN.SHP"
 };
 char const * SDWRNANM_SHP_Filename = "SDWRNANM.SHP";
@@ -91,7 +91,7 @@ namespace OwnerDraw {
 		bool HasTopPanelAnimation;
 		bool HasButtonAnimation;
 		bool HasMainScreenAnimation;
-		bool FlagD8;
+		bool HasScoreAnimation;
 		unsigned char skinned;
 		unsigned char variant;
 		bool Unknown_0DB;
@@ -133,7 +133,8 @@ namespace OwnerDraw {
 			struct {
 				int reservedE8[3];
 				HWND dropdown;
-				int reservedF8[6];
+				int curSel;
+				int reservedFC[5];
 				int itemColors[50];
 			} ComboBox;
 
@@ -207,6 +208,7 @@ namespace OwnerDraw {
 #include "tiprequest.h"
 #include "_keyboar.h"
 #include "_rules.h"
+#include "abortdlg.hh"
 #include "_surface.h"
 #include "_xmouse.h"
 #include "arraylist.h"
@@ -234,6 +236,7 @@ namespace OwnerDraw {
 #include "voc.h"
 #include "vox.h"
 #include "windlg.h"
+#include "wolopt.h"
 #include "bitfont.h"
 #include "geometry.h"
 #include <commctrl.h>
@@ -245,6 +248,39 @@ namespace OwnerDraw {
 
 #include "stringtable.h"
 #include "resources/resource_ids.h"
+#include "textalgn.hh"
+#include "audpan.hh"
+
+// How a static control draws itself.
+#define STATIC_DRAW_TEXT				0
+#define STATIC_DRAW_TYPEWRITER			1
+#define STATIC_DRAW_PCX					2
+#define STATIC_DRAW_SHAPE				3
+#define STATIC_DRAW_ANIMATED			4
+
+// Which group of dialog buttons a control belongs to.
+#define LAYOUT_BAND_NONE				0
+#define LAYOUT_BAND_MENU_SIDEBAR		1
+#define LAYOUT_BAND_GAME_SIDEBAR		2
+#define LAYOUT_BAND_POPUP				3
+
+// Layout of a dialog itself: a full screen menu, or a box over the menu.
+#define DIALOG_BAND_MENU				1
+#define DIALOG_BAND_POPUP				2
+
+enum DialogControlType {
+	CONTROL_BUTTON,
+	CONTROL_EDIT,
+	CONTROL_STATIC,
+	CONTROL_COMBOBOX,
+	CONTROL_LISTBOX,
+	CONTROL_PROGRESS = 6,
+	CONTROL_TRACKBAR,
+	CONTROL_SCROLLBAR,
+	CONTROL_HOTKEY,
+	CONTROL_TAB,
+	CONTROL_OTHER
+};
 
 // SYNTHETIC: GAMEMD 0x00600320 SYMBOL
 // _$E2
@@ -257,8 +293,8 @@ LRESULT CALLBACK Custom_Message_Box_Proc(HWND window, UINT message, WPARAM wpara
 
 MovieHandle *__fastcall OwnerDraw_InitMovieHandle(char const *, Surface *, Rect *);
 
-namespace UI {
-void __fastcall GetKeyboardKeyString(unsigned short key, wchar_t *buffer);
+namespace OwnerDraw {
+void __fastcall Build_Hotkey_String(unsigned short key, wchar_t *buffer);
 }
 int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, BitFont *font, unsigned color, int flags);
 
@@ -388,13 +424,13 @@ bool OwnerDraw::CtrlMsgData::operator ==(CtrlMsgData const & that) const
 // _$E105
 // SYNTHETIC: GAMEMD 0x00600750 SYMBOL
 // _$E103
-namespace OwnerDraw { Dictionary<HWND, WNDPROC> DialogProcs(Hash_HWND); }
+namespace OwnerDraw { Dictionary<HWND, WNDPROC> OriginalWndProcs(Hash_HWND); }
 
 // SYNTHETIC: GAMEMD 0x00600880 SYMBOL
 // _$E110
 // SYNTHETIC: GAMEMD 0x00600920 SYMBOL
 // _$E108
-namespace OwnerDraw { Dictionary<HWND, WNDPROC> SubclassProcs(Hash_HWND); }
+namespace OwnerDraw { Dictionary<HWND, WNDPROC> CustomWndProcs(Hash_HWND); }
 
 bool ODDrawEdgeGlow(Surface & surf, Point2D const & start, Point2D const & end, int color, int steps);
 
@@ -498,7 +534,7 @@ inline bool Has_Main_Screen_Animation(int type)
 	return type == IDD_SINGLE_PLAYER_SCORE || type == IDD_CAMPAIGN_END_SCORE;
 }
 
-inline bool Has_Flag_D8(int type)
+inline bool Has_Score_Animation(int type)
 {
 	return type == IDD_MPSCORE || type == IDD_CAMPAIGN_SCORE;
 }
@@ -516,7 +552,7 @@ inline OwnerDraw::WinData *Get_Data(HWND window)
 int Text_Reveal_Delay(HWND dialog, HWND control)
 {
 	OwnerDraw::WinData *record = Get_Data(dialog);
-	int kind = record != 0 ? record->DialogID : 0;
+	int kind = record != NULL ? record->DialogID : 0;
 	int id = GetDlgCtrlID(control);
 	bool general =
     (kind == IDD_BRIEFING || kind == IDD_CAMPAIGN || kind == IDD_OPT_KEYBOARD || kind == IDD_DIPLOMACY || kind == IDD_OPT_DISPLAY || kind == IDD_OPT_CTRL_GAME_MP || kind == IDD_OPT_CTRL_GAME_SP ||
@@ -959,14 +995,14 @@ int Typed_Char_Sound(HWND dialog, HWND control)
 	return (Has_Main_Screen_Animation(type) && id == IDC_SCORE_MESSAGE) ? Rule->MessageCharTyped : -1;
 }
 
-inline bool Is_Flag_Control_A_Type(int type)
+inline bool Is_Local_Dialog_Type(int type)
 {
 	return type == IDD_BRIEFING || type == IDD_CAMPAIGN || type == IDD_OPT_KEYBOARD || type == IDD_DIPLOMACY || type == IDD_OPT_DISPLAY || type == IDD_OPT_CTRL_GAME_MP || type == IDD_OPT_CTRL_GAME_SP || type == IDD_RANDOM_MAP || type == IDD_MAIN_MENU || type == IDD_OPT_MAIN || type == IDD_MISSION_DELETE || type == IDD_MISSION_LOAD || type == IDD_MISSION_SAVE || type == IDD_CAMPAIGN_END_SCORE || type == IDD_MOVIES_AND_CREDITS || type == IDD_MOVIE_LIST || type == IDD_CAMPAIGN_SCORE || type == IDD_OPT_IPX || type == IDD_MPSCORE || type == IDD_MPLAYER_HOST || type == IDD_MPLAYER_GUEST || type == IDD_MPLAYER_GAME_LIST || type == IDD_OPT_CTRL_SP || type == IDD_OPT_CTRL_MP || type == IDD_OPT_CTRL_INTERNET || type == IDD_CHOOSE_MAP || type == IDD_SINGLE_PLAYER || type == IDD_SKIRMISH_GAME || type == IDD_SOUND_OPTIONS_DIALOG || type == IDD_SOUND_OPTIONS_DIALOG_LITE || type == IDD_SINGLE_PLAYER_SCORE;
 }
 
 inline bool Is_General_Dialog_Type(int type)
 {
-	return Is_Flag_Control_A_Type(type) || Is_Owner_Draw_Subset_Message(type);
+	return Is_Local_Dialog_Type(type) || Is_Owner_Draw_Subset_Message(type);
 }
 
 inline bool Is_Flag_Control_B(int type, int id)
@@ -1022,7 +1058,7 @@ bool Is_Text_Reveal_Control(HWND dialog, HWND control)
 			 id == IDC_END_SECOND_SCORE))) {
 		return true;
 	}
-	if (Has_Flag_D8(type) && (id == IDC_MPSCORE_GAME ||
+	if (Has_Score_Animation(type) && (id == IDC_MPSCORE_GAME ||
 			id == IDC_MPSCORE_TIME ||
 			id == IDC_SCORE_PLAYER_LABEL ||
 			id == IDC_SCORE_KILLS_LABEL ||
@@ -1451,10 +1487,12 @@ ConvertClass *Get_Static_Drawer(HWND dialog, HWND control)
 		}
 	}
 	if (type == IDD_SINGLE_PLAYER_SCORE) {
-		goto typed;
+		if (id == IDC_SCORE_MOVIE) {
+			return Get_Side_Score_Screen_Converter();
+		}
+		return drawer;
 	}
 	if (type == IDD_CAMPAIGN_END_SCORE) {
-typed:
 		if (id == IDC_SCORE_MOVIE) {
 			return Get_Side_Score_Screen_Converter();
 		}
@@ -1538,26 +1576,25 @@ SHPStruct *Control_Animation_Shape(HWND dialog, HWND control, bool &allocated)
 		}
 	}
 	if (type == IDD_SINGLE_PLAYER_SCORE) {
-		goto typed;
-	}
-	if (type == IDD_CAMPAIGN_END_SCORE) {
-typed:
 		if (id == IDC_SCORE_MOVIE) {
 			return SideScoreScreenAnimShape;
 		}
-		goto done;
+	}
+	if (type == IDD_CAMPAIGN_END_SCORE) {
+		if (id == IDC_SCORE_MOVIE) {
+			return SideScoreScreenAnimShape;
+		}
 	}
 	if (type == IDD_WOL_WAITING) {
 		if (id == IDC_WAIT_ANIMATION) {
 			return WaitCyloAnimShape;
 		}
 	}
-done:
 	return NULL;
 }
 
 namespace OwnerDraw {
-bool __fastcall TrySetDialogLayoutBand2(HWND dialog);
+bool __fastcall Classify_Popup_Dialog(HWND dialog);
 }
 
 bool __fastcall Has_Dimmed_Background(HWND control);
@@ -1565,7 +1602,7 @@ bool __fastcall Has_Dimmed_Background(HWND control);
 // FUNCTION: GAMEMD 0x00603AA0
 int Control_Alpha(HWND dialog, HWND control)
 {
-	return OwnerDraw::TrySetDialogLayoutBand2(dialog) && Has_Dimmed_Background(control) ? 0xc0 : 0;
+	return OwnerDraw::Classify_Popup_Dialog(dialog) && Has_Dimmed_Background(control) ? 0xc0 : 0;
 }
 
 // FUNCTION: GAMEMD 0x00603D30
@@ -1575,7 +1612,7 @@ void Set_Control_Image(HWND dialog, Surface *surface)
 	HWND key = dialog;
 
 	if (OwnerDraw::Dialogs.getPointer(key, &data) && data != NULL) {
-		data->StaticDrawMode = 2;
+		data->StaticDrawMode = STATIC_DRAW_PCX;
 		data->image = surface;
 		InvalidateRect(dialog, NULL, TRUE);
 	}
@@ -2148,14 +2185,14 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 	else if (type == IDD_MISSION_ABORT) {
 		if (id == IDC_GOPTIONS_LEAVE) {
 			int action = Get_Tooltip_Variant((HWND)control);
-			if (action == 3) return "STT:ConfirmExitButtonLeaveEx";
-			if (action == 2) return "STT:ConfirmExitButtonLeave";
+			if (action == ABORT_SURRENDER) return "STT:ConfirmExitButtonLeaveEx";
+			if (action == ABORT_LEAVE) return "STT:ConfirmExitButtonLeave";
 			return "STT:Empty";
 		}
 		if (id == IDC_GOPTIONS_RESTART) {
 			int action = Get_Tooltip_Variant((HWND)control);
-			if (action == 4) return "STT:ConfirmExitButtonObserve";
-			if (action == 5) return "STT:ConfirmExitButtonRestart";
+			if (action == ABORT_OBSERVE) return "STT:ConfirmExitButtonObserve";
+			if (action == ABORT_RESTART) return "STT:ConfirmExitButtonRestart";
 			return "STT:Empty";
 		}
 		if (id == IDC_BACK) {
@@ -2662,7 +2699,7 @@ char const * __fastcall OwnerDraw::GetTooltipStringLabel(HWND window, HWND contr
 			return "STT:WOLMatchOutput";
 		}
 		if (id == IDC_CANCEL) {
-			return (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == 3) ? "WOL:WDTMatchBack" : "STT:WOLMatchCancel";
+			return (Session.Type == GAME_INTERNET && Session.WOLWelcomeChoice == WOL_CHOICE_WORLD_DOMINATION) ? "WOL:WDTMatchBack" : "STT:WOLMatchCancel";
 		}
 	}
 	else if (type == IDD_WOL_MYINFO) {
@@ -3031,7 +3068,7 @@ inline bool Is_Plain_Control(HWND window)
 		HWND key = window;
 		OwnerDraw::WinData *data = NULL;
 		OwnerDraw::Dialogs.getPointer(key, &data);
-		if (data != NULL && data->ControlType == 0) {
+		if (data != NULL && data->ControlType == CONTROL_BUTTON) {
 			return true;
 		}
 	}
@@ -3057,7 +3094,7 @@ BOOL CALLBACK Hide_Slide_Control_Proc(HWND window, LPARAM lparam)
 			id == IDC_MPSCORE_LOST1 || id == IDC_MPSCORE_LOST2 || id == IDC_MPSCORE_BUILT1 || id == IDC_MPSCORE_BUILT2 ||
 			id == IDC_MPSCORE_SCORE1 || id == IDC_MPSCORE_SCORE2 || id == IDC_END_FIRST_NAME || id == IDC_END_SECOND_NAME ||
 			id == IDC_END_FIRST_SCORE || id == IDC_END_SECOND_SCORE))) ||
-		(Has_Flag_D8(type) && (id == IDC_MPSCORE_GAME || id == IDC_MPSCORE_TIME || id == IDC_SCORE_PLAYER_LABEL || id == IDC_SCORE_KILLS_LABEL || id == IDC_SCORE_LOSSES_LABEL || id == IDC_SCORE_BUILT_LABEL || id == IDC_SCORE_TOTAL_LABEL || id == IDC_STATUS || id == IDC_PLAYER1 || id == IDC_PLAYER2 || id == IDC_PLAYER3 || id == IDC_PLAYER4 || id == IDC_PLAYER5 || id == IDC_PLAYER6 || id == IDC_PLAYER7 || id == IDC_PLAYER8 || (
+		(Has_Score_Animation(type) && (id == IDC_MPSCORE_GAME || id == IDC_MPSCORE_TIME || id == IDC_SCORE_PLAYER_LABEL || id == IDC_SCORE_KILLS_LABEL || id == IDC_SCORE_LOSSES_LABEL || id == IDC_SCORE_BUILT_LABEL || id == IDC_SCORE_TOTAL_LABEL || id == IDC_STATUS || id == IDC_PLAYER1 || id == IDC_PLAYER2 || id == IDC_PLAYER3 || id == IDC_PLAYER4 || id == IDC_PLAYER5 || id == IDC_PLAYER6 || id == IDC_PLAYER7 || id == IDC_PLAYER8 || (
 			id == IDC_MPSCORE_KILLS1 || id == IDC_MPSCORE_KILLS2 || id == IDC_MPSCORE_KILLS3 || id == IDC_MPSCORE_KILLS4 ||
 			id == IDC_MPSCORE_KILLS5 || id == IDC_MPSCORE_KILLS6 || id == IDC_MPSCORE_KILLS7 || id == IDC_MPSCORE_KILLS8 ||
 			id == IDC_MPSCORE_LOST1 || id == IDC_MPSCORE_LOST2 || id == IDC_MPSCORE_LOST3 || id == IDC_MPSCORE_LOST4 ||
@@ -3078,13 +3115,13 @@ BOOL CALLBACK Hide_Slide_Control_Proc(HWND window, LPARAM lparam)
 // FUNCTION: GAMEMD 0x006071C0
 BOOL Hide_Slide_Controls(HWND window)
 {
-	return EnumChildWindows(window, Hide_Slide_Control_Proc, 1);
+	return EnumChildWindows(window, Hide_Slide_Control_Proc, TRUE);
 }
 
 // FUNCTION: GAMEMD 0x006071D0
 BOOL Show_Slide_Controls(HWND window)
 {
-	return EnumChildWindows(window, Hide_Slide_Control_Proc, 0);
+	return EnumChildWindows(window, Hide_Slide_Control_Proc, FALSE);
 }
 
 namespace OwnerDraw {
@@ -3109,11 +3146,15 @@ int Count_Sidebar_Controls(HWND window);
 int Has_Bottom_Control(HWND window);
 extern Rect *SidePanelBottomRect;
 extern const int StandardResWidth;
-// A piece's slide phase at a step: -1 before it starts, -2 once its six frames are done.
+// The phase of a frame piece that has not started to slide, and of one whose six frames are done.
+#define SLIDE_NOT_STARTED	(-1)
+#define SLIDE_FINISHED		(-2)
+
+// A piece's slide phase at a step.
 static inline int Slide_Phase(int delta)
 {
-	if (delta < 0) return -1;
-	if (delta >= 6) return -2;
+	if (delta < 0) return SLIDE_NOT_STARTED;
+	if (delta >= 6) return SLIDE_FINISHED;
 	return delta;
 }
 
@@ -3215,9 +3256,9 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		if (animate_buttons) {
 			Point2D point = Rect_Top_Left(&button_panel);
 			int phase = Slide_Phase(step - order[button_panel_index]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				Draw_Shape(*AlternateSurface, *drawer, button_panel_shape, reverse ? 6 : 0, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				if (!reverse) {
 					Draw_Shape(*AlternateSurface, *drawer, button_panel_shape, 6, point, window, SHAPE_WIN_REL);
 				}
@@ -3226,9 +3267,9 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		if (animate_top_panel) {
 			Point2D point = Rect_Top_Left(&top_panel);
 			int phase = Slide_Phase(step - order[top_panel_index]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				Draw_Shape(*AlternateSurface, *drawer, top_background_shape, !reverse, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				Draw_Shape(*AlternateSurface, *drawer, top_background_shape, reverse ? 1 : 0, point, window, SHAPE_WIN_REL);
 			} else {
 				point = Rect_Top_Left(&top_background);
@@ -3240,7 +3281,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		if (animate_buttons) {
 			Point2D point = Rect_Top_Left(&button_panel);
 			int phase = Slide_Phase(step - order[button_panel_index]);
-			if (phase == -2) {
+			if (phase == SLIDE_FINISHED) {
 				if (reverse) {
 					Draw_Shape(*AlternateSurface, *drawer, button_panel_shape, 0, point, window, SHAPE_WIN_REL);
 				}
@@ -3252,9 +3293,9 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		for (k = 0; k < buttons; k++) {
 			Point2D point(button_row.X, k * button_row.Height + top);
 			int phase = Slide_Phase(step - order[k]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 10 : 1, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 1 : 10, point, window, SHAPE_WIN_REL);
 			} else {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, phase * dir + button_frame, point, window, SHAPE_WIN_REL);
@@ -3263,9 +3304,9 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		for (k = buttons; k < last; k++) {
 			Point2D point(button_row.X, k * button_row.Height + top);
 			int phase = Slide_Phase(step - order[k]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 10 : 0, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 0 : 10, point, window, SHAPE_WIN_REL);
 			} else {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, phase * dir + empty_row_frame, point, window, SHAPE_WIN_REL);
@@ -3274,9 +3315,9 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		if (any) {
 			Point2D point(button_row.X, SidePanelBottomRect->Y - button_row.Height);
 			int phase = Slide_Phase(step - order[count - 1]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 10 : 1, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, reverse ? 1 : 10, point, window, SHAPE_WIN_REL);
 			} else {
 				Draw_Shape(*AlternateSurface, *button_convert, button_shape, phase * dir + button_frame, point, window, SHAPE_WIN_REL);
@@ -3285,12 +3326,12 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 		if (animate_main_screen) {
 			Point2D point = Rect_Top_Left(&main_screen);
 			int phase = Slide_Phase(step - order[main_screen_index]);
-			if (phase == -1) {
+			if (phase == SLIDE_NOT_STARTED) {
 				if (!reverse) {
 					if (VideoModeWidth >= StandardResWidth) point.X += 0x50;
 				}
 				Draw_Shape(*AlternateSurface, *main_screen_convert, (reverse ? (ShapeSet const *)SideScoreScreenBackdropShape : main_screen_shape), 0, point, window, SHAPE_WIN_REL);
-			} else if (phase == -2) {
+			} else if (phase == SLIDE_FINISHED) {
 				if (reverse) {
 					if (VideoModeWidth >= StandardResWidth) point.X += 0x50;
 				}
@@ -3313,7 +3354,7 @@ void __fastcall OwnerDraw::DrawCampaignMenuTransition(HWND dialog, bool reverse)
 	}
 	delete [] order;
 	if (reverse) {
-		VocClass::PlayGlobal(Rule->ShellButtonSlideSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->ShellButtonSlideSound, 1.0f, AUDIO_PAN_CENTER);
 		while (MouseCursor->Get_Mouse_State()) {
 			MouseCursor->Show_Mouse();
 		}
@@ -3333,7 +3374,7 @@ void Slide_Pending_Dialog(HWND dialog)
 			SendMessage(item, OD_STOPMOVIE, 0, 0);
 		}
 		OwnerDraw::DrawCampaignMenuTransition(dialog, false);
-		data->HasFadeAnimation = 0;
+		data->HasFadeAnimation = false;
 	}
 }
 
@@ -3356,20 +3397,20 @@ bool Play_Dialog_Move_Out(HWND dialog)
 	if (data == NULL) {
 		return false;
 	}
-	bool armed = data->HasOpenAnimation && data->LayoutBand == 1;
+	bool armed = data->HasOpenAnimation && data->LayoutBand == DIALOG_BAND_MENU;
 	bool visible = IsWindowVisible(dialog) != 0;
 	if (!armed || !visible) {
 		return false;
 	}
-	VocClass::PlayGlobal(Rule->GUIMoveOutSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rule->GUIMoveOutSound, 1.0f, AUDIO_PAN_CENTER);
 	bool wasEnabled = IsWindowEnabled(dialog) != 0;
 	EnableWindow(dialog, FALSE);
-	EnumChildWindows(dialog, Hide_Slide_Control_Proc, 1);
+	EnumChildWindows(dialog, Hide_Slide_Control_Proc, TRUE);
 	data = Get_Data(dialog);
 	if (data == NULL) {
 		return false;
 	}
-	data->HasFadeAnimation = 1;
+	data->HasFadeAnimation = true;
 	InvalidateRect(dialog, NULL, FALSE);
 	DWORD start = GetTickCount();
 	do {
@@ -3379,12 +3420,12 @@ bool Play_Dialog_Move_Out(HWND dialog)
 		} else if (!Main_Loop_Flag() && Main_Loop()) {
 			break;
 		}
-		int done = data->HasFadeAnimation == 0;
+		int done = data->HasFadeAnimation == false;
 		if ((int)(GetTickCount() - start) > 5000 || done) {
 			break;
 		}
 	} while (true);
-	EnumChildWindows(dialog, Hide_Slide_Control_Proc, 0);
+	EnumChildWindows(dialog, Hide_Slide_Control_Proc, FALSE);
 	EnableWindow(dialog, wasEnabled);
 	return true;
 }
@@ -3403,18 +3444,18 @@ bool RunOpenAnimationIfNeeded(HWND dialog)
 		if (!OwnerDraw::Dialogs.getPointer(key, &data) || data == NULL) {
 			return false;
 		}
-		armed = data->HasOpenAnimation && data->LayoutBand == 1;
+		armed = data->HasOpenAnimation && data->LayoutBand == DIALOG_BAND_MENU;
 	}
 	bool visible = IsWindowVisible(dialog) != 0;
 	if (!armed || !visible) {
 		return false;
 	}
-	VocClass::PlayGlobal(Rule->GUIMoveInSound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Rule->GUIMoveInSound, 1.0f, AUDIO_PAN_CENTER);
 	bool wasEnabled = IsWindowEnabled(dialog) != 0;
 	EnableWindow(dialog, FALSE);
-	EnumChildWindows(dialog, Hide_Slide_Control_Proc, 1);
+	EnumChildWindows(dialog, Hide_Slide_Control_Proc, TRUE);
 	OwnerDraw::DrawCampaignMenuTransition(dialog, true);
-	EnumChildWindows(dialog, Hide_Slide_Control_Proc, 0);
+	EnumChildWindows(dialog, Hide_Slide_Control_Proc, FALSE);
 	EnableWindow(dialog, wasEnabled);
 	InvalidateRect(dialog, NULL, FALSE);
 	return true;
@@ -3426,7 +3467,7 @@ void Enable_Dialog_Slide(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->HasOpenAnimation = 1;
+		data->HasOpenAnimation = true;
 	}
 }
 
@@ -3436,7 +3477,7 @@ void Disable_Dialog_Slide(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->HasOpenAnimation = 0;
+		data->HasOpenAnimation = false;
 	}
 }
 
@@ -3446,7 +3487,7 @@ void Set_Dialog_Waiting(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->IsWaiting = 1;
+		data->IsWaiting = true;
 	}
 }
 
@@ -3456,7 +3497,7 @@ void Clear_Dialog_Waiting(HWND dialog)
 	OwnerDraw::WinData *data = NULL;
 
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
-		data->IsWaiting = 0;
+		data->IsWaiting = false;
 	}
 }
 
@@ -3506,17 +3547,17 @@ bool __fastcall Select_Control_Rect(HWND parent, HWND child, Rect *out)
 		if (id == IDC_SCORE_MOVIE) {
 			int side = Scen->PlayerSideIndex;
 			if (VideoModeWidth >= StandardResWidth) {
-				if (side == 0) {
+				if (side == SIDE_GDI) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
-				} else if (side == 1) {
+				} else if (side == SIDE_NOD) {
 					rect = new Rect(0x67, 0x82, 0x1a8, 0xe6);
 				} else {
 					rect = new Rect(0x67, 0x82, 0x1a8, 0xe6);
 				}
 			} else {
-				if (side == 0) {
+				if (side == SIDE_GDI) {
 					rect = new Rect(0x18, 0x8e, 0x1a8, 0xdc);
-				} else if (side == 1) {
+				} else if (side == SIDE_NOD) {
 					rect = new Rect(0x17, 0x82, 0x1a8, 0xe6);
 				} else {
 					rect = new Rect(0x17, 0x82, 0x1a8, 0xe6);
@@ -3527,17 +3568,17 @@ bool __fastcall Select_Control_Rect(HWND parent, HWND child, Rect *out)
 		if (id == IDC_SCORE_MOVIE) {
 			int side = Scen->PlayerSideIndex;
 			if (VideoModeWidth >= StandardResWidth) {
-				if (side == 0) {
+				if (side == SIDE_GDI) {
 					rect = new Rect(0x68, 0x8e, 0x1a8, 0xdc);
-				} else if (side == 1) {
+				} else if (side == SIDE_NOD) {
 					rect = new Rect(0x67, 0x82, 0x1a8, 0xe6);
 				} else {
 					rect = new Rect(0x67, 0x82, 0x1a8, 0xe6);
 				}
 			} else {
-				if (side == 0) {
+				if (side == SIDE_GDI) {
 					rect = new Rect(0x18, 0x8e, 0x1a8, 0xdc);
-				} else if (side == 1) {
+				} else if (side == SIDE_NOD) {
 					rect = new Rect(0x17, 0x82, 0x1a8, 0xe6);
 				} else {
 					rect = new Rect(0x17, 0x82, 0x1a8, 0xe6);
@@ -3970,7 +4011,7 @@ bool Is_Sidebar_Button(HWND parent, HWND child)
 		HWND key = child;
 		OwnerDraw::WinData *data = NULL;
 		OwnerDraw::Dialogs.getPointer(key, &data);
-		if (data != NULL && data->ControlType == 0) {
+		if (data != NULL && data->ControlType == CONTROL_BUTTON) {
 			return Is_Sidebar_Control(parent, child);
 		}
 	}
@@ -4181,7 +4222,7 @@ BOOL CALLBACK Count_Sidebar_Control_Proc(HWND window, LPARAM lparam)
 
 	if ((GetWindowLong(window, GWL_STYLE) & BS_OWNERDRAW) == BS_OWNERDRAW) {
 		HWND key = window;
-		if (OwnerDraw::Dialogs.getPointer(key, &data) && data != NULL && data->ControlType == 0) {
+		if (OwnerDraw::Dialogs.getPointer(key, &data) && data != NULL && data->ControlType == CONTROL_BUTTON) {
 			if (Is_Sidebar_Control(parent, window) && IsWindowVisible(window)) {
 				SidebarControlCount++;
 			}
@@ -4206,7 +4247,7 @@ BOOL CALLBACK Count_Bottom_Control_Proc(HWND window, LPARAM lparam)
 
 	if ((GetWindowLong(window, GWL_STYLE) & BS_OWNERDRAW) == BS_OWNERDRAW) {
 		HWND key = window;
-		if (OwnerDraw::Dialogs.getPointer(key, &data) && data != NULL && data->ControlType == 0) {
+		if (OwnerDraw::Dialogs.getPointer(key, &data) && data != NULL && data->ControlType == CONTROL_BUTTON) {
 			if (Is_Bottom_Control(parent, window) && IsWindowVisible(window)) {
 				BottomControlCount++;
 			}
@@ -4232,15 +4273,15 @@ BOOL CALLBACK ClassifyLayoutBand(HWND window, LPARAM lparam)
 	if (data != NULL) {
 		HWND parent = GetParent(window);
 		if (Is_Menu_Sidebar_Button(parent, window)) {
-			data->LayoutBand = 1;
+			data->LayoutBand = LAYOUT_BAND_MENU_SIDEBAR;
 			return TRUE;
 		}
 		if (Is_Game_Sidebar_Button(parent, window)) {
-			data->LayoutBand = 2;
+			data->LayoutBand = LAYOUT_BAND_GAME_SIDEBAR;
 			return TRUE;
 		}
 		if (Is_Popup_Button(parent, window)) {
-			data->LayoutBand = 3;
+			data->LayoutBand = LAYOUT_BAND_POPUP;
 		}
 	}
 	return TRUE;
@@ -4262,7 +4303,7 @@ BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
 	WinData *data = Find_Data(window);
 	if (data != NULL) {
 		if (Is_Text_Reveal_Control(parent, window)) {
-			data->StaticDrawMode = 1;
+			data->StaticDrawMode = STATIC_DRAW_TYPEWRITER;
 			data->StaticAnimationRunning = false;
 			data->StaticTextRevealCount = 1;
 			data->StaticTextRevealDelay = Text_Reveal_Delay(parent, window);
@@ -4272,37 +4313,39 @@ BOOL CALLBACK ResetControlDrawModeAndTimerProc(HWND window, LPARAM lparam)
 			return TRUE;
 		}
 		bool animated = false;
+		bool known = true;
 		if (Is_Special_Control(parent, window)) {
-			data->StaticDrawMode = 2;
+			data->StaticDrawMode = STATIC_DRAW_PCX;
 		} else if (Is_Unused_Control(parent, window)) {
-			data->StaticDrawMode = 3;
+			data->StaticDrawMode = STATIC_DRAW_SHAPE;
 		} else if (Is_Typed_Control(parent, window)) {
 			animated = true;
-			data->StaticDrawMode = 4;
+			data->StaticDrawMode = STATIC_DRAW_ANIMATED;
 		} else {
-			goto done;
+			known = false;
 		}
 
-		if (!animated) {
-			if (data->image == NULL) {
-				data->image = (Surface *)Control_Image(parent, window);
+		if (known) {
+			if (!animated) {
+				if (data->image == NULL) {
+					data->image = (Surface *)Control_Image(parent, window);
+				}
+			} else {
+				if (data->StaticShape == NULL) {
+					bool allocated = false;
+					ConvertClass *drawer = Get_Static_Drawer(parent, window);
+					SHPStruct *shape = Control_Animation_Shape(parent, window, allocated);
+					data->StaticShapeDrawer = drawer;
+					data->StaticShape = shape;
+					data->StaticOwnsShape = allocated;
+				}
 			}
-		} else {
-			if (data->StaticShape == NULL) {
-				bool allocated = false;
-				ConvertClass *drawer = Get_Static_Drawer(parent, window);
-				SHPStruct *shape = Control_Animation_Shape(parent, window, allocated);
-				data->StaticShapeDrawer = drawer;
-				data->StaticShape = shape;
-				data->StaticOwnsShape = allocated;
-			}
+
+			data->StaticCurrentFrame = 0;
+			data->StaticLastFrameTick = GetTickCount();
+			data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
 		}
 
-		data->StaticCurrentFrame = 0;
-		data->StaticLastFrameTick = GetTickCount();
-		data->StaticFrameDelayMs = Is_Typed_Control_Int(parent, window);
-
-done:
 		if (data->StaticFrameDelayMs > 0) {
 			SetTimer(window, 0, data->StaticFrameDelayMs, NULL);
 			if (animated) {
@@ -4521,25 +4564,19 @@ void __fastcall Move_Bottom_Button(HWND window)
 	int x;
 	int y;
 	if (compact) {
-		goto compact_button;
-	}
-	w = OwnerDraw::SmallButtonAnimShape->Get_Width();
-	h = OwnerDraw::SmallButtonAnimShape->Get_Height();
-	x = frame.right - dx - frame.left - 156;
-	{
+		w = OwnerDraw::SideButtonShape->Get_Width();
+		h = OwnerDraw::SideButtonShape->Get_Height();
+		x = frame.right - dx - frame.left - 147;
+		y = Side3Rect->Y - h;
+	} else {
+		w = OwnerDraw::SmallButtonAnimShape->Get_Width();
+		h = OwnerDraw::SmallButtonAnimShape->Get_Height();
+		x = frame.right - dx - frame.left - 156;
 		int top = SidePanelTileRect->Y;
 		int height = SidePanelTileRect->Height;
 		y = top + ((SidePanelBottomRect->Y - top) / height - 1) * height;
 	}
-move_button:
 	MoveWindow(window, x, y, w, h, FALSE);
-	return;
-compact_button:
-	w = OwnerDraw::SideButtonShape->Get_Width();
-	h = OwnerDraw::SideButtonShape->Get_Height();
-	x = frame.right - dx - frame.left - 147;
-	y = Side3Rect->Y - h;
-	goto move_button;
 }
 
 // FUNCTION: GAMEMD 0x0060B420
@@ -4706,7 +4743,7 @@ void __fastcall Adjust_Control_Position(HWND window)
 	int old_w = w;
 	int old_h = h;
 	if (Is_General_Dialog_Type(type) && id == IDC_DIALOG_TITLE) {
-		if (Is_Flag_Control_A_Type(type)) {
+		if (Is_Local_Dialog_Type(type)) {
 			if (Has_Top_Panel_Animation(type)) {
 				if (!Session.Is_In_Game()) {
 					y += 1;
@@ -4769,7 +4806,7 @@ void __fastcall Adjust_Control_Position(HWND window)
 			w -= 1;
 		}
 	} else if (type == IDD_WOL_WELCOME) {
-		if (id == 0x79f) {
+		if (id == IDC_ICON_BADGE_RANK2) {
 			x += 1;
 		}
 	}
@@ -4833,13 +4870,13 @@ ConvertClass *__fastcall Control_Drawer(HWND dialog)
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
 		return data->StaticShapeDrawer;
 	}
-	return 0;
+	return NULL;
 }
 
 namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060C540
-// OwnerDraw::TrySetDialogLayoutBand1
-bool __fastcall TrySetDialogLayoutBand1(HWND dialog)
+// OwnerDraw::Classify_Menu_Dialog
+bool __fastcall Classify_Menu_Dialog(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data == NULL) {
@@ -4858,7 +4895,7 @@ bool __fastcall TrySetDialogLayoutBand1(HWND dialog)
 		type == IDD_WOL_LOGIN_LIMITED || type == IDD_WOL_WELCOME_LIMITED || type == IDD_WOL_MATCHING || type == IDD_WOL_MYINFO || type == IDD_WOL_NEWNICK ||
 		type == IDD_WOL_NEWNICK_CONSENT || type == IDD_WOL_NEWNICK_NEWSLETTER || type == IDD_WOL_OPTIONS || type == IDD_WOL_WELCOME || type == IDD_MSGBOX_LARGE;
 	if (match) {
-		data->LayoutBand = 1;
+		data->LayoutBand = DIALOG_BAND_MENU;
 		data->HasOpenAnimation = true;
 	}
 	return match;
@@ -4867,8 +4904,8 @@ bool __fastcall TrySetDialogLayoutBand1(HWND dialog)
 
 namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060C7D0
-// OwnerDraw::TrySetDialogLayoutBand2
-bool __fastcall TrySetDialogLayoutBand2(HWND dialog)
+// OwnerDraw::Classify_Popup_Dialog
+bool __fastcall Classify_Popup_Dialog(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
@@ -4880,7 +4917,7 @@ bool __fastcall TrySetDialogLayoutBand2(HWND dialog)
 		type == IDD_WOL_PASSWORD || type == IDD_WOL_PAGE_REPLY || type == IDD_WOL_WAITING || type == IDD_WOL_CONNECTING || type == IDD_MSGBOX_3_SMALL || type == IDD_MSGBOX_OK_CANCEL ||
 		type == IDD_MSGBOX_YES_NO;
 	if (match) {
-		data->LayoutBand = 2;
+		data->LayoutBand = DIALOG_BAND_POPUP;
 	}
 	return match;
 }
@@ -4915,7 +4952,7 @@ void __fastcall Set_Button_Animation_Flag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->HasButtonAnimation = 1;
+		data->HasButtonAnimation = true;
 	}
 }
 
@@ -4924,7 +4961,7 @@ void __fastcall Clear_Button_Animation_Flag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->HasButtonAnimation = 0;
+		data->HasButtonAnimation = false;
 	}
 }
 
@@ -4958,7 +4995,7 @@ void __fastcall Set_Top_Panel_Animation_Flag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->HasTopPanelAnimation = 1;
+		data->HasTopPanelAnimation = true;
 	}
 }
 
@@ -4967,7 +5004,7 @@ void __fastcall Clear_Top_Panel_Animation_Flag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->HasTopPanelAnimation = 0;
+		data->HasTopPanelAnimation = false;
 	}
 }
 
@@ -4996,26 +5033,26 @@ bool __fastcall UpdateMainScreenAnimationFlag(HWND dialog)
 }
 
 // FUNCTION: GAMEMD 0x0060CD50
-unsigned char __fastcall Get_Flag_D8(HWND dialog)
+unsigned char __fastcall Get_Score_Animation_Flag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		return data->FlagD8;
+		return data->HasScoreAnimation;
 	}
 	return 0;
 }
 
 namespace OwnerDraw {
 // FUNCTION: GAMEMD 0x0060CDB0
-// OwnerDraw::UpdateFlagD8FromDialogID
-bool __fastcall UpdateFlagD8FromDialogID(HWND dialog)
+// OwnerDraw::UpdateScoreAnimationFlag
+bool __fastcall UpdateScoreAnimationFlag(HWND dialog)
 {
 	OwnerDraw::WinData *data = Find_Data(dialog);
 	if (data == NULL) {
 		return false;
 	}
-	data->FlagD8 = Has_Flag_D8(data->DialogID);
-	return data->FlagD8;
+	data->HasScoreAnimation = Has_Score_Animation(data->DialogID);
+	return data->HasScoreAnimation;
 }
 }
 
@@ -5026,7 +5063,7 @@ SHPStruct *__fastcall Get_Dialog_Background(HWND dialog)
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
 		return data->DialogBackground;
 	}
-	return 0;
+	return NULL;
 }
 
 // FUNCTION: GAMEMD 0x0060CEA0
@@ -5036,7 +5073,7 @@ SHPStruct *__fastcall Get_Dialog_Background_Ex(HWND dialog)
 	if (OwnerDraw::Dialogs.getPointer(dialog, &data) && data != NULL) {
 		return data->DialogBackgroundEx;
 	}
-	return 0;
+	return NULL;
 }
 
 ConvertClass * __fastcall Get_WOL_Sound_Options_Converter(void);
@@ -5186,20 +5223,20 @@ int __fastcall GetDialogID(HWND dialog)
 }
 
 void __fastcall Show_Title_Movie(HWND dialog);
-namespace UI {
-	HWND __fastcall BeginDialog(int resource, DLGPROC proc, int param);
-	void __fastcall EndDialog(HWND window);
+namespace OwnerDraw {
+	HWND __fastcall Begin_Dialog(int resource, DLGPROC proc, int param);
+	void __fastcall End_Dialog(HWND window);
 }
 
 // FUNCTION: GAMEMD 0x0060D380
 int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus)
 {
 	int result;
-	HWND dialog = UI::BeginDialog(resource, proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(resource, proc, 0);
 	result = 0;
 	if (dialog != NULL) {
-		SetWindowLong(dialog, 8, (LONG)&result);
-		ShowWindow(dialog, 1);
+		SetWindowLong(dialog, DWL_USER, (LONG)&result);
+		ShowWindow(dialog, SW_SHOWNORMAL);
 		SetForegroundWindow(dialog);
 		Keyboard->Clear();
 		if (focus) {
@@ -5213,7 +5250,7 @@ int __fastcall Dialog_Box(int resource, DLGPROC proc, bool focus)
 				break;
 			}
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return result;
 }
@@ -5229,13 +5266,13 @@ void Shutdown_Owner_Draw(void)
 }
 
 int ComboDropClassesRegistered;
-namespace OwnerDraw { LRESULT CALLBACK ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { LRESULT CALLBACK ComboDropWinCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 LRESULT CALLBACK NewEditDefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace UI { void RegisterComboDropAndNewEditClasses(void); }
+namespace OwnerDraw { void Register_Control_Classes(void); }
 
 // FUNCTION: GAMEMD 0x0060D450
-// UI::RegisterComboDropAndNewEditClasses
-void UI::RegisterComboDropAndNewEditClasses(void)
+// OwnerDraw::Register_Control_Classes
+void OwnerDraw::Register_Control_Classes(void)
 {
 	if (ComboDropClassesRegistered == 1) {
 		return;
@@ -5244,7 +5281,7 @@ void UI::RegisterComboDropAndNewEditClasses(void)
 	WNDCLASS wc;
 	memset(&wc, 0, sizeof(wc));
 	wc.style = CS_HREDRAW | CS_VREDRAW;
-	wc.lpfnWndProc = OwnerDraw::ComboDropWindowHandler;
+	wc.lpfnWndProc = OwnerDraw::ComboDropWinCtrlProc;
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hInstance = ProgramInstance;
@@ -5275,12 +5312,12 @@ LRESULT CALLBACK NewEditDefaultHandler(HWND window, UINT message, WPARAM wparam,
 }
 
 namespace OwnerDraw {
-void DrawBeveledBorder(Surface & surface, Rect const & rect, int offset, int color);
+void OD_Draw_Rect(Surface & surface, Rect const & rect, int offset, int color);
 BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam);
 int CachedSurfaceCount = 0;
 extern HWND ComboDropActiveParentHwnd;
 extern HWND ComboDropActiveDropHwnd;
-int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8);
+int __fastcall DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int unused1, int unused2, int reveal, int fade);
 }
 
 void __fastcall Inset_Rect(Rect * rect, int amount);
@@ -5292,7 +5329,7 @@ HWND OwnerComboHandle;
 inline int Get_Item_Text(HWND window, int index, wchar_t * buffer, int size)
 {
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	buffer[0] = 0;
 	OwnerDraw::WinNode * item = (OwnerDraw::WinNode *)CallWindowProc(proc, window, LB_GETITEMDATA, index, 0);
 	if (item == (OwnerDraw::WinNode *)LB_ERR || item == NULL) {
@@ -5307,7 +5344,7 @@ inline int Get_Item_Text(HWND window, int index, wchar_t * buffer, int size)
 }
 
 // FUNCTION: GAMEMD 0x0060D540
-LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::ComboDropWinCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static HBRUSH solid_brush = CreateSolidBrush(0x306030);
 	RECT rect;
@@ -5320,23 +5357,23 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 	int scrollbar_width = 2 * OwnerDraw::ControlInsetPx + 18;
 	int need_scrollbar = -1;
 	int max_top = 0;
-	HWND parent = 0;
+	HWND parent = NULL;
 	if (OwnerComboHandle) {
 		parent = GetParent(OwnerComboHandle);
 	}
-	OwnerDraw::WinData *parent_data = 0;
+	OwnerDraw::WinData *parent_data = NULL;
 	if (parent) {
 		OwnerDraw::Dialogs.getPointer(parent, &parent_data);
 		Get_Display_Rect(parent, &parent_rect);
 	}
 	OwnerDraw::ComboDropActiveParentHwnd = parent;
 	OwnerDraw::ComboDropActiveDropHwnd = window;
-	OwnerDraw::WinData *data = 0;
+	OwnerDraw::WinData *data = NULL;
 	OwnerDraw::Dialogs.getPointer(window, &data);
-	if (data == 0) {
+	if (data == NULL) {
 		DebugString("ComboBox dropdown windata = NULL\n");
 	}
-	OwnerDraw::WinData *master = 0;
+	OwnerDraw::WinData *master = NULL;
 	if (OwnerComboHandle) {
 		OwnerDraw::Dialogs.getPointer(OwnerComboHandle, &master);
 	}
@@ -5372,12 +5409,12 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		char buffer[100];
 		sprintf(buffer, "Dropd=%p  Master=%p  Dlg=%p", window, OwnerComboHandle, GetParent(OwnerComboHandle));
 		DebugString(buffer);
-		SetTimer(window, 0, 20, 0);
+		SetTimer(window, 0, 20, NULL);
 		return 0;
 	}
 	case WM_NCDESTROY:
-		OwnerDraw::ComboDropActiveDropHwnd = 0;
-		OwnerDraw::ComboDropActiveParentHwnd = 0;
+		OwnerDraw::ComboDropActiveDropHwnd = NULL;
+		OwnerDraw::ComboDropActiveParentHwnd = NULL;
 		ReleaseCapture();
 		KillTimer(window, 0);
 		break;
@@ -5408,7 +5445,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		int index = SendMessageA(window, OD_ITEMFROMPOINT, 0, (y << 16) | x);
 		if (index != -1) {
 			if (data->ComboDrop.selection != index) {
-				InvalidateRect(window, 0, 0);
+				InvalidateRect(window, NULL, FALSE);
 			}
 			data->ComboDrop.selection = index;
 			HWND tip = GetDlgItem(parent, IDC_TOOLTIP_TEXT);
@@ -5448,19 +5485,19 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		}
 		if (top != data->ComboDrop.scrollTop) {
 			data->ComboDrop.scrollTop = top;
-			InvalidateRect(window, 0, 0);
+			InvalidateRect(window, NULL, FALSE);
 		}
 		return 0;
 	}
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONDBLCLK: {
-		int x = lparam & 0xffff;
-		int y = (unsigned int)lparam >> 16;
+		int x = LOWORD(lparam);
+		int y = HIWORD(lparam);
 		if (x > client.right && x < client.right + data->scrollBarWidth && y > 0 && y < client.bottom) {
 			SendMessageA(data->attachedWindow, message, wparam, lparam);
 			break;
 		}
-		VocClass::PlayGlobal(Rule->GUIComboCloseSound, 1.0f, 0x2000, 0);
+		VocClass::PlayGlobal(Rule->GUIComboCloseSound, 1.0f, AUDIO_PAN_CENTER, NULL);
 		if (x >= 0 && y >= 0 && x <= client.right && y <= client.bottom) {
 			int item_height = SendMessageA(OwnerComboHandle, CB_GETITEMHEIGHT, 0, 0);
 			int item_count = SendMessageA(OwnerComboHandle, CB_GETCOUNT, 0, 0);
@@ -5479,7 +5516,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 				DestroyWindow(data->attachedWindow);
 			}
 			ReleaseCapture();
-			SendMessageA(OwnerComboHandle, CB_SHOWDROPDOWN, 0, 0);
+			SendMessageA(OwnerComboHandle, CB_SHOWDROPDOWN, FALSE, 0);
 			PostMessageA(parent, WM_COMMAND, (id & 0xffff) | (CBN_SELCHANGE << 16), (LPARAM)OwnerComboHandle);
 			return 0;
 		}
@@ -5487,7 +5524,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			DestroyWindow(data->attachedWindow);
 		}
 		ReleaseCapture();
-		SendMessageA(OwnerComboHandle, CB_SHOWDROPDOWN, 0, 0);
+		SendMessageA(OwnerComboHandle, CB_SHOWDROPDOWN, FALSE, 0);
 		return 0;
 	}
 	case OD_ITEMFROMPOINT: {
@@ -5524,7 +5561,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		src.Y = rect.top - parent_rect.top;
 		src.Width = client.right;
 		src.Height = client.bottom;
-		if (data->cachedSurface == 0) {
+		if (data->cachedSurface == NULL) {
 			Rect dst(0, 0, client.right, client.bottom);
 			BSurface *surface = new BSurface(client.right, client.bottom, 2);
 			data->cachedSurface = surface;
@@ -5553,11 +5590,11 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		if (master && master->disabled) {
 			color = ODColorToHiColor(OwnerDraw::AltBorderColor);
 		}
-		OwnerDraw::DrawBeveledBorder(*AlternateSurface, frame, 2, color);
+		OwnerDraw::OD_Draw_Rect(*AlternateSurface, frame, 2, color);
 		if (need_scrollbar && data && data->attachedWindow) {
 			Rect outer(dest_rect);
 			outer.Width += scrollbar_width;
-			OwnerDraw::DrawBeveledBorder(*AlternateSurface, outer, 2, color);
+			OwnerDraw::OD_Draw_Rect(*AlternateSurface, outer, 2, color);
 		}
 		int first = data->ComboDrop.scrollTop;
 		Rect row;
@@ -5569,7 +5606,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 				break;
 			}
 			wchar_t text[128];
-			Get_Item_Text(OwnerComboHandle, index, text, 0x80);
+			Get_Item_Text(OwnerComboHandle, index, text, ARRAY_SIZE(text));
 			if (index == selected) {
 				fill.X = row.X;
 				fill.Y = row.Y;
@@ -5592,7 +5629,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			if (master && master->disabled) {
 				text_color = OwnerDraw::AltComboTextColor;
 			}
-			if (index < 50 && master && master->ComboBox.itemColors[index] >= 0) {
+			if (index < ARRAY_SIZE(master->ComboBox.itemColors) && master && master->ComboBox.itemColors[index] >= 0) {
 				text_color = master->ComboBox.itemColors[index];
 				if (master->UseItemColorOverrides) {
 					Rect fill2;
@@ -5613,7 +5650,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 				wcscat(text, L"...");
 				text_width = font->String_Pixel_Width(text, 0);
 			}
-			OwnerDraw::DrawWideText(AlternateSurface, text, (LTRBStruct *)&text_rect, font, text_color, 4, 12, 0, 0, 0);
+			OwnerDraw::DrawWideText(AlternateSurface, text, (LTRBStruct *)&text_rect, font, text_color, DT_VCENTER, 12, 0, 0, 0);
 		}
 		AlternateSurface->Lock();
 		VisibleSurface->Lock();
@@ -5625,7 +5662,7 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 		VisibleSurface->Blit_From(screen, *AlternateSurface, dest_rect, false, true);
 		VisibleSurface->Unlock();
 		AlternateSurface->Unlock();
-		ValidateRect(window, 0);
+		ValidateRect(window, NULL);
 		return 0;
 	}
 	case WM_DESTROY:
@@ -5650,12 +5687,12 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			if (master) {
 				alternate = master->disabled;
 			}
-			HWND scroll = CreateWindowExA(0, "Scrollbar", 0, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SBS_VERT, x, y, scrollbar_width, height, parent, 0,
-				ProgramInstance, 0);
+			HWND scroll = CreateWindowExA(0, "Scrollbar", NULL, WS_CHILD | WS_VISIBLE | WS_TABSTOP | SBS_VERT, x, y, scrollbar_width, height, parent, NULL,
+				ProgramInstance, NULL);
 			data->attachedWindow = scroll;
 			data->scrollBarWidth = scrollbar_width;
 			OwnerDraw::InitializeCtrl(scroll, 0);
-			OwnerDraw::WinData *scroll_data = 0;
+			OwnerDraw::WinData *scroll_data = NULL;
 			OwnerDraw::Dialogs.getPointer(data->attachedWindow, &scroll_data);
 			scroll_data->ownerWindow = window;
 			scroll_data->disabled = data->disabled;
@@ -5667,13 +5704,13 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 			info.cbSize = sizeof(info);
 			SendMessageA(data->attachedWindow, SBM_SETSCROLLINFO, 0, (LPARAM)&info);
 			SendMessageA(data->attachedWindow, OD_DRAWDISABLED, 0, alternate);
-			SetWindowPos(window, 0, 0, 0, drop_display.right - drop_display.left - scrollbar_width, drop_display.bottom - drop_display.top, SWP_NOMOVE);
+			SetWindowPos(window, NULL, 0, 0, drop_display.right - drop_display.left - scrollbar_width, drop_display.bottom - drop_display.top, SWP_NOMOVE);
 			ShowWindow(data->attachedWindow, SW_SHOW);
 			BringWindowToTop(data->attachedWindow);
-			InvalidateRect(data->attachedWindow, 0, 0);
+			InvalidateRect(data->attachedWindow, NULL, FALSE);
 			UpdateWindow(data->attachedWindow);
-			SendMessageA(data->attachedWindow, OD_SETTOP, (WPARAM)data->attachedWindow, 1);
-			SendMessageA(data->attachedWindow, OD_SETKEEPCAPTURE, 0, 1);
+			SendMessageA(data->attachedWindow, OD_SETTOP, (WPARAM)data->attachedWindow, TRUE);
+			SendMessageA(data->attachedWindow, OD_SETKEEPCAPTURE, 0, TRUE);
 			RECT validate;
 			validate.left = left;
 			validate.top = top;
@@ -5684,9 +5721,9 @@ LRESULT CALLBACK OwnerDraw::ComboDropWindowHandler(HWND window, UINT message, WP
 	} else if (need_scrollbar == 0 && data && data->attachedWindow && !data->paintDisabled) {
 		DestroyWindow(data->attachedWindow);
 		ODRemoveFromDict(data->attachedWindow, 0);
-		data->attachedWindow = 0;
+		data->attachedWindow = NULL;
 		data->scrollBarWidth = 0;
-		SetWindowPos(window, 0, 0, 0, client.right - client.left + scrollbar_width, client.bottom - client.top, SWP_NOMOVE);
+		SetWindowPos(window, NULL, 0, 0, client.right - client.left + scrollbar_width, client.bottom - client.top, SWP_NOMOVE);
 		parent = GetParent(window);
 		RECT validate_parent;
 		Get_Display_Rect(parent, &validate_parent);
@@ -5715,7 +5752,7 @@ BOOL CALLBACK ReplaceEditWithListboxProc(HWND edit, LPARAM lparam)
 	if ((style & WS_VISIBLE) && !(style & WS_DISABLED)) {
 		char name[128];
 		GetClassName(edit, name, sizeof(name));
-		if (strcmp(name, "Edit") == 0) {
+		if (strcmp(name, WC_EDIT) == 0) {
 			HWND parent = GetParent(edit);
 			RECT rect;
 			RECT parent_rect;
@@ -5727,7 +5764,7 @@ BOOL CALLBACK ReplaceEditWithListboxProc(HWND edit, LPARAM lparam)
 			if (style & WS_TABSTOP) {
 				flags = WS_CHILD | WS_TABSTOP | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED;
 			}
-			HWND list = CreateWindowEx(0, "ListBox", NULL, flags, x, y, rect.right - rect.left, rect.bottom - rect.top, parent, NULL, ProgramInstance, NULL);
+			HWND list = CreateWindowEx(0, WC_LISTBOX, NULL, flags, x, y, rect.right - rect.left, rect.bottom - rect.top, parent, NULL, ProgramInstance, NULL);
 			NewEditLink *link = new NewEditLink;
 			link->className = "NewEdit";
 			link->style = GetWindowLong(edit, GWL_STYLE);
@@ -5749,18 +5786,18 @@ namespace OwnerDraw {
 BOOL CALLBACK SetUserData2(HWND window, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0060F4B0
-// OwnerDraw::PrepareDialogChildControls
-bool __fastcall PrepareDialogChildControls(HWND dialog, int mode)
+// OwnerDraw::Subclass_Dialog
+bool __fastcall Subclass_Dialog(HWND window, LPARAM lparam)
 {
-	UI::RegisterComboDropAndNewEditClasses();
-	CurrentDialogHwnd = dialog;
-	EnumChildWindows(dialog, SetUserData2, 1);
-	SetUserData2(dialog, 1);
-	EnumChildWindows(dialog, OwnerDraw::ReplaceEditWithListboxProc, 1);
-	EnumChildWindows(dialog, InitializeCtrl, mode);
-	InitializeCtrl(dialog, mode);
-	EnumChildWindows(dialog, SetUserData2, 0);
-	SetUserData2(dialog, 0);
+	OwnerDraw::Register_Control_Classes();
+	CurrentDialogHwnd = window;
+	EnumChildWindows(window, SetUserData2, 1);
+	SetUserData2(window, 1);
+	EnumChildWindows(window, OwnerDraw::ReplaceEditWithListboxProc, 1);
+	EnumChildWindows(window, InitializeCtrl, lparam);
+	InitializeCtrl(window, lparam);
+	EnumChildWindows(window, SetUserData2, 0);
+	SetUserData2(window, 0);
 	return true;
 }
 }
@@ -5769,15 +5806,15 @@ bool __fastcall PrepareDialogChildControls(HWND dialog, int mode)
 void __fastcall Add_Audio_File_Window(HWND window);
 void ODCacheImages(void);
 namespace OwnerDraw {
-LRESULT CALLBACK ScrollBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK ListBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK ComboBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK TrackBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK StaticHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK SysTabHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK OwnerDrawButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK ScrollBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK ListBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK ComboBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK TrackBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK StaticCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK TextBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK ButtonCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 LRESULT CALLBACK AutoRadioButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK DefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK CtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 
 // FUNCTION: GAMEMD 0x0060F760
 // OwnerDraw::SetUserData2
@@ -5813,66 +5850,66 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 		PCXInitialized = 1;
 	}
 	WNDPROC customProc = NULL;
-	int controlType = 11;
+	int controlType = CONTROL_OTHER;
 	NewEditLink *link = (NewEditLink *)GetWindowLong(window, GWL_USERDATA);
 	if (link) {
 		strcpy(class_name, link->className);
 	}
-	if (strcmp(class_name, "ScrollBar") == 0) {
-		customProc = ScrollBarHandler;
-		controlType = 8;
-	} else if (strcmp(class_name, "ListBox") == 0) {
-		customProc = ListBoxHandler;
-		controlType = 4;
-	} else if (strcmp(class_name, "ComboBox") == 0) {
-		customProc = ComboBoxHandler;
-		controlType = 3;
+	if (strcmp(class_name, WC_SCROLLBAR) == 0) {
+		customProc = ScrollBarCtrlProc;
+		controlType = CONTROL_SCROLLBAR;
+	} else if (strcmp(class_name, WC_LISTBOX) == 0) {
+		customProc = ListBoxCtrlProc;
+		controlType = CONTROL_LISTBOX;
+	} else if (strcmp(class_name, WC_COMBOBOX) == 0) {
+		customProc = ComboBoxCtrlProc;
+		controlType = CONTROL_COMBOBOX;
 	} else if (strcmp(class_name, TRACKBAR_CLASS) == 0) {
-		customProc = TrackBarHandler;
-		controlType = 7;
+		customProc = TrackBarCtrlProc;
+		controlType = CONTROL_TRACKBAR;
 	} else if (strcmp(class_name, PROGRESS_CLASS) == 0) {
-		customProc = ProgressHandler;
-		controlType = 6;
+		customProc = ProgressBarCtrlProc;
+		controlType = CONTROL_PROGRESS;
 	} else if (strcmp(class_name, "NewEdit") == 0) {
 		customProc = NewEditHandler;
-		controlType = 1;
-	} else if (strcmp(class_name, "Edit") == 0) {
-		customProc = EditHandler;
-		controlType = 1;
-	} else if (strcmp(class_name, "Static") == 0) {
-		customProc = StaticHandler;
-		controlType = 2;
-	} else if (strcmp(class_name, "SysTabControl32") == 0) {
-		customProc = SysTabHandler;
-		controlType = 10;
-	} else if (strcmp(class_name, "Button") == 0) {
+		controlType = CONTROL_EDIT;
+	} else if (strcmp(class_name, WC_EDIT) == 0) {
+		customProc = EditBoxCtrlProc;
+		controlType = CONTROL_EDIT;
+	} else if (strcmp(class_name, WC_STATIC) == 0) {
+		customProc = StaticCtrlProc;
+		controlType = CONTROL_STATIC;
+	} else if (strcmp(class_name, WC_TABCONTROL) == 0) {
+		customProc = TextBoxCtrlProc;
+		controlType = CONTROL_TAB;
+	} else if (strcmp(class_name, WC_BUTTON) == 0) {
 		if ((style & BS_GROUPBOX) == BS_GROUPBOX) {
-			customProc = GroupBoxButtonHandler;
-			controlType = 0;
+			customProc = GroupBoxCtrlProc;
+			controlType = CONTROL_BUTTON;
 		} else if ((style & BS_OWNERDRAW) == BS_OWNERDRAW) {
-			customProc = OwnerDrawButtonHandler;
-			controlType = 0;
+			customProc = ButtonCtrlProc;
+			controlType = CONTROL_BUTTON;
 		} else if ((style & BS_AUTOCHECKBOX) == BS_AUTOCHECKBOX) {
-			customProc = CheckBoxButtonHandler;
-			controlType = 0;
+			customProc = CheckBoxCtrlProc;
+			controlType = CONTROL_BUTTON;
 		} else {
 			if ((style & BS_AUTORADIOBUTTON) == BS_AUTORADIOBUTTON) {
 				customProc = AutoRadioButtonHandler;
 			}
-			controlType = 0;
+			controlType = CONTROL_BUTTON;
 		}
 	} else if (strcmp(class_name, HOTKEY_CLASS) == 0) {
-		customProc = HotkeyHandler;
-		controlType = 9;
+		customProc = HotkeyCtrlProc;
+		controlType = CONTROL_HOTKEY;
 	} else {
-		customProc = SysListViewHandler;
+		customProc = DefaultCtrlProc;
 	}
-	WNDPROC originalProc = (WNDPROC)SetWindowLong(window, GWL_WNDPROC, (LONG)DefaultHandler);
-	if (!SubclassProcs.contains(window)) {
-		SubclassProcs.add(window, customProc);
+	WNDPROC originalProc = (WNDPROC)SetWindowLong(window, GWL_WNDPROC, (LONG)CtrlProc);
+	if (!CustomWndProcs.contains(window)) {
+		CustomWndProcs.add(window, customProc);
 	}
-	if (!DialogProcs.contains(window)) {
-		DialogProcs.add(window, originalProc);
+	if (!OriginalWndProcs.contains(window)) {
+		OriginalWndProcs.add(window, originalProc);
 	}
 	WinData *data = NULL;
 	if (!Dialogs.getPointer(window, &data)) {
@@ -5886,7 +5923,7 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 		data->styleFlags = link->style;
 	}
 	WNDPROC proc = NULL;
-	DialogProcs.getValue(window, proc);
+	OriginalWndProcs.getValue(window, proc);
 	char text[2048];
 	text[0] = 0;
 	CallWindowProc(proc, window, WM_GETTEXT, sizeof(text), (LPARAM)text);
@@ -5904,7 +5941,7 @@ BOOL CALLBACK InitializeCtrl(HWND window, LPARAM lparam)
 int ODLastTooltipTime;
 void __fastcall ODDrawBevelDarken(Rect const & rect, Surface & surface, int xpos, int ypos);
 namespace OwnerDraw {
-int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int unknown);
+int __fastcall PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int reveal);
 }
 
 
@@ -5919,9 +5956,9 @@ BOOL __fastcall ODCleanupDicts(HWND window)
 // FUNCTION: GAMEMD 0x00610570
 BOOL CALLBACK ODRemoveFromDict(HWND window, LPARAM lparam)
 {
-	OwnerDraw::DialogProcs.remove(window);
+	OwnerDraw::OriginalWndProcs.remove(window);
 	OwnerDraw::Dialogs.remove(window);
-	OwnerDraw::SubclassProcs.remove(window);
+	OwnerDraw::CustomWndProcs.remove(window);
 
 	void *userdata = (void *)GetWindowLong(window, GWL_USERDATA);
 	if (userdata != NULL) {
@@ -5974,12 +6011,12 @@ bool OwnerDraw::Start_Tooltip(Rect const & rect, wchar_t const * text, HWND wind
 	ODTooltip.isActive = true;
 	ODTooltip.window = window;
 
-	return OwnerDraw::DrawTooltip(true);
+	return OwnerDraw::Show_Tooltip(true);
 }
 
 // FUNCTION: GAMEMD 0x00610950
-// OwnerDraw::DrawTooltip
-bool OwnerDraw::DrawTooltip(bool save_background)
+// OwnerDraw::Show_Tooltip
+bool OwnerDraw::Show_Tooltip(bool save_background)
 {
 	if (ODTooltip.isActive == false) {
 		return false;
@@ -6016,19 +6053,19 @@ bool OwnerDraw::DrawTooltip(bool save_background)
 
 	ODDrawBevelDarken(rect, *VisibleSurface, 8, 4);
 
-	OwnerDraw::PrintTextFixedLength(OwnerDraw::PrimaryTextColor, 0, rect, ODTooltip.text, wcslen(ODTooltip.text), 1, 1, VisibleSurface, 0);
+	OwnerDraw::PrintTextFixedLength(OwnerDraw::PrimaryTextColor, NULL, rect, ODTooltip.text, wcslen(ODTooltip.text), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, VisibleSurface, 0);
 	rect.X += 1;
 	rect.Y += 1;
 	rect.Width -= 2;
 	rect.Height -= 2;
-	OwnerDraw::DrawBeveledBorder(*VisibleSurface, rect, 1, -1);
+	OwnerDraw::OD_Draw_Rect(*VisibleSurface, rect, 1, -1);
 
 	return true;
 }
 
 // FUNCTION: GAMEMD 0x00610B50
-// OwnerDraw::RestoreTooltipBackground
-bool OwnerDraw::RestoreTooltipBackground(void)
+// OwnerDraw::Hide_Tooltip
+bool OwnerDraw::Hide_Tooltip(void)
 {
 	if (ODTooltip.isActive == false) {
 		return false;
@@ -6056,7 +6093,7 @@ bool OwnerDraw::End_Tooltip(void)
 		return false;
 	}
 
-	OwnerDraw::RestoreTooltipBackground();
+	OwnerDraw::Hide_Tooltip();
 
 	if (ODTooltip.background != NULL) {
 		delete ODTooltip.background;
@@ -6086,7 +6123,7 @@ bool __fastcall Is_Web_Browser_Visible(void);
 void __fastcall Inset_Rect(Rect * rect, int dx, int dy);
 
 // FUNCTION: GAMEMD 0x00610CA0
-LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::CtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static bool was_in_focus = true;
 	static LONG min_update_rect[2] = {0xFFFFFF, 0xFFFFFF};
@@ -6103,10 +6140,10 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 	}
 
 	WNDPROC specific_proc = NULL;
-	OwnerDraw::SubclassProcs.getValue(window, specific_proc);
+	OwnerDraw::CustomWndProcs.getValue(window, specific_proc);
 
 	WNDPROC original_proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, original_proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, original_proc);
 
 	if (message == WM_SYSKEYUP && wparam == VK_TAB) {
 		SendMessage(MainWindow, message, wparam, lparam);
@@ -6320,7 +6357,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 			call_proc = FALSE;
 		} else {
 			if (message == WM_SETFOCUS) {
-				if (specific_proc == OwnerDraw::OwnerDrawButtonHandler || specific_proc == OwnerDraw::ListBoxHandler) {
+				if (specific_proc == OwnerDraw::ButtonCtrlProc || specific_proc == OwnerDraw::ListBoxCtrlProc) {
 					SetFocus((HWND)wparam);
 				}
 				if (data && !data->hasFocus) {
@@ -6368,37 +6405,37 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					result = 0;
 				} else if (message == CB_ADDSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == CB_FINDSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == CB_FINDSTRINGEXACT) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == CB_SELECTSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == CB_INSERTSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == CB_GETLBTEXT) {
 					call_proc = FALSE;
-					result = -1;
+					result = CB_ERR;
 				} else if (message == LB_ADDSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = LB_ERR;
 				} else if (message == LB_FINDSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = LB_ERR;
 				} else if (message == LB_FINDSTRINGEXACT) {
 					call_proc = FALSE;
-					result = -1;
+					result = LB_ERR;
 				} else if (message == LB_SELECTSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = LB_ERR;
 				} else if (message == LB_INSERTSTRING) {
 					call_proc = FALSE;
-					result = -1;
+					result = LB_ERR;
 				}
 
 				if (data && message == OD_ISTEXTW) {
@@ -6444,7 +6481,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 					bool changed = added || removed || (either && wcscmp(old_text, new_text) != 0);
 					data->Set_Text(new_text);
 					data->hasText = FALSE;
-					if (changed && data->StaticDrawMode == 1 && data->StaticAnimationRunning) {
+					if (changed && data->StaticDrawMode == STATIC_DRAW_TYPEWRITER && data->StaticAnimationRunning) {
 						KillTimer(window, 0);
 						data->StaticAnimationRunning = false;
 						SendMessage(window, OD_STARTTEXTREVEAL, 0, 0);
@@ -6479,7 +6516,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 						tooltip_rect.right = ODTooltip.bounds.Width + ODTooltip.bounds.X + 1;
 						tooltip_rect.bottom = ODTooltip.bounds.Height + ODTooltip.bounds.Y + 1;
 						if (num_rect_updates == 1 && IntersectRect(&intersect, &disp_rect, &tooltip_rect)
-							&& OwnerDraw::RestoreTooltipBackground()) {
+							&& OwnerDraw::Hide_Tooltip()) {
 							show_tooltip = TRUE;
 						}
 
@@ -6537,9 +6574,9 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 								children.get(child, index);
 
 								WNDPROC childproc = NULL;
-								OwnerDraw::DialogProcs.getValue(child, childproc);
+								OwnerDraw::OriginalWndProcs.getValue(child, childproc);
 
-								if (childproc != (WNDPROC)OwnerDraw::ComboDropWindowHandler) {
+								if (childproc != (WNDPROC)OwnerDraw::ComboDropWinCtrlProc) {
 									InvalidateRect(child, NULL, FALSE);
 									UpdateWindow(child);
 								} else {
@@ -6647,7 +6684,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 
 					char class_name[128];
 					GetClassName(window, class_name, sizeof(class_name));
-					if (strcmp(class_name, "ComboBox") == 0) {
+					if (strcmp(class_name, WC_COMBOBOX) == 0) {
 						Inset_Rect(&rect2, -1, -1);
 						Inset_Rect(&screen_rect, -1, -1);
 					}
@@ -6667,7 +6704,7 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 	}
 
 	if (show_tooltip) {
-		OwnerDraw::DrawTooltip(true);
+		OwnerDraw::Show_Tooltip(true);
 	}
 
 	if (message == WM_INITDIALOG) {
@@ -6681,15 +6718,15 @@ LRESULT CALLBACK OwnerDraw::DefaultHandler(HWND window, UINT message, WPARAM wpa
 // SYNTHETIC: GAMEMD 0x00612930 SYMBOL
 // _$E122
 // FUNCTION: GAMEMD 0x00612A60
-// OwnerDraw::SysListViewHandler
-LRESULT CALLBACK OwnerDraw::SysListViewHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::DefaultCtrlProc
+LRESULT CALLBACK OwnerDraw::DefaultCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC original = NULL;
 	OwnerDraw::WinData *data = NULL;
 	RECT display;
 	RECT client;
 
-	OwnerDraw::DialogProcs.getValue(window, original);
+	OwnerDraw::OriginalWndProcs.getValue(window, original);
 	Get_Display_Rect(window, &display);
 	GetClientRect(window, &client);
 	OwnerDraw::Dialogs.getPointer(window, &data);
@@ -6703,15 +6740,15 @@ LRESULT CALLBACK OwnerDraw::SysListViewHandler(HWND window, UINT message, WPARAM
 }
 
 namespace OwnerDraw {
-void __fastcall BlendGradientRect(Rect const & rect, Surface & surface, int color, int amount);
-void __fastcall CopyDimmedBackground(Rect const & rect, HWND hWnd, int alpha);
+void __fastcall ODDrawGradientRect(Rect const & rect, Surface & surface, int color, int amount);
+void __fastcall ODDrawDimmedBackground(Rect const & rect, HWND hWnd, int alpha);
 }
 
 void __fastcall ODFillRectTrans(Rect * rect, Surface * surface, unsigned short color, int alpha);
 int __fastcall Edit_Text(HWND window, wchar_t *out, int size, int *cursor);
-void __fastcall Draw_Edit_Text(Surface * surface, Rect * rect, wchar_t * text, int cursor, BitFont * font, unsigned color, int * scroll, int focused, int mask, int draw, int unknown);
+void __fastcall Draw_Edit_Text(Surface * surface, Rect * rect, wchar_t * text, int cursor, BitFont * font, unsigned color, int * scroll, int focused, int mask, int draw, int reveal);
 namespace OwnerDraw {
-void __fastcall DrawBeveledBorder(Surface & surface, Rect const & rect, int offset, int color);
+void __fastcall OD_Draw_Rect(Surface & surface, Rect const & rect, int offset, int color);
 }
 
 namespace OwnerDraw {
@@ -6722,10 +6759,10 @@ ConvertClass *GetCloseButtonConvert(void);
 extern RGBClass ShellButtonDisabledColor;
 
 // FUNCTION: GAMEMD 0x00612B70
-LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::ButtonCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC original = NULL;
-	OwnerDraw::DialogProcs.getValue(window, original);
+	OwnerDraw::OriginalWndProcs.getValue(window, original);
 
 	RECT drect;
 	memset(&drect, 0, sizeof(drect));
@@ -6775,7 +6812,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 		if (data->skipDraw) {
 			return 0;
 		}
-		VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->GUIMainButtonSound, 1.0f, AUDIO_PAN_CENTER);
 		break;
 
 	case WM_ACTIVATE:
@@ -6804,12 +6841,12 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 			surface->Blit_From(dest, *AlternateSurface, src);
 		}
 
-		if (data->LayoutBand != 0) {
+		if (data->LayoutBand != LAYOUT_BAND_NONE) {
 			ConvertClass *convert = NULL;
 			ShapeSet const *shape = NULL;
 			int frame = 0;
 
-			if (data->LayoutBand == 1) {
+			if (data->LayoutBand == LAYOUT_BAND_MENU_SIDEBAR) {
 				convert = OwnerDraw::GetSmallButtonAnimConvert();
 				shape = (ShapeSet const *)OwnerDraw::SmallButtonAnimShape;
 				int f = 2;
@@ -6819,7 +6856,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 					f = 3;
 				}
 				frame = f;
-			} else if (data->LayoutBand == 2) {
+			} else if (data->LayoutBand == LAYOUT_BAND_GAME_SIDEBAR) {
 				convert = OwnerDraw::GetSideButtonConvert();
 				shape = (ShapeSet const *)OwnerDraw::SideButtonShape;
 				int f = 0;
@@ -6829,7 +6866,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 					f = 2;
 				}
 				frame = f;
-			} else if (data->LayoutBand == 3) {
+			} else if (data->LayoutBand == LAYOUT_BAND_POPUP) {
 				convert = OwnerDraw::GetCloseButtonConvert();
 				shape = (ShapeSet const *)OwnerDraw::CloseButtonShape;
 				int f = 0;
@@ -6845,9 +6882,9 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 				int pixel;
 				if (Session.Is_In_Game()) {
 					int side = Scen->PlayerSideIndex;
-					if (side == 0) {
+					if (side == SIDE_GDI) {
 						pixel = DSurface::Build_Hicolor_Pixel(AlliedButtonDisabledColor);
-					} else if (side == 1) {
+					} else if (side == SIDE_NOD) {
 						pixel = DSurface::Build_Hicolor_Pixel(SovietButtonDisabledColor);
 					} else {
 						pixel = DSurface::Build_Hicolor_Pixel(YuriButtonDisabledColor);
@@ -6886,7 +6923,7 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 			if (style & WS_DISABLED) {
 				updown = 'u';
 			} else if (updown == 'd' && _prev_state == 'u') {
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER);
 			}
 			_prev_state = updown;
 
@@ -6968,10 +7005,10 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 				text_rect.X += 2;
 				text_rect.Y += 4;
 			}
-			OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&text_rect, data->Font, color, 5, 0xc, 0, 0, 0);
+			OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&text_rect, data->Font, color, DT_CENTER | DT_VCENTER, 0xc, 0, 0, 0);
 		}
 
-		if (data->LayoutBand == 0 && (style & WS_DISABLED)) {
+		if (data->LayoutBand == LAYOUT_BAND_NONE && (style & WS_DISABLED)) {
 			ODFillRectTrans(&rect, AlternateSurface, 0, 128);
 		}
 		ValidateRect(window, NULL);
@@ -6983,8 +7020,8 @@ LRESULT CALLBACK OwnerDraw::OwnerDrawButtonHandler(HWND window, UINT message, WP
 }
 
 // FUNCTION: GAMEMD 0x006137D0
-// OwnerDraw::SysTabHandler
-LRESULT CALLBACK OwnerDraw::SysTabHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::TextBoxCtrlProc
+LRESULT CALLBACK OwnerDraw::TextBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static char string1[64];
 	static wchar_t string2[256];
@@ -6993,7 +7030,7 @@ LRESULT CALLBACK OwnerDraw::SysTabHandler(HWND window, UINT message, WPARAM wpar
 	WNDPROC proc = NULL;
 	WinData * data = NULL;
 	Dialogs.getPointer(window, &data);
-	DialogProcs.getValue(window, proc);
+	OriginalWndProcs.getValue(window, proc);
 
 	if (message == WM_ERASEBKGND) {
 		return(1);
@@ -7029,7 +7066,7 @@ LRESULT CALLBACK OwnerDraw::SysTabHandler(HWND window, UINT message, WPARAM wpar
 		dimrect.Width = winrect.right - winrect.left;
 		dimrect.Height = winrect.bottom - winrect.top;
 
-		CopyDimmedBackground(dimrect, window, 0);
+		ODDrawDimmedBackground(dimrect, window, 0);
 		ValidateRect(window, NULL);
 
 		dimrect.X = winrect.left;
@@ -7173,7 +7210,7 @@ LRESULT CALLBACK OwnerDraw::SysTabHandler(HWND window, UINT message, WPARAM wpar
 					color = PrimaryTextColor;
 				}
 				swprintf(string2, L"%hs", string1);
-				DrawWideText(AlternateSurface, string2, &text_rect, data->Font, color, 5, 0xc, 0, 0, 0);
+				DrawWideText(AlternateSurface, string2, &text_rect, data->Font, color, DT_CENTER | DT_VCENTER, 0xc, 0, 0, 0);
 
 				ValidateRect(window, &itemrect);
 				if (itab == current) {
@@ -7201,11 +7238,11 @@ static inline int Copy_Wide_Text(wchar_t *dest, wchar_t const *source, unsigned 
 }
 
 // FUNCTION: GAMEMD 0x00614190
-// OwnerDraw::EditHandler
-LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::EditBoxCtrlProc
+LRESULT CALLBACK OwnerDraw::EditBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 
 	OwnerDraw::WinData *data = Find_Data(window);
 	if (data == NULL) {
@@ -7261,7 +7298,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 
 	else if (message == OD_GETTEXT || message == OD_GETTEXTW || message == WM_GETTEXTLENGTH) {
 		wide[0] = 0;
-		Edit_Text(window, wide, 0x800, NULL);
+		Edit_Text(window, wide, ARRAY_SIZE(wide), NULL);
 		if (message == WM_GETTEXTLENGTH) {
 			return(wcslen(wide));
 		}
@@ -7291,7 +7328,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 				CallWindowProc(proc, window, WM_SETTEXT, 0, (LPARAM)text);
 				delete[] text;
 
-				WPARAM command = (unsigned short)GetWindowLong(window, GWL_ID) | (EN_MAXTEXT << 16);
+				WPARAM command = MAKEWPARAM(GetWindowLong(window, GWL_ID), EN_MAXTEXT);
 				SendMessage(GetParent(window), WM_COMMAND, command, (LPARAM)window);
 				return(0);
 			}
@@ -7345,14 +7382,14 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 			draw_rect.Width = display_rect.right - display_rect.left + 1;
 			draw_rect.Height = display_rect.bottom - display_rect.top + 1;
 
-			OwnerDraw::CopyDimmedBackground(draw_rect, window, data->alpha);
+			OwnerDraw::ODDrawDimmedBackground(draw_rect, window, data->alpha);
 			if (!is_combo) {
-				OwnerDraw::DrawBeveledBorder(*AlternateSurface, draw_rect, 2, -1);
+				OwnerDraw::OD_Draw_Rect(*AlternateSurface, draw_rect, 2, -1);
 			}
 
 			static wchar_t _buffer[0x1400];
 			int cursor = 0;
-			Edit_Text(window, _buffer, 0x1400, &cursor);
+			Edit_Text(window, _buffer, ARRAY_SIZE(_buffer), &cursor);
 
 			Rect text_rect;
 			text_rect.X = display_rect.left;
@@ -7393,7 +7430,7 @@ LRESULT CALLBACK OwnerDraw::EditHandler(HWND window, UINT message, WPARAM wparam
 int __fastcall Edit_Text(HWND window, wchar_t *out, int size, int *cursor)
 {
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	char buffer[0x400];
 	DWORD sel_start;
 	DWORD sel_end;
@@ -7401,10 +7438,10 @@ int __fastcall Edit_Text(HWND window, wchar_t *out, int size, int *cursor)
 	buffer[0] = 0;
 	CallWindowProc(proc, window, WM_GETTEXT, sizeof(buffer), (LPARAM)buffer);
 	if (cursor) {
-		sel = (unsigned int)CallWindowProc(proc, window, EM_GETSEL, (WPARAM)&sel_start, (LPARAM)&sel_end) >> 16;
+		sel = HIWORD(CallWindowProc(proc, window, EM_GETSEL, (WPARAM)&sel_start, (LPARAM)&sel_end));
 	}
 	out[0] = 0;
-	MultiByteToWideChar(0, 0, buffer, -1, out, size);
+	MultiByteToWideChar(CP_ACP, 0, buffer, -1, out, size);
 	if (cursor) {
 		*cursor = _mbsnccnt((unsigned char *)buffer, sel);
 	}
@@ -7413,7 +7450,7 @@ int __fastcall Edit_Text(HWND window, wchar_t *out, int size, int *cursor)
 	}
 	int length = wcslen(out);
 	wchar_t *clean = new wchar_t[length + 3];
-	memset(clean, 0, (length + 3) * 2);
+	memset(clean, 0, (length + 3) * sizeof(wchar_t));
 	int kept = 0;
 	int i = 0;
 	for (; i < length; ++i) {
@@ -7441,7 +7478,7 @@ LRESULT CALLBACK OwnerDraw::NewEditHandler(HWND window, UINT message, WPARAM wpa
 	if (message == WM_GETDLGCODE) {
 		return DLGC_WANTALLKEYS;
 	}
-	DialogProcs.getValue(window, proc);
+	OriginalWndProcs.getValue(window, proc);
 	WinData *data = NULL;
 	Dialogs.getPointer(window, &data);
 	HWND parent = GetParent(window);
@@ -7500,7 +7537,7 @@ LRESULT CALLBACK OwnerDraw::NewEditHandler(HWND window, UINT message, WPARAM wpa
 				SendMessage(parent, OD_ENTERPRESSED, 0, (LPARAM)window);
 				if (data->styleFlags & ES_MULTILINE) {
 					*data->editText += L"\r\n";
-					WPARAM command = (unsigned short)GetWindowLong(window, GWL_ID) | (EN_MAXTEXT << 16);
+					WPARAM command = MAKEWPARAM(GetWindowLong(window, GWL_ID), EN_MAXTEXT);
 					SendMessage(parent, WM_COMMAND, command, (LPARAM)window);
 				}
 				return 0;
@@ -7532,9 +7569,9 @@ LRESULT CALLBACK OwnerDraw::NewEditHandler(HWND window, UINT message, WPARAM wpa
 				draw_rect.Y = display_rect.top;
 				draw_rect.Width = display_rect.right - display_rect.left + 1;
 				draw_rect.Height = display_rect.bottom - display_rect.top + 1;
-				CopyDimmedBackground(draw_rect, window, data->alpha);
+				ODDrawDimmedBackground(draw_rect, window, data->alpha);
 				if (!is_combo) {
-					DrawBeveledBorder(*AlternateSurface, draw_rect, 2, -1);
+					OD_Draw_Rect(*AlternateSurface, draw_rect, 2, -1);
 				}
 				display_rect.left += 2;
 				Rect text_rect;
@@ -7639,13 +7676,16 @@ LRESULT CALLBACK OwnerDraw::NewEditHandler(HWND window, UINT message, WPARAM wpa
 }
 
 
+// Advances the movie a static control plays.
+#define STATIC_MOVIE_TIMER	101
+
 static inline void Stop_Static_Movie(OwnerDraw::WinData *data, HWND window)
 {
 	if (data->StaticMovieHandle != NULL) {
 		delete data->StaticMovieHandle;
 		data->StaticMovieHandle = NULL;
 	}
-	KillTimer(window, 101);
+	KillTimer(window, STATIC_MOVIE_TIMER);
 	if (data->StaticMovieAuxHandle != NULL) {
 		delete data->StaticMovieAuxHandle;
 		data->StaticMovieAuxHandle = NULL;
@@ -7662,9 +7702,9 @@ static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char
 		data->StaticMovieHandle->SetPosition(drect.left, drect.top);
 		MovieHandle *movie = data->StaticMovieHandle;
 		MoveWindow(window, drect.left, drect.top, movie->Width, movie->Height, FALSE);
-		SetTimer(window, 101, 34, NULL);
+		SetTimer(window, STATIC_MOVIE_TIMER, 34, NULL);
 	} else {
-		KillTimer(window, 101);
+		KillTimer(window, STATIC_MOVIE_TIMER);
 		if (data->StaticMovieAuxHandle != NULL) {
 			delete data->StaticMovieAuxHandle;
 			data->StaticMovieAuxHandle = NULL;
@@ -7673,8 +7713,8 @@ static inline void Play_Static_Movie(OwnerDraw::WinData *data, HWND window, char
 }
 
 // FUNCTION: GAMEMD 0x006153E0
-// OwnerDraw::StaticHandler
-LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::StaticCtrlProc
+LRESULT CALLBACK OwnerDraw::StaticCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	WinData *data = Find_Data(window);
 	RECT text_rect;
@@ -7691,11 +7731,11 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 			delete [] (char *)data->StaticShape;
 			data->StaticShape = NULL;
 		}
-		if (data->StaticDrawMode == 1) {
+		if (data->StaticDrawMode == STATIC_DRAW_TYPEWRITER) {
 			if (data->StaticAnimationRunning) {
 				KillTimer(window, 0);
 			}
-		} else if (data->StaticDrawMode == 4) {
+		} else if (data->StaticDrawMode == STATIC_DRAW_ANIMATED) {
 			KillTimer(window, 0);
 		}
 		HWND const movieWindow = window;
@@ -7703,7 +7743,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 			delete data->StaticMovieHandle;
 			data->StaticMovieHandle = NULL;
 		}
-		KillTimer(movieWindow, 101);
+		KillTimer(movieWindow, STATIC_MOVIE_TIMER);
 		if (data->StaticMovieAuxHandle != NULL) {
 			delete data->StaticMovieAuxHandle;
 			data->StaticMovieAuxHandle = NULL;
@@ -7745,8 +7785,8 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 			Rect rect(text_rect.left, text_rect.top, text_rect.right - text_rect.left, text_rect.bottom - text_rect.top);
 			AlternateSurface->Fill_Rect(rect, DSurface::Build_Hicolor_Pixel(GetRValue(data->StaticFillColor), (unsigned char)(data->StaticFillColor >> 8), GetBValue(data->StaticFillColor)));
 		}
-		bool text = data->StaticDrawMode == 0;
-		bool typewriter = data->StaticDrawMode == 1;
+		bool text = data->StaticDrawMode == STATIC_DRAW_TEXT;
+		bool typewriter = data->StaticDrawMode == STATIC_DRAW_TYPEWRITER;
 		if (text || typewriter) {
 			if (data->text != NULL && (text || (typewriter && data->StaticAnimationRunning))) {
 				LONG style = GetWindowLong(window, GWL_STYLE);
@@ -7761,8 +7801,8 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 					color = DisabledTextColor;
 				}
 				DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&text_rect, data->Font, color, draw_flags, data->StaticTextFlags, 0, data->StaticTextRevealCount, data->StaticColorAdjust);
-				if (data->StaticSoundIndex != -1) {
-					VocClass::PlayGlobal(data->StaticSoundIndex, 1.0f, 0x2000, NULL);
+				if (data->StaticSoundIndex != VOC_NONE) {
+					VocClass::PlayGlobal(data->StaticSoundIndex, 1.0f, AUDIO_PAN_CENTER, NULL);
 				}
 				if (typewriter) {
 					int length = wcslen(data->text) + data->StaticColorAdjust + 1;
@@ -7775,9 +7815,9 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 				}
 			}
 		} else {
-			bool pcx = data->StaticDrawMode == 2;
-			bool shape = data->StaticDrawMode == 3;
-			bool animated = data->StaticDrawMode == 4;
+			bool pcx = data->StaticDrawMode == STATIC_DRAW_PCX;
+			bool shape = data->StaticDrawMode == STATIC_DRAW_SHAPE;
+			bool animated = data->StaticDrawMode == STATIC_DRAW_ANIMATED;
 			if (pcx || shape || animated) {
 				int now = GetTickCount();
 				if (now - data->StaticLastFrameTick > data->StaticFrameDelayMs) {
@@ -7840,7 +7880,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 	}
 
 	case OD_STARTANIM:
-		if (data->StaticShape != NULL && data->StaticDrawMode == 4 && !data->StaticAnimationRunning) {
+		if (data->StaticShape != NULL && data->StaticDrawMode == STATIC_DRAW_ANIMATED && !data->StaticAnimationRunning) {
 			data->StaticAnimationRunning = true;
 			HWND parent = GetParent(window);
 			int interval = Control_Volume(parent, window);
@@ -7882,14 +7922,14 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 	}
 
 	case OD_STOPANIM:
-		if (data->StaticDrawMode == 4 && data->StaticAnimationRunning) {
+		if (data->StaticDrawMode == STATIC_DRAW_ANIMATED && data->StaticAnimationRunning) {
 			KillTimer(window, 0);
 			data->StaticAnimationRunning = false;
 		}
 		break;
 
 	case OD_STARTTEXTREVEAL:
-		if (data->StaticDrawMode == 1 && !data->StaticAnimationRunning) {
+		if (data->StaticDrawMode == STATIC_DRAW_TYPEWRITER && !data->StaticAnimationRunning) {
 			data->StaticAnimationRunning = true;
 			data->StaticTextRevealCount = 1;
 			SetTimer(window, 0, data->StaticTextRevealDelay, NULL);
@@ -7898,7 +7938,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 		break;
 
 	case OD_SETFRAME:
-		if (data->StaticDrawMode == 4) {
+		if (data->StaticDrawMode == STATIC_DRAW_ANIMATED) {
 			data->StaticCurrentFrame = lparam;
 			InvalidateRect(window, NULL, TRUE);
 		}
@@ -7906,14 +7946,14 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 
 	case OD_GETFRAME: {
 		int frame = -1;
-		if (data->StaticDrawMode == 4) {
+		if (data->StaticDrawMode == STATIC_DRAW_ANIMATED) {
 			frame = data->StaticCurrentFrame;
 		}
 		return frame;
 	}
 
 	case OD_SETFRAMENOTIFY:
-		if (data->StaticDrawMode == 4) {
+		if (data->StaticDrawMode == STATIC_DRAW_ANIMATED) {
 			data->StaticFrameNotifyHwnd = (HWND)lparam;
 		}
 		break;
@@ -7958,7 +7998,7 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 		break;
 
 	case WM_TIMER: {
-		if (wparam == 101) {
+		if (wparam == STATIC_MOVIE_TIMER) {
 			if (data->StaticMovieHandle != NULL) {
 				if (data->StaticMovieHandle->AdvanceFrame()) {
 					InvalidateRect(window, NULL, FALSE);
@@ -7974,12 +8014,12 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 			}
 			break;
 		}
-		if (data->StaticDrawMode == 1) {
+		if (data->StaticDrawMode == STATIC_DRAW_TYPEWRITER) {
 			InvalidateRect(window, NULL, TRUE);
 			break;
 		}
-		bool animated = data->StaticDrawMode == 4;
-		bool still = data->StaticDrawMode == 2 || data->StaticDrawMode == 3;
+		bool animated = data->StaticDrawMode == STATIC_DRAW_ANIMATED;
+		bool still = data->StaticDrawMode == STATIC_DRAW_PCX || data->StaticDrawMode == STATIC_DRAW_SHAPE;
 		if (still || animated) {
 			int now = GetTickCount();
 			if (now - data->StaticLastFrameTick > data->StaticFrameDelayMs) {
@@ -8012,9 +8052,9 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 
 	case OD_SUBCLASSED: {
 		WNDPROC proc = NULL;
-		DialogProcs.getValue(window, proc);
+		OriginalWndProcs.getValue(window, proc);
 		HWND parent = GetParent(window);
-		data->StaticDrawMode = 0;
+		data->StaticDrawMode = STATIC_DRAW_TEXT;
 		data->StaticTextFlags = Control_Slot_Count(parent, window);
 		data->Static.textColor = PrimaryTextColor;
 		break;
@@ -8026,13 +8066,13 @@ LRESULT CALLBACK OwnerDraw::StaticHandler(HWND window, UINT message, WPARAM wpar
 
 call_original:
 	WNDPROC proc = NULL;
-	DialogProcs.getValue(window, proc);
+	OriginalWndProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
 // FUNCTION: GAMEMD 0x006163A0
-// OwnerDraw::CheckBoxButtonHandler
-LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::CheckBoxCtrlProc
+LRESULT CALLBACK OwnerDraw::CheckBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	OwnerDraw::WinData *data = Find_Data(window);
 
@@ -8059,7 +8099,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 			drect.Width = 18;
 			drect.Height = 18;
 			int style = GetWindowLong(window, GWL_STYLE);
-			bool checked = data->CheckBox.checkState == 1;
+			bool checked = data->CheckBox.checkState == BST_CHECKED;
 			unsigned char skinned = data->skinned;
 			unsigned char variant = data->variant;
 			char name[64];
@@ -8097,7 +8137,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 				if (style & WS_DISABLED) {
 					color = OwnerDraw::DisabledTextColor;
 				}
-				OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&trect, data->Font, color, 4, 0xc, 0, 0, 0);
+				OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&trect, data->Font, color, DT_VCENTER, 0xc, 0, 0, 0);
 			}
 			ValidateRect(window, NULL);
 			return 0;
@@ -8107,13 +8147,13 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONDBLCLK: {
 		POINT pt;
-		pt.x = lparam & 0xffff;
-		pt.y = (unsigned int)lparam >> 16;
+		pt.x = LOWORD(lparam);
+		pt.y = HIWORD(lparam);
 		if (pt.x < 18 && pt.y < 18) {
 			int checked = data->CheckBox.checkState != 1;
 			data->CheckBox.checkState = checked;
 			InvalidateRect(window, NULL, FALSE);
-			VocClass::PlayGlobal(Rule->GUICheckboxSound, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->GUICheckboxSound, 1.0f, AUDIO_PAN_CENTER);
 			HWND parent = GetParent(window);
 			SendMessage(parent, WM_COMMAND, MAKEWPARAM(GetWindowLong(window, GWL_ID), checked), (LPARAM)window);
 			return(0);
@@ -8124,7 +8164,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 
 	case OD_SUBCLASSED: {
 		WNDPROC proc = NULL;
-		OwnerDraw::DialogProcs.getValue(window, proc);
+		OwnerDraw::OriginalWndProcs.getValue(window, proc);
 		data->CheckBox.checkState = CallWindowProc(proc, window, BM_GETCHECK, 0, 0);
 		break;
 	}
@@ -8159,7 +8199,7 @@ LRESULT CALLBACK OwnerDraw::CheckBoxButtonHandler(HWND window, UINT message, WPA
 	}
 
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 	}
 	return 0;
@@ -8231,7 +8271,7 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 			int heights[2] = {24, 30};
 
 			int index = 0;
-			for (unsigned int i = 0; i < 2; i++) {
+			for (unsigned int i = 0; i < ARRAY_SIZE(heights); i++) {
 				if (heights[i] > rect.Height && i != 0) {
 					break;
 				}
@@ -8304,7 +8344,7 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 				text_rect.X += 2;
 				text_rect.Y += 4;
 			}
-			OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&text_rect, data->Font, color, 5, 0xc, 0, 0, 0);
+			OwnerDraw::DrawWideText(AlternateSurface, data->text, (LTRBStruct *)&text_rect, data->Font, color, DT_CENTER | DT_VCENTER, 0xc, 0, 0, 0);
 		}
 
 		if (style & WS_DISABLED) {
@@ -8324,10 +8364,10 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONDBLCLK:
-		if (data->CheckBox.checkState == 0) {
-			data->CheckBox.checkState = 1;
+		if (data->CheckBox.checkState == BST_UNCHECKED) {
+			data->CheckBox.checkState = BST_CHECKED;
 			InvalidateRect(window, NULL, TRUE);
-			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER);
 			break;
 		}
 		return 0;
@@ -8335,7 +8375,7 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 	case WM_LBUTTONUP: {
 		LockWindowUpdate(GetParent(window));
 		WNDPROC proc = NULL;
-		OwnerDraw::DialogProcs.getValue(window, proc);
+		OwnerDraw::OriginalWndProcs.getValue(window, proc);
 		LRESULT result = CallWindowProc(proc, window, WM_LBUTTONUP, wparam, lparam);
 		LockWindowUpdate(NULL);
 		return result;
@@ -8343,14 +8383,14 @@ LRESULT CALLBACK OwnerDraw::AutoRadioButtonHandler(HWND window, UINT message, WP
 
 	case OD_SUBCLASSED: {
 		WNDPROC proc = NULL;
-		OwnerDraw::DialogProcs.getValue(window, proc);
+		OwnerDraw::OriginalWndProcs.getValue(window, proc);
 		data->CheckBox.checkState = CallWindowProc(proc, window, BM_GETCHECK, 0, 0);
 		break;
 	}
 	}
 
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
@@ -8362,7 +8402,7 @@ char * __fastcall Wide_To_Narrow(wchar_t const * text);
 static inline WNDPROC Find_Original_Proc(HWND &window)
 {
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	return proc;
 }
 
@@ -8372,14 +8412,14 @@ static inline int Line_Height(BitFont *font)
 }
 
 // FUNCTION: GAMEMD 0x00617250
-LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::ComboBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	static wchar_t _buffer[256];
 	LRESULT result = 0;
 	int wide = 1;
 	bool pass_on = true;
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 
 	RECT display_rect;
 	Get_Display_Rect(window, &display_rect);
@@ -8421,12 +8461,12 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	}
 
 	case CB_GETCURSEL:
-		result = data->ComboBox.reservedF8[0];
+		result = data->ComboBox.curSel;
 		pass_on = false;
 		break;
 
 	case CB_SETCURSEL: {
-		data->ComboBox.reservedF8[0] = wparam;
+		data->ComboBox.curSel = wparam;
 		if (wparam != CB_ERR) {
 			OwnerDraw::WinNode *item = (OwnerDraw::WinNode *)CallWindowProc(proc, window, CB_GETITEMDATA, wparam, 0);
 			if (item != (OwnerDraw::WinNode *)CB_ERR && item != NULL) {
@@ -8441,7 +8481,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 		} else {
 			SendMessage(window, OD_SETTEXT, 0, (LPARAM)"");
 		}
-		if ((GetWindowLong(window, GWL_STYLE) & 3) == CBS_DROPDOWN) {
+		if ((GetWindowLong(window, GWL_STYLE) & CBS_DROPDOWNLIST) == CBS_DROPDOWN) {
 			pass_on = false;
 		}
 		InvalidateRect(window, NULL, FALSE);
@@ -8549,7 +8589,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 
 	case WM_COMMAND:
 		if (HIWORD(wparam) == EN_CHANGE) {
-			if ((GetWindowLong(window, GWL_STYLE) & 3) != 3) {
+			if ((GetWindowLong(window, GWL_STYLE) & CBS_DROPDOWNLIST) != CBS_DROPDOWNLIST) {
 				SendMessage(GetParent(window), message, MAKEWPARAM(GetDlgCtrlID(window), CBN_EDITCHANGE), (LPARAM)window);
 				pass_on = false;
 			}
@@ -8559,15 +8599,15 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	case WM_DELETEITEM: {
 		DELETEITEMSTRUCT *item = (DELETEITEMSTRUCT *)lparam;
 		data->Remove_Node((OwnerDraw::WinNode *)item->itemData);
-		if (data->ComboBox.reservedF8[0] == (int)item->itemID) {
-			data->ComboBox.reservedF8[0] = -1;
+		if (data->ComboBox.curSel == (int)item->itemID) {
+			data->ComboBox.curSel = -1;
 		}
 		break;
 	}
 
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONDBLCLK:
-		VocClass::PlayGlobal(Rule->GUIComboOpenSound, 1.0f, 0x2000);
+		VocClass::PlayGlobal(Rule->GUIComboOpenSound, 1.0f, AUDIO_PAN_CENTER);
 		if ((unsigned short)LOWORD(lparam) > client_rect.right - 20) {
 			BOOL show = (SendMessage(window, CB_GETDROPPEDSTATE, 0, 0) != 1);
 			PostMessage(window, CB_SHOWDROPDOWN, show, 0);
@@ -8586,7 +8626,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	case OD_COMBOFINDSTRING:
 	case OD_COMBOFINDSTRINGEXACT:
 	case OD_COMBOSELECTSTRING:
-		Char_To_Wide(converted, (char const *)lparam, 0x1400);
+		Char_To_Wide(converted, (char const *)lparam, ARRAY_SIZE(converted));
 		lparam = (LPARAM)converted;
 		// Fall through to the wide-character search.
 
@@ -8614,7 +8654,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 		if (!found_it) {
 			result = CB_ERR;
 		} else if (message == OD_COMBOSELECTSTRING || message == OD_COMBOSELECTSTRINGW) {
-			result = CallWindowProc((WNDPROC)OwnerDraw::ComboBoxHandler, window, CB_SETCURSEL, result, 0);
+			result = CallWindowProc((WNDPROC)OwnerDraw::ComboBoxCtrlProc, window, CB_SETCURSEL, result, 0);
 		}
 		break;
 	}
@@ -8681,7 +8721,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 	case OD_GETTEXTW:
 	case OD_SETTEXT:
 	case OD_GETTEXT: {
-		if ((GetWindowLong(window, GWL_STYLE) & 3) == CBS_DROPDOWNLIST) {
+		if ((GetWindowLong(window, GWL_STYLE) & CBS_DROPDOWNLIST) == CBS_DROPDOWNLIST) {
 			break;
 		}
 		HWND child = GetWindow(window, GW_CHILD);
@@ -8786,7 +8826,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			SendMessage(window, CB_SETITEMHEIGHT, 0, Line_Height(data->Font) + 6);
 			data->itemHeightSet = 1;
 		}
-		data->ComboBox.reservedF8[0] = -1;
+		data->ComboBox.curSel = -1;
 		for (int i = 0; i < ARRAY_SIZE(data->ComboBox.itemColors); i++) {
 			data->ComboBox.itemColors[i] = -1;
 		}
@@ -8847,7 +8887,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			}
 		}
 
-		OwnerDraw::CopyDimmedBackground(rect, window, data->alpha);
+		OwnerDraw::ODDrawDimmedBackground(rect, window, data->alpha);
 		ODFillRectTrans(&rect, AlternateSurface, 0, data->alpha);
 
 		LONG style = GetWindowLong(window, GWL_STYLE);
@@ -8863,7 +8903,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 				color = ODColorToHiColor(OwnerDraw::DisabledBorderColor);
 			}
 		}
-		OwnerDraw::DrawBeveledBorder(*AlternateSurface, rect, 2, color);
+		OwnerDraw::OD_Draw_Rect(*AlternateSurface, rect, 2, color);
 
 		Rect text_area = rect;
 		text_area.Width = rect.Width - 20;
@@ -8871,7 +8911,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 		Rect arrow_rect = rect;
 		arrow_rect.X = display_rect.right - 19;
 		arrow_rect.Y += 1;
-		ODDrawArrowBitmap(AlternateSurface, arrow_rect, dropped, dropped, data->disabled == 1);
+		ODDrawArrowBitmap(AlternateSurface, arrow_rect, dropped, dropped, data->disabled == true);
 
 		if (style & WS_DISABLED) {
 			ODFillRectTrans(&rect, AlternateSurface, 0, data->alpha);
@@ -8883,11 +8923,11 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 			WNDPROC item_proc = Find_Original_Proc(owner);
 			_buffer[0] = 0;
 			int item = CallWindowProc(item_proc, owner, LB_GETITEMDATA, sel, 0);
-			if (item == -1 || item == 0) {
+			if (item == LB_ERR || item == 0) {
 				item = CallWindowProc(item_proc, owner, CB_GETITEMDATA, sel, 0);
 			}
-			if (item != -1 && item != 0) {
-				Copy_Wide_Text(_buffer, ((OwnerDraw::WinNode *)item)->text, 256);
+			if (item != CB_ERR && item != 0) {
+				Copy_Wide_Text(_buffer, ((OwnerDraw::WinNode *)item)->text, ARRAY_SIZE(_buffer));
 			}
 
 			int text_color = OwnerDraw::PrimaryTextColor;
@@ -8901,7 +8941,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 				text_color = OwnerDraw::DisabledTextColor;
 			}
 
-			if (data->UseItemColorOverrides && sel >= 0 && sel < 50 && data->ComboBox.itemColors[sel] >= 0) {
+			if (data->UseItemColorOverrides && sel >= 0 && sel < ARRAY_SIZE(data->ComboBox.itemColors) && data->ComboBox.itemColors[sel] >= 0) {
 				Rect fill = text_area;
 				Inset_Rect(&fill, 2);
 				text_color = data->ComboBox.itemColors[sel];
@@ -8919,7 +8959,7 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 
 			RECT text_rect = display_rect;
 			text_rect.left += 2;
-			OwnerDraw::DrawWideText(AlternateSurface, _buffer, (LTRBStruct *)&text_rect, font, text_color, 4, 0xc, 0, 0, 0);
+			OwnerDraw::DrawWideText(AlternateSurface, _buffer, (LTRBStruct *)&text_rect, font, text_color, DT_VCENTER, 0xc, 0, 0, 0);
 			ValidateRect(window, NULL);
 			result = 0;
 			pass_on = false;
@@ -8940,12 +8980,12 @@ LRESULT CALLBACK OwnerDraw::ComboBoxHandler(HWND window, UINT message, WPARAM wp
 }
 
 // FUNCTION: GAMEMD 0x00618D40
-LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::ListBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	BOOL wide_messages = TRUE;
 	WinData * data;
 	WNDPROC previous = NULL;
-	DialogProcs.getValue(window, previous);
+	OriginalWndProcs.getValue(window, previous);
 	HWND parent = GetParent(window);
 	int needs_scrollbar = -1;
 	int max_position = 0;
@@ -9000,7 +9040,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		case OD_FINDSTRING:
 		case OD_FINDSTRINGEXACT:
 		case OD_SELECTSTRING:
-			Char_To_Wide(converted, (char const *)lparam, 0x1400);
+			Char_To_Wide(converted, (char const *)lparam, ARRAY_SIZE(converted));
 			lparam = (LPARAM)converted;
 		case OD_FINDSTRINGW:
 		case OD_FINDSTRINGEXACTW:
@@ -9008,11 +9048,11 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			call_default = false;
 			int count = SendMessage(window, LB_GETCOUNT, 0, 0);
 			BOOL found = FALSE;
-			if (count == -1) break;
+			if (count == LB_ERR) break;
 			for (index = (int)wparam; index < count; ++index) {
 				if (found) break;
 				result = CallWindowProc(previous, window, LB_GETITEMDATA, index, 0);
-				if (result != -1) {
+				if (result != LB_ERR) {
 					WinNode * node = (WinNode *)result;
 					if (message == OD_FINDSTRINGEXACT || message == OD_FINDSTRINGEXACTW) {
 						found = (wcsicmp((wchar_t *)lparam, node->text) == 0);
@@ -9023,7 +9063,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 				}
 			}
 			if (!found) {
-				result = -1;
+				result = LB_ERR;
 			} else if (message == OD_SELECTSTRING) {
 				result = SendMessage(window, LB_SETCURSEL, result, 0);
 			}
@@ -9107,7 +9147,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 					result = CallWindowProc(previous, window, LB_INSERTSTRING, wparam, (LPARAM)Wide_To_Narrow((wchar_t *)lparam));
 				}
 			}
-			if (result == -1 || result == -2) break;
+			if (result == LB_ERR || result == LB_ERRSPACE) break;
 			{
 				LRESULT position = result;
 				int length;
@@ -9444,10 +9484,10 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 			LRESULT paint_disabled = SendMessage(window, OD_DISABLEPAINT, 0, TRUE);
 			if (style & LBS_MULTIPLESEL) {
 				int select = (SendMessage(window, LB_GETSEL, index, 0) == 0);
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER, NULL);
 				SendMessage(window, LB_SETSEL, select, index);
 			} else if (!(style & LBS_NOSEL)) {
-				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000, 0);
+				VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER, NULL);
 				SendMessage(window, LB_SETCURSEL, index, 0);
 			}
 			SendMessage(window, OD_DISABLEPAINT, 0, paint_disabled);
@@ -9572,8 +9612,8 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 		case WM_PAINT: {
 			call_default = false;
 			BitFont * font = data->Font;
-			CopyDimmedBackground(content_rect, window, data->alpha);
-			DrawBeveledBorder(*AlternateSurface, content_rect, 2, -1);
+			ODDrawDimmedBackground(content_rect, window, data->alpha);
+			OD_Draw_Rect(*AlternateSurface, content_rect, 2, -1);
 			int fill_color = ODColorToHiColor(ListSelectionFillColor);
 			RECT update_rect;
 			if (GetUpdateRect(window, &update_rect, FALSE)) {
@@ -9587,7 +9627,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 							break;
 						}
 						wchar_t string[512];
-						Get_Item_Text(window, index, string, 512);
+						Get_Item_Text(window, index, string, ARRAY_SIZE(string));
 						ArrayList<ColumnData> * columns = data->ListBox.columns;
 						if (columns != NULL) {
 							if (SendMessage(window, LB_GETSEL, index, 0) > 0) {
@@ -9611,7 +9651,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 									if (cell->type == CellData::TEXT) {
 										wcscpy(string, cell->string.get());
 									} else if (cell->type == CellData::PRIMARY) {
-										Get_Item_Text(window, index, string, 0x200);
+										Get_Item_Text(window, index, string, ARRAY_SIZE(string));
 									}
 									int color = cell->color;
 									if (color == -1) {
@@ -9639,7 +9679,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 										wcscat(string, L"...");
 										font->GetTextDimension(string, &dim.X, &dim.Y, 0);
 									}
-									PrintTextFixedLength(color, font, area, string, wcslen(string), 0, 0, 0, 0);
+									PrintTextFixedLength(color, font, area, string, wcslen(string), TEXT_ALIGN_START, TEXT_ALIGN_START, NULL, 0);
 								} else if (cell->type == CellData::SURFACE) {
 									if (cell->surf) {
 										height = cell->surf->Get_Height();
@@ -9665,7 +9705,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 									} else {
 										color = DSurface::Build_Hicolor_Pixel(0xc0, 0, 0);
 									}
-									BlendGradientRect(bar, *AlternateSurface, color, (ping << 16) / 1000);
+									ODDrawGradientRect(bar, *AlternateSurface, color, (ping << 16) / 1000);
 								}
 							}
 							ReleaseDC(window, dc);
@@ -9692,7 +9732,7 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 							text_rect.Y = display_rect.top + item_rect.top;
 							text_rect.Width = item_rect.right - item_rect.left;
 							text_rect.Height = item_rect.bottom - item_rect.top;
-							PrintTextFixedLength(text_color, font, text_rect, string, wcslen(string), 0, 0, NULL, 0);
+							PrintTextFixedLength(text_color, font, text_rect, string, wcslen(string), TEXT_ALIGN_START, TEXT_ALIGN_START, NULL, 0);
 						}
 					}
 					++index;
@@ -9842,8 +9882,8 @@ LRESULT CALLBACK OwnerDraw::ListBoxHandler(HWND window, UINT message, WPARAM wpa
 }
 
 // FUNCTION: GAMEMD 0x0061C690
-// OwnerDraw::ScrollBarHandler
-LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::ScrollBarCtrlProc
+LRESULT CALLBACK OwnerDraw::ScrollBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	RECT client_rect;
 	RECT display_rect;
@@ -9945,7 +9985,7 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			OwnerDraw::DialogProcs.getValue(window, proc);
+			OwnerDraw::OriginalWndProcs.getValue(window, proc);
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 
@@ -10013,7 +10053,7 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 			if (data->disabled) {
 				color = ODColorToHiColor(OwnerDraw::AltBorderColor);
 			}
-			OwnerDraw::DrawBeveledBorder(*AlternateSurface, full_rect, 2, color);
+			OwnerDraw::OD_Draw_Rect(*AlternateSurface, full_rect, 2, color);
 
 			Rect grip_rect(display_rect.left, grip_top + display_rect.top, client_rect.right, grip_bottom - grip_top);
 			full_rect = grip_rect;
@@ -10063,7 +10103,7 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 			src_rect.Y = 0;
 			AlternateSurface->Blit_From(full_rect, *data->cachedSurface, src_rect);
 			ODDrawEdgeGlows(*AlternateSurface, up_rect, up_pressed == 0, 2, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha);
-			ODDrawArrowBitmap(AlternateSurface, up_rect, 1, up_pressed, data->disabled);
+			ODDrawArrowBitmap(AlternateSurface, up_rect, TRUE, up_pressed, data->disabled);
 
 			Rect down_rect(display_rect.left, display_rect.bottom - 22, client_rect.right, 22);
 			full_rect = down_rect;
@@ -10072,7 +10112,7 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 			src_rect.Y = client_rect.bottom - 22;
 			AlternateSurface->Blit_From(full_rect, *data->cachedSurface, src_rect);
 			ODDrawEdgeGlows(*AlternateSurface, down_rect, down_pressed == 0, 2, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha, OwnerDraw::ScrollButtonBevelAlpha);
-			ODDrawArrowBitmap(AlternateSurface, down_rect, 0, down_pressed, data->disabled);
+			ODDrawArrowBitmap(AlternateSurface, down_rect, FALSE, down_pressed, data->disabled);
 
 			ValidateRect(window, NULL);
 			break;
@@ -10238,8 +10278,8 @@ LRESULT CALLBACK OwnerDraw::ScrollBarHandler(HWND window, UINT message, WPARAM w
 }
 
 // FUNCTION: GAMEMD 0x0061D6D0
-// OwnerDraw::ProgressHandler
-LRESULT CALLBACK OwnerDraw::ProgressHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::ProgressBarCtrlProc
+LRESULT CALLBACK OwnerDraw::ProgressBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	RECT rect;
 	Get_Display_Rect(window, &rect);
@@ -10284,7 +10324,7 @@ LRESULT CALLBACK OwnerDraw::ProgressHandler(HWND window, UINT message, WPARAM wp
 			int pos = (data->ProgressBar.position << 16) / (data->ProgressBar.maximum - data->ProgressBar.minimum);
 			int color = 0x000000FF;
 			color = ODColorToHiColor(color);
-			OwnerDraw::BlendGradientRect(destrect, *AlternateSurface, color, pos);
+			OwnerDraw::ODDrawGradientRect(destrect, *AlternateSurface, color, pos);
 			ValidateRect(window, NULL);
 			break;
 		}
@@ -10294,8 +10334,8 @@ LRESULT CALLBACK OwnerDraw::ProgressHandler(HWND window, UINT message, WPARAM wp
 }
 
 // FUNCTION: GAMEMD 0x0061D950
-// OwnerDraw::TrackBarHandler
-LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::TrackBarCtrlProc
+LRESULT CALLBACK OwnerDraw::TrackBarCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	bool play_click = true;
 
@@ -10330,7 +10370,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 	if (!range) {
 		WNDPROC proc = NULL;
-		OwnerDraw::DialogProcs.getValue(window, proc);
+		OwnerDraw::OriginalWndProcs.getValue(window, proc);
 
 		int maximum = CallWindowProc(proc, window, TBM_GETRANGEMAX, 0, 0);
 		minimum = CallWindowProc(proc, window, TBM_GETRANGEMIN, 0, 0);
@@ -10388,7 +10428,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		case WM_NCHITTEST:
 		case WM_GETDLGCODE: {
 			WNDPROC proc = NULL;
-			OwnerDraw::DialogProcs.getValue(window, proc);
+			OwnerDraw::OriginalWndProcs.getValue(window, proc);
 			return CallWindowProc(proc, window, message, wparam, lparam);
 		}
 
@@ -10475,13 +10515,13 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 			Rect frame_rect = disp_rect;
 			frame_rect.Width = disp_rect.Width - number_width;
-			OwnerDraw::DrawBeveledBorder(*AlternateSurface, frame_rect, 2, frame_color);
+			OwnerDraw::OD_Draw_Rect(*AlternateSurface, frame_rect, 2, frame_color);
 
 			Rect number_rect = disp_rect;
 			int inset = (show_numbers != 0) + 1;
 			number_rect.X = inset - number_width + disp_rect.Width + disp_rect.X;
 			number_rect.Width = number_width - inset;
-			OwnerDraw::DrawBeveledBorder(*AlternateSurface, number_rect, 2, frame_color);
+			OwnerDraw::OD_Draw_Rect(*AlternateSurface, number_rect, 2, frame_color);
 
 			if (show_numbers) {
 				wchar_t buffer[32];
@@ -10496,7 +10536,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 				RECT text_rect = paint_rect;
 				text_rect.left = paint_rect.right - 49;
-				OwnerDraw::DrawWideText(AlternateSurface, buffer, (LTRBStruct *)&text_rect, data->Font, text_color, 5, 0xc, 0, 0, 0);
+				OwnerDraw::DrawWideText(AlternateSurface, buffer, (LTRBStruct *)&text_rect, data->Font, text_color, DT_CENTER | DT_VCENTER, 0xc, 0, 0, 0);
 			}
 
 			ValidateRect(window, NULL);
@@ -10620,7 +10660,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 		SendMessage(parent, WM_HSCROLL, MAKEWPARAM(TB_THUMBTRACK, value + minimum), (LPARAM)window);
 
 		if (play_click == true && !data->TrackBar.clickSuppress) {
-			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, 0x2000);
+			VocClass::PlayGlobal(Rule->GenericClick, 1.0f, AUDIO_PAN_CENTER);
 		}
 	}
 
@@ -10630,7 +10670,7 @@ LRESULT CALLBACK OwnerDraw::TrackBarHandler(HWND window, UINT message, WPARAM wp
 
 
 // FUNCTION: GAMEMD 0x0061E700
-LRESULT CALLBACK OwnerDraw::GroupBoxButtonHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK OwnerDraw::GroupBoxCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	int i;
 
@@ -10654,7 +10694,7 @@ LRESULT CALLBACK OwnerDraw::GroupBoxButtonHandler(HWND window, UINT message, WPA
 
 			Rect caption(area.left + 10, area.top, width, area.bottom - area.top);
 
-			PrintTextFixedLength(PrimaryTextColor, NULL, caption, text, wcslen(text), 0, 0, AlternateSurface, 0);
+			PrintTextFixedLength(PrimaryTextColor, NULL, caption, text, wcslen(text), TEXT_ALIGN_START, TEXT_ALIGN_START, AlternateSurface, 0);
 
 			int shades[2] = {BevelLightColor, BevelShadowColor};
 			int colors[2];
@@ -10716,8 +10756,8 @@ LRESULT CALLBACK OwnerDraw::GroupBoxButtonHandler(HWND window, UINT message, WPA
 }
 
 // FUNCTION: GAMEMD 0x0061ECA0
-// OwnerDraw::HotkeyHandler
-LRESULT CALLBACK OwnerDraw::HotkeyHandler(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+// OwnerDraw::HotkeyCtrlProc
+LRESULT CALLBACK OwnerDraw::HotkeyCtrlProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	switch (message) {
 	case WM_PAINT: {
@@ -10735,11 +10775,11 @@ LRESULT CALLBACK OwnerDraw::HotkeyHandler(HWND window, UINT message, WPARAM wpar
 			}
 			wchar_t text[64];
 			int key = SendMessage(window, HKM_GETHOTKEY, 0, 0);
-			UI::GetKeyboardKeyString(key, text);
+			OwnerDraw::Build_Hotkey_String(key, text);
 			if (data->cachedSurface != NULL) {
 				AlternateSurface->Blit_From(alt_rect, *data->cachedSurface, win_rect);
 			}
-			OwnerDraw::DrawBeveledBorder(*AlternateSurface, alt_rect, 2, -1);
+			OwnerDraw::OD_Draw_Rect(*AlternateSurface, alt_rect, 2, -1);
 			if (wcslen(text) > 0) {
 				rect.left += 4;
 				rect.top += 4;
@@ -10760,13 +10800,13 @@ LRESULT CALLBACK OwnerDraw::HotkeyHandler(HWND window, UINT message, WPARAM wpar
 	}
 
 	WNDPROC proc = NULL;
-	OwnerDraw::DialogProcs.getValue(window, proc);
+	OwnerDraw::OriginalWndProcs.getValue(window, proc);
 	return CallWindowProc(proc, window, message, wparam, lparam);
 }
 
 // FUNCTION: GAMEMD 0x0061EF70
-// UI::GetKeyboardKeyString
-void __fastcall UI::GetKeyboardKeyString(unsigned short key, wchar_t *buffer)
+// OwnerDraw::Build_Hotkey_String
+void __fastcall OwnerDraw::Build_Hotkey_String(unsigned short key, wchar_t *buffer)
 {
 	char key_name[32];
 	char text[500];
@@ -10774,22 +10814,22 @@ void __fastcall UI::GetKeyboardKeyString(unsigned short key, wchar_t *buffer)
 
 	text[0] = 0;
 	buffer[0] = 0;
-	if ((modifier & 8) == 0) {
+	if ((modifier & (WWKEY_RLS_BIT >> 8)) == 0) {
 		UINT lparam;
 
-		if (modifier & 4) {
+		if (modifier & (WWKEY_ALT_BIT >> 8)) {
 			lparam = (MapVirtualKey(VK_MENU, 0) << 16) | 0x2000001;
 			GetKeyNameText(lparam, key_name, sizeof(key_name));
 			strcat(text, key_name);
 			strcat(text, "+");
 		}
-		if (modifier & 2) {
+		if (modifier & (WWKEY_CTRL_BIT >> 8)) {
 			lparam = (MapVirtualKey(VK_CONTROL, 0) << 16) | 0x2000001;
 			GetKeyNameText(lparam, key_name, sizeof(key_name));
 			strcat(text, key_name);
 			strcat(text, "+");
 		}
-		if (modifier & 1) {
+		if (modifier & (WWKEY_SHIFT_BIT >> 8)) {
 			lparam = (MapVirtualKey(VK_SHIFT, 0) << 16) | 0x2000001;
 			GetKeyNameText(lparam, key_name, sizeof(key_name));
 			strcat(text, key_name);
@@ -11206,8 +11246,8 @@ COLORREF ODPixelToPaletteColor(unsigned short pixel)
 namespace OwnerDraw
 {
 // FUNCTION: GAMEMD 0x006208F0
-// OwnerDraw::DrawBeveledBorder
-void DrawBeveledBorder(Surface & surf, Rect const & rect, int offset, int color)
+// OwnerDraw::OD_Draw_Rect
+void OD_Draw_Rect(Surface & surf, Rect const & rect, int offset, int color)
 {
 	if (color == -1) {
 		color = ODColorToHiColor(DefaultBorderColor);
@@ -11326,14 +11366,14 @@ int __fastcall ODDrawTextBG(Surface *surface, wchar_t const *text, RECT *rect, B
 	font->SetClipMode(true);
 	font->SetBounds((LTRBStruct *)rect);
 	font->SetColor(pixel);
-	BitText::Instance->DrawText(font, surface, text, x, y, width, height, false, 0, 0);
+	BitText::Instance->DrawText(font, surface, text, x, y, width, height, DT_LEFT, 0, 0);
 	return 0;
 }
 
 
 // FUNCTION: GAMEMD 0x00621040
 // OwnerDraw::DrawWideText
-int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int p5, int p6, int p7, int p8)
+int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, LTRBStruct * rect, BitFont * font, unsigned color, int style, int unused1, int unused2, int reveal, int fade)
 {
 	unsigned pixel = (GetRValue(color) >> DSurface::RedLeft << DSurface::RedRight)
 		| (GetBValue(color) >> DSurface::BlueLeft << DSurface::BlueRight)
@@ -11342,7 +11382,7 @@ int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, 
 	int y = rect->Top;
 	int width = rect->Right - rect->Left;
 	int height = rect->Bottom - rect->Top;
-	if (style & 4) {
+	if (style & DT_VCENTER) {
 		int tw;
 		int th;
 		font->GetTextDimension(text, &tw, &th, width);
@@ -11351,7 +11391,7 @@ int __fastcall OwnerDraw::DrawWideText(Surface * surface, wchar_t const * text, 
 	font->SetClipMode(true);
 	font->SetBounds(rect);
 	font->SetColor(pixel);
-	BitText::Instance->DrawText(font, surface, text, x, y, width, height, style, p7, p8);
+	BitText::Instance->DrawText(font, surface, text, x, y, width, height, style, reveal, fade);
 	return 0;
 }
 
@@ -11387,7 +11427,7 @@ extern bool GameInFocus;
 
 // FUNCTION: GAMEMD 0x006211D0
 // OwnerDraw::PrintTextFixedLength
-int __fastcall OwnerDraw::PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int unknown)
+int __fastcall OwnerDraw::PrintTextFixedLength(unsigned color, BitFont * font, Rect const & rect, wchar_t const * text, int length, int x_alignment, int y_alignment, Surface * surface, int reveal)
 {
 	if (!GameInFocus) {
 		return 0;
@@ -11406,20 +11446,20 @@ int __fastcall OwnerDraw::PrintTextFixedLength(unsigned color, BitFont * font, R
 	int tw;
 	int th;
 	font->GetTextDimension(text, &tw, &th, width);
-	if (x_alignment == 1) {
+	if (x_alignment == TEXT_ALIGN_CENTER) {
 		x += (width - tw + 1) / 2;
-	} else if (x_alignment == 2) {
+	} else if (x_alignment == TEXT_ALIGN_CENTER_ON_START) {
 		x += -((tw + 1) / 2);
-	} else if (x_alignment == 3) {
+	} else if (x_alignment == TEXT_ALIGN_BEFORE_START) {
 		x += -1 - tw;
-	} else if (x_alignment == 4) {
+	} else if (x_alignment == TEXT_ALIGN_END) {
 		x += width - tw - 1;
 	}
-	if (y_alignment == 1) {
+	if (y_alignment == TEXT_ALIGN_CENTER) {
 		y += (height - th + 1) / 2;
-	} else if (y_alignment == 2) {
+	} else if (y_alignment == TEXT_ALIGN_CENTER_ON_START) {
 		y += -((th + 1) / 2);
-	} else if (y_alignment == 3) {
+	} else if (y_alignment == TEXT_ALIGN_BEFORE_START) {
 		y += -1 - th;
 	}
 	LTRBStruct bounds;
@@ -11430,7 +11470,7 @@ int __fastcall OwnerDraw::PrintTextFixedLength(unsigned color, BitFont * font, R
 	font->SetClipMode(true);
 	font->SetBounds(&bounds);
 	font->SetColor(pixel);
-	return BitText::Instance->Print(font, surface, text, x, y, length, unknown) - x;
+	return BitText::Instance->Print(font, surface, text, x, y, length, reveal) - x;
 }
 
 // FUNCTION: GAMEMD 0x006213A0
@@ -11465,7 +11505,7 @@ void OwnerDraw::Draw_Item(LPDRAWITEMSTRUCT drawit)
 }
 
 // FUNCTION: GAMEMD 0x006214B0
-void __fastcall OwnerDraw::CopyDimmedBackground(Rect const & rect, HWND hWnd, int alpha)
+void __fastcall OwnerDraw::ODDrawDimmedBackground(Rect const & rect, HWND hWnd, int alpha)
 {
 	OwnerDraw::WinData * winData = NULL;
 	OwnerDraw::WinData * parentWinData = NULL;
@@ -11535,7 +11575,7 @@ void __fastcall OwnerDraw::CopyDimmedBackground(Rect const & rect, HWND hWnd, in
 }
 
 // FUNCTION: GAMEMD 0x006217E0
-void __fastcall OwnerDraw::BlendGradientRect(Rect const & rect, Surface & surface, int color, int amount)
+void __fastcall OwnerDraw::ODDrawGradientRect(Rect const & rect, Surface & surface, int color, int amount)
 {
 	int fade = 1;
 	int run = (rect.Width * amount) >> 16;
@@ -11661,14 +11701,14 @@ void ODDrawBitsStrand(Rect const & rect, Surface & surface)
 }
 
 class ConvertClass;
-namespace OwnerDraw { void Paint(HWND window); }
+namespace OwnerDraw { void Draw_Dialog_Back(HWND window); }
 extern SHPStruct * PopupBackdropShape;
 extern SHPStruct * AlliedPopupBackdropShape;
 extern SHPStruct * SovietPopupBackdropShape;
 extern SHPStruct * YuriPopupBackdropShape;
-void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * rect, bool flag);
+void __fastcall Draw_Sidebar_Art(Surface * surface, Rect const * rect, bool command_bar_open);
 bool Is_Interface_Art_Loaded(void);
-void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool flag);
+void __fastcall Draw_Interface_Frame(Surface * surface, Rect const * rect, bool hide_button);
 void __fastcall Draw_Dialog_Backdrop(Surface * surface, Rect const * area, ConvertClass * convert, SHPStruct * shape800, SHPStruct * shape);
 void __fastcall Draw_Side_Panel_Top(Surface * surface, Rect const * rect);
 void __fastcall Draw_Side_Panel_Button(Surface * surface, Rect const * rect);
@@ -11678,7 +11718,7 @@ ConvertClass * Get_Dialog_Y_Converter(void);
 ConvertClass * Get_Dialog_N_Converter(void);
 
 // FUNCTION: GAMEMD 0x00621E90
-void __fastcall OwnerDraw::Paint(HWND window)
+void __fastcall OwnerDraw::Draw_Dialog_Back(HWND window)
 {
 	WinData * entry = Find_Data(window);
 	if (entry == NULL) {
@@ -11708,7 +11748,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 		}
 
 		int mode = entry->LayoutBand;
-		if (mode == 1) {
+		if (mode == DIALOG_BAND_MENU) {
 			if (Session.Is_In_Game()) {
 				Draw_Sidebar_Art(surf, &rFull, false);
 			} else if (Is_Interface_Art_Loaded()) {
@@ -11728,7 +11768,7 @@ void __fastcall OwnerDraw::Paint(HWND window)
 					Draw_Side_Score_Screen_Transition(surf, &rFull);
 				}
 			}
-		} else if (mode == 2) {
+		} else if (mode == DIALOG_BAND_POPUP) {
 			Rect dst = rFull;
 			dst.X = 0;
 			dst.Y = 0;
@@ -11738,10 +11778,10 @@ void __fastcall OwnerDraw::Paint(HWND window)
 			ConvertClass * palette;
 			if (Session.Is_In_Game()) {
 				int theme = Scen->PlayerSideIndex;
-				if (theme == 0) {
+				if (theme == SIDE_GDI) {
 					shape = AlliedPopupBackdropShape;
 					palette = Get_Dialog_Converter();
-				} else if (theme == 1) {
+				} else if (theme == SIDE_NOD) {
 					shape = SovietPopupBackdropShape;
 					palette = Get_Dialog_Converter();
 				} else {
@@ -11845,7 +11885,7 @@ int OwnerDraw::Release_Mouse(void)
 void __fastcall Add_Modeless_Dialog(HWND dialog);
 
 // FUNCTION: GAMEMD 0x00622650
-HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
+HWND __fastcall OwnerDraw::Begin_Dialog(int resource, DLGPROC proc, int param)
 {
 	LPCDLGTEMPLATE templ = (LPCDLGTEMPLATE)Fetch_Resource((LPCSTR)(int)MAKEINTRESOURCE(resource), RT_DIALOG);
 	if (templ == NULL) {
@@ -11881,7 +11921,7 @@ HWND __fastcall UI::BeginDialog(int resource, DLGPROC proc, int param)
 }
 
 // FUNCTION: GAMEMD 0x00622720
-void __fastcall UI::EndDialog(HWND window)
+void __fastcall OwnerDraw::End_Dialog(HWND window)
 {
 	Keyboard->Clear();
 	Play_Dialog_Move_Out(window);
@@ -11933,13 +11973,13 @@ void __fastcall Center_Window_Within_Window(HWND window);
 extern const int LowResWidth;
 
 extern const int LowResHeight;
-namespace UI { void __fastcall RegisterWindow(HWND window, int type); }
+namespace OwnerDraw { void __fastcall Show_Dialog(HWND window, int type); }
 
 // FUNCTION: GAMEMD 0x00622820
-// UI::RegisterWindow
-void __fastcall UI::RegisterWindow(HWND window, int type)
+// OwnerDraw::Show_Dialog
+void __fastcall OwnerDraw::Show_Dialog(HWND window, int type)
 {
-	OwnerDraw::PrepareDialogChildControls(window, 0);
+	OwnerDraw::Subclass_Dialog(window, 0);
 	Resize_Dialogs(window);
 	OwnerDraw::SetDialogID(window, type);
 	if (!Session.Is_In_Game()) {
@@ -11948,13 +11988,13 @@ void __fastcall UI::RegisterWindow(HWND window, int type)
 	OwnerDraw::UpdateTopPanelAnimationFlag(window);
 	OwnerDraw::UpdateButtonAnimationFlag(window);
 	OwnerDraw::UpdateMainScreenAnimationFlag(window);
-	OwnerDraw::UpdateFlagD8FromDialogID(window);
+	OwnerDraw::UpdateScoreAnimationFlag(window);
 	Init_Compact_Dialog_Controls(window);
-	if (OwnerDraw::TrySetDialogLayoutBand1(window)) {
+	if (OwnerDraw::Classify_Menu_Dialog(window)) {
 		int const layout[2] = { LowResWidth, LowResHeight };
 		OwnerDraw::UpdateControlPosition(window, (LPARAM)layout);
 	} else {
-		OwnerDraw::TrySetDialogLayoutBand2(window);
+		OwnerDraw::Classify_Popup_Dialog(window);
 	}
 	Classify_Layout_Bands(window);
 	Init_Control_Animations(window);
@@ -11962,10 +12002,10 @@ void __fastcall UI::RegisterWindow(HWND window, int type)
 }
 
 
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // FUNCTION: GAMEMD 0x00622B50
-int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+int __fastcall OwnerDraw::Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
 	switch (message) {
 		case WM_DESTROY:
@@ -11985,7 +12025,7 @@ int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPA
 					ValidateRect(window, NULL);
 					return 1;
 				}
-				OwnerDraw::Paint(window);
+				OwnerDraw::Draw_Dialog_Back(window);
 				Slide_Pending_Dialog(window);
 				ValidateRect(window, NULL);
 			}
@@ -11998,9 +12038,9 @@ int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPA
 		case WM_INITDIALOG:
 			++_dialog_count;
 			if (lparam != 0) {
-				UI::RegisterWindow(window, *(unsigned short *)lparam);
+				OwnerDraw::Show_Dialog(window, *(unsigned short *)lparam);
 			} else {
-				UI::RegisterWindow(window, 0);
+				OwnerDraw::Show_Dialog(window, 0);
 			}
 			SetFocus(window);
 			return 0;
@@ -12051,11 +12091,11 @@ int __fastcall UI::StandardWndProc(HWND window, UINT message, WPARAM wparam, LPA
 	return 0;
 }
 
-namespace UI { bool Updated(void); }
+namespace OwnerDraw { bool Dialog_Message_Handler(void); }
 
 // FUNCTION: GAMEMD 0x00623120
-// UI::Updated
-bool UI::Updated(void)
+// OwnerDraw::Dialog_Message_Handler
+bool OwnerDraw::Dialog_Message_Handler(void)
 {
 	Windows_Message_Handler();
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Session.NetOpen || Session.Suspended) {
@@ -12106,12 +12146,12 @@ int OwnerDraw::Move_Dialog(HWND window, int x, int y)
 	return(MoveWindow(window, rect2.left, rect2.top, rect2.right, rect2.bottom, FALSE));
 }
 
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 // FUNCTION: GAMEMD 0x00623230
 HWND OwnerDraw::Custom_Message_Box(wchar_t const * btn1txt, wchar_t const * btn2txt, bool * cancelled)
 {
-	HWND dlg = UI::BeginDialog(IDD_MSGBOX_1, (DLGPROC)Custom_Message_Box_Proc, 0);
+	HWND dlg = OwnerDraw::Begin_Dialog(IDD_MSGBOX_1, (DLGPROC)Custom_Message_Box_Proc, 0);
 	if (dlg != NULL) {
 		SetWindowLong(dlg, 8, (LONG)cancelled);
 		HWND label = GetDlgItem(dlg, IDC_MSGBOX_TEXT);
@@ -12129,7 +12169,7 @@ HWND OwnerDraw::Custom_Message_Box(wchar_t const * btn1txt, wchar_t const * btn2
 // FUNCTION: GAMEMD 0x006232B0
 LRESULT CALLBACK Custom_Message_Box_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	LRESULT res = UI::StandardWndProc(window, message, wparam, lparam);
+	LRESULT res = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (res == 0) {
 		if (message == WM_COMMAND && wparam == IDC_CANCEL) {
 			bool * cancelled = (bool *)GetWindowLong(window, DWL_USER);
@@ -12155,18 +12195,18 @@ void OwnerDraw::Set_Custom_Message_Box_Text(HWND window, wchar_t const * text)
 OwnerDraw::WinData::WinData(void)
 {
 	memset(this, 0, sizeof(*this));
-	ControlType = 0xb;
+	ControlType = CONTROL_OTHER;
 	Font = BitFont::Instance;
 	editText = new WideWstring();
 	caretIndex = 0;
 	StaticLoopMovie = 0;
-	StaticSoundIndex = -1;
+	StaticSoundIndex = VOC_NONE;
 }
 
 // FUNCTION: GAMEMD 0x006233A0
 OwnerDraw::WinData::~WinData(void)
 {
-	Set_Text((wchar_t const *)0);
+	Set_Text((wchar_t const *)NULL);
 	while (nodes != NULL) {
 		WinNode *node = nodes;
 		Remove_Node(node);
@@ -12177,7 +12217,7 @@ OwnerDraw::WinData::~WinData(void)
 // FUNCTION: GAMEMD 0x00623420
 OwnerDraw::WinNode * OwnerDraw::WinData::Add_Node(int length)
 {
-	WinNode * node = (WinNode *)operator new(length * 2 + 0x12);
+	WinNode * node = (WinNode *)operator new(sizeof(WinNode) + (length + 1) * sizeof(wchar_t));
 	if (node != NULL) {
 		node->text = (wchar_t *)(node + 1);
 		node->next = nodes;
@@ -12234,7 +12274,7 @@ void OwnerDraw::WinData::Set_Text(wchar_t const * str)
 		text = NULL;
 	}
 	if (str != NULL && *str != 0) {
-		text = (wchar_t *)operator new(wcslen(str) * 2 + 2);
+		text = (wchar_t *)operator new((wcslen(str) + 1) * sizeof(wchar_t));
 		wcscpy(text, str);
 	}
 }
@@ -12295,7 +12335,7 @@ int __fastcall Clear_ComboBox(HWND list)
 }
 
 int CALLBACK Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
-namespace UI { int __fastcall StandardWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
+namespace OwnerDraw { int __fastcall Default_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam); }
 
 namespace OwnerDraw {
 extern wchar_t IMECompositionString[];
@@ -12315,13 +12355,13 @@ inline T Edit_Text_Maximum(T a, T b)
 void __fastcall Draw_Edit_Text(
 	Surface *surface, Rect *rect, wchar_t *text, int caret,
 	BitFont *font, unsigned int color, int *scroll, int ime,
-	int password, int frame, int unknown9)
+	int password, int frame, int reveal)
 {
 	wchar_t buffer[0x800];
 	int caret_x = -1;
 	int composition_length = 0;
 	int composing = 0;
-	if (text == 0) {
+	if (text == NULL) {
 		text = L"";
 	}
 	int text_length = wcslen(text);
@@ -12334,14 +12374,14 @@ void __fastcall Draw_Edit_Text(
 		composing = OwnerDraw::IMEComposing;
 	}
 	buffer[0] = 0;
-	wcsncpy(buffer, text, 0x800);
+	wcsncpy(buffer, text, ARRAY_SIZE(buffer));
 	if (composition_length) {
 		wcsncpy(&buffer[caret], OwnerDraw::IMECompositionString,
-				0x800 - caret);
+				ARRAY_SIZE(buffer) - caret);
 		wcsncpy(&buffer[composition_length + caret], &text[caret],
-				0x800 - composition_length - caret);
+				ARRAY_SIZE(buffer) - composition_length - caret);
 	}
-	buffer[0x7FF] = 0;
+	buffer[ARRAY_SIZE(buffer) - 1] = 0;
 	int length = wcslen(buffer);
 	if (password && length > 0) {
 		wchar_t *p = buffer;
@@ -12391,7 +12431,7 @@ void __fastcall Draw_Edit_Text(
 	}
 	if (lead) {
 		int width = OwnerDraw::PrintTextFixedLength(
-			color, font, *rect, text, lead, 0, 0, surface, unknown9);
+			color, font, *rect, text, lead, TEXT_ALIGN_START, TEXT_ALIGN_START, surface, reveal);
 		rect->X += width;
 		rect->Width -= width;
 		if (rect->Width < 0) {
@@ -12411,7 +12451,7 @@ void __fastcall Draw_Edit_Text(
 		if (composed > 0) {
 			int width = OwnerDraw::PrintTextFixedLength(
 				OwnerDraw::ImeCompositionTextColor, font, *rect,
-				text, composed, 0, 0, surface, unknown9);
+				text, composed, TEXT_ALIGN_START, TEXT_ALIGN_START, surface, reveal);
 			rect->X += width;
 			rect->Width -= width;
 			if (rect->Width < 0) {
@@ -12424,7 +12464,7 @@ void __fastcall Draw_Edit_Text(
 			if (rest) {
 				int width = OwnerDraw::PrintTextFixedLength(
 					OwnerDraw::ImeCompositionTextColor, font, *rect,
-					text, rest, 0, 0, surface, unknown9);
+					text, rest, TEXT_ALIGN_START, TEXT_ALIGN_START, surface, reveal);
 				rect->X += width;
 				rect->Width -= width;
 				if (rect->Width < 0) {
@@ -12438,7 +12478,7 @@ void __fastcall Draw_Edit_Text(
 	}
 	if (after) {
 		int width = OwnerDraw::PrintTextFixedLength(
-			color, font, *rect, text, after, 0, 0, surface, unknown9);
+			color, font, *rect, text, after, TEXT_ALIGN_START, TEXT_ALIGN_START, surface, reveal);
 		rect->X += width;
 		rect->Width -= width;
 		if (rect->Width < 0) {
@@ -12462,7 +12502,7 @@ void __fastcall Draw_Edit_Text(
 bool __fastcall Prompt_Dialog(wchar_t const * text)
 {
 	int result = -1;
-	HWND dialog = UI::BeginDialog(IDD_PROMPT, (DLGPROC)Prompt_Dialog_Proc, 0);
+	HWND dialog = OwnerDraw::Begin_Dialog(IDD_PROMPT, (DLGPROC)Prompt_Dialog_Proc, 0);
 	if (dialog != NULL) {
 		HWND item = GetDlgItem(dialog, IDC_MSGBOX_TEXT);
 		SendMessage(item, OD_SETTEXTW, 0, (LPARAM)text);
@@ -12478,7 +12518,7 @@ bool __fastcall Prompt_Dialog(wchar_t const * text)
 				}
 			}
 		}
-		UI::EndDialog(dialog);
+		OwnerDraw::End_Dialog(dialog);
 	}
 	return result == IDC_PROMPT_OK;
 }
@@ -12486,13 +12526,13 @@ bool __fastcall Prompt_Dialog(wchar_t const * text)
 // FUNCTION: GAMEMD 0x00623DA0
 int CALLBACK Prompt_Dialog_Proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
-	int handled = UI::StandardWndProc(window, message, wparam, lparam);
+	int handled = OwnerDraw::Default_Dialog_Proc(window, message, wparam, lparam);
 	if (handled) {
 		return handled;
 	}
 	int *result = (int *)GetWindowLong(window, DWL_USER);
 	if (message == WM_COMMAND) {
-		int id = wparam & 0xffff;
+		int id = LOWORD(wparam);
 		if (id >= IDC_CANCEL && id <= IDC_PROMPT_OK) {
 			*result = id;
 		}
@@ -12611,13 +12651,13 @@ void CALLBACK Set_Dialog_Waiting_Proc(HWND dialog, int unused)
 {
 	OwnerDraw::WinData *data = Get_Data(dialog);
 	if (data != NULL) {
-		data->IsWaiting = 1;
+		data->IsWaiting = true;
 	}
 }
 
 // FUNCTION: GAMEMD 0x00624110
 OwnerDraw::SimpleDialogControl::SimpleDialogControl(void)
-	: Field4(0), Field8(false)
+	: Outcome(0), Closed(false)
 {
 }
 
@@ -12629,24 +12669,24 @@ OwnerDraw::SimpleDialogControl::~SimpleDialogControl(void)
 // FUNCTION: GAMEMD 0x00624140
 void OwnerDraw::SimpleDialogControl::F1(HWND window, int value)
 {
-	Field4 = value;
+	Outcome = value;
 	OwnerDraw::WinData *data = Get_Data(window);
 	if (data != NULL) {
-		data->IsWaiting = 1;
+		data->IsWaiting = true;
 	}
-	Field8 = true;
+	Closed = true;
 }
 
 // FUNCTION: GAMEMD 0x006241C0
 bool OwnerDraw::SimpleDialogControl::F2(void)
 {
-	return Field8;
+	return Closed;
 }
 
 // FUNCTION: GAMEMD 0x006241D0
 int OwnerDraw::SimpleDialogControl::F3(void)
 {
-	return Field4;
+	return Outcome;
 }
 
 // FUNCTION: GAMEMD 0x006241E0
@@ -12660,7 +12700,7 @@ void __fastcall Title_Screen_Restore(bool force);
 // FUNCTION: GAMEMD 0x006241F0
 int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogControl *control)
 {
-	HWND dialog = UI::BeginDialog(resource, proc, (int)control);
+	HWND dialog = OwnerDraw::Begin_Dialog(resource, proc, (int)control);
 	if (dialog == NULL) {
 		control->F1(NULL, 0);
 		return 0;
@@ -12677,7 +12717,7 @@ int __fastcall Run_Dialog_Control(int resource, DLGPROC proc, OwnerDraw::DialogC
 		}
 		Title_Screen_Restore(false);
 	}
-	UI::EndDialog(dialog);
+	OwnerDraw::End_Dialog(dialog);
 	return control->F3();
 }
 
@@ -12686,21 +12726,21 @@ bool __fastcall Has_Dimmed_Background(HWND control)
 {
 	HWND key = control;
 	char name[128];
-	GetClassName(control, name, 128);
-	if (strcmp(name, "Edit") == 0) {
+	GetClassName(control, name, sizeof(name));
+	if (strcmp(name, WC_EDIT) == 0) {
 		return true;
 	}
 	if (strcmp(name, "NewEdit") == 0) {
 		return true;
 	}
-	if (strcmp(name, "ListBox") == 0) {
+	if (strcmp(name, WC_LISTBOX) == 0) {
 		OwnerDraw::WinData *data = NULL;
 		if (OwnerDraw::Dialogs.getPointer(key, &data)) {
-			return data->ControlType == 1;
+			return data->ControlType == CONTROL_EDIT;
 		}
 	}
-	if (strcmp(name, "ComboBox") == 0) {
-		return (GetWindowLong(key, GWL_STYLE) & 3) != 3;
+	if (strcmp(name, WC_COMBOBOX) == 0) {
+		return (GetWindowLong(key, GWL_STYLE) & CBS_DROPDOWNLIST) != CBS_DROPDOWNLIST;
 	}
 	return false;
 }

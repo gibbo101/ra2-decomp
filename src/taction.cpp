@@ -72,10 +72,29 @@ void __fastcall Hold_Scenario(int seconds);
 
 void __fastcall RecalcLighting(int r, int g, int b, bool tint);
 void __fastcall Clear_Smudges(MapClass * map);
-int DAT_00842AFC[SHOWER_COUNT] = {1, 5, 9, 15};
+int MeteorShowerCounts[SHOWER_COUNT] = {1, 5, 9, 15};
 BulletClass * __fastcall Create_Bullet(BulletTypeClass const * type, AbstractClass * target, TechnoClass * owner, int damage, WarheadTypeClass const * warhead, int speed, bool bright);
 bool __fastcall Index_IsMP(int index);
 #include "chronoscreen.h"
+#include "audattr.h"
+#include "voxtype.hh"
+
+// How the parameter of an action is written in the INI file.
+enum ParamCodeType {
+	PARAM_CODE_OTHER,
+	PARAM_CODE_TEAM,
+	PARAM_CODE_TRIGGER,
+	PARAM_CODE_TAG,
+	PARAM_CODE_TEXT,
+	PARAM_CODE_TEAM_AND_TIME,
+	PARAM_CODE_SPEECH,
+	PARAM_CODE_SOUND,
+	PARAM_CODE_THEME,
+	PARAM_CODE_NUMBER_AND_TECHNO,
+	PARAM_CODE_BUILDING_AND_LOCATION,
+	PARAM_CODE_NUMBER_AND_SUPER
+};
+
 HouseClass * __fastcall FindByPlayerAt(int index);
 
 DynamicVectorClass<TActionClass *> Actions;
@@ -83,13 +102,13 @@ DynamicVectorClass<TActionClass *> Actions;
 void __fastcall Load_Interface_Art(void);
 void __fastcall Free_Interface_Art(void);
 void __fastcall Toggle_Display_Mode(bool enable);
-void __fastcall Play_Movie(VQType movie, ThemeType theme, bool a, bool b, bool c);
+void __fastcall Play_Movie(VQType movie, ThemeType theme, bool clrscrn_after, bool stretch, bool clrscrn_before);
 
 void __fastcall Sound_Stop_At(Coord const * coord, int mask);
 void __fastcall Play_Ingame_Movie(VQType movie, bool pause);
 
 void __fastcall Lock_Scenario_Input(void);
-extern bool UserInputLocked;
+extern bool IgnoreInput;
 void __fastcall Center_On_Base(void);
 
 VoxType __fastcall Vox_From_Name(char const * name);
@@ -189,70 +208,70 @@ void TActionClass::Detach(AbstractClass const * target, bool all)
 // FUNCTION: GAMEMD 0x006DD300
 void TActionClass::Build_INI_Entry(char * ptr) const
 {
-	int mode = GetMode(Action);
+	int mode = Action_Needs(Action);
 	int val = Data.Value;
-	int type = 0;
+	int type = PARAM_CODE_OTHER;
 	char const * str = NULL;
-	int extra2 = 0;
-	int extra1 = 0;
+	int super = 0;
+	int amount = 0;
 
 	if (mode == NEED_BUILDING_AND_NUMBER) {
-		type = 9;
+		type = PARAM_CODE_NUMBER_AND_TECHNO;
 		str = TechnoID;
 	} else if (mode == NEED_NUMBER_AND_SUPER) {
-		type = 0xb;
-		extra2 = val;
-		extra1 = Value2;
+		type = PARAM_CODE_NUMBER_AND_SUPER;
+		super = val;
+		amount = Value2;
 	} else if (mode == NEED_NUMBER_AND_TECHNO) {
-		type = 9;
+		type = PARAM_CODE_NUMBER_AND_TECHNO;
 		str = TechnoID;
 	} else if (mode == NEED_BUILDING_AND_LOCATION) {
-		type = 0xa;
+		type = PARAM_CODE_BUILDING_AND_LOCATION;
 		str = TechnoID;
 	} else if (Team != NULL && mode == NEED_TEAM_AND_TIME) {
 		val = Team->HeapID;
-		type = 5;
+		type = PARAM_CODE_TEAM_AND_TIME;
 		str = Team->IniName;
 	} else if (Team != NULL && (mode == NEED_TEAM || mode == NEED_TEAM_AND_LOCATION)) {
 		val = Team->HeapID;
-		type = 1;
+		type = PARAM_CODE_TEAM;
 		str = Team->IniName;
 	} else if (Trigger != NULL && mode == NEED_TRIGGER) {
 		val = Trigger->HeapID;
-		type = 2;
+		type = PARAM_CODE_TRIGGER;
 		str = Trigger->IniName;
 	} else if (Tag != NULL && mode == NEED_TAG) {
 		val = Tag->HeapID;
-		type = 3;
+		type = PARAM_CODE_TAG;
 		str = Tag->IniName;
 	} else if (mode == NEED_TEXT) {
-		type = 4;
+		type = PARAM_CODE_TEXT;
 		str = Text;
 		if (!*str || !str) {
 			str = "-1";
 		}
 	} else if (mode == NEED_SPEECH) {
-		type = 6;
+		type = PARAM_CODE_SPEECH;
 		str = Speech_Name((VoxType)val);
 	} else if (mode == NEED_SOUND || mode == NEED_SOUND_AND_LOCATION) {
-		type = 7;
+		type = PARAM_CODE_SOUND;
 		str = Voc_Name(val);
 	} else if (mode == NEED_THEME) {
-		type = 8;
-		str = Theme.GetID((ThemeType)val);
+		type = PARAM_CODE_THEME;
+		str = Theme.INI_Name((ThemeType)val);
 	}
 
 	ptr += strlen(ptr);
-	if (type == 0xb) {
-		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%d", Action, type, extra2, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, extra1);
-	} else if (type == 0xa) {
+	if (type == PARAM_CODE_NUMBER_AND_SUPER) {
+		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%d", Action, type, super, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, amount);
+	} else if (type == PARAM_CODE_BUILDING_AND_LOCATION) {
 		sprintf(ptr, "%d,%d,%s,%d,%d,%d,%d,%s", Action, type, str, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Waypoint_To_Name(EffectLocation));
-	} else if (type == 5 || type == 9) {
+	} else if (type == PARAM_CODE_TEAM_AND_TIME || type == PARAM_CODE_NUMBER_AND_TECHNO) {
 		sprintf(ptr, "%d,%d,%s,%d,%d,%d,%d,%d", Action, type, str, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Data.Value);
-	} else if (type != 0) {
+	} else if (type != PARAM_CODE_OTHER) {
 		sprintf(ptr, "%d,%d,%s,%d,%d,%d,%d,%s", Action, type, str, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Waypoint_To_Name(EffectLocation));
 	} else {
-		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%s", Action, 0, val, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Waypoint_To_Name(EffectLocation));
+		sprintf(ptr, "%d,%d,%d,%d,%d,%d,%d,%s", Action, PARAM_CODE_OTHER, val, TriggerRect.X, TriggerRect.Y, TriggerRect.Width, TriggerRect.Height, Waypoint_To_Name(EffectLocation));
 	}
 }
 
@@ -266,13 +285,13 @@ void TActionClass::Read_INI(void)
 	int val = atoi(text);
 
 	switch (code) {
-		case 0:
-		case 11:
+		case PARAM_CODE_OTHER:
+		case PARAM_CODE_NUMBER_AND_SUPER:
 			Data.Value = val;
 			break;
 
-		case 1:
-		case 5:
+		case PARAM_CODE_TEAM:
+		case PARAM_CODE_TEAM_AND_TIME:
 			if (val == -1) {
 				Team = NULL;
 			} else if (strlen(text) < 3) {
@@ -282,7 +301,7 @@ void TActionClass::Read_INI(void)
 			}
 			break;
 
-		case 2:
+		case PARAM_CODE_TRIGGER:
 			if (val == -1) {
 				Trigger = NULL;
 			} else if (strlen(text) < 3) {
@@ -292,7 +311,7 @@ void TActionClass::Read_INI(void)
 			}
 			break;
 
-		case 3:
+		case PARAM_CODE_TAG:
 			if (val == -1) {
 				Tag = NULL;
 			} else if (strlen(text) < 3) {
@@ -302,7 +321,7 @@ void TActionClass::Read_INI(void)
 			}
 			break;
 
-		case 4:
+		case PARAM_CODE_TEXT:
 			if (val == -1) {
 				Text[0] = 0;
 			} else {
@@ -313,8 +332,8 @@ void TActionClass::Read_INI(void)
 						src++;
 					}
 					if (*src) {
-						strncpy(Text, src, 0x1f);
-						Text[0x1f] = 0;
+						strncpy(Text, src, sizeof(Text) - 1);
+						Text[sizeof(Text) - 1] = 0;
 						int len = strlen(Text);
 						while (len != 0 && (unsigned char)Text[len - 1] <= ' ') {
 							len--;
@@ -325,20 +344,20 @@ void TActionClass::Read_INI(void)
 			}
 			break;
 
-		case 6:
+		case PARAM_CODE_SPEECH:
 			Data.Value = Vox_From_Name(text);
 			break;
 
-		case 7:
-			Data.Value = VocClass::FindIndex(text);
+		case PARAM_CODE_SOUND:
+			Data.Value = VocClass::From_Name(text);
 			break;
 
-		case 8:
+		case PARAM_CODE_THEME:
 			Data.Value = Theme.From_Name(text);
 			break;
 
-		case 9:
-		case 10:
+		case PARAM_CODE_NUMBER_AND_TECHNO:
+		case PARAM_CODE_BUILDING_AND_LOCATION:
 			TechnoID = TStringID<24>(text);
 			break;
 	}
@@ -349,11 +368,11 @@ void TActionClass::Read_INI(void)
 	TriggerRect.Height = atoi(strtok(NULL, ","));
 	char * temp = strtok(NULL, ",");
 	if (temp != NULL) {
-		if (code == 5) {
+		if (code == PARAM_CODE_TEAM_AND_TIME) {
 			Data.Value = atoi(temp);
-		} else if (code == 9) {
+		} else if (code == PARAM_CODE_NUMBER_AND_TECHNO) {
 			Data.Value = atoi(temp);
-		} else if (code == 0xb) {
+		} else if (code == PARAM_CODE_NUMBER_AND_SUPER) {
 			Value2 = atoi(temp);
 		} else {
 			EffectLocation = Waypoint_From_Name(temp);
@@ -434,8 +453,8 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		case TACTION_AUTOCREATE: success = TAction_AUTOCREATE(house, object, trig, cell); break;
 		case TACTION_CREATE_TEAM: success = TAction_CREATE_TEAM(house, object, trig, cell); break;
 		case TACTION_DESTROY_TEAM: success = TAction_DESTROY_TEAM(house, object, trig, cell); break;
-		case TACTION_REINFORCEMENTS: success = TAction_SPAWN_TEAM(house, object, trig, cell); break;
-		case TACTION_REINFORCEMENTS_SPECIAL: success = TAction_SPAWN_TEAM_AT_WP(house, object, trig, cell); break;
+		case TACTION_REINFORCEMENTS: success = TAction_REINFORCEMENTS(house, object, trig, cell); break;
+		case TACTION_REINFORCEMENTS_SPECIAL: success = TAction_REINFORCEMENTS_SPECIAL(house, object, trig, cell); break;
 		case TACTION_ALL_HUNT: success = TAction_ALL_HUNT(house, object, trig, cell); break;
 		case TACTION_DESTROY_OBJECT: success = TAction_DESTROY_OBJECT(house, object, trig, cell); break;
 		case TACTION_RESIZE_PLAYER_VIEW: success = TAction_RESIZE_PLAYER_VIEW(house, object, trig, cell); break;
@@ -877,7 +896,7 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 {
 	char * label = Text[0] ? Text : NULL;
 	int side = Scen->PlayerSideIndex;
-	int scheme = Session.Color_Index_To_Scheme(side == 0 ? 2 : (side == 1 ? 1 : 5));
+	int scheme = Session.Color_Index_To_Scheme(side == SIDE_GDI ? 2 : (side == SIDE_NOD ? 1 : 5));
 	if (label != NULL) {
 		Session.Messages.Add_Message(NULL, 0, StringTable::LoadString(label, NULL, "D:\\ra2mdpost\\TAction.CPP", 1766), scheme, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE), false);
 	}
@@ -966,11 +985,11 @@ bool TActionClass::TAction_REVEAL_SOME(HouseClass * , ObjectClass * , TriggerCla
 		int height = Map[waypoint].Height + ((Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge) ? BRIDGE_CELL_HEIGHT : 0);
 		{
 			Coord c1 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c1, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
+			Map.Sight_From(&c1, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, false);
 		}
 		{
 			Coord c2 = Coord(waypoint - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-			Map.RevealArea2(&c2, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
+			Map.Sight_From(&c2, Rule->RevealTriggerRadius, PlayerPtr, false, false, false, true, true);
 		}
 	}
 	return(true);
@@ -997,9 +1016,9 @@ bool TActionClass::TAction_REVEAL_ZONE(HouseClass * , ObjectClass * , TriggerCla
 			if (Map.Get_Cell_Zone(&cellptr->CellID, MZONE_CRUSHER) == zone) {
 				int height = cellptr->Height/2;
 				Coord c1 = Coord(cellptr->CellID - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-				Map.RevealArea2(&c1, 2, PlayerPtr, false, false, false, true, false);
+				Map.Sight_From(&c1, 2, PlayerPtr, false, false, false, true, false);
 				Coord c2 = Coord(cellptr->CellID - Cell(height/2, height/2)) + Coord(0, 0, height * LEVEL_LEPTON_H);
-				Map.RevealArea2(&c2, 2, PlayerPtr, false, false, false, true, true);
+				Map.Sight_From(&c2, 2, PlayerPtr, false, false, false, true, true);
 			}
 			cellptr = Map.Local_Iterate();
 		}
@@ -1123,7 +1142,7 @@ bool TActionClass::TAction_PLAY_INGAME_MOVIE_PAUSE(HouseClass * , ObjectClass * 
 // FUNCTION: GAMEMD 0x006E1760
 bool TActionClass::TAction_PLAY_SOUND(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	VocClass::PlayGlobal(Data.Sound, 1.0f, 0x2000);
+	VocClass::PlayGlobal(Data.Sound, 1.0f, AUDIO_PAN_CENTER);
 	return(true);
 }
 
@@ -1178,7 +1197,7 @@ bool TActionClass::TAction_STOP_SOUND_AT(HouseClass * , ObjectClass * , TriggerC
 	Coord coord = Scen->Get_Waypoint_Coord(EffectLocation);
 	ObjectClass * object = Coord_Object(coord);
 	if (object != NULL) {
-		object->Set_Ambient_Sound(-1);
+		object->Set_Ambient_Sound(VOC_NONE);
 	} else {
 		Sound_Stop_At(&coord, 1);
 	}
@@ -1215,14 +1234,14 @@ bool TActionClass::TAction_PLAY_MUSIC(HouseClass * , ObjectClass * , TriggerClas
 // FUNCTION: GAMEMD 0x006E1BB0
 bool TActionClass::TAction_PLAY_SPEECH(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	VoxClass::PlayIndex(Data.Speech, 2, -1);
+	VoxClass::PlayIndex(Data.Speech, VOX_TYPE_INTERRUPT, -1);
 	return(true);
 }
 
 // FUNCTION: GAMEMD 0x006E1BD0
 bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
-	house->SuperWeapon[Data.Special]->Grant(true, false, false);
+	house->SuperWeapon[Data.Special]->Enable(true, false, false);
 
 	if (PlayerPtr == house) {
 		Map.Add(RTTI_SPECIAL, Data.Special);
@@ -1234,7 +1253,7 @@ bool TActionClass::TAction_1_SPECIAL(HouseClass * house, ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E1C40
 bool TActionClass::TAction_FULL_SPECIAL(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
-	house->SuperWeapon[Data.Special]->Grant(false, false, false);
+	house->SuperWeapon[Data.Special]->Enable(false, false, false);
 	house->SuperWeapon[Data.Special]->NeedsBuilding = false;
 
 	if (PlayerPtr == house) {
@@ -1329,7 +1348,7 @@ bool TActionClass::TAction_DESTROY_TEAM(HouseClass * , ObjectClass * , TriggerCl
 }
 
 // FUNCTION: GAMEMD 0x006E1FB0
-bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_REINFORCEMENTS(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team != NULL) {
 		return(Do_Reinforcements(Team, -1));
@@ -1338,7 +1357,7 @@ bool TActionClass::TAction_SPAWN_TEAM(HouseClass * , ObjectClass * , TriggerClas
 }
 
 // FUNCTION: GAMEMD 0x006E1FD0
-bool TActionClass::TAction_SPAWN_TEAM_AT_WP(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_REINFORCEMENTS_SPECIAL(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	if (Team == NULL || EffectLocation == -1) return(false);
 	return(Do_Reinforcements(Team, EffectLocation));
@@ -1491,8 +1510,8 @@ bool TActionClass::TAction_ION_STORM_STOP(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2660
 bool TActionClass::TAction_CLEAR_MODES(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Map.PendingObjectPtr = 0;
-	Map.PendingObject = 0;
+	Map.PendingObjectPtr = NULL;
+	Map.PendingObject = NULL;
 	Map.PendingHouse = HOUSE_NONE;
 	Map.Set_Cursor_Shape(NULL);
 	Map.Repair_Mode_Control(0);
@@ -1552,7 +1571,7 @@ bool TActionClass::TAction_CENTER_ON_BASE(HouseClass * , ObjectClass * , Trigger
 bool TActionClass::TAction_ZOOM_IN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	TacticalMap->ZoomFactor = Rule->ZoomInFactor;
-	UserInputLocked = true;
+	IgnoreInput = true;
 	Keyboard->Clear();
 
 	Hide_Mouse();
@@ -1569,7 +1588,7 @@ bool TActionClass::TAction_ZOOM_OUT(HouseClass * , ObjectClass * , TriggerClass 
 {
 	TacticalMap->ZoomFactor = 1;
 	Keyboard->Clear();
-	UserInputLocked = Scen->IsInputLocked;
+	IgnoreInput = Scen->IsInputLocked;
 
 	Show_Mouse();
 	Map.Flag_To_Redraw();
@@ -1717,7 +1736,7 @@ bool TActionClass::TAction_METEOR_SHOWER(HouseClass * , ObjectClass * , TriggerC
 	if ( Map[waypoint].IsUnderBridge || Map[waypoint].WasUnderBridge ) {
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
-	int count = DAT_00842AFC[Data.MeteorShower] + abs(Scen->RandomNumber) % 3;
+	int count = MeteorShowerCounts[Data.MeteorShower] + abs(Scen->RandomNumber) % 3;
 	AnimType met_large = Anim_From_Name("METLARGE");
 	AnimType met_small = Anim_From_Name("METSMALL");
 
@@ -1748,7 +1767,7 @@ bool TActionClass::TAction_SET_AMBIENT_RATE(HouseClass * , ObjectClass * , Trigg
 // FUNCTION: GAMEMD 0x006E2E60
 bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Data.Value * 10, Scen->NormalLighting.GreenTint * 10, Scen->NormalLighting.BlueTint * 10, false);
 	Scen->NormalLighting.RedTint = Data.Value;
 	return(true);
 }
@@ -1756,7 +1775,7 @@ bool TActionClass::TAction_SET_TINT_RED(HouseClass * , ObjectClass * , TriggerCl
 // FUNCTION: GAMEMD 0x006E2EB0
 bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Data.Value * 10, Scen->NormalLighting.BlueTint * 10, false);
 	Scen->NormalLighting.GreenTint = Data.Value;
 	return(true);
 }
@@ -1764,7 +1783,7 @@ bool TActionClass::TAction_SET_TINT_GREEN(HouseClass * , ObjectClass * , Trigger
 // FUNCTION: GAMEMD 0x006E2F00
 bool TActionClass::TAction_SET_TINT_BLUE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	RecalcLighting(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, 0);
+	RecalcLighting(Scen->NormalLighting.RedTint * 10, Scen->NormalLighting.GreenTint * 10, Data.Value * 10, false);
 	Scen->NormalLighting.BlueTint = Data.Value;
 	return(true);
 }
@@ -2051,7 +2070,7 @@ bool TActionClass::TAction_RADAR_BLACKOUT(HouseClass * house, ObjectClass * , Tr
 }
 
 // FUNCTION: GAMEMD 0x006E3B60
-int TActionClass::GetMode(TActionType action)
+int TActionClass::Action_Needs(TActionType action)
 {
 	switch (action) {
 		case TACTION_TEXT_TRIGGER: case TACTION_SET_TIMER_TEXT:
@@ -2159,7 +2178,7 @@ int TActionClass::GetMode(TActionType action)
 		default:
 			break;
 	}
-	return(0);
+	return(NEED_NONE);
 }
 
 // FUNCTION: GAMEMD 0x006E3D70
@@ -2305,7 +2324,7 @@ bool TActionClass::TAction_EJECT_OCCUPANTS(HouseClass * , ObjectClass * , Trigge
 bool TActionClass::TAction_SWITCH_TAB(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	int tab = Data.Value;
-	if (tab >= 4 || tab < 0) {
+	if (tab >= SidebarClass::STRIPS || tab < 0) {
 		return(false);
 	}
 	if (!Map.Column[tab].Has_Buildables()) {
@@ -2342,7 +2361,7 @@ bool TActionClass::TAction_CreateBuildingAt(HouseClass * house, ObjectClass * , 
 		if (type >= 0 && type <= BuildingTypes.Count() && BuildingTypes[type] != NULL) {
 			BuildingClass * building = (BuildingClass *)BuildingTypes[type]->Create_One_Of(house);
 			if (building != NULL) {
-				if (!building->ForceCreate(coord, 0)) {
+				if (!building->ForceCreate(coord, DIR_N)) {
 					building->Delete_Me();
 				} else {
 					building->Grand_Opening(false);
@@ -2486,13 +2505,16 @@ bool TActionClass::TAction_FlashBuildingsOfType(HouseClass * house, ObjectClass 
 	return(true);
 }
 
+// House number in an action that stands for the owner of the trigger.
+#define HOUSE_TRIGGER_OWNER	0x2325
+
 // FUNCTION: GAMEMD 0x006E45E0
 HouseClass * TActionClass::FindHouseByIndex(TriggerClass * trig, int index) const
 {
 	if (trig == NULL) {
 		return(NULL);
 	}
-	return((index == 0x2325) ? trig->Get_House() : ((index == -1) ? NULL : (Index_IsMP(index) ? FindByPlayerAt(index) : HouseClass::FindByCountryIndex(index))));
+	return((index == HOUSE_TRIGGER_OWNER) ? trig->Get_House() : ((index == -1) ? NULL : (Index_IsMP(index) ? FindByPlayerAt(index) : HouseClass::House_From_HousesType(index))));
 }
 
 // FUNCTION: GAMEMD 0x006E4630

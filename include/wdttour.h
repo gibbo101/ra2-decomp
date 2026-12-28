@@ -109,10 +109,7 @@ namespace WorldDominationTour
 
 	typedef DynamicVectorClass<unsigned int> VOICEINDEX_LIST;
 
-	Wstring const * __fastcall FUN_007AF2A0(int faction);
-
 	struct YRVoiceStream {
-		void FUN_00407A90(void);
 	};
 
 	class Voices {
@@ -148,6 +145,22 @@ namespace WorldDominationTour
 				VOICEINDEX_LIST VoiceIndexes[OUTCOME_COUNT][2];
 			};
 
+			enum VoiceCategoryType {
+				VOICECAT_OLD_CYCLE,
+				VOICECAT_HISTORY,
+				VOICECAT_STATUS,
+				VOICECAT_TERRITORY,
+				VOICECAT_GAME,
+				VOICECAT_EVACUATE,
+				VOICECAT_COUNT
+			};
+
+			enum StandaloneVoiceType {
+				VOICE_STARTUP,
+				VOICE_TERRITORY_SELECT,
+				VOICE_COUNT
+			};
+
 			Voices(int side);
 			~Voices(void);
 			void Init(INIClass const & ini, Wstring const & section);
@@ -165,8 +178,8 @@ namespace WorldDominationTour
 
 		public:
 			int Side;
-			Category Categories[6];
-			VOICEINDEX_LIST StandaloneVoices[2];
+			Category Categories[VOICECAT_COUNT];
+			VOICEINDEX_LIST StandaloneVoices[VOICE_COUNT];
 			CDTimerClass<SystemTimerClass> Timer;
 			bool IsIdle;
 			int QueuedSampleCount;
@@ -183,7 +196,6 @@ namespace WorldDominationTour
 			virtual bool Advance(Surface * surface, Rect & rect);
 			virtual void Redraw(Surface * surface, Rect const * rect = NULL);
 			virtual Rect Get_Rect(void) const;
-			void FUN_005CD3C0(bool value);
 
 		public:
 			WideWstring Text;
@@ -228,7 +240,6 @@ namespace WorldDominationTour
 			bool Present_Ticks(int tick_from, int tick_to);
 			void Presentation(int index);
 			bool Present_History(int tick_from, int tick_to);
-			void FUN_0076EBE0(Wstring const & name);
 			void Start(void);
 
 		public:

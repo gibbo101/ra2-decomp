@@ -135,7 +135,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 	}
 
 	Keyboard->Clear();
-	VQHandle * vqa = Movie_Create(buffer, AlternateSurface, Rect(0,0,0,0), Rect(0,0,0,0), int(Options.VoiceVolume * 255.0), 1);
+	VQHandle * vqa = Movie_Create(buffer, AlternateSurface, Rect(0,0,0,0), Rect(0,0,0,0), int(Options.VoiceVolume * 255.0), true);
 	if (vqa != NULL) {
 		if (vqa->VQA->Get_VQA_Width() < 320 && vqa->VQA->Get_VQA_Height() < 200) {
 			Movie_Destroy(vqa);
@@ -279,8 +279,8 @@ void Movie_Audio_Resume(void)
 		AudioStreamerUnlockAllStreams();
 		AudioStreamerResumeAllStreams();
 		AudioStreamerFadeInAllStreams();
-		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x4000);
-		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x4000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, AUDIO_LEVEL_MAX);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, AUDIO_LEVEL_MAX);
 		Theme_Resume();
 		MovieStreamsSuspended = false;
 	}
@@ -293,8 +293,8 @@ void Movie_Audio_Suspend(void)
 		Theme_Suspend();
 		AudioStreamerLockAllStreams();
 		AudioStreamerPauseAllStreams();
-		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, 0x2000);
-		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, 0x2000);
+		AudioLevelAdjust(&AudioGroupAttribs1->VolumeLevel, AUDIO_LEVEL_MAX / 2);
+		AudioLevelAdjust(&AudioGroupAttribs2->VolumeLevel, AUDIO_LEVEL_MAX / 2);
 		MovieStreamsSuspended = true;
 	}
 }

@@ -69,7 +69,7 @@ bool MultiplayerTeam::SetPlayerTeam(int player)
 	if (!IsTeamIncluded(player)) {
 		return false;
 	}
-	Session.Players[player]->Slot.SpectatorFlag = Index;
+	Session.Players[player]->Slot.ModeTeamIndex = Index;
 	return true;
 }
 
@@ -78,7 +78,7 @@ int MultiplayerTeam::CountMembers(void)
 {
 	int count = 0;
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		if (Session.Players[i]->Slot.SpectatorFlag == Index) {
+		if (Session.Players[i]->Slot.ModeTeamIndex == Index) {
 			count++;
 		}
 	}
