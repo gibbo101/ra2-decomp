@@ -2510,6 +2510,7 @@ address,name,symbol,evidence
 0x00ABFEE8,LEVEL_LEPTON_H,src/multiplayerteam2.cpp::_LEVEL_LEPTON_H,Matched initializer _$E20 in src/multiplayerteam2.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFE60,RECT_NONE,src/multiplayerteam2.cpp::_RECT_NONE,Matched initializer _$E41 in src/multiplayerteam2.cpp initializes it; 4 references in 1 matched function agree
 0x00830CA8,FirewallHelperClass::Get_Next_Mangled_Source_Port::_packet_id,src/multiplayerteam2.cpp::_?_packet_id@?1??Get_Next_Mangled_Source_Port@FirewallHelperClass@@QAEGG@Z@4KA,Its 4 initial bytes in src/multiplayerteam2.cpp equal the exe's here; src/multiplayerteam2.cpp .data places all 2 referenced symbols at one offset from the exe's; 4 references in 1 matched function agree
+0x00830CAC,DAT_00830CAC,?DAT_00830CAC@@3HA,VC6 emits 7 at +0xA4 in multiplayerteam2.obj .data after _packet_id. The 168-byte section matches retail uniquely at 0x00830C08.
 0x00ABFEF8,RECT_NONE,src/netdlg.cpp::_RECT_NONE,Matched initializer _$E2 in src/netdlg.cpp initializes it; 4 references in 1 matched function agree
 0x00ABFF10,CELL_LEPTON_DIAG,src/netdlg.cpp::_CELL_LEPTON_DIAG,Matched initializer _$E33 in src/netdlg.cpp initializes it; 4 references in 4 matched functions agree
 0x00ABFF68,LEVEL_LEPTON_H,src/netdlg.cpp::_LEVEL_LEPTON_H,Matched initializer _$E30 in src/netdlg.cpp initializes it; 4 references in 4 matched functions agree
@@ -8183,6 +8184,7 @@ address,name,symbol,evidence
 0x0084A1D0,g_Col_BuddyGameType,?g_Col_BuddyGameType@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the game type cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 3 at 0x007FD314.
 0x0084A1D4,g_Col_BuddyStatus,?g_Col_BuddyStatus@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the status cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 4 at 0x007FD318.
 0x0084A1D8,g_Col_BuddyPing,?g_Col_BuddyPing@@3HA,Inferred name. Refresh_Buddy_List (0x0079AF10) uses this position for the ping cell. Buddy_Dialog_Proc (0x0079E520) supplies it when setting up the same column. Base RA2 stores element 5 at 0x007FD31C.
+0x0084A1DC,DAT_0084A1DC,?DAT_0084A1DC@@3HA,VC6 emits 1 at +0x24 in wonline.obj .data between g_Col_BuddyPing and PlayerDialogValues. The 564-byte section matches retail uniquely at 0x0084A1B8.
 0x0084A210,g_HasJoinedLobby,?g_HasJoinedLobby@@3DA,Join_WOL_Lobby reads this flag before Join_Lobby at 0x00787CEF and sets it at 0x00787D24. The base RA2 handler uses g_HasJoinedLobby in both places.
 0x0084A214,g_LobbyPrefix,?g_LobbyPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_41_, are chat lobbies."
 0x0084A21C,g_QuickMatchPrefix,?g_QuickMatchPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_40_, are for quick match."
@@ -8190,6 +8192,7 @@ address,name,symbol,evidence
 0x0084A22C,g_QuickCoopPrefix,?g_QuickCoopPrefix@@3PADA,"Inferred name. Channel names that start with this, Lob_39_, are for quick co-op."
 0x0084A23C,g_LastJoinedGameIndex,?g_LastJoinedGameIndex@@3HA,WOL_Main_Dialog_Proc compares the game channel index from LB_GETITEMDATA against the previous join attempt at 0x0078BB6B and stores the new index at 0x0078BCDF.
 0x0084A240,g_LastSelectedGameIndex,?g_LastSelectedGameIndex@@3HA,WOL_Main_Dialog_Proc tests the previous selection for -1 at 0x0078C110 and saves the game list item data at 0x0078C33D.
+0x0084A244,DAT_0084A244,?DAT_0084A244@@3HA,VC6 emits -1 at +0x8C in wonline.obj .data between g_LastSelectedGameIndex and g_WaitDialogDelay. The 564-byte section matches retail uniquely at 0x0084A1B8.
 0x0084A248,g_WaitDialogDelay,?g_WaitDialogDelay@@3HA,WOL_Waiting_Dialog_Proc passes this 7000 ms delay to SetTimer for timer 0x45 (operand 0x00792D94). The paired base RA2 handler reads 0x007FD384 at 0x0074D67F.
 0x00B73AE4,g_Col_GamePing,?g_Col_GamePing@@3HA,Name from TibSun wonline.cpp. The column of a game's user list with the ping.
 0x00B73E3C,g_BuddyStatusWidth,?g_BuddyStatusWidth@@3HA,The initializer stores g_BuddyColumns[5] - g_BuddyColumns[4] - 4 through operand 0x0077CE41. Buddy_Dialog_Proc reads the width at operand 0x0079E699. The paired RA2 buddy dialog at 0x00758750 uses g_BuddyStatusWidth for this column.
