@@ -3172,6 +3172,7 @@ address,name,symbol,evidence
 0x008A0250,COORD_NONE,src/disklaser.cpp::_COORD_NONE,Matched initializer _$E37 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
 0x008A0278,CELL_CENTER_COORD,src/disklaser.cpp::_CELL_CENTER_COORD,Matched initializer _$E40 in src/disklaser.cpp initializes it; 3 references in 1 matched function agree
 0x007E6020,ONE_RAD,src/display.cpp::_ONE_RAD,Its 8 initial bytes in src/display.cpp equal the exe's here; src/display.cpp .rdata places all 14 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007E6058,DAT_007E6058,?DAT_007E6058@@3HB,VC6 emits 5 at +0x40 in display.obj .rdata after MAPPACK5. The relocated 68-byte section matches retail uniquely at 0x007E6018.
 0x008A0600,COORD_NONE,src/display.cpp::_COORD_NONE,Matched initializer _$E38 in src/display.cpp initializes it; 3 references in 1 matched function agree
 0x008A0720,CELL_CENTER_COORD,src/display.cpp::_CELL_CENTER_COORD,Matched initializer _$E41 in src/display.cpp initializes it; 3 references in 1 matched function agree
 0x007E6238,ONE_RAD,src/drive.cpp::_ONE_RAD,Its 8 initial bytes in src/drive.cpp equal the exe's here; src/drive.cpp .rdata places all 5 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
@@ -3271,6 +3272,7 @@ address,name,symbol,evidence
 0x00A8F160,CELL_NONE,src/hover.cpp::_CELL_NONE,Matched initializer _$E32 in src/hover.cpp initializes it; 3 references in 2 matched functions agree
 0x00A8F1A8,CELL_CENTER_COORD,src/hover.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/hover.cpp initializes it; 3 references in 1 matched function agree
 0x007EAEF0,ONE_RAD,src/infantry.cpp::_ONE_RAD,Its 8 initial bytes in src/infantry.cpp equal the exe's here; src/infantry.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007EB024,DAT_007EB024,?DAT_007EB024@@3HB,VC6 emits 16 at +0x13C in infantry.obj .rdata. The relocated 320-byte section matches retail uniquely at 0x007EAEE8.
 0x00A8F228,CELL_CENTER_COORD,src/infantry.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/infantry.cpp initializes it; 3 references in 1 matched function agree
 0x007EB5D8,ONE_RAD,src/infatype.cpp::_ONE_RAD,Its 8 initial bytes in src/infatype.cpp equal the exe's here; src/infatype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00A8F2B0,CELL_CENTER_COORD,src/infatype.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/infatype.cpp initializes it; 3 references in 1 matched function agree
@@ -3386,6 +3388,7 @@ address,name,symbol,evidence
 0x00ABF0C8,COORD_NONE,src/modemhst.cpp::_COORD_NONE,Matched initializer _$E35 in src/modemhst.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF0F0,CELL_CENTER_COORD,src/modemhst.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/modemhst.cpp initializes it; 3 references in 1 matched function agree
 0x007EDF80,ONE_RAD,src/motlib.cpp::_ONE_RAD,Its 8 initial bytes in src/motlib.cpp equal the exe's here; src/motlib.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
+0x007EDF88,DAT_007EDF88,?DAT_007EDF88@@3HB,VC6 emits 32 at +0x10 in motlib.obj .rdata after ONE_RAD. The 28-byte section matches retail uniquely at 0x007EDF78.
 0x00ABF188,COORD_NONE,src/motlib.cpp::_COORD_NONE,Matched initializer _$E35 in src/motlib.cpp initializes it; 3 references in 1 matched function agree
 0x00ABF200,CELL_CENTER_COORD,src/motlib.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/motlib.cpp initializes it; 3 references in 1 matched function agree
 0x007EDFA0,ONE_RAD,src/mouse.cpp::_ONE_RAD,Its 8 initial bytes in src/mouse.cpp equal the exe's here; src/mouse.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
@@ -3476,6 +3479,7 @@ address,name,symbol,evidence
 0x007EF818,ONE_RAD,src/parasite.cpp::_ONE_RAD,Its 8 initial bytes in src/parasite.cpp equal the exe's here; src/parasite.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00AC4970,CELL_CENTER_COORD,src/parasite.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/parasite.cpp initializes it; 3 references in 1 matched function agree
 0x007EF908,ONE_RAD,src/particle.cpp::_ONE_RAD,Its 8 initial bytes in src/particle.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x007EF910,DAT_007EF910,?DAT_007EF910@@3HB,VC6 emits 50 at +0x10 in particle.obj .rdata after ONE_RAD. The 20-byte section matches retail uniquely at 0x007EF900.
 0x00AC4A00,CELL_CENTER_COORD,src/particle.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/particle.cpp initializes it; 3 references in 1 matched function agree
 0x007EFB60,ONE_RAD,src/partsys.cpp::_ONE_RAD,Its 8 initial bytes in src/partsys.cpp equal the exe's here; src/partsys.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
 0x00AC4A80,CELL_CENTER_COORD,src/partsys.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/partsys.cpp initializes it; 3 references in 1 matched function agree
@@ -3654,6 +3658,7 @@ address,name,symbol,evidence
 0x00B0EC90,COORD_NONE,src/temporal.cpp::_COORD_NONE,Matched initializer _$E35 in src/temporal.cpp initializes it; 3 references in 1 matched function agree
 0x00B0ECB8,CELL_CENTER_COORD,src/temporal.cpp::_CELL_CENTER_COORD,Matched initializer _$E38 in src/temporal.cpp initializes it; 3 references in 1 matched function agree
 0x007F51E8,ONE_RAD,src/terrain.cpp::_ONE_RAD,Its 8 initial bytes in src/terrain.cpp equal the exe's here; 3 references in 3 matched functions agree
+0x007F51F8,DAT_007F51F8,?DAT_007F51F8@@3HB,VC6 emits 100 at +0x18 in terrain.obj .rdata. The relocated 28-byte section matches retail uniquely at 0x007F51E0.
 0x00B0ED10,COORD_NONE,src/terrain.cpp::_COORD_NONE,Matched initializer _$E93 in src/terrain.cpp initializes it; 3 references in 1 matched function agree
 0x00B0ED38,CELL_CENTER_COORD,src/terrain.cpp::_CELL_CENTER_COORD,Matched initializer _$E96 in src/terrain.cpp initializes it; 3 references in 1 matched function agree
 0x007F5420,ONE_RAD,src/terrtype.cpp::_ONE_RAD,Its 8 initial bytes in src/terrtype.cpp equal the exe's here; src/terrtype.cpp .rdata places all 2 referenced symbols at one offset from the exe's; 3 references in 3 matched functions agree
