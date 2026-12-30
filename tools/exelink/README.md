@@ -346,6 +346,18 @@ described above. Only this CD build works. Steam, EA App and other executables
 fail the input hash check even if renamed to `gamemd.exe`. The script checks both
 input hashes before compiling and leaves existing builds alone.
 
+The SDK is archived as
+[dx61sdkimage.exe](https://archive.org/download/dx61sdkimage/dx61sdkimage.exe)
+(75,224,112 bytes). Extract the library with 7-Zip, which may warn about the archive.
+The file of the same name in `lib/borland` is a different library.
+
+```sh
+7z e dx61sdkimage.exe lib/dxguid.lib
+echo "92944ec5d1d68779f907d9c95557a2e70d01bb32220c79aefb8b780174ebd492  dxguid.lib" | sha256sum -c
+```
+
+Then run the check with the library's absolute path:
+
 ```sh
 RA2_DXGUID_LIB=/absolute/path/to/LIB/DXGUID.LIB bash tools/exelink/verify_cd.sh
 ```
