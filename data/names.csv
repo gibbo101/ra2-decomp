@@ -806,8 +806,10 @@ address,name,symbol,evidence
 0x00AC1174,g_pDownload,?g_pDownload@@3PAUIDownload@@A,"WOLAPI IDownload interface pointer (TibSun netshare.h name), next to g_pChat and g_pNetUtil; the patch download code calls through it"
 0x0087D620,__lconv,___lconv,Pinned LIBCMT initmon.obj and initnum.obj references in __init_monetary and __init_numeric independently resolve this locale-convention pointer
 0x007D6CE7,__init_collate,___init_collate,LIBCMT setlocal.obj's LC_COLLATE slot at 0x0087C494 targets the byte-identical initcoll.obj body; the other 16 relocations in the same table agree independently
+0x0087C580,_amblksiz,__amblksiz,LIBCMT heapinit.obj section 1 is a single DWORD initialized to 16. The NOREF map and native_crt_writable.csv place it immediately before __sbh_threshold. The retail DWORD agrees.
 0x0087C584,__sbh_threshold,___sbh_threshold,Pinned LIBCMT calloc.obj malloc.obj realloc.obj and sbheap.obj independently resolve this small-block-heap threshold
 0x00B782C8,_pnhHeap,?_pnhHeap@@3P6AHI@ZA,Pinned LIBCMT handler.obj references in _set_new_handler and _callnewh independently resolve the allocation failure handler
+0x0087C924,__pMyUnhandledExceptionFilter,?__pMyUnhandledExceptionFilter@@3PAXA,LIBCMT throw.obj section 2 is a single pointer between input.obj and ioinit.obj. Its relocation targets __CxxUnhandledExceptionFilter at 0x007D9F66 as does the retail DWORD. See native_crt_writable.csv.
 0x00B7856C,pOldExceptFilter,_pOldExceptFilter,Pinned LIBCMT unhandld.obj unique handler and restore routines independently resolve the previous exception filter
 0x0080EFC8,exception catchable type,__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12,The catchable type arrays for __non_rtti_object bad_typeid and bad_cast point to this record. It names the exception descriptor and copy constructor.
 0x0080EFE8,bad_typeid catchable type,__CT??_R0?AVbad_typeid@@@8??0bad_typeid@@QAE@ABV0@@Z12,LIBCMT rtti.obj catchable type names the bad_typeid type descriptor and copy constructor.
@@ -1079,6 +1081,8 @@ address,name,symbol,evidence
 0x00A8ED94,Seed,?Seed@@3HA,"TibSun globals.cpp Seed (YRpp Game::Seed); Init_Random 0x0052FC20 matched with TibSun source seeds Scen->RandomNumber and NonCriticalRandomNumber from it"
 0x00A8ED98,CustomSeed,?CustomSeed@@3HA,"TibSun globals.cpp CustomSeed, declared after Seed; Init_Random 0x0052FC20 copies it into Seed when nonzero, as TibSun source does"
 0x00B76488,_Module,,"TibSun wonline.cpp CComModule _Module; Startup_Chat 0x00785370 matched with TibSun source calls _Module.Init(NULL, hInstance), whose inlined body stores cbSize 0x84 and ATL build version 0x300"
+0x00A8F7DC,ATL::CComApartment::ATL_CREATE_OBJECT,?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA,VC6 ATLBASE.H emits a four-byte selectany UINT first in Init's ATL block. The NOREF map places it after ShowCursorCoordinates and immediately before the library GUID. No direct retail reference is known.
+0x00A8F7E0,ATL::CComModule::m_libid,?m_libid@CComModule@ATL@@2U_GUID@@A,VC6 ATLBASE.H emits this selectany GUID between ATL_CREATE_OBJECT and _pModule. Its 16 bytes end at 0x00A8F7F0 where Startup_Chat stores the module pointer. The NOREF map places the three definitions together in init.obj.
 0x00A8F7F0,_pModule,?_pModule@ATL@@3PAVCComModule@1@A,"ATL 3.0 CComModule::Init stores this into _pModule; inlined in Startup_Chat 0x00785370"
 0x00825CD0,GUID_ATLVer30,?GUID_ATLVer30@ATL@@3U_GUID@@A,"ATL 3.0 CComModule::Init stores &GUID_ATLVer30 into pguidVer; inlined in Startup_Chat 0x00785370"
 0x00B778F8,g_pChatSink,,"TibSun wonline.cpp Startup_Chat: CComObject<CChatEventSink>::CreateInstance(&g_pChatSink), matched at 0x00785370"
@@ -9136,7 +9140,3 @@ address,name,symbol,evidence
 0x005176C0,WOLOptionsClass::IsRunRegAppAllowed,?IsRunRegAppAllowed@WOLOptionsClass@@QAE_NXZ,CnC_Renegade WWOnline/WOLSession.cpp (GPL-3.0) names its test of IIGROptions::Is_Running_Reg_App_Allowed Session::IsRunRegAppAllowed. Here it is bit 2 of the IGR options.
 0x00410580,AbstractClass::Handle_Notification,?Handle_Notification@AbstractClass@@UAE_NKK@Z,Inferred name. The INoticeSink slot that receives a notice and its data. YRpp calls it INoticeSink_Unknown.
 0x007327D0,Select_Type,?Select_Type@@YIXPBD@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Selects the player's units that go by a type name, in view or across the map."
-0x00A8F7DC,ATL::CComApartment::ATL_CREATE_OBJECT,?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA,VC6 ATLBASE.H emits a four-byte selectany UINT first in Init's ATL block. The NOREF map places it after ShowCursorCoordinates and immediately before the library GUID. No direct retail reference is known.
-0x00A8F7E0,ATL::CComModule::m_libid,?m_libid@CComModule@ATL@@2U_GUID@@A,VC6 ATLBASE.H emits this selectany GUID between ATL_CREATE_OBJECT and _pModule. Its 16 bytes end at 0x00A8F7F0 where Startup_Chat stores the module pointer. The NOREF map places the three definitions together in init.obj.
-0x0087C580,_amblksiz,__amblksiz,LIBCMT heapinit.obj section 1 is a single DWORD initialized to 16. The NOREF map and native_crt_writable.csv place it immediately before __sbh_threshold. The retail DWORD agrees.
-0x0087C924,__pMyUnhandledExceptionFilter,?__pMyUnhandledExceptionFilter@@3PAXA,LIBCMT throw.obj section 2 is a single pointer between input.obj and ioinit.obj. Its relocation targets __CxxUnhandledExceptionFilter at 0x007D9F66 as does the retail DWORD. See native_crt_writable.csv.
