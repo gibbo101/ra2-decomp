@@ -744,7 +744,7 @@ void MapRegionClass::Destroy_Cell_Regions(void)
 
 	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
 		MapRegionClass * region = MapRegionClass::MapRegions[i];
-		delete region;
+		if (region) delete region;
 	}
 
 	MapRegionClass::TotalCount = 0;
@@ -4090,15 +4090,6 @@ static inline void Show_Progress_Control(HWND dialog, int show)
 	if (control) ShowWindow(control, show);
 }
 
-static inline void Initialize_Map_Progress(HWND dialog)
-{
-	Progress.Initialize(100.0, 1, dialog);
-	Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, NULL);
-	Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
-	Progress.Display_Progress();
-	Show_Progress_Control(dialog, SW_SHOW);
-}
-
 // FUNCTION: GAMEMD 0x005981F0
 void MapGeneratorClass::Load_Settings(void)
 {
@@ -4150,10 +4141,18 @@ char const * MapGenUrbanUnitNames[7] = {
 
 int DAT_0082B19C[MAPTYPE_COUNT] = {4, 6, 6, 3, 0};
 
+static inline void Reset_Cell_Data(void)
+{
+	int grid_size = MapCellStride * MapCellStride;
+	for (int i = 0; i < grid_size; i++) {
+		MapRegionClass::Get_Cell_Data(i).RegionID = -1;
+		MapRegionClass::Get_Cell_Data(i).SpreadID = -1;
+	}
+}
+
 // FUNCTION: GAMEMD 0x00598960
 void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 {
-	int index;
 	CellClass *cell;
 
 	if (RMGCallback) RMGCallback();
@@ -4163,7 +4162,11 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 
 	bool showProgress = !Scen->IsReadingScenario;
 	if (showProgress) {
-		Initialize_Map_Progress(dialog);
+		Progress.Initialize(100.0, 1, dialog);
+		Progress.Set_Graphic_Data("PROGBAR2.SHP", NULL, NULL);
+		Progress.Set_Layout(Point2D(-1, -1), NULL, false, true);
+		Progress.Display_Progress();
+		Show_Progress_Control(dialog, SW_SHOW);
 	}
 	if (RMGCallback) RMGCallback();
 	DebugString("RMG: Init random map\n");
@@ -4243,16 +4246,9 @@ void MapGeneratorClass::Generate_Random_Map(bool full_init, HWND dialog)
 	Create_Tiberium();
 	if (RMGCallback) RMGCallback();
 
-	if (RMGCellData) {
-		int size = MapCellStride * MapCellStride;
-		for (index = 0; index < size; ++index) {
-			RMGCellData[index].RegionID = -1;
-			RMGCellData[index].SpreadID = -1;
-		}
-	}
-	for (index = MapRegionClass::MapRegions.Count() - 1; index >= 0; --index) {
-		MapRegionClass *region = MapRegionClass::MapRegions[index];
-		if (region) delete region;
+	if (RMGCellData) Reset_Cell_Data();
+	for (int index = MapRegionClass::MapRegions.Count() - 1; index >= 0; --index) {
+		delete MapRegionClass::MapRegions[index];
 	}
 	MapRegionClass::TotalCount = 0;
 	DebugString("RMG: Recalculating cell attributes\n");
@@ -4700,11 +4696,7 @@ void MapGeneratorClass::Seed_Land(void)
 	Map.Build_All_Shores(0, false);
 
 	if (RMGCellData != NULL) {
-		int grid_size = MapCellStride * MapCellStride;
-		for (int i = 0; i < grid_size; i++) {
-			MapRegionClass::Get_Cell_Data(i).RegionID = -1;
-			MapRegionClass::Get_Cell_Data(i).SpreadID = -1;
-		}
+		Reset_Cell_Data();
 	}
 
 	for (int i = MapRegionClass::MapRegions.Count() - 1; i >= 0; i--) {
