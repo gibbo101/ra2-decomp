@@ -63,7 +63,7 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 - [Changing a class or an array](docs/LAYOUT.md): what a fork must change by hand when it
   changes a data layout.
 - [Bugs](docs/BUGS.md): bugs in the original game, kept for the match.
-- [Re-match list](docs/REMATCH.md): matched functions that still need a natural form.
+- [Re-match list](docs/REMATCH.md) and the remaining data layout constraint.
 - [Commit guard](docs/COMMIT_GUARD.md) and [crosscheck manifest](docs/MANIFEST.md).
 
 ## State and plans
@@ -96,16 +96,12 @@ the objects:
 
 Next:
 
-1. **The last steered match.** `MapGeneratorClass::Generate_Random_Map` still matches only
-   through a helper with no evidence behind it. No natural form has matched yet, so it waits
-   on new evidence, such as a twin's source; [REMATCH.md](docs/REMATCH.md) records what has
-   been tried.
-2. **A plainer native link.** The remaining layout steps only put code and data back in the
+1. **A plainer native link.** The remaining layout steps only put code and data back in the
    CD's order. An ordinary link doesn't use them, and a modified build links with or without
    them. Each one can go once the source gives VC6 that order by itself.
-3. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
+2. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
-4. **Names.** 26 matched functions and about 80 globals still have address-based names
+3. **Names.** 26 matched functions and about 80 globals still have address-based names
    (`FUN_`, `DAT_`). Most are empty, unused or unclear in purpose, so new names need fresh
    evidence. Names inferred from use are welcome where no archive or twin name exists.
 

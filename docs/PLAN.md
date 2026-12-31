@@ -6,7 +6,8 @@ The pinned link in `tools/exelink/`, with the CD release's link metadata put bac
 whole retail CD 1.001 file byte for byte (MD5 `937b14db…`). A native VC6 link
 (`tools/exelink/verify_cd.sh`) reproduces it too, still with tool passes over the compiler's
 objects; the work left there is removing those passes. A plain unpinned VC6 link of all 489
-objects resolves every symbol, with none duplicated. `docs/rounds/` records each round; `docs/REMATCH.md` lists matched functions that still need a natural form.
+objects resolves every symbol, with none duplicated. `docs/rounds/` records each round.
+`docs/REMATCH.md` records the last natural match and the remaining layout constraint.
 
 ## The goal
 
