@@ -823,6 +823,7 @@ address,name,symbol,evidence
 0x0080F0C8,_com_error catchable type array,__CTA1?AV_com_error@@,COMSUPP comraise.obj count 1 with _com_error catchable type at 0x0080F0A8.
 0x0080F0D0,_com_error throw info,__TI1?AV_com_error@@,COMSUPP comraise.obj unwind function and catchable type array at 0x0080F0C8.
 0x0087CB14,_tmpoff,__tmpoff,Named reference in the complete independently located tmpfile.obj block; initialized data corroborated by the rmtmp.obj definition
+0x00B783D8,_old_pfxlen,__old_pfxlen,LIBCMT rmtmp.obj defines this unreferenced four-byte BSS word. The 409 DIR32 sites in native_crt_bss anchor 40 of 41 sections. Only the gap between ncommode.obj and asctime.obj fits the remaining section.
 0x00A8F91C,PaletteInterpolationTable,_PaletteInterpolationTable,Unchanged archived winasm.asm independently unique interpolation procedures agree on this relocation target; already-matched src/interpal.cpp corroborates the global
 0x00879124,LineBuffer,LineBuffer,Unchanged archived winasm.asm independently unique interpolation procedures agree on this relocation target
 0x00877D20,TopLine,TopLine,Unchanged archived winasm.asm independently unique interpolation procedures agree on this relocation target
@@ -9135,3 +9136,7 @@ address,name,symbol,evidence
 0x005176C0,WOLOptionsClass::IsRunRegAppAllowed,?IsRunRegAppAllowed@WOLOptionsClass@@QAE_NXZ,CnC_Renegade WWOnline/WOLSession.cpp (GPL-3.0) names its test of IIGROptions::Is_Running_Reg_App_Allowed Session::IsRunRegAppAllowed. Here it is bit 2 of the IGR options.
 0x00410580,AbstractClass::Handle_Notification,?Handle_Notification@AbstractClass@@UAE_NKK@Z,Inferred name. The INoticeSink slot that receives a notice and its data. YRpp calls it INoticeSink_Unknown.
 0x007327D0,Select_Type,?Select_Type@@YIXPBD@Z,"RobinDigitalPro/ra2-1001-decomp's name for the base Red Alert 2 twin. Selects the player's units that go by a type name, in view or across the map."
+0x00A8F7DC,ATL::CComApartment::ATL_CREATE_OBJECT,?ATL_CREATE_OBJECT@CComApartment@ATL@@2IA,VC6 ATLBASE.H emits a four-byte selectany UINT first in Init's ATL block. The NOREF map places it after ShowCursorCoordinates and immediately before the library GUID. No direct retail reference is known.
+0x00A8F7E0,ATL::CComModule::m_libid,?m_libid@CComModule@ATL@@2U_GUID@@A,VC6 ATLBASE.H emits this selectany GUID between ATL_CREATE_OBJECT and _pModule. Its 16 bytes end at 0x00A8F7F0 where Startup_Chat stores the module pointer. The NOREF map places the three definitions together in init.obj.
+0x0087C580,_amblksiz,__amblksiz,LIBCMT heapinit.obj section 1 is a single DWORD initialized to 16. The NOREF map and native_crt_writable.csv place it immediately before __sbh_threshold. The retail DWORD agrees.
+0x0087C924,__pMyUnhandledExceptionFilter,?__pMyUnhandledExceptionFilter@@3PAXA,LIBCMT throw.obj section 2 is a single pointer between input.obj and ioinit.obj. Its relocation targets __CxxUnhandledExceptionFilter at 0x007D9F66 as does the retail DWORD. See native_crt_writable.csv.

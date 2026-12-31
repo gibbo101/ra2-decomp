@@ -173,21 +173,24 @@ def folded_bss_label(raw, obj, section):
 
 
 def retained_atl_bss(objects, placement):
-    """Keep only the ATL definitions needed to place _pModule under /OPT:REF."""
+    """Retain the mapped ATL definitions under /OPT:REF, including the unreferenced ones."""
     inputs = [path for path in objects if path.name == "init.obj"]
     if len(inputs) != 1 or not placement:
         return ()
     entries = sorted((va, width, name) for _, va, width, name, kind, owner in placement["symbols"]
                      if kind == "bss" and owner == "init.obj")
-    # Only _pModule is referenced in the CD. The gap after the last ordinary
-    # global must account for both preceding selectany contributions exactly.
+    # Older maps only name _pModule. A newer map must account for both
+    # preceding selectany contributions, at their exact sizes and offsets.
     create, libid, module = ATL_BSS
-    if len(entries) < 2 or entries[-1][1:] != (ATL_BSS[module], module):
+    ordinary = [row for row in entries if row[2] not in ATL_BSS]
+    if not ordinary or entries[-1][1:] != (ATL_BSS[module], module):
         return ()
-    start, width, _ = entries[-2]
+    start, width, _ = ordinary[-1]
     end = start + width
     guid = entries[-1][0] - ATL_BSS[libid]
-    if guid - end != ATL_BSS[create]:
+    expected = [(end, ATL_BSS[create], create), (guid, ATL_BSS[libid], libid), entries[-1]]
+    complete = entries == ordinary + expected
+    if guid - end != ATL_BSS[create] or (not complete and entries != ordinary + expected[-1:]):
         return ()
     raw = inputs[0].read_bytes()
     obj = CoffObject(raw)
@@ -195,12 +198,12 @@ def retained_atl_bss(objects, placement):
     labels = independent_bss(raw, obj, folded)
     if [name for name in labels if name in ATL_BSS] != list(ATL_BSS):
         return ()
-    # With an eight-byte aligned GUID, LINK can supply the first DWORD
-    # as padding. Omit the unreferenced flag only if the GUID stays put.
+    # With an older map LINK can supply the first DWORD as padding if
+    # the GUID is eight-byte aligned. Padding cannot supply a mapped symbol.
     align = {name: section_alignment(raw, s.number) for name, s in zip(labels, folded)}
     if end % align[create] or guid % align[libid] or entries[-1][0] % align[module]:
         return ()
-    if alignment_gap(end, guid, align[libid]):
+    if not complete and alignment_gap(end, guid, align[libid]):
         return (libid,)
     return create, libid
 
@@ -702,25 +705,25 @@ def text_supports_slots(retail, slots, reserved, obj):
 
 
 def atl_boundary(raw, obj, end, starts, entries):
-    """Verify Init's trailing ATL group through its mapped module pointer."""
+    """Verify Init's selectany sections against the mapped group or its final pointer."""
     cursor = end
-    remaining = set(ATL_BSS)
+    expected = []
     for section in obj.sections:
         if section.name != ".bss" or not section.flags & SCN_LNK_COMDAT:
             continue
         name = folded_bss_label(raw, obj, section)
         if name not in ATL_BSS:
             continue
-        remaining.remove(name)
         alignment = section_alignment(raw, section.number)
         cursor = (cursor + alignment - 1) & -alignment
-        if name == "?_pModule@ATL@@3PAVCComModule@1@A":
-            i = bisect_left(starts, end)
-            return (not remaining and (cursor, ATL_BSS[name], name) in entries
-                    and i < len(starts) and starts[i] == cursor
-                    and next_aligned_block(cursor, starts, alignment))
+        expected.append((cursor, len(section.data), name))
         cursor += len(section.data)
-    return False
+    if [(name, width) for _, width, name in expected] != list(ATL_BSS.items()):
+        return False
+    mapped = sorted(row for row in entries if row[2] in ATL_BSS)
+    # No other definition may start inside a contribution or in the alignment gaps.
+    return (mapped in (expected, expected[-1:])
+            and starts[bisect_left(starts, end):bisect_left(starts, cursor)] == [va for va, _, _ in mapped])
 
 
 def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=(), compiled_widths=None):
@@ -785,7 +788,8 @@ def compiled_extent(raw, entries, starts, zero_fill, *, retail=None, reserved=()
     if reserved or starts is None:
         # Require the full geometry sequence and validate the mapped
         # addresses independently of the packing checks below.
-        if (reserved != interior_spans(slots) or len(entries) != len(slots) + int(atl)
+        atl_count = sum(n in ATL_BSS for _, _, n in entries) if atl else 0
+        if (reserved != interior_spans(slots) or len(entries) != len(slots) + atl_count
                 or len(folded) != len(sections) - 1
                 or len(slots) < len(GEOMETRY_WIDTHS) or begin < zero_fill
                 or not text_supports_slots(retail, slots, reserved, obj)):

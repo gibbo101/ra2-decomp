@@ -479,6 +479,18 @@ class NativeBSSTests(unittest.TestCase):
             path = Path(tmp) / "init.obj"
             path.write_bytes(fixture(extra_comdat=labels))
             self.assertEqual(retained_atl_bss([path], placement), (create, libid))
+            flag = (".data", 0x900008, 4, create, "bss", "init.obj")
+            guid = (".data", 0x90000C, 16, libid, "bss", "init.obj")
+
+            def roots(*rows):
+                return retained_atl_bss([path], {"symbols": [after, *rows, before]})
+
+            self.assertEqual(roots(guid, flag), (create, libid))
+            self.assertEqual(roots(flag), ())
+            self.assertEqual(roots(guid), ())
+            self.assertEqual(roots(flag, flag, guid), ())
+            self.assertEqual(roots(flag, (".data", 0x900010, *guid[2:])), ())
+            self.assertEqual(roots(flag, (*guid[:2], 12, *guid[3:])), ())
             self.assertEqual(retained_atl_bss([path, path], placement), ())
             self.assertEqual(retained_atl_bss([path], None), ())
             moved = (".data", 0x900020, *after[2:])
@@ -502,6 +514,9 @@ class NativeBSSTests(unittest.TestCase):
             self.assertEqual(retained_atl_bss([path], placement), (create, libid))
             path.write_bytes(set_alignment(raw, 4, 8))
             self.assertEqual(retained_atl_bss([path], placement), (libid,))
+            full = {"symbols": [before, (".data", 0x90000C, 4, create, "bss", "init.obj"),
+                                (".data", 0x900010, 16, libid, "bss", "init.obj"), after]}
+            self.assertEqual(retained_atl_bss([path], full), (create, libid))
             # Moving both addresses preserves the gap but violates the GUID alignment.
             shifted = [(sec, va + 4, w, n, k, o) for sec, va, w, n, k, o in placement["symbols"]]
             self.assertEqual(retained_atl_bss([path], {"symbols": shifted}), ())
@@ -1071,6 +1086,17 @@ class NativeBSSTests(unittest.TestCase):
         for starts in ([], [module - 4], [module - 4, module], [module, module], [module + 4]):
             self.assertFalse(atl_boundary(raw, obj, end, starts, entries))
         self.assertFalse(atl_boundary(raw, obj, end, [module], []))
+
+        create, libid, _ = ATL_BSS
+        full = [(module - 20, 4, create), (module - 16, 16, libid), *entries]
+        starts = [a for a, _, _ in full]
+        self.assertTrue(atl_boundary(raw, obj, end, starts, full[::-1]))
+        for other in (full[1:], [full[0], *entries], [*full, full[0]],
+                      [(module - 21, 4, create), *full[1:]],
+                      [full[0], (module - 16, 8, libid), *entries]):
+            self.assertFalse(atl_boundary(raw, obj, end, starts, other))
+        for other in ([end, *starts], [*starts, module + 1], [*starts[:2], module - 1, module]):
+            self.assertFalse(atl_boundary(raw, obj, end, other, full))
 
     def test_array_limit_requires_the_same_relocated_compare(self):
         from native_bss import text_supports_slots
