@@ -194,6 +194,118 @@ def _prune(accepted):
         dropped += drop
 
 
+def record_input(piece, sec, number, raw, offset=0):
+    """Keep the originating COFF extent, including when a plain section has several labels."""
+    if sec["uninitialized"]:
+        if sec["name"] != ".bss":
+            return
+    elif sec["name"].partition("$")[0] not in (".rdata", ".data") and sec["name"] != ".xdata$x":
+        return
+    align = coffgen.section_alignment(raw, number)
+    if align not in coffgen.ALIGN:
+        return
+    if offset == 0 and piece["size"] == sec["raw_size"]:
+        piece["input_section"] = sec["name"]
+        piece["alignment"] = align
+    else:
+        piece["input_part"] = (number, sec["name"], offset, sec["raw_size"], align)
+
+
+def section_boundaries(pieces):
+    """Starts and ends of complete inputs in the final, address-sorted placement.
+
+    A plain section can lose a label during pruning or overlap resolution. Require
+    every byte, in COFF order and at a common base, before using either boundary.
+    """
+    starts, ends = {}, {}
+    run = None
+    for p in pieces:
+        va, size = p["va"], p["size"]
+        if "input_section" in p:
+            starts[va] = (p["input_section"], p["alignment"])
+            ends[va + size] = p["input_section"]
+        if "input_part" not in p:
+            run = None
+            continue
+        number, name, offset, total, align = p["input_part"]
+        key = (p["object"], number, name, va - offset, total, align)
+        if offset and run != (key, offset):
+            run = None
+            continue
+        run = key, offset + size
+        if offset + size == total:
+            starts[va - offset] = (name, align)
+            ends[va + size] = name
+            run = None
+    return starts, ends
+
+
+def input_padding(pieces, retail):
+    """Map the following VA to (output section, length, alignment) for proven LINK gaps."""
+    starts, ends = section_boundaries(pieces)
+    # LINK 6 places RTTI after plain read-only data, then exception tables.
+    transitions = ((".rdata", ".rdata$r"), (".rdata$r", ".xdata$x"))
+    padding = {}
+    for left, right in zip(pieces, pieces[1:]):
+        cursor, va = left["va"] + left["size"], right["va"]
+        if va <= cursor or cursor not in ends or va not in starts:
+            continue
+        section, align = starts[va]
+        if section == ".bss":
+            continue  # The PE file can end partway through a BSS input. See bss_transition.
+        if ends[cursor] != section and (ends[cursor], section) not in transitions:
+            continue
+        gap = va - cursor
+        if gap == (-cursor) % align and retail.fill(cursor, gap) == bytes(gap):
+            output = ".rdata" if section == ".xdata$x" else section.partition("$")[0]
+            padding[va] = output, gap, align
+    return padding
+
+
+def bss_transition(pieces, retail):
+    """Alignment before the BSS definition spanning the end of the raw .data bytes.
+
+    Require a complete preceding .bss input and a verified first field that
+    covers every remaining file byte. LINK can then zero-fill the whole tail.
+    """
+    base, size, _, raw = retail.by_name[".data"]
+    for i, p in enumerate(pieces):
+        align = p.get("bss_alignment")
+        if not i or align not in coffgen.ALIGN:
+            continue
+        left, va = pieces[i - 1], p["va"]
+        end = left["va"] + left["size"]
+        if (base <= end < va < base + raw < va + p["size"] <= base + size
+                and va - end == (-end) % align and not p.get("trimmed")
+                and section_boundaries(pieces)[1].get(end) == ".bss"
+                and retail.fill(end, base + raw - end) == bytes(base + raw - end)):
+            return end, va, align
+    return None
+
+
+def _verified_prefix(sec, data, symbols, address_of, retail, regions):
+    """MASM can omit an unreferenced label at the start of an initialized section.
+
+    Two distinct symbol offsets must establish the same base. Check the entire
+    relocation-free section there before extending the first piece backwards.
+    """
+    size = sec["raw_size"]
+    if sec["uninitialized"] or sec["name"] not in (".data", ".rdata"):
+        return False
+    offsets, bases = set(), set()
+    for offset, index, symbol in symbols:
+        va = address_of(index, symbol)
+        if va is None or offset >= size:
+            return False
+        offsets.add(offset)
+        bases.add(va - offset)
+    if len(offsets) < 2 or len(bases) != 1:
+        return False
+    base, = bases
+    return (regions.locate(base, size) == "file"
+            and data[sec["raw_ptr"]:sec["raw_ptr"] + size] == retail.fill(base, size))
+
+
 def _scan(path, parsed, final, address_of, resolver, retail, regions, search, inferred, conflicts):
     """One pass of candidates(): inferred {symbol index: VA} are addresses taken from referring fields;
     conflicts are definitions whose referring fields disagree."""
@@ -261,6 +373,10 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
                     continue   # an alias of the previous symbol: same extent
                 end = next((v for v, _, _ in lst[n + 1:] if v > value), sec["raw_size"])
                 groups.append((value, end, [t for t in lst if t[0] == value]))
+            if (lst[0][0] and not section_relocs(final, secno)
+                    and _verified_prefix(sec, data, lst, address_of, retail, regions)):
+                _, end, first = groups[0]
+                groups[0] = (0, end, first)
         for start, end, members in groups:
             size = end - start
             name = members[0][2]["name"]
@@ -297,10 +413,12 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
             member_idx = [m[1] for m in members]
             if sec["uninitialized"]:
                 if where == "bss":
-                    accept({"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
-                            "kind": "bss", "va": va, "size": size,
-                            "data": None, "relocs": [], "object": path.name, "region": where},
-                           sec["name"], member_idx, by_inference=by_inference)
+                    piece = {"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
+                             "kind": "bss", "va": va, "size": size,
+                             "data": None, "relocs": [], "object": path.name, "region": where}
+                    if not start and sec["name"] == ".bss" and regions.reaches_bss(va, size):
+                        piece["bss_alignment"] = coffgen.section_alignment(data, secno)
+                    accept(piece, sec["name"], member_idx, by_inference=by_inference)
                     continue
                 body = bytes(size)
             else:
@@ -386,11 +504,7 @@ def _scan(path, parsed, final, address_of, resolver, retail, regions, search, in
             piece = {"names": [m[2]["name"] for m in members], "offsets": [m[0] - start for m in members],
                      "kind": kind, "va": va, "size": size,
                      "data": body, "relocs": relocs, "object": path.name, "region": where}
-            if start == 0 and size == sec["raw_size"] and sec["name"].partition("$")[0] in (".rdata", ".data"):
-                align_code = (flags >> 20) & 15
-                if 1 <= align_code <= 5:
-                    piece["input_section"] = sec["name"]
-                    piece["alignment"] = 1 << (align_code - 1)
+            record_input(piece, sec, secno, data, start)
             accept(piece, sec["name"], member_idx, gives, needs, by_inference)
     return accepted, rejected
 

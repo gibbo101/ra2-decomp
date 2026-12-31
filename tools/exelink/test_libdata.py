@@ -26,6 +26,20 @@ def symbol(name, section, value=0, storage=coffgen.CLASS_EXTERNAL):
 
 
 class LibraryDataTests(unittest.TestCase):
+    def test_native_writable_alignment_needs_every_member_and_section(self):
+        block = libdata.native_crt.WritableBlock
+        entries = {(4, 1): block("one.obj", 1, 0x500010, 4, 0x500008, 16, ".data"),
+                   (5, 3): block("two.obj", 3, 0x500018, 4, 0x500014, 8, ".data")}
+        owners = {("a.lib", 4): "one.obj", ("a.lib", 5): "two.obj"}
+        first, second = [dict(object=f"A.LIB({b.member})", va=b.address, size=4, alignment=4,
+                              input_section=".data", input_number=b.section) for b in entries.values()]
+        for other in ([], [dict(second, size=8)], [dict(second, input_number=1)], [dict(second, alignment=16)],
+                      [dict(second, object="b.lib(two.obj)")], [dict(second, input_section=".rdata")]):
+            libdata.align_runtime([first] + other, owners, {"a.lib": entries})
+            self.assertEqual(first["alignment"], 4)
+        libdata.align_runtime([first, second], owners, {"a.lib": entries})
+        self.assertEqual((first["alignment"], second["alignment"]), (16, 8))
+
     def setUp(self):
         self.retail = FakeRetail()
         self.regions = datasource.Regions(self.retail)
@@ -107,6 +121,9 @@ class LibraryDataTests(unittest.TestCase):
         self.retail.patch(LEAF, b"archive string")
         pieces = libdata.available(self.member(sections, symbols), [])
         table, leaf = sorted(pieces, key=lambda p: -p["va"])
+        self.assertEqual(datasource.section_boundaries(pieces),
+                         ({TABLE: (".data", 4), LEAF: (".rdata", 4)},
+                          {TABLE + 10: ".data", LEAF + 14: ".rdata"}))
         self.assertEqual((table["data"], table["relocs"]),
                          (sections[0][2], [(0, f"_str@pin{LEAF:08X}", DIR32)]))
         self.assertEqual((leaf["va"], leaf["data"], leaf["origin"]), (LEAF, b"archive string", "library"))
@@ -239,6 +256,14 @@ class LibraryDataTests(unittest.TestCase):
                       member("other-name.obj", False, symbol_name="??_C@_0P@OTHER@")):
             self.assertEqual(libdata.available([other, anchored], []), [])
         self.assertEqual(libdata.available([duplicate, member("no-proof.obj", False)], []), [])
+        other = member("earlier.obj", True)
+        order = {"earlier.obj": 0x403000, anchored["object"]: 0x405000}
+        for copies in ([other, anchored, duplicate], [duplicate, anchored, other]):
+            selected, = libdata.available(copies, [], first_code=order)
+            self.assertEqual(selected["object"], "earlier.obj")
+        for missing in ({"earlier.obj": 1}, {key: 1 for key in order}):
+            self.assertEqual(libdata.available([other, anchored], [], first_code=missing), [])
+        self.assertEqual(libdata.available([dict(other, alignment=8), anchored], [], first_code=order), [])
 
     def test_overlap_rejects_competing_claims_and_leaves_orphans_unclaimed(self):
         sections, syms = self.table()

@@ -4,8 +4,10 @@ from collections import defaultdict
 import csv
 from itertools import pairwise, product
 from pathlib import Path, PureWindowsPath
+import sys
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coff import CoffObject, STORAGE_EXTERNAL
 from coffgen import (CLASS_WEAK_EXTERNAL, REL_DIR32, SCN_CNT_INITIALIZED_DATA, SCN_LNK_COMDAT, SCN_LNK_INFO,
                      SCN_LNK_REMOVE, read_symbols, section_alignment, set_alignment, set_section_names)

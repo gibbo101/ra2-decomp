@@ -502,6 +502,7 @@ address,name,symbol,evidence
 0x008759A0,DeformPointHeight,_DeformPointHeight,Init_Deform_Grid stores MapRect.Height plus one at 0x006B2784. Init_Deform_Grid_RMG also uses it as the row limit.
 0x008759A8,DeformPointXAdd,_DeformPointXAdd,Init_Deform_Grid saves MapRect.X at 0x006B27FE and reads it at 0x006B2877 to form the X coordinate of the map cell.
 0x008759AC,DeformPointYAdd,_DeformPointYAdd,Init_Deform_Grid saves MapRect.Y at 0x006B2790 and reads it at 0x006B287C to form the Y coordinate of the map cell.
+0x008759B0,InitFlags,,soscodec.asm starts the verified 9060-byte data section with this zero DWORD. The first of four COFF labels is dwDiffTable at offset 4.
 0x008759B4,dwDiffTable,,soscodec.asm difference table at offset 4 in its verified 9060-byte data section
 0x00876FF4,wIndexTable,,soscodec.asm index table at offset 0x1644 in its codec data section
 0x00877B14,bNybbleTableLow,,soscodec.asm low nibble table at offset 0x2164 in its codec data section

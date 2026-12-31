@@ -609,6 +609,7 @@ class LinkDiagTests(unittest.TestCase):
                 "import_thunks": {"exact": 0, "known": 1, "in_order": 1},
                 "project_data_without_original_address": {".rdata": 2},
                 "original_bytes_without_source": {".rdata": 8},
+                "zero_fill_without_source": {".rdata": 2},
                 "file_backed_gaps": {".rdata": {"bytes": 6, "nonzero": 2}},
                 "headers": {"sections": {".rsrc": {"original": [0, 16, 16], "linked": None}}}}
         out = io.StringIO()
@@ -618,7 +619,21 @@ class LinkDiagTests(unittest.TestCase):
         self.assertIn("data .rdata: 0/0 at their original offset", text)
         self.assertIn("1 with no original", text)
         self.assertIn(".rdata uncovered file-backed bytes: 6 (2 nonzero)", text)
+        self.assertIn(".rdata uncovered virtual zero-fill bytes: 2", text)
         self.assertIn(".rsrc   original       16  linked        -", text)
+
+        data["project_data_without_original_address"] = {}
+        data["file_backed_gaps"][".rdata"].update(table_bytes={"imports": 4}, nonzero_outside_tables=1)
+        data["file_backed_gaps"][".data"] = {"bytes": 4, "nonzero": 0, "linked_input_bytes": 4}
+        data["zero_fill_without_source"][".data"] = 4
+        data["bss_storage"] = {"input_bytes": 4, "unexplained_bytes": 0}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            link_diag.print_data_layout(data)
+        self.assertIn("unmeasured: 0 project data symbols", out.getvalue())
+        self.assertIn("zero bytes inside verified linked inputs: 4", out.getvalue())
+        self.assertIn("imports 4; nonzero bytes outside tables: 1", out.getvalue())
+        self.assertIn("BSS storage: input_bytes 4, unexplained_bytes 0", out.getvalue())
 
     def test_wine_path(self):
         self.assertEqual(link_diag.wine_path("/x/y.obj"), "Z:\\x\\y.obj")
