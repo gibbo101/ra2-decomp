@@ -83,8 +83,13 @@ def manifest_rows(progress=DATA / "progress.csv"):
     with progress.open() as f:
         listed += [r for r in csv.DictReader(f) if r["result"] == "RECONSTRUCTED"]
     for r in listed:
-        rows.append({"tu": r["source"], "addr": f"0x{hx(r['address']):X}", "sym": r["symbol"],
-                     "len": f"0x{int(r['size']):X}", "status": "matched", "name": r["symbol"]})
+        row = {"tu": r["source"], "addr": f"0x{hx(r['address']):X}", "sym": r["symbol"],
+               "len": f"0x{int(r['size']):X}", "status": "matched", "name": r["symbol"]}
+        # LINK takes both sets from source. Only the manifest's matches can
+        # supply exact function bindings to the relocation and vtable checks.
+        if r.get("result") != "RECONSTRUCTED":
+            row["pct"] = 100
+        rows.append(row)
     return rows
 
 
@@ -224,7 +229,7 @@ def main(argv=None):
     dropped = json.loads(paths.EXTENTS.read_text())["padding_entries_dropped"]
     if dropped:
         print(f"data/functions.csv entries that are only padding (left out of the layout): {', '.join(dropped)}")
-    print(f"{len(manifest)} matched rows; {len(layout['sections'])} library sections and "
+    print(f"{len(manifest)} link rows; {len(layout['sections'])} library sections and "
           f"{len(layout['thunks'])} import thunks in the tail from {layout['tail_start']}")
     return 0
 

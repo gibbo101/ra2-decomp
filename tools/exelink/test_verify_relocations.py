@@ -158,6 +158,33 @@ class VerifyRelocationsTests(unittest.TestCase):
         return ([{"name": "entry", "value": 0, "section": 1}]
                 + list(targets))
 
+    def test_exception_chain_is_a_direct_fs_access_at_offset_zero(self):
+        target = {"name": "__except_list", "value": 0, "section": 0}
+        for opcode in (b"\x64\xa1", b"\x64\xa3", b"\x64\x89\x25", b"\x64\x8b\x0d"):
+            with self.subTest(opcode=opcode):
+                text = opcode + bytes(4)
+                fields = self.run_verify(text=text, relocations=[(len(opcode), "__except_list", 6)],
+                                         symbols=self.symbols_for(target), retail_text=text, length=len(text))
+                self.assertEqual(fields[0]["target"], 0)
+
+    def test_other_exception_chain_references_still_fail(self):
+        target = {"name": "__except_list", "value": 0, "section": 0}
+        valid = b"\x64\x89\x25" + bytes(4)
+        for text, symbol, kind, retail in (
+                (b"\x90" + valid[1:], target, 6, valid),
+                (valid[:2] + b"\x24" + bytes(4), target, 6, valid),
+                (valid[:3] + b"\x04\0\0\0", target, 6, valid),
+                (valid, dict(target, storage=3), 6, valid),
+                (valid, dict(target, section=2), 6, valid),
+                (valid, dict(target, value=4), 6, valid),
+                (valid, target, 0x14, valid),
+                (valid, target, 6, b"\x90" + valid[1:]),
+                (valid, target, 6, valid[:3] + b"\x01\0\0\0")):
+            with self.subTest(text=text, symbol=symbol, kind=kind, retail=retail):
+                with self.assertRaises(VerifyError):
+                    self.run_verify(text=text, relocations=[(3, "__except_list", kind)],
+                                    symbols=self.symbols_for(symbol), retail_text=retail, length=len(text))
+
     def test_dir32_and_rel32_resolve_with_signed_addends(self):
         text = struct.pack("<Ii", 4, -4) + b"\0" * 8
         retail_text = struct.pack("<Ii", DATA_VA + 4,
