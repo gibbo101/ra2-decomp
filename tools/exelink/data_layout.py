@@ -13,6 +13,7 @@ link_diag.py calls report() after a strict link; the functions below are its par
 """
 
 from collections import Counter, defaultdict, deque
+from itertools import pairwise
 from pathlib import Path
 import re
 import struct
@@ -22,11 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import crt_ident  # noqa: E402
 from coff import CoffObject, STORAGE_EXTERNAL  # noqa: E402
 from datasource import scan_initialiser_slots  # noqa: E402
+from native_crt_common import common_alignment  # noqa: E402
 import order_probe  # noqa: E402
 
 STORAGE_STATIC = 3
 REL_DIR32 = 0x06
 SCN_CODE = 0x20
+SCN_INITIALISED = 0x40
 SCN_UNINITIALISED = 0x80
 MAP_ROW = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(?:[fi]\s+)*(\S+)\s*$", re.I)
 MAP_SECTION = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+([0-9a-f]{8})H\s+(\S+)\s+(CODE|DATA)\s*$", re.I)
@@ -240,7 +243,72 @@ def object_groups(objects, members):
     yield from archives.items()
 
 
-def object_symbols(objects, rows, image, *, members=(), definitions=None, contributions=(), references=None, bss_bases=None):
+def stored_table(image, va, body):
+    """Require the entire input to be file-backed at this address."""
+    section = image.section(".data") if image else None
+    return (section and section[1] <= va and va + len(body) <= section[1] + min(section[2], section[4])
+            and image.read(va, len(body)) == body)
+
+
+class InputStorage:
+    """COFF extents independent of the original symbol widths."""
+
+    def __init__(self, retail=None, image=None):
+        self.retail, self.image = retail, image
+        self.tables = set()
+        self.sections = set()
+        self.commons = defaultdict(set)
+
+    def add(self, obj, bases):
+        for number, va in bases.items():
+            sec = obj.sections[number - 1]
+            if not sec.data:
+                continue
+            code = (sec.flags >> 20) & 15
+            alignment = 1 << (code - 1) if 0 < code < 15 else 0
+            if sec.flags & SCN_UNINITIALISED:
+                # Identical folded COMDATs have the same extent and alignment.
+                self.sections.add((va, len(sec.data), alignment, "input"))
+            elif (sec.name == ".data" and sec.flags & SCN_INITIALISED and not sec.relocs
+                  and alignment and va % alignment == 0 and stored_table(self.retail, va, sec.data)
+                  and stored_table(self.image, va, sec.data)):
+                self.tables.add((va, va + len(sec.data), alignment))
+        for sym in obj.symbols:
+            if sym.storage == STORAGE_EXTERNAL and sym.section == 0 and sym.value:
+                self.commons[normal_name(sym.name)].add(sym.value)
+
+    def account_bss(self, rows, start, end, gaps, *, delta=0):
+        """Intersect virtual gaps with a complete, independently anchored BSS run."""
+        unknown = {"unexplained_bytes": sum(hi - lo for lo, hi in gaps)}
+        blocks = set(self.sections)
+        for owner, name, va in rows:
+            if owner == "<common>" and start <= va < end:
+                widths = self.commons.get(name, ())
+                if len(widths) != 1:
+                    return unknown
+                size, = widths
+                blocks.add((va, size, common_alignment(size), "common"))
+        cursor = start
+        counts = Counter()
+        pending = deque(gaps)
+        for va, size, align, kind in sorted(blocks):
+            if not align or delta % align or va != cursor + (-cursor) % align or va + size > end:
+                return unknown
+            while pending and pending[0][0] < va + size:
+                lo, hi = pending[0]
+                counts[kind + "_alignment_bytes"] += max(0, min(hi, va) - max(lo, cursor))
+                counts[kind + "_bytes"] += max(0, min(hi, va + size) - max(lo, va))
+                if hi > va + size:
+                    break
+                pending.popleft()
+            cursor = va + size
+        if cursor != end or sum(counts.values()) != unknown["unexplained_bytes"]:
+            return unknown
+        return {**counts, "unexplained_bytes": 0}
+
+
+def object_symbols(objects, rows, image, *, members=(), definitions=None, contributions=(),
+                   references=None, bss_bases=None, storage=None):
     """{(object, normal name): linked VA} for the data definitions of each object whose
     section's base the map or a relocation reveals."""
     listed = defaultdict(list)
@@ -255,6 +323,8 @@ def object_symbols(objects, rows, image, *, members=(), definitions=None, contri
         shared = {name for name, count in defined.items() if count > 1}
         for obj in group:
             bases = section_bases(obj, owner, listed, image, shared)
+            if storage is not None:
+                storage.add(obj, bases)
             if references is not None and ":" not in owner:
                 references.extend(code_references(obj, bases))
             if ":" in owner and len(group) == 1:
@@ -464,19 +534,30 @@ def module_order(placed, retail_start, linked_start):
             "at_original_offset": sum(r - retail_start == l - linked_start for r, l in first)}
 
 
-def imports(image):
-    """[(DLL, [(import name or #ordinal, IAT slot VA)])] in the image's import directory order."""
+def imports(image, *, ranges=None):
+    """Imports in directory order, optionally recording the byte ranges actually parsed."""
     rva, out = image.directories[1][0], []
     while rva:
         raw = image.read(image.base + rva, 20)
         lookup, _, _, name, first = struct.unpack("<IIIII", raw)
+        if ranges is not None and (name or not any(raw)):
+            ranges.append((image.base + rva, 20))
         if not name:
             break
         entries, table = [], lookup or first
         while value := image.dword(image.base + table + 4 * len(entries)):
             text = f"#{value & 0xFFFF}" if value & 0x80000000 else image.cstring(value + 2)
             entries.append((text, image.base + first + 4 * len(entries)))
-        out.append((image.cstring(name).upper(), entries))
+            if ranges is not None and not (value & 0x80000000):
+                ranges.append((image.base + value, 2 + len(text) + 1))
+        dll = image.cstring(name)
+        if ranges is not None:
+            ranges.append((image.base + name, len(dll) + 1))
+            for start in {first, table}:
+                address = image.base + start
+                size = 4 * len(entries)
+                ranges.append((address, size + (4 if image.dword(address + size) == 0 else 0)))
+        out.append((dll.upper(), entries))
         rva += 20
     return out
 
@@ -659,33 +740,21 @@ def headers(retail, image):
             "fields": header_fields(retail, image)}
 
 
-def unknown_bytes(pieces, retail):
-    """Bytes of each original data section that no placed piece covers."""
-    covered = Counter()
-    for section, va, size, *_ in pieces:
-        covered[section] += size
-    return {name: retail.section(name)[2] - covered[name] for name in (".rdata", ".data") if retail.section(name)}
-
-
-def file_backed_gaps(pieces, retail, image=None):
-    """Uncovered spans in the original. A unique byte match in the corresponding
-    linked section is a location hint only. Never count it as source coverage."""
-    debug = retail.base + retail.directories[6][0]
-    debug_end = debug + 28 * len(debug_entries(retail)["stored"])
+def uncovered_spans(pieces, retail):
+    """Gaps in the union of placed ranges, clipped to each virtual section."""
     by_section = defaultdict(list)
     for section, va, size, *_ in pieces:
-        if size > 0:
+        if size > 0 and section in (".rdata", ".data"):
             by_section[section].append((va, va + size))
-
     result = {}
     for name in (".rdata", ".data"):
         section = retail.section(name)
         if section is None:
             continue
-        _, start, virtual_size, _, raw_size = section
-        end = start + min(virtual_size, raw_size)
+        _, start, virtual_size, _, _ = section
+        end = start + virtual_size
         cursor = start
-        gaps = []
+        gaps = result[name] = []
         for lo, hi in sorted(by_section[name]):
             if hi <= cursor or lo >= end:
                 continue
@@ -694,19 +763,107 @@ def file_backed_gaps(pieces, retail, image=None):
             cursor = min(end, hi)
         if cursor < end:
             gaps.append((cursor, end))
+    return result
 
+
+def unknown_bytes(pieces, retail):
+    """Bytes of each original data section that no placed piece covers."""
+    return {name: sum(hi - lo for lo, hi in spans)
+            for name, spans in uncovered_spans(pieces, retail).items()}
+
+
+def table_bytes(retail):
+    """Retail bytes explained independently of a placement map. Count shared names once."""
+    ranges = []
+    imports(retail, ranges=ranges)
+    addresses = {va: "imports" for start, size in ranges for va in range(start, start + size)}
+    # Only the names can have odd lengths. Accept a trailing zero byte
+    # only when the next record or the end of .rdata proves its extent.
+    section = retail.section(".rdata")
+    starts = {va for va, _ in ranges}
+    if section:
+        starts.add(section[1] + section[2])
+    for start, size in ranges:
+        end = start + size
+        if (start % 2 == 0 and size % 2 and end + 1 in starts and end not in addresses
+                and retail.read(end, 1) == b"\0"):
+            addresses[end] = "import_name_padding"
+    debug = retail.base + retail.directories[6][0]
+    records = debug_entries(retail)["stored"]
+    iat, length = retail.directories[12]
+    iat += retail.base
+    end = iat + length
+    if (records and section and section[1] == iat and 0 < length <= len(addresses)
+            and end < debug == ((end + 15) & -16)
+            and all(addresses.get(va) == "imports" for va in range(iat, end))
+            and retail.read(end, debug - end) == bytes(debug - end)):
+        addresses.update(dict.fromkeys(range(end, debug), "iat_padding"))
+    for va in range(debug, debug + 28 * len(records)):
+        addresses[va] = "debug_directory"
+    data, text = retail.section(".data"), retail.section(".text")
+    if data and text:
+        slots = scan_initialiser_slots(data[1], min(data[2], data[4]), retail.dword)
+        if all(text[1] <= fn < text[1] + text[2] for fn in slots):
+            for group in slots.values():
+                for start in group:
+                    addresses.update(dict.fromkeys(range(start, start + 4), "initialisers"))
+    return addresses
+
+
+def file_backed_gaps(pieces, retail, image=None, *, input_padding=(), linked_tables=()):
+    """Uncovered spans in the original. A unique byte match in the corresponding
+    linked section is a location hint only. Never count it as source coverage."""
+    tables = table_bytes(retail)
+    padding = {(section, va, size): align for section, va, size, align in input_padding
+               if align in (2, 4, 8, 16) and size == (-va) % align}
+    # Native assembly tables can have different alignment and internal spacing
+    # from the original input map. Require the complete linked sections.
+    inputs = deque(sorted(linked_tables))
+    for (_, end, _), (start, _, align) in pairwise(inputs):
+        if align in (2, 4, 8, 16) and 0 < start - end == (-end) % align:
+            padding[".data", end, start - end] = align
+    result = {}
+    for name, gaps in uncovered_spans(pieces, retail).items():
+        _, start, _, _, raw_size = retail.section(name)
+        file_end = start + raw_size
         linked = image.section(name) if image else None
         if linked:
             _, base, extent, offset, width = linked
             limit = offset + min(extent, width)
         spans = []
+        totals = Counter()
+        aligned = 0
+        internal = 0
+        outside = 0
         for lo, hi in gaps:
+            if lo >= file_end:
+                break
+            hi = min(hi, file_end)
             size = hi - lo
             data = retail.read(lo, size)
             span = {"address": lo, "size": size, "nonzero": size - data.count(0)}
-            overlap = min(hi, debug_end) - max(lo, debug)
-            if overlap > 0:
-                span["debug_directory_bytes"] = overlap
+            # Do not count the entire span as table data. A gap can straddle
+            # padding, a table and an unrelated definition.
+            covered = Counter(tables[va] for va in range(lo, hi) if va in tables)
+            align = padding.get((name, lo, size))
+            if not covered and not span["nonzero"]:
+                if name == ".data":
+                    while inputs and inputs[0][1] <= lo:
+                        inputs.popleft()
+                if name == ".data" and inputs and inputs[0][0] < lo and hi < inputs[0][1]:
+                    span["linked_input_bytes"] = size
+                    internal += size
+                elif align:
+                    span["input_alignment"] = align
+                    aligned += size
+            if covered:
+                span["table_bytes"] = dict(covered)
+                if covered["debug_directory"]:
+                    span["debug_directory_bytes"] = covered["debug_directory"]
+                totals.update(covered)
+                span["nonzero_outside_tables"] = sum(b != 0 and va not in tables
+                                                     for va, b in enumerate(data, lo))
+            outside += span.get("nonzero_outside_tables", span["nonzero"])
             if linked and span["nonzero"]:
                 pos = image.data.find(data, offset, limit)
                 if pos >= 0 and image.data.find(data, pos + 1, limit) < 0:
@@ -716,6 +873,13 @@ def file_backed_gaps(pieces, retail, image=None):
         result[name] = {"bytes": sum(span["size"] for span in spans),
                         "nonzero": sum(span["nonzero"] for span in spans),
                         "spans": spans}
+        if totals:
+            result[name].update(table_bytes=dict(totals), nonzero_outside_tables=outside)
+        if aligned:
+            result[name]["input_alignment_bytes"] = aligned
+        if internal:
+            result[name]["linked_input_bytes"] = internal
+        result[name]["unexplained_bytes"] = result[name]["bytes"] - sum(totals.values()) - aligned - internal
     return result
 
 
@@ -739,9 +903,10 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     definitions = []
     references = [] if linked and all(va == target for va, target in linked.items()) else None
     bss_bases = set()
+    storage = InputStorage(retail, image)
     symbols = object_symbols(objects, qualified_rows, image, definitions=definitions,
                              members=library_objects(archives, qualified_rows),
-                             contributions=contributions, references=references, bss_bases=bss_bases)
+                             contributions=contributions, references=references, bss_bases=bss_bases, storage=storage)
     project = {p.name.lower() for p in objects}
     placed = [{"section": s[0], "va": s[1], "size": s[2], "name": s[3], "kind": s[4], "object": s[5],
                "project": owner_name(s[5]) in project} for s in placement["symbols"]]
@@ -772,6 +937,24 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
     known = confirmed | {normal_name(s["name"]) for s in placed}
     known.update((owner, native_name) for (owner, _), (native_name, _) in scopes.items())
     counts, common = unmeasured(definitions, known)
+    pieces = placement.get("pieces", ())
+    uncovered = unknown_bytes(pieces, retail)
+    exact_data = groups[".data"] and all(va == target for va, target, _ in groups[".data"])
+    files = file_backed_gaps(pieces, retail, image, input_padding=placement.get("input_padding", ()),
+                             linked_tables=storage.tables if exact_data else ())
+    zero_fill = {name: size - files[name]["bytes"] for name, size in uncovered.items()}
+    storage_counts = {"unexplained_bytes": zero_fill.get(".data", 0)}
+    original, actual = retail.section(".data"), image.section(".data")
+    # A shorter .rdata can move all of .data by a page. Translate the gaps
+    # only if the file boundary, BSS start and every measured offset agree.
+    delta = actual[1] - original[1] if actual else 0
+    if (storage_counts["unexplained_bytes"] and actual and original[2] == actual[2]
+            and original[4] == actual[4] and retail_bss and linked_bss and retail_bss + delta == linked_bss
+            and all(va + delta == target for va, target, _ in groups[".bss"])):
+        file_end = original[1] + original[4]
+        gaps = [(max(lo, file_end) + delta, hi + delta)
+                for lo, hi in uncovered_spans(pieces, retail)[".data"] if hi > file_end]
+        storage_counts = storage.account_bss(qualified_rows, linked_bss, actual[1] + actual[2], gaps, delta=delta)
     return {"sections": {g: dict(measure(groups[g], *starts[g]), start=list(starts[g])) for g in GROUPS},
             "supplied_by_other_object": moved,
             "vtable_targets": compare_vtables(groups[".rdata"], retail, image, linked),
@@ -779,7 +962,9 @@ def report(placement, retail_data, image_data, map_text, objects, linked, thunks
             "imports": compare_imports(retail, image),
             "import_thunks": compare_thunks(thunks, rows, image),
             "headers": headers(retail, image),
-            "original_bytes_without_source": unknown_bytes(placement.get("pieces", ()), retail),
-            "file_backed_gaps": file_backed_gaps(placement.get("pieces", ()), retail, image),
+            "original_bytes_without_source": uncovered,
+            "zero_fill_without_source": zero_fill,
+            "bss_storage": storage_counts,
+            "file_backed_gaps": files,
             "project_data_without_original_address": counts,
             "project_data_without_original_address_common": common}

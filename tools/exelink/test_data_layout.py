@@ -244,6 +244,84 @@ class SectionBaseTests(unittest.TestCase):
             data_layout.object_symbols([], rows, image, members=[("a.obj", obj)], bss_bases=bases)
             self.assertEqual(data_layout.linked_bss_start(image, groups, bases), expected)
 
+    def test_linked_table_spacing_requires_two_complete_images_and_no_relocations(self):
+        start = 0x401000
+        body = b"abcd" + bytes(4) + b"efgh" + bytes(4) + b"ijkl"
+        retail = data_layout.Image(pe([(".data", 0x1000, body)]))
+        changed = data_layout.Image(pe([(".data", 0x1000, b"x" + body[1:])]))
+        pieces = [(".data", start + off, 4) for off in (0, 8, 16)]
+
+        def gaps(original=retail, linked=retail, relocs=(), align=0xC0500040):
+            storage = data_layout.InputStorage(original, linked)
+            obj = self.obj()
+            sec = obj.sections[1]
+            sec.flags, sec.data, sec.relocs = 0xC0300040, body[:12], relocs
+            storage.add(obj, {2: start})
+            sec.flags, sec.data, sec.relocs = align, body[16:], ()
+            storage.add(obj, {2: start + 16})
+            return data_layout.file_backed_gaps(pieces, original, linked_tables=storage.tables)[".data"]
+
+        result = gaps()
+        self.assertEqual(result["linked_input_bytes"], 4)
+        self.assertEqual(result["input_alignment_bytes"], 4)
+        self.assertEqual(result["unexplained_bytes"], 0)
+        self.assertEqual(gaps(align=0xC0300040)["unexplained_bytes"], 4)
+        for invalid in (gaps(original=changed), gaps(linked=changed), gaps(relocs=(1,))):
+            self.assertEqual(invalid["unexplained_bytes"], 8)
+
+    def test_zero_fill_splits_a_gap_across_input_and_common_boundaries(self):
+        storage = data_layout.InputStorage()
+        obj = self.obj()
+        sec = obj.sections[1]
+        sec.name, sec.flags, sec.data = ".bss", 0xC0300080, bytes(5)
+        obj.symbols.append(SimpleNamespace(name="_common", storage=2, section=0, value=12))
+        storage.add(obj, {2: 0x1000})
+        storage.add(obj, {2: 0x1000})  # same folded COMDAT
+        sec.flags, sec.data = 0xC0400080, bytes(4)
+        storage.add(obj, {2: 0x1008})
+        rows = [("<common>", "_common", 0x1010)]
+        gaps = [(0x1004, 0x1012)]
+        self.assertEqual(storage.account_bss(rows, 0x1000, 0x101c, gaps),
+                         {"input_bytes": 5, "input_alignment_bytes": 3,
+                          "common_bytes": 2, "common_alignment_bytes": 4, "unexplained_bytes": 0})
+        unknown = {"unexplained_bytes": 14}
+        self.assertEqual(storage.account_bss(rows, 0x1000, 0x101c, gaps, delta=4), unknown)
+        self.assertEqual(storage.account_bss([], 0x1000, 0x101c, gaps), unknown)
+        self.assertEqual(storage.account_bss(rows, 0x1000, 0x1020, gaps), unknown)
+        self.assertEqual(storage.account_bss(rows, 0x1001, 0x101c, gaps), unknown)
+        obj.symbols[-1].value = 16
+        storage.add(obj, {})
+        self.assertEqual(storage.account_bss(rows, 0x1000, 0x101c, gaps), unknown)
+
+    def test_whole_section_shift_preserves_virtual_storage_only_when_offsets_agree(self):
+        def image(rva, raw=0x30):
+            data = bytearray(pe([(".rdata", 0x1000, b"abcd"), (".data", rva, bytes(raw))]))
+            struct.pack_into("<I", data, 0x58 + 0xE0 + 40 + 8, 0x40)
+            return data
+
+        name = "?y@?4??f@@3HA"
+        common = SimpleNamespace(name=name, storage=2, section=0, value=16)
+        obj = SimpleNamespace(symbols=[common], sections=[])
+        placement = {"symbols": [[".data", 0x404030, 4, name, "bss", "a.obj"]],
+                     "pieces": [(".data", 0x404000, 0x34)]}
+
+        def account(linked, text=MAP):
+            with patch.object(data_layout, "object_groups", return_value=[("a.obj", [obj])]):
+                return data_layout.report(placement, image(0x4000), linked, text, [], {})["bss_storage"]
+
+        self.assertEqual(account(image(0x3000)),
+                         {"common_alignment_bytes": 0, "common_bytes": 12, "unexplained_bytes": 0})
+        self.assertEqual(account(image(0x3000, 0x34)), {"unexplained_bytes": 12})
+        self.assertEqual(account(image(0x3000), MAP.replace("00403030", "00403034")),
+                         {"unexplained_bytes": 12})
+
+    def test_unexplained_bss_spacing_cannot_be_called_alignment(self):
+        storage = data_layout.InputStorage()
+        for second in (0x1000, 0x1002, 0x100c):
+            storage.sections = {(0x1000, 5, 4, "input"), (second, 4, 4, "input")}
+            self.assertEqual(storage.account_bss([], 0x1000, second + 4, [(0x1001, 0x1004)]),
+                             {"unexplained_bytes": 3})
+
     def test_bss_subgroups_ignore_empty_and_unrelated_contributions(self):
         image = data_layout.Image(pe([(".abss", 0x2000, bytes(16)), (".data", 0x3000, bytes(64))]))
         groups = [(".bss$02", 0x403020, 4), (".bss", 0x403000, 0), (".bss$01", 0x403010, 4)]
@@ -437,11 +515,37 @@ class ImageTests(unittest.TestCase):
                   [".data", 0x403003, 4, "project", "a"],
                   [".data", 0x403004, 6, "project", "b"],
                   [".data", 0x40300D, 500, "project", "c"]]
+        self.assertEqual(data_layout.unknown_bytes(pieces, retail), {".data": 0x1000 - 508})
         gaps = data_layout.file_backed_gaps(pieces, retail)
-        self.assertEqual(gaps, {".data": {"bytes": 5, "nonzero": 2, "spans": [
+        self.assertEqual(gaps, {".data": {"bytes": 5, "nonzero": 2, "unexplained_bytes": 5, "spans": [
             {"address": 0x40300A, "size": 3, "nonzero": 2},
             {"address": 0x403001, "size": 2, "nonzero": 0},
         ]}})
+
+    def test_gaps_straddling_file_end_keep_the_virtual_tail_separate(self):
+        image = bytearray(pe([(".rdata", 0x1000, b"abcd"), (".data", 0x2000, b"01234567")]))
+        struct.pack_into("<I", image, 0x58 + 0xE0 + 40 + 8, 16)
+        pieces = [(".data", 0x401FFF, 4), (".data", 0x402001, 1),
+                  (".data", 0x402004, 0), (".data", 0x40200C, 8)]
+        placement = {"symbols": [], "pieces": pieces}
+        result = data_layout.report(placement, image, image, "", [], {})
+        self.assertEqual(result["original_bytes_without_source"], {".rdata": 4, ".data": 9})
+        self.assertEqual(result["zero_fill_without_source"], {".rdata": 0, ".data": 4})
+        self.assertEqual(result["bss_storage"], {"unexplained_bytes": 4})
+        self.assertEqual(result["file_backed_gaps"][".data"]["bytes"], 5)
+
+    def test_only_an_exact_zero_gap_qualifies_for_input_alignment(self):
+        retail = data_layout.Image(pe([(".rdata", 0x1000, b"x" + bytes(3) + b"yabcz")]))
+        pieces = [(".rdata", 0x401000 + n, 1) for n in (0, 4, 8)]
+        padding = [(".rdata", 0x401001, 3, 4), (".rdata", 0x401005, 3, 4)]
+        result = data_layout.file_backed_gaps(pieces, retail, input_padding=padding)[".rdata"]
+        self.assertEqual((result["bytes"], result["input_alignment_bytes"]), (6, 3))
+        self.assertEqual(result["unexplained_bytes"], 3)
+        self.assertEqual(result["spans"][1]["input_alignment"], 4)
+        self.assertNotIn("input_alignment", result["spans"][0])
+        for entry in ((".data", 0x401001, 3, 4), (".rdata", 0x401001, 3, 8), (".rdata", 0x401002, 2, 4)):
+            gaps = data_layout.file_backed_gaps(pieces, retail, input_padding=[entry])
+            self.assertNotIn("input_alignment_bytes", gaps[".rdata"])
 
     def test_unplaced_data_can_already_be_in_the_link(self):
         data = b"ABCD/aaa"
@@ -458,6 +562,60 @@ class ImageTests(unittest.TestCase):
         retail = data_layout.Image(pe([(".rdata", 0x1000, bytes(8) + record * 3)], {6: (0x1008, 28)}))
         gap, = data_layout.file_backed_gaps([], retail)[".rdata"]["spans"]
         self.assertEqual((gap["size"], gap["debug_directory_bytes"]), (92, 84))
+        self.assertEqual(gap["table_bytes"], {"debug_directory": 84})
+        self.assertEqual(gap["nonzero_outside_tables"], 0)
+
+    def test_gap_counts_only_parsed_imports_and_skips_covered_bytes(self):
+        body, directory, iat = import_section(0x1000, [("A.dll", ["Test", 7])])
+        body = bytearray(body)
+        # Put a separate lookup table in the gap between the IAT and the directory.
+        struct.pack_into("<I", body, 0x80, 0x1020)
+        body[0x20:0x2C] = body[:12]
+        body[0x40] = 1
+        body[-1] = 2
+        retail = data_layout.Image(pe([(".rdata", 0x1000, body)], {1: directory, 12: iat}))
+        pieces = [(".rdata", 0x401000, 4), (".rdata", 0x401140, 4)]
+        gaps = data_layout.file_backed_gaps(pieces, retail)[".rdata"]
+        # IAT remainder, ILT, descriptor and terminator, hint/name, DLL name.
+        self.assertEqual(gaps["table_bytes"], {"imports": 8 + 12 + 40 + 7 + 6, "import_name_padding": 1})
+        self.assertEqual(gaps["unexplained_bytes"], gaps["bytes"] - 74)
+        self.assertEqual(gaps["nonzero_outside_tables"], 2)
+        self.assertEqual(gaps["spans"][0]["nonzero_outside_tables"], 1)
+        self.assertEqual(gaps["bytes"], len(body) - 8)
+        # An absent ILT shares the IAT. No byte is counted twice.
+        struct.pack_into("<I", body, 0x80, 0)
+        retail = data_layout.Image(pe([(".rdata", 0x1000, body)], {1: directory, 12: iat}))
+        self.assertEqual(data_layout.file_backed_gaps(pieces, retail)[".rdata"]["table_bytes"],
+                         {"imports": 8 + 40 + 7 + 6, "import_name_padding": 1})
+
+    def test_import_padding_needs_zero_bytes_and_a_confirmed_next_record(self):
+        body, directory, iat = import_section(0x1000, [("A.dll", ["Test", 7])])
+        body = bytearray(body)
+        body[16:44] = struct.pack("<IIHHIIII", 0, 0, 0, 0, 2, 12, 0, 100)
+
+        def coverage(dbg, width=12):
+            retail = data_layout.Image(pe([(".rdata", 0x1000, body)],
+                                         {1: directory, 6: (dbg, 28), 12: (iat[0], width)}))
+            return data_layout.table_bytes(retail)
+
+        self.assertEqual(coverage(0x1010)[0x40100C], "iat_padding")
+        self.assertNotIn(0x40100C, coverage(0x1010, 16))
+        self.assertNotIn(0x40100C, coverage(0))
+        body[12] = body[0x107] = 1
+        self.assertNotIn(0x40100C, coverage(0x1010))
+        self.assertNotIn(0x401107, coverage(0x1010))
+
+    def test_gap_counts_only_a_terminated_table_of_code_addresses(self):
+        def gaps(*values):
+            body = struct.pack("<" + "I" * len(values), *values)
+            retail = data_layout.Image(pe([(".text", 0x1000, bytes(64)), (".data", 0x2000, body)]))
+            return data_layout.file_backed_gaps([(".data", 0x402008, 4)], retail)[".data"]
+
+        result = gaps(0, 0x401010, 0x401020, 0x401010, 0, 123)
+        self.assertEqual(result["table_bytes"], {"initialisers": 8})
+        self.assertEqual(result["nonzero_outside_tables"], 1)
+        self.assertNotIn("table_bytes", gaps(0, 0x401010, 0x402000, 0))
+        self.assertNotIn("table_bytes", gaps(0, 0x401010, 0x401020))
 
     def test_import_thunks_by_name(self):
         _, rows = data_layout.read_map(MAP)

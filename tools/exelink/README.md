@@ -165,6 +165,28 @@ that address. This byte match cannot establish which symbol supplied it.
 including records the stripped header no longer counts. Both fields are
 optional and leave coverage totals unchanged.
 
+To investigate a gap, start with `file_backed_gaps[section].unexplained_bytes`.
+The report keeps the full span list and subtracts only the following bytes from
+that subtotal.
+
+- `table_bytes` breaks out parsed import records, import name and IAT padding,
+  stored debug entries and the startup table. A span can cover part of a table.
+  `nonzero_outside_tables` counts the other nonzero bytes.
+- `input_alignment_bytes` counts zero gaps whose size and position agree with
+  the alignment of the next complete COFF input. Regenerate the native placement
+  map to include the original input boundaries.
+- `linked_input_bytes` counts zero gaps inside a linked `.data` input. The
+  measured data addresses must agree, and the entire relocation-free input must
+  match both files at the same address. This distinguishes internal spacing
+  in the staged assembly tables from padding inserted by LINK.
+
+`zero_fill_without_source` counts uncovered bytes beyond the file-backed
+extent. For `.data`, `bss_storage` reports how many fall inside uninitialised
+inputs and COMMONs or in the gaps needed to align them. This requires a
+complete linked BSS run with every measured offset at its original position.
+Otherwise the virtual bytes remain unexplained. These diagnostics leave the
+gross `original_bytes_without_source` totals intact.
+
 With the retail CD executable and the DirectX 6.1 GUID library, the native link at
 `b49e0c10` places every known data symbol at its original offset:
 
