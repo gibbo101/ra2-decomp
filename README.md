@@ -63,12 +63,13 @@ needs your installed game for all of its data. The rebuilt executable is the ori
 - [Changing a class or an array](docs/LAYOUT.md): what a fork must change by hand when it
   changes a data layout.
 - [Bugs](docs/BUGS.md): bugs in the original game, kept for the match.
-- [Re-match list](docs/REMATCH.md) and the remaining data layout constraint.
+- [Re-match list](docs/REMATCH.md): matched functions that still need a natural form. Only one
+  data layout is left on it.
 - [Commit guard](docs/COMMIT_GUARD.md) and [crosscheck manifest](docs/MANIFEST.md).
 
 ## State and plans
 
-**Status (30 December 2026):** every function in the game is matched or reconstructed.
+**Status (31 December 2026):** every function in the game is matched or reconstructed.
 3.81 MB of the game's 3.82 MB of code matches byte for byte (99.9%), in 19,347 of its
 19,353 functions, and the other 6 are hand-written assembly routines reconstructed from the
 executable. Live progress: <https://bytematch.dev/gibbo101/ra2-decomp>.
@@ -101,7 +102,7 @@ Next:
    them. Each one can go once the source gives VC6 that order by itself.
 2. **An ordinary build that runs.** Prove the unpinned build plays as the original does, so
    engine developers can change the source and link it without fixed addresses.
-3. **Names.** 26 matched functions and about 80 globals still have address-based names
+3. **Names.** 19 matched functions and about 70 globals still have address-based names
    (`FUN_`, `DAT_`). Most are empty, unused or unclear in purpose, so new names need fresh
    evidence. Names inferred from use are welcome where no archive or twin name exists.
 

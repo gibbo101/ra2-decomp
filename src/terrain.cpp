@@ -124,7 +124,7 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 }
 
 
-// YR no longer checks this fire spread interval in TerrainClass::AI.
+// No code reads this interval.
 extern int const TerrainFireSpreadInterval = 100;
 
 // FUNCTION: GAMEMD 0x0071BB90

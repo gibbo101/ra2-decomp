@@ -222,11 +222,6 @@ def verify(obj, symbol, address, length, binary, manifest_path=DEFAULT_MANIFEST,
         elif (target["section"] == function["section"]
               and start <= target["value"] < end):
             target_address = address + target["value"] - start
-        elif (name == "__except_list" and kind == DIR32 and addend == 0
-              and target["section"] == 0 and target["storage_class"] == IMAGE_SYM_CLASS_EXTERNAL
-              and target["value"] == 0 and _fs_access(data, section["raw_ptr"] + start, retail, relative)):
-            # VC6's thread exception chain is at FS:[0], not a PE virtual address.
-            target_address = 0
         elif (target["section"] == function["section"]
               and target["storage_class"] in (IMAGE_SYM_CLASS_STATIC, IMAGE_SYM_CLASS_LABEL)
               and LOCAL_LABEL.fullmatch(name)):

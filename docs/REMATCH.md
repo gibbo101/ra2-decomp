@@ -22,6 +22,8 @@ FORCING 0, SIDE-EFFECT 0, RELINK LAYOUT 1.
 `MapGeneratorClass::Generate_Random_Map` (0x00598960) now sets up the progress dialog
 in place, as in TibSun and the RA2 twin. It shares the loop that resets region and spread
 IDs with `Seed_Land`. Both callers check the grid before calling `Reset_Cell_Data`.
+Two decompilations of base RA2 (meastes and RobinDigitalPro) have the same helper.
+RobinDigitalPro notes that the map generator destructor (0x005771B0) matches only with it.
 The generator deletes regions by index. `Destroy_Cell_Regions` keeps TibSun's null check
 on the region pointer.
 
