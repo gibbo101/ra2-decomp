@@ -4,7 +4,8 @@
 
 Read-only with respect to the objects. The map records verified data ranges and
 unambiguous code anchors for the native passes. It has no pinned image, stub
-objects, linker padding, import table or resource contributions.
+objects, import table or resource contributions. Expected alignment is
+reported separately from the verified symbol ranges.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -118,8 +119,13 @@ def derive(objdir):
     pieces.sort(key=lambda piece: piece["va"])
     placement = code_anchors(rows)
     symbols = link.add_data_pieces(placement, pieces, retail)
+    padding = [[section, va - size, size, align] for va, (section, size, align)
+               in datasource.input_padding(pieces, retail).items()]
+    if tail := datasource.bss_transition(pieces, retail):
+        end, va, align = tail
+        padding.append([".data", end, va - end, align])
     thunks = [[t["name"], int(t["addr"], 16)] for t in layout["thunks"] if t["name"]]
-    return {"pieces": placement, "symbols": symbols, "thunk_names": thunks}
+    return {"pieces": placement, "symbols": symbols, "thunk_names": thunks, "input_padding": padding}
 
 
 def main():

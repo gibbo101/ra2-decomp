@@ -4,10 +4,12 @@
 import bisect
 from collections import defaultdict
 import struct
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import coffgen
 import crt_ident
+import datasource
+import native_crt
 import paths
 import pindata
 from verify_vtable import IMAGE_SYM_CLASS_WEAK_EXTERNAL, VerifyError, parse_coff_bytes, resolve_symbol
@@ -57,34 +59,42 @@ def section_piece(owner, number, parsed, base, address, retail, regions, *, link
     result = {"object": owner, "origin": "library", "va": base, "size": size, "data": body, "relocs": relocs,
             "names": [name for _, name in labels], "offsets": [off for off, _ in labels],
             "region": where, "kind": "bss" if where == "bss" else "global"}
+    if where == "file":
+        datasource.record_input(result, sec, number, raw)
+        if result.get("input_section") == ".data":
+            result["input_number"] = number
     if where == "file" and archive_rtti_comdat(parsed, number, labels):
         result["_archive_rtti"] = sec["name"]
     return result
 
 
-def coalesce_pooled_strings(candidates):
-    """Drop identical archive copies when exactly one member supplies the code reference."""
+def coalesce_pooled_strings(candidates, first_code=None):
+    """Keep one verified ANY COMDAT. Break ties only with the linked members' code order."""
     groups = defaultdict(list)
     for index, piece in enumerate(candidates):
         if "_pooled_string" in piece:
-            key = (piece["va"], piece["names"][0], piece["data"])
+            key = (piece["va"], piece["names"][0], piece["data"], piece.get("alignment"))
             groups[key].append(index)
     discard = set()
     for indices in groups.values():
         referenced = [index for index in indices if candidates[index]["_pooled_string"]]
+        if len(referenced) > 1 and first_code:
+            order = [first_code.get(candidates[i]["object"]) for i in referenced]
+            if None not in order and len(set(order)) == len(order):
+                referenced = [referenced[order.index(min(order))]]
         if len(referenced) == 1:
             discard.update(set(indices) - set(referenced))
     return [piece for index, piece in enumerate(candidates) if index not in discard]
 
 
-def available(candidates, placed, *, rejected_extents=()):
+def available(candidates, placed, *, rejected_extents=(), first_code=None):
     """Keep only previously unclaimed extents. Two competing archive definitions are ambiguous."""
     intervals = sorted((p["va"], p["va"] + p["size"]) for p in placed)
     starts = [lo for lo, _ in intervals]
     high = []
     for _, end in intervals:
         high.append(max(end, high[-1] if high else end))
-    candidates = coalesce_pooled_strings(candidates)
+    candidates = coalesce_pooled_strings(candidates, first_code)
     ordered = sorted(candidates, key=lambda p: p["va"])
     out = []
     previous_end = 0
@@ -433,6 +443,27 @@ def member_references(parsed, bases, lengths, image):
     return observed
 
 
+def align_runtime(pieces, members, blocks):
+    """Use the native CRT alignment only for an independently placed, complete writable run."""
+    by_address = {p["va"]: p for p in pieces}
+    verified = []
+    for library, entries in blocks.items():
+        for (index, number), block in entries.items():
+            name = members.get((library, index))
+            piece = by_address.get(block.address)
+            if (not name or PureWindowsPath(name).name.casefold() != block.member
+                    or not piece or piece.get("input_section") != ".data"
+                    or piece["object"].casefold() != f"{library}({name})".casefold()
+                    or piece.get("input_number") != number or piece["size"] != block.size):
+                return
+            alignment = max(block.alignment, piece["alignment"])
+            if (block.previous_end + alignment - 1) & -alignment != block.address:
+                return
+            verified.append((piece, alignment))
+    for piece, alignment in verified:
+        piece["alignment"] = alignment
+
+
 def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, tail_sites=None,
                rejected_extents=(), search_guids=False, tail_image=None):
     """Archive data with addresses established by code references or symbol bindings.
@@ -454,6 +485,7 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             lengths[key][s["section"]] = s["len"]
     external = defaultdict(set)
     members = []
+    member_names = {}
     crt_members = []
     for lib in [*crt_ident.LIBS, "UUID.LIB"]:
         for index, (name, raw) in enumerate(crt_ident.archive_members(libdir / lib)):
@@ -477,6 +509,7 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
                     external[s["name"]].add(code_bases[s["section"]] + s["value"])
             if code_bases or any(sec["name"].partition("$")[0] in DATA_SECTIONS and sec["raw_size"] for sec in sections.values()):
                 members.append((f"{lib}({name})", parsed, local, code_bases))
+                member_names[lib.casefold(), index] = name
 
             if lib == "LIBCMT.LIB" and any(sec["name"].startswith(".CRT$") for sec in sections.values()):
                 crt_members.append((f"{lib}({name})", parsed, code_bases))
@@ -510,4 +543,9 @@ def placements(libdir, layout, tail_pins, resolver, retail, regions, placed, *, 
             if not flags & coffgen.SCN_LNK_COMDAT:
                 direct_data.add((owner, next(iter(addresses)), symbol["name"]))
     candidates = prefer_referenced_member(candidates, first_code, direct_data)
-    return available(fold_archive_rtti(candidates, first_code), placed, rejected_extents=rejected_extents)
+    pieces = available(fold_archive_rtti(candidates, first_code), placed, rejected_extents=rejected_extents,
+                       first_code=first_code)
+    if any(p["va"] == native_crt.WRITABLE_START for p in pieces):
+        blocks = native_crt.writable_blocks(paths.ROOT / "data/native_crt_writable.csv", retail.fill)
+        align_runtime(pieces, member_names, blocks)
+    return pieces

@@ -72,6 +72,38 @@ class Fixture(unittest.TestCase):
 
 
 class CandidateTests(Fixture):
+    def test_unlabelled_prefix_preserves_the_first_table_address(self):
+        # soscodec.asm starts with InitFlags. MASM's first COFF label is four bytes later.
+        va = DATA + 0x100
+        self.retail.patch(va, bytes(4))
+        data = self.retail.fill(va, 16)
+        symbols = [("table", 4, 1, 3, None), ("alias", 4, 1, 3, None), ("index", 12, 1, 3, None)]
+        obj = build([(".data", 0xC0300040, data, [])], symbols)
+        pieces, rejected = self.run_candidates(obj, {"table": va + 4, "alias": va + 4, "index": va + 12})
+        self.assertEqual(rejected, [])
+        self.assertEqual([(p["va"], p["size"], p["offsets"]) for p in pieces],
+                         [(va, 12, [4, 4]), (va + 12, 4, [0])])
+        self.assertEqual(b"".join(p["data"] for p in pieces), data)
+
+    def test_unlabelled_prefix_needs_consistent_anchors_and_all_the_bytes(self):
+        va = DATA + 0x100
+        data = self.retail.fill(va, 16)
+        symbols = [("table", 4, 1, 3, None), ("index", 12, 1, 3, None)]
+        addresses = {"table": va + 4, "index": va + 12}
+        for case, body, relocs, labels, bindings in [
+            ("different prefix", b"fail" + data[4:], [], symbols, addresses),
+            ("different suffix", data[:12] + b"fail", [], symbols, addresses),
+            ("one anchor", data, [], symbols, {"table": va + 4}),
+            ("different bases", data, [], symbols, dict(addresses, index=va + 16)),
+            ("aliases", data, [], symbols[:1] + [("index", 4, 1, 3, None)], dict(addresses, index=va + 4)),
+            ("relocation", data, [(0, 0, 6)], symbols, addresses),
+        ]:
+            with self.subTest(case=case):
+                obj = build([(".data", 0xC0300040, body, relocs)], labels)
+                pieces, _ = self.run_candidates(obj, bindings)
+                self.assertEqual(pieces[0]["va"], va + 4)
+                self.assertEqual(pieces[0]["offsets"][0], 0)
+
     def test_only_complete_input_sections_supply_alignment(self):
         start = RDATA + 0x140
         data = self.retail.fill(start, 8)
@@ -86,6 +118,39 @@ class CandidateTests(Fixture):
         placed, _ = self.run_candidates(obj, {"_left": start, "_right": start + 4})
         self.assertEqual(len(placed), 2)
         self.assertTrue(all("alignment" not in piece for piece in placed))
+        self.assertEqual(datasource.section_boundaries(placed), ({start: (".rdata", 8)}, {start + 8: ".rdata"}))
+        for fragment in (placed[:1], placed[1:], [placed[0], dict(placed[1], object="other.obj")],
+                         [placed[0], dict(placed[1], va=start + 8)], [dict(placed[0], size=3), placed[1]]):
+            with self.subTest(fragment=fragment):
+                self.assertEqual(datasource.section_boundaries(fragment), ({}, {}))
+
+    def test_padding_between_two_multi_symbol_inputs_requires_every_piece(self):
+        va = DATA + 0x100
+        self.retail.patch(va, b"abc" + bytes(5) + b"defg")
+        obj = build([(".data", 0x40400040, b"abc", []), (".data", 0x40400040, b"defg", [])],
+                    [("a", 0, 1, 2, None), ("b", 2, 1, 2, None),
+                     ("c", 0, 2, 2, None), ("d", 2, 2, 2, None)])
+        pieces, rejected = self.run_candidates(obj, {"a": va, "b": va + 2, "c": va + 8, "d": va + 10})
+        self.assertEqual(rejected, [])
+        self.assertEqual(datasource.input_padding(pieces, self.retail), {va + 8: (".data", 5, 8)})
+        for i in range(len(pieces)):
+            self.assertEqual(datasource.input_padding(pieces[:i] + pieces[i + 1:], self.retail), {})
+        self.retail.patch(va + 4, b"x")
+        self.assertEqual(datasource.input_padding(pieces, self.retail), {})
+
+    def test_read_only_subsections_align_at_known_link_boundaries_only(self):
+        va = RDATA + 0x100
+        self.retail.patch(va, b"abcd" + bytes(4) + b"next")
+        for left, right, allowed in [
+            (".rdata", ".rdata$r", True), (".rdata$r", ".xdata$x", True),
+            (".xdata$x", ".xdata$x", True), (".xdata$x", ".rdata$r", False),
+            (".data", ".xdata$x", False), (".rdata", ".rdata$t", False),
+        ]:
+            with self.subTest(left=left, right=right):
+                pieces = [{"va": va, "size": 4, "input_section": left, "alignment": 4},
+                          {"va": va + 8, "size": 4, "input_section": right, "alignment": 8}]
+                self.assertEqual(datasource.input_padding(pieces, self.retail),
+                                 {va + 8: (".rdata", 4, 8)} if allowed else {})
 
     def literal(self, at, size=4):
         return bytes(self.retail.fill(at, size))
@@ -336,6 +401,22 @@ class CandidateTests(Fixture):
         self.retail.patch(va, bytes(8))
         acc, rej = self.run_candidates(obj, {"_bucket": va})
         self.assertEqual([(c["kind"], c["va"], c["size"], c["data"]) for c in acc], [("bss", va, 16, None)])
+
+    def test_gap_before_a_bss_input_spanning_the_last_raw_page(self):
+        start = DATA + 0x1000 - 16
+        self.retail.patch(start, bytes(16))
+        obj = build([(".bss", 0xC0400080, 4, []), (".bss", 0xC0400080, 16, [])],
+                    [("_last", 0, 1, 2, None), ("_bucket", 0, 2, 2, None)])
+        pieces, rejected = self.run_candidates(obj, {"_last": start, "_bucket": start + 8})
+        self.assertEqual(rejected, [])
+        self.assertEqual(datasource.bss_transition(pieces, self.retail), (start + 4, start + 8, 8))
+
+        left, right = pieces
+        for incomplete in ([right], [left, dict(right, trimmed=True)], [left, dict(right, size=8)],
+                           [left, dict(right, bss_alignment=4)], [dict(left, input_section=".data"), right]):
+            self.assertIsNone(datasource.bss_transition(incomplete, self.retail))
+        self.retail.patch(start + 4, b"x")
+        self.assertIsNone(datasource.bss_transition(pieces, self.retail))
 
 
 class InitialiserTests(Fixture):
