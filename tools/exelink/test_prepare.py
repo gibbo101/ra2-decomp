@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import prepare
+from verify_vtable import manifest_symbol_addrs
 
 
 class RttiTests(unittest.TestCase):
@@ -46,6 +47,7 @@ class ManifestRowTests(unittest.TestCase):
                 rows = prepare.manifest_rows(progress)
         self.assertEqual([(r["addr"], r["sym"], r["len"], r["tu"]) for r in rows],
                          [("0x401000", "_A", "0x10", "src/a.cpp"), ("0x401010", "_B", "0x20", "src/ra2asm/b.asm")])
+        self.assertEqual(manifest_symbol_addrs(rows), {"_A": {0x401000}})
 
 
 if __name__ == "__main__":

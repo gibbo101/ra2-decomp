@@ -32,6 +32,7 @@ from verify_vtable import (DEFAULT_MANIFEST, DEFAULT_TOTALS, VerifyError,
 DIR32 = 0x0006
 REL32 = 0x0014
 U32 = 0xFFFFFFFF
+IMAGE_SYM_CLASS_EXTERNAL = 2
 IMAGE_SYM_CLASS_STATIC = 3
 IMAGE_SYM_CLASS_LABEL = 6
 LOCAL_LABEL = re.compile(r"\$L[0-9]+")
@@ -141,6 +142,15 @@ def _span(data, sections, address, length):
     return found[0]
 
 
+def _fs_access(data, start, retail, relative):
+    """Direct x86 FS load or store with identical opcodes in the object and image."""
+    before = data[start + max(0, relative - 3):start + relative]
+    if before.endswith((b"\x64\xa1", b"\x64\xa3")):
+        return before[-2:] == retail[relative - 2:relative]
+    return (len(before) == 3 and before[:2] in (b"\x64\x89", b"\x64\x8b")
+            and before[2] & 0xC7 == 0x05 and before == retail[relative - 3:relative])
+
+
 def verify(obj, symbol, address, length, binary, manifest_path=DEFAULT_MANIFEST,
            symbol_map_path=None, totals_path=DEFAULT_TOTALS,
            allow_library_defaults=False, default_bindings_path=DEFAULT_BINDINGS):
@@ -190,7 +200,7 @@ def verify(obj, symbol, address, length, binary, manifest_path=DEFAULT_MANIFEST,
         occupied |= field
         target, defaults = resolve_symbol(
             symbols, auxiliary, index, strong_defined=strong,
-            mapped_names=set(known), allow_library_defaults=allow_library_defaults)
+            mapped_names=known.keys(), allow_library_defaults=allow_library_defaults)
         name = target["name"]
         relative = offset - start
         fmt = "<i" if kind == REL32 else "<I"
@@ -204,9 +214,19 @@ def verify(obj, symbol, address, length, binary, manifest_path=DEFAULT_MANIFEST,
             if len(candidates) != 1:
                 raise VerifyError(f"ambiguous binding for {name}; supply an explicit selection")
             target_address = next(iter(candidates))
+        elif (name == "__except_list" and kind == DIR32 and addend == 0
+              and target["section"] == 0 and target["storage_class"] == IMAGE_SYM_CLASS_EXTERNAL
+              and target["value"] == 0 and _fs_access(data, section["raw_ptr"] + start, retail, relative)):
+            # VC6's thread exception chain is at FS:[0], not a PE virtual address.
+            target_address = 0
         elif (target["section"] == function["section"]
               and start <= target["value"] < end):
             target_address = address + target["value"] - start
+        elif (name == "__except_list" and kind == DIR32 and addend == 0
+              and target["section"] == 0 and target["storage_class"] == IMAGE_SYM_CLASS_EXTERNAL
+              and target["value"] == 0 and _fs_access(data, section["raw_ptr"] + start, retail, relative)):
+            # VC6's thread exception chain is at FS:[0], not a PE virtual address.
+            target_address = 0
         elif (target["section"] == function["section"]
               and target["storage_class"] in (IMAGE_SYM_CLASS_STATIC, IMAGE_SYM_CLASS_LABEL)
               and LOCAL_LABEL.fullmatch(name)):
