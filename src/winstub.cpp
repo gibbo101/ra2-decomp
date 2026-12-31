@@ -610,7 +610,7 @@ void IME_Close_Alt(void)
 }
 
 // FUNCTION: GAMEMD 0x00778170
-void FUN_00778170(void)
+void IME_Stub1(void)
 {
 }
 

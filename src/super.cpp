@@ -983,7 +983,7 @@ void SuperClass::Place(Cell const & cell, bool player)
 }
 
 // FUNCTION: GAMEMD 0x006CDE80
-void __stdcall FUN_006CDE80(int, int)
+void SuperClass::Deactivate_Firestorm(int, bool player) const
 {
 }
 

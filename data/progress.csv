@@ -3509,7 +3509,7 @@ address,name,result,size,source,symbol
 0x004A38D0,FileSystem::LoadWholeFileEx,MATCH,151,src/data.cpp,?LoadWholeFileEx@FileSystem@@SIPAXPBDAA_N@Z
 0x004A3970,Load_Cached_Or_Allocated_File_Wstring,MATCH,158,src/data.cpp,?Load_Cached_Or_Allocated_File_Wstring@@YIPAXABVWstring@@PA_N@Z
 0x004A3A10,Load_Uncompress,MATCH,276,src/data.cpp,?Load_Uncompress@@YIHAAVFileClass@@AAVBuffer@@1PAX@Z
-0x004A3B30,FUN_004A3B30,MATCH,3,src/data.cpp,?FUN_004A3B30@@YIHXZ
+0x004A3B30,Fetch_String,MATCH,3,src/data.cpp,?Fetch_String@@YIPBDH@Z
 0x004A3B40,Fetch_Resource,MATCH,52,src/data.cpp,?Fetch_Resource@@YIPBXPBD0@Z
 0x004A3B80,Load_Picture,MATCH,39,src/data.cpp,?Load_Picture@@YIHAAVFileClass@@AAVBuffer@@1PAEW4PicturePlaneType@@@Z
 0x004A3BB0,Hires_Load,MATCH,55,src/data.cpp,?Hires_Load@@YIPAXAAVFileClass@@@Z
@@ -6562,7 +6562,7 @@ address,name,result,size,source,symbol
 0x00531CC0,Main_Menu,MATCH,671,src/init.cpp,?Main_Menu@@YIHI@Z
 0x00531F60,Main_Menu_Dialog_Proc,MATCH,415,src/init.cpp,?Main_Menu_Dialog_Proc@@YGHPAUHWND__@@IIJ@Z
 0x00532100,Title_Screen_Restore,MATCH,45,src/init.cpp,?Title_Screen_Restore@@YIX_N@Z
-0x00532130,FUN_00532130,MATCH,1,src/init.cpp,?FUN_00532130@@YIXXZ
+0x00532130,Leave_Game_Hook,MATCH,1,src/init.cpp,?Leave_Game_Hook@@YIXXZ
 0x00532140,FUN_00532140,MATCH,1,src/init.cpp,?FUN_00532140@@YIXXZ
 0x00532150,Init_Commands,MATCH,7118,src/init.cpp,?Init_Commands@@YIXXZ
 0x00533D20,Init_Hotkeys,MATCH,549,src/init.cpp,?Init_Hotkeys@@YI_NXZ
@@ -11704,7 +11704,7 @@ address,name,result,size,source,symbol
 0x00650A90,Fill_Sync_State,MATCH,3161,src/queue.cpp,?Fill_Sync_State@@YIXH@Z
 0x006516F0,Write_Sync_File,MATCH,2417,src/queue.cpp,?Write_Sync_File@@YIXHPAVEventClass@@@Z
 0x00652070,Dump_Packet_Too_Late_Stuff,MATCH,129,src/queue.cpp,?Dump_Packet_Too_Late_Stuff@@YIXPAVEventClass@@@Z
-0x00652100,FUN_00652100,MATCH,1,src/queue.cpp,?FUN_00652100@@YIXXZ
+0x00652100,Check_Mirror,MATCH,1,src/queue.cpp,?Check_Mirror@@YIXXZ
 0x00652110,Calc_Frames_Behind,MATCH,174,src/queue.cpp,?Calc_Frames_Behind@@YIXPAUFrameSyncStruct@@H@Z
 0x006521C0,Add_Outgoing_Event,MATCH,111,src/queue.cpp,?Add_Outgoing_Event@@YI_NVEventClass@@@Z
 0x00652230,Schedule_Event_Next_Frame,MATCH,356,src/queue.cpp,?Schedule_Event_Next_Frame@@YIXPAVEventClass@@@Z
@@ -12040,7 +12040,7 @@ address,name,result,size,source,symbol
 0x0065D870,_$E35,MATCH,18,src/reinf.cpp,_$E35
 0x0065D890,_$E38,MATCH,26,src/reinf.cpp,_$E38
 0x0065D8B0,_$E41,MATCH,23,src/reinf.cpp,_$E41
-0x0065D8D0,FUN_0065D8D0,MATCH,3,src/reinf.cpp,?FUN_0065D8D0@@YI_NXZ
+0x0065D8D0,_Need_To_Take,MATCH,3,src/reinf.cpp,?_Need_To_Take@@YI_NPBVAircraftClass@@@Z
 0x0065D8E0,Do_Reinforcements,MATCH,1093,src/reinf.cpp,?Do_Reinforcements@@YI_NPBVTeamTypeClass@@H@Z
 0x0065DD30,_Create_Group,MATCH,734,src/reinf.cpp,?_Create_Group@@YIPAVFootClass@@PBVTeamTypeClass@@@Z
 0x0065E010,Create_Reinforcement,MATCH,1599,src/reinf.cpp,?Create_Reinforcement@@YI_NPBVTeamTypeClass@@PAVFootClass@@ABVCell@@_N@Z
@@ -14171,7 +14171,7 @@ address,name,result,size,source,symbol
 0x006CC2B0,SuperClass::State_String,MATCH,163,src/super.cpp,?State_String@SuperClass@@QBEPBGXZ
 0x006CC360,SuperClass::Can_Place,MATCH,36,src/super.cpp,?Can_Place@SuperClass@@QBEDXZ
 0x006CC390,SuperClass::Place,MATCH,6884,src/super.cpp,?Place@SuperClass@@QAEXABVCell@@_N@Z
-0x006CDE80,FUN_006CDE80,MATCH,3,src/super.cpp,?FUN_006CDE80@@YGXHH@Z
+0x006CDE80,SuperClass::Deactivate_Firestorm,MATCH,3,src/super.cpp,?Deactivate_Firestorm@SuperClass@@QBEXH_N@Z
 0x006CDE90,SuperClass::Is_Charging,MATCH,27,src/super.cpp,?Is_Charging@SuperClass@@QBE_NXZ
 0x006CDEB0,SuperClass::GetClassID,MATCH,56,src/super.cpp,?GetClassID@SuperClass@@UAGJPAU_GUID@@@Z
 0x006CDEF0,SuperClass::Load,MATCH,219,src/super.cpp,?Load@SuperClass@@UAGJPAUIStream@@@Z
@@ -18037,7 +18037,7 @@ address,name,result,size,source,symbol
 0x00778120,OwnerDraw::GetIMEResult,MATCH,6,src/winstub.cpp,?GetIMEResult@OwnerDraw@@YIHXZ
 0x00778130,IME_Close,MATCH,18,src/winstub.cpp,?IME_Close@@YIXXZ
 0x00778150,IME_Close_Alt,MATCH,18,src/winstub.cpp,?IME_Close_Alt@@YIXXZ
-0x00778170,FUN_00778170,MATCH,1,src/winstub.cpp,?FUN_00778170@@YIXXZ
+0x00778170,IME_Stub1,MATCH,1,src/winstub.cpp,?IME_Stub1@@YIXXZ
 0x00778180,IME_Attach_Context,MATCH,22,src/winstub.cpp,?IME_Attach_Context@@YIXXZ
 0x007781A0,IME_Detach_Context,MATCH,14,src/winstub.cpp,?IME_Detach_Context@@YIXXZ
 0x007781B0,OwnerDraw::ConvertIMECharToWide,MATCH,91,src/winstub.cpp,?ConvertIMECharToWide@OwnerDraw@@YIGIJ@Z
@@ -18371,7 +18371,7 @@ address,name,result,size,source,symbol
 0x00795CD0,Negotiate_Scenario_Transfer,MATCH,2618,src/wonline.cpp,?Negotiate_Scenario_Transfer@@YIH_N@Z
 0x00796710,Handle_Preview_Download,MATCH,589,src/wonline.cpp,?Handle_Preview_Download@@YI_NXZ
 0x00796960,Poke_The_Host,MATCH,441,src/wonline.cpp,?Poke_The_Host@@YIXXZ
-0x00796B20,FUN_00796B20,MATCH,1,src/wonline.cpp,?FUN_00796B20@@YIXXZ
+0x00796B20,Init_WDT,MATCH,1,src/wonline.cpp,?Init_WDT@@YIXXZ
 0x00796B30,Select_WDT_Location,MATCH,83,src/wonline.cpp,?Select_WDT_Location@@YIHXZ
 0x00796B90,Select_WDT_Location_Proc,MATCH,580,src/wonline.cpp,?Select_WDT_Location_Proc@@YGHPAUHWND__@@IIJ@Z
 0x00796DE0,Add_Test_Player_Ol_Cruddy,MATCH,231,src/wonline.cpp,?Add_Test_Player_Ol_Cruddy@@YIXXZ

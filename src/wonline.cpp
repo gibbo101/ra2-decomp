@@ -429,7 +429,7 @@ Wstring g_WOLRegistrationParentEmail;
 
 // FUNCTION: GAMEMD 0x0077D0F0
 // FUNCTION: GAMEMD 0x0077D110
-Wstring DAT_00B76900;
+Wstring g_AccountExtra;
 
 // FUNCTION: GAMEMD 0x0077D120
 // FUNCTION: GAMEMD 0x0077D140
@@ -12832,7 +12832,7 @@ void Poke_The_Host(void)
 }
 
 // FUNCTION: GAMEMD 0x00796B20
-void FUN_00796B20(void)
+void Init_WDT(void)
 {
 }
 

@@ -886,10 +886,6 @@ static void __fastcall Queue_AI_Multiplayer(void)
 
 // SYNTHETIC: GAMEMD 0x00648340 SYMBOL
 // _$E218
-static void Check_Mirror(void)
-{
-}
-
 unsigned short SentCommandCount;
 
 int __fastcall Process_Receive_Packet(ConnManClass *net, char *multi_packet_buf, int id, int packetlen, FrameSyncStruct *their, BasicTimerClass<SystemTimerClass> *timer);
@@ -2312,6 +2308,7 @@ extern QueueClass<EventClass, (MAX_EVENTS * 2)> MirrorList;
 unsigned int LastEventDelay = 0xffffffff;
 int CountOtherUndefeatedHumanHouses(HouseClass * house);
 void __fastcall Spread_Units_Around_Cell(int start, int count);
+void Check_Mirror(void);
 void __fastcall Dump_Packet_Too_Late_Stuff(EventClass *event);
 
 // FUNCTION: GAMEMD 0x0064B660
@@ -4409,7 +4406,7 @@ void __fastcall Dump_Packet_Too_Late_Stuff(EventClass *event)
 }
 
 // FUNCTION: GAMEMD 0x00652100
-void FUN_00652100(void)
+void Check_Mirror(void)
 {
 }
 

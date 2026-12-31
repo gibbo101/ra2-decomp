@@ -2739,7 +2739,7 @@ void Title_Screen_Restore(bool force)
 }
 
 // FUNCTION: GAMEMD 0x00532130
-void FUN_00532130(void)
+void Leave_Game_Hook(void)
 {
 }
 

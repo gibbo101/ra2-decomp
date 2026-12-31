@@ -62,7 +62,7 @@ class FootClass;
 class TechnoClass;
 
 // FUNCTION: GAMEMD 0x0065D8D0
-bool FUN_0065D8D0(void)
+bool _Need_To_Take(AircraftClass const * air)
 {
 	return false;
 }
