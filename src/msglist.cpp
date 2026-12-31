@@ -30,7 +30,7 @@
 // SYNTHETIC: GAMEMD 0x005D37C0 SYMBOL
 // _$E2
 
-void FUN_00778170(void);
+void IME_Stub1(void);
 void IME_Attach_Context(void);
 void IME_Detach_Context(void);
 
@@ -417,7 +417,7 @@ void MessageListClass::Remove_Edit(void)
 	if (IsEdit) {
 		IsEdit = 0;
 		delete EditLabel;
-		FUN_00778170();
+		IME_Stub1();
 		if (AdjustEdit) {
 			Compute_Y();
 			MaxMessages++;

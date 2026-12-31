@@ -361,9 +361,9 @@ int Load_Uncompress(FileClass & file, Buffer & uncomp_buff, Buffer & dest_buff, 
 }
 
 // FUNCTION: GAMEMD 0x004A3B30
-int FUN_004A3B30(void)
+char const * Fetch_String(int id)
 {
-	return(0);
+	return(NULL);
 }
 
 // FUNCTION: GAMEMD 0x004A3B40

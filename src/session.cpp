@@ -71,7 +71,7 @@ void __cdecl DebugString(char const * format, ...);
 void __fastcall Lock_Scenario_Input(void);
 extern AudioAttribs * AudioGroupAttribs1;
 extern CCToolTip * ToolTips;
-void FUN_00532130(void);
+void Leave_Game_Hook(void);
 void Stop_Ingame_Movie(void);
 void Audio_Stop_Events(void);
 void Sound_Clear_Static(void);
@@ -1877,7 +1877,7 @@ void SessionClass::Pause(void)
 			::Options.GameSpeed = SavedGameSpeed;
 			SavedGameSpeed = -1;
 		}
-		FUN_00532130();
+		Leave_Game_Hook();
 		Stop_Ingame_Movie();
 		Audio_Stop_Events();
 		Sound_Clear_Static();

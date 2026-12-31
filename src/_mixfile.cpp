@@ -12,8 +12,6 @@ DynamicVectorClass<MFCD *> ExpandYROMix;
 DynamicVectorClass<MFCD *> ExpandMapsMix;
 DynamicVectorClass<MFCD *> MoviesMixLocal;
 
-struct VirtualObject;
-
 MFCD * MultiMDMix;
 MFCD * MultiMix;
 
@@ -31,7 +29,7 @@ MFCD * IsometricTheaterMDData = NULL;
 MFCD * IsoGenericMix = NULL;
 MFCD * IsoGenericMDMix = NULL;
 MFCD * MoviesMix = NULL;
-VirtualObject * DAT_00884E30 = NULL;
+MFCD * Scores01Mix = NULL;
 MFCD * MainMix = NULL;
 MFCD * ConquerMDMix = NULL;
 MFCD * ConquerMix = NULL;
@@ -46,7 +44,7 @@ MFCD * NeutralMix = NULL;
 MFCD * MapsMDMix = NULL;
 MFCD * MapsMix = NULL;
 MFCD * SideMix = NULL;
-VirtualObject * DAT_00884E6C = NULL;
+MFCD * Sounds01Mix = NULL;
 MFCD * SideCMDMix = NULL;
 MFCD * SideCMix = NULL;
 MFCD * SideNCMix = NULL;
